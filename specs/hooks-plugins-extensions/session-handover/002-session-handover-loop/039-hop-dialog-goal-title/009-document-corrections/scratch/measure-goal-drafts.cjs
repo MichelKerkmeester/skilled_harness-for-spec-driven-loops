@@ -25,8 +25,8 @@ function measure(name, content) {
 const g039 = fs.readFileSync(path.join(repo, R, '039-hop-dialog-goal-title/goal.md'), 'utf8');
 const objOld = '**Objective:** A Claude Code session that hands over cannot park its hop behind a question dialog, starts its receiver on the unfinished goal of its packet when it set no goal itself and keeps its generated title in the next session.';
 const objNew = objOld + ' The gaps the 2026-11-13 research found that the operator chose to close are closed: a changed wrapper says so before a hop, a hand-over Stop cannot arm stops blocking questions, a goal the operator ended stays ended and the documents say what the code does.';
-const d2Old = '| D2 | Every child changes Claude Code only. Pi, OpenCode, Codex, Cursor and Devin stay as they are |';
-const d2New = '| D2 | Children 001 to 003 change Claude Code only. Children from 004 may also change the shared wrapper, the shared relaunch core, tests and documents. No child edits a Pi, OpenCode, Codex, Cursor or Devin adapter |';
+const d2Old = '| D2 | Every child changes Claude Code only. Pi, OpenCode, Codex, Cursor and removed-cli stay as they are |';
+const d2New = '| D2 | Children 001 to 003 change Claude Code only. Children from 004 may also change the shared wrapper, the shared relaunch core, tests and documents. No child edits a Pi, OpenCode, Codex, Cursor or removed-cli adapter |';
 const d1Old = '| D1 | One child per fix. Each code change lands with a test that failed first |';
 const d1New8 = '| D1 | One child per code fix. Each code change lands with a test that failed first. The five document fixes share one child |';
 const lastRow = '| 003-generated-title-carry | `003-generated-title-carry/goal.md` |';
@@ -55,10 +55,10 @@ fs.writeFileSync(path.join(scratch, '039-goal-twelve.md'), a12);
 
 // ---- 002 parent goal
 const g002 = fs.readFileSync(path.join(repo, R, 'goal.md'), 'utf8');
-const p1Old = '| D1 | Phases close in order: Claude Code, then Pi and OpenCode, then Codex, Cursor, Devin and Hermes, then review and closure. Read-only spikes of the next phase may overlap it |';
+const p1Old = '| D1 | Phases close in order: Claude Code, then Pi and OpenCode, then Codex, Cursor, removed-cli and Hermes, then review and closure. Read-only spikes of the next phase may overlap it |';
 const p1New = '| D1 | Phases close in order: Claude Code, Pi and OpenCode, the other runtimes, then review. Read-only spikes of the next phase may overlap |';
-const p7Old = '| D7 | Live runs and provider probes use OpenAI with `gpt-6-luna`. Devin\'s live run uses `swe-2-max`. A live OpenCode run proving the repo default runs `llmgateway/deepseek-v4.1-flash` variant `max`. Nothing else is substituted. Hermes and Cursor have no live run |';
-const p7New = '| D7 | Live runs and probes use OpenAI `gpt-6-luna`. Devin uses `swe-2-max`. An OpenCode run proving the repo default uses `llmgateway/deepseek-v4.1-flash` `max`. No substitutes. Hermes and Cursor have none |';
+const p7Old = '| D7 | Live runs and provider probes use OpenAI with `gpt-6-luna`. removed-cli\'s live run uses `swe-2-max`. A live OpenCode run proving the repo default runs `llmgateway/deepseek-v4.1-flash` variant `max`. Nothing else is substituted. Hermes and Cursor have no live run |';
+const p7New = '| D7 | Live runs and probes use OpenAI `gpt-6-luna`. removed-cli uses `swe-2-max`. An OpenCode run proving the repo default uses `llmgateway/deepseek-v4.1-flash` `max`. No substitutes. Hermes and Cursor have none |';
 const pLast = '| 036-review-remediation | `036-review-remediation/goal.md` |';
 let p = g002;
 p = must(p, p1Old, p1New);

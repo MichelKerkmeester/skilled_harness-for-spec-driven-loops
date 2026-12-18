@@ -17,7 +17,7 @@
       "reasoningEffort": "medium"
     },
     "swe": {
-      "kind": "cli-devin",
+      "kind": "removed-cli",
       "model": "swe-2-max",
       "reasoningEffort": null
     },

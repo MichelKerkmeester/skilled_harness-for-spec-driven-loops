@@ -101,9 +101,9 @@
   "switches": [
     {
       "when": "Before iteration 5 (2026-11-08)",
-      "from": "cli-devin deepseek-v4-1-flash-max",
-      "to": "cli-pi opencode-go/deepseek-v4.1-flash, thinking max (dsh skipped)",
-      "evidence": "devin stderr 'Your daily usage quota has been exhausted' (cognition.ai/errorKind resource_exhausted) on dispatch and redispatch of iteration 4; dsh skipped because buildLineageCommand throws 'cli-deepseek-harness requires a lineage directory' in the single-executor path (no lineageDir passed, and the YAML has no dsh branch); pi probe answered 'ok' exit 0. Config stays immutable; the executor is applied at dispatch time and recorded in each iteration's executor provenance."
+      "from": "removed-cli deepseek-v4-1-flash-max",
+      "to": "cli-pi opencode-go/deepseek-v4.1-flash, thinking max (removed-cli skipped)",
+      "evidence": "removed-cli stderr 'Your daily usage quota has been exhausted' (cognition.ai/errorKind resource_exhausted) on dispatch and redispatch of iteration 4; removed-cli skipped because buildLineageCommand throws 'removed-cli requires a lineage directory' in the single-executor path (no lineageDir passed, and the YAML has no removed-cli branch); pi probe answered 'ok' exit 0. Config stays immutable; the executor is applied at dispatch time and recorded in each iteration's executor provenance."
     }
   ],
   "extensions": [
@@ -171,7 +171,7 @@
     }
   ],
   "executors_used": [
-    "cli-devin deepseek-v4-1-flash-max (iterations before the switch)",
+    "removed-cli deepseek-v4-1-flash-max (iterations before the switch)",
     "cli-pi opencode-go/deepseek-v4.1-flash thinking max (after)"
   ],
   "recent_action": "Run closed after the depth bar cleared at iteration 20; research.md synthesized",
@@ -212,6 +212,6 @@
     "Should create.sh resolve templates from the runtime checkout rather than the target repo, or is per-repo template override the intended contract?",
     "Is SCOPE_ADHERENCE, named in the v4.0.0.0 note but absent from the validator registry, retired or never built?"
   ],
-  "hook": "This phase ran a forced-depth research loop over spec-kit core: 20 state rows, 19 productive iterations after one Devin quota failure, two +5 extensions, closed when iterations 18 to 20 held no new verified P1. The strongest findings are fail-open gates and a continuity writer that can fall back to the shared runtime checkout.",
+  "hook": "This phase ran a forced-depth research loop over spec-kit core: 20 state rows, 19 productive iterations after one removed-cli quota failure, two +5 extensions, closed when iterations 18 to 20 held no new verified P1. The strongest findings are fail-open gates and a continuity writer that can fall back to the shared runtime checkout.",
   "validate_line": "Summary: Errors: 0  Warnings: 2 / RESULT: PASSED (SOURCE_TAGS: 4 citations inside a containment quarantine copy of a sibling child iteration; LEVEL_MATCH: decision-record.md at Level 1)"
 }

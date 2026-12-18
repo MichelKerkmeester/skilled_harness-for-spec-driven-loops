@@ -142,14 +142,14 @@ system-cli-orchestration	cli-codex	Have Codex take a pass at reviewing this PR f
 system-cli-orchestration	cli-codex	Can you delegate a repo-wide analysis to Codex and cross-check its findings against mine?	
 system-cli-orchestration	cli-codex	Ask Codex to do some quick web research and report back before I decide.	
 system-cli-orchestration	cli-codex	I want a Codex second opinion on this PR before I approve it.	
-system-cli-orchestration	cli-cursor	Spin up Cursor in ask mode so it can look at the code without touching anything.	
-system-cli-orchestration	cli-cursor	Can you isolate this experiment in its own native git worktree using Cursor's agent?	
-system-cli-orchestration	cli-cursor	Hand this task off to a cloud worker running Cursor's agent.	
-system-cli-orchestration	cli-cursor	I want Cursor's agent to just answer questions about this file, not edit it.	
-system-cli-orchestration	cli-devin	Hand this task off to Devin and have it delegate pieces to its own subagents.	
-system-cli-orchestration	cli-devin	Can you get a cross-model validation pass on this from Devin?	
-system-cli-orchestration	cli-devin	Kick off a cloud handoff so Devin can work on this while I'm away from my machine.	
-system-cli-orchestration	cli-devin	I want Devin to spin up its own helpers to split this work up.	
+system-cli-orchestration	removed-cli	Spin up Cursor in ask mode so it can look at the code without touching anything.	
+system-cli-orchestration	removed-cli	Can you isolate this experiment in its own native git worktree using Cursor's agent?	
+system-cli-orchestration	removed-cli	Hand this task off to a cloud worker running Cursor's agent.	
+system-cli-orchestration	removed-cli	I want Cursor's agent to just answer questions about this file, not edit it.	
+system-cli-orchestration	removed-cli	Hand this task off to removed-cli and have it delegate pieces to its own subagents.	
+system-cli-orchestration	removed-cli	Can you get a cross-model validation pass on this from removed-cli?	
+system-cli-orchestration	removed-cli	Kick off a cloud handoff so removed-cli can work on this while I'm away from my machine.	
+system-cli-orchestration	removed-cli	I want removed-cli to spin up its own helpers to split this work up.	
 system-cli-orchestration	cli-pi	Delegate this to Pi in guarded mode so it can only touch files inside this folder.	
 system-cli-orchestration	cli-pi	Can you have Pi pull in one of its community packages for this task?	
 system-cli-orchestration	cli-pi	Run this through Pi's JSON and RPC integration so I can wire it into our own tooling.	

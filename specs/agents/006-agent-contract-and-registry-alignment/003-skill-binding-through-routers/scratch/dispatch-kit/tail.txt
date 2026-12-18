@@ -16,7 +16,7 @@ Nothing else. A write to any other path is a failed run.
 - No `git add`, `git commit`, `git checkout`, `git restore`, `git reset`, `git stash`, `git clean`, `git push`.
 - No `rm`, `mv`, `cp` over an existing file, no `sed -i` or `perl -i` on a path outside ALLOWED WRITE PATHS.
 - No generator, sync, install, build or test command.
-- No write under `.codex/`, `.pi/`, `.cursor/`, `.devin/`, `.dsh/`, `.opencode/` or `specs/`.
+- No write under `.codex/`, `.pi/`, `.cursor/`, `.removed-cli/`, `.removed-cli/`, `.opencode/` or `specs/`.
 - No sub-agent or Task dispatch, and no nested `opencode run`.
 
 === HANDBACK (print exactly this shape as your last message) ===

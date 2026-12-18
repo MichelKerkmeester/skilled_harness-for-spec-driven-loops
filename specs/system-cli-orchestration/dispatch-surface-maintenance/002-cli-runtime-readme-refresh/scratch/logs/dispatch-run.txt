@@ -1,7 +1,7 @@
 cli-claude-code  pi -p --offline --model llmgateway/glm-5.3-flash --thinking max <prompt 7913 chars>
 cli-codex        pi -p --offline --model llmgateway/glm-5.3-flash --thinking max <prompt 7926 chars>
-cli-cursor       pi -p --offline --model llmgateway/glm-5.3-flash --thinking max <prompt 8013 chars>
-cli-devin        pi -p --offline --model llmgateway/glm-5.3-flash --thinking max <prompt 7926 chars>
+removed-cli       pi -p --offline --model llmgateway/glm-5.3-flash --thinking max <prompt 8013 chars>
+removed-cli        pi -p --offline --model llmgateway/glm-5.3-flash --thinking max <prompt 7926 chars>
 cli-hermes       pi -p --offline --model llmgateway/glm-5.3-flash --thinking max <prompt 8358 chars>
 cli-opencode     pi -p --offline --model llmgateway/glm-5.3-flash --thinking max <prompt 8605 chars>
 cli-pi           pi -p --offline --model llmgateway/glm-5.3-flash --thinking max <prompt 8019 chars>
@@ -10,13 +10,13 @@ dispatching 8 job(s), 3 at a time, 25m timeout each
 
 [w1] start  cli-claude-code
 [w2] start  cli-codex
-[w3] start  cli-cursor
+[w3] start  removed-cli
 [w1] done   cli-claude-code  status=0 signal=null 231s stdout=1954B -> specs/system-cli-orchestration/075-cli-runtime-readme-refresh/scratch/logs/claude-code.log
-[w1] start  cli-devin
-[w3] done   cli-cursor       status=0 signal=null 419s stdout=1994B -> specs/system-cli-orchestration/075-cli-runtime-readme-refresh/scratch/logs/cursor.log
+[w1] start  removed-cli
+[w3] done   removed-cli       status=0 signal=null 419s stdout=1994B -> specs/system-cli-orchestration/075-cli-runtime-readme-refresh/scratch/logs/cursor.log
 [w3] start  cli-hermes
 [w2] done   cli-codex        status=0 signal=null 490s stdout=1990B -> specs/system-cli-orchestration/075-cli-runtime-readme-refresh/scratch/logs/codex.log
-[w1] done   cli-devin        status=0 signal=null 272s stdout=2445B -> specs/system-cli-orchestration/075-cli-runtime-readme-refresh/scratch/logs/devin.log
+[w1] done   removed-cli        status=0 signal=null 272s stdout=2445B -> specs/system-cli-orchestration/075-cli-runtime-readme-refresh/scratch/logs/removed-cli.log
 [w1] start  cli-opencode
 [w1] done   cli-opencode     status=0 signal=null 496s stdout=1933B -> specs/system-cli-orchestration/075-cli-runtime-readme-refresh/scratch/logs/opencode.log
 [w1] start  cli-pi

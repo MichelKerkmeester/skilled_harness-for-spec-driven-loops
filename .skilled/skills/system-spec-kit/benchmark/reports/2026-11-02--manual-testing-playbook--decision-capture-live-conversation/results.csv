@@ -8,8 +8,8 @@ decision-capture-live-conversation,codex,1,manual-testing-playbook,PASS
 decision-capture-kill-switch-conversation,codex,1,manual-testing-playbook,PASS
 decision-capture-live-conversation,pi,1,manual-testing-playbook,PASS
 decision-capture-kill-switch-conversation,pi,1,manual-testing-playbook,PASS
-decision-capture-live-conversation,devin,1,manual-testing-playbook,PASS
-decision-capture-kill-switch-conversation,devin,1,manual-testing-playbook,PASS
+decision-capture-live-conversation,removed-cli,1,manual-testing-playbook,PASS
+decision-capture-kill-switch-conversation,removed-cli,1,manual-testing-playbook,PASS
 decision-capture-live-conversation,claude-code,2,manual-testing-playbook,PASS
 decision-capture-kill-switch-conversation,claude-code,2,manual-testing-playbook,PASS
 decision-capture-sibling-reproof-conversation,claude-code,2,manual-testing-playbook,PASS
@@ -19,5 +19,5 @@ decision-capture-live-conversation,codex,2,manual-testing-playbook,PASS
 decision-capture-kill-switch-conversation,codex,2,manual-testing-playbook,PASS
 decision-capture-live-conversation,pi,2,manual-testing-playbook,PASS
 decision-capture-kill-switch-conversation,pi,2,manual-testing-playbook,PASS
-decision-capture-live-conversation,devin,2,manual-testing-playbook,PASS
-decision-capture-kill-switch-conversation,devin,2,manual-testing-playbook,PASS
+decision-capture-live-conversation,removed-cli,2,manual-testing-playbook,PASS
+decision-capture-kill-switch-conversation,removed-cli,2,manual-testing-playbook,PASS

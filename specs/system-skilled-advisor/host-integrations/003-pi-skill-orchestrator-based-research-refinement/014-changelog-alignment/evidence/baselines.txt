@@ -13,8 +13,8 @@ deep-loop-runtime            newest=1.5.0.1    SKILL.md=
 deep-review                  newest=1.11.0.36  SKILL.md=1.11.0.36
 deep-research                newest=1.15.0.0   SKILL.md=1.15.0.0
 cli-codex                    newest=1.9.4.0    SKILL.md=1.9.4.0
-cli-cursor                   newest=1.5.0.0    SKILL.md=1.5.0.0
-cli-devin                    newest=1.4.5.0    SKILL.md=1.4.5.0
+removed-cli                   newest=1.5.0.0    SKILL.md=1.5.0.0
+removed-cli                    newest=1.4.5.0    SKILL.md=1.4.5.0
 system-cli-orchestration   newest=1.7.0.0    SKILL.md=1.7.0.0
 sk-code-skilled             newest=1.0.0.5    SKILL.md=1.0.0.5
 system-spec-kit generation folders: v1+ v2+ v3+ 

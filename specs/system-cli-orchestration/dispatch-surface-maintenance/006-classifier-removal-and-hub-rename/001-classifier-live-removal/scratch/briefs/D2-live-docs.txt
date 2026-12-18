@@ -1,7 +1,7 @@
 TASK D2: remove every mention of the retired classifier from these live docs.
 
 FILES (only these):
-- .skilled/skills/cli-external-orchestration/cli-deepseek-harness/references/guards-and-hooks.md
+- .skilled/skills/cli-external-orchestration/removed-cli/references/guards-and-hooks.md
 - .skilled/skills/cli-external-orchestration/cli-mistral-vibe/manual-testing-playbook/manual-testing-playbook.md
 - .skilled/skills/cli-external-orchestration/cli-mistral-vibe/references/guards-and-hooks.md
 - .skilled/skills/cli-external-orchestration/cli-opencode/manual-testing-playbook/manual-testing-playbook.md

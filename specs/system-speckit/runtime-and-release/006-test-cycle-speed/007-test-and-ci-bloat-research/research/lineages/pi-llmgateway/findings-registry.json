@@ -544,7 +544,7 @@
     },
     {
       "id": "finding-6-2-those-13-files-are-not-leftovers-they-include-unactioned-recorded-failure-audit-",
-      "text": "Those 13 files are not leftovers: they include `unactioned-recorded-failure-audit.test.mjs`, four `sync-*-dsh` mirror generators, `hook-stdin-deadline.test.mjs`, `gate-3-menu-parity.test.mjs` and `permission-request-policy.test.mjs`. Every one of them can fail without turning a check red, because `advisory-checks.yml` runs them with `continue-on-error: true`. [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/tests/unactioned-recorded-failure-audit.test.mjs:1] [SOURCE: .github/workflows/advisory-checks.yml:36]",
+      "text": "Those 13 files are not leftovers: they include `unactioned-recorded-failure-audit.test.mjs`, four `sync-*-removed-cli` mirror generators, `hook-stdin-deadline.test.mjs`, `gate-3-menu-parity.test.mjs` and `permission-request-policy.test.mjs`. Every one of them can fail without turning a check red, because `advisory-checks.yml` runs them with `continue-on-error: true`. [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/tests/unactioned-recorded-failure-audit.test.mjs:1] [SOURCE: .github/workflows/advisory-checks.yml:36]",
       "addedAtIteration": 6,
       "sources": [
         "`.skilled/skills/system-spec-kit/runtime/**` test file listing (352 files)",

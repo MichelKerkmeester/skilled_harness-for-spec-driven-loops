@@ -81,7 +81,7 @@ PASS command-doctor-skill-advisor-router-reach top "/doctor:skill-advisor router
 PASS command-doctor-runtime-mirrors top "runtime mirror drift"
 PASS command-doctor-runtime-mirrors top "agent command mirror parity"
 PASS command-doctor-runtime-mirrors top "command catalog drift"
-PASS command-doctor-runtime-mirrors second "cursor devin codex sync check"
+PASS command-doctor-runtime-mirrors second "cursor removed-cli codex sync check"
 PASS command-doctor-runtime-mirrors top "discovery mirror out of sync"
 PASS command-doctor-runtime-mirrors top "runtime copies drift from source"
 PASS command-doctor-runtime-mirrors second "are the runtime mirrors in sync"

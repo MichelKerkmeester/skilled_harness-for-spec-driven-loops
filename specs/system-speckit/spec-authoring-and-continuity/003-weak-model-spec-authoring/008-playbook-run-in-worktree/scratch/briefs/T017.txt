@@ -13,7 +13,7 @@ Proceed directly to the review. Do not print A/B/C/D options. Do not stop to con
 ROLE: You review a test report and the evidence behind it. A script checks your output line by line.
 
 BACKGROUND: Eight manual-testing scenarios (playbook ids 476 to 483) ran in a disposable git worktree.
-Seven were scripted (S1 to S7 = ids 476 to 482). S8 (id 483) dispatched one cli-devin worker. No scenario
+Seven were scripted (S1 to S7 = ids 476 to 482). S8 (id 483) dispatched one removed-cli worker. No scenario
 failed, so no fix brief or fix rerun exists, and that is correct. The worktree was then removed.
 
 READ THESE FILES. Every path starts with specs/system-speckit/054-weak-model-spec-authoring/008-playbook-run-in-worktree/scratch/review/T017-input/ and is called <IN> below.

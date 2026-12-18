@@ -27,8 +27,8 @@
     ".cursor/commands/create-sk-skill.md",
     ".codex/prompts/create-sk-skill.md",
     ".pi/prompts/create-sk-skill.md",
-    ".dsh/prompts/create-sk-skill.md",
-    ".devin/config.json"
+    ".removed-cli/prompts/create-sk-skill.md",
+    ".removed-cli/config.json"
   ],
   "findingsCount": 1,
   "findingsSummary": {
@@ -99,9 +99,9 @@
         "gateClass": "advisory",
         "applicable": true,
         "counts": {"pass": 1, "partial": 0, "fail": 0, "skipped": 0},
-        "evidence": [".claude/commands/create/sk-skill.md", ".cursor/commands/create-sk-skill.md", ".codex/prompts/create-sk-skill.md", ".pi/prompts/create-sk-skill.md", ".dsh/prompts/create-sk-skill.md"],
+        "evidence": [".claude/commands/create/sk-skill.md", ".cursor/commands/create-sk-skill.md", ".codex/prompts/create-sk-skill.md", ".pi/prompts/create-sk-skill.md", ".removed-cli/prompts/create-sk-skill.md"],
         "findingRefs": [],
-        "summary": "The create command is a symlink on Claude and Cursor, a generated file at the new name on Codex, Pi and DSH, and absent by design on Devin; no old-name command file remains."
+        "summary": "The create command is a symlink on Claude and Cursor, a generated file at the new name on Codex, Pi and removed-cli, and absent by design on removed-cli; no old-name command file remains."
       },
       {
         "protocolId": "feature_catalog_code",
@@ -183,12 +183,12 @@
     {
       "id": "SL-009",
       "dimension": "traceability",
-      "targetRefs": [".claude/commands/create/sk-skill.md", ".codex/prompts/create-sk-skill.md", ".cursor/commands/create-sk-skill.md", ".pi/prompts/create-sk-skill.md", ".dsh/prompts/create-sk-skill.md"],
+      "targetRefs": [".claude/commands/create/sk-skill.md", ".codex/prompts/create-sk-skill.md", ".cursor/commands/create-sk-skill.md", ".pi/prompts/create-sk-skill.md", ".removed-cli/prompts/create-sk-skill.md"],
       "bugClass": "cross_runtime_parity",
       "hypothesis": "The create rename or the changed wording may diverge on one of the six runtimes.",
       "searchActions": [
-        {"method": "direct_read", "queryOrPath": "ls -l of the five command mirrors and .devin listing", "result": "Claude and Cursor are symlinks to the canonical file; Codex, Pi and DSH are generated at the new name; Devin has no command mirror.", "evidenceRefs": [".claude/commands/create/sk-skill.md", ".cursor/commands/create-sk-skill.md", ".codex/prompts/create-sk-skill.md", ".pi/prompts/create-sk-skill.md", ".dsh/prompts/create-sk-skill.md", ".devin/config.json"]},
-        {"method": "exact_search", "queryOrPath": "rg --hidden -F 'create:skill' .claude .codex .cursor .pi .dsh .devin .opencode", "result": "only /create:skill-parent matches; no old command file remains.", "evidenceRefs": [".claude/agents/markdown.md", ".codex/agents/markdown.toml"]}
+        {"method": "direct_read", "queryOrPath": "ls -l of the five command mirrors and .removed-cli listing", "result": "Claude and Cursor are symlinks to the canonical file; Codex, Pi and removed-cli are generated at the new name; removed-cli has no command mirror.", "evidenceRefs": [".claude/commands/create/sk-skill.md", ".cursor/commands/create-sk-skill.md", ".codex/prompts/create-sk-skill.md", ".pi/prompts/create-sk-skill.md", ".removed-cli/prompts/create-sk-skill.md", ".removed-cli/config.json"]},
+        {"method": "exact_search", "queryOrPath": "rg --hidden -F 'create:skill' .claude .codex .cursor .pi .removed-cli .removed-cli .opencode", "result": "only /create:skill-parent matches; no old command file remains.", "evidenceRefs": [".claude/agents/markdown.md", ".codex/agents/markdown.toml"]}
       ],
       "disposition": "ruled_out",
       "ruledOutReason": "The renamed command is consistent on every runtime that carries commands, and the changed presentation is runtime-neutral.",

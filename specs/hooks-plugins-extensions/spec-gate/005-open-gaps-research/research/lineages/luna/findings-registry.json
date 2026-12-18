@@ -25,9 +25,9 @@
       "resolved": true
     },
     {
-      "id": "question-2-gap-2-which-capability-or-runtime-condition-prevents-dsh-opencode-vibe-and-pi-wi",
+      "id": "question-2-gap-2-which-capability-or-runtime-condition-prevents-removed-cli-opencode-vibe-and-pi-wi",
       "inboxId": null,
-      "text": "Gap 2: Which capability or runtime condition prevents DSH, OpenCode, Vibe, and Pi without a dialog from auto-binding a detected packet?",
+      "text": "Gap 2: Which capability or runtime condition prevents removed-cli, OpenCode, Vibe, and Pi without a dialog from auto-binding a detected packet?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -87,9 +87,9 @@
       "resolvedAtIteration": 1
     },
     {
-      "id": "question-2-gap-2-which-capability-or-runtime-condition-prevents-dsh-opencode-vibe-and-pi-wi",
+      "id": "question-2-gap-2-which-capability-or-runtime-condition-prevents-removed-cli-opencode-vibe-and-pi-wi",
       "inboxId": null,
-      "text": "Gap 2: Which capability or runtime condition prevents DSH, OpenCode, Vibe, and Pi without a dialog from auto-binding a detected packet?",
+      "text": "Gap 2: Which capability or runtime condition prevents removed-cli, OpenCode, Vibe, and Pi without a dialog from auto-binding a detected packet?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -133,7 +133,7 @@
   ],
   "carriedForwardOpenQuestions": [
     {
-      "text": "Which capability or runtime condition prevents DSH, OpenCode, Vibe, and Pi without a dialog from auto-binding a detected packet?",
+      "text": "Which capability or runtime condition prevents removed-cli, OpenCode, Vibe, and Pi without a dialog from auto-binding a detected packet?",
       "addedAtIteration": 1,
       "source": "iteration-markdown"
     },
@@ -157,7 +157,7 @@
   "keyFindings": [
     {
       "id": "finding-1-1-gap-1-linked-worktree-auto-record-the-classifier-takes-payload-cwd-before-claude",
-      "text": "**Gap 1 — linked-worktree auto-record.** The classifier takes payload.cwd before CLAUDE_PROJECT_DIR, so the gate state is rooted in the active worktree; resolveGuardPaths() then anchors state beneath the repository root it finds. The Stop hook reverses that precedence and takes CLAUDE_PROJECT_DIR before input.cwd. Its bound-packet check reads gate state from that selected project root, so a main-checkout environment value makes Stop miss the worktree's satisfied gate and leave answers queued. This matches the packet's recorded limitation. The proper fix is to centralize session project-root resolution and make the session payload's cwd authoritative for both gate and decision-capture state, with environment/process fallbacks only when it is absent. The selected root feeds pending-answer reads, gate validation, save-lock loading, decision writes, consumed-key writes, and the Stop nudge. Claude Stop is direct; Cursor sessionEnd, Devin Stop, and Pi shutdown proxy to the same compiled Stop adapter. Prove the fix with an end-to-end real linked-worktree Stop test where cwd names the worktree and CLAUDE_PROJECT_DIR names the main checkout: a bound gate and queued answer in the worktree must produce one worktree decision row while main-checkout state stays untouched; include the no-cwd fallback control. Existing Stop coverage exercises a symlinked root, not conflicting main/worktree roots. The value is high and the implementation risk is low to moderate; assign its final ordinal after comparing all eight fixes. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:19] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:174] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:878] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:939] [SOURCE: specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/implementation-summary.md:127] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts:1071] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/cursor/session-end.ts:38] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/devin/session-stop.ts:32] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/session-stop-context.ts:29]",
+      "text": "**Gap 1 — linked-worktree auto-record.** The classifier takes payload.cwd before CLAUDE_PROJECT_DIR, so the gate state is rooted in the active worktree; resolveGuardPaths() then anchors state beneath the repository root it finds. The Stop hook reverses that precedence and takes CLAUDE_PROJECT_DIR before input.cwd. Its bound-packet check reads gate state from that selected project root, so a main-checkout environment value makes Stop miss the worktree's satisfied gate and leave answers queued. This matches the packet's recorded limitation. The proper fix is to centralize session project-root resolution and make the session payload's cwd authoritative for both gate and decision-capture state, with environment/process fallbacks only when it is absent. The selected root feeds pending-answer reads, gate validation, save-lock loading, decision writes, consumed-key writes, and the Stop nudge. Claude Stop is direct; Cursor sessionEnd, removed-cli Stop, and Pi shutdown proxy to the same compiled Stop adapter. Prove the fix with an end-to-end real linked-worktree Stop test where cwd names the worktree and CLAUDE_PROJECT_DIR names the main checkout: a bound gate and queued answer in the worktree must produce one worktree decision row while main-checkout state stays untouched; include the no-cwd fallback control. Existing Stop coverage exercises a symlinked root, not conflicting main/worktree roots. The value is high and the implementation risk is low to moderate; assign its final ordinal after comparing all eight fixes. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:19] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:174] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:878] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:939] [SOURCE: specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/implementation-summary.md:127] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts:1071] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/cursor/session-end.ts:38] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/session-stop.ts:32] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/session-stop-context.ts:29]",
       "addedAtIteration": 1,
       "sources": [
         ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:19",
@@ -166,7 +166,7 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:939",
         ".skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts:1071",
         ".skilled/skills/system-spec-kit/runtime/hooks/cursor/session-end.ts:38",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/session-stop.ts:32",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/session-stop.ts:32",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/session-stop-context.ts:29",
         "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/implementation-summary.md:127",
         "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/decision-record.md:37",
@@ -176,11 +176,11 @@
     },
     {
       "id": "finding-2-1-gap-2-root-cause-and-fix-the-shared-core-gates-linked-worktree-detection-behind-",
-      "text": "**Gap 2 root cause and fix:** the shared core gates linked-worktree detection behind the generic `undelivered` question marker, while the DSH, OpenCode, Vibe, and headless Pi classify adapters persist that same marker when they send a deferral; the first mutation therefore skips `detectCandidatePacket()` even though no human question was delivered [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2526] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-97] [SOURCE: .opencode/plugins/system-spec-gate.js:249-258] [SOURCE: .vibe/plugins/repo-guards/spec-gate-classify.mjs:70-78] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67] [SOURCE: specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:139]. Proper fix: separate “deferral delivered” from “mutation question delivered” and track the one-time detection attempt independently, so the first eligible mutation still checks the candidate while an unsuccessful check does not replay the deferral or question. Blast radius includes the shared core's persisted gate-state markers, detection/enforcement flow, the four deferral adapters and their tests; other adapters share the core and need regression coverage. Proving test: in a linked-worktree fixture, classify through each no-dialog adapter so it records the deferral, then assert the first eligible Write auto-binds a valid changed packet; add the no-candidate case to assert the deferral is not duplicated, and retain dialog-runtime detection coverage. Existing core coverage confirms the current no-deferral path [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3549-3596]. Value/risk: high value, moderate cross-runtime state risk; final rank pending comparison with all gaps.",
+      "text": "**Gap 2 root cause and fix:** the shared core gates linked-worktree detection behind the generic `undelivered` question marker, while the removed-cli, OpenCode, Vibe, and headless Pi classify adapters persist that same marker when they send a deferral; the first mutation therefore skips `detectCandidatePacket()` even though no human question was delivered [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2526] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:91-97] [SOURCE: .opencode/plugins/system-spec-gate.js:249-258] [SOURCE: .vibe/plugins/repo-guards/spec-gate-classify.mjs:70-78] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67] [SOURCE: specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:139]. Proper fix: separate “deferral delivered” from “mutation question delivered” and track the one-time detection attempt independently, so the first eligible mutation still checks the candidate while an unsuccessful check does not replay the deferral or question. Blast radius includes the shared core's persisted gate-state markers, detection/enforcement flow, the four deferral adapters and their tests; other adapters share the core and need regression coverage. Proving test: in a linked-worktree fixture, classify through each no-dialog adapter so it records the deferral, then assert the first eligible Write auto-binds a valid changed packet; add the no-candidate case to assert the deferral is not duplicated, and retain dialog-runtime detection coverage. Existing core coverage confirms the current no-deferral path [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3549-3596]. Value/risk: high value, moderate cross-runtime state risk; final rank pending comparison with all gaps.",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:427-460,2524-2558`",
-        "`.skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:74-97`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:74-97`",
         "`.opencode/plugins/system-spec-gate.js:238-258`",
         "`.vibe/plugins/repo-guards/spec-gate-classify.mjs:70-78`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:42-67`",
@@ -202,8 +202,8 @@
         "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:238`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:10-24`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:11-26`",
-        "`.skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:10-29`",
-        "`.skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:118-123`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-answer.mjs:10-29`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs:118-123`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:122`",
         "`.opencode/plugins/system-spec-gate.js:321`",
         "`.vibe/plugins/repo-guards/spec-gate-answer.mjs:46`",
@@ -212,7 +212,7 @@
     },
     {
       "id": "finding-3-2-gap-4-root-cause-and-fix-spec-question-text-regex-accepts-any-question-containin",
-      "text": "**Gap 4 root cause and fix:** `SPEC_QUESTION_TEXT_REGEX` accepts any question containing terms such as “spec folder,” “packet,” “Gate 3,” or “documentation,” then `bindQuestionToolAnswer()` accepts a menu-shaped answer with one valid path. Thus “Which spec folder should I validate?” passes the broad topic regex even though it asks which folder to operate on, not where current work belongs [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548-584,596-612]. The existing test rejects “Which logo color?” but accepts “Which spec folder?” and does not cover the validation wording [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3377-3394,3416-3424]. Proper fix: classify question intent as a destination choice, using both the question and its header, and bind only when that intent is present; do not solve this with a denylist of verbs such as “validate.” Blast radius is the shared answer binder and question-tool readers for Claude, Codex, Devin, DSH, OpenCode, Pi, and Vibe. Proving test: reject the exact validation question and leave state unchanged, while accepting the real Gate 3 destination question including the header-only “Spec folder” case. Value/risk: high value, moderate compatibility risk across answer-tool adapters; final rank pending comparison.",
+      "text": "**Gap 4 root cause and fix:** `SPEC_QUESTION_TEXT_REGEX` accepts any question containing terms such as “spec folder,” “packet,” “Gate 3,” or “documentation,” then `bindQuestionToolAnswer()` accepts a menu-shaped answer with one valid path. Thus “Which spec folder should I validate?” passes the broad topic regex even though it asks which folder to operate on, not where current work belongs [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548-584,596-612]. The existing test rejects “Which logo color?” but accepts “Which spec folder?” and does not cover the validation wording [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3377-3394,3416-3424]. Proper fix: classify question intent as a destination choice, using both the question and its header, and bind only when that intent is present; do not solve this with a denylist of verbs such as “validate.” Blast radius is the shared answer binder and question-tool readers for Claude, Codex, removed-cli, removed-cli, OpenCode, Pi, and Vibe. Proving test: reject the exact validation question and leave state unchanged, while accepting the real Gate 3 destination question including the header-only “Spec folder” case. Value/risk: high value, moderate compatibility risk across answer-tool adapters; final rank pending comparison.",
       "addedAtIteration": 3,
       "sources": [
         "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548-612,2291-2308`",
@@ -222,8 +222,8 @@
         "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:238`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:10-24`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:11-26`",
-        "`.skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:10-29`",
-        "`.skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:118-123`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-answer.mjs:10-29`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs:118-123`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:122`",
         "`.opencode/plugins/system-spec-gate.js:321`",
         "`.vibe/plugins/repo-guards/spec-gate-answer.mjs:46`",
@@ -231,7 +231,7 @@
       ]
     },
     {
-      "id": "finding-4-1-gap-5-cursor-has-no-question-answer-adapter-branch-cursor-hooks-json-already-reg",
+      "id": "finding-4-1-gap-5-cursor-has-no-question-answer-adapter-branch-removed-cli-json-already-reg",
       "text": "**Gap 5 — Cursor has no question-answer adapter branch.** `.cursor/hooks.json` already registers `postToolUse`, but `cursor/post-tool-use.mjs` handles only `Write` and `Shell` before approving every other tool; the Cursor classifier sends only the prompt to `runClassifyGate`. The shared question-answer reader has no Cursor reader, while its existing runtime readers feed `bindQuestionToolAnswers`. This confirms the local omission. It does not confirm whether Cursor emits a question-tool result to `postToolUse`: the public hook contract documents a generic `tool_output`, while the prior probe recorded no observed question answer. Proper fix: capture a redacted Cursor question-tool event fixture first; if that event reaches `postToolUse`, add a Cursor-specific payload reader and route its normalized question/answer pair through the shared binder. If the event is not delivered, no hook-side answer-capture fix is supported and typed replies remain the available path. Blast radius: Cursor's post-tool adapter and its tests, with the shared answer reader/binder touched only if a real payload is observed. Proving test: replay the captured event and assert a valid placement answer binds, while a non-question tool and a result without an answer leave state unchanged. **Rank pending final comparison.** [SOURCE: .cursor/hooks.json:110-124] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/cursor/post-tool-use.mjs:103-149] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs:16-24] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:73-87,157-247] [SOURCE: specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:144] [SOURCE: https://cursor.com/docs/agent/hooks]",
       "addedAtIteration": 4,
       "sources": [
@@ -241,7 +241,7 @@
         "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:73-87,157-247`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-929,2206-2217`",
         "`.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:2025-2116`",
-        "`.skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:74-89`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:74-89`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:22-29`",
         "`specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:144`",
         "`https://cursor.com/docs/agent/hooks`"
@@ -249,7 +249,7 @@
     },
     {
       "id": "finding-4-2-gap-6-report-filtering-depends-on-one-literal-wrapper-in-shared-policy-operatort",
-      "text": "**Gap 6 — report filtering depends on one literal wrapper in shared policy.** `operatorTextOf()` returns prompts unchanged unless they contain `<task-notification>`, then removes only blocks matching that tag; `runClassifyGate()` calls it for all classify requests. A renamed Claude wrapper therefore reaches classification, while the DSH and Pi adapters' history sanitizer only selects the latest user text and strips advisor/history layers. The current report tests construct only the exact `<task-notification>` wrapper. Proper fix: make each runtime adapter pass normalized operator-authored text or explicit prompt-source metadata into the shared core. Parse Claude report provenance at its adapter boundary with fixtures for old and renamed host wrappers; preserve structured role/source information in adapters that provide it. Keep the shared core responsible for the Gate 3 decision, not runtime-specific wrapper names. Blast radius: the shared classify request contract plus Claude, Codex, Cursor, Devin, DSH, Pi, OpenCode, and Vibe classify callers; DSH/Pi history sanitization needs compatibility coverage. Proving test: old and renamed Claude report-only payloads leave state unchanged, mixed operator text still classifies, and structured DSH/Pi inputs retain only the actual operator turn. **Rank pending final comparison.** [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-929,2206-2217] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:2025-2116] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:74-89] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:22-29]",
+      "text": "**Gap 6 — report filtering depends on one literal wrapper in shared policy.** `operatorTextOf()` returns prompts unchanged unless they contain `<task-notification>`, then removes only blocks matching that tag; `runClassifyGate()` calls it for all classify requests. A renamed Claude wrapper therefore reaches classification, while the removed-cli and Pi adapters' history sanitizer only selects the latest user text and strips advisor/history layers. The current report tests construct only the exact `<task-notification>` wrapper. Proper fix: make each runtime adapter pass normalized operator-authored text or explicit prompt-source metadata into the shared core. Parse Claude report provenance at its adapter boundary with fixtures for old and renamed host wrappers; preserve structured role/source information in adapters that provide it. Keep the shared core responsible for the Gate 3 decision, not runtime-specific wrapper names. Blast radius: the shared classify request contract plus Claude, Codex, Cursor, removed-cli, removed-cli, Pi, OpenCode, and Vibe classify callers; removed-cli/Pi history sanitization needs compatibility coverage. Proving test: old and renamed Claude report-only payloads leave state unchanged, mixed operator text still classifies, and structured removed-cli/Pi inputs retain only the actual operator turn. **Rank pending final comparison.** [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-929,2206-2217] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:2025-2116] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:74-89] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:22-29]",
       "addedAtIteration": 4,
       "sources": [
         "`.cursor/hooks.json:110-124`",
@@ -258,7 +258,7 @@
         "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:73-87,157-247`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-929,2206-2217`",
         "`.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:2025-2116`",
-        "`.skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:74-89`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:74-89`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:22-29`",
         "`specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:144`",
         "`https://cursor.com/docs/agent/hooks`"
@@ -320,7 +320,7 @@
     },
     {
       "id": "ruled-out-d1e48d8c5f67",
-      "text": "Missing Cursor hook registration is not the cause: `postToolUse` is already registered. The unresolved dependency is whether the host delivers a question-tool result to that event.",
+      "text": "Missing removed-cli registration is not the cause: `postToolUse` is already registered. The unresolved dependency is whether the host delivers a question-tool result to that event.",
       "contentHash": "d1e48d8c5f67",
       "addedAtIteration": 4
     },

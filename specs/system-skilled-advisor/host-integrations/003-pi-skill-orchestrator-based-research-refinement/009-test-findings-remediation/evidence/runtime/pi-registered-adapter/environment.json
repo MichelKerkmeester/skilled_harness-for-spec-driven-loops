@@ -7,6 +7,6 @@
     "claude": "not-observed",
     "codex": "not-observed",
     "cursor": "dormant-unconfirmed",
-    "devin": "not-observed-current-run"
+    "removed-cli": "not-observed-current-run"
   }
 }

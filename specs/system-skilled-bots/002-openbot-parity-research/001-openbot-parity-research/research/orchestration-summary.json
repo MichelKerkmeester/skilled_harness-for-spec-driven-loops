@@ -5,11 +5,11 @@
   "base_artifact_dir": "specs/system-skilled-bots/002-openbot-parity-research/001-openbot-parity-research/research",
   "total_cli_lineages": 4,
   "frontier_partition": {
-    "devin-1": [
+    "removed-cli-1": [
       "F-1-001",
       "F-1-005"
     ],
-    "devin-2": [
+    "removed-cli-2": [
       "F-1-002",
       "F-1-006"
     ],
@@ -43,14 +43,14 @@
   },
   "lineages": [
     {
-      "label": "devin-1",
+      "label": "removed-cli-1",
       "status": "succeeded",
       "failure_class": null,
       "exit_code": 0,
       "rerun_command": null
     },
     {
-      "label": "devin-2",
+      "label": "removed-cli-2",
       "status": "succeeded",
       "failure_class": null,
       "exit_code": 0,
@@ -74,8 +74,8 @@
   "provider_cost_usd": {
     "total": null,
     "by_lineage": {
-      "devin-1": null,
-      "devin-2": null,
+      "removed-cli-1": null,
+      "removed-cli-2": null,
       "vibe-1": null,
       "vibe-2": null
     }

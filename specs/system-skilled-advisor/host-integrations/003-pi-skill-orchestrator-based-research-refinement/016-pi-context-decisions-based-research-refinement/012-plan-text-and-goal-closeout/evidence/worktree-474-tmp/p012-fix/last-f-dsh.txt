@@ -1,6 +1,6 @@
 ## HANDBACK
 
-Changed [prompt-advisor.mjs](/Users/michelkerkmeester/worktrees/public/474-advisor-pasted-context-and-crash-fallback/.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:89) with the exact requested `cp` command.
+Changed [prompt-advisor.mjs](/Users/michelkerkmeester/worktrees/public/474-advisor-pasted-context-and-crash-fallback/.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:89) with the exact requested `cp` command.
 
 Final changed block:
 
@@ -21,7 +21,7 @@ async function rotateSessionClock(ctx, core, sessionId) {
 }
 ```
 
-No mismatch found: the diff logs when rotation returns `false` for a nonempty session ID. `cmp tmp/p012-fix/dsh.v2.mjs .skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs` exited 0. Tests, typecheck, and build were not run; the run context assigns them to the conductor.
+No mismatch found: the diff logs when rotation returns `false` for a nonempty session ID. `cmp tmp/p012-fix/removed-cli.v2.mjs .skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs` exited 0. Tests, typecheck, and build were not run; the run context assigns them to the conductor.
 
 The file is modified and uncommitted on `worktrees/474-advisor-pasted-context-and-crash-fallback`. Current worktree status lists other modified paths; I left them untouched.
 

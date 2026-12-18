@@ -107,7 +107,7 @@ Go deeper, test what they assumed, or cover a surface they missed.
 - Pi's `message_end` replacement (the only other modifier surface, pi docs `extensions.md:621` per iteration 2) has an operator-side workaround iteration 2 did not test: append the ask to the finalized message so the human sees a question the model never asked. Mechanically available. Refused this pass on **authorship integrity** — the replacement attributes speech to the model, and the operator would answer a question composed by a heuristic — plus it still cannot compute "should have asked." Recorded as candidate NC-C below.
 ## 4. NEW CANDIDATES
 - *Event:* `PostToolUse`/`tool_result` on Write|Edit, all six runtimes (`post-edit-quality/README.md:26`).
-- *Runtimes:* 6 fire, **3 deliver** — Cursor `agent_message` (`:69`), Pi tool-result content (`:70`), OpenCode transform drain (`:71`); **3 stdout-only** — Claude (`:66`), Codex (`:67`), Devin (`:68`), where the repo's own words are "not model context in normal use." (Correction to `injection-contract.md:204`, which names only Claude/Devin; Codex shares the shape.)
+- *Runtimes:* 6 fire, **3 deliver** — Cursor `agent_message` (`:69`), Pi tool-result content (`:70`), OpenCode transform drain (`:71`); **3 stdout-only** — Claude (`:66`), Codex (`:67`), removed-cli (`:68`), where the repo's own words are "not model context in normal use." (Correction to `injection-contract.md:204`, which names only Claude/removed-cli; Codex shares the shape.)
 - *Silence:* findings only. The router returns at most one checker per edit (`:16`) and every no-finding path is silence (`:128-129`); the comment-hygiene checker fires only on actual violations.
 - *Wrong-fire cost:* low — specific file:line findings, redacted (`:56`), line-level escape (`hygiene-ok`), warn-only, kill-switch `SK_CODE_POST_EDIT_QUALITY_DISABLED` (`:115`).
 - *Portability:* the payload is produced by the shared runtime-neutral core (`lib/post-edit-router.cjs`, `:99`); the change is 3 adapter transports in skill-owned code, adding no new cross-repo path references. Nothing here reads the rule corpus.
@@ -154,7 +154,7 @@ Go deeper, test what they assumed, or cover a surface they missed.
 
 ### Iteration 5
 ## 1. EVENT SURFACE
-- Cursor's confirmed-but-unwired set: `beforeReadFile`, `afterFileEdit`, `afterAgentThought`, `subagentStart`, `subagentStop`, `postToolUseFailure`, `afterMCPExecution`, `afterAgentResponse` — "No current repository guard consumes these events" (cursor README `:31-38`, documented names at `cli-cursor/references/hook-contract.md:71`).
+- Cursor's confirmed-but-unwired set: `beforeReadFile`, `afterFileEdit`, `afterAgentThought`, `subagentStart`, `subagentStop`, `postToolUseFailure`, `afterMCPExecution`, `afterAgentResponse` — "No current repository guard consumes these events" (cursor README `:31-38`, documented names at `removed-cli/references/hook-contract.md:71`).
 - Claude's `PermissionRequest` — acknowledged and deliberately unclaimed as duplicative (`coverage-rationale.md:74`).
 - Pi: ~25 of 33 events unregistered; the repo has already tested the ones with candidate-shaped payloads (`agent_end` iteration 1, `message_end` NC-C, pre-compact NC-D).
 - Session-end on every editor + Pi: fires, injects nothing, by design (`injection-contract.md:220-224`; session-lifecycle README `:45`).
@@ -163,11 +163,11 @@ Go deeper, test what they assumed, or cover a surface they missed.
 - *Before the final message is composed* — prompt-time (closed class) and tool-time. Tool-time is the only live corridor: the model composes its final message after its last tool result. But at any tool event the "this turn will end with a completion claim" predicate is **definitionally undecidable** — the sentinel's own trigger is a property of the finished text (`completion/README.md:31`), not of any tool event. Key it there and it is the every-tool-call constant the retired directives were (`injection-contract.md:54`).
 ## 3. IDEA TWO — structured question triggering
 ## 4. NEW CANDIDATES
-- *Event/runtimes:* Devin `PermissionRequest` (live, [BLOCK], `injection-contract.md:246-250`); Claude `PermissionRequest` (exposed, deliberately unclaimed, `coverage-rationale.md:74`). Codex fires no permission event; Pi has no separate approval event; Cursor's consent moment is `preToolUse`, already covered (cursor README `:30`). Partial by construction.
+- *Event/runtimes:* removed-cli `PermissionRequest` (live, [BLOCK], `injection-contract.md:246-250`); Claude `PermissionRequest` (exposed, deliberately unclaimed, `coverage-rationale.md:74`). Codex fires no permission event; Pi has no separate approval event; Cursor's consent moment is `preToolUse`, already covered (cursor README `:30`). Partial by construction.
 - *Payload:* `AGENTS.md:164` — "Name the rollback, stop for yes" — surfaced at the approval prompt.
 - *Silence:* only when a permission is actually requested; rare and discrete. Good.
 - *Wrong-fire cost:* low (operator-facing prompt text).
-- *Bar side — retired.* The model's obligation is to name the rollback *before composing the call*; by permission time the call exists, and the operator already sees it. Devin's existing adapter composes allow/deny for this exact event from the same cores (`injection-contract.md:248`). The payload's action window closed one step earlier, same lateness test as Idea One.
+- *Bar side — retired.* The model's obligation is to name the rollback *before composing the call*; by permission time the call exists, and the operator already sees it. removed-cli's existing adapter composes allow/deny for this exact event from the same cores (`injection-contract.md:248`). The payload's action window closed one step earlier, same lateness test as Idea One.
 - *Deciding test:* action window + existing owner.
 - *Event/runtimes:* Cursor documents `subagentStart`/`subagentStop` as exposed and **unwired** (cursor README `:38`; `hook-contract.md:71`); no other runtime has a named child-completion hook in the registry. The deployment guards are dispatch-side only (`.claude/settings.json:38-57`; `coverage-rationale.md:76-78`), so a returned child arrives as an ordinary tool result everywhere else. Partial answer, stated.
 - *Payload:* `AGENTS.md:245` — a sub-agent's "COMPLETE" is a claim about itself until something you ran confirms it.

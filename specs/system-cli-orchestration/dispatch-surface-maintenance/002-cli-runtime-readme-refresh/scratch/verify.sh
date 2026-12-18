@@ -151,8 +151,8 @@ authorized() {
   case "$1" in
     .skilled/skills/system-cli-orchestration/cli-claude-code/README.md|\
     .skilled/skills/system-cli-orchestration/cli-codex/README.md|\
-    .skilled/skills/system-cli-orchestration/cli-cursor/README.md|\
-    .skilled/skills/system-cli-orchestration/cli-devin/README.md|\
+    .skilled/skills/system-cli-orchestration/removed-cli/README.md|\
+    .skilled/skills/system-cli-orchestration/removed-cli/README.md|\
     .skilled/skills/system-cli-orchestration/cli-hermes/README.md|\
     .skilled/skills/system-cli-orchestration/cli-opencode/README.md|\
     .skilled/skills/system-cli-orchestration/cli-pi/README.md|\

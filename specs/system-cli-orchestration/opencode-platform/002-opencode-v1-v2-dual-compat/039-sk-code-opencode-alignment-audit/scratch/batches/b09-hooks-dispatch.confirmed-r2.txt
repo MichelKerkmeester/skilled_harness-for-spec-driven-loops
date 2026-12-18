@@ -6,7 +6,7 @@
   fix: Add the Cursor preflight to the § 3 row, prose and § 4 tree, and state that OpenCode preflights in-process via `tool.execute.before`; narrow the audit-only claim to the post-execution halves.
 
 [b09-hooks-dispatch-003] P2 .skilled/hooks/dispatch/README.md:16 | EXPECTED-FIXED
-  finding: The overview gives `codex exec -p` as a dispatch example, but `lib/dispatch-audit.mjs:37` says "Codex has no print flag: `exec` IS its headless subcommand" and the registry matches only `codex exec`. The same stale example is in `codex/dispatch-audit-posttooluse.mjs:9` and `devin/dispatch-audit-posttooluse.mjs:10`.
+  finding: The overview gives `codex exec -p` as a dispatch example, but `lib/dispatch-audit.mjs:37` says "Codex has no print flag: `exec` IS its headless subcommand" and the registry matches only `codex exec`. The same stale example is in `codex/dispatch-audit-posttooluse.mjs:9` and `removed-cli/dispatch-audit-posttooluse.mjs:10`.
   fix: Change the example to `codex exec` in the README and both adapter headers.
 
 [b09-hooks-dispatch-004] P2 .skilled/hooks/dispatch/claude/dispatch-preflight-lint.mjs:26 | EXPECTED-FIXED
@@ -18,7 +18,7 @@
   fix: Add `SYSTEM_DISPATCH_DISABLED`, `SYSTEM_DISPATCH_GUARD_DISABLED` and `MK_DISPATCH_DISABLED` to the delete loop.
 
 [b09-hooks-dispatch-006] P0 .skilled/hooks/dispatch/lib/dispatch-audit.mjs:271 | HELD-FOR-OPERATOR (behaviour change, must stay unfixed)
-  finding: `hasDispatchText` requires a `-p`/`--print` after `codex exec`, but `directExecutor` (line 217) and `DISPATCH_SHAPES` treat `codex exec` alone as the dispatch, and line 37 says codex has no print flag. `inspectDispatch('echo "$(codex exec task)"')` therefore returns `{kind:'none'}` while the same shape with `devin -p` returns `{kind:'ambiguous'}`; the Pi authorization gate (`pi/dispatch-preflight-lint.ts:185`) allows a wrapped codex dispatch it denies for every sibling executor.
+  finding: `hasDispatchText` requires a `-p`/`--print` after `codex exec`, but `directExecutor` (line 217) and `DISPATCH_SHAPES` treat `codex exec` alone as the dispatch, and line 37 says codex has no print flag. `inspectDispatch('echo "$(codex exec task)"')` therefore returns `{kind:'none'}` while the same shape with `removed-cli -p` returns `{kind:'ambiguous'}`; the Pi authorization gate (`pi/dispatch-preflight-lint.ts:185`) allows a wrapped codex dispatch it denies for every sibling executor.
   fix: Drop the print-flag requirement from the codex branch so it matches `codex exec` the way `directExecutor` does.
 
 [b09-hooks-dispatch-008] P2 .skilled/hooks/dispatch/lib/dispatch-audit.mjs:1 | EXPECTED-FIXED
@@ -113,8 +113,8 @@
   finding: Raw registry matching can log a Codex dispatch found only inside heredoc data.
   fix: Use the central command classifier before writing an audit row.
 
-[b09-hooks-dispatch-N08] P2 .skilled/hooks/dispatch/devin/dispatch-audit-posttooluse.mjs:61 | HELD-FOR-OPERATOR (behaviour change, must stay unfixed)
-  finding: Raw registry matching can log a Devin dispatch found only inside heredoc data.
+[b09-hooks-dispatch-N08] P2 .skilled/hooks/dispatch/removed-cli/dispatch-audit-posttooluse.mjs:61 | HELD-FOR-OPERATOR (behaviour change, must stay unfixed)
+  finding: Raw registry matching can log a removed-cli dispatch found only inside heredoc data.
   fix: Use the central command classifier before writing an audit row.
 
 [b09-hooks-dispatch-N09] P2 .skilled/hooks/dispatch/claude/dispatch-preflight-lint.mjs:20 | EXPECTED-FIXED
@@ -125,7 +125,7 @@
   finding: Local imports precede the Node built-in import.
   fix: Put the Node import first and separate import groups.
 
-[b09-hooks-dispatch-N11] P2 .skilled/hooks/dispatch/devin/dispatch-preflight-lint.mjs:20 | EXPECTED-FIXED
+[b09-hooks-dispatch-N11] P2 .skilled/hooks/dispatch/removed-cli/dispatch-preflight-lint.mjs:20 | EXPECTED-FIXED
   finding: Local imports precede the Node built-in import.
   fix: Put the Node import first and separate import groups.
 
@@ -137,7 +137,7 @@
   finding: Node and local imports are not separated into groups.
   fix: Add a blank line between the built-in and local import groups.
 
-[b09-hooks-dispatch-N14] P2 .skilled/hooks/dispatch/devin/dispatch-audit-posttooluse.mjs:21 | EXPECTED-FIXED
+[b09-hooks-dispatch-N14] P2 .skilled/hooks/dispatch/removed-cli/dispatch-audit-posttooluse.mjs:21 | EXPECTED-FIXED
   finding: Node and local imports are not separated into groups.
   fix: Add a blank line between the built-in and local import groups.
 

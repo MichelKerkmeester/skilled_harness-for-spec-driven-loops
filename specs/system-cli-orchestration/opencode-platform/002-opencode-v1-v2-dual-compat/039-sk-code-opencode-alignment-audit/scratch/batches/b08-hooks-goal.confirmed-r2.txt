@@ -42,7 +42,7 @@
   finding: Current-session CLI actions accept an omitted `--workspace` and silently use `process.cwd()`, contrary to README §2’s required scope and risking state under the wrong workspace.
   fix: Require explicit `--workspace` for current-session actions and cover omission in a CLI test.
 
-[b08-hooks-goal-N02] P2 .skilled/hooks/goal/devin/goal-devin.test.mjs:72 | EXPECTED-FIXED
-  finding: The Devin hook test checks the block prefix but not the runtime-specific role label passed by the adapter.
-  fix: Assert that `additionalContext` contains the Devin role line.
+[b08-hooks-goal-N02] P2 .skilled/hooks/goal/removed-cli/goal-removed-cli.test.mjs:72 | EXPECTED-FIXED
+  finding: The removed-cli hook test checks the block prefix but not the runtime-specific role label passed by the adapter.
+  fix: Assert that `additionalContext` contains the removed-cli role line.
 

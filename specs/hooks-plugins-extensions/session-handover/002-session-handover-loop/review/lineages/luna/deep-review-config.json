@@ -1,5 +1,5 @@
 {
-  "topic": "Review whether automatic in-session handover fires on Claude Code, Pi, OpenCode, Codex, and Hermes, including linked .skilled repositories; review Cursor and Devin command-only handoff paths.",
+  "topic": "Review whether automatic in-session handover fires on Claude Code, Pi, OpenCode, Codex, and Hermes, including linked .skilled repositories; review Cursor and removed-cli command-only handoff paths.",
   "sessionId": "fanout-luna-1792514860659-ivxs3k",
   "parentSessionId": null,
   "lineageMode": "new",

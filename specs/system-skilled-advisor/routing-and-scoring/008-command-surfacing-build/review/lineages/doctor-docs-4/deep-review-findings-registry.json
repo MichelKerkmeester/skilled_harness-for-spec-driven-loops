@@ -320,7 +320,7 @@
         ".codex/prompts/create-sk-skill.md",
         ".cursor/commands/create-sk-skill.md",
         ".pi/prompts/create-sk-skill.md",
-        ".dsh/prompts/create-sk-skill.md"
+        ".removed-cli/prompts/create-sk-skill.md"
       ],
       "bugClass": "cross_runtime_parity",
       "disposition": "ruled_out",
@@ -330,8 +330,8 @@
         ".cursor/commands/create-sk-skill.md",
         ".codex/prompts/create-sk-skill.md",
         ".pi/prompts/create-sk-skill.md",
-        ".dsh/prompts/create-sk-skill.md",
-        ".devin/config.json",
+        ".removed-cli/prompts/create-sk-skill.md",
+        ".removed-cli/config.json",
         ".claude/agents/markdown.md",
         ".codex/agents/markdown.toml"
       ],
@@ -512,7 +512,7 @@
         ".codex/prompts/create-sk-skill.md",
         ".cursor/commands/create-sk-skill.md",
         ".pi/prompts/create-sk-skill.md",
-        ".dsh/prompts/create-sk-skill.md"
+        ".removed-cli/prompts/create-sk-skill.md"
       ],
       "bugClass": "cross_runtime_parity",
       "disposition": "ruled_out",
@@ -522,8 +522,8 @@
         ".cursor/commands/create-sk-skill.md",
         ".codex/prompts/create-sk-skill.md",
         ".pi/prompts/create-sk-skill.md",
-        ".dsh/prompts/create-sk-skill.md",
-        ".devin/config.json",
+        ".removed-cli/prompts/create-sk-skill.md",
+        ".removed-cli/config.json",
         ".claude/agents/markdown.md",
         ".codex/agents/markdown.toml"
       ],
@@ -726,7 +726,7 @@
           ".cursor/commands/create-sk-skill.md",
           ".codex/prompts/create-sk-skill.md",
           ".pi/prompts/create-sk-skill.md",
-          ".dsh/prompts/create-sk-skill.md"
+          ".removed-cli/prompts/create-sk-skill.md"
         ],
         "findingRefs": [],
         "gateClass": "advisory",

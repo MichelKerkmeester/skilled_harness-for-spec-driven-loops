@@ -192,7 +192,7 @@
     ".skilled/hooks/dispatch/lib/opencode-version.mjs",
     ".skilled/package.json",
     ".skilled/skills/system-cli-orchestration/cli-claude-code/references/claude-tools.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/references/providers-and-models.md",
+    ".skilled/skills/system-cli-orchestration/removed-cli/references/providers-and-models.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/README.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/SKILL.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/assets/prompt-quality-card.md",

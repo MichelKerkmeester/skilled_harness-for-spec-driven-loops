@@ -92,7 +92,7 @@ index 5941051444..289e6998fc 100644
 +      opencode: 'opencode_goal({ action: "bind", packetPath: spec_path })'
 +      pi: 'node .opencode/hooks/goal/bin/goal.cjs bind <spec_path> --runtime Pi --session <native session id> --workspace <repo root>'
 +      cursor: "injection-only; report the objective for the operator to set, do not fabricate a call"
-+      devin: "injection-only; report the objective for the operator to set, do not fabricate a call"
++      removed-cli: "injection-only; report the objective for the operator to set, do not fabricate a call"
 +      claude-code: "native goal command; render the durable slice, frontmatter excluded, and ask the operator to set it"
 +      codex: "native goal command; render the durable slice, frontmatter excluded, and ask the operator to set it"
 +    resend:
@@ -150,7 +150,7 @@ index 2901c479b5..0d305e822d 100644
 +      opencode: 'opencode_goal({ action: "bind", packetPath: spec_path })'
 +      pi: 'node .opencode/hooks/goal/bin/goal.cjs bind <spec_path> --runtime Pi --session <native session id> --workspace <repo root>'
 +      cursor: "injection-only; report the objective for the operator to set, do not fabricate a call"
-+      devin: "injection-only; report the objective for the operator to set, do not fabricate a call"
++      removed-cli: "injection-only; report the objective for the operator to set, do not fabricate a call"
 +      claude-code: "native goal command; render the durable slice, frontmatter excluded, and ask the operator to set it"
 +      codex: "native goal command; render the durable slice, frontmatter excluded, and ask the operator to set it"
 +    resend:
@@ -208,7 +208,7 @@ index 845bf35656..2d6a24a69d 100644
 +      opencode: 'opencode_goal({ action: "bind", packetPath: spec_path })'
 +      pi: 'node .opencode/hooks/goal/bin/goal.cjs bind <spec_path> --runtime Pi --session <native session id> --workspace <repo root>'
 +      cursor: "injection-only; report the objective for the operator to set, do not fabricate a call"
-+      devin: "injection-only; report the objective for the operator to set, do not fabricate a call"
++      removed-cli: "injection-only; report the objective for the operator to set, do not fabricate a call"
 +      claude-code: "native goal command; render the durable slice, frontmatter excluded, and ask the operator to set it"
 +      codex: "native goal command; render the durable slice, frontmatter excluded, and ask the operator to set it"
 +    resend:
@@ -246,7 +246,7 @@ index 14ed37d124..dcc3ee6737 100644
  ---
  title: "Goal Hooks: Session-Isolated Cross-Runtime Goals"
 -description: "Session-scoped goal storage, native runtime bindings, explicit legacy quarantine, and verification for Pi and Cursor."
-+description: "Packet-bound goals: the packet goal.md is the directive, a per-session record holds the pointer and liveness, and Pi, Cursor, Devin and OpenCode inject the stripped durable slice."
++description: "Packet-bound goals: the packet goal.md is the directive, a per-session record holds the pointer and liveness, and Pi, Cursor, removed-cli and OpenCode inject the stripped durable slice."
  trigger_phrases:
    - "cross-runtime goal core"
    - "goal manage cli"
@@ -273,7 +273,7 @@ index 14ed37d124..dcc3ee6737 100644
  The canonical scope digest hashes the unambiguous JSON serialization of the resolved repository root, runtime, and native session id. Raw identities never appear in filenames or aggregate diagnostics. State files use mode `0600`; created directories use mode `0700`; writes use a temporary file, `fsync`, and atomic rename. Lifecycle mutations take cross-process filesystem locks. The previous runtime-plus-session-digest layout is adopted only under the matching workspace-default state root, where ownership is unambiguous.
  
 -**Manage CLI.** `bin/goal.cjs` is a thin router over the core for runtimes with no plugin tool surface. Current-session actions (`set`, `show`, `history`, `clear`, `complete`, `pause`, `resume`) require `--runtime`, `--session`, and `--workspace`. `doctor` and `health` are aggregate-only (counts and legacy classification, no raw identities). Legacy actions are explicit: `legacy-inspect` (non-mutating classification), `legacy-migrate` (bind a valid legacy record to this exact native session: refuses an occupied target, never replaces another session's goal, moves the singleton to `.archive/.legacy/` only after the scoped record is written), and `legacy-archive` (preserve bytes without assigning an owner). Malformed legacy data cannot migrate; it can only be inspected and archived.
-+**Packet binding.** `bind <packet-path>` resolves the path inside the workspace, refuses anything outside it or without a `goal.md`, derives the operator copy (the pointer first, the binding sentence when the packet is phased, then the completion criteria copied out) and stores the pointer. `resent` records the current durable-slice hash so the reminder stops; `resendPending` compares that hash with the file, and a log append or a reflow never changes it while a decision, binding row or criterion does. `log` appends one row to the packet's progress table under a per-packet lock, keyed on the packet's real path and held under the workspace's own state root so two sessions with different state directories still serialize, and refuses any write that would alter the durable slice; a CRLF document keeps CRLF. `unbind` drops the pointer and keeps the record. `packet <path>` is a session-free read of a packet's slice, hash and size. Adapters append `renderResendReminder()` to the injection while the copy is behind: one line, never a block, naming the exact command on that runtime that records the resend (`/goal-pi resent`, `/goal-opencode resent`, or the scoped CLI line on Cursor and Devin). `show` reports `packet_state=bound|missing|unbound`, with a hint when the bound document is gone, and a text `set` past 4000 characters reports the truncation instead of clamping silently.
++**Packet binding.** `bind <packet-path>` resolves the path inside the workspace, refuses anything outside it or without a `goal.md`, derives the operator copy (the pointer first, the binding sentence when the packet is phased, then the completion criteria copied out) and stores the pointer. `resent` records the current durable-slice hash so the reminder stops; `resendPending` compares that hash with the file, and a log append or a reflow never changes it while a decision, binding row or criterion does. `log` appends one row to the packet's progress table under a per-packet lock, keyed on the packet's real path and held under the workspace's own state root so two sessions with different state directories still serialize, and refuses any write that would alter the durable slice; a CRLF document keeps CRLF. `unbind` drops the pointer and keeps the record. `packet <path>` is a session-free read of a packet's slice, hash and size. Adapters append `renderResendReminder()` to the injection while the copy is behind: one line, never a block, naming the exact command on that runtime that records the resend (`/goal-pi resent`, `/goal-opencode resent`, or the scoped CLI line on Cursor and removed-cli). `show` reports `packet_state=bound|missing|unbound`, with a hint when the bound document is gone, and a text `set` past 4000 characters reports the truncation instead of clamping silently.
 +
 +**Manage CLI.** `bin/goal.cjs` is a thin router over the core for runtimes with no plugin tool surface. Current-session actions (`set`, `bind`, `unbind`, `resent`, `log`, `show`, `history`, `clear`, `complete`, `pause`, `resume`) require `--runtime`, `--session`, and `--workspace`; `packet` needs only `--workspace`. A rebind to a different packet archives the prior record. `doctor` and `health` are aggregate-only (counts and legacy classification, no raw identities). Legacy actions are explicit: `legacy-inspect` (non-mutating classification), `legacy-migrate` (bind a valid legacy record to this exact native session: refuses an occupied target, never replaces another session's goal, moves the singleton to `.archive/.legacy/` only after the scoped record is written), and `legacy-archive` (preserve bytes without assigning an owner). Malformed legacy data cannot migrate; it can only be inspected and archived.
  
@@ -287,15 +287,15 @@ index 14ed37d124..dcc3ee6737 100644
 -| **OpenCode** | `.opencode/plugins/opencode-goal.js` (mirrored at `opencode/`) | Native OpenCode plugin, outside this core | Owns per-OpenCode-session files, token accounting, lifecycle events | Native `/goal-opencode` tools, native verifier, guarded continuation. A separate implementation that shares the kill switch and state-directory contract but does not import this core. |
 -| **Claude** | — | — | — | `by-design`: goal state ships only on native session-bound goal surfaces. No adapter in this core. |
 -| **Codex** | — | — | — | `by-design`: same. No adapter. |
--| **Devin** | — | — | — | `by-design`: same. No adapter. |
+-| **removed-cli** | — | — | — | `by-design`: same. No adapter. |
 +| **Cursor** | `cursor/goal-inject.mjs` | `sessionStart` only | `session_id` then `conversation_id` fallback; `workspace_roots[0]` for workspace | `{permission: 'allow', agent_message: brief + reminder}`. Injection-only: management needs identity the prompt command does not carry, so `/goal-cursor` answers only `packet <path>`, a session-free read. No mid-session refresh, no verify/continue. Model-visibility is recorded-evidence, not a proven end-to-end guarantee. |
-+| **Devin** | `devin/goal-inject.mjs` | `SessionStart` + `UserPromptSubmit` in `.devin/hooks.v1.json` | `session_id`; `cwd` or `DEVIN_PROJECT_DIR` for workspace | `{hookSpecificOutput: {hookEventName, additionalContext: brief + reminder}}`. Injection-only: the repository exposes no Devin prompt-command surface. |
++| **removed-cli** | `removed-cli/goal-inject.mjs` | `SessionStart` + `UserPromptSubmit` in `.removed-cli/hooks.v1.json` | `session_id`; `cwd` or `DEVIN_PROJECT_DIR` for workspace | `{hookSpecificOutput: {hookEventName, additionalContext: brief + reminder}}`. Injection-only: the repository exposes no removed-cli prompt-command surface. |
 +| **OpenCode** | `.opencode/plugins/opencode-goal.js` (mirrored at `opencode/`) | Native OpenCode plugin, outside this core | Owns per-OpenCode-session files, token accounting, lifecycle events | Native `/goal-opencode` tools with `bind`, `resent` and `packet`, native verifier, guarded continuation. A separate implementation that shares the kill switch, the state-directory contract and `lib/goal-slice.cjs`. |
 +| **Claude** | — | native goal command | — | Keeps its host goal command. The speckit workflows render the parent goal's durable slice, frontmatter excluded, and hand it over to be set; the `AGENTS.md` goal posture row binds the agent on every turn. |
 +| **Codex** | — | native goal command | — | Same as Claude. |
  
 -A runtime is not called fully supported unless injection and management bind the same native current-session identity. Cursor therefore remains injection-only, and its `/goal-cursor` prompt fails closed instead of invoking an unbound CLI. Pi is the only runtime here with both injection and management bound to the same native identity, plus a heuristic verify surface.
-+A runtime is not called fully supported unless injection and management bind the same native current-session identity. Cursor and Devin therefore remain injection-only, and `/goal-cursor` fails closed for anything but the packet read. Pi and OpenCode bind injection and management to the same native identity; Pi also carries a heuristic verify surface.
++A runtime is not called fully supported unless injection and management bind the same native current-session identity. Cursor and removed-cli therefore remain injection-only, and `/goal-cursor` fails closed for anything but the packet read. Pi and OpenCode bind injection and management to the same native identity; Pi also carries a heuristic verify surface.
  
  OpenCode's real plugin cannot live in this tree because its loader globs `.opencode/plugins/` by a flat pattern, so `opencode/opencode-goal.js` is a browsability-only symlink back into that folder and nothing loads through it. Pi loads in the other direction: the real `pi/goal-context.ts` lives here, and `.pi/extensions/` holds the relative symlink Pi discovers.
  
@@ -314,7 +314,7 @@ index 14ed37d124..dcc3ee6737 100644
  |   `-- goal.test.cjs              # CLI binding, privacy, concurrency, legacy action coverage
 -+-- cursor/   goal-inject.mjs       # sessionStart-only injection
 ++-- cursor/   goal-inject.mjs       # sessionStart-only injection plus the resend reminder
-++-- devin/    goal-inject.mjs       # SessionStart + UserPromptSubmit injection plus the resend reminder
+++-- removed-cli/    goal-inject.mjs       # SessionStart + UserPromptSubmit injection plus the resend reminder
  +-- pi/       goal-context.ts       # Pi native lifecycle + /goal-pi command (real file; `.pi/extensions/` symlinks to it)
  `-- opencode/ opencode-goal.js      # browsability symlink -> ../../../plugins/opencode-goal.js
  ```
@@ -329,7 +329,7 @@ index 14ed37d124..dcc3ee6737 100644
  | `pi/goal-context.ts` | Pi native lifecycle binding. Registers `/goal-pi`, injects on `input`, restores on `session_start`, verifies on `turn_end`. Dynamic-imports the core (supports both canonical and discovery-symlink paths). |
 -| `cursor/goal-inject.mjs` | Cursor `sessionStart`-only injection. Reads the active goal, renders the brief, returns it as `agent_message`. Fails open unconditionally. |
 +| `cursor/goal-inject.mjs` | Cursor `sessionStart`-only injection. Reads the active goal, renders the brief and the resend reminder, returns them as `agent_message`. Fails open unconditionally. |
-+| `devin/goal-inject.mjs` | Devin `SessionStart` and `UserPromptSubmit` injection. Same brief and reminder, returned as `additionalContext` in Devin's `hookSpecificOutput` envelope. Fails open to `{}`. |
++| `removed-cli/goal-inject.mjs` | removed-cli `SessionStart` and `UserPromptSubmit` injection. Same brief and reminder, returned as `additionalContext` in removed-cli's `hookSpecificOutput` envelope. Fails open to `{}`. |
  | `lib/goal-core.test.cjs`, `bin/goal.test.cjs` | Core, lifecycle, concurrency, legacy, hardening, CLI binding, privacy, and legacy action coverage. |
  
 -`.opencode/plugins/opencode-goal.js` is the OpenCode-native plugin; it is a separate implementation that shares the kill switch and state directory but does not import this core.
@@ -344,7 +344,7 @@ index 14ed37d124..dcc3ee6737 100644
 -| Imports | The core imports Node builtins only and `../../shared/hook-flags.cjs`. Adapters import `../lib/goal-core.cjs` (Cursor via `createRequire`; Pi via dynamic `import`). Nothing imports the OpenCode plugin. |
 -| Scope | Every read or mutation resolves a composite `workspace + runtime + native session id` scope. No default session, no process-global current-goal pointer. Missing identity → no goal on read, stable error on mutation. |
 -| State | Atomic writes (temp + fsync + rename), mode 0600 files / 0700 dirs, cross-process filesystem locks. Raw identities never appear in filenames or aggregate diagnostics. |
-+| Imports | The core imports Node builtins, `../../shared/hook-flags.cjs` and `./goal-slice.cjs`. Adapters import `../lib/goal-core.cjs` (Cursor and Devin via `createRequire`; Pi via dynamic `import`). The OpenCode plugin imports `goal-slice.cjs` only. Nothing imports the plugin. |
++| Imports | The core imports Node builtins, `../../shared/hook-flags.cjs` and `./goal-slice.cjs`. Adapters import `../lib/goal-core.cjs` (Cursor and removed-cli via `createRequire`; Pi via dynamic `import`). The OpenCode plugin imports `goal-slice.cjs` only. Nothing imports the plugin. |
 +| Scope | Every read or mutation resolves a composite `workspace + runtime + native session id` scope. No default session, no process-global current-goal pointer. Missing identity → no goal on read, stable error on mutation. A packet is shared content; which packet a session is bound to is per-session state. |
 +| Directive | The bound packet's `goal.md` is the source. Tooling writes only its log, below the durable slice, and only through the locked append. Decisions, binding rows and criteria are the operator's to change, and every change is resent in chat with the frontmatter stripped. |
 +| State | Atomic writes (temp + fsync + rename), mode 0600 files / 0700 dirs, cross-process filesystem locks. Record locks live in the session's state dir; packet-log locks live under the workspace's default state root and are keyed on the packet's real path, so an alias and its target, and two sessions with different state dirs, all contend on one lock. Raw identities never appear in filenames or aggregate diagnostics. |
@@ -361,7 +361,7 @@ index 14ed37d124..dcc3ee6737 100644
    .opencode/hooks/goal/pi/goal-pi.test.mjs \
 -  .opencode/hooks/goal/cursor/goal-cursor.test.mjs
 +  .opencode/hooks/goal/cursor/goal-cursor.test.mjs \
-+  .opencode/hooks/goal/devin/goal-devin.test.mjs
++  .opencode/hooks/goal/removed-cli/goal-removed-cli.test.mjs
  ```
  
  Expected result: all tests pass.
@@ -570,7 +570,7 @@ index 7ef2b6bc7f..7be2efa5af 100644
  ## 8. CROSS-RUNTIME RELATIONSHIP
  
 -This plugin is the OpenCode-native goal system. Cursor and Pi reach the same passive-goal behavior through a runtime-neutral sibling under `.opencode/hooks/goal/` — not this plugin.
-+This plugin is the OpenCode-native goal system. Cursor, Pi and Devin reach the same passive-goal behavior through a runtime-neutral sibling under `.opencode/hooks/goal/`, not this plugin. Both implementations read the bound packet through one module, `.opencode/hooks/goal/lib/goal-slice.cjs`, so a goal bound on one runtime renders the same slice on another.
++This plugin is the OpenCode-native goal system. Cursor, Pi and removed-cli reach the same passive-goal behavior through a runtime-neutral sibling under `.opencode/hooks/goal/`, not this plugin. Both implementations read the bound packet through one module, `.opencode/hooks/goal/lib/goal-slice.cjs`, so a goal bound on one runtime renders the same slice on another.
  
  **State model.** `opencode-goal` keeps per-OpenCode-session state and native token accounting under `<full-sha256-of-session-id>.json`. Valid files from the earlier reversible hex-key format migrate lazily on active reads, injection, orphan sweeps, and history access; occupied digest targets remain authoritative. The sibling core hashes the unambiguous serialization of repository root, runtime, and native session id into one opaque `<full-sha256>.json` basename with a matching archive namespace. Its legacy `active-goal.json` is diagnostic-only and never supplies prompt injection. Cross-runtime usage accounting remains `turn-count-estimate` because these adapters do not expose OpenCode's native token feed.
  
@@ -582,7 +582,7 @@ index 7ef2b6bc7f..7be2efa5af 100644
 -| Claude Code | No sibling-core adapter | No repository command; live native capability unverified here | Outside this contract |
 -| Codex | None | None | None |
 +| Cursor | Session-bound `sessionStart` hook, with the resend reminder | `/goal-cursor packet <path>` only; binding needs identity the command lacks | Turn touch only; no continuation |
-+| Devin | `SessionStart` + `UserPromptSubmit` hook, with the resend reminder | None; the repository exposes no Devin command surface | Turn touch only |
++| removed-cli | `SessionStart` + `UserPromptSubmit` hook, with the resend reminder | None; the repository exposes no removed-cli command surface | Turn touch only |
 +| Claude Code | Native host goal command | Native; the speckit workflows render the stripped durable slice to set | Outside this contract |
 +| Codex | Native host goal command | Same as Claude Code | Outside this contract |
  
@@ -1676,7 +1676,7 @@ index 3c5538bfe5..4ee36d928f 100644
  |---|---|---|
 -| `<session-id-hex>.json` | Formatted JSON object | Stores one session goal. Fields include `sessionId`, `goalId`, `objective`, `goalPrompt`, `promptEnhancement`, `status`, budget and usage counters, timestamps, continuation state and verifier results. |
 +| `<session-id-hex>.json` | Formatted JSON object | Stores one session goal. Fields include `sessionId`, `goalId`, `objective`, `goalPrompt`, `promptEnhancement`, `status`, budget and usage counters, timestamps, continuation state and verifier results, plus the packet fields `packetPath`, `workspace`, `boundAtMs` and `lastResentSliceHash` when the session is bound. |
-+| `<sha256-of-workspace-runtime-session>.json` | Formatted JSON object | The runtime-neutral core's record for Pi, Cursor and Devin sessions, same packet fields, keyed by the composite scope. |
++| `<sha256-of-workspace-runtime-session>.json` | Formatted JSON object | The runtime-neutral core's record for Pi, Cursor and removed-cli sessions, same packet fields, keyed by the composite scope. |
 +| `.locks/<sha256>.lock/` | Directory | Cross-process locks: record mutations keyed by session scope, and packet log appends keyed by the packet's real path. Packet-log locks always live under this workspace-default root, whatever state directory a session was given, so every session appending to one packet contends here. |
  | `.continuation.log` | JSON Lines | Records continuation decisions with `ts`, `sid`, `goalId`, `decision`, `reason` and `autoTurnsUsed`. |
  | `.goal-events.log` | JSON Lines | Records debug and persistence events when goal debugging is enabled. |
@@ -1712,7 +1712,7 @@ index 07e7db4585..f4b44a8d73 100644
  This scenario validates the runtime-neutral goal core without touching operator state. It proves that two sessions keep different goals, missing identity never writes or injects, aggregate diagnostics do not reveal raw session ids, legacy state requires explicit ownership, malformed legacy data can only be archived, and rollback disables injection while preserving every state layout.
  
 -OpenCode's native `opencode-goal` plugin is a separate regression control. Pi is the fully supported cross-runtime path. Cursor is injection-only because its prompt command does not receive the hook's native session id. Codex has no goal adapter. Claude Code has no repository adapter or goal command; any separate live native capability is outside this scenario.
-+OpenCode's native `opencode-goal` plugin is a separate regression control. Pi is the fully supported cross-runtime path. Cursor and Devin are injection-only because their prompt surfaces do not receive the hook's native session id; Cursor additionally answers a session-free packet read. Claude Code and Codex keep their native host goal command and are outside this scenario. Section G proves the packet-bound path: the packet's `goal.md` is the directive, its frontmatter never reaches an output, and the resend reminder tracks the durable slice.
++OpenCode's native `opencode-goal` plugin is a separate regression control. Pi is the fully supported cross-runtime path. Cursor and removed-cli are injection-only because their prompt surfaces do not receive the hook's native session id; Cursor additionally answers a session-free packet read. Claude Code and Codex keep their native host goal command and are outside this scenario. Section G proves the packet-bound path: the packet's `goal.md` is the directive, its frontmatter never reaches an output, and the resend reminder tracks the durable slice.
  
  ---
  
@@ -1734,11 +1734,11 @@ index 07e7db4585..f4b44a8d73 100644
 +node "$GOAL_CLI" log "playbook run | Done | section G" --runtime pi --session session-c --workspace "$WORKSPACE"
 +node "$GOAL_CLI" bind ../outside --runtime pi --session session-c --workspace "$WORKSPACE"
 +printf '%s' '{"session_id":"session-c","workspace_roots":["'"$WORKSPACE"'"]}' | node .opencode/hooks/goal/cursor/goal-inject.mjs
-+printf '%s' '{"session_id":"session-c","hook_event_name":"UserPromptSubmit","cwd":"'"$WORKSPACE"'"}' | node .opencode/hooks/goal/devin/goal-inject.mjs
++printf '%s' '{"session_id":"session-c","hook_event_name":"UserPromptSubmit","cwd":"'"$WORKSPACE"'"}' | node .opencode/hooks/goal/removed-cli/goal-inject.mjs
 +node "$GOAL_CLI" unbind --runtime pi --session session-c --workspace "$WORKSPACE"
 +```
 +
-+Expected: `packet` reports `packet_nested=true`, `packet_budget=`, and a `chat_slice` with no `---` fence and no `session_id:` line; `bind` reports `mutation=bound`, `packet_bound=true`, `resend_pending=true`; `show` reports an `objective=` starting with `Execute <packet>/goal.md.` and an `injection_preview` with no frontmatter; `resent` flips `resend_pending=false`; `log` appends one row below the packet's log anchor and leaves everything above it byte-identical; `bind ../outside` fails with `PACKET_GOAL_NOT_FOUND`; the Cursor and Devin adapters carry the brief and, before `resent`, a `[goal_resend_pending]` line; `unbind` reports `packet_state=unbound` and `packet_bound=false`. A second `bind` through `specs/.../036-goal-unification` from another session while the first still logs must not lose rows: both take the same real-path lock under the workspace state root. Revert the appended log row afterwards, or run against a scratch copy of the packet.
++Expected: `packet` reports `packet_nested=true`, `packet_budget=`, and a `chat_slice` with no `---` fence and no `session_id:` line; `bind` reports `mutation=bound`, `packet_bound=true`, `resend_pending=true`; `show` reports an `objective=` starting with `Execute <packet>/goal.md.` and an `injection_preview` with no frontmatter; `resent` flips `resend_pending=false`; `log` appends one row below the packet's log anchor and leaves everything above it byte-identical; `bind ../outside` fails with `PACKET_GOAL_NOT_FOUND`; the Cursor and removed-cli adapters carry the brief and, before `resent`, a `[goal_resend_pending]` line; `unbind` reports `packet_state=unbound` and `packet_bound=false`. A second `bind` through `specs/.../036-goal-unification` from another session while the first still logs must not lose rows: both take the same real-path lock under the workspace state root. Revert the appended log row afterwards, or run against a scratch copy of the packet.
 +
  ### Automated companion gate
  
@@ -1750,7 +1750,7 @@ index 07e7db4585..f4b44a8d73 100644
    .opencode/hooks/goal/pi/goal-pi.test.mjs \
 -  .opencode/hooks/goal/cursor/goal-cursor.test.mjs
 +  .opencode/hooks/goal/cursor/goal-cursor.test.mjs \
-+  .opencode/hooks/goal/devin/goal-devin.test.mjs
++  .opencode/hooks/goal/removed-cli/goal-removed-cli.test.mjs
  ```
  
  ---
@@ -1758,7 +1758,7 @@ index 07e7db4585..f4b44a8d73 100644
  | `.opencode/hooks/goal/bin/goal.cjs` | Session-bound management and explicit legacy action envelope. |
  | `.opencode/hooks/goal/pi/goal-context.ts` | Pi native identity and `/goal-pi`. |
  | `.opencode/hooks/goal/cursor/goal-inject.mjs` | Cursor session-bound injection. |
-+| `.opencode/hooks/goal/devin/goal-inject.mjs` | Devin session-bound injection. |
++| `.opencode/hooks/goal/removed-cli/goal-inject.mjs` | removed-cli session-bound injection. |
 +| `.opencode/hooks/goal/lib/goal-slice.cjs` | Packet `goal.md` projections shared with the OpenCode plugin. |
  | `.opencode/hooks/goal/README.md` | Current state layout, support matrix, failure contract, and rollback. |
  

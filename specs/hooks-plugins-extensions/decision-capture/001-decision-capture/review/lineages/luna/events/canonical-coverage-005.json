@@ -139,7 +139,7 @@
     "type": "node",
     "id": "luna-canonical-file-a76df278ca37540f",
     "kind": "FILE",
-    "name": ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
+    "name": ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
     "iteration": 5,
     "metadata": {
       "canonicalReviewCoverage": true,
@@ -148,8 +148,8 @@
         "maintainability"
       ],
       "reviewedRefs": [
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs:234-310",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs:241-280"
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs:234-310",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs:241-280"
       ]
     }
   },
@@ -163,7 +163,7 @@
       "dimension": "correctness",
       "iteration": 5,
       "reviewedRefs": [
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs:241-280"
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs:241-280"
       ]
     }
   },
@@ -299,7 +299,7 @@
     "type": "node",
     "id": "luna-canonical-file-dce9f4f8ba0c4807",
     "kind": "FILE",
-    "name": ".skilled/hooks/decision-capture/bin/sweep-devin.test.mjs",
+    "name": ".skilled/hooks/decision-capture/bin/sweep-removed-cli.test.mjs",
     "iteration": 5,
     "metadata": {
       "canonicalReviewCoverage": true,
@@ -308,8 +308,8 @@
         "maintainability"
       ],
       "reviewedRefs": [
-        ".skilled/hooks/decision-capture/bin/sweep-devin.test.mjs:156-190",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.test.mjs:58-248"
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.test.mjs:156-190",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.test.mjs:58-248"
       ]
     }
   },
@@ -323,7 +323,7 @@
       "dimension": "correctness",
       "iteration": 5,
       "reviewedRefs": [
-        ".skilled/hooks/decision-capture/bin/sweep-devin.test.mjs:156-190"
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.test.mjs:156-190"
       ]
     }
   },

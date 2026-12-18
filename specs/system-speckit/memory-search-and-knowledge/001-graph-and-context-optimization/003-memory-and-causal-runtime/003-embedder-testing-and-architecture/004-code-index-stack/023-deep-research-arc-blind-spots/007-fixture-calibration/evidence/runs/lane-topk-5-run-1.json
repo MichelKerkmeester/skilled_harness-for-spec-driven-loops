@@ -1076,7 +1076,7 @@
         "skills/mcp-coco-index/mcp_server/tests/test_config.py",
         "skills/system-spec-kit/references/embedder-pluggability.md",
         "skills/mcp-coco-index/mcp_server/cocoindex_code/config.py",
-        "skills/cli-devin/references/quota-fallback.md",
+        "skills/removed-cli/references/quota-fallback.md",
         "skills/system-spec-kit/mcp_server/tests/gate-d-regression-intent-routing.vitest.ts"
       ]
     },
@@ -1181,7 +1181,7 @@
       "stderr": "",
       "top5": [
         "skills/mcp-coco-index/references/settings_reference.md",
-        "skills/cli-devin/references/quota-fallback.md",
+        "skills/removed-cli/references/quota-fallback.md",
         "skills/system-spec-kit/mcp_server/lib/search/sqlite-fts.ts",
         "skills/system-spec-kit/references/embedder-pluggability.md",
         "skills/system-spec-kit/mcp_server/tests/adaptive-fallback.vitest.ts"
@@ -1524,7 +1524,7 @@
       "top5": [
         "skills/system-spec-kit/mcp_server/lib/feedback/rank-metrics.ts",
         "skills/system-spec-kit/scripts/tests/test-extractors-loaders.js",
-        "skills/cli-devin/references/deep-loop-iter-contract.md",
+        "skills/removed-cli/references/deep-loop-iter-contract.md",
         "skills/system-spec-kit/mcp_server/tests/tier-classifier.vitest.ts",
         "specs/system-spec-kit/026-graph-and-context-optimization/000-release-cleanup/005-stress-test/003-fix-mcp-runtime-stress-findings/021-stress-test-enterprise-wiring-expansion/measurements/phase-h-stress.test.ts"
       ]
@@ -1604,7 +1604,7 @@
       "stderr": "",
       "top5": [
         "skills/system-spec-kit/mcp_server/startup-checks.ts",
-        "specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/scripts/cross-model-confirm.cjs",
+        "specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/scripts/cross-model-confirm.cjs",
         "skills/system-spec-kit/mcp_server/tests/memory-parser.vitest.ts",
         "skills/system-spec-kit/shared/predicates/boolean-expr.ts",
         "skills/sk-code/assets/motion_dev/playbook_entries.md"
@@ -1895,7 +1895,7 @@
         "specs/system-spec-kit/026-graph-and-context-optimization/000-release-cleanup/006-research/003-system-bug-improvement-research/research/gen_prompts.sh",
         "specs/system-spec-kit/026-graph-and-context-optimization/010-doctor-update-orchestrator/review/archive/2026-05-11T05-55-00Z-rm8-013-deepseek-original/run-loop.sh",
         "skills/cli-opencode/references/integration_patterns.md",
-        "skills/cli-devin/references/output-verification.md",
+        "skills/removed-cli/references/output-verification.md",
         "specs/system-spec-kit/026-graph-and-context-optimization/013-embedder-testing-and-architecture/001-local-embeddings-foundation/023-post-remediation-re-review/review/run-deep-review.sh"
       ]
     },

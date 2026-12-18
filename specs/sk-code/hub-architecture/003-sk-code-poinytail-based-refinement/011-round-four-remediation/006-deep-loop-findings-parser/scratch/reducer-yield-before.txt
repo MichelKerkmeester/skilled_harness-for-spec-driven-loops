@@ -18,9 +18,9 @@ specs/sk-doc/z_archive/032-split-doc-template-alignment/review/xhigh-verify/line
 specs/sk-git/028-crawlable-commit-history/review/lineages/deepseek open 40 -> 28, resolved 0 -> 0
 specs/system-deep-loop/036-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/001-angle-driven-review/review/lineages/wave1-deepseek open 37 -> 20, resolved 0 -> 0
 specs/system-deep-loop/036-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/001-angle-driven-review/review/lineages/wave2-deepseek open 55 -> 45, resolved 0 -> 0
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/014-alignment-review/review/lineages/devin-a open 22 -> 11, resolved 0 -> 0
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/014-alignment-review/review/lineages/devin-b open 31 -> 21, resolved 0 -> 0
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/014-alignment-review/review/lineages/devin-c open 17 -> 11, resolved 0 -> 0
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/014-alignment-review/review/lineages/removed-cli-a open 22 -> 11, resolved 0 -> 0
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/014-alignment-review/review/lineages/removed-cli-b open 31 -> 21, resolved 0 -> 0
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/014-alignment-review/review/lineages/removed-cli-c open 17 -> 11, resolved 0 -> 0
 specs/system-deep-loop/z_archive/016-improve-agent-to-deep-agent-improvement-rename/review open 12 -> 6, resolved 0 -> 0
 specs/system-deep-loop/z_archive/024-deep-loop-improved/review/lineages/codex open 15 -> 10, resolved 0 -> 0
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/005-skill-doc-hygiene/002-skill-doc-drift-remediation/review/lineages/glm-max open 4 -> 2, resolved 0 -> 0

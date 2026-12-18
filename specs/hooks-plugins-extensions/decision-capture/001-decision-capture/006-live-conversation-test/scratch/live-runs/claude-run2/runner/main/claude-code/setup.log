@@ -1,8 +1,8 @@
 $ git init -q
 [exit 0]
-$ mkdir -p specs/demo .claude .opencode .codex .pi .devin .skilled/skills/.state
+$ mkdir -p specs/demo .claude .opencode .codex .pi .removed-cli .skilled/skills/.state
 [exit 0]
-$ for d in .claude .opencode .codex .pi .devin; do cp -R "$CONVERSATION_REPO_ROOT/$d/." "$d/"; done
+$ for d in .claude .opencode .codex .pi .removed-cli; do cp -R "$CONVERSATION_REPO_ROOT/$d/." "$d/"; done
 [exit 0]
 $ node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync(process.env.CONVERSATION_REPO_ROOT+"/opencode.json","utf8"));delete c.mcp;fs.writeFileSync("opencode.json",JSON.stringify(c,null,2))'
 [exit 0]

@@ -17,7 +17,7 @@ jq -n --slurpfile b "$B" --slurpfile f "$F" '
 jq -r '
   def one: (.*10 | round) / 10;
   "# Authoring delta, third amendment\n",
-  "- Baseline: three Level 3 runs of the frozen brief on cli-devin deepseek-v4-1-flash-1017-max at the packet start commit, recorded in `scratch/amend3/baseline-deepseek/baseline.json`.",
+  "- Baseline: three Level 3 runs of the frozen brief on removed-cli deepseek-v4-1-flash-1017-max at the packet start commit, recorded in `scratch/amend3/baseline-deepseek/baseline.json`.",
   "- Final: three runs of the same task on the same model after the L3+ label fix, in a disposable worktree that holds none of the packet files, scored with the anchor rule, recorded in `scratch/amend3/fresh/baseline.json`.",
   "- Each cell is the minimum, the maximum and the mean over three runs.",
   "- Three runs cannot support a significance claim. The table reports a range, not an effect size.\n",

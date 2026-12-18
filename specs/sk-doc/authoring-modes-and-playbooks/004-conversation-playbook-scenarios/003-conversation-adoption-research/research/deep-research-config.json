@@ -31,6 +31,6 @@
   "stopReason": "maxIterationsReached",
   "lineages": [
     "luna: 8 iterations, manualStop on quota",
-    "devin: 6 iterations, maxIterationsReached"
+    "removed-cli: 6 iterations, maxIterationsReached"
   ]
 }

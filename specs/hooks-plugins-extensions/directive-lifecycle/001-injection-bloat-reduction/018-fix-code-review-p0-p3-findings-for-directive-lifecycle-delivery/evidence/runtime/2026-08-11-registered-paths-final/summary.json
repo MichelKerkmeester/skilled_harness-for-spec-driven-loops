@@ -34,7 +34,7 @@
       },
       "hostDeliveryStatus": "adapter-pass-host-dormant-unconfirmed"
     },
-    "devin": {
+    "removed-cli": {
       "passed": false,
       "checks": {
         "firstFull": true,

@@ -467,7 +467,7 @@
       "text": "**`AGENTS.md` is a shipped artifact, not this repository's private notes: lines 1-295 are shipped by Skilled and only lines 296-300 are repository-owned.** The repo-local block opens and closes on a marker pair and states \"/doctor:agents-md keeps every line here; the sections above are shipped by Skilled\" [SOURCE: AGENTS.md:296] [SOURCE: AGENTS.md:299]. A new gate written above the marker is therefore a product change restored into every adopting project by the embed/restore engine [SOURCE: .skilled/commands/doctor/agents-md.md:27] [SOURCE: .skilled/skills/system-skilled-doctor/README.md:41].",
       "addedAtIteration": 3,
       "sources": [
-        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.devin/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.dsh/README.md:131`",
+        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.removed-cli/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.removed-cli/README.md:131`",
         "`.cursor/rules/skill-routing.md:2`, `:12`, `:20`, `:27`",
         "`AGENTS.md:68`, `:72`, `:91`, `:99`, `:101`, `:123`, `:245`, `:296`, `:299`",
         "`REPO RULES.md:1`, `:11`",
@@ -479,7 +479,7 @@
       "text": "**A gate is instruction, not enforcement, and this repository already has the vocabulary to say so.** The verification standards treat a claim without observed evidence as inference [SOURCE: AGENTS.md:123], and nothing in the chat path verifies that a routed workflow ran. So the gate's realistic outcome is that the agent either runs the steps or explains why it did not — a visible behavior change, not a guaranteed one.",
       "addedAtIteration": 3,
       "sources": [
-        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.devin/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.dsh/README.md:131`",
+        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.removed-cli/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.removed-cli/README.md:131`",
         "`.cursor/rules/skill-routing.md:2`, `:12`, `:20`, `:27`",
         "`AGENTS.md:68`, `:72`, `:91`, `:99`, `:101`, `:123`, `:245`, `:296`, `:299`",
         "`REPO RULES.md:1`, `:11`",
@@ -491,7 +491,7 @@
       "text": "**A write-time routing gate would be the fourth stop-and-ask surface on the same event, and the ordering rules already cost attention.** Gate 3 is a HARD block asked first on any write [SOURCE: AGENTS.md:72], Gate 5 loads rules on the first write of the session [SOURCE: AGENTS.md:91], and the artifact trigger routes the first code and `.md` write through a skill [SOURCE: AGENTS.md:68]. Each already has its own output line the operator can see (`SKILL ROUTING`, `REPO RULES`, and the A/B/C/D question), and a fourth line competes with the same turn's budget.",
       "addedAtIteration": 3,
       "sources": [
-        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.devin/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.dsh/README.md:131`",
+        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.removed-cli/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.removed-cli/README.md:131`",
         "`.cursor/rules/skill-routing.md:2`, `:12`, `:20`, `:27`",
         "`AGENTS.md:68`, `:72`, `:91`, `:99`, `:101`, `:123`, `:245`, `:296`, `:299`",
         "`REPO RULES.md:1`, `:11`",
@@ -503,7 +503,7 @@
       "text": "**Cursor does not: it receives a 2257-byte routing rule and a generated Gate 1 pointer, so any gate outside that pointer block is invisible there.** `.cursor/rules/skill-routing.md` is `alwaysApply: true`, contains routing bullets plus one fenced `spec-kit:gate1-pointer` block generated from the root `AGENTS.md` [SOURCE: .cursor/rules/skill-routing.md:2] [SOURCE: .cursor/rules/skill-routing.md:12] [SOURCE: .cursor/rules/skill-routing.md:20], and the README names it as Cursor's instruction surface — \"the routing rule ... Its Gate 1 block is a pointer generated from the root `AGENTS.md`\" [SOURCE: .cursor/README.md:39]. The generator is `sync-gate1-pointers.cjs` and it rewrites that one block [SOURCE: .cursor/rules/skill-routing.md:27].",
       "addedAtIteration": 3,
       "sources": [
-        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.devin/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.dsh/README.md:131`",
+        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.removed-cli/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.removed-cli/README.md:131`",
         "`.cursor/rules/skill-routing.md:2`, `:12`, `:20`, `:27`",
         "`AGENTS.md:68`, `:72`, `:91`, `:99`, `:101`, `:123`, `:245`, `:296`, `:299`",
         "`REPO RULES.md:1`, `:11`",
@@ -512,10 +512,10 @@
     },
     {
       "id": "finding-3-1-six-of-the-seven-runtimes-load-the-root-agents-md-natively-so-a-new-gate-written",
-      "text": "**Six of the seven runtimes load the root `AGENTS.md` natively, so a new gate written there would reach them without a copy.** Claude states the repository has no separate Claude instruction file \"so there is no second copy to drift\" [SOURCE: .claude/README.md:39], Codex calls it \"the shared instruction file for every runtime\" [SOURCE: .codex/README.md:39], Devin loads it once the Claude import is off [SOURCE: .devin/README.md:31], Pi loads it \"from the working directory and its parents\" [SOURCE: .pi/README.md:31] with the loader's candidate list recorded as `AGENTS.override.md`, `AGENTS.md`, `AGENTS.MD`, `CLAUDE.md`, `CLAUDE.MD` [SOURCE: .pi/SYNC.md:93], and DSH lists it as the shared instruction file [SOURCE: .dsh/README.md:131].",
+      "text": "**Six of the seven runtimes load the root `AGENTS.md` natively, so a new gate written there would reach them without a copy.** Claude states the repository has no separate Claude instruction file \"so there is no second copy to drift\" [SOURCE: .claude/README.md:39], Codex calls it \"the shared instruction file for every runtime\" [SOURCE: .codex/README.md:39], removed-cli loads it once the Claude import is off [SOURCE: .removed-cli/README.md:31], Pi loads it \"from the working directory and its parents\" [SOURCE: .pi/README.md:31] with the loader's candidate list recorded as `AGENTS.override.md`, `AGENTS.md`, `AGENTS.MD`, `CLAUDE.md`, `CLAUDE.MD` [SOURCE: .pi/SYNC.md:93], and removed-cli lists it as the shared instruction file [SOURCE: .removed-cli/README.md:131].",
       "addedAtIteration": 3,
       "sources": [
-        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.devin/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.dsh/README.md:131`",
+        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.removed-cli/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.removed-cli/README.md:131`",
         "`.cursor/rules/skill-routing.md:2`, `:12`, `:20`, `:27`",
         "`AGENTS.md:68`, `:72`, `:91`, `:99`, `:101`, `:123`, `:245`, `:296`, `:299`",
         "`REPO RULES.md:1`, `:11`",
@@ -527,7 +527,7 @@
       "text": "**The cheapest place for the same routing decision already exists and is read only on writes.** `REPO RULES.md` is explicitly \"a router, not a rulebook\" and matches on the action about to be taken [SOURCE: REPO RULES.md:1] [SOURCE: REPO RULES.md:11], which is the same shape a workflow-routing gate needs, at a load point that is skipped for read-only turns.",
       "addedAtIteration": 3,
       "sources": [
-        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.devin/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.dsh/README.md:131`",
+        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.removed-cli/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.removed-cli/README.md:131`",
         "`.cursor/rules/skill-routing.md:2`, `:12`, `:20`, `:27`",
         "`AGENTS.md:68`, `:72`, `:91`, `:99`, `:101`, `:123`, `:245`, `:296`, `:299`",
         "`REPO RULES.md:1`, `:11`",
@@ -539,7 +539,7 @@
       "text": "**The repository's own precedent is that an `AGENTS.md` gate routes away to a file; it never embeds the steps.** Gate 2 sends the caller to a skill's `ROUTER.md` [SOURCE: AGENTS.md:68], Gate 5 sends the caller to `REPO RULES.md`'s trigger table [SOURCE: AGENTS.md:91], Gate 6 sends the caller to the reply rule files [SOURCE: AGENTS.md:101]. The one gate that does embed a procedure, Gate 3, embeds a question and four labels rather than a workflow.",
       "addedAtIteration": 3,
       "sources": [
-        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.devin/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.dsh/README.md:131`",
+        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.removed-cli/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.removed-cli/README.md:131`",
         "`.cursor/rules/skill-routing.md:2`, `:12`, `:20`, `:27`",
         "`AGENTS.md:68`, `:72`, `:91`, `:99`, `:101`, `:123`, `:245`, `:296`, `:299`",
         "`REPO RULES.md:1`, `:11`",
@@ -551,7 +551,7 @@
       "text": "**The resident cost is paid on every session, including sessions that never touch a workflow.** The file is 27,372 bytes across 300 lines, which at the usual 4-bytes-per-token ratio is roughly 6.8k tokens held in context for the session's life. `.cursor/rules/skill-routing.md` at 2257 bytes is the cheap end of the same surface, and `REPO RULES.md` at 12,443 bytes is the middle: it is loaded once, at the first write, only because Gate 5 says so [SOURCE: AGENTS.md:91].",
       "addedAtIteration": 3,
       "sources": [
-        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.devin/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.dsh/README.md:131`",
+        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.removed-cli/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.removed-cli/README.md:131`",
         "`.cursor/rules/skill-routing.md:2`, `:12`, `:20`, `:27`",
         "`AGENTS.md:68`, `:72`, `:91`, `:99`, `:101`, `:123`, `:245`, `:296`, `:299`",
         "`REPO RULES.md:1`, `:11`",
@@ -563,7 +563,7 @@
       "text": "**The trivial-edit exemption would need its own exception, because the existing exemptions are written per gate.** §6 exempts \"a trivial fix of a few characters in one file\" [SOURCE: AGENTS.md:245] and Gate 5 restates it as \"a few characters in one file\" [SOURCE: AGENTS.md:99]. A new workflow gate that fired on any write would capture exactly the edits both exemptions release, so it would need a third written exemption or it would contradict them.",
       "addedAtIteration": 3,
       "sources": [
-        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.devin/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.dsh/README.md:131`",
+        "`.claude/README.md:39`, `.codex/README.md:39`, `.cursor/README.md:39`, `:72`, `.removed-cli/README.md:31`, `.pi/README.md:31`, `.pi/SYNC.md:93`, `.removed-cli/README.md:131`",
         "`.cursor/rules/skill-routing.md:2`, `:12`, `:20`, `:27`",
         "`AGENTS.md:68`, `:72`, `:91`, `:99`, `:101`, `:123`, `:245`, `:296`, `:299`",
         "`REPO RULES.md:1`, `:11`",
@@ -725,7 +725,7 @@
     },
     {
       "id": "finding-5-1-prompt-time-injection-reaches-all-seven-runtimes-with-one-dormant-channel-claude",
-      "text": "**Prompt-time injection reaches all seven runtimes, with one dormant channel.** Claude, Codex, Cursor, Devin and OpenCode deliver the advisor brief as `[SYS]` `additionalContext` or an appended system string, Pi delivers it as `[MSG]` on the visible prompt, and DSH delivers it at `agent/pre-step` as an appended `repo-guards` message [SOURCE: .skilled/hooks/injection-contract.md:66]. Cursor is the exception: its `beforeSubmitPrompt` adapter is registered but \"its dynamic per-turn delivery is dormant under the tested CLI build\" [SOURCE: .cursor/rules/skill-routing.md:18], which the injection contract restates for another concern as \"its `beforeSubmitPrompt` never delivers, `stop` never fires\" [SOURCE: .skilled/hooks/injection-contract.md:115].",
+      "text": "**Prompt-time injection reaches all seven runtimes, with one dormant channel.** Claude, Codex, Cursor, removed-cli and OpenCode deliver the advisor brief as `[SYS]` `additionalContext` or an appended system string, Pi delivers it as `[MSG]` on the visible prompt, and removed-cli delivers it at `agent/pre-step` as an appended `repo-guards` message [SOURCE: .skilled/hooks/injection-contract.md:66]. Cursor is the exception: its `beforeSubmitPrompt` adapter is registered but \"its dynamic per-turn delivery is dormant under the tested CLI build\" [SOURCE: .cursor/rules/skill-routing.md:18], which the injection contract restates for another concern as \"its `beforeSubmitPrompt` never delivers, `stop` never fires\" [SOURCE: .skilled/hooks/injection-contract.md:115].",
       "addedAtIteration": 5,
       "sources": [
         "`.skilled/hooks/injection-contract.md:38`, `:39`, `:66`, `:115`, `:117`",
@@ -1043,8 +1043,8 @@
       "text": "**`AGENTS.md` arrives in six runtimes and only by pointer in the seventh.** Six mirror READMEs name the root file as the instruction source [SOURCE: .claude/README.md:39] [SOURCE: .codex/README.md:39] [SOURCE: .pi/README.md:31], and Cursor receives a generated Gate 1 pointer inside its own rule file [SOURCE: .cursor/rules/skill-routing.md:20].",
       "addedAtIteration": 8,
       "sources": [
-        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.dsh/prompts/speckit-*.md`, `.devin/`",
-        "`.devin/README.md:41`",
+        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.removed-cli/prompts/speckit-*.md`, `.removed-cli/`",
+        "`.removed-cli/README.md:41`",
         "`.claude/README.md:39`, `.codex/README.md:39`, `.pi/README.md:31`, `.cursor/rules/skill-routing.md:20`, `.cursor/README.md:72`",
         "`.skilled/hooks/README.md:341`, `:343`",
         "`.skilled/hooks/injection-contract.md:117`",
@@ -1056,11 +1056,11 @@
     },
     {
       "id": "finding-8-1-a-command-surface-exists-in-six-of-seven-runtimes-in-two-different-forms-and-dev",
-      "text": "**A command surface exists in six of seven runtimes, in two different forms, and Devin has neither.** OpenCode and Claude carry `commands/speckit/` directories, Cursor carries `commands/speckit-plan.md` and its siblings, and Codex, Pi and DSH each carry eight `speckit-*.md` prompt templates; `.devin` has no `commands` directory and exposes skills as slash commands instead [INFERENCE: from the directory listings of `.opencode/commands`, `.claude/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.dsh/prompts` and `.devin/`]. On Devin the only surfaces are skills and hooks [SOURCE: .devin/README.md:41].",
+      "text": "**A command surface exists in six of seven runtimes, in two different forms, and removed-cli has neither.** OpenCode and Claude carry `commands/speckit/` directories, Cursor carries `commands/speckit-plan.md` and its siblings, and Codex, Pi and removed-cli each carry eight `speckit-*.md` prompt templates; `.removed-cli` has no `commands` directory and exposes skills as slash commands instead [INFERENCE: from the directory listings of `.opencode/commands`, `.claude/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/prompts` and `.removed-cli/`]. On removed-cli the only surfaces are skills and hooks [SOURCE: .removed-cli/README.md:41].",
       "addedAtIteration": 8,
       "sources": [
-        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.dsh/prompts/speckit-*.md`, `.devin/`",
-        "`.devin/README.md:41`",
+        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.removed-cli/prompts/speckit-*.md`, `.removed-cli/`",
+        "`.removed-cli/README.md:41`",
         "`.claude/README.md:39`, `.codex/README.md:39`, `.pi/README.md:31`, `.cursor/rules/skill-routing.md:20`, `.cursor/README.md:72`",
         "`.skilled/hooks/README.md:341`, `:343`",
         "`.skilled/hooks/injection-contract.md:117`",
@@ -1075,8 +1075,8 @@
       "text": "**Hook delivery is the only mechanism with a per-runtime adapter set, and it is complete for the tool-time channel.** The hooks index's coverage matrix marks `spec-gate` \"✓ covered\" in all seven runtime columns [SOURCE: .skilled/hooks/README.md:343], while `session-relaunch` shows how partial a concern can be when its signal is missing [SOURCE: .skilled/hooks/README.md:341]. Prompt-time delivery is weaker than the matrix suggests because Cursor's prompt channel is dormant.",
       "addedAtIteration": 8,
       "sources": [
-        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.dsh/prompts/speckit-*.md`, `.devin/`",
-        "`.devin/README.md:41`",
+        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.removed-cli/prompts/speckit-*.md`, `.removed-cli/`",
+        "`.removed-cli/README.md:41`",
         "`.claude/README.md:39`, `.codex/README.md:39`, `.pi/README.md:31`, `.cursor/rules/skill-routing.md:20`, `.cursor/README.md:72`",
         "`.skilled/hooks/README.md:341`, `:343`",
         "`.skilled/hooks/injection-contract.md:117`",
@@ -1091,8 +1091,8 @@
       "text": "**In a dispatched child, the interactive mechanisms degrade or vanish by design.** Gate 3 is \"PRE-RESOLVED\" and every stop-and-ask rule becomes \"record-and-continue\" [SOURCE: AGENTS.md:84], so an `AGENTS.md` routing gate would produce a recorded decision rather than a workflow run. `spec-gate`'s core short-circuits to a complete no-op before any state read [SOURCE: .skilled/hooks/spec-gate/README.md:24], so mechanism C delivers nothing to a child at all.",
       "addedAtIteration": 8,
       "sources": [
-        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.dsh/prompts/speckit-*.md`, `.devin/`",
-        "`.devin/README.md:41`",
+        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.removed-cli/prompts/speckit-*.md`, `.removed-cli/`",
+        "`.removed-cli/README.md:41`",
         "`.claude/README.md:39`, `.codex/README.md:39`, `.pi/README.md:31`, `.cursor/rules/skill-routing.md:20`, `.cursor/README.md:72`",
         "`.skilled/hooks/README.md:341`, `:343`",
         "`.skilled/hooks/injection-contract.md:117`",
@@ -1104,11 +1104,11 @@
     },
     {
       "id": "finding-8-8-no-mechanism-is-universal-and-cheap-at-once-the-validator-is-universal-and-its-r",
-      "text": "**No mechanism is universal and cheap at once.** The validator is universal, and its rules cannot read judgment; the card is cheap and universal, and its load is keyword-gated; the hook is universal for tool time, and it is advisory and adapter-heavy; `AGENTS.md` is nearly universal, and Cursor and the shipped-surface cost each sink it; the command is unavailable on Devin and needs a user. [INFERENCE: consolidates the per-mechanism costs from iterations 3-7 with the reach findings in this iteration]",
+      "text": "**No mechanism is universal and cheap at once.** The validator is universal, and its rules cannot read judgment; the card is cheap and universal, and its load is keyword-gated; the hook is universal for tool time, and it is advisory and adapter-heavy; `AGENTS.md` is nearly universal, and Cursor and the shipped-surface cost each sink it; the command is unavailable on removed-cli and needs a user. [INFERENCE: consolidates the per-mechanism costs from iterations 3-7 with the reach findings in this iteration]",
       "addedAtIteration": 8,
       "sources": [
-        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.dsh/prompts/speckit-*.md`, `.devin/`",
-        "`.devin/README.md:41`",
+        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.removed-cli/prompts/speckit-*.md`, `.removed-cli/`",
+        "`.removed-cli/README.md:41`",
         "`.claude/README.md:39`, `.codex/README.md:39`, `.pi/README.md:31`, `.cursor/rules/skill-routing.md:20`, `.cursor/README.md:72`",
         "`.skilled/hooks/README.md:341`, `:343`",
         "`.skilled/hooks/injection-contract.md:117`",
@@ -1120,11 +1120,11 @@
     },
     {
       "id": "finding-8-7-the-failure-modes-are-not-equivalent-across-runtimes-so-a-uniform-answer-has-to-",
-      "text": "**The failure modes are not equivalent across runtimes, so a uniform answer has to name the worst case.** Devin cannot invoke a command; Cursor cannot receive a prompt-time injection and does not read `AGENTS.md`; Pi renders injection text onto the visible prompt; DSH's goal and step injections are interactive-only [SOURCE: .skilled/hooks/injection-contract.md:117]. A mechanism chosen for the median runtime will fail silently on at least one of these four. [INFERENCE: consolidates the per-mechanism costs from iterations 3-7 with the reach findings in this iteration]",
+      "text": "**The failure modes are not equivalent across runtimes, so a uniform answer has to name the worst case.** removed-cli cannot invoke a command; Cursor cannot receive a prompt-time injection and does not read `AGENTS.md`; Pi renders injection text onto the visible prompt; removed-cli's goal and step injections are interactive-only [SOURCE: .skilled/hooks/injection-contract.md:117]. A mechanism chosen for the median runtime will fail silently on at least one of these four. [INFERENCE: consolidates the per-mechanism costs from iterations 3-7 with the reach findings in this iteration]",
       "addedAtIteration": 8,
       "sources": [
-        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.dsh/prompts/speckit-*.md`, `.devin/`",
-        "`.devin/README.md:41`",
+        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.removed-cli/prompts/speckit-*.md`, `.removed-cli/`",
+        "`.removed-cli/README.md:41`",
         "`.claude/README.md:39`, `.codex/README.md:39`, `.pi/README.md:31`, `.cursor/rules/skill-routing.md:20`, `.cursor/README.md:72`",
         "`.skilled/hooks/README.md:341`, `:343`",
         "`.skilled/hooks/injection-contract.md:117`",
@@ -1139,8 +1139,8 @@
       "text": "**The mechanisms that need no adapter are the two that survive everywhere: the card and the validator.** Both are file reads or a shell invocation [SOURCE: .skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md:163], so they are indifferent to runtime, to session type and to whether anyone is watching.",
       "addedAtIteration": 8,
       "sources": [
-        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.dsh/prompts/speckit-*.md`, `.devin/`",
-        "`.devin/README.md:41`",
+        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.removed-cli/prompts/speckit-*.md`, `.removed-cli/`",
+        "`.removed-cli/README.md:41`",
         "`.claude/README.md:39`, `.codex/README.md:39`, `.pi/README.md:31`, `.cursor/rules/skill-routing.md:20`, `.cursor/README.md:72`",
         "`.skilled/hooks/README.md:341`, `:343`",
         "`.skilled/hooks/injection-contract.md:117`",
@@ -1155,8 +1155,8 @@
       "text": "**The workflow itself already handles a child, which makes mechanism E the one mechanism that is *better* in a child than in chat.** Its `child_dispatch` line resolves Gate 3 to the lineage directory and stops the worker asking [SOURCE: .skilled/commands/speckit/assets/speckit-plan.yaml:52], and step 7's checkpoint defaults to Skip under the same condition [SOURCE: .skilled/commands/speckit/assets/speckit-plan.yaml:829]. A child running the workflow does not stall; a chat session running it in `confirm` mode stalls four times.",
       "addedAtIteration": 8,
       "sources": [
-        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.dsh/prompts/speckit-*.md`, `.devin/`",
-        "`.devin/README.md:41`",
+        "`.opencode/commands/speckit/`, `.claude/commands/speckit/`, `.cursor/commands/speckit-*.md`, `.codex/prompts/speckit-*.md`, `.pi/prompts/speckit-*.md`, `.removed-cli/prompts/speckit-*.md`, `.removed-cli/`",
+        "`.removed-cli/README.md:41`",
         "`.claude/README.md:39`, `.codex/README.md:39`, `.pi/README.md:31`, `.cursor/rules/skill-routing.md:20`, `.cursor/README.md:72`",
         "`.skilled/hooks/README.md:341`, `:343`",
         "`.skilled/hooks/injection-contract.md:117`",
@@ -1321,7 +1321,7 @@
         "`.skilled/hooks/spec-gate/README.md:16`, `:24`",
         "`.skilled/skills/system-skill-advisor/references/scoring/advisor-scorer.md:130`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/command-bridges/command-bridges.generated.json:1997`",
-        "`.devin/README.md:41`",
+        "`.removed-cli/README.md:41`",
         "`AGENTS.md:67`, `:72`, `:108`, `:296`"
       ]
     },
@@ -1340,7 +1340,7 @@
         "`.skilled/hooks/spec-gate/README.md:16`, `:24`",
         "`.skilled/skills/system-skill-advisor/references/scoring/advisor-scorer.md:130`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/command-bridges/command-bridges.generated.json:1997`",
-        "`.devin/README.md:41`",
+        "`.removed-cli/README.md:41`",
         "`AGENTS.md:67`, `:72`, `:108`, `:296`"
       ]
     },
@@ -1359,7 +1359,7 @@
         "`.skilled/hooks/spec-gate/README.md:16`, `:24`",
         "`.skilled/skills/system-skill-advisor/references/scoring/advisor-scorer.md:130`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/command-bridges/command-bridges.generated.json:1997`",
-        "`.devin/README.md:41`",
+        "`.removed-cli/README.md:41`",
         "`AGENTS.md:67`, `:72`, `:108`, `:296`"
       ]
     },
@@ -1378,13 +1378,13 @@
         "`.skilled/hooks/spec-gate/README.md:16`, `:24`",
         "`.skilled/skills/system-skill-advisor/references/scoring/advisor-scorer.md:130`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/command-bridges/command-bridges.generated.json:1997`",
-        "`.devin/README.md:41`",
+        "`.removed-cli/README.md:41`",
         "`AGENTS.md:67`, `:72`, `:108`, `:296`"
       ]
     },
     {
       "id": "finding-10-4-mechanism-e-ranks-fourth-and-is-mis-specified-in-the-question-skill-invocation-i",
-      "text": "**Mechanism E ranks fourth and is mis-specified in the question.** Skill invocation is already automatic above 0.8 [SOURCE: AGENTS.md:67]; what does not exist is a command recommendation, because the bridges are slash-keyed [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/command-bridges/command-bridges.generated.json:1997]; and one runtime has no command surface at all [SOURCE: .devin/README.md:41].",
+      "text": "**Mechanism E ranks fourth and is mis-specified in the question.** Skill invocation is already automatic above 0.8 [SOURCE: AGENTS.md:67]; what does not exist is a command recommendation, because the bridges are slash-keyed [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/command-bridges/command-bridges.generated.json:1997]; and one runtime has no command surface at all [SOURCE: .removed-cli/README.md:41].",
       "addedAtIteration": 10,
       "sources": [
         "`.skilled/commands/speckit/assets/speckit-plan.yaml:873`",
@@ -1397,7 +1397,7 @@
         "`.skilled/hooks/spec-gate/README.md:16`, `:24`",
         "`.skilled/skills/system-skill-advisor/references/scoring/advisor-scorer.md:130`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/command-bridges/command-bridges.generated.json:1997`",
-        "`.devin/README.md:41`",
+        "`.removed-cli/README.md:41`",
         "`AGENTS.md:67`, `:72`, `:108`, `:296`"
       ]
     },
@@ -1416,7 +1416,7 @@
         "`.skilled/hooks/spec-gate/README.md:16`, `:24`",
         "`.skilled/skills/system-skill-advisor/references/scoring/advisor-scorer.md:130`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/command-bridges/command-bridges.generated.json:1997`",
-        "`.devin/README.md:41`",
+        "`.removed-cli/README.md:41`",
         "`AGENTS.md:67`, `:72`, `:108`, `:296`"
       ]
     },
@@ -1435,7 +1435,7 @@
         "`.skilled/hooks/spec-gate/README.md:16`, `:24`",
         "`.skilled/skills/system-skill-advisor/references/scoring/advisor-scorer.md:130`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/command-bridges/command-bridges.generated.json:1997`",
-        "`.devin/README.md:41`",
+        "`.removed-cli/README.md:41`",
         "`AGENTS.md:67`, `:72`, `:108`, `:296`"
       ]
     },
@@ -1454,7 +1454,7 @@
         "`.skilled/hooks/spec-gate/README.md:16`, `:24`",
         "`.skilled/skills/system-skill-advisor/references/scoring/advisor-scorer.md:130`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/command-bridges/command-bridges.generated.json:1997`",
-        "`.devin/README.md:41`",
+        "`.removed-cli/README.md:41`",
         "`AGENTS.md:67`, `:72`, `:108`, `:296`"
       ]
     },
@@ -1473,7 +1473,7 @@
         "`.skilled/hooks/spec-gate/README.md:16`, `:24`",
         "`.skilled/skills/system-skill-advisor/references/scoring/advisor-scorer.md:130`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/command-bridges/command-bridges.generated.json:1997`",
-        "`.devin/README.md:41`",
+        "`.removed-cli/README.md:41`",
         "`AGENTS.md:67`, `:72`, `:108`, `:296`"
       ]
     },
@@ -1492,7 +1492,7 @@
         "`.skilled/hooks/spec-gate/README.md:16`, `:24`",
         "`.skilled/skills/system-skill-advisor/references/scoring/advisor-scorer.md:130`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/command-bridges/command-bridges.generated.json:1997`",
-        "`.devin/README.md:41`",
+        "`.removed-cli/README.md:41`",
         "`AGENTS.md:67`, `:72`, `:108`, `:296`"
       ]
     }
@@ -1674,7 +1674,7 @@
     },
     {
       "id": "ruled-out-7d700c0b78e6",
-      "text": "\"Runtimes without a command surface are out of scope\": they are four of seven for the command mechanism, and Devin is one of the runtimes the repository explicitly supports.",
+      "text": "\"Runtimes without a command surface are out of scope\": they are four of seven for the command mechanism, and removed-cli is one of the runtimes the repository explicitly supports.",
       "contentHash": "7d700c0b78e6",
       "addedAtIteration": 8
     },

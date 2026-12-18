@@ -29,7 +29,7 @@ After each iteration's gateway append, run the workflow's step_reduce_state redu
 node .skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement --artifact-dir specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna
 It writes the lineage registry, dashboard, and strategy the merge reads; skipping it leaves the lineage merged with unverified provenance.
 NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no
-'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.
+'opencode run', no 'removed-cli', no 'removed-cli', no 'pi', no 'claude', no Task/agent dispatch.
 The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this
 process: treat them as done and run the iteration inline. A nested dispatch is a failure of
 this lineage, not a way to run it.
@@ -1350,7 +1350,7 @@ Do not invoke the same CLI from within itself, and do not assume auth propagates
 
 The nine executor kinds are owned by `runtime/lib/deep-loop/executor-config.ts`.
 The inline research YAML carries branches for `native`, `cli-claude-code`, `cli-opencode` and `cli-codex`.
-`cli-cursor`, `cli-devin`, `cli-pi` and `cli-deepseek-harness` are handled by the shared fan-out adapters.
+`removed-cli`, `removed-cli`, `cli-pi` and `removed-cli` are handled by the shared fan-out adapters.
 Flag compatibility remains in [loop-protocol.md §3](references/protocol/loop-protocol.md).
 
 Executor invariants:
@@ -2520,8 +2520,8 @@ rather than assuming one.
 | Pi | `ask_user_question` from the `@juicesharp/rpiv-ask-user-question` extension, or `question` from `pi-plan-build` | Recorded as installed in `.pi/PLUGINS.md` |
 | OpenCode | `question`, built in | The tool name the decision-capture sweep reads, `sweep-opencode.mjs` |
 | Codex | `request_user_input`, only on a turn whose tool list names it. Plan mode has it, Default mode only behind the `default_mode_request_user_input` feature, which ships off and this repository's `.codex/config.toml` turns on, and `codex exec` never | Read from the Codex 0.160.1 binary's own instructions |
-| Devin | `ask_user_question`. A subagent has none | `cli-devin/references/devin-tools.md` |
-| DSH | `ask_user_question`, in a session with an attached client. A headless run has none | `.dsh/plugins/repo-guards/README.md` |
+| removed-cli | `ask_user_question`. A subagent has none | `removed-cli/references/removed-cli-tools.md` |
+| removed-cli | `ask_user_question`, in a session with an attached client. A headless run has none | `.removed-cli/plugins/repo-guards/README.md` |
 | Cursor | None | No question tool in the Cursor tool reference |
 | Anything else | No native surface assumed | Use the fallback below |
 

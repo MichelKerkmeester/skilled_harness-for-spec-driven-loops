@@ -24,9 +24,9 @@ $ rg -l AskUserQuestion .skilled/hooks .skilled/skills/system-spec-kit .claude
 .skilled/hooks/decision-capture/claude/fixtures/claude-posttooluse-askuserquestion.json
 .skilled/skills/system-spec-kit/changelog/v2.12.28.0.md
 .skilled/hooks/decision-capture/bin/sweep-pi.mjs
-.skilled/hooks/decision-capture/bin/sweep-dsh.mjs
+.skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs
 .skilled/hooks/decision-capture/bin/sweep-opencode.mjs
-.skilled/hooks/decision-capture/bin/sweep-devin.mjs
+.skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs
 .skilled/hooks/decision-capture/bin/sweep-transcript.test.mjs
 .skilled/hooks/decision-capture/bin/sweep-transcript.mjs
 .skilled/hooks/decision-capture/bin/sweep-codex.mjs

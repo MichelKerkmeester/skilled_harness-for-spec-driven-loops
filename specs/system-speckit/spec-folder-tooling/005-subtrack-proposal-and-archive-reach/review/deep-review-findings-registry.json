@@ -1,16 +1,16 @@
 {
   "mergedFrom": [
-    "dsh-1",
-    "dsh-2"
+    "removed-cli-1",
+    "removed-cli-2"
   ],
   "lineageExecutors": {
-    "dsh-1": {
-      "kind": "cli-deepseek-harness",
+    "removed-cli-1": {
+      "kind": "removed-cli",
       "model": "deepseek-v4.1-flash-1017",
       "reasoningEffort": "max"
     },
-    "dsh-2": {
-      "kind": "cli-deepseek-harness",
+    "removed-cli-2": {
+      "kind": "removed-cli",
       "model": "deepseek-v4.1-flash-1017",
       "reasoningEffort": "max"
     }
@@ -46,7 +46,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -86,7 +86,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -118,7 +118,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -153,7 +153,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -185,7 +185,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -217,7 +217,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -253,7 +253,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -285,7 +285,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -321,7 +321,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -353,7 +353,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -385,7 +385,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -421,7 +421,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -453,7 +453,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -489,7 +489,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -521,7 +521,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -558,7 +558,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -590,7 +590,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -627,7 +627,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -659,7 +659,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -694,7 +694,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -726,7 +726,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -758,7 +758,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -790,7 +790,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -822,7 +822,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -858,7 +858,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -896,7 +896,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -933,7 +933,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "dsh-1"
+        "removed-cli-1"
       ]
     }
   ],

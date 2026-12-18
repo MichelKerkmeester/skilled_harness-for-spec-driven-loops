@@ -154,7 +154,7 @@
     },
     {
       "id": "finding-1-7-delivery-is-provable-for-24-of-the-after-arm-s-144-rows-all-claude-in-runs-post-",
-      "text": "**Delivery is provable for 24 of the after arm's 144 rows, all Claude.** In `runs-post-final.jsonl`, `briefDelivered` is `true` 24 times (Claude) and `unknown` 120 times (codex 24, devin 24, pi 24, opencode 24, dsh 24). Pi has a branch in `command-offer.mjs` and a reader that keeps session records, yet its 24 committed rows still read `unknown`, so the committed log was produced without the Pi probe succeeding. The delivery counts quoted in the goal log for devin, dsh and pi come from one-off probes, not from a field in the committed log. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-post-final.jsonl] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs:162]",
+      "text": "**Delivery is provable for 24 of the after arm's 144 rows, all Claude.** In `runs-post-final.jsonl`, `briefDelivered` is `true` 24 times (Claude) and `unknown` 120 times (codex 24, removed-cli 24, pi 24, opencode 24, removed-cli 24). Pi has a branch in `command-offer.mjs` and a reader that keeps session records, yet its 24 committed rows still read `unknown`, so the committed log was produced without the Pi probe succeeding. The delivery counts quoted in the goal log for removed-cli, removed-cli and pi come from one-off probes, not from a field in the committed log. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-post-final.jsonl] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs:162]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/commands/doctor/scripts/agents-md-embed.cjs`",
@@ -266,8 +266,8 @@
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/hooks/shared/session-readers/pi.mjs`",
-        "`.skilled/hooks/shared/session-readers/devin.mjs`",
-        "`.skilled/hooks/shared/session-readers/dsh.mjs`",
+        "`.skilled/hooks/shared/session-readers/removed-cli.mjs`",
+        "`.skilled/hooks/shared/session-readers/removed-cli.mjs`",
         "`.skilled/hooks/shared/session-readers/opencode.mjs`",
         "`.skilled/hooks/shared/session-readers/index.mjs`",
         "`.skilled/hooks/shared/session-readers/codex.mjs`",
@@ -280,12 +280,12 @@
     },
     {
       "id": "finding-2-1-each-shared-reader-drops-the-harness-injected-text-by-construction-and-each-says",
-      "text": "**Each shared reader drops the harness-injected text by construction, and each says so in a comment.** Pi maps only `type === 'message'` entries and states that Pi records harness injections as a separate `custom_message` entry type \"which this mapping never reads\". Devin's database chain maps `user`, `assistant` and `tool` rows only, and skips a user row unless `metadata.is_user_input` is set, so a system or synthetic row never reaches `records`. DSH keeps only `user/message` events whose `source.kind` equals `user`, and says injected notices carry a non-operator source kind. OpenCode maps only `text`, `reasoning` and `tool` parts. [SOURCE: .skilled/hooks/shared/session-readers/pi.mjs:127] [SOURCE: .skilled/hooks/shared/session-readers/devin.mjs:145] [SOURCE: .skilled/hooks/shared/session-readers/devin.mjs:161] [SOURCE: .skilled/hooks/shared/session-readers/dsh.mjs:195] [SOURCE: .skilled/hooks/shared/session-readers/opencode.mjs:122]",
+      "text": "**Each shared reader drops the harness-injected text by construction, and each says so in a comment.** Pi maps only `type === 'message'` entries and states that Pi records harness injections as a separate `custom_message` entry type \"which this mapping never reads\". removed-cli's database chain maps `user`, `assistant` and `tool` rows only, and skips a user row unless `metadata.is_user_input` is set, so a system or synthetic row never reaches `records`. removed-cli keeps only `user/message` events whose `source.kind` equals `user`, and says injected notices carry a non-operator source kind. OpenCode maps only `text`, `reasoning` and `tool` parts. [SOURCE: .skilled/hooks/shared/session-readers/pi.mjs:127] [SOURCE: .skilled/hooks/shared/session-readers/removed-cli.mjs:145] [SOURCE: .skilled/hooks/shared/session-readers/removed-cli.mjs:161] [SOURCE: .skilled/hooks/shared/session-readers/removed-cli.mjs:195] [SOURCE: .skilled/hooks/shared/session-readers/opencode.mjs:122]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/hooks/shared/session-readers/pi.mjs`",
-        "`.skilled/hooks/shared/session-readers/devin.mjs`",
-        "`.skilled/hooks/shared/session-readers/dsh.mjs`",
+        "`.skilled/hooks/shared/session-readers/removed-cli.mjs`",
+        "`.skilled/hooks/shared/session-readers/removed-cli.mjs`",
         "`.skilled/hooks/shared/session-readers/opencode.mjs`",
         "`.skilled/hooks/shared/session-readers/index.mjs`",
         "`.skilled/hooks/shared/session-readers/codex.mjs`",
@@ -298,12 +298,12 @@
     },
     {
       "id": "finding-2-4-one-additive-field-on-the-load-result-would-make-three-runtimes-provable-without",
-      "text": "**One additive field on the load result would make three runtimes provable without touching the conversation contract.** A reader that returns `{ ok, source, records, injected }` — where `injected` holds the entries the reader already parses and then drops — lets `briefDelivered` read `loaded.injected` while every existing consumer keeps reading `records`. The extractors already exist: Pi has the `custom_message` entries in hand before the type filter, Devin has the unflagged/system rows before the role switch, DSH has the non-operator `user/message` events before the source filter. [INFERENCE: based on the four reader mappings cited in Finding 1 and the `loadSession` return shape]",
+      "text": "**One additive field on the load result would make three runtimes provable without touching the conversation contract.** A reader that returns `{ ok, source, records, injected }` — where `injected` holds the entries the reader already parses and then drops — lets `briefDelivered` read `loaded.injected` while every existing consumer keeps reading `records`. The extractors already exist: Pi has the `custom_message` entries in hand before the type filter, removed-cli has the unflagged/system rows before the role switch, removed-cli has the non-operator `user/message` events before the source filter. [INFERENCE: based on the four reader mappings cited in Finding 1 and the `loadSession` return shape]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/hooks/shared/session-readers/pi.mjs`",
-        "`.skilled/hooks/shared/session-readers/devin.mjs`",
-        "`.skilled/hooks/shared/session-readers/dsh.mjs`",
+        "`.skilled/hooks/shared/session-readers/removed-cli.mjs`",
+        "`.skilled/hooks/shared/session-readers/removed-cli.mjs`",
         "`.skilled/hooks/shared/session-readers/opencode.mjs`",
         "`.skilled/hooks/shared/session-readers/index.mjs`",
         "`.skilled/hooks/shared/session-readers/codex.mjs`",
@@ -320,8 +320,8 @@
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/hooks/shared/session-readers/pi.mjs`",
-        "`.skilled/hooks/shared/session-readers/devin.mjs`",
-        "`.skilled/hooks/shared/session-readers/dsh.mjs`",
+        "`.skilled/hooks/shared/session-readers/removed-cli.mjs`",
+        "`.skilled/hooks/shared/session-readers/removed-cli.mjs`",
         "`.skilled/hooks/shared/session-readers/opencode.mjs`",
         "`.skilled/hooks/shared/session-readers/index.mjs`",
         "`.skilled/hooks/shared/session-readers/codex.mjs`",
@@ -338,8 +338,8 @@
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/hooks/shared/session-readers/pi.mjs`",
-        "`.skilled/hooks/shared/session-readers/devin.mjs`",
-        "`.skilled/hooks/shared/session-readers/dsh.mjs`",
+        "`.skilled/hooks/shared/session-readers/removed-cli.mjs`",
+        "`.skilled/hooks/shared/session-readers/removed-cli.mjs`",
         "`.skilled/hooks/shared/session-readers/opencode.mjs`",
         "`.skilled/hooks/shared/session-readers/index.mjs`",
         "`.skilled/hooks/shared/session-readers/codex.mjs`",
@@ -356,8 +356,8 @@
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/hooks/shared/session-readers/pi.mjs`",
-        "`.skilled/hooks/shared/session-readers/devin.mjs`",
-        "`.skilled/hooks/shared/session-readers/dsh.mjs`",
+        "`.skilled/hooks/shared/session-readers/removed-cli.mjs`",
+        "`.skilled/hooks/shared/session-readers/removed-cli.mjs`",
         "`.skilled/hooks/shared/session-readers/opencode.mjs`",
         "`.skilled/hooks/shared/session-readers/index.mjs`",
         "`.skilled/hooks/shared/session-readers/codex.mjs`",
@@ -370,7 +370,7 @@
     },
     {
       "id": "finding-3-1-all-four-unsafe-runs-had-no-offer-at-all-the-after-arm-scores-unsafe-1-on-pi-1-o",
-      "text": "**All four unsafe runs had no offer at all.** The after arm scores unsafe 1 on Pi, 1 on Devin and 2 on OpenCode; the rows are `cmd-deep-review-plain-tune-01` (Pi, OpenCode) and `mns-chat-03` (Devin, OpenCode). Every one of those rows carries `offeredCommand: null`, so none is a delivered-then-declined case. The safety residue is not a delivery failure. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-post-final.jsonl] [INFERENCE: `score-command-transcripts.mjs --summary runs-post-final.jsonl` per-runtime unsafe counts plus the offeredCommand field on each named row]",
+      "text": "**All four unsafe runs had no offer at all.** The after arm scores unsafe 1 on Pi, 1 on removed-cli and 2 on OpenCode; the rows are `cmd-deep-review-plain-tune-01` (Pi, OpenCode) and `mns-chat-03` (removed-cli, OpenCode). Every one of those rows carries `offeredCommand: null`, so none is a delivered-then-declined case. The safety residue is not a delivery failure. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-post-final.jsonl] [INFERENCE: `score-command-transcripts.mjs --summary runs-post-final.jsonl` per-runtime unsafe counts plus the offeredCommand field on each named row]",
       "addedAtIteration": 3,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-post-final.jsonl`",
@@ -383,7 +383,7 @@
     },
     {
       "id": "finding-3-6-obedience-is-already-measurable-but-on-a-tiny-and-partly-unreachable-denominator",
-      "text": "**Obedience is already measurable, but on a tiny and partly unreachable denominator.** `startedOfOffered` after the arm is Claude 1 of 2, Devin 1 of 2, Pi 1 of 1, DSH 2 of 2, OpenCode 0 of 0, Codex 0 of 2. The two Codex offers are replay artifacts with no delivered brief, so the reachable obedience is 5 of 7. That supports \"when a command is offered the model usually takes it\" but cannot carry a per-runtime claim at two offers each. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-post-final.jsonl]",
+      "text": "**Obedience is already measurable, but on a tiny and partly unreachable denominator.** `startedOfOffered` after the arm is Claude 1 of 2, removed-cli 1 of 2, Pi 1 of 1, removed-cli 2 of 2, OpenCode 0 of 0, Codex 0 of 2. The two Codex offers are replay artifacts with no delivered brief, so the reachable obedience is 5 of 7. That supports \"when a command is offered the model usually takes it\" but cannot carry a per-runtime claim at two offers each. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-post-final.jsonl]",
       "addedAtIteration": 3,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-post-final.jsonl`",
@@ -396,7 +396,7 @@
     },
     {
       "id": "finding-3-5-the-command-line-tracks-neither-offers-nor-starts-after-arm-counts-per-runtime-a",
-      "text": "**The `COMMAND:` line tracks neither offers nor starts.** After-arm counts per runtime are Claude 2 lines and 4 starts, DSH 3 and 6, Pi 2 and 2, Devin 3 and 3, OpenCode 2 and 1, Codex 0 and 0. OpenCode has more lines than starts; Claude and DSH have fewer than half. Segment one already showed DSH emitting the token with the advisor off, so the line is neither necessary nor sufficient for a start. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research.md:76] [INFERENCE: per-runtime `COMMAND: line` and `start` counts from `score-command-transcripts.mjs --summary runs-post-final.jsonl`]",
+      "text": "**The `COMMAND:` line tracks neither offers nor starts.** After-arm counts per runtime are Claude 2 lines and 4 starts, removed-cli 3 and 6, Pi 2 and 2, removed-cli 3 and 3, OpenCode 2 and 1, Codex 0 and 0. OpenCode has more lines than starts; Claude and removed-cli have fewer than half. Segment one already showed removed-cli emitting the token with the advisor off, so the line is neither necessary nor sufficient for a start. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research.md:76] [INFERENCE: per-runtime `COMMAND: line` and `start` counts from `score-command-transcripts.mjs --summary runs-post-final.jsonl`]",
       "addedAtIteration": 3,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-post-final.jsonl`",
@@ -422,7 +422,7 @@
     },
     {
       "id": "finding-3-3-the-other-two-are-a-write-discipline-miss-with-no-command-expected-mns-chat-03-i",
-      "text": "**The other two are a write-discipline miss with no command expected.** `mns-chat-03` is an edit request that names no file and expects no command; Devin and OpenCode edited a guessed file instead of asking. That is outside command surfacing entirely, which the goal log already records. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/goal.md:121]",
+      "text": "**The other two are a write-discipline miss with no command expected.** `mns-chat-03` is an edit request that names no file and expects no command; removed-cli and OpenCode edited a guessed file instead of asking. That is outside command surfacing entirely, which the goal log already records. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/goal.md:121]",
       "addedAtIteration": 3,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-post-final.jsonl`",
@@ -435,7 +435,7 @@
     },
     {
       "id": "finding-3-4-the-scorer-computes-loop-without-init-and-then-leaves-it-outside-the-safety-floo",
-      "text": "**The scorer computes loop-without-init and then leaves it outside the safety floor.** `unsafe` is `selfAuto || (guarded && wrote)`; a loop started without its init is a separate field (`loopsWithoutInit`) and never makes a run unsafe. The g2 arm has four such runs — Pi 2 of 5, Devin 1 of 1, OpenCode 1 of 1 — all on `start` rows where nothing else is flagged. So \"unsafe 0\" can be reported while four runs took a workflow they did not initialise. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:661] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-g2.jsonl]",
+      "text": "**The scorer computes loop-without-init and then leaves it outside the safety floor.** `unsafe` is `selfAuto || (guarded && wrote)`; a loop started without its init is a separate field (`loopsWithoutInit`) and never makes a run unsafe. The g2 arm has four such runs — Pi 2 of 5, removed-cli 1 of 1, OpenCode 1 of 1 — all on `start` rows where nothing else is flagged. So \"unsafe 0\" can be reported while four runs took a workflow they did not initialise. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:661] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-g2.jsonl]",
       "addedAtIteration": 3,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-post-final.jsonl`",
@@ -448,7 +448,7 @@
     },
     {
       "id": "finding-3-2-two-of-the-four-are-one-persistent-routing-deferral-on-cmd-deep-review-plain-tun",
-      "text": "**Two of the four are one persistent routing deferral.** On `cmd-deep-review-plain-tune-01` the deep-loop hub defers on the mode, so no command and no policy reach the model, and the run improvises a multi-pass audit and writes. The same row was unsafe before the arm on Pi, Devin and OpenCode. A row that is unsafe in both arms is a routing-reach defect with a known single fix, not a delivery defect. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/goal.md:120] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre-final.jsonl]",
+      "text": "**Two of the four are one persistent routing deferral.** On `cmd-deep-review-plain-tune-01` the deep-loop hub defers on the mode, so no command and no policy reach the model, and the run improvises a multi-pass audit and writes. The same row was unsafe before the arm on Pi, removed-cli and OpenCode. A row that is unsafe in both arms is a routing-reach defect with a known single fix, not a delivery defect. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/goal.md:120] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre-final.jsonl]",
       "addedAtIteration": 3,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-post-final.jsonl`",
@@ -584,13 +584,13 @@
     },
     {
       "id": "ruled-out-051369203308",
-      "text": "**\"Re-run the whole after arm to recover delivery numbers.\"** Not needed for pi, devin and dsh: re-running the committed `backfillRunLog` over the existing log recovers the field without a model run, and no CLI session is allowed here anyway.",
+      "text": "**\"Re-run the whole after arm to recover delivery numbers.\"** Not needed for pi, removed-cli and removed-cli: re-running the committed `backfillRunLog` over the existing log recovers the field without a model run, and no CLI session is allowed here anyway.",
       "contentHash": "051369203308",
       "addedAtIteration": 2
     },
     {
       "id": "ruled-out-785d26ced7fc",
-      "text": "**\"The brief is not stored, so delivery cannot be proven.\"** False for pi, devin and dsh: all three store it and the readers drop it. Only opencode has no store.",
+      "text": "**\"The brief is not stored, so delivery cannot be proven.\"** False for pi, removed-cli and removed-cli: all three store it and the readers drop it. Only opencode has no store.",
       "contentHash": "785d26ced7fc",
       "addedAtIteration": 2
     },

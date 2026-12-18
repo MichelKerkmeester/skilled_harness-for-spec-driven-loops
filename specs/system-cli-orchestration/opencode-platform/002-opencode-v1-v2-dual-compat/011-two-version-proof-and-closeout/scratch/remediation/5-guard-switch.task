@@ -8,7 +8,7 @@ Fix: give the guard its own concern, `dispatch-guard`.
    - `.skilled/hooks/dispatch/claude/dispatch-preflight-lint.mjs`
    - `.skilled/hooks/dispatch/codex/dispatch-preflight-lint.mjs`
    - `.skilled/hooks/dispatch/cursor/dispatch-preflight-lint.mjs`
-   - `.skilled/hooks/dispatch/devin/dispatch-preflight-lint.mjs`
+   - `.skilled/hooks/dispatch/removed-cli/dispatch-preflight-lint.mjs`
    - `.skilled/hooks/dispatch/pi/dispatch-preflight-lint.ts`
    In `.opencode/plugins/cli-dispatch-audit.js`, inside `'tool.execute.before'` only: change its `isHookEnabled('dispatch')` to `'dispatch-guard'` and delete the line `if (dispatchAuditCore.isAuditDisabled(process.env)) return;` from that hook. Leave `'tool.execute.after'` unchanged. Leave every `*-posttooluse.mjs`, `post-tool-use.mjs` and `dispatch-audit.ts` unchanged; those are the audit.
 3. Tests:

@@ -57,7 +57,7 @@
     {
       "id": "question-5-advisor-prompt-hook-v4-0-0-1-v4-0-0-2-v4-0-2-0-does-every-runtime-adapter-claude",
       "inboxId": null,
-      "text": "Advisor prompt hook (v4.0.0.1, v4.0.0.2, v4.0.2.0): does every runtime adapter (.claude/hooks, .codex/hooks, .cursor/hooks, .devin/hooks, .opencode/plugins, .pi/extensions, .dsh/plugins) deliver the advisor brief from the single source in .skilled/hooks/skill-advisor, within its time limit?",
+      "text": "Advisor prompt hook (v4.0.0.1, v4.0.0.2, v4.0.2.0): does every runtime adapter (.claude/hooks, .codex/hooks, .cursor/hooks, .removed-cli/hooks, .opencode/plugins, .pi/extensions, .removed-cli/plugins) deliver the advisor brief from the single source in .skilled/hooks/skill-advisor, within its time limit?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -177,7 +177,7 @@
     {
       "id": "question-5-advisor-prompt-hook-v4-0-0-1-v4-0-0-2-v4-0-2-0-does-every-runtime-adapter-claude",
       "inboxId": null,
-      "text": "Advisor prompt hook (v4.0.0.1, v4.0.0.2, v4.0.2.0): does every runtime adapter (.claude/hooks, .codex/hooks, .cursor/hooks, .devin/hooks, .opencode/plugins, .pi/extensions, .dsh/plugins) deliver the advisor brief from the single source in .skilled/hooks/skill-advisor, within its time limit?",
+      "text": "Advisor prompt hook (v4.0.0.1, v4.0.0.2, v4.0.2.0): does every runtime adapter (.claude/hooks, .codex/hooks, .cursor/hooks, .removed-cli/hooks, .opencode/plugins, .pi/extensions, .removed-cli/plugins) deliver the advisor brief from the single source in .skilled/hooks/skill-advisor, within its time limit?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -322,7 +322,7 @@
   "uncoveredQuestions": [
     "Advisor transport (v4.0.0.0, v4.0.0.16): is the MCP transport fully gone, and do degraded local scoring and the shared daemon behave as documented in system-skill-advisor/SKILL.md and ARCHITECTURE.md?",
     "Advisor parity (v4.0.0.7): is the Python vs Node advisor parity check still wired into CI, and do the two advisors disagree on any prompt today?",
-    "Advisor prompt hook (v4.0.0.1, v4.0.0.2, v4.0.2.0): does every runtime adapter (.claude/hooks, .codex/hooks, .cursor/hooks, .devin/hooks, .opencode/plugins, .pi/extensions, .dsh/plugins) deliver the advisor brief from the single source in .skilled/hooks/skill-advisor, within its time limit?",
+    "Advisor prompt hook (v4.0.0.1, v4.0.0.2, v4.0.2.0): does every runtime adapter (.claude/hooks, .codex/hooks, .cursor/hooks, .removed-cli/hooks, .opencode/plugins, .pi/extensions, .removed-cli/plugins) deliver the advisor brief from the single source in .skilled/hooks/skill-advisor, within its time limit?",
     "Hermes removal (v4.0.2.0): which hook, plugin, advisor or routing files still reference Hermes, .hermes/ or a hermes runtime flag?",
     "Session relaunch (v4.0.0.13, v4.0.0.14): do .skilled/hooks/session-relaunch and its runtime adapters implement the per-runtime SYSTEM_SESSION_RELAUNCH_<RUNTIME>_ENABLED flags, the 80 percent trigger and the model, effort and goal carry-over as the notes claim?",
     "History after compaction (v4.0.2.0): does the session history lookup (.opencode/plugins/session-history-lookup.js and its counterparts) stay read-only and work on each runtime the note names?",

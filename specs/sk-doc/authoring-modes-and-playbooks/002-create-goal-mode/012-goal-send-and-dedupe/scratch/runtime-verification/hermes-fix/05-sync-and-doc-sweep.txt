@@ -16,12 +16,12 @@ Result: no sync or mirror tool references .hermes/plugins. The plugin's own pyte
 
 Closest Hermes mirror check (mirrors SKILL.md files only; this change edits no SKILL.md):
 $ node .skilled/skills/system-spec-kit/runtime/cli/hermes/sync-skills-hermes.cjs --check
-DRIFT cli-cursor
+DRIFT removed-cli
 DRIFT deep-review
 FAIL: 2 drifted, 0 stale; run without --check to regenerate
 EXIT=1
 Both drifts are outside this change and outside its allowed scope:
-  cli-cursor: source .skilled/skills/system-cli-orchestration/cli-cursor/SKILL.md carries another session's uncommitted edit (git status: M).
+  removed-cli: source .skilled/skills/system-cli-orchestration/removed-cli/SKILL.md carries another session's uncommitted edit (git status: M).
   deep-review: source .skilled/skills/system-deep-loop/deep-review/SKILL.md changed in commit 6b0a01f72b without a regenerated mirror (mirror mtime Sep 17 21:58:14 2026).
 
 ===== Doc sweep for text describing the Hermes goal section or its fallback =====

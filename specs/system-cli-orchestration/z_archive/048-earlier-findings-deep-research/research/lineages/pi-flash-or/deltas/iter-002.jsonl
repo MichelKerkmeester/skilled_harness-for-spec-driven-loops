@@ -2,5 +2,5 @@
 {"type":"finding","id":"f-it002-001","severity":"P2","label":"Cursor per-server MCP approval is intended security posture","iteration":2}
 {"type":"finding","id":"f-it002-002","severity":"P1","label":"--approve-mcps is the CI/one-off pre-approval escape hatch","iteration":2}
 {"type":"finding","id":"f-it002-003","severity":"P2","label":"'trusted'/'autoApprove' are not valid mcp.json fields","iteration":2}
-{"type":"observation","id":"obs-it002-001","classification":"real","label":"cursor-agent mcp enable is operator trust mutation; never run by playbook","iteration":2}
+{"type":"observation","id":"obs-it002-001","classification":"real","label":"removed-cli mcp enable is operator trust mutation; never run by playbook","iteration":2}
 {"type":"ruled_out","direction":"adding trusted/autoApprove JSON fields","reason":"not supported by Cursor mcp.json","iteration":2}

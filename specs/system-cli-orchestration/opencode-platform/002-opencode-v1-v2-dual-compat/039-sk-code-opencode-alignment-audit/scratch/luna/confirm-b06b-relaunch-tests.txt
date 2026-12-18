@@ -10,7 +10,7 @@ b06b-relaunch-tests-008 | CONFIRMED | P2 | A second late `require` of the alread
 b06b-relaunch-tests-009 | CONFIRMED | P2 | The nonnumeric loop ID skips process ancestry detection, so the test does not exercise its named scenario; behaviour-change: no
 b06b-relaunch-tests-010 | CONFIRMED | P2 | The invalid-PID case lacks a valid open note and named-error assertion, so another refusal can satisfy it; behaviour-change: no
 b06b-relaunch-tests-011 | CONFIRMED | P2 | Test declarations at lines 173 and 191 exceed the 100-character limit; behaviour-change: no
-b06b-relaunch-tests-012 | CONFIRMED | P2 | The test claims all supported runtimes but omits Devin from its identity loop; behaviour-change: no
+b06b-relaunch-tests-012 | CONFIRMED | P2 | The test claims all supported runtimes but omits removed-cli from its identity loop; behaviour-change: no
 b06b-relaunch-tests-013 | CONFIRMED | P2 | The test title says “warns,” while its assertions require empty stderr and check only the decline log; behaviour-change: no
 
 NEW

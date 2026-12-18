@@ -7,8 +7,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { isHookEnabled } from '../../../../hooks/shared/hook-flags.mjs';
-import { loadDshLlm } from '../../../../hooks/shared/dsh/dsh-llm.mjs';
-import { isLineageLeaf } from '../../../../hooks/shared/dsh/session-role.mjs';
+import { loadDshLlm } from '../../../../hooks/shared/removed-cli/removed-cli-llm.mjs';
+import { isLineageLeaf } from '../../../../hooks/shared/removed-cli/session-role.mjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -31,7 +31,7 @@ const RECEIPTS = Symbol.for('skilled.repo-guards.directive-receipts');
 
 export const ERROR_POLICY = 'fail-open';
 // The advisor keys its metrics and outcome records by runtime and drops a label it does not list.
-export const ADVISOR_RUNTIME = 'dsh';
+export const ADVISOR_RUNTIME = 'removed-cli';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. HELPERS
@@ -127,7 +127,7 @@ async function makeNotice(text) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Run the shared advisor hook for one operator prompt under the DSH runtime label.
+ * Run the shared advisor hook for one operator prompt under the removed-cli runtime label.
  *
  * @param {Object} input - The UserPromptSubmit-shaped input.
  * @param {Function} [load] - Loads the advisor module, injectable for tests.
@@ -142,13 +142,13 @@ export async function runAdvisor(input, load = () => import(ADVISOR_MODULE_URL))
 }
 
 /**
- * Rotate the shared lifecycle clock for one session at a DSH boundary, so advisor
+ * Rotate the shared lifecycle clock for one session at a removed-cli boundary, so advisor
  * state stamped with that clock expires with the context it described.
  *
  * Without a session id nothing rotates, because the shared call would then
  * advance the store generation and reset every session.
  *
- * @param {string|undefined} sessionId - The DSH session id.
+ * @param {string|undefined} sessionId - The removed-cli session id.
  * @param {Function} [load] - Loads the lifecycle module, injectable for tests.
  * @returns {Promise<boolean>} Whether a session clock was rotated.
  */
@@ -159,13 +159,13 @@ export async function advanceBoundary(sessionId, load = () => import(LIFECYCLE_M
 }
 
 /**
- * Register the advisor brief on the DSH pre-step waterfall for interactive sessions.
+ * Register the advisor brief on the removed-cli pre-step waterfall for interactive sessions.
  *
  * A fan-out leaf, marked by the lineage patch, gets no brief: its prompt is a fixed
  * task, so a route suggestion is noise. The directive block follows the shared
  * directive-lifecycle contract: once per session start or compaction.
  *
- * @param {Object} ctx - dsh plugin context with `on` and `logger`.
+ * @param {Object} ctx - removed-cli plugin context with `on` and `logger`.
  * @param {Object} [options] - Row flag and dependencies for deterministic tests.
  */
 export function registerPromptAdvisor(ctx, {

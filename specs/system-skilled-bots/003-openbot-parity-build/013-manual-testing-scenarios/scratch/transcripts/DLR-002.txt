@@ -266,7 +266,7 @@ OUTPUT (verbatim, the guard's layer order and the relaxation switch)
     // The switch does not reach this check: an inherited harness state env points a leaf at
     // the operator's harness state, which is a lineage hazard, not a sign of the host session.
     if (
-      kind === 'cli-deepseek-harness'
+      kind === 'removed-cli'
       && (EXECUTOR_STATE_ENV_BY_KIND[kind] ?? [])
         .some((name) => {
           const value = env[name];
@@ -277,7 +277,7 @@ OUTPUT (verbatim, the guard's layer order and the relaxation switch)
         allowed: false,
         layer: 'env',
         reason: recursionReasonForLayer('env'),
-        detail: 'dsh state environment is set for cli-deepseek-harness',
+        detail: 'removed-cli state environment is set for removed-cli',
       };
     }
 
@@ -301,7 +301,7 @@ CONFIRMED AGAINST THE CATALOG
   - Five layers checked in the catalog's order: lineage, stack, ancestry, env, lockfile.
   - The switch is read as `env[HOST_SESSION_EXECUTOR_ENV] === '1'`, the exact value `1`.
   - The switch relaxes only ancestry and env, pushing them into `relaxedLayers`.
-  - The cli-deepseek-harness state-variable check sits outside the switch and still refuses.
+  - The removed-cli state-variable check sits outside the switch and still refuses.
   - The lineage, stack and lockfile layers still refuse with the switch on.
 
 --------------------------------------------------------------------------------
@@ -358,7 +358,7 @@ OUTPUT
 840:describe('executor-audit recursion guard: nested cli-codex dispatch', () => {
 961:describe('executor-audit recursion guard: pi self-presence exemption', () => {
 1118:describe('executor-audit: cli-pi environment filter', () => {
-1195:describe('executor-audit: cli-deepseek-harness environment filter', () => {
+1195:describe('executor-audit: removed-cli environment filter', () => {
 1236:describe('executor-audit: cli-mistral-vibe environment filter', () => {
 1312:describe('executor-audit recursion guard: operator host-session switch', () => {
 1439:describe('dispatch receipt write failure detail', () => {
@@ -388,7 +388,7 @@ OUTPUT
 715:  it.each([
 1014:  it.each(OTHER_KINDS)('still refuses %s on the ancestry layer', (kind, commandLine) => {
 1028:  it.each(OTHER_KINDS)('still refuses %s on the lockfile layer', (kind) => {
-1050:  it.each(['SPECKIT_DEEPSEEK_HARNESS_STATE_DIR', 'DSH_HOME'])('refuses a cli-deepseek-harness dispatch when %s is set', (key) => {
+1050:  it.each(['SPECKIT_removed-cli_STATE_DIR', 'DSH_HOME'])('refuses a removed-cli dispatch when %s is set', (key) => {
 1371:  it.each([
 
 EXIT STATUS

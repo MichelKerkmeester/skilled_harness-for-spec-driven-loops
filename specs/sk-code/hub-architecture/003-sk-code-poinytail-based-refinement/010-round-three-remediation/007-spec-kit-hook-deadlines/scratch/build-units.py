@@ -46,7 +46,7 @@ create('T013', f'{H}/shared-stdin.ts', f'{FOLDER}/scratch/units/shared-stdin.ts'
 LIB_OLD = (
     "// Keeps stdin collection and fail-open JSON parsing byte-identical across\n"
     "// every ESM runtime hook adapter that previously repeated this boilerplate\n"
-    "// inline (Claude/Codex/Devin/Cursor spec-gate-enforce.mjs).\n"
+    "// inline (Claude/Codex/removed-cli/Cursor spec-gate-enforce.mjs).\n"
     "\n"
     "export async function readStdin() {\n"
     "  const chunks = [];\n"
@@ -105,18 +105,18 @@ edit('T014', f'{H}/lib/hook-adapter-shared.mjs', LIB_OLD, LIB_NEW,
      f"grep -c 'export function readStdin({{ timeoutMs = 3000 }} = {{}})' {H}/lib/hook-adapter-shared.mjs", '1')
 
 t = 15
-for rt in ['claude', 'codex', 'devin']:
+for rt in ['claude', 'codex', 'removed-cli']:
     f = f'{H}/{rt}/completion-evidence-stop.cjs'
     edit(f'T0{t}', f, OLD_READER, CJS_READER,
          f"grep -c \"await import('../lib/hook-adapter-shared.mjs')\" {f}", '1'); t += 1
-f = f'{H}/devin/post-compaction.cjs'
+f = f'{H}/removed-cli/post-compaction.cjs'
 edit(f'T0{t}', f, OLD_READER, CJS_READER, f"grep -c \"await import('../lib/hook-adapter-shared.mjs')\" {f}", '1'); t += 1
 
 MJS = [
     ('cursor/post-tool-use.mjs', "import { isHookEnabled } from '../../../../../hooks/shared/hook-flags.mjs';\n"),
     ('cursor/spec-gate-prebind.mjs', "import { validateSpecFolderBinding } from '../../../shared/dist/gate-3-classifier.js';\n"),
     ('cursor/completion-evidence-response.mjs', "import { isHookEnabled } from '../../../../../hooks/shared/hook-flags.mjs';\n"),
-    ('devin/permission-request-policy.mjs', "import { evaluate, readHardRules } from '../../../../../hooks/dispatch/lib/dispatch-rule-checks.mjs';\n"),
+    ('removed-cli/permission-request-policy.mjs', "import { evaluate, readHardRules } from '../../../../../hooks/dispatch/lib/dispatch-rule-checks.mjs';\n"),
 ]
 for rel, anchor in MJS:
     f = f'{H}/{rel}'
@@ -174,7 +174,7 @@ RT_NEW = (
     "\n"
     "    const raw = text.trim();\n"
 )
-for rt in ['codex', 'cursor', 'devin']:
+for rt in ['codex', 'cursor', 'removed-cli']:
     f = f'{H}/{rt}/shared.ts'
     edit(f'T0{t}', f, ESM_ENTRY, ESM_ENTRY + TS_IMPORT, f"grep -c \"^import {{ readHookStdin }} from '../shared-stdin.js';$\" {f}", '1'); t += 1
     edit(f'T0{t}', f, RT_OLD, RT_NEW, f"grep -c 'await readHookStdin({{ maxBytes: MAX_STDIN_BYTES }})' {f}", '1'); t += 1
@@ -218,8 +218,8 @@ edit(f'T0{t}', f,
      "├── hook-stdin-deadline.test.mjs  # Proves every hook entry gives up at the stdin deadline\n",
      f"grep -c 'hook-stdin-deadline.test.mjs  # Proves every hook entry' {f}", '1'); t += 1
 edit(f'T0{t}', f,
-     "| `hook-adapter-shared.mjs` | `readStdin()` collects and decodes a hook's stdin payload; `parseJsonFailOpen(raw)` parses it and returns `null` on any failure instead of throwing. Imported by `claude/spec-gate-classify.mjs`, `codex/spec-gate-classify.mjs`, and the `spec-gate-enforce.mjs` of `claude/`, `codex/`, `cursor/` and `devin/`. |\n",
-     "| `hook-adapter-shared.mjs` | `readStdin({ timeoutMs = 3000 })` collects a hook's stdin payload until the stream ends or the deadline passes, returns what arrived and releases stdin so the process can exit. `parseJsonFailOpen(raw)` parses it and returns `null` on any failure instead of throwing. Imported by the `spec-gate-classify.mjs` and `spec-gate-enforce.mjs` of `claude/`, `codex/`, `cursor/` and `devin/`, by `cursor/post-tool-use.mjs`, `cursor/spec-gate-prebind.mjs`, `cursor/completion-evidence-response.mjs` and `devin/permission-request-policy.mjs`, and loaded with a dynamic import by the three `completion-evidence-stop.cjs` adapters and `devin/post-compaction.cjs`. |\n"
+     "| `hook-adapter-shared.mjs` | `readStdin()` collects and decodes a hook's stdin payload; `parseJsonFailOpen(raw)` parses it and returns `null` on any failure instead of throwing. Imported by `claude/spec-gate-classify.mjs`, `codex/spec-gate-classify.mjs`, and the `spec-gate-enforce.mjs` of `claude/`, `codex/`, `cursor/` and `removed-cli/`. |\n",
+     "| `hook-adapter-shared.mjs` | `readStdin({ timeoutMs = 3000 })` collects a hook's stdin payload until the stream ends or the deadline passes, returns what arrived and releases stdin so the process can exit. `parseJsonFailOpen(raw)` parses it and returns `null` on any failure instead of throwing. Imported by the `spec-gate-classify.mjs` and `spec-gate-enforce.mjs` of `claude/`, `codex/`, `cursor/` and `removed-cli/`, by `cursor/post-tool-use.mjs`, `cursor/spec-gate-prebind.mjs`, `cursor/completion-evidence-response.mjs` and `removed-cli/permission-request-policy.mjs`, and loaded with a dynamic import by the three `completion-evidence-stop.cjs` adapters and `removed-cli/post-compaction.cjs`. |\n"
      "| `hook-stdin-deadline.test.mjs` | Spawns every hook entry with stdin held open and asserts each exits on its own at the deadline with its fail-open result, then pins the payload path of entries no other suite spawns. The compiled entries run from `dist/`, so build first. |\n",
      f"grep -c '^| `hook-stdin-deadline.test.mjs` |' {f}", '1'); t += 1
 edit(f'T0{t}', f,

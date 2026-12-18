@@ -547,7 +547,7 @@
     },
     {
       "id": "finding-3-5-which-runtimes-reach-it-every-runtime-whose-hook-runs-the-cli-fallback-claude-pi",
-      "text": "Which runtimes reach it: every runtime whose hook runs the CLI fallback (Claude, Pi, Devin and DSH in the measured arms). Codex does not reach it at all, because its hooks are unapproved on this checkout: the 013 arm answered delivery `false` on 24 of 24 Codex lines and the delivery leg reads DEGRADED, so Codex gets no brief rather than a degraded one. OpenCode delivery stays `unknown`, so whether its plugin path degrades is unmeasured. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/implementation-summary.md:117]",
+      "text": "Which runtimes reach it: every runtime whose hook runs the CLI fallback (Claude, Pi, removed-cli and removed-cli in the measured arms). Codex does not reach it at all, because its hooks are unapproved on this checkout: the 013 arm answered delivery `false` on 24 of 24 Codex lines and the delivery leg reads DEGRADED, so Codex gets no brief rather than a degraded one. OpenCode delivery stays `unknown`, so whether its plugin path degrades is unmeasured. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/implementation-summary.md:117]",
       "addedAtIteration": 3,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/012-plain-offer-reach/scratch/live-heads.txt`",

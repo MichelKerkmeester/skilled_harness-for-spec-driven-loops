@@ -1,8 +1,8 @@
 .skilled/skills/system-cli-orchestration/benchmark/README.md render_section_order
 .skilled/skills/system-cli-orchestration/cli-claude-code/README.md render_section_order
 .skilled/skills/system-cli-orchestration/cli-codex/README.md render_section_order
-.skilled/skills/system-cli-orchestration/cli-cursor/README.md render_section_order
-.skilled/skills/system-cli-orchestration/cli-devin/README.md render_section_order
+.skilled/skills/system-cli-orchestration/removed-cli/README.md render_section_order
+.skilled/skills/system-cli-orchestration/removed-cli/README.md render_section_order
 .skilled/skills/system-cli-orchestration/cli-opencode/README.md render_section_order
 .skilled/skills/system-cli-orchestration/cli-pi/README.md render_section_order
 .skilled/skills/system-cli-orchestration/README.md render_section_order

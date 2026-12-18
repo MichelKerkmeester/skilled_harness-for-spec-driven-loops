@@ -6,7 +6,7 @@
 // disk; anything else is restored and its draft kept for a human to read.
 // Luna runs through the GPT plan on cli-pi, cli-codex and cli-opencode and falls
 // back to the metered gateway only while that plan reports a usage limit. The
-// cli-devin lane runs the same model on the Devin account. Each lane runs at most
+// removed-cli lane runs the same model on the removed-cli account. Each lane runs at most
 // two dispatches at a time, and on the gateway route every lane runs cli-pi.
 //
 // Speed comes from doing less per dispatch, not from a lower effort. The cli-pi and
@@ -55,7 +55,7 @@ const CONTRACT = (() => {
 })();
 const HOUSE_STYLE = fs.readFileSync(path.join(process.cwd(), EXEMPLAR), 'utf8').split('\n').slice(0, 60).join('\n');
 
-const LANES = ['pi', 'codex', 'devin', 'opencode', 'agent'];
+const LANES = ['pi', 'codex', 'removed-cli', 'opencode', 'agent'];
 const MAX_SLOTS_PER_CLI = 2;
 // The agent lane is not a CLI: each slot is an Opus subagent the orchestrator
 // dispatches, so it has its own cap. Its fact check still runs on cli-pi.
@@ -79,7 +79,7 @@ const MAX_EARLIER_FINDINGS = 12;
 // far enough to read the file, which means its tool runner failed, not the rewrite.
 const TOOLS_DOWN_RE = /RETURN:\s*FAIL\s*\|\s*format=unknown/i;
 // A governed executor halts when its reads fail, and reports a file the driver has
-// just written as missing. When cli-devin's file tool fails it fails for the whole
+// just written as missing. When removed-cli's file tool fails it fails for the whole
 // session, even on the repository's own rule files. That run says nothing about
 // the rewrite.
 const MISSING_CLAIM_RE = /\b(?:file|target|path)\b[^.\n]{0,40}\b(?:is missing|was not found|not found|does not exist|doesn't exist)|returned:?\s*[`'"]?not found/i;
@@ -137,7 +137,7 @@ function parseArgs(argv) {
     else if (a === '--longest-first') out.longestFirst = true;
     else throw new Error(`unknown argument ${a}`);
   }
-  if (!out.list || !out.state) throw new Error('usage: rewrite-driver.cjs --list <file> --state <jsonl> [--lanes pi:2,codex:2,devin:2,opencode:2] [--retry-failed | --reverify] [--longest-first]');
+  if (!out.list || !out.state) throw new Error('usage: rewrite-driver.cjs --list <file> --state <jsonl> [--lanes pi:2,codex:2,removed-cli:2,opencode:2] [--retry-failed | --reverify] [--longest-first]');
   if (out.retryFailed && out.reverify) throw new Error('--retry-failed and --reverify are separate passes');
   return out;
 }
@@ -172,11 +172,11 @@ function buildCommand(lane, route, kind, prompt, lastMessageFile, session) {
     }
     return ['node', [AGENT_WAITER, lastMessageFile, prompt], {}];
   }
-  if (lane === 'devin') {
-    // Devin bills its own account, not the GPT plan, so it never takes the gateway
+  if (lane === 'removed-cli') {
+    // removed-cli bills its own account, not the GPT plan, so it never takes the gateway
     // route. A rewrite runs its own checks, which only the dangerous mode allows.
-    // The -priority suffix is Devin's Fast tier of the same model and effort.
-    return ['devin', [
+    // The -priority suffix is removed-cli's Fast tier of the same model and effort.
+    return ['removed-cli', [
       '-p', '--model', `gpt-6-luna-${effort}-priority`,
       '--permission-mode', kind === 'verify' ? 'auto' : 'dangerous',
       '--respect-workspace-trust', 'false',
@@ -254,7 +254,7 @@ function runProcess(cmd, args, logFile, timeoutMs, extraEnv) {
   });
 }
 
-const routeFor = (lane) => (lane === 'devin' || lane === 'agent' ? lane : Date.now() < gptLimitedUntil ? 'gateway' : 'gpt');
+const routeFor = (lane) => (lane === 'removed-cli' || lane === 'agent' ? lane : Date.now() < gptLimitedUntil ? 'gateway' : 'gpt');
 
 async function dispatch(lane, kind, prompt, tag, session = null, route = routeFor(lane)) {
   const base = path.join(RUN_DIR, `${tag}.${kind}.${lane}.${route}`);
@@ -262,7 +262,7 @@ async function dispatch(lane, kind, prompt, tag, session = null, route = routeFo
   fs.rmSync(lastMessageFile, { force: true });
   const [cmd, args, extraEnv] = buildCommand(lane, route, kind, prompt, lastMessageFile, session);
   if (route === 'gateway') counts.gatewayDispatches += 1;
-  else if (route === 'devin') counts.devinDispatches += 1;
+  else if (route === 'removed-cli') counts.devinDispatches += 1;
   else if (route === 'agent') counts.agentDispatches += 1;
   else counts.gptDispatches += 1;
   const timeout = kind === 'verify' ? VERIFY_TIMEOUT_MS : route === 'agent' ? AGENT_TIMEOUT_MS : REWRITE_TIMEOUT_MS;
@@ -497,7 +497,7 @@ async function processFile(file, lane, prior) {
     }
   }
 
-  // The rewrite session a retry can continue, on the route that created it. cli-devin
+  // The rewrite session a retry can continue, on the route that created it. removed-cli
   // reports no session id a driver can read safely while two of its dispatches run,
   // so its retries start fresh. Gateway retries start fresh too: a resumed Luna gateway
   // turn is rejected because the upstream cannot decrypt the session's encrypted
@@ -506,7 +506,7 @@ async function processFile(file, lane, prior) {
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     const before = read(abs);
     const route = routeFor(lane);
-    const resume = Boolean(session && feedback && session.route === route && lane !== 'devin' && route !== 'gateway');
+    const resume = Boolean(session && feedback && session.route === route && lane !== 'removed-cli' && route !== 'gateway');
     let sessionArg = null;
     if (resume) sessionArg = { id: session.id, resume: true };
     else if (lane === 'pi' && route === 'gpt') sessionArg = { id: crypto.randomUUID(), resume: false };

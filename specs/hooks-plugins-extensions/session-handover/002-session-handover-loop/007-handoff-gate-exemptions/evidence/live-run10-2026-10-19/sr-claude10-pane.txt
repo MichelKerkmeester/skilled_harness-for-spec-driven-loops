@@ -1,9 +1,9 @@
-Permission allow rule (../../.claude/settings.local.json): Bash(gtimeout * devin *) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves
+Permission allow rule (../../.claude/settings.local.json): Bash(gtimeout * removed-cli *) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves
  them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
 
 Resume this session with:
 claude --resume 6f63a2a7-82ac-4cf2-83e7-d6d35e62d936
-Permission allow rule (../../.claude/settings.local.json): Bash(gtimeout * devin *) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves
+Permission allow rule (../../.claude/settings.local.json): Bash(gtimeout * removed-cli *) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves
  them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
 
 Resume this session with:

@@ -21,7 +21,7 @@ trigger: {kind: manual}
 # that must equal a value. clickup is the one source, and any other is refused by name. It renders no schedule, the queue feeds it.
 #     - {kind: event, source: clickup, events: [taskStatusUpdated], field: {path: history_items.0.after.status, equals: "code review"}}
 # Executor block. Pick a cli-* kind: native is refused, since its child inherits your full environment.
-# Only cli-codex, cli-cursor and cli-deepseek-harness can write. The others need sandbox: read-only.
+# Only cli-codex, removed-cli and removed-cli can write. The others need sandbox: read-only.
 # Keys past kind (model and the like) go to the executor as written.
 runtime: {kind: cli-codex}
 # Limits. Defaults: maxIterations 10, maxDurationMinutes 120, timeoutSeconds 900.

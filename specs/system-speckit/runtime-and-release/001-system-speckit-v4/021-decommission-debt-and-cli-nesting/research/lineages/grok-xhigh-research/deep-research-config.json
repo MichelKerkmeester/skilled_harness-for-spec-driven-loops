@@ -19,7 +19,7 @@
   "executionMode": "auto",
   "resource_map_present": false,
   "executor": {
-    "kind": "cli-cursor",
+    "kind": "removed-cli",
     "model": "cursor-grok-4.6-xhigh-fast",
     "reasoningEffort": null,
     "serviceTier": null,

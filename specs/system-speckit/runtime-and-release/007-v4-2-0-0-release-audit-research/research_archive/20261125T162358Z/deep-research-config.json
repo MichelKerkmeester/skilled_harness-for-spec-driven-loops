@@ -122,9 +122,9 @@
         "timeoutSeconds": 1800
       },
       {
-        "kind": "cli-devin",
+        "kind": "removed-cli",
         "model": "deepseek-v4-1-flash-max",
-        "label": "devin",
+        "label": "removed-cli",
         "count": 1,
         "iterations": 10,
         "timeoutSeconds": 1800

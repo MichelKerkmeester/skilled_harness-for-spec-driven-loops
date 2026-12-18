@@ -3,6 +3,6 @@
 {"type":"traceability","protocolId":"spec_code","status":"pass","evidence":[".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:4162-4170"],"iteration":7}
 {"type":"traceability","protocolId":"feature_catalog_code","status":"pass","evidence":[".skilled/skills/system-deep-loop/runtime/feature-catalog/executor/executor-config.md:26-48"],"iteration":7}
 {"type":"ruled_out","direction":"A cost double-count across rotated claude logs","reason":"rotation is per attempt and each attempt's log carries its own cumulative total","iteration":7}
-{"type":"ruled_out","direction":"A flag-support entry the builder ignores","reason":"the dsh reasoningEffort entry is documented as baked into the route patch","iteration":7}
+{"type":"ruled_out","direction":"A flag-support entry the builder ignores","reason":"the removed-cli reasoningEffort entry is documented as baked into the route patch","iteration":7}
 {"type":"ruled_out","direction":"A commit message overstating its diff","reason":"each message names a behavior the diff implements","iteration":7}
-{"type":"ruled_out","direction":"A traceability finding from the dsh narrowing","reason":"duplicate of R1-P2-001 and its iteration-3 refinement","iteration":7}
+{"type":"ruled_out","direction":"A traceability finding from the removed-cli narrowing","reason":"duplicate of R1-P2-001 and its iteration-3 refinement","iteration":7}

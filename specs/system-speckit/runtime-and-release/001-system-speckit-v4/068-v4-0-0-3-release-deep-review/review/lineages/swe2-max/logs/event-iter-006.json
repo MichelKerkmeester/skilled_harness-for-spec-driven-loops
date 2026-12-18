@@ -4,7 +4,7 @@
   "mode": "review",
   "run": 6,
   "status": "complete",
-  "focus": "traceability — agent cross-runtime mirrors (.skilled/.claude/.pi/.codex/.cursor/.devin) + root docs (AGENTS.md prefix guard, REPO RULES.md triggers, README claims)",
+  "focus": "traceability — agent cross-runtime mirrors (.skilled/.claude/.pi/.codex/.cursor/.removed-cli) + root docs (AGENTS.md prefix guard, REPO RULES.md triggers, README claims)",
   "dimensions": ["traceability"],
   "filesReviewed": [
     ".skilled/skills/system-spec-kit/runtime/cli/pi/sync-agents-pi.cjs",
@@ -42,7 +42,7 @@
   "traceabilityChecks": {
     "spec_code": "all README claims spot-verified: 14 skills, 39 commands, 42 rules, 13 repo-rules, 13 kill-switch plugins with named exceptions; AGENTS.md 21-anchor prefix guard PASS; REPO RULES.md diff is enrichment-only, checker 11/11 PASS",
     "checklist_evidence": "no new findings; pre-iteration DIFFERS signal adjudicated to dialect transforms — every observed difference maps to an owned generator or canonical dialect split",
-    "skill_agent": "pi --check PASS 12/12; codex --check PASS 12/12; claude<->skilled token-parity gate PASS 12/12; cursor/devin symlinks cannot drift; pi CI coverage added this release"
+    "skill_agent": "pi --check PASS 12/12; codex --check PASS 12/12; claude<->skilled token-parity gate PASS 12/12; cursor/removed-cli symlinks cannot drift; pi CI coverage added this release"
   },
   "newFindingsRatio": 0,
   "lineageMode": "new",

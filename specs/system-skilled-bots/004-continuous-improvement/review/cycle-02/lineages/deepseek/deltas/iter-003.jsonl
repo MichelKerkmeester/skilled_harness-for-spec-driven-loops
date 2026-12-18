@@ -4,4 +4,4 @@
 {"type":"classification","detail":"P2 only: two maintainability gaps, security surface cleared; verdict PASS for this iteration.","iteration":3}
 {"type":"ruled_out","direction":"INSTALL-GUIDE:650-651 printing an un-locked build command","reason":"those rows reproduce the CLI own ui-not-built and ui-contract-mismatch message text (bots.cjs:3236,3247), so they are correct reproductions","iteration":3}
 {"type":"ruled_out","direction":"Documented child-write bars diverging from the code","reason":"setup, intake, workflow approve, grants, secret except list and status --unregister/--rebuild each match their bar function","iteration":3}
-{"type":"ruled_out","direction":"bot-definition.md and schedule-lifecycle.md concrete claims","reason":"event bounds, cursor rules, skill caps, checker exits and the schedule id refusals each match the runtime constants","iteration":3}
+{"type":"ruled_out","direction":"bot-definition.md and schedule-lifecycle.md concrete claims","reason":"event bounds, removed-cli, skill caps, checker exits and the schedule id refusals each match the runtime constants","iteration":3}

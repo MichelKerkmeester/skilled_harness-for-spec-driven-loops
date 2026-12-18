@@ -239,9 +239,9 @@
       "sources": [
         "specs/sk-code/011-sk-code-poinytail-based-refinement/context/tests/hooks.test.js",
         "specs/sk-code/011-sk-code-poinytail-based-refinement/context/tests/hooks-windows.test.js",
-        "specs/sk-code/011-sk-code-poinytail-based-refinement/context/tests/cursor-hooks.test.js",
+        "specs/sk-code/011-sk-code-poinytail-based-refinement/context/tests/removed-cli.test.js",
         ".skilled/skills/sk-code/sk-code-quality/scripts/hooks/claude-posttooluse.test.sh",
-        ".skilled/hooks/post-edit-quality/devin/post-edit-quality.test.cjs"
+        ".skilled/hooks/post-edit-quality/removed-cli/post-edit-quality.test.cjs"
       ]
     },
     {
@@ -355,7 +355,7 @@
     },
     {
       "id": "f-iter004-delivery-prefix",
-      "label": "sk-code's canary asserts that binding AGENTS.md clauses END inside the smaller runtime truncation prefix (16,384 bytes Devin, 32,768 Codex); Ponytail has no equivalent truncation-position check. Classification: ALREADY-ADOPTED (stronger).",
+      "label": "sk-code's canary asserts that binding AGENTS.md clauses END inside the smaller runtime truncation prefix (16,384 bytes removed-cli, 32,768 Codex); Ponytail has no equivalent truncation-position check. Classification: ALREADY-ADOPTED (stronger).",
       "iteration": 4,
       "sources": [
         ".skilled/skills/sk-code/sk-code-review/scripts/check-rule-copies.js:60-100",
@@ -598,7 +598,7 @@
     },
     {
       "id": "f-iter007-priming-infra",
-      "label": "Rec 15's stated blocker is gone: session-lifecycle priming hooks now exist default-on and fail-open across Claude, Codex, Cursor, Devin and Pi with a shared implementation and thin adapters, but they inject spec-folder continuity context rather than a surface/standards payload, so the deferred work is now a payload addition to wired infrastructure. Classification: NEW.",
+      "label": "Rec 15's stated blocker is gone: session-lifecycle priming hooks now exist default-on and fail-open across Claude, Codex, Cursor, removed-cli and Pi with a shared implementation and thin adapters, but they inject spec-folder continuity context rather than a surface/standards payload, so the deferred work is now a payload addition to wired infrastructure. Classification: NEW.",
       "iteration": 7,
       "sources": [
         "specs/sk-code/z_archive/015-sk-code-ponytail-based-refinement/research/research.md:66",
@@ -908,9 +908,9 @@
     "specs/sk-code/011-sk-code-poinytail-based-refinement/context/hooks/ponytail-mode-tracker.js:53-56": 1,
     "specs/sk-code/011-sk-code-poinytail-based-refinement/context/tests/hooks.test.js": 1,
     "specs/sk-code/011-sk-code-poinytail-based-refinement/context/tests/hooks-windows.test.js": 1,
-    "specs/sk-code/011-sk-code-poinytail-based-refinement/context/tests/cursor-hooks.test.js": 1,
+    "specs/sk-code/011-sk-code-poinytail-based-refinement/context/tests/removed-cli.test.js": 1,
     ".skilled/skills/sk-code/sk-code-quality/scripts/hooks/claude-posttooluse.test.sh": 1,
-    ".skilled/hooks/post-edit-quality/devin/post-edit-quality.test.cjs": 1,
+    ".skilled/hooks/post-edit-quality/removed-cli/post-edit-quality.test.cjs": 1,
     "specs/sk-code/011-sk-code-poinytail-based-refinement/context/README.md:167-168": 1,
     "specs/sk-code/011-sk-code-poinytail-based-refinement/context/hooks/ponytail-mode-tracker.js:57-67": 1,
     "specs/sk-code/011-sk-code-poinytail-based-refinement/context/.opencode/command/ponytail-review.md:5": 4,
@@ -1063,9 +1063,9 @@
       "specs/sk-code/011-sk-code-poinytail-based-refinement/context/hooks/ponytail-mode-tracker.js:53-56": 1,
       "specs/sk-code/011-sk-code-poinytail-based-refinement/context/tests/hooks.test.js": 1,
       "specs/sk-code/011-sk-code-poinytail-based-refinement/context/tests/hooks-windows.test.js": 1,
-      "specs/sk-code/011-sk-code-poinytail-based-refinement/context/tests/cursor-hooks.test.js": 1,
+      "specs/sk-code/011-sk-code-poinytail-based-refinement/context/tests/removed-cli.test.js": 1,
       ".skilled/skills/sk-code/sk-code-quality/scripts/hooks/claude-posttooluse.test.sh": 1,
-      ".skilled/hooks/post-edit-quality/devin/post-edit-quality.test.cjs": 1,
+      ".skilled/hooks/post-edit-quality/removed-cli/post-edit-quality.test.cjs": 1,
       "specs/sk-code/011-sk-code-poinytail-based-refinement/context/README.md:167-168": 1,
       "specs/sk-code/011-sk-code-poinytail-based-refinement/context/hooks/ponytail-mode-tracker.js:57-67": 1,
       "specs/sk-code/011-sk-code-poinytail-based-refinement/context/.opencode/command/ponytail-review.md:5": 4,

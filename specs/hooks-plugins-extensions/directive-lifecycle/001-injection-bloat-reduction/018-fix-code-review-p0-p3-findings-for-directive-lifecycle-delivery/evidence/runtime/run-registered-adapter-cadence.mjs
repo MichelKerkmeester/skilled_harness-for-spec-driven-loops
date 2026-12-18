@@ -36,7 +36,7 @@ const hostStatus = {
   claude: 'adapter-driven-only',
   codex: 'adapter-driven-only',
   cursor: 'adapter-pass-host-dormant-unconfirmed',
-  devin: 'historical-host-live-current-adapter-driven',
+  removed-cli: 'historical-host-live-current-adapter-driven',
 };
 
 function sha256(path) {
@@ -108,7 +108,7 @@ function routeOnly(context) {
 const tempRoots = [];
 const runtimeResults = {};
 try {
-  for (const runtime of ['claude', 'codex', 'cursor', 'devin']) {
+  for (const runtime of ['claude', 'codex', 'cursor', 'removed-cli']) {
     const stateDir = mkdtempSync(join(tmpdir(), `directive-${runtime}-state-`));
     const transcriptDir = mkdtempSync(join(tmpdir(), `directive-${runtime}-transcript-`));
     tempRoots.push(stateDir, transcriptDir);
@@ -141,7 +141,7 @@ try {
     writeFileSync(join(outputDir, `${runtime}.json`), `${JSON.stringify(runtimeResults[runtime], null, 2)}\n`);
   }
 
-  const payloadFixtures = Object.fromEntries(['claude', 'codex', 'cursor', 'devin'].map((runtime) => {
+  const payloadFixtures = Object.fromEntries(['claude', 'codex', 'cursor', 'removed-cli'].map((runtime) => {
     const fixture = payload(runtime, '<temp-transcript>', true);
     if (Object.prototype.hasOwnProperty.call(fixture, 'cwd')) fixture.cwd = '<repo-root>';
     if (Object.prototype.hasOwnProperty.call(fixture, 'workspace_roots')) fixture.workspace_roots = ['<repo-root>'];
@@ -151,7 +151,7 @@ try {
   const sourceHashes = {
     harness: { path: relative(repoRoot, fileURLToPath(import.meta.url)), sha256: sha256(fileURLToPath(import.meta.url)) },
     target: { path: relative(repoRoot, target), sha256: sha256(target) },
-    adapters: Object.fromEntries(['claude', 'codex', 'cursor', 'devin'].map((runtime) => [
+    adapters: Object.fromEntries(['claude', 'codex', 'cursor', 'removed-cli'].map((runtime) => [
       runtime,
       { path: relative(repoRoot, adapterPath(runtime)), sha256: sha256(adapterPath(runtime)) },
     ])),
@@ -167,7 +167,7 @@ try {
       claude: 'not-observed',
       codex: 'not-observed',
       cursor: 'dormant-unconfirmed',
-      devin: 'not-observed-current-run',
+      removed-cli: 'not-observed-current-run',
     },
   }, null, 2)}\n`);
   writeFileSync(join(outputDir, 'summary.json'), `${JSON.stringify({

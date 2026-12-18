@@ -546,70 +546,70 @@
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/016-cli-devin-creation",
+    "folder": "specs/system-cli-orchestration/z_archive/016-removed-cli-creation",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/017-cli-devin-effectiveness-improvements",
+    "folder": "specs/system-cli-orchestration/z_archive/017-removed-cli-effectiveness-improvements",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality",
+    "folder": "specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality",
     "status": "pass",
     "messages": [
       "Phase parent lean document set accepted"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/001-council-design",
+    "folder": "specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/001-council-design",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/002-eval-rig",
+    "folder": "specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/002-eval-rig",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/003-eval-loop",
+    "folder": "specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/003-eval-loop",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/004-skill-uplift",
+    "folder": "specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/004-skill-uplift",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/005-extraction-rerun",
+    "folder": "specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/005-extraction-rerun",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/006-cross-cli-rcaf-propagation",
+    "folder": "specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/006-cross-cli-rcaf-propagation",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/007-cross-model-validation",
+    "folder": "specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/007-cross-model-validation",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
@@ -721,49 +721,49 @@
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/022-cli-devin-deprecation",
+    "folder": "specs/system-cli-orchestration/z_archive/022-removed-cli-deprecation",
     "status": "pass",
     "messages": [
       "Phase parent lean document set accepted"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/022-cli-devin-deprecation/001-canonical-rehome-and-ci-gate",
+    "folder": "specs/system-cli-orchestration/z_archive/022-removed-cli-deprecation/001-canonical-rehome-and-ci-gate",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/022-cli-devin-deprecation/002-runtime-code-and-executor-removal",
+    "folder": "specs/system-cli-orchestration/z_archive/022-removed-cli-deprecation/002-runtime-code-and-executor-removal",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/022-cli-devin-deprecation/003-registry-graph-and-skill-advisor-removal",
+    "folder": "specs/system-cli-orchestration/z_archive/022-removed-cli-deprecation/003-registry-graph-and-skill-advisor-removal",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/022-cli-devin-deprecation/004-docs-agents-governance-removal",
+    "folder": "specs/system-cli-orchestration/z_archive/022-removed-cli-deprecation/004-docs-agents-governance-removal",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/022-cli-devin-deprecation/005-historical-record-reference-sweep",
+    "folder": "specs/system-cli-orchestration/z_archive/022-removed-cli-deprecation/005-historical-record-reference-sweep",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/022-cli-devin-deprecation/006-delete-skill-directory-and-verify",
+    "folder": "specs/system-cli-orchestration/z_archive/022-removed-cli-deprecation/006-delete-skill-directory-and-verify",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -1071,259 +1071,259 @@
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival",
     "status": "pass",
     "messages": [
       "Phase parent lean document set accepted"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival/001-devin-contract-pin",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival/001-removed-cli-contract-pin",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival/002-deep-loop-executor-support",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival/002-deep-loop-executor-support",
     "status": "pass",
     "messages": [
       "Anchors well formed in 3 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival/003-cli-devin-skill-packet",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival/003-removed-cli-skill-packet",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival/004-devin-hook-adapter-layer",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival/004-removed-cli-hook-adapter-layer",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival/005-devin-model-registry-and-quota",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival/005-removed-cli-model-registry-and-quota",
     "status": "pass",
     "messages": [
       "Anchors well formed in 3 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival/006-devin-manual-testing-playbook",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival/006-removed-cli-manual-testing-playbook",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival/007-docs-agents-governance-and-closeout",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival/007-docs-agents-governance-and-closeout",
     "status": "pass",
     "messages": [
       "Anchors well formed in 3 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival/008-devin-hook-parity",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival/008-removed-cli-hook-parity",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival/009-devin-mcp-host-integration",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival/009-removed-cli-mcp-host-integration",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival/010-devin-feature-catalog",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival/010-removed-cli-feature-catalog",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival/011-hook-truth-and-runtime-readmes",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival/011-hook-truth-and-runtime-readmes",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival/012-devin-hook-hardening",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival/012-removed-cli-hook-hardening",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival/013-devin-permission-request-handler",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival/013-removed-cli-permission-request-handler",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival/014-hook-adapter-shared-boilerplate-and-claude-codex-fix",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival/014-hook-adapter-shared-boilerplate-and-claude-codex-fix",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/029-cli-devin-revival/015-devin-agents-skills-rules-parity",
+    "folder": "specs/system-cli-orchestration/z_archive/029-removed-cli-revival/015-removed-cli-agents-skills-rules-parity",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation",
     "status": "pass",
     "messages": [
       "Phase parent lean document set accepted"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/001-cursor-contract-pin",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/001-cursor-contract-pin",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/002-deep-loop-executor-support",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/002-deep-loop-executor-support",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/003-cli-cursor-skill-packet",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/003-removed-cli-skill-packet",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/004-cursor-hook-adapter-layer",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/004-removed-cli-adapter-layer",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/005-cursor-model-registry-and-routing",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/005-cursor-model-registry-and-routing",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/006-cursor-manual-testing-playbook",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/006-cursor-manual-testing-playbook",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/007-docs-agents-governance-and-closeout",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/007-docs-agents-governance-and-closeout",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/008-cursor-model-allowlist",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/008-cursor-model-allowlist",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/009-cursor-hooks-lifecycle",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/009-removed-cli-lifecycle",
     "status": "pass",
     "messages": [
       "Phase parent lean document set accepted"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/009-cursor-hooks-lifecycle/001-cursor-hooks-catalog-and-playbook-coverage",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/009-removed-cli-lifecycle/001-removed-cli-catalog-and-playbook-coverage",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/009-cursor-hooks-lifecycle/002-cursor-hooks-live-wiring",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/009-removed-cli-lifecycle/002-removed-cli-live-wiring",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/009-cursor-hooks-lifecycle/003-cursor-hooks-claude-parity",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/009-removed-cli-lifecycle/003-removed-cli-claude-parity",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/009-cursor-hooks-lifecycle/004-hooks-manual-testing-results",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/009-removed-cli-lifecycle/004-hooks-manual-testing-results",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/009-cursor-hooks-lifecycle/005-hooks-sk-code-alignment",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/009-removed-cli-lifecycle/005-hooks-sk-code-alignment",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/009-cursor-hooks-lifecycle/006-cursor-hooks-discovery-mirror",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/009-removed-cli-lifecycle/006-removed-cli-discovery-mirror",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/010-hook-code-style-cross-runtime",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/010-hook-code-style-cross-runtime",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/011-cursor-mcp-wiring-and-route-guard-fix",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/011-cursor-mcp-wiring-and-route-guard-fix",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/012-codex-claude-hooks-discovery-mirrors",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/012-codex-claude-hooks-discovery-mirrors",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/013-cursor-spec-gate-prebind",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/013-cursor-spec-gate-prebind",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/030-cli-cursor-creation/014-cursor-agents-skills-rules-parity",
+    "folder": "specs/system-cli-orchestration/z_archive/030-removed-cli-creation/014-removed-clis-skills-rules-parity",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -1428,7 +1428,7 @@
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/031-cli-pi-creation/014-pi-devin-cursor-parity-alignment",
+    "folder": "specs/system-cli-orchestration/z_archive/031-cli-pi-creation/014-pi-removed-removed-cli-parity-alignment",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -1652,21 +1652,21 @@
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/045-cli-pi-bridge-cursor-devin",
+    "folder": "specs/system-cli-orchestration/z_archive/045-cli-pi-bridge-cursor-removed-cli",
     "status": "pass",
     "messages": [
       "Phase parent lean document set accepted"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities",
+    "folder": "specs/system-cli-orchestration/z_archive/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/046-cli-devin-current-cli-repair",
+    "folder": "specs/system-cli-orchestration/z_archive/046-removed-cli-current-cli-repair",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -1799,7 +1799,7 @@
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/051-cli-cursor-max-mode-doc",
+    "folder": "specs/system-cli-orchestration/z_archive/051-removed-cli-max-mode-doc",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -1820,7 +1820,7 @@
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/054-combo-matrix-devin-arg-conformance",
+    "folder": "specs/system-cli-orchestration/z_archive/054-combo-matrix-removed-cli-arg-conformance",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -1841,7 +1841,7 @@
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/057-roster-drop-grok-from-devin",
+    "folder": "specs/system-cli-orchestration/z_archive/057-roster-drop-grok-from-removed-cli",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
@@ -1904,7 +1904,7 @@
     ]
   },
   {
-    "folder": "specs/system-cli-orchestration/z_archive/065-retire-gemini-devin-route",
+    "folder": "specs/system-cli-orchestration/z_archive/065-retire-gemini-removed-cli-route",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -2128,7 +2128,7 @@
     ]
   },
   {
-    "folder": "specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks",
+    "folder": "specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -2471,7 +2471,7 @@
     ]
   },
   {
-    "folder": "specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-devin-removal",
+    "folder": "specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
@@ -4515,7 +4515,7 @@
     ]
   },
   {
-    "folder": "specs/sk-communication/001-sk-communication-creation/024-devin-wrapper",
+    "folder": "specs/sk-communication/001-sk-communication-creation/024-removed-cli-wrapper",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -8258,7 +8258,7 @@
     ]
   },
   {
-    "folder": "specs/sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme",
+    "folder": "specs/sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -11016,14 +11016,14 @@
     ]
   },
   {
-    "folder": "specs/sk-doc/z_archive/026-skill-readme-refinement/005-mode-child-readme-revisit/003-cli-cursor",
+    "folder": "specs/sk-doc/z_archive/026-skill-readme-refinement/005-mode-child-readme-revisit/003-removed-cli",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-doc/z_archive/026-skill-readme-refinement/005-mode-child-readme-revisit/004-cli-devin",
+    "folder": "specs/sk-doc/z_archive/026-skill-readme-refinement/005-mode-child-readme-revisit/004-removed-cli",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -11971,14 +11971,14 @@
     ]
   },
   {
-    "folder": "specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/004-cli-devin-rewrite-prompts",
+    "folder": "specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/004-removed-cli-rewrite-prompts",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/004-cli-devin-rewrite-prompts/.backup-20260516-114328",
+    "folder": "specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/004-removed-cli-rewrite-prompts/.backup-20260516-114328",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -12832,7 +12832,7 @@
     ]
   },
   {
-    "folder": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-devin-mcp-adapters",
+    "folder": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-removed-cli-mcp-adapters",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -12846,14 +12846,14 @@
     ]
   },
   {
-    "folder": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-devin-hook-entries",
+    "folder": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-removed-cli-hook-entries",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-devin-testing-playbook",
+    "folder": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-removed-cli-testing-playbook",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -14134,7 +14134,7 @@
     ]
   },
   {
-    "folder": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring",
+    "folder": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
@@ -14162,7 +14162,7 @@
     ]
   },
   {
-    "folder": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-devin-cursor-exec-hardening",
+    "folder": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-removed-removed-cli-exec-hardening",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -14190,14 +14190,14 @@
     ]
   },
   {
-    "folder": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-devin-fanout-allowlist-parity",
+    "folder": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-removed-cli-fanout-allowlist-parity",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek",
+    "folder": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-removed-cli-allowlist-prune-and-deepseek",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -14267,7 +14267,7 @@
     ]
   },
   {
-    "folder": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-cli-devin-executor-repair",
+    "folder": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-removed-cli-executor-repair",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
@@ -19260,7 +19260,7 @@
     ]
   },
   {
-    "folder": "specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration",
+    "folder": "specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration",
     "status": "pass",
     "messages": [
       "Anchors well formed in 7 file(s)"
@@ -21633,7 +21633,7 @@
     ]
   },
   {
-    "folder": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment",
+    "folder": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
@@ -28896,7 +28896,7 @@
     ]
   },
   {
-    "folder": "specs/system-speckit/033-system-speckit-v4/064-cli-devin-cursor-dispatch-rules",
+    "folder": "specs/system-speckit/033-system-speckit-v4/064-removed-removed-cli-dispatch-rules",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"

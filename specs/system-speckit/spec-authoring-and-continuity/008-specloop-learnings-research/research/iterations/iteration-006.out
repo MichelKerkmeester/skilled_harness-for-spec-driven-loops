@@ -14,7 +14,7 @@ Two citation surfaces verified. Now the operator-decision-capture doc grounding 
 
 
 
-State fully loaded and citations verified. The operator-decision-capture doc confirms iteration 2's grounding (one-directional flow, bare-count nudge) and adds two new facts: `--scan-orphans` already lists pending-answer sessions, and the doc names 7 runtimes (Claude, Pi, OpenCode, Devin, DSH, Vibe, Codex) — a third independent source for the seven-runtime claim.
+State fully loaded and citations verified. The operator-decision-capture doc confirms iteration 2's grounding (one-directional flow, bare-count nudge) and adds two new facts: `--scan-orphans` already lists pending-answer sessions, and the doc names 7 runtimes (Claude, Pi, OpenCode, removed-cli, removed-cli, Vibe, Codex) — a third independent source for the seven-runtime claim.
 
 I also found a deliverable inconsistency: research.md's ranked list item 10 still says "D/D' — export rendering (rank last)" while the final iteration-5 "Not to adopt" Class B formally rejects export. Before writing, verify the iteration file path is free.
 

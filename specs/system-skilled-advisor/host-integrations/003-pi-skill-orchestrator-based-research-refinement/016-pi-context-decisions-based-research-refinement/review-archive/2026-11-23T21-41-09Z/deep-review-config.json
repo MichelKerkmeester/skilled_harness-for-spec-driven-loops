@@ -125,7 +125,7 @@
   "reviewScopeFiles": [
     ".skilled/skills/system-skill-advisor/hooks/claude/directive-lifecycle-boundary.ts",
     ".skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts",
-    ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs",
+    ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs",
     ".skilled/skills/system-skill-advisor/hooks/lib/directive-lifecycle-contract.ts",
     ".skilled/skills/system-skill-advisor/hooks/lib/directive-lifecycle-file-store.ts",
     ".skilled/skills/system-skill-advisor/hooks/lib/directive-lifecycle-store.py",

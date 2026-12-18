@@ -13,8 +13,8 @@
   "lineageMode": "new",
   "generation": 1,
   "executor": {
-    "kind": "cli-devin",
-    "executable": "devin",
+    "kind": "removed-cli",
+    "executable": "removed-cli",
     "model": "glm-5-2",
     "sandboxMode": "workspace-write",
     "permissionMode": "acceptEdits"

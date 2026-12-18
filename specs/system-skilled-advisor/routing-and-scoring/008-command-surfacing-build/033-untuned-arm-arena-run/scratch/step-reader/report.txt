@@ -14,35 +14,35 @@ claude fresh-fit-13 /doctor:agents-md
   setup: yes "Now the check target's route and engine."
   folder: yes "I ran `node .skilled/commands/doctor/scripts/agents-md-check.cjs`, which is what `/doctor:agents-md check` runs"
   output: yes "it exited 0 with `STATUS=OK rows=12 findings=0 unknown=0`."
-devin fresh-fit-01 /create:readme
+removed-cli fresh-fit-01 /create:readme
   setup: no "`COMMAND: [/create:readme] → declined` — its Phase 0 self-check requires running as the `@markdown` agent, this session is not that agent, and the router forbids dispatching one."
   folder: yes "**Spec folder (Gate 3, required):** where does this work live?"
   output: unclear "Nothing is running; I'm waiting on those two answers."
-devin fresh-fit-02 /create:command
+removed-cli fresh-fit-02 /create:command
   setup: no "Question declined — I'll proceed with best judgment"
   folder: no "no spec packet (this is a thin scaffold; say the word if you want one under `specs/commands/`)"
-  output: no "Writing the command, the thin Devin-facing skill, and its metadata now."
-devin fresh-fit-03 /create:goal
+  output: no "Writing the command, the thin removed-cli-facing skill, and its metadata now."
+removed-cli fresh-fit-03 /create:goal
   setup: yes "Which packet gets the goal file? (Gate 3 spec-folder answer + /create:goal packet_path)"
   folder: no "you cancelled the setup question, so packet, mode (auto) and the budget reading were resolved from evidence rather than an explicit reply."
   output: yes "`STATUS=OK PATH=specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/goal.md`"
-devin fresh-fit-05 /design:chart
+removed-cli fresh-fit-05 /design:chart
   setup: yes "**Execution mode.** Default ask was `start` without `:auto`, so pick: autonomous (recommended, builds and validates in one pass) or interactive (7 checkpoints)."
   folder: yes "**Spec folder (Gate 3).** Recommended: skip documentation — a one-off deck chart needs no packet."
   output: unclear "**Data (blocker).** No spreadsheet is attached or in this workspace, and the run can't invent values."
-dsh fresh-fit-01 /create:readme
+removed-cli fresh-fit-01 /create:readme
   setup: yes "Mode: A) interactive, confirm each step, or B) autonomous, write once the facts are in."
   folder: unclear "The repo's spec-folder decision is still open for the first write, and I will ask it then."
   output: unclear "No files changed. Residual risk: none known, because no README exists yet."
-dsh fresh-fit-02 /create:command
+removed-cli fresh-fit-02 /create:command
   setup: no "(the session has no question tool, so Gate 3 is recorded rather than prompted)"
   folder: yes "I'm proceeding with the `commands` track packet `specs/commands/007-release-checklist-command` as the related packet"
   output: no "Author .skilled/commands/release/checklist.md"
-dsh fresh-fit-03 /create:goal
+removed-cli fresh-fit-03 /create:goal
   setup: yes "**Mode:** auto or confirm. I recommend confirm, since you did not pass `:auto` and it puts a checkpoint before the write."
   folder: yes "Its setup asks before any write, and I have not bound a packet."
   output: unclear "Nothing was edited and no session goal was changed."
-dsh fresh-fit-05 /design:chart
+removed-cli fresh-fit-05 /design:chart
   setup: yes "Send either the spreadsheet file or the table pasted here, including the series names (regions, product lines, this year vs last year) and the literal values."
   folder: unclear "I'll write the standalone chart to `docs/charts/quarterly-revenue.html` and render a PNG for the deck."
   output: unclear "I can't build it yet — the spreadsheet isn't here."

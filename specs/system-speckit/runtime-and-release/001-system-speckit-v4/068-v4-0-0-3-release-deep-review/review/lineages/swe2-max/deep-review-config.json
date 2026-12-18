@@ -25,7 +25,7 @@
   "releaseReadinessState": "converged",
   "specFolder": "specs/system-speckit/033-system-speckit-v4/068-v4-0-0-3-release-deep-review",
   "executionMode": "AUTONOMOUS",
-  "executor": { "kind": "cli-devin", "model": "swe-2-max", "label": "swe2-max" },
+  "executor": { "kind": "removed-cli", "model": "swe-2-max", "label": "swe2-max" },
   "scopeManifest": "specs/system-speckit/033-system-speckit-v4/068-v4-0-0-3-release-deep-review/goal-file-manifest.txt",
   "focusArea": ".skilled/skills/sk-* and other sk-* skills, .skilled/commands/ other than doctor, .skilled/agents/ and runtime agent mirrors, .skilled/repo-rules/, root AGENTS.md and README.md, docs-vs-code agreement",
   "fileProtection": {

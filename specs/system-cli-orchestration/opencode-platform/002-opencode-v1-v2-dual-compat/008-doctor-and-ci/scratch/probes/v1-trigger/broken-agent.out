@@ -289,7 +289,7 @@
     },
     {
       "permission": "external_directory",
-      "pattern": "/private/tmp/claude-501/-Users-michelkerkmeester-MEGA-Development-Code-Environment-Public/0b9dc60c-478f-4659-8191-2da52f1cd765/scratchpad/broken-root/.opencode/skills/system-cli-orchestration/cli-devin/*",
+      "pattern": "/private/tmp/claude-501/-Users-michelkerkmeester-MEGA-Development-Code-Environment-Public/0b9dc60c-478f-4659-8191-2da52f1cd765/scratchpad/broken-root/.opencode/skills/system-cli-orchestration/removed-cli/*",
       "action": "allow"
     },
     {
@@ -344,7 +344,7 @@
     },
     {
       "permission": "external_directory",
-      "pattern": "/private/tmp/claude-501/-Users-michelkerkmeester-MEGA-Development-Code-Environment-Public/0b9dc60c-478f-4659-8191-2da52f1cd765/scratchpad/broken-root/.opencode/skills/system-cli-orchestration/cli-cursor/*",
+      "pattern": "/private/tmp/claude-501/-Users-michelkerkmeester-MEGA-Development-Code-Environment-Public/0b9dc60c-478f-4659-8191-2da52f1cd765/scratchpad/broken-root/.opencode/skills/system-cli-orchestration/removed-cli/*",
       "action": "allow"
     },
     {

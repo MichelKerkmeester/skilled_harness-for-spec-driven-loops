@@ -423,7 +423,7 @@
     },
     {
       "id": "detectable-predicates",
-      "text": "Twelve check predicates are specified for the unenforced silent classes: hermes read-toolset/provider/source/no-z/budget, pi offline/provider-qualified-model, opencode dir, cursor model-pinned, claude/codex model-pinned, devin permission-mode advisory.",
+      "text": "Twelve check predicates are specified for the unenforced silent classes: hermes read-toolset/provider/source/no-z/budget, pi offline/provider-qualified-model, opencode dir, cursor model-pinned, claude/codex model-pinned, removed-cli permission-mode advisory.",
       "addedAtIteration": 3,
       "sources": [
         "iterations/iteration-003.md finding 2"
@@ -558,17 +558,17 @@
     },
     {
       "id": "registration-drift",
-      "text": "Only Codex is reconciled via install-codex-hooks --check; nothing asserts the Claude/Cursor/Devin configs still carry the preflight entry, and Devin's dispatch entry has no mkHookDrift fallback.",
+      "text": "Only Codex is reconciled via install-codex-hooks --check; nothing asserts the Claude/Cursor/removed-cli configs still carry the preflight entry, and removed-cli's dispatch entry has no mkHookDrift fallback.",
       "addedAtIteration": 9,
       "sources": [
         ".claude/settings.json",
         ".codex/hooks.json:69",
-        ".devin/hooks.v1.json:72"
+        ".removed-cli/hooks.v1.json:72"
       ]
     },
     {
       "id": "ranked-plan",
-      "text": "Do-now: codex shape, Hermes plugin opt-in, exemption removal, hermes file-toolset, stdin flips x7, opencode flips, AGENTS joiner. Do-next: CI guard, OpenCode before-hook, Cursor shim, pi checks, predicate fixes and additions, builder parity, Devin fallback, mcp severity, kill-switch advisory, persona wiring, permission-mode redesign, doc sweep. Do-not: digest section, per-dispatch self-test, roster copy, engine reimplementation, generated-artifact edits, fail-closed.",
+      "text": "Do-now: codex shape, Hermes plugin opt-in, exemption removal, hermes file-toolset, stdin flips x7, opencode flips, AGENTS joiner. Do-next: CI guard, OpenCode before-hook, Cursor shim, pi checks, predicate fixes and additions, builder parity, removed-cli fallback, mcp severity, kill-switch advisory, persona wiring, permission-mode redesign, doc sweep. Do-not: digest section, per-dispatch self-test, roster copy, engine reimplementation, generated-artifact edits, fail-closed.",
       "addedAtIteration": 10,
       "sources": [
         "iterations/iteration-010.md"

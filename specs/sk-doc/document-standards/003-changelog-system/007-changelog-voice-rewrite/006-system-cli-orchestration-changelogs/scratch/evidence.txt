@@ -21,7 +21,7 @@ driver exit=0
 ## wave-verify
 {"listed":212,"keep":184,"restored":26,"missing":0,"problems":2}
 PROBLEM .skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.9.0.md: the saved original is not the file at HEAD
-PROBLEM .skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.6.0.md: the saved original is not the file at HEAD
+PROBLEM .skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.6.0.md: the saved original is not the file at HEAD
 ## pilot files against HEAD
 git diff --quiet exit=0
 ## changed notes in worktree

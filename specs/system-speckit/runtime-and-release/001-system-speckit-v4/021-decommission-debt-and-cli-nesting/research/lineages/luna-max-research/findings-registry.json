@@ -213,7 +213,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Q1-Q3 and Q5-Q7 remain open. Next focus: documentation and runtime mirror parity across `.opencode`, `.claude`, `.codex`, `.cursor`, `.devin`, and `.pi`.",
+      "text": "Q1-Q3 and Q5-Q7 remain open. Next focus: documentation and runtime mirror parity across `.opencode`, `.claude`, `.codex`, `.cursor`, `.removed-cli`, and `.pi`.",
       "addedAtIteration": 5,
       "source": "iteration-markdown"
     },
@@ -629,17 +629,17 @@
     },
     {
       "id": "finding-3-1-luna-013-discovery-mirror-inventories-are-stale-after-lifecycle-registration-res",
-      "text": "**LUNA-013 — Discovery-mirror inventories are stale after lifecycle registration restoration. P2. CONFIRMED.** The four mirror READMEs state 19 Claude symlinks, 16 Codex symlinks, 15 Cursor symlinks, and 13 Devin symlinks, while direct `lstat` inventory found 21, 18, 17, and 19 symlinks respectively; all enumerated links resolved, so this is inventory drift rather than dangling links. The active authorities contain the restored lifecycle registrations, including Claude SessionStart/Stop/PreCompact, Codex SessionStart/Stop/PreCompact, Cursor sessionStart/sessionEnd/preCompact, and Devin SessionStart/Stop. Smallest fix: regenerate the four README counts and inventory tables from the same source used by the mirror checks, then add a parity assertion so a future restoration cannot leave false counts. [SOURCE: .claude/hooks/README.md:9-13] [SOURCE: .claude/hooks/README.md:29-37] [SOURCE: .codex/hooks/README.md:9-13] [SOURCE: .codex/hooks/README.md:27-35] [SOURCE: .cursor/hooks/README.md:9-13] [SOURCE: .cursor/hooks/README.md:29-38] [SOURCE: .devin/hooks/README.md:9-13] [SOURCE: .devin/hooks/README.md:17-25] [SOURCE: .claude/settings.json:96-134] [SOURCE: .codex/hooks.json:3-41] [SOURCE: .cursor/hooks.json:4-39] [SOURCE: .devin/hooks.v1.json:2-32] [INFERENCE: direct lstat inventory of the four mirror directories found 21/18/17/19 resolved symlinks]",
+      "text": "**LUNA-013 — Discovery-mirror inventories are stale after lifecycle registration restoration. P2. CONFIRMED.** The four mirror READMEs state 19 Claude symlinks, 16 Codex symlinks, 15 Cursor symlinks, and 13 removed-cli symlinks, while direct `lstat` inventory found 21, 18, 17, and 19 symlinks respectively; all enumerated links resolved, so this is inventory drift rather than dangling links. The active authorities contain the restored lifecycle registrations, including Claude SessionStart/Stop/PreCompact, Codex SessionStart/Stop/PreCompact, Cursor sessionStart/sessionEnd/preCompact, and removed-cli SessionStart/Stop. Smallest fix: regenerate the four README counts and inventory tables from the same source used by the mirror checks, then add a parity assertion so a future restoration cannot leave false counts. [SOURCE: .claude/hooks/README.md:9-13] [SOURCE: .claude/hooks/README.md:29-37] [SOURCE: .codex/hooks/README.md:9-13] [SOURCE: .codex/hooks/README.md:27-35] [SOURCE: .cursor/hooks/README.md:9-13] [SOURCE: .cursor/hooks/README.md:29-38] [SOURCE: .removed-cli/hooks/README.md:9-13] [SOURCE: .removed-cli/hooks/README.md:17-25] [SOURCE: .claude/settings.json:96-134] [SOURCE: .codex/hooks.json:3-41] [SOURCE: .cursor/hooks.json:4-39] [SOURCE: .removed-cli/hooks.v1.json:2-32] [INFERENCE: direct lstat inventory of the four mirror directories found 21/18/17/19 resolved symlinks]",
       "addedAtIteration": 3,
       "sources": [
         "[SOURCE: .claude/settings.json:96-203]",
         "[SOURCE: .codex/hooks.json:3-155]",
         "[SOURCE: .cursor/hooks.json:4-105]",
-        "[SOURCE: .devin/hooks.v1.json:2-177]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-177]",
         "[SOURCE: .claude/hooks/README.md:9-45]",
         "[SOURCE: .codex/hooks/README.md:9-42]",
         "[SOURCE: .cursor/hooks/README.md:9-42]",
-        "[SOURCE: .devin/hooks/README.md:9-61]",
+        "[SOURCE: .removed-cli/hooks/README.md:9-61]",
         "[SOURCE: .github/hooks/scripts/session-start.sh:1-19]",
         "[SOURCE: .github/hooks/scripts/user-prompt-submitted.sh:1-24]",
         "[SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/README.md:16-100]"
@@ -653,11 +653,11 @@
         "[SOURCE: .claude/settings.json:96-203]",
         "[SOURCE: .codex/hooks.json:3-155]",
         "[SOURCE: .cursor/hooks.json:4-105]",
-        "[SOURCE: .devin/hooks.v1.json:2-177]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-177]",
         "[SOURCE: .claude/hooks/README.md:9-45]",
         "[SOURCE: .codex/hooks/README.md:9-42]",
         "[SOURCE: .cursor/hooks/README.md:9-42]",
-        "[SOURCE: .devin/hooks/README.md:9-61]",
+        "[SOURCE: .removed-cli/hooks/README.md:9-61]",
         "[SOURCE: .github/hooks/scripts/session-start.sh:1-19]",
         "[SOURCE: .github/hooks/scripts/user-prompt-submitted.sh:1-24]",
         "[SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/README.md:16-100]"
@@ -671,29 +671,29 @@
         "[SOURCE: .claude/settings.json:96-203]",
         "[SOURCE: .codex/hooks.json:3-155]",
         "[SOURCE: .cursor/hooks.json:4-105]",
-        "[SOURCE: .devin/hooks.v1.json:2-177]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-177]",
         "[SOURCE: .claude/hooks/README.md:9-45]",
         "[SOURCE: .codex/hooks/README.md:9-42]",
         "[SOURCE: .cursor/hooks/README.md:9-42]",
-        "[SOURCE: .devin/hooks/README.md:9-61]",
+        "[SOURCE: .removed-cli/hooks/README.md:9-61]",
         "[SOURCE: .github/hooks/scripts/session-start.sh:1-19]",
         "[SOURCE: .github/hooks/scripts/user-prompt-submitted.sh:1-24]",
         "[SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/README.md:16-100]"
       ]
     },
     {
-      "id": "finding-3-4-luna-016-devin-s-live-failure-guidance-still-instructs-operators-to-build-the-re",
-      "text": "**LUNA-016 — Devin’s live failure guidance still instructs operators to build the retired `mcp-server` package. P2. CONFIRMED.** The active SessionStart and Stop commands target `runtime/dist/hooks/devin/*.js`, but their fallback messages tell operators to run `npm run build in mcp-server`; the corresponding UserPromptSubmit fallback already names the spec-kit runtime package. This split can send a repair attempt to a retired path after a real hook failure. Smallest fix: replace both stale fallback messages with the same runtime build command and add a literal-string scan to the hook configuration check. [SOURCE: .devin/hooks.v1.json:2-10] [SOURCE: .devin/hooks.v1.json:137-145] [SOURCE: .devin/hooks.v1.json:34-46]",
+      "id": "finding-3-4-luna-016-removed-cli-s-live-failure-guidance-still-instructs-operators-to-build-the-re",
+      "text": "**LUNA-016 — removed-cli’s live failure guidance still instructs operators to build the retired `mcp-server` package. P2. CONFIRMED.** The active SessionStart and Stop commands target `runtime/dist/hooks/removed-cli/*.js`, but their fallback messages tell operators to run `npm run build in mcp-server`; the corresponding UserPromptSubmit fallback already names the spec-kit runtime package. This split can send a repair attempt to a retired path after a real hook failure. Smallest fix: replace both stale fallback messages with the same runtime build command and add a literal-string scan to the hook configuration check. [SOURCE: .removed-cli/hooks.v1.json:2-10] [SOURCE: .removed-cli/hooks.v1.json:137-145] [SOURCE: .removed-cli/hooks.v1.json:34-46]",
       "addedAtIteration": 3,
       "sources": [
         "[SOURCE: .claude/settings.json:96-203]",
         "[SOURCE: .codex/hooks.json:3-155]",
         "[SOURCE: .cursor/hooks.json:4-105]",
-        "[SOURCE: .devin/hooks.v1.json:2-177]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-177]",
         "[SOURCE: .claude/hooks/README.md:9-45]",
         "[SOURCE: .codex/hooks/README.md:9-42]",
         "[SOURCE: .cursor/hooks/README.md:9-42]",
-        "[SOURCE: .devin/hooks/README.md:9-61]",
+        "[SOURCE: .removed-cli/hooks/README.md:9-61]",
         "[SOURCE: .github/hooks/scripts/session-start.sh:1-19]",
         "[SOURCE: .github/hooks/scripts/user-prompt-submitted.sh:1-24]",
         "[SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/README.md:16-100]"
@@ -872,13 +872,13 @@
         "[SOURCE: .opencode/install-guides/README.md:544-568,904-934,987-998]",
         "[SOURCE: README.md:304-310,953-955]",
         "[SOURCE: .pi/extensions/README.md:23-30,59-74]",
-        "[SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/devin/post-compaction.cjs:1-17]",
+        "[SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/removed-cli/post-compaction.cjs:1-17]",
         "[SOURCE: .opencode/skills/system-spec-kit/ARCHITECTURE.md:130-140]",
         "[SOURCE: .opencode/skills/system-spec-kit/runtime/README.md:28-37]",
         "[SOURCE: .claude/hooks/README.md:5-13]",
         "[SOURCE: .codex/hooks/README.md:5-13]",
         "[SOURCE: .cursor/hooks/README.md:5-13]",
-        "[SOURCE: .devin/hooks/README.md:5-13]"
+        "[SOURCE: .removed-cli/hooks/README.md:5-13]"
       ]
     },
     {
@@ -892,18 +892,18 @@
         "[SOURCE: .opencode/install-guides/README.md:544-568,904-934,987-998]",
         "[SOURCE: README.md:304-310,953-955]",
         "[SOURCE: .pi/extensions/README.md:23-30,59-74]",
-        "[SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/devin/post-compaction.cjs:1-17]",
+        "[SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/removed-cli/post-compaction.cjs:1-17]",
         "[SOURCE: .opencode/skills/system-spec-kit/ARCHITECTURE.md:130-140]",
         "[SOURCE: .opencode/skills/system-spec-kit/runtime/README.md:28-37]",
         "[SOURCE: .claude/hooks/README.md:5-13]",
         "[SOURCE: .codex/hooks/README.md:5-13]",
         "[SOURCE: .cursor/hooks/README.md:5-13]",
-        "[SOURCE: .devin/hooks/README.md:5-13]"
+        "[SOURCE: .removed-cli/hooks/README.md:5-13]"
       ]
     },
     {
       "id": "finding-6-3-luna-028-the-pi-mirror-documents-a-nonexistent-bare-mcp-server-path-for-the-post",
-      "text": "**LUNA-028 — The Pi mirror documents a nonexistent bare `mcp-server` path for the post-compaction adapter. P2. CONFIRMED.** The Pi README says paths without a leading `.opencode/` are relative to `.opencode/skills/`, then identifies the session-compact delegate as `mcp-server/hooks/devin/post-compaction.cjs`. Under that documented resolution the path would be `.opencode/skills/mcp-server/...`; the current adapter is at `.opencode/skills/system-spec-kit/runtime/hooks/devin/post-compaction.cjs`, and its source describes a current bespoke Devin adapter. This leaves a stale runtime-rename identity in a live mirror reference. Smallest fix: change the table to the full `system-spec-kit/runtime/hooks/devin/post-compaction.cjs` path and state that it is the current Devin adapter, not a port from an unnamed `mcp-server` package. [SOURCE: .pi/extensions/README.md:59-74] [SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/devin/post-compaction.cjs:1-17] [INFERENCE: relative-path resolution from the Pi README makes the documented bare path resolve outside the owning package]",
+      "text": "**LUNA-028 — The Pi mirror documents a nonexistent bare `mcp-server` path for the post-compaction adapter. P2. CONFIRMED.** The Pi README says paths without a leading `.opencode/` are relative to `.opencode/skills/`, then identifies the session-compact delegate as `mcp-server/hooks/removed-cli/post-compaction.cjs`. Under that documented resolution the path would be `.opencode/skills/mcp-server/...`; the current adapter is at `.opencode/skills/system-spec-kit/runtime/hooks/removed-cli/post-compaction.cjs`, and its source describes a current bespoke removed-cli adapter. This leaves a stale runtime-rename identity in a live mirror reference. Smallest fix: change the table to the full `system-spec-kit/runtime/hooks/removed-cli/post-compaction.cjs` path and state that it is the current removed-cli adapter, not a port from an unnamed `mcp-server` package. [SOURCE: .pi/extensions/README.md:59-74] [SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/removed-cli/post-compaction.cjs:1-17] [INFERENCE: relative-path resolution from the Pi README makes the documented bare path resolve outside the owning package]",
       "addedAtIteration": 6,
       "sources": [
         "[SOURCE: .opencode/skills/system-spec-kit/README.md:284-294,328-337,354-374]",
@@ -912,13 +912,13 @@
         "[SOURCE: .opencode/install-guides/README.md:544-568,904-934,987-998]",
         "[SOURCE: README.md:304-310,953-955]",
         "[SOURCE: .pi/extensions/README.md:23-30,59-74]",
-        "[SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/devin/post-compaction.cjs:1-17]",
+        "[SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/removed-cli/post-compaction.cjs:1-17]",
         "[SOURCE: .opencode/skills/system-spec-kit/ARCHITECTURE.md:130-140]",
         "[SOURCE: .opencode/skills/system-spec-kit/runtime/README.md:28-37]",
         "[SOURCE: .claude/hooks/README.md:5-13]",
         "[SOURCE: .codex/hooks/README.md:5-13]",
         "[SOURCE: .cursor/hooks/README.md:5-13]",
-        "[SOURCE: .devin/hooks/README.md:5-13]"
+        "[SOURCE: .removed-cli/hooks/README.md:5-13]"
       ]
     },
     {
@@ -932,18 +932,18 @@
         "[SOURCE: .opencode/install-guides/README.md:544-568,904-934,987-998]",
         "[SOURCE: README.md:304-310,953-955]",
         "[SOURCE: .pi/extensions/README.md:23-30,59-74]",
-        "[SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/devin/post-compaction.cjs:1-17]",
+        "[SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/removed-cli/post-compaction.cjs:1-17]",
         "[SOURCE: .opencode/skills/system-spec-kit/ARCHITECTURE.md:130-140]",
         "[SOURCE: .opencode/skills/system-spec-kit/runtime/README.md:28-37]",
         "[SOURCE: .claude/hooks/README.md:5-13]",
         "[SOURCE: .codex/hooks/README.md:5-13]",
         "[SOURCE: .cursor/hooks/README.md:5-13]",
-        "[SOURCE: .devin/hooks/README.md:5-13]"
+        "[SOURCE: .removed-cli/hooks/README.md:5-13]"
       ]
     },
     {
       "id": "finding-7-1-luna-030-the-successor-retrieval-corpus-omits-root-runtime-mirror-and-install-gu",
-      "text": "**LUNA-030 — The successor retrieval corpus omits root, runtime-mirror, and install-guide documentation. P2. CONFIRMED.** The trigger-index walker hard-codes only `specs` and `.opencode/skills` as corpus roots. The prescribed ripgrep “everything” scope is `specs .opencode`, which adds install guides but still omits root `README.md`, `AGENTS.md`, and the `.claude`, `.codex`, `.cursor`, `.devin`, and `.pi` mirrors. Those files exist and are part of the decommission review surface, so a prompt or exact term found only there produces no Gate-1 candidate and no result from the documented all-corpus grep. Smallest fix: add explicit, deduplicated documentation roots to both successor lanes, or state and enforce a separate mirror/root retrieval path so the omission is not mistaken for a clean no-hit. [SOURCE: .opencode/skills/system-spec-kit/scripts/retrieval/lib/corpus.mjs:19-30,118-145] [SOURCE: .opencode/skills/system-spec-kit/references/retrieval/retrieval-conventions.md:138-147] [INFERENCE: the listed root README, AGENTS.md, install guide, and runtime-mirror README files are outside the two declared root sets]",
+      "text": "**LUNA-030 — The successor retrieval corpus omits root, runtime-mirror, and install-guide documentation. P2. CONFIRMED.** The trigger-index walker hard-codes only `specs` and `.opencode/skills` as corpus roots. The prescribed ripgrep “everything” scope is `specs .opencode`, which adds install guides but still omits root `README.md`, `AGENTS.md`, and the `.claude`, `.codex`, `.cursor`, `.removed-cli`, and `.pi` mirrors. Those files exist and are part of the decommission review surface, so a prompt or exact term found only there produces no Gate-1 candidate and no result from the documented all-corpus grep. Smallest fix: add explicit, deduplicated documentation roots to both successor lanes, or state and enforce a separate mirror/root retrieval path so the omission is not mistaken for a clean no-hit. [SOURCE: .opencode/skills/system-spec-kit/scripts/retrieval/lib/corpus.mjs:19-30,118-145] [SOURCE: .opencode/skills/system-spec-kit/references/retrieval/retrieval-conventions.md:138-147] [INFERENCE: the listed root README, AGENTS.md, install guide, and runtime-mirror README files are outside the two declared root sets]",
       "addedAtIteration": 7,
       "sources": [
         "[SOURCE: .opencode/skills/system-spec-kit/scripts/retrieval/lib/corpus.mjs:19-31,53-70,118-145]",
@@ -960,7 +960,7 @@
         "[SOURCE: .claude/hooks/README.md:5-13]",
         "[SOURCE: .codex/hooks/README.md:5-13]",
         "[SOURCE: .cursor/hooks/README.md:5-13]",
-        "[SOURCE: .devin/hooks/README.md:5-13]",
+        "[SOURCE: .removed-cli/hooks/README.md:5-13]",
         "[SOURCE: .pi/extensions/README.md:10-29]"
       ]
     },
@@ -983,7 +983,7 @@
         "[SOURCE: .claude/hooks/README.md:5-13]",
         "[SOURCE: .codex/hooks/README.md:5-13]",
         "[SOURCE: .cursor/hooks/README.md:5-13]",
-        "[SOURCE: .devin/hooks/README.md:5-13]",
+        "[SOURCE: .removed-cli/hooks/README.md:5-13]",
         "[SOURCE: .pi/extensions/README.md:10-29]"
       ]
     },
@@ -1006,7 +1006,7 @@
         "[SOURCE: .claude/hooks/README.md:5-13]",
         "[SOURCE: .codex/hooks/README.md:5-13]",
         "[SOURCE: .cursor/hooks/README.md:5-13]",
-        "[SOURCE: .devin/hooks/README.md:5-13]",
+        "[SOURCE: .removed-cli/hooks/README.md:5-13]",
         "[SOURCE: .pi/extensions/README.md:10-29]"
       ]
     },
@@ -1194,12 +1194,12 @@
       ]
     },
     {
-      "id": "finding-11-1-luna-044-codex-and-devin-runtime-hook-registrations-convert-missing-adapter-fail",
-      "text": "**LUNA-044 — Codex and Devin runtime-hook registrations convert missing adapter failures into successful shell commands. P1. CONFIRMED shell semantics; host-level false-green impact is INFERRED.** The Codex `SessionStart`, `UserPromptSubmit`, and `Stop` registrations run compiled `system-spec-kit/runtime/dist/hooks/...` adapters followed by `|| printf` of a warning envelope. The Devin `SessionStart` and `Stop` registrations use the same `node ... || printf` shape. In POSIX shell, if the `node` process cannot resolve a renamed/dropped adapter or exits nonzero, the `printf` branch runs and becomes the command's final status, normally zero. The warning text is only additional context; it is not a nonzero health result. Thus the confirmed registration contract masks adapter failure at the shell boundary, while the inference is that the host treats the hook as successful and continues without the lifecycle/prompt/stop behavior. Smallest fix: keep an explicit fail-open user message if desired, but return a machine-detectable nonzero status or emit a structured failure signal that the hook host and install/check tooling reject; keep the build path in the current `runtime` package. [SOURCE: .codex/hooks.json:3-9,43-59,122-132] [SOURCE: .devin/hooks.v1.json:2-9,137-149]",
+      "id": "finding-11-1-luna-044-codex-and-removed-cli-runtime-hook-registrations-convert-missing-adapter-fail",
+      "text": "**LUNA-044 — Codex and removed-cli runtime-hook registrations convert missing adapter failures into successful shell commands. P1. CONFIRMED shell semantics; host-level false-green impact is INFERRED.** The Codex `SessionStart`, `UserPromptSubmit`, and `Stop` registrations run compiled `system-spec-kit/runtime/dist/hooks/...` adapters followed by `|| printf` of a warning envelope. The removed-cli `SessionStart` and `Stop` registrations use the same `node ... || printf` shape. In POSIX shell, if the `node` process cannot resolve a renamed/dropped adapter or exits nonzero, the `printf` branch runs and becomes the command's final status, normally zero. The warning text is only additional context; it is not a nonzero health result. Thus the confirmed registration contract masks adapter failure at the shell boundary, while the inference is that the host treats the hook as successful and continues without the lifecycle/prompt/stop behavior. Smallest fix: keep an explicit fail-open user message if desired, but return a machine-detectable nonzero status or emit a structured failure signal that the hook host and install/check tooling reject; keep the build path in the current `runtime` package. [SOURCE: .codex/hooks.json:3-9,43-59,122-132] [SOURCE: .removed-cli/hooks.v1.json:2-9,137-149]",
       "addedAtIteration": 11,
       "sources": [
         "[SOURCE: .codex/hooks.json:3-9,43-59,122-142]",
-        "[SOURCE: .devin/hooks.v1.json:2-9,137-177]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-9,137-177]",
         "[SOURCE: .claude/settings.json:157-164]",
         "[SOURCE: .opencode/skills/system-spec-kit/runtime/tsconfig.json:34-65]",
         "[SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/README.md:15-25,55-65]",
@@ -1208,11 +1208,11 @@
     },
     {
       "id": "finding-11-2-luna-045-codex-stop-cleanup-has-an-unreachable-diagnostic-fallback-and-therefore",
-      "text": "**LUNA-045 — Codex Stop cleanup has an unreachable diagnostic fallback and therefore hides cleanup failure. P2. CONFIRMED shell semantics.** The Codex Stop registration runs `.opencode/scripts/session-cleanup.sh >/dev/null 2>&1 || true || printf ...`. Because `true` always succeeds after any cleanup failure, the second `|| printf` branch can never execute; the hook command always exits zero and emits no warning. Claude's corresponding SessionEnd registration also explicitly suppresses cleanup failure with `|| true`, while Devin invokes cleanup without a diagnostic fallback. This is a live lifecycle observability gap: a dropped or broken cleanup path can survive registration checks as a successful event, leaving stale session state undetected. Smallest fix: use one intentional best-effort wrapper that logs/returns a structured warning, or preserve failure status when cleanup is part of the health contract; do not chain a diagnostic branch after unconditional `true`. [SOURCE: .codex/hooks.json:122-142] [SOURCE: .claude/settings.json:157-164] [SOURCE: .devin/hooks.v1.json:168-177]",
+      "text": "**LUNA-045 — Codex Stop cleanup has an unreachable diagnostic fallback and therefore hides cleanup failure. P2. CONFIRMED shell semantics.** The Codex Stop registration runs `.opencode/scripts/session-cleanup.sh >/dev/null 2>&1 || true || printf ...`. Because `true` always succeeds after any cleanup failure, the second `|| printf` branch can never execute; the hook command always exits zero and emits no warning. Claude's corresponding SessionEnd registration also explicitly suppresses cleanup failure with `|| true`, while removed-cli invokes cleanup without a diagnostic fallback. This is a live lifecycle observability gap: a dropped or broken cleanup path can survive registration checks as a successful event, leaving stale session state undetected. Smallest fix: use one intentional best-effort wrapper that logs/returns a structured warning, or preserve failure status when cleanup is part of the health contract; do not chain a diagnostic branch after unconditional `true`. [SOURCE: .codex/hooks.json:122-142] [SOURCE: .claude/settings.json:157-164] [SOURCE: .removed-cli/hooks.v1.json:168-177]",
       "addedAtIteration": 11,
       "sources": [
         "[SOURCE: .codex/hooks.json:3-9,43-59,122-142]",
-        "[SOURCE: .devin/hooks.v1.json:2-9,137-177]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-9,137-177]",
         "[SOURCE: .claude/settings.json:157-164]",
         "[SOURCE: .opencode/skills/system-spec-kit/runtime/tsconfig.json:34-65]",
         "[SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/README.md:15-25,55-65]",
@@ -1408,19 +1408,19 @@
     },
     {
       "id": "ruled-out-a83a6f19682f",
-      "text": "Counting only files whose names contain `session` missed the added compact, cleanup, gate, and quality links; direct symlink metadata and the README inventory were required to expose the count mismatch. [SOURCE: .claude/hooks/README.md:29-37] [SOURCE: .devin/hooks/README.md:17-25]",
+      "text": "Counting only files whose names contain `session` missed the added compact, cleanup, gate, and quality links; direct symlink metadata and the README inventory were required to expose the count mismatch. [SOURCE: .claude/hooks/README.md:29-37] [SOURCE: .removed-cli/hooks/README.md:17-25]",
       "contentHash": "a83a6f19682f",
       "addedAtIteration": 3
     },
     {
       "id": "ruled-out-3a851369e9c7",
-      "text": "No dangling symlink was found in the direct `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, or `.devin/hooks` inventories; each link resolved to an existing target. [INFERENCE: direct lstat/stat inventory]",
+      "text": "No dangling symlink was found in the direct `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, or `.removed-cli/hooks` inventories; each link resolved to an existing target. [INFERENCE: direct lstat/stat inventory]",
       "contentHash": "3a851369e9c7",
       "addedAtIteration": 3
     },
     {
       "id": "ruled-out-a81892db1b67",
-      "text": "The restored non-Copilot lifecycle registrations are present in their active authorities; the defect is mirror count drift and Copilot ownership, not wholesale loss of the four named runtime registrations. [SOURCE: .claude/settings.json:96-134] [SOURCE: .codex/hooks.json:3-41] [SOURCE: .cursor/hooks.json:4-39] [SOURCE: .devin/hooks.v1.json:2-32]",
+      "text": "The restored non-Copilot lifecycle registrations are present in their active authorities; the defect is mirror count drift and Copilot ownership, not wholesale loss of the four named runtime registrations. [SOURCE: .claude/settings.json:96-134] [SOURCE: .codex/hooks.json:3-41] [SOURCE: .cursor/hooks.json:4-39] [SOURCE: .removed-cli/hooks.v1.json:2-32]",
       "contentHash": "a81892db1b67",
       "addedAtIteration": 3
     },
@@ -1474,7 +1474,7 @@
     },
     {
       "id": "ruled-out-a816b8e07f70",
-      "text": "The four hook mirror READMEs correctly state that they are discovery mirrors and that runtime wiring lives in the corresponding JSON authority; this pass does not claim that every mirror reference is executable wiring. [SOURCE: .claude/hooks/README.md:5-13] [SOURCE: .codex/hooks/README.md:5-13] [SOURCE: .cursor/hooks/README.md:5-13] [SOURCE: .devin/hooks/README.md:5-13]",
+      "text": "The four hook mirror READMEs correctly state that they are discovery mirrors and that runtime wiring lives in the corresponding JSON authority; this pass does not claim that every mirror reference is executable wiring. [SOURCE: .claude/hooks/README.md:5-13] [SOURCE: .codex/hooks/README.md:5-13] [SOURCE: .cursor/hooks/README.md:5-13] [SOURCE: .removed-cli/hooks/README.md:5-13]",
       "contentHash": "a816b8e07f70",
       "addedAtIteration": 6
     },
@@ -1570,13 +1570,13 @@
     },
     {
       "id": "ruled-out-9fdd47bd6ce8",
-      "text": "The direct `.mjs` spec-gate registrations were not classified as false-green here; this iteration is limited to the explicit shell fallback/status expressions around lifecycle and cleanup adapters. [SOURCE: .codex/hooks.json:43-59] [SOURCE: .devin/hooks.v1.json:52-80]",
+      "text": "The direct `.mjs` spec-gate registrations were not classified as false-green here; this iteration is limited to the explicit shell fallback/status expressions around lifecycle and cleanup adapters. [SOURCE: .codex/hooks.json:43-59] [SOURCE: .removed-cli/hooks.v1.json:52-80]",
       "contentHash": "9fdd47bd6ce8",
       "addedAtIteration": 11
     },
     {
       "id": "ruled-out-c65a689ad0f1",
-      "text": "The source hook tree contains the expected Claude, Codex, Cursor, Devin, and Pi source adapters, and runtime `tsconfig.json` includes lifecycle `hooks/**/*.ts` while intentionally excluding `hooks/pi/**`. The Pi source boundary is documented as a separate extension model, so it was not treated as a dropped system-spec-kit registration. [SOURCE: .opencode/skills/system-spec-kit/runtime/tsconfig.json:34-65] [SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/README.md:15-25,55-65]",
+      "text": "The source hook tree contains the expected Claude, Codex, Cursor, removed-cli, and Pi source adapters, and runtime `tsconfig.json` includes lifecycle `hooks/**/*.ts` while intentionally excluding `hooks/pi/**`. The Pi source boundary is documented as a separate extension model, so it was not treated as a dropped system-spec-kit registration. [SOURCE: .opencode/skills/system-spec-kit/runtime/tsconfig.json:34-65] [SOURCE: .opencode/skills/system-spec-kit/runtime/hooks/README.md:15-25,55-65]",
       "contentHash": "c65a689ad0f1",
       "addedAtIteration": 11
     },
@@ -1750,7 +1750,7 @@
     },
     {
       "id": "ruled-out-3b9027b7cae9",
-      "text": "The remaining Devin `mcp-server` text is the already-recorded failure guidance attached to the runtime adapter, not a newly discovered registration target. [SOURCE: .devin/hooks.v1.json:2-9,137-149]",
+      "text": "The remaining removed-cli `mcp-server` text is the already-recorded failure guidance attached to the runtime adapter, not a newly discovered registration target. [SOURCE: .removed-cli/hooks.v1.json:2-9,137-149]",
       "contentHash": "3b9027b7cae9",
       "addedAtIteration": 20
     }

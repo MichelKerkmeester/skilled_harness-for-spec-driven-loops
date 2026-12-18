@@ -1,8 +1,8 @@
 {
-  "runtime": "devin",
+  "runtime": "removed-cli",
   "evidenceClass": "registered-path",
   "hostDeliveryStatus": "historical-host-live-current-adapter-driven",
-  "adapter": ".opencode/skills/system-spec-kit/mcp-server/dist/hooks/devin/user-prompt-submit.js",
+  "adapter": ".opencode/skills/system-spec-kit/mcp-server/dist/hooks/removed-cli/user-prompt-submit.js",
   "checks": {
     "firstFull": true,
     "repeatRouteOnly": true,

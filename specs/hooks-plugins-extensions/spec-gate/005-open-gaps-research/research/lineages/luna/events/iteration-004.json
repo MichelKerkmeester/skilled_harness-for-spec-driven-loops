@@ -33,7 +33,7 @@
     ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:73-87,157-247",
     ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-929,2206-2217",
     ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:2025-2116",
-    ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:74-89",
+    ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:74-89",
     ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:22-29",
     "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:144",
     "https://cursor.com/docs/agent/hooks"

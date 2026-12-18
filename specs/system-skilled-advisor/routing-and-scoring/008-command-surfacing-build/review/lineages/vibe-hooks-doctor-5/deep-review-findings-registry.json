@@ -252,10 +252,10 @@
     {
       "findingId": "R4-P2-002",
       "severity": "P2",
-      "title": "The doctor contract test name says it checks DSH only while it now asserts the Vibe rows too",
+      "title": "The doctor contract test name says it checks removed-cli only while it now asserts the Vibe rows too",
       "file": ".skilled/commands/doctor/scripts/tests/doctor-runtime-mirrors-contract.test.cjs",
       "line": 203,
-      "description": "MIRROR_CHECKS is the union of DSH and Vibe rows and routeGaps iterates both, but the route test is still named for the three DSH checks.",
+      "description": "MIRROR_CHECKS is the union of removed-cli and Vibe rows and routeGaps iterates both, but the route test is still named for the three removed-cli checks.",
       "findingClass": "test_naming_gap",
       "deltaStatus": null,
       "scopeProof": "The contract test is a declared scope file and the changed line added the Vibe rows to the same array.",
@@ -543,7 +543,7 @@
       "evidenceRefs": [
         "prompt-advisor.mjs:51"
       ],
-      "reason": "The constant documents the fail-open policy the composer relies on and matches the DSH adapters."
+      "reason": "The constant documents the fail-open policy the composer relies on and matches the removed-cli adapters."
     },
     {
       "iteration": 4,
@@ -652,7 +652,7 @@
       "evidenceRefs": [
         "prompt-advisor.mjs:51"
       ],
-      "proof": "The constant documents the fail-open policy the composer relies on and matches the DSH adapters."
+      "proof": "The constant documents the fail-open policy the composer relies on and matches the removed-cli adapters."
     },
     {
       "iteration": 4,

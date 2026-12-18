@@ -208,7 +208,7 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/README.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/README.md",
       "phrases": [
         "cli cursor benchmark index"
       ],
@@ -216,25 +216,25 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-cursor/references/cli-reference.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/references/cli-reference.md",
       "phrases": [
-        "cursor cli flags"
+        "removed-cli flags"
       ],
       "score": 0
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/README.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/README.md",
       "phrases": [
-        "cli devin benchmark index"
+        "cli removed-cli benchmark index"
       ],
       "score": 0
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-devin/references/cli-reference.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/references/cli-reference.md",
       "phrases": [
-        "devin cli flags"
+        "removed-cli cli flags"
       ],
       "score": 0
     },
@@ -4691,7 +4691,7 @@ sk-code owns surface detection and code verification. system-spec-kit owns Gate 
 
 The router discovers markdown resources dynamically. Start with the CLI reference and prompt-quality card, then load only the references matching the task. Use [prompt-templates.md](./assets/prompt-templates.md) for repeatable prompt construction.
 
-Related skills: cli-opencode, cli-claude-code, cli-codex, cli-cursor, and cli-devin for sibling CLI dispatch; sk-code for code standards; system-deep-loop for execution; and system-spec-kit for packet handback.
+Related skills: cli-opencode, cli-claude-code, cli-codex, removed-cli, and removed-cli for sibling CLI dispatch; sk-code for code standards; system-deep-loop for execution; and system-spec-kit for packet handback.
 
 
 exec

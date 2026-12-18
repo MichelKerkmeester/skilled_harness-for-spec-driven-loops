@@ -15,7 +15,7 @@
 .codex/agents/orchestrate.toml
 .codex/agents/review.toml
 .cursor/SYNC.md
-.devin/SYNC.md
+.removed-cli/SYNC.md
 .github/workflows/changed-packet-validation.yml
 .github/workflows/command-tree-parity.yml
 .github/workflows/markdown-link-integrity.yml
@@ -87,10 +87,10 @@
 .opencode/skills/system-cli-orchestration/cli-claude-code/manual-testing-playbook/goal-hook/goal-hook.md
 .opencode/skills/system-cli-orchestration/cli-codex/SKILL.md
 .opencode/skills/system-cli-orchestration/cli-codex/assets/prompt-templates.md
-.opencode/skills/system-cli-orchestration/cli-cursor/SKILL.md
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/agents-skills-rules/command-roster-invocation.md
-.opencode/skills/system-cli-orchestration/cli-devin/SKILL.md
-.opencode/skills/system-cli-orchestration/cli-devin/assets/prompt-templates.md
+.opencode/skills/system-cli-orchestration/removed-cli/SKILL.md
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/agents-skills-rules/command-roster-invocation.md
+.opencode/skills/system-cli-orchestration/removed-cli/SKILL.md
+.opencode/skills/system-cli-orchestration/removed-cli/assets/prompt-templates.md
 .opencode/skills/system-cli-orchestration/cli-opencode/SKILL.md
 .opencode/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/integration-patterns/memory-epilogue-handback.md
 .opencode/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/manual-testing-playbook.md

@@ -18,8 +18,8 @@ Broken markdown links (target resolves under neither the file dir nor repo root)
   .skilled/skills/cli-orca/references/official-skills/orca-linear.md  ](../../../assets/official-skills/PROVENANCE.md)
   .skilled/skills/sk-doc/sk-create-skill/references/parent-skill/compiled-routing-architecture.md  ](../../../../../specs/sk-doc/019-skill-routing-refactor/015-router-unification-program/019-routing-coverage-activation-verification/goal-coverage-buildout.md)
   .skilled/skills/sk-doc/sk-create-skill/references/parent-skill/compiled-routing-architecture.md  ](../../../../../specs/sk-doc/019-skill-routing-refactor/015-router-unification-program/019-routing-coverage-activation-verification/013-compiled-coverage-buildout/handover.md)
-  .skilled/skills/system-spec-kit/runtime/hooks/cursor/README.md  ](../../../../../../specs/system-cli-orchestration/030-cli-cursor-creation/004-cursor-hook-adapter-layer/decision-record.md)
-  .skilled/skills/system-spec-kit/runtime/hooks/devin/README.md  ](../../../../../../specs/system-cli-orchestration/029-cli-devin-revival/hook-testing-results.md)
-  .skilled/skills/system-spec-kit/runtime/hooks/devin/README.md  ](../../../../../../specs/system-cli-orchestration/029-cli-devin-revival/008-devin-hook-parity/decision-record.md)
+  .skilled/skills/system-spec-kit/runtime/hooks/cursor/README.md  ](../../../../../../specs/system-cli-orchestration/030-removed-cli-creation/004-removed-cli-adapter-layer/decision-record.md)
+  .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/README.md  ](../../../../../../specs/system-cli-orchestration/029-removed-cli-revival/hook-testing-results.md)
+  .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/README.md  ](../../../../../../specs/system-cli-orchestration/029-removed-cli-revival/008-removed-cli-hook-parity/decision-record.md)
 
 Fix the link, or — if it is an intentional placeholder/example — add it to the ALLOWLIST in this script.

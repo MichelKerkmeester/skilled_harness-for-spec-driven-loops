@@ -125,10 +125,10 @@
         "label": "fable"
       },
       {
-        "kind": "cli-devin",
+        "kind": "removed-cli",
         "model": "deepseek-v4-1-flash-1017-max",
         "iterations": 3,
-        "label": "devin"
+        "label": "removed-cli"
       }
     ],
     "concurrency": 2

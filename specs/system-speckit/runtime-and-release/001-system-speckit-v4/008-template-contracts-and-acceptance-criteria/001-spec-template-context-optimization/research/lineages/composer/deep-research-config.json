@@ -23,8 +23,8 @@
   "status": "complete",
   "executionMode": "auto",
   "executor": {
-    "type": "cli-cursor",
-    "kind": "cli-cursor",
+    "type": "removed-cli",
+    "kind": "removed-cli",
     "model": "composer-2.5",
     "reasoningEffort": null,
     "serviceTier": null,

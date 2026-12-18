@@ -3,11 +3,11 @@ Spec folder: specs/system-cli-orchestration/082-opencode-v1-v2-dual-compat/040-d
 
 ROLE: Act as a code agent. Make one change to `isInsideExpansion` in `.skilled/hooks/dispatch/pi/dispatch-preflight-lint.ts`, plus test rows.
 
-Problem: the depth scan counts every `(`, `)` and backtick, so a quoted or escaped one changes the depth: in `$(echo ")" cli-devin)` the quoted `)` closes the level and the mention inside the substitution authorizes.
+Problem: the depth scan counts every `(`, `)` and backtick, so a quoted or escaped one changes the depth: in `$(echo ")" removed-cli)` the quoted `)` closes the level and the mention inside the substitution authorizes.
 
 Fix: while scanning, track shell quote and escape state as well as depth. A backslash outside single quotes escapes the next character. Inside single quotes nothing is special until the closing `'`. Inside double quotes only `$(`, a backtick and a backslash are special (a `$(` inside double quotes still opens a level; its own quotes are tracked inside it). A quoted or escaped `(`, `)` or backtick never changes the depth or the backtick flag. Call it with the text where in-word apostrophes are already neutralized (the `quoteProbe` text `isUsableMention` builds), so `don't` does not open a quote. Keep the result rule: inside when depth > 0 or a backtick span is open. Update its comment.
 
-Tests: add to 'Pi refusal phrasings' as denied (true): '$(echo ")" cli-devin)', "$(echo '\\)' cli-devin)", '$(echo \\) cli-devin)', '$(echo "a)b" `true` cli-devin)', '$(echo "$(true)" ")" cli-devin)', '$(echo "`" "`" ")" cli-devin)'; and as allowed (false): '$(echo ")") use cli-devin'. (In the TypeScript source the second row reads `"$(echo '\\)' cli-devin)"` so the string holds one backslash; the third holds one backslash before the `)`.) Every other test must keep passing.
+Tests: add to 'Pi refusal phrasings' as denied (true): '$(echo ")" removed-cli)', "$(echo '\\)' removed-cli)", '$(echo \\) removed-cli)', '$(echo "a)b" `true` removed-cli)', '$(echo "$(true)" ")" removed-cli)', '$(echo "`" "`" ")" removed-cli)'; and as allowed (false): '$(echo ")") use removed-cli'. (In the TypeScript source the second row reads `"$(echo '\\)' removed-cli)"` so the string holds one backslash; the third holds one backslash before the `)`.) Every other test must keep passing.
 
 Comments keep the durable WHY and never name spec paths, phases, or task, review or finding ids.
 

@@ -471,7 +471,7 @@
 ✔ goalSwitchOn is on unless the operator turns it off (0.069041ms)
 ✔ resolveGoalPacket reads the opencode goal record (8.898542ms)
 ✔ resolveGoalPacket reads the pi goal record (14.159333ms)
-✔ resolveGoalPacket reads the devin goal record (3.24975ms)
+✔ resolveGoalPacket reads the removed-cli goal record (3.24975ms)
 ✔ resolveGoalPacket reads the cursor goal record (4.171625ms)
 ✔ resolveGoalPacket keys a record by the session, so another session finds nothing (2.296209ms)
 ✔ resolveGoalPacket gives a Codex sender no packet, whatever the spec folder holds (1.5055ms)
@@ -479,7 +479,7 @@
 ✔ resolveGoalPacket answers empty when no Claude log can be read (2.643167ms)
 ✔ resolveGoalPacket widens the Claude log tail past one large entry (3.102875ms)
 ✔ resolveGoalPacket answers empty for an unknown runtime or a missing session (1.544375ms)
-✖ hands a devin or cursor session the hand-over packet (6.291667ms)
+✖ hands a removed-cli or cursor session the hand-over packet (6.291667ms)
 ✔ keeps the hand-over packet off (5.848917ms)
 ✖ finds a goal headline outside the packet lineage (3.740667ms)
 ✔ recordGoalPacket writes, replaces and removes the field and skips an unchanged note (17.391042ms)
@@ -544,8 +544,8 @@
 ✔ prepare supersedes claimed notes outside the loop and exits three (45.3445ms)
 ✔ prepare refusal leaves claimed notes untouched (33.346375ms)
 ✔ prepare names the selected runtime in its exit-three command (36.444875ms)
-✔ prepare prints the devin seed form as its exit-three command (37.118ms)
-✔ prepare --runtime devin prints the devin manual claim command (37.17575ms)
+✔ prepare prints the removed-cli seed form as its exit-three command (37.118ms)
+✔ prepare --runtime removed-cli prints the removed-cli manual claim command (37.17575ms)
 ✔ prepare exits two for an unknown --runtime value (33.016375ms)
 ✔ prepare exits two when --runtime conflicts with the loop runtime (31.465792ms)
 ✔ should-relaunch exits zero and prints JSON for an armed fresh record (40.736833ms)
@@ -593,10 +593,10 @@
 ✔ claim refuses a handoffs directory whose parent links outside the repository (32.303ms)
 ✖ one goal reason on stderr for a Claude free-text goal (69.807958ms)
 ✖ one goal reason on stderr for a Codex sender (64.867167ms)
-✖ manual route for a cursor or devin session (155.646375ms)
+✖ manual route for a cursor or removed-cli session (155.646375ms)
 ✔ prepare records the opencode sender's goal packet in the note (45.018042ms)
 ✔ prepare records the pi sender's goal packet in the note (44.757375ms)
-✔ prepare records the devin sender's goal packet in the note (48.179208ms)
+✔ prepare records the removed-cli sender's goal packet in the note (48.179208ms)
 ✔ prepare records the cursor sender's goal packet in the note (42.115917ms)
 ✔ prepare records the claude sender's goal packet in the note (43.017375ms)
 ✔ prepare leaves goal_packet out when the sender had no goal (77.676708ms)
@@ -613,7 +613,7 @@
 ✔ prepare treats an empty goal_packet like an absent one (40.014ms)
 ✔ keep records the opencode sender's goal packet in the note (43.15ms)
 ✔ keep records the pi sender's goal packet in the note (41.312709ms)
-✔ keep records the devin sender's goal packet in the note (47.516625ms)
+✔ keep records the removed-cli sender's goal packet in the note (47.516625ms)
 ✔ keep records the cursor sender's goal packet in the note (40.118333ms)
 ✔ keep records the claude sender's goal packet in the note (41.563458ms)
 ✔ keep leaves goal_packet out when the sender had no goal (71.257333ms)
@@ -688,9 +688,9 @@
 ✔ cursor command-only launch relaunches the bare seed from the recorded cwd (3298.19ms)
 ✔ cursor command-only declines print the manual command and never relaunch (1541.931709ms)
 ✔ cursor manual command reruns the runtime with the relaunch seed form (495.643667ms)
-✔ devin command-only launch relaunches the bare seed from the recorded cwd (2913.240583ms)
-✔ devin command-only declines print the manual command and never relaunch (1437.027167ms)
-✔ devin manual command reruns the runtime with the relaunch seed form (487.239375ms)
+✔ removed-cli command-only launch relaunches the bare seed from the recorded cwd (2913.240583ms)
+✔ removed-cli command-only declines print the manual command and never relaunch (1437.027167ms)
+✔ removed-cli manual command reruns the runtime with the relaunch seed form (487.239375ms)
 ✔ wrapper consumes a pending decline record and preserves the runtime exit code (270.597334ms)
 ✔ wrapper does not relaunch a claim for a missing note (213.709209ms)
 ✔ wrapper does not relaunch a claim for a unparseable note (441.519ms)
@@ -729,7 +729,7 @@
 ✔ declined relaunch prints the opencode manual claim command (311.952917ms)
 ✔ declined relaunch prints the codex manual claim command (326.428ms)
 ✔ declined relaunch prints the cursor manual claim command (318.496666ms)
-✔ declined relaunch prints the devin manual claim command (308.196208ms)
+✔ declined relaunch prints the removed-cli manual claim command (308.196208ms)
 ✔ wrapper and core fill a $& handoff path identically (374.463875ms)
 ✔ wrapper and core fill a $' handoff path identically (311.456292ms)
 ✔ wrapper and core fill a $$ handoff path identically (283.228083ms)
@@ -763,7 +763,7 @@
 ✔ wrapper warns without a stack when declined decision JSON is malformed (189.380417ms)
 ✔ codex carries model and seed without resume options (3919.503209ms)
 ✔ cursor carries model and seed without resume options (2774.988333ms)
-✔ devin carries model and seed without resume options (2678.676458ms)
+✔ removed-cli carries model and seed without resume options (2678.676458ms)
 ✔ runtime first launch preserves argv except the Codex daemon default (804.518459ms)
 ✔ manual commands preserve carried flags and match automatic relaunch argv (7146.897ms)
 ✔ second invocation uses only the seed and name, recorded cwd, and the same loop id (1289.899292ms)
@@ -773,7 +773,7 @@
 ✔ Codex first launch arguments are replayed (835.449542ms)
 ✔ Cursor first launch arguments are replayed (690.082375ms)
 ✔ an attached short option value keeps the next word as the prompt (721.001959ms)
-✔ Devin first launch arguments are replayed (795.87425ms)
+✔ removed-cli first launch arguments are replayed (795.87425ms)
 ✔ deny list flags are absent from a hop (4232.7735ms)
 ✔ a hop keeps a dash-leading value and stops at the separator (717.943625ms)
 ✔ an optional value never swallows the next option (634.901291ms)
@@ -783,7 +783,7 @@
 ✔ a hop replaces the start prompt and the record settings (753.123417ms)
 ✔ an unknown option before a bare word declines the hop (343.506916ms)
 ✔ an unknown option with no bare word after it is replayed (731.280334ms)
-✔ devin runtime dispatch does not fall through to claude (177.398708ms)
+✔ removed-cli runtime dispatch does not fall through to claude (177.398708ms)
 ✔ wrapper carries a valid spec folder in the relaunch seed (631.929416ms)
 ✔ wrapper carries Gate 3 Skip in the relaunch seed (1110.044208ms)
 ✔ wrapper builds the relaunch seed suffix through the shared core formatter (713.926125ms)
@@ -896,7 +896,7 @@
 ✖ failing tests:
 
 test at .skilled/hooks/session-relaunch/tests/relaunch-core.test.cjs:2682:1
-✖ hands a devin or cursor session the hand-over packet (6.291667ms)
+✖ hands a removed-cli or cursor session the hand-over packet (6.291667ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   
@@ -906,7 +906,7 @@ test at .skilled/hooks/session-relaunch/tests/relaunch-core.test.cjs:2682:1
   -     handover: 'specs/hooks/023-session-relaunch-loop/025-goal-binding-record-and-launcher',
         recorded: 'specs/hooks/042-recorded-goal',
         refused: '',
-        runtime: 'devin'
+        runtime: 'removed-cli'
       },
       {
   +     handover: '',
@@ -927,8 +927,8 @@ test at .skilled/hooks/session-relaunch/tests/relaunch-core.test.cjs:2682:1
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
-    actual: [ { runtime: 'devin', refused: '', handover: '', recorded: 'specs/hooks/042-recorded-goal' }, { runtime: 'cursor', refused: '', handover: '', recorded: 'specs/hooks/042-recorded-goal' } ],
-    expected: [ { runtime: 'devin', refused: '', handover: 'specs/hooks/023-session-relaunch-loop/025-goal-binding-record-and-launcher', recorded: 'specs/hooks/042-recorded-goal' }, { runtime: 'cursor', refused: '', handover: 'specs/hooks/023-session-relaunch-loop/025-goal-binding-record-and-launcher', recorded: 'specs/hooks/042-recorded-goal' } ],
+    actual: [ { runtime: 'removed-cli', refused: '', handover: '', recorded: 'specs/hooks/042-recorded-goal' }, { runtime: 'cursor', refused: '', handover: '', recorded: 'specs/hooks/042-recorded-goal' } ],
+    expected: [ { runtime: 'removed-cli', refused: '', handover: 'specs/hooks/023-session-relaunch-loop/025-goal-binding-record-and-launcher', recorded: 'specs/hooks/042-recorded-goal' }, { runtime: 'cursor', refused: '', handover: 'specs/hooks/023-session-relaunch-loop/025-goal-binding-record-and-launcher', recorded: 'specs/hooks/042-recorded-goal' } ],
     operator: 'deepStrictEqual',
     diff: 'simple'
   }
@@ -1005,7 +1005,7 @@ test at .skilled/hooks/session-relaunch/tests/session-relaunch-cli.test.cjs:2360
   }
 
 test at .skilled/hooks/session-relaunch/tests/session-relaunch-cli.test.cjs:2381:1
-✖ manual route for a cursor or devin session (155.646375ms)
+✖ manual route for a cursor or removed-cli session (155.646375ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   

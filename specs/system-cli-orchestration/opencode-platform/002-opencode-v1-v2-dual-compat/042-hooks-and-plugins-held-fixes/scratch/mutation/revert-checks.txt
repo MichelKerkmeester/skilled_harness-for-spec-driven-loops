@@ -5,7 +5,7 @@ ba48e3f040 .skilled/hooks/shared/hook-adapter-shared.cjs reverted -> # pass 3 # 
 ae0d20a062 .opencode/plugins/system-skill-advisor.js reverted -> # pass 35 # fail 3 
 f32f7786c9 .skilled/hooks/session-relaunch/lib/hop-history.cjs reverted -> # pass 9 # fail 2 
 2c4801c55d .skilled/hooks/post-edit-quality/codex/post-edit-quality.cjs reverted -> # pass 2 # fail 1 
-2c4801c55d .skilled/hooks/post-edit-quality/devin/post-edit-quality.cjs reverted -> # pass 3 # fail 1 
+2c4801c55d .skilled/hooks/post-edit-quality/removed-cli/post-edit-quality.cjs reverted -> # pass 3 # fail 1 
 9dcf3168db .skilled/hooks/task-dispatch/lib/dispatch-guard.cjs reverted -> # pass 0 # fail 1 
 f62953677e .opencode/plugins/session-relaunch.js reverted -> # pass 40 # fail 1 
 7deeac6287 .opencode/plugins/system-skill-advisor.js reverted -> # pass 37 # fail 1 

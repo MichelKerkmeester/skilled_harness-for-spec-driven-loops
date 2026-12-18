@@ -35,7 +35,7 @@ const nextFocus = (strategy.match(/## 11\. NEXT FOCUS\n\n([\s\S]*?)(?=\n## 12\.)
 
 const out = `# Deep Research Dashboard — lineage deepseek
 
-Lineage: \`deepseek\` (cli-devin / deepseek-v4-flash-max) · Spec: 071-cli-hermes-creation/001-deep-research
+Lineage: \`deepseek\` (removed-cli / deepseek-v4-flash-max) · Spec: 071-cli-hermes-creation/001-deep-research
 Session: \`fanout-deepseek-1789402663119-cvvtf8\` · Stop policy: max-iterations (10)
 
 ## Iteration Table

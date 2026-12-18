@@ -116,9 +116,9 @@
   "fanout": {
     "executors": [
       {
-        "kind": "cli-devin",
+        "kind": "removed-cli",
         "model": "deepseek-v4-1-flash-max",
-        "label": "devin",
+        "label": "removed-cli",
         "count": 2,
         "iterations": 13
       },

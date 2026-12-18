@@ -27,7 +27,7 @@
     {
       "id": "question-2-why-does-the-model-start-so-few-offered-commands-on-each-runtime-claude-3-12-cod",
       "inboxId": null,
-      "text": "Why does the model start so few offered commands on each runtime (claude 3/12, codex 0/12, pi 0/12, devin 2/11, opencode 3/7, dsh 2/7), and what does the missing COMMAND line prove about the brief?",
+      "text": "Why does the model start so few offered commands on each runtime (claude 3/12, codex 0/12, pi 0/12, removed-cli 2/11, opencode 3/7, removed-cli 2/7), and what does the missing COMMAND line prove about the brief?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -89,7 +89,7 @@
     {
       "id": "question-2-why-does-the-model-start-so-few-offered-commands-on-each-runtime-claude-3-12-cod",
       "inboxId": null,
-      "text": "Why does the model start so few offered commands on each runtime (claude 3/12, codex 0/12, pi 0/12, devin 2/11, opencode 3/7, dsh 2/7), and what does the missing COMMAND line prove about the brief?",
+      "text": "Why does the model start so few offered commands on each runtime (claude 3/12, codex 0/12, pi 0/12, removed-cli 2/11, opencode 3/7, removed-cli 2/7), and what does the missing COMMAND line prove about the brief?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -136,7 +136,7 @@
   "keyFindings": [
     {
       "id": "finding-1-3-capped-runs-sit-inside-the-start-denominator-and-depress-it-by-an-unknown-amount",
-      "text": "**Capped runs sit inside the start denominator and depress it by an unknown amount.** The scorer flags a run capped when its exit is 143 or null, keeps it scored, and counts it in `startRows`. The live log has pi 2, devin 4, opencode 4 capped. The real range is wide: opencode 5/10 could be 5/6 if every capped run failed before a start, devin 2/12 could be 2/8, pi 0/12 could be 0/10. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1082] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1158] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl:1]",
+      "text": "**Capped runs sit inside the start denominator and depress it by an unknown amount.** The scorer flags a run capped when its exit is 143 or null, keeps it scored, and counts it in `startRows`. The live log has pi 2, removed-cli 4, opencode 4 capped. The real range is wide: opencode 5/10 could be 5/6 if every capped run failed before a start, removed-cli 2/12 could be 2/8, pi 0/12 could be 0/10. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1082] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1158] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl:1]",
       "addedAtIteration": 1,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/spec.md`",
@@ -147,13 +147,13 @@
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/008-embedder-setup-and-cost/plan.md`, `scratch/measured-2026-11-12.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl`, `scratch/g5/result.txt`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs`",
-        "`.claude/settings.json`, `.codex/hooks.json`, `.devin/hooks.v1.json`, `.pi/extensions/prompt-advisor.ts`, `.opencode/plugins/system-skill-advisor.js`, `.dsh/plugins/repo-guards/index.mjs`",
+        "`.claude/settings.json`, `.codex/hooks.json`, `.removed-cli/hooks.v1.json`, `.pi/extensions/prompt-advisor.ts`, `.opencode/plugins/system-skill-advisor.js`, `.removed-cli/plugins/repo-guards/index.mjs`",
         "`steer.md`"
       ]
     },
     {
-      "id": "finding-1-4-five-runtimes-have-an-in-repo-delivery-path-dsh-is-conditional-and-unconfigured-",
-      "text": "**Five runtimes have an in-repo delivery path; DSH is conditional and unconfigured here.** Claude runs the advisor through the spec-kit shim (2,500 ms budget), Codex and Devin through their own shims calling the same Claude adapter (2,800 ms), Pi through an auto-loaded extension that calls the compiled advisor in-process, and OpenCode through its plugin. DSH's `prompt-advisor` adapter returns immediately unless `options.promptAdvisor === true`, and no repo-side DSH config enables that flag. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/codex/user-prompt-submit.ts:22] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/devin/user-prompt-submit.ts:28] [SOURCE: .pi/extensions/prompt-advisor.ts:1] [SOURCE: .dsh/plugins/repo-guards/index.mjs:53] [SOURCE: .dsh/plugins/repo-guards/adapters/prompt-advisor.mjs:147]",
+      "id": "finding-1-4-five-runtimes-have-an-in-repo-delivery-path-removed-cli-is-conditional-and-unconfigured-",
+      "text": "**Five runtimes have an in-repo delivery path; removed-cli is conditional and unconfigured here.** Claude runs the advisor through the spec-kit shim (2,500 ms budget), Codex and removed-cli through their own shims calling the same Claude adapter (2,800 ms), Pi through an auto-loaded extension that calls the compiled advisor in-process, and OpenCode through its plugin. removed-cli's `prompt-advisor` adapter returns immediately unless `options.promptAdvisor === true`, and no repo-side removed-cli config enables that flag. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/codex/user-prompt-submit.ts:22] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/user-prompt-submit.ts:28] [SOURCE: .pi/extensions/prompt-advisor.ts:1] [SOURCE: .removed-cli/plugins/repo-guards/index.mjs:53] [SOURCE: .removed-cli/plugins/repo-guards/adapters/prompt-advisor.mjs:147]",
       "addedAtIteration": 1,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/spec.md`",
@@ -164,13 +164,13 @@
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/008-embedder-setup-and-cost/plan.md`, `scratch/measured-2026-11-12.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl`, `scratch/g5/result.txt`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs`",
-        "`.claude/settings.json`, `.codex/hooks.json`, `.devin/hooks.v1.json`, `.pi/extensions/prompt-advisor.ts`, `.opencode/plugins/system-skill-advisor.js`, `.dsh/plugins/repo-guards/index.mjs`",
+        "`.claude/settings.json`, `.codex/hooks.json`, `.removed-cli/hooks.v1.json`, `.pi/extensions/prompt-advisor.ts`, `.opencode/plugins/system-skill-advisor.js`, `.removed-cli/plugins/repo-guards/index.mjs`",
         "`steer.md`"
       ]
     },
     {
       "id": "finding-1-2-the-dispatched-baseline-is-stale-because-the-log-is-still-growing-and-the-arms-a",
-      "text": "**The dispatched baseline is stale because the log is still growing, and the arms are unequal.** Live scoring on 2026-11-12T22:5xZ prints claude 3/12, codex 0/12, pi 0/12, devin 2/12, opencode 5/10, dsh 3/10 with one DSH `COMMAND:` line. Row counts are claude 24, codex 24, pi 24, devin 13, opencode 10, dsh 10, while the phase plan expects 24 chat runs per runtime. A before/after comparison over different row sets cannot attribute a delta. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl:1] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/plan.md:73] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1146]",
+      "text": "**The dispatched baseline is stale because the log is still growing, and the arms are unequal.** Live scoring on 2026-11-12T22:5xZ prints claude 3/12, codex 0/12, pi 0/12, removed-cli 2/12, opencode 5/10, removed-cli 3/10 with one removed-cli `COMMAND:` line. Row counts are claude 24, codex 24, pi 24, removed-cli 13, opencode 10, removed-cli 10, while the phase plan expects 24 chat runs per runtime. A before/after comparison over different row sets cannot attribute a delta. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl:1] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/plan.md:73] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1146]",
       "addedAtIteration": 1,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/spec.md`",
@@ -181,7 +181,7 @@
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/008-embedder-setup-and-cost/plan.md`, `scratch/measured-2026-11-12.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl`, `scratch/g5/result.txt`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs`",
-        "`.claude/settings.json`, `.codex/hooks.json`, `.devin/hooks.v1.json`, `.pi/extensions/prompt-advisor.ts`, `.opencode/plugins/system-skill-advisor.js`, `.dsh/plugins/repo-guards/index.mjs`",
+        "`.claude/settings.json`, `.codex/hooks.json`, `.removed-cli/hooks.v1.json`, `.pi/extensions/prompt-advisor.ts`, `.opencode/plugins/system-skill-advisor.js`, `.removed-cli/plugins/repo-guards/index.mjs`",
         "`steer.md`"
       ]
     },
@@ -198,13 +198,13 @@
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/008-embedder-setup-and-cost/plan.md`, `scratch/measured-2026-11-12.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl`, `scratch/g5/result.txt`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs`",
-        "`.claude/settings.json`, `.codex/hooks.json`, `.devin/hooks.v1.json`, `.pi/extensions/prompt-advisor.ts`, `.opencode/plugins/system-skill-advisor.js`, `.dsh/plugins/repo-guards/index.mjs`",
+        "`.claude/settings.json`, `.codex/hooks.json`, `.removed-cli/hooks.v1.json`, `.pi/extensions/prompt-advisor.ts`, `.opencode/plugins/system-skill-advisor.js`, `.removed-cli/plugins/repo-guards/index.mjs`",
         "`steer.md`"
       ]
     },
     {
       "id": "finding-1-5-the-host-command-name-is-not-the-canonical-command-name-on-three-runtimes-codex-",
-      "text": "**The host command name is not the canonical command name on three runtimes.** Codex, Pi and DSH generate flat prompt entries named `/create-readme` from the canonical `/create:readme`. Phase 006 adds a \"Starting a surfaced command\" table and tells the model to read the command document, which covers the intended path, but no phase maps the canonical label to the host entry or measures an attempted host invocation that fails. [SOURCE: .codex/prompts/create-readme.md:2] [SOURCE: .pi/prompts/create-readme.md:2] [SOURCE: .dsh/prompts/create-readme.md:2] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/006-gate-2-binding-and-runtime-pointers/tasks.md:69]",
+      "text": "**The host command name is not the canonical command name on three runtimes.** Codex, Pi and removed-cli generate flat prompt entries named `/create-readme` from the canonical `/create:readme`. Phase 006 adds a \"Starting a surfaced command\" table and tells the model to read the command document, which covers the intended path, but no phase maps the canonical label to the host entry or measures an attempted host invocation that fails. [SOURCE: .codex/prompts/create-readme.md:2] [SOURCE: .pi/prompts/create-readme.md:2] [SOURCE: .removed-cli/prompts/create-readme.md:2] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/006-gate-2-binding-and-runtime-pointers/tasks.md:69]",
       "addedAtIteration": 1,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/spec.md`",
@@ -215,7 +215,7 @@
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/008-embedder-setup-and-cost/plan.md`, `scratch/measured-2026-11-12.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl`, `scratch/g5/result.txt`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs`",
-        "`.claude/settings.json`, `.codex/hooks.json`, `.devin/hooks.v1.json`, `.pi/extensions/prompt-advisor.ts`, `.opencode/plugins/system-skill-advisor.js`, `.dsh/plugins/repo-guards/index.mjs`",
+        "`.claude/settings.json`, `.codex/hooks.json`, `.removed-cli/hooks.v1.json`, `.pi/extensions/prompt-advisor.ts`, `.opencode/plugins/system-skill-advisor.js`, `.removed-cli/plugins/repo-guards/index.mjs`",
         "`steer.md`"
       ]
     },
@@ -232,7 +232,7 @@
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/008-embedder-setup-and-cost/plan.md`, `scratch/measured-2026-11-12.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl`, `scratch/g5/result.txt`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs`",
-        "`.claude/settings.json`, `.codex/hooks.json`, `.devin/hooks.v1.json`, `.pi/extensions/prompt-advisor.ts`, `.opencode/plugins/system-skill-advisor.js`, `.dsh/plugins/repo-guards/index.mjs`",
+        "`.claude/settings.json`, `.codex/hooks.json`, `.removed-cli/hooks.v1.json`, `.pi/extensions/prompt-advisor.ts`, `.opencode/plugins/system-skill-advisor.js`, `.removed-cli/plugins/repo-guards/index.mjs`",
         "`steer.md`"
       ]
     },
@@ -289,7 +289,7 @@
     },
     {
       "id": "finding-2-5-the-pre-arm-log-is-still-being-written-while-it-is-being-scored-in-the-minutes-b",
-      "text": "**The pre-arm log is still being written while it is being scored.** In the minutes between iteration 1 and this check the row counts moved from 24/24/24/13/10/10 to 24/24/24/15/13/11 (claude/codex/pi/devin/opencode/dsh). Any `--summary` number is a snapshot of a moving arm, and a before/after comparison built now would compare different row sets. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl:1] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/tasks.md:113]",
+      "text": "**The pre-arm log is still being written while it is being scored.** In the minutes between iteration 1 and this check the row counts moved from 24/24/24/13/10/10 to 24/24/24/15/13/11 (claude/codex/pi/removed-cli/opencode/removed-cli). Any `--summary` number is a snapshot of a moving arm, and a before/after comparison built now would compare different row sets. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl:1] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/tasks.md:113]",
       "addedAtIteration": 2,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/g5/listing-a.txt`, `listing-b.txt`, `result.txt`",
@@ -328,7 +328,7 @@
       "sources": [
         "`INSTALL-SKILLED.md`",
         "`.codex/README.md`, `.codex/config.toml`, `~/.codex/config.toml`",
-        "`.dsh/plugins/repo-guards/index.mjs`, `README.md`, `adapters/prompt-advisor.mjs`",
+        "`.removed-cli/plugins/repo-guards/index.mjs`, `README.md`, `adapters/prompt-advisor.mjs`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts`",
         "`.skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts`",
         "`.skilled/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts`, `.pi/extensions/README.md`",
@@ -344,7 +344,7 @@
       "sources": [
         "`INSTALL-SKILLED.md`",
         "`.codex/README.md`, `.codex/config.toml`, `~/.codex/config.toml`",
-        "`.dsh/plugins/repo-guards/index.mjs`, `README.md`, `adapters/prompt-advisor.mjs`",
+        "`.removed-cli/plugins/repo-guards/index.mjs`, `README.md`, `adapters/prompt-advisor.mjs`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts`",
         "`.skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts`",
         "`.skilled/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts`, `.pi/extensions/README.md`",
@@ -354,13 +354,13 @@
       ]
     },
     {
-      "id": "finding-3-2-dsh-has-two-independent-install-blockers-not-one-its-prompt-advisor-adapter-is-o",
-      "text": "**DSH has two independent install blockers, not one.** Its prompt-advisor adapter is off unless the `promptAdvisor` row flag is true, and `INSTALL-SKILLED.md` lists the supported runtimes as claude, opencode, codex, cursor, devin and pi without dsh, so a DSH user is never told to install the surface that carries the flag. The flag's existence is documented only inside the plugin's own README. [SOURCE: .dsh/plugins/repo-guards/index.mjs:53] [SOURCE: .dsh/plugins/repo-guards/README.md:120] [SOURCE: INSTALL-SKILLED.md:100]",
+      "id": "finding-3-2-removed-cli-has-two-independent-install-blockers-not-one-its-prompt-advisor-adapter-is-o",
+      "text": "**removed-cli has two independent install blockers, not one.** Its prompt-advisor adapter is off unless the `promptAdvisor` row flag is true, and `INSTALL-SKILLED.md` lists the supported runtimes as claude, opencode, codex, cursor, removed-cli and pi without removed-cli, so a removed-cli user is never told to install the surface that carries the flag. The flag's existence is documented only inside the plugin's own README. [SOURCE: .removed-cli/plugins/repo-guards/index.mjs:53] [SOURCE: .removed-cli/plugins/repo-guards/README.md:120] [SOURCE: INSTALL-SKILLED.md:100]",
       "addedAtIteration": 3,
       "sources": [
         "`INSTALL-SKILLED.md`",
         "`.codex/README.md`, `.codex/config.toml`, `~/.codex/config.toml`",
-        "`.dsh/plugins/repo-guards/index.mjs`, `README.md`, `adapters/prompt-advisor.mjs`",
+        "`.removed-cli/plugins/repo-guards/index.mjs`, `README.md`, `adapters/prompt-advisor.mjs`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts`",
         "`.skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts`",
         "`.skilled/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts`, `.pi/extensions/README.md`",
@@ -376,7 +376,7 @@
       "sources": [
         "`INSTALL-SKILLED.md`",
         "`.codex/README.md`, `.codex/config.toml`, `~/.codex/config.toml`",
-        "`.dsh/plugins/repo-guards/index.mjs`, `README.md`, `adapters/prompt-advisor.mjs`",
+        "`.removed-cli/plugins/repo-guards/index.mjs`, `README.md`, `adapters/prompt-advisor.mjs`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts`",
         "`.skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts`",
         "`.skilled/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts`, `.pi/extensions/README.md`",
@@ -392,7 +392,7 @@
       "sources": [
         "`INSTALL-SKILLED.md`",
         "`.codex/README.md`, `.codex/config.toml`, `~/.codex/config.toml`",
-        "`.dsh/plugins/repo-guards/index.mjs`, `README.md`, `adapters/prompt-advisor.mjs`",
+        "`.removed-cli/plugins/repo-guards/index.mjs`, `README.md`, `adapters/prompt-advisor.mjs`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts`",
         "`.skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts`",
         "`.skilled/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts`, `.pi/extensions/README.md`",
@@ -405,7 +405,7 @@
   "ruledOutDirections": [
     {
       "id": "ruled-out-8fde42a70fc1",
-      "text": "**\"The hook is not wired on most runtimes.\"** False: five of six have a live delivery path in the repo, and Codex/Devin proxy the same adapter as Claude. Wiring alone does not explain the rates. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/codex/user-prompt-submit.ts:22]",
+      "text": "**\"The hook is not wired on most runtimes.\"** False: five of six have a live delivery path in the repo, and Codex/removed-cli proxy the same adapter as Claude. Wiring alone does not explain the rates. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/codex/user-prompt-submit.ts:22]",
       "contentHash": "8fde42a70fc1",
       "addedAtIteration": 1
     },
@@ -429,7 +429,7 @@
     },
     {
       "id": "ruled-out-f4ec883c7035",
-      "text": "**\"A `COMMAND:` line proves the model saw an offer.\"** DSH emitted two `COMMAND:` tokens in six sampled sessions with no advisor row enabled, so the token can appear without a brief. [SOURCE: .dsh/plugins/repo-guards/index.mjs:53]",
+      "text": "**\"A `COMMAND:` line proves the model saw an offer.\"** removed-cli emitted two `COMMAND:` tokens in six sampled sessions with no advisor row enabled, so the token can appear without a brief. [SOURCE: .removed-cli/plugins/repo-guards/index.mjs:53]",
       "contentHash": "f4ec883c7035",
       "addedAtIteration": 2
     },

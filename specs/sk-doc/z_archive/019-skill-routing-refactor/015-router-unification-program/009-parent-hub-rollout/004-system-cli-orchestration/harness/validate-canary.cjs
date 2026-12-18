@@ -199,8 +199,8 @@ function runCompiledGate(snapshot, fixture) {
     'cli-opencode',
     'cli-claude-code',
     'cli-codex',
-    'cli-cursor',
-    'cli-devin',
+    'removed-cli',
+    'removed-cli',
     'cli-pi',
   ]);
   for (const rule of snapshot.policy.compositionRules) {

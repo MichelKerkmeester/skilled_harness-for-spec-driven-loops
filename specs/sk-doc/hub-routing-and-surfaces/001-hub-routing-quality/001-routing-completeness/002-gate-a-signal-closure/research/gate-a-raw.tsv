@@ -311,16 +311,16 @@ codex exec	system-cli-orchestration	WRONG_HUB	cli-codex	0.95	0.696431
 delegate to codex	system-cli-orchestration	WRONG_HUB	cli-codex	0.95	0.703938	
 openai cli second opinion	system-cli-orchestration	WRONG_HUB	cli-codex	0.95	0.789764	
 cli-codex	system-cli-orchestration	WRONG_HUB	cli-codex	0.95	0.705228	
-cursor cli	system-cli-orchestration	WRONG_HUB	cli-cursor	0.95	0.696431	
-cursor agent	system-cli-orchestration	WRONG_HUB	cli-cursor	0.95	0.603098	
-delegate to cursor	system-cli-orchestration	WRONG_HUB	cli-cursor	0.95	0.703938	
-composer	system-cli-orchestration	RESOLVED	system-cli-orchestration	0.8442	0.603098	cli-cursor
-cli-cursor	system-cli-orchestration	WRONG_HUB	cli-cursor	0.95	0.696431	
-devin cli	system-cli-orchestration	WRONG_HUB	cli-devin	0.95	0.696431	
-delegate to devin	system-cli-orchestration	WRONG_HUB	cli-devin	0.95	0.703938	
-cognition cli second opinion	system-cli-orchestration	WRONG_HUB	cli-devin	0.95	0.789764	
-devin handoff	system-cli-orchestration	WRONG_HUB	cli-devin	0.95	0.638491	
-cli-devin	system-cli-orchestration	WRONG_HUB	cli-devin	0.95	0.696431	
+removed-cli	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.696431	
+removed-cli	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.603098	
+delegate to cursor	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.703938	
+composer	system-cli-orchestration	RESOLVED	system-cli-orchestration	0.8442	0.603098	removed-cli
+removed-cli	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.696431	
+removed-cli cli	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.696431	
+delegate to removed-cli	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.703938	
+cognition cli second opinion	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.789764	
+removed-cli handoff	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.638491	
+removed-cli	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.696431	
 pi cli	system-cli-orchestration	WRONG_HUB	cli-pi	0.95	0.603097	
 pi agent	system-cli-orchestration	WRONG_HUB	cli-pi	0.95	0.509764	
 delegate to pi	system-cli-orchestration	WRONG_HUB	cli-pi	0.95	0.59714	
@@ -397,18 +397,18 @@ codex web search	system-cli-orchestration	RESOLVED	system-cli-orchestration	0.82
 codex diff review	system-cli-orchestration	WRONG_HUB	sk-code	0.9444	0.789661	
 codex sandbox	system-cli-orchestration	NO_RECOMMENDATION				
 gpt codex dispatch	system-cli-orchestration	WRONG_HUB	cli-codex	0.95	0.27643	
-cli cursor	system-cli-orchestration	WRONG_HUB	cli-cursor	0.95	0.696431	
-cursor composer	system-cli-orchestration	WRONG_HUB	cli-cursor	0.95	0.69643	
-cursor plan mode	system-cli-orchestration	WRONG_HUB	cli-cursor	0.95	0.295601	
-cursor ask mode	system-cli-orchestration	WRONG_HUB	cli-cursor	0.95	0.27643	
-cursor worktree	system-cli-orchestration	WRONG_HUB	cli-cursor	0.95	0.598679	
-cursor cloud worker	system-cli-orchestration	WRONG_HUB	cli-cursor	0.95	0.183097	
-cli devin	system-cli-orchestration	WRONG_HUB	cli-devin	0.95	0.69643	
-devin-handoff	system-cli-orchestration	RESOLVED	system-cli-orchestration	0.82	0.26889	cli-devin
+cli cursor	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.696431	
+cursor composer	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.69643	
+cursor plan mode	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.295601	
+cursor ask mode	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.27643	
+cursor worktree	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.598679	
+cursor cloud worker	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.183097	
+cli removed-cli	system-cli-orchestration	WRONG_HUB	removed-cli	0.95	0.69643	
+removed-cli-handoff	system-cli-orchestration	RESOLVED	system-cli-orchestration	0.82	0.26889	removed-cli
 cognition-cli	system-cli-orchestration	DEFERRED	system-cli-orchestration	0.82	0.27643	
-delegate-to-devin	system-cli-orchestration	RESOLVED	system-cli-orchestration	0.82	0.283938	cli-devin
-devin subagent	system-cli-orchestration	NO_RECOMMENDATION				
-devin cloud handoff	system-cli-orchestration	RESOLVED	system-cli-orchestration	0.82	0.27643	cli-devin
+delegate-to-removed-cli	system-cli-orchestration	RESOLVED	system-cli-orchestration	0.82	0.283938	removed-cli
+removed-cli subagent	system-cli-orchestration	NO_RECOMMENDATION				
+removed-cli cloud handoff	system-cli-orchestration	RESOLVED	system-cli-orchestration	0.82	0.27643	removed-cli
 swe-1.6 dispatch	system-cli-orchestration	NO_RECOMMENDATION				
 pi json event stream	system-cli-orchestration	WRONG_HUB	sk-code	0.8268	0.570794	
 pi rpc integration	system-cli-orchestration	NO_RECOMMENDATION				

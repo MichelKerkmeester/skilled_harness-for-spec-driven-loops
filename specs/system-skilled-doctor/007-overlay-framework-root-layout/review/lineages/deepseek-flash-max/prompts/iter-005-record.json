@@ -20,7 +20,7 @@
     "barter/ai-speckit/overlays/root/opencode/scripts/git-hooks/pre-commit",
     "barter/ai-speckit/skilled/.skilled/hooks/overlay-guard/claude/overlay-guard.cjs",
     "barter/ai-speckit/skilled/.skilled/hooks/overlay-guard/codex/overlay-guard.cjs",
-    "barter/ai-speckit/skilled/.skilled/hooks/overlay-guard/devin/overlay-guard.cjs",
+    "barter/ai-speckit/skilled/.skilled/hooks/overlay-guard/removed-cli/overlay-guard.cjs",
     "barter/ai-speckit/skilled/.skilled/hooks/overlay-guard/cursor/overlay-guard.mjs",
     "barter/ai-speckit/overlays/root/opencode/plugins/tests/barter-git-write-gate.test.cjs",
     "barter/ai-speckit/skilled/.skilled/skills/sk-git/scripts/hooks/barter-git-write-gate.test.mjs"
@@ -290,7 +290,7 @@
       "searchActions": [
         {
           "method": "direct_read",
-          "queryOrPath": "claude, codex, devin and cursor overlay-guard entrypoints",
+          "queryOrPath": "claude, codex, removed-cli and cursor overlay-guard entrypoints",
           "result": "all four write a stderr note and approve on a main() rejection, matching the plugin's warnCoreFailure",
           "evidenceRefs": [
             "barter/ai-speckit/skilled/.skilled/hooks/overlay-guard/claude/overlay-guard.cjs:71-74"

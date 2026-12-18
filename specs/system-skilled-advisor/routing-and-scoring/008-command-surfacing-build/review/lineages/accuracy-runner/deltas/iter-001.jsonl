@@ -10,4 +10,4 @@
 {"type":"node","id":"FINDING-iter1-P1-holdout-baseline-publication","kind":"FINDING","label":"holdout baseline publication","iteration":1}
 {"type":"edge","id":"EDGE-sl-001","source":"FINDING-iter1-P1-holdout-baseline-publication","target":"FILE-capture-command-routing-baseline","relation":"EVIDENCE_FOR","iteration":1}
 {"type":"ruled_out","direction":"restore completeness for staged-new and untracked paths","reason":"HEAD-based restore plus pre-turn dirty guard; no reachable silent leftover","iteration":1}
-{"type":"ruled_out","direction":"brief detection false negatives across claude/codex/pi/devin/dsh","reason":"all renderer head shapes match BRIEF_PATTERN","iteration":1}
+{"type":"ruled_out","direction":"brief detection false negatives across claude/codex/pi/removed-cli/removed-cli","reason":"all renderer head shapes match BRIEF_PATTERN","iteration":1}

@@ -29,7 +29,7 @@ After each iteration's gateway append, run the workflow's step_reduce_state redu
 node .skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs specs/sk-prompt/010-sk-prompt-improvements --artifact-dir specs/sk-prompt/010-sk-prompt-improvements/research/lineages/codex-luna
 It writes the lineage registry, dashboard, and strategy the merge reads; skipping it leaves the lineage merged with unverified provenance.
 NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no
-'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.
+'opencode run', no 'removed-cli', no 'removed-cli', no 'pi', no 'claude', no Task/agent dispatch.
 The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this
 process: treat them as done and run the iteration inline. A nested dispatch is a failure of
 this lineage, not a way to run it.
@@ -48,7 +48,7 @@ Read .skilled/skills/system-deep-loop/deep-research/SKILL.md and execute the res
   executor: cli-codex model=gpt-6-luna
   loop_type: research
   config.stopPolicy: max-iterations
-  research_topic: How should sk-prompt (.skilled/skills/sk-prompt) be rebuilt without the DEPTH thinking framework? Validate, refute or extend the ranked recommendations REQ-002 to REQ-011 in specs/sk-prompt/010-sk-prompt-improvements/spec.md and the source ledger scratch/prompt-improver-survey.md: what exactly replaces DEPTH (one-pass checklist contents), whether the seven named frameworks should collapse into one component skeleton, how quality should be judged (CLEAR self-score vs test inputs), deliver-first vs ask-first, model profiles, and what the callers .skilled/agents/prompt-improver.md and .skilled/commands/prompt/ need. Compare against the AI Systems Prompt Improver (../AI Systems/AI Systems/Prompt Improver/sk-prompt-improver) and public prompt improvers. Read-only research: write only inside the research lineage directory. A prior 3-iteration lineage (Devin SWE 2 Max) already synthesized findings in specs/sk-prompt/010-sk-prompt-improvements/research/research.md. Act as an independent second opinion: re-check its per-REQ verdicts and its four uncovered build items against the repository and primary sources, name anything it got wrong or missed, and do not repeat what it already established.
+  research_topic: How should sk-prompt (.skilled/skills/sk-prompt) be rebuilt without the DEPTH thinking framework? Validate, refute or extend the ranked recommendations REQ-002 to REQ-011 in specs/sk-prompt/010-sk-prompt-improvements/spec.md and the source ledger scratch/prompt-improver-survey.md: what exactly replaces DEPTH (one-pass checklist contents), whether the seven named frameworks should collapse into one component skeleton, how quality should be judged (CLEAR self-score vs test inputs), deliver-first vs ask-first, model profiles, and what the callers .skilled/agents/prompt-improver.md and .skilled/commands/prompt/ need. Compare against the AI Systems Prompt Improver (../AI Systems/AI Systems/Prompt Improver/sk-prompt-improver) and public prompt improvers. Read-only research: write only inside the research lineage directory. A prior 3-iteration lineage (removed-cli SWE 2 Max) already synthesized findings in specs/sk-prompt/010-sk-prompt-improvements/research/research.md. Act as an independent second opinion: re-check its per-REQ verdicts and its four uncovered build items against the repository and primary sources, name anything it got wrong or missed, and do not repeat what it already established.
   config.maxIterations: 1
   config.convergenceThreshold: 0.05
   config.convergenceMode: default
@@ -515,7 +515,7 @@ Do not invoke the same CLI from within itself, and do not assume auth propagates
 
 The seven executor kinds are owned by `runtime/lib/deep-loop/executor-config.ts`.
 The inline research YAML carries branches for `native`, `cli-claude-code`, `cli-opencode` and `cli-codex`.
-`cli-cursor`, `cli-devin` and `cli-pi` are handled by the shared fan-out adapters.
+`removed-cli`, `removed-cli` and `cli-pi` are handled by the shared fan-out adapters.
 Flag compatibility remains in [loop-protocol.md §3](references/protocol/loop-protocol.md).
 
 Executor invariants:

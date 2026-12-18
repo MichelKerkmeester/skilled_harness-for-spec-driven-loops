@@ -50,10 +50,10 @@ FILES READ:
 - `.skilled/skills/system-skill-advisor/runtime/tests/hooks/skill-advisor-cli-fallback-envelope.vitest.ts`
 - `.skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts`
 - `.skilled/skills/system-skill-advisor/hooks/lib/skill-advisor-cli-fallback.ts`
-- `.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs`
+- `.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs`
 - `.skilled/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts`
 - `.skilled/skills/system-skill-advisor/hooks/vibe/prompt-advisor.mjs`
-- `.skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs`
+- `.skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs`
 - `.skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md`
 - `specs/…/016-pi-context-decisions-based-research-refinement/002-pasted-context-stripping/spec.md`
 - `specs/…/016-pi-context-decisions-based-research-refinement/002-pasted-context-stripping/implementation-summary.md`

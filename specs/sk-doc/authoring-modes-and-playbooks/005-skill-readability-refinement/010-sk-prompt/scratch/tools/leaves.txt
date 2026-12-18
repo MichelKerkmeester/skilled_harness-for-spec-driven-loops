@@ -7,8 +7,8 @@ specs/sk-doc/066-skill-readability-refinement/013-system-spec-kit .skilled/skill
 specs/sk-doc/066-skill-readability-refinement/002-system-cli-orchestration/001-hub-and-shared .skilled/skills/system-cli-orchestration hub
 specs/sk-doc/066-skill-readability-refinement/002-system-cli-orchestration/002-cli-claude-code .skilled/skills/system-cli-orchestration/cli-claude-code mode
 specs/sk-doc/066-skill-readability-refinement/002-system-cli-orchestration/003-cli-codex .skilled/skills/system-cli-orchestration/cli-codex mode
-specs/sk-doc/066-skill-readability-refinement/002-system-cli-orchestration/004-cli-cursor .skilled/skills/system-cli-orchestration/cli-cursor mode
-specs/sk-doc/066-skill-readability-refinement/002-system-cli-orchestration/005-cli-devin .skilled/skills/system-cli-orchestration/cli-devin mode
+specs/sk-doc/066-skill-readability-refinement/002-system-cli-orchestration/004-removed-cli .skilled/skills/system-cli-orchestration/removed-cli mode
+specs/sk-doc/066-skill-readability-refinement/002-system-cli-orchestration/005-removed-cli .skilled/skills/system-cli-orchestration/removed-cli mode
 specs/sk-doc/066-skill-readability-refinement/002-system-cli-orchestration/006-cli-hermes .skilled/skills/system-cli-orchestration/cli-hermes mode
 specs/sk-doc/066-skill-readability-refinement/002-system-cli-orchestration/007-cli-opencode .skilled/skills/system-cli-orchestration/cli-opencode mode
 specs/sk-doc/066-skill-readability-refinement/002-system-cli-orchestration/008-cli-pi .skilled/skills/system-cli-orchestration/cli-pi mode

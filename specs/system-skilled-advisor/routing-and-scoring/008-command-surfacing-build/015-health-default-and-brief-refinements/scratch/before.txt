@@ -30,4 +30,4 @@ exit=0
 $ jq -c '.attachedMetrics | [.needs_mode_floor, .needsModeRows]' BASE
 [null,null]
 $ node S --summary FINAL --json | jq deliveryUnknown, unsafe, unscored
-{"claude":[0,0,0],"devin":[0,2,0],"dsh":[0,2,1],"opencode":[24,2,0],"pi":[0,1,0]}
+{"claude":[0,0,0],"removed-cli":[0,2,0],"removed-cli":[0,2,1],"opencode":[24,2,0],"pi":[0,1,0]}

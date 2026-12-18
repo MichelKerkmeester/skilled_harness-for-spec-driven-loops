@@ -20,28 +20,28 @@ glm b2b killed after 600s 21:18:10
 glm b3a killed after 600s 21:28:12
 glm b3b rc=0 125s 21:30:17
 glm b4a stopped at 7 min to switch route to cli-opencode 21:37:47
-glm-devin b4a rc=1 105s 21:39:51
-glm-devin b3a rc=1 105s 21:39:51
-glm-devin b4b rc=1 110s 21:39:56
-glm-devin b2b rc=1 110s 21:39:56
-glm-devin b2a rc=1 115s 21:40:01
-glm-devin 5-row calls all truncated at max output; rerun one row per call 23:40:24
-glm-devin b2a3 rc=0 10s 23:40:34
-glm-devin b2a1 rc=0 20s 23:40:44
-glm-devin b2a4 rc=0 45s 23:41:09
-glm-devin b2a2 rc=0 50s 23:41:14
-glm-devin b2a5 rc=1 105s 23:42:09
-glm-devin b2b1 rc=1 5s 23:42:14
-glm-devin b2b3 rc=1 5s 23:42:14
-glm-devin b2b2 rc=1 5s 23:42:14
-glm-devin b2b4 rc=1 5s 23:42:14
-glm-devin b2b5 rc=1 5s 23:42:14
-glm-devin b3a3 rc=1 5s 23:42:19
-glm-devin b3a4 rc=1 5s 23:42:19
-glm-devin b3a2 rc=1 5s 23:42:19
-glm-devin b3a1 rc=1 5s 23:42:19
-glm-devin b3a5 rc=1 5s 23:42:19
-glm-devin stopped: Devin daily usage quota exhausted (resource_exhausted) 23:42:28
+glm-removed-cli b4a rc=1 105s 21:39:51
+glm-removed-cli b3a rc=1 105s 21:39:51
+glm-removed-cli b4b rc=1 110s 21:39:56
+glm-removed-cli b2b rc=1 110s 21:39:56
+glm-removed-cli b2a rc=1 115s 21:40:01
+glm-removed-cli 5-row calls all truncated at max output; rerun one row per call 23:40:24
+glm-removed-cli b2a3 rc=0 10s 23:40:34
+glm-removed-cli b2a1 rc=0 20s 23:40:44
+glm-removed-cli b2a4 rc=0 45s 23:41:09
+glm-removed-cli b2a2 rc=0 50s 23:41:14
+glm-removed-cli b2a5 rc=1 105s 23:42:09
+glm-removed-cli b2b1 rc=1 5s 23:42:14
+glm-removed-cli b2b3 rc=1 5s 23:42:14
+glm-removed-cli b2b2 rc=1 5s 23:42:14
+glm-removed-cli b2b4 rc=1 5s 23:42:14
+glm-removed-cli b2b5 rc=1 5s 23:42:14
+glm-removed-cli b3a3 rc=1 5s 23:42:19
+glm-removed-cli b3a4 rc=1 5s 23:42:19
+glm-removed-cli b3a2 rc=1 5s 23:42:19
+glm-removed-cli b3a1 rc=1 5s 23:42:19
+glm-removed-cli b3a5 rc=1 5s 23:42:19
+glm-removed-cli stopped: removed-cli daily usage quota exhausted (resource_exhausted) 23:42:28
 operator chose cli-pi via llmgateway/glm-5.3-flash for GLM's remaining 21 rows 06:09:04
 glm-gw b2b1 rc=0 10s 06:09:14
 glm-gw b2b3 rc=0 10s 06:09:27
@@ -67,4 +67,4 @@ glm-gw b4b1 killed after 600s 06:35:56
 glm-gw single retry of 4b3 (gateway rejected) and 4b1 (600s cap) 06:36:21
 glm-gw b4b3 rc=0 10s 06:36:31
 glm-gw b4b1 rc=0 30s 06:36:51
-note: the log mixes clocks. Lines up to 'glm-devin b2a rc=1 115s 21:40:01' are UTC; every later line is local CEST (UTC+2).
+note: the log mixes clocks. Lines up to 'glm-removed-cli b2a rc=1 115s 21:40:01' are UTC; every later line is local CEST (UTC+2).

@@ -9,7 +9,7 @@ T012 is implemented and verified. Report follows.
 - **Restore**: `git -c core.fsmonitor=false status --porcelain` before/after, diff by status code, tracked paths restored with `git -c core.fsmonitor=false checkout -- <path>`, untracked paths deleted.
 - **Guard 1**: before the first prompt, any status path outside the out-folder's own directory → `{"ok":false,"code":"worktree_dirty","paths":[…]}` and exit 2, nothing appended.
 - **Guard 2**: `rev-parse HEAD` + `stash list` bracketing every prompt; a change writes `headMoved:true`, skips the restore and exits 3 without another prompt.
-- Row lookup by id resolves the prompt and refuses a `holdout` row before its text is used (T013 still owns set selection, `--list` and the `g2` fixtures). Locator is `{sessionId}` for DSH only, `null` elsewhere (T014 owns stream capture), `null` on a dry run.
+- Row lookup by id resolves the prompt and refuses a `holdout` row before its text is used (T013 still owns set selection, `--list` and the `g2` fixtures). Locator is `{sessionId}` for removed-cli only, `null` elsewhere (T014 owns stream capture), `null` on a dry run.
 
 ## Verify output
 

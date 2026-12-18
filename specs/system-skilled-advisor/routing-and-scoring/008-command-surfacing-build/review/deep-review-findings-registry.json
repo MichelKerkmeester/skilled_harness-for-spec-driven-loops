@@ -537,8 +537,8 @@
     {
       "findingId": "R1-P2-004",
       "severity": "P2",
-      "title": "A corrupt Devin sessions.db suppresses the transcript fallback",
-      "file": ".skilled/hooks/shared/session-readers/devin.mjs",
+      "title": "A corrupt removed-cli sessions.db suppresses the transcript fallback",
+      "file": ".skilled/hooks/shared/session-readers/removed-cli.mjs",
       "line": 395,
       "description": "",
       "findingClass": null,
@@ -656,8 +656,8 @@
     {
       "findingId": "R1-P2-003",
       "severity": "P2",
-      "title": "A DSH operator message with no source object is silently reclassified as injected",
-      "file": ".skilled/hooks/shared/session-readers/dsh.mjs",
+      "title": "A removed-cli operator message with no source object is silently reclassified as injected",
+      "file": ".skilled/hooks/shared/session-readers/removed-cli.mjs",
       "line": 195,
       "description": "",
       "findingClass": null,
@@ -1853,7 +1853,7 @@
       "description": "loadCodexSession records containment.path as source.storePath but reads the bytes from transcriptPath, so the checked file and the opened file can differ.",
       "findingClass": "security-hardening",
       "deltaStatus": null,
-      "scopeProof": "rg -n \"readFileSync\\(transcriptPath\" .skilled/hooks/shared/session-readers returns only codex.mjs:167; claude.mjs:219, devin.mjs:356 and dsh.mjs:313 read storePath.",
+      "scopeProof": "rg -n \"readFileSync\\(transcriptPath\" .skilled/hooks/shared/session-readers returns only codex.mjs:167; claude.mjs:219, removed-cli.mjs:356 and removed-cli.mjs:313 read storePath.",
       "affectedSurfaceHints": [
         "loadCodexSession",
         "source.storePath",
@@ -2268,7 +2268,7 @@
     {
       "findingId": "DM5-P2-006",
       "severity": "P2",
-      "title": "Generated leaf manifest skips the DSH hook README while listing its three siblings",
+      "title": "Generated leaf manifest skips the removed-cli hook README while listing its three siblings",
       "file": ".skilled/skills/system-skill-advisor/leaf-manifest.json",
       "line": 51,
       "description": "",
@@ -3727,10 +3727,10 @@
     {
       "findingId": "R4-P2-002--a32c47732ce8",
       "severity": "P2",
-      "title": "The doctor contract test name says it checks DSH only while it now asserts the Vibe rows too",
+      "title": "The doctor contract test name says it checks removed-cli only while it now asserts the Vibe rows too",
       "file": ".skilled/commands/doctor/scripts/tests/doctor-runtime-mirrors-contract.test.cjs",
       "line": 203,
-      "description": "MIRROR_CHECKS is the union of DSH and Vibe rows and routeGaps iterates both, but the route test is still named for the three DSH checks.",
+      "description": "MIRROR_CHECKS is the union of removed-cli and Vibe rows and routeGaps iterates both, but the route test is still named for the three removed-cli checks.",
       "findingClass": "test_naming_gap",
       "deltaStatus": null,
       "scopeProof": "The contract test is a declared scope file and the changed line added the Vibe rows to the same array.",
@@ -4346,7 +4346,7 @@
     {
       "findingId": "DR2-P2-001",
       "severity": "P2",
-      "title": "The install guide offers six runtimes while calling the accepted set seven, and never names dsh",
+      "title": "The install guide offers six runtimes while calling the accepted set seven, and never names removed-cli",
       "file": ".skilled/commands/doctor/assets/doctor-install-presentation.txt",
       "line": 78,
       "description": "",
@@ -5678,7 +5678,7 @@
     {
       "findingId": "R3-P2-002--5522ea1fe8dd",
       "severity": "P2",
-      "title": "The runtime coverage sentence omits dsh while the canonical runtime set and the hook readers include it",
+      "title": "The runtime coverage sentence omits removed-cli while the canonical runtime set and the hook readers include it",
       "file": ".skilled/skills/system-skill-advisor/ARCHITECTURE.md",
       "line": 142,
       "description": "",

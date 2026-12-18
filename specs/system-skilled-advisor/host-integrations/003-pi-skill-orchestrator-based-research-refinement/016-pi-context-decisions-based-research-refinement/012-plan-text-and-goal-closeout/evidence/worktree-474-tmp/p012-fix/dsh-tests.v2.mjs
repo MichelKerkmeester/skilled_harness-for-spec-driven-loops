@@ -1,8 +1,8 @@
 // ───────────────────────────────────────────────────────────────────
-// MODULE: DSH Adapter Tests - Prompt Advisor (node --test)
+// MODULE: removed-cli Adapter Tests - Prompt Advisor (node --test)
 // ───────────────────────────────────────────────────────────────────
 //
-// Covers the advisor brief on the pre-step waterfall, its dsh runtime label,
+// Covers the advisor brief on the pre-step waterfall, its removed-cli runtime label,
 // leaf silence, operator-only prompts, the directive lifecycle and the throw policy.
 
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { ADVISOR_RUNTIME, ERROR_POLICY as advisorPolicy, registerPromptAdvisor, runAdvisor } from '../dsh/prompt-advisor.mjs';
+import { ADVISOR_RUNTIME, ERROR_POLICY as advisorPolicy, registerPromptAdvisor, runAdvisor } from '../removed-cli/prompt-advisor.mjs';
 import {
   adapterHarness,
   disabled,
@@ -24,7 +24,7 @@ import {
   noticeText,
   plainNotice,
   pluginHarness,
-} from '../../../../hooks/shared/tests/dsh-plugin-harness.mjs';
+} from '../../../../hooks/shared/tests/removed-cli-plugin-harness.mjs';
 
 function advisorRuntimeValues() {
   const source = readFileSync(fileURLToPath(new URL(
@@ -79,9 +79,9 @@ test('prompt advisor logs and continues when its core throws', async () => {
   assert.equal(logs.length, 1);
 });
 
-test('the prompt advisor reports itself as dsh, a runtime the advisor accepts', async () => {
-  assert.equal(ADVISOR_RUNTIME, 'dsh');
-  assert.ok(advisorRuntimeValues().includes('dsh'), `advisor runtimes: ${advisorRuntimeValues().join(', ')}`);
+test('the prompt advisor reports itself as removed-cli, a runtime the advisor accepts', async () => {
+  assert.equal(ADVISOR_RUNTIME, 'removed-cli');
+  assert.ok(advisorRuntimeValues().includes('removed-cli'), `advisor runtimes: ${advisorRuntimeValues().join(', ')}`);
   const seen = [];
   await runAdvisor({ prompt: 'probe' }, async () => ({
     handleClaudeUserPromptSubmit: async (input, dependencies) => {
@@ -89,7 +89,7 @@ test('the prompt advisor reports itself as dsh, a runtime the advisor accepts', 
       return {};
     },
   }));
-  assert.deepEqual(seen, ['dsh']);
+  assert.deepEqual(seen, ['removed-cli']);
 });
 
 test('the prompt advisor stays silent in a fan-out leaf', async () => {
@@ -290,7 +290,7 @@ test('route receipts: a session with no id logs no unmoved clock', async () => {
 });
 
 test('route receipts: advanceBoundary rotates only a named session', async () => {
-  const { advanceBoundary } = await import('../dsh/prompt-advisor.mjs');
+  const { advanceBoundary } = await import('../removed-cli/prompt-advisor.mjs');
   const calls = [];
   const store = { name: 'fixture-store' };
   const load = async () => ({
@@ -310,10 +310,10 @@ test('route receipts: advanceBoundary rotates only a named session', async () =>
 });
 
 test('route receipts: advanceBoundary moves only the named session clock in the real lifecycle store', async () => {
-  const { advanceBoundary } = await import('../dsh/prompt-advisor.mjs');
+  const { advanceBoundary } = await import('../removed-cli/prompt-advisor.mjs');
   const lifecycle = await import('../../runtime/dist/hooks/lib/directive-lifecycle.js');
   const { FileDirectiveLifecycleStore } = await import('../../runtime/dist/hooks/lib/directive-lifecycle-file-store.js');
-  const base = mkdtempSync(join(tmpdir(), 'dsh-boundary-'));
+  const base = mkdtempSync(join(tmpdir(), 'removed-cli-boundary-'));
   try {
     const store = new FileDirectiveLifecycleStore({ baseDir: base });
     const load = async () => ({ ...lifecycle, defaultDirectiveLifecycleStore: () => store });

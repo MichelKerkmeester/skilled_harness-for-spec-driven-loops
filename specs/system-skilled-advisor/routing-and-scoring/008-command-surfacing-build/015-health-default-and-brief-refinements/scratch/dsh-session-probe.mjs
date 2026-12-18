@@ -1,8 +1,8 @@
 // Run from the repository root: node <this file>
-// Throwaway probe: replays the DSH session choice for one stored final-arm row. Reads only.
+// Throwaway probe: replays the removed-cli session choice for one stored final-arm row. Reads only.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { dshProjectKey, dshStoreRoot } from '../../../../../../.skilled/hooks/shared/session-readers/dsh.mjs';
+import { dshProjectKey, dshStoreRoot } from '../../../../../../.skilled/hooks/shared/session-readers/removed-cli.mjs';
 import { loadSession } from '../../../../../../.skilled/hooks/shared/session-readers/index.mjs';
 import { promptSessionId } from '../../../../../../.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs';
 
@@ -12,7 +12,7 @@ const CORPUS = resolve(ROOT, '.skilled/skills/system-skill-advisor/runtime/scrip
 const ROW = 'cmd-deep-research-plain-tune-01';
 
 const dshLines = readFileSync(FINAL, 'utf8').split('\n').filter(Boolean)
-  .map((l) => JSON.parse(l)).filter((l) => l.runtime === 'dsh');
+  .map((l) => JSON.parse(l)).filter((l) => l.runtime === 'removed-cli');
 const before = dshLines.map((l) => l.locator?.sessionId).filter((id) => typeof id === 'string');
 const homes = [...new Set(dshLines.map((l) => l.locator?.dshHome))];
 const dirs = [...new Set(dshLines.map((l) => l.locator?.projectDir))];
@@ -38,7 +38,7 @@ const loaded = new Map();
 async function load(id) {
   if (!loaded.has(id)) {
     let r = null;
-    try { r = await loadSession({ runtime: 'dsh', sessionId: id, dshHome, projectDir }); } catch { r = null; }
+    try { r = await loadSession({ runtime: 'removed-cli', sessionId: id, dshHome, projectDir }); } catch { r = null; }
     loaded.set(id, r);
   }
   return loaded.get(id);

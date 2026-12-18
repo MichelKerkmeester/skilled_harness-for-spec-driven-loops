@@ -13,17 +13,17 @@ const configFiles = [
   path.join(root, '.claude/settings.json'),
   path.join(root, '.codex/hooks.json'),
   path.join(root, '.cursor/hooks.json'),
-  path.join(root, '.devin/hooks.v1.json'),
+  path.join(root, '.removed-cli/hooks.v1.json'),
 ];
 const livePaths = [
   '.opencode/skills/system-spec-kit/mcp-server/hooks/claude/user-prompt-submit.ts',
   '.opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts',
   '.opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts',
-  '.opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts',
+  '.opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts',
   '.opencode/skills/system-spec-kit/mcp-server/dist/hooks/claude/user-prompt-submit.js',
   '.opencode/skills/system-spec-kit/mcp-server/dist/hooks/codex/user-prompt-submit.js',
   '.opencode/skills/system-spec-kit/mcp-server/dist/hooks/cursor/user-prompt-submit.js',
-  '.opencode/skills/system-spec-kit/mcp-server/dist/hooks/devin/user-prompt-submit.js',
+  '.opencode/skills/system-spec-kit/mcp-server/dist/hooks/removed-cli/user-prompt-submit.js',
   '.opencode/plugins/mk-skill-advisor.js',
   '.opencode/skills/system-skill-advisor/mcp-server/plugin-bridges/mk-skill-advisor-bridge.mjs',
 ];
@@ -52,7 +52,7 @@ for (const file of livePaths) {
 const registeredPaths = new Set();
 for (const file of configFiles) {
   const source = fs.readFileSync(file, 'utf8');
-  for (const match of source.matchAll(/(?:\.opencode|\.cursor|\.claude|\.codex|\.devin)\/[A-Za-z0-9_./-]+/g)) {
+  for (const match of source.matchAll(/(?:\.opencode|\.cursor|\.claude|\.codex|\.removed-cli)\/[A-Za-z0-9_./-]+/g)) {
     const candidate = match[0].replace(/[.]+$/, '');
     registeredPaths.add(candidate);
     if (!resolveInsideRepo(candidate).ok) failures.push(`registered path: ${file}: ${candidate}`);

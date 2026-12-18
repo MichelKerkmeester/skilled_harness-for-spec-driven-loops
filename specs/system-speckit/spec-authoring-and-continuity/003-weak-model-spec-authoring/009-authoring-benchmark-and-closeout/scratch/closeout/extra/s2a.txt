@@ -10,7 +10,7 @@ specs/sk-git/033-git-setup-customization/010-open-ends-cleanup
 specs/sk-git/z_archive/001-sk-git-github-mcp-integration
 specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite
 specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/002-commit-standards-definition/.backup-20260516-114328
-specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/004-cli-devin-rewrite-prompts
+specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/004-removed-cli-rewrite-prompts
 specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/005-retroactive-rewrite-execution/.backup-20260516-114328
 specs/sk-git/z_archive/007-continuous-integration-workflow
 specs/sk-git/z_archive/010-review-remediation-and-alignment
@@ -51,8 +51,8 @@ specs/sk-vision/001-sk-vision-fork-of-opencode-senses/004-opencode-adapter/002-r
 specs/sk-vision/001-sk-vision-fork-of-opencode-senses/005-pi-adapter/002-symlink-and-dry-factory
 specs/sk-vision/001-sk-vision-fork-of-opencode-senses/006-skill-contract-realignment/002-package-hygiene
 specs/sk-vision/001-sk-vision-fork-of-opencode-senses/009-manual-testing-playbook
-specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-devin-mcp-adapters
-specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-devin-testing-playbook
+specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-removed-cli-mcp-adapters
+specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-removed-cli-testing-playbook
 specs/sk-vision/001-sk-vision-fork-of-opencode-senses/020-cursor-mcp-decoupling
 specs/sk-vision/001-sk-vision-fork-of-opencode-senses/023-command-gated-vision-and-runtime-teardown
 specs/system-deep-loop/036-deep-loop-innovation/001-research-inputs-and-architecture
@@ -113,10 +113,10 @@ specs/system-deep-loop/036-deep-loop-innovation/006-runtime-docs-and-integrity-h
 specs/system-deep-loop/036-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/013-recorded-adjacent-defects
 specs/system-deep-loop/036-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/016-iteration-state-record-contract
 specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/001-cli-adapter-stress-and-playbooks
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring
 specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/002-cli-pi-fanout-wiring
 specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/005-combo-test-matrix
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-removed-cli-allowlist-prune-and-deepseek
 specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/003-write-containment-hardening/002-fanout-containment-sibling
 specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/004-deep-alignment-integrity/001-alignment-registry-sealing
 specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/006-residual-finding-closeouts
@@ -366,7 +366,7 @@ specs/system-skill-advisor/z_archive/005-skill-advisor-scoring-engine/008-routin
 specs/system-skill-advisor/z_archive/006-skill-advisor-routing-engine/002-advisor-phrase-booster-tuning
 specs/system-skill-advisor/z_archive/006-skill-advisor-routing-engine/005-advisor-setup-command
 specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/001-deferred-remediation-telemetry-run
-specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration
+specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration
 specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/007-skill-advisor-freshness-audit
 specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/001-documentation-code-alignment
 specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/004-documentation-quality-refactor

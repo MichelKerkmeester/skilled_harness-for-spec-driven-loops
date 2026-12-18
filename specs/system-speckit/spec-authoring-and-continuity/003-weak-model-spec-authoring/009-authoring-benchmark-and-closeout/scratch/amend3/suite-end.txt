@@ -697,28 +697,28 @@ FATAL WARN: lineage (cli-opencode) runs with --dangerously-skip-permissions. The
      ✓ the auto init step projects the configured topic into the config row  811ms
      ✓ the confirm init step projects the configured topic into the config row  790ms
      ✓ a config row written beside the ledger blocks the first append before it reaches the ledger  327ms
- ✓ ../system-deep-loop/runtime/tests/stress/cli-adapter/cli-devin.vitest.ts (19 tests | 1 skipped) 13629ms
+ ✓ ../system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts (19 tests | 1 skipped) 13629ms
      ✓ completes a hermetic lineage through the shipped builder and fan-out runtime  828ms
-     ✓ retains cli-devin authentication diagnostics in bounded lineage output  801ms
-     ✓ retains cli-devin model-or-balance diagnostics in bounded lineage output  835ms
-     ✓ retains cli-devin rate-limit diagnostics without retry delay  857ms
-     ✓ times out and terminates the captured cli-devin process  2818ms
-     ✓ closes stdin for the headless cli-devin process  823ms
-     ✓ passes child gate variables through the full cli-devin runtime  798ms
-     ✓ rejects an over-budget cli-devin lineage before process spawn  327ms
-     ✓ reports a signal-killed cli-devin lineage as failed  867ms
-     ✓ terminates the captured detached cli-devin process group after timeout  2773ms
-     ✓ keeps the captured Devin failure diagnostic bounded  833ms
- ✓ ../system-deep-loop/runtime/tests/stress/cli-adapter/cli-cursor.vitest.ts (18 tests | 1 skipped) 12858ms
+     ✓ retains removed-cli authentication diagnostics in bounded lineage output  801ms
+     ✓ retains removed-cli model-or-balance diagnostics in bounded lineage output  835ms
+     ✓ retains removed-cli rate-limit diagnostics without retry delay  857ms
+     ✓ times out and terminates the captured removed-cli process  2818ms
+     ✓ closes stdin for the headless removed-cli process  823ms
+     ✓ passes child gate variables through the full removed-cli runtime  798ms
+     ✓ rejects an over-budget removed-cli lineage before process spawn  327ms
+     ✓ reports a signal-killed removed-cli lineage as failed  867ms
+     ✓ terminates the captured detached removed-cli process group after timeout  2773ms
+     ✓ keeps the captured removed-cli failure diagnostic bounded  833ms
+ ✓ ../system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts (18 tests | 1 skipped) 12858ms
      ✓ completes a hermetic lineage through the shipped builder and fan-out runtime  938ms
-     ✓ retains cli-cursor authentication diagnostics in bounded lineage output  814ms
-     ✓ retains cli-cursor model-or-balance diagnostics in bounded lineage output  785ms
-     ✓ retains cli-cursor rate-limit diagnostics without retry delay  843ms
-     ✓ times out and terminates the captured cli-cursor process  2805ms
-     ✓ closes stdin for the headless cli-cursor process  858ms
-     ✓ passes child gate variables through the full cli-cursor runtime  819ms
-     ✓ reports a signal-killed cli-cursor lineage as failed  821ms
-     ✓ terminates the captured detached cli-cursor process group after timeout  2824ms
+     ✓ retains removed-cli authentication diagnostics in bounded lineage output  814ms
+     ✓ retains removed-cli model-or-balance diagnostics in bounded lineage output  785ms
+     ✓ retains removed-cli rate-limit diagnostics without retry delay  843ms
+     ✓ times out and terminates the captured removed-cli process  2805ms
+     ✓ closes stdin for the headless removed-cli process  858ms
+     ✓ passes child gate variables through the full removed-cli runtime  819ms
+     ✓ reports a signal-killed removed-cli lineage as failed  821ms
+     ✓ terminates the captured detached removed-cli process group after timeout  2824ms
  ✓ ../system-deep-loop/runtime/tests/stress/cli-adapter/cli-claude-code.vitest.ts (18 tests | 1 skipped) 12673ms
      ✓ completes a hermetic lineage through the shipped builder and fan-out runtime  957ms
      ✓ retains cli-claude-code authentication diagnostics in bounded lineage output  800ms
@@ -760,7 +760,7 @@ FATAL WARN: lineage (cli-opencode) runs with --dangerously-skip-permissions. The
      ✓ claude fails open on malformed and timed-out advisor children  2588ms
      ✓ codex fails open on malformed and timed-out advisor children  2659ms
      ✓ cursor fails open on malformed and timed-out advisor children  2673ms
-     ✓ devin fails open on malformed and timed-out advisor children  2688ms
+     ✓ removed-cli fails open on malformed and timed-out advisor children  2688ms
  ✓ ../system-deep-loop/runtime/tests/unit/legacy-projections.test.ts (16 tests) 10335ms
      ✓ renders insertion-ordered JSONL bytes while leaving the legacy file untouched  793ms
      ✓ renders snapshot indentation, insertion order, newline, and integrity stamp exactly  918ms
@@ -990,318 +990,318 @@ stdout | ../system-deep-loop/runtime/tests/unit/combo-matrix.vitest.ts > fanout-
 [combo-matrix] rejected kind=cli-opencode model=opencode-go/glm-5.1 sandbox=workspace-write reason=unenforceable-sandbox
 [combo-matrix] constructed kind=cli-opencode model=opencode-go/glm-5.1 sandbox=danger-full-access
 [combo-matrix] skipped live credentialed dispatch kind=cli-opencode model=opencode-go/glm-5.1 sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=composer-2.5 sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=composer-2.5 sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=composer-2.5 sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=composer-2.5 sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=composer-2.5 sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=composer-2.5 sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=composer-2.5-fast sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=composer-2.5-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=composer-2.5-fast sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=composer-2.5-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=composer-2.5-fast sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=composer-2.5-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-high sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-high sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-high sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-high-fast sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-high-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-high-fast sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-high-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-high-fast sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-high-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-low sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-low sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-low sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-low sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-low sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-low sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-low-fast sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-low-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-low-fast sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-low-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-low-fast sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-low-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-medium sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-medium sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-medium sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-medium sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-medium sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-medium sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-medium-fast sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-medium-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-medium-fast sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-medium-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.5-medium-fast sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.5-medium-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-high sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-high sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-high sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-high-fast sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-high-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-high-fast sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-high-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-high-fast sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-high-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-low sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-low sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-low sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-low sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-low sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-low sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-low-fast sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-low-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-low-fast sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-low-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-low-fast sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-low-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-medium sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-medium sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-medium sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-medium sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-medium sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-medium sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-medium-fast sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-medium-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-medium-fast sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-medium-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-medium-fast sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-medium-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-xhigh sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-xhigh sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-xhigh sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-xhigh sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-xhigh sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-xhigh sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-xhigh-fast sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-xhigh-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-xhigh-fast sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-xhigh-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=cursor-grok-4.6-xhigh-fast sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=cursor-grok-4.6-xhigh-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=gemini-3.8-flash-high sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=gemini-3.8-flash-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=gemini-3.8-flash-high sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=gemini-3.8-flash-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=gemini-3.8-flash-high sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=gemini-3.8-flash-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=glm-5.2-high sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=glm-5.2-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=glm-5.2-high sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=glm-5.2-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=glm-5.2-high sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=glm-5.2-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=glm-5.2-max sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=glm-5.2-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=glm-5.2-max sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=glm-5.2-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=glm-5.2-max sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=glm-5.2-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=gpt-5.6-luna-max sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=gpt-5.6-luna-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=gpt-5.6-luna-max sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=gpt-5.6-luna-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=gpt-5.6-luna-max sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=gpt-5.6-luna-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=gpt-5.6-luna-max-fast sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=gpt-5.6-luna-max-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=gpt-5.6-luna-max-fast sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=gpt-5.6-luna-max-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=gpt-5.6-luna-max-fast sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=gpt-5.6-luna-max-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-high sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-high sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-high sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-high-fast sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-high-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-high-fast sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-high-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-high-fast sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-high-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-low sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-low sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-low sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-low sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-low sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-low sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-low-fast sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-low-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-low-fast sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-low-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-low-fast sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-low-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-medium sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-medium sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-medium sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-medium sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-medium sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-medium sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-medium-fast sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-medium-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-medium-fast sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-medium-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-medium-fast sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-medium-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-xhigh sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-xhigh sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-xhigh sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-xhigh sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-xhigh sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-xhigh sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-xhigh-fast sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-xhigh-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-xhigh-fast sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-xhigh-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-cursor model=grok-4.7-xhigh-fast sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-cursor model=grok-4.7-xhigh-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=deepseek-v4-1-flash-high sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=deepseek-v4-1-flash-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=deepseek-v4-1-flash-high sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=deepseek-v4-1-flash-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=deepseek-v4-1-flash-high sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=deepseek-v4-1-flash-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=deepseek-v4-1-flash-max sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=deepseek-v4-1-flash-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=deepseek-v4-1-flash-max sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=deepseek-v4-1-flash-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=deepseek-v4-1-flash-max sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=deepseek-v4-1-flash-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=deepseek-v4-flash-max sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=deepseek-v4-flash-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=deepseek-v4-flash-max sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=deepseek-v4-flash-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=deepseek-v4-flash-max sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=deepseek-v4-flash-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=gemini-3-8-flash-high sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=gemini-3-8-flash-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=gemini-3-8-flash-high sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=gemini-3-8-flash-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=gemini-3-8-flash-high sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=gemini-3-8-flash-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2 sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2 sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2 sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2 sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2 sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2 sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2-1m sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2-1m sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2-1m sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2-1m sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2-1m sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2-1m sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2-max sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2-max sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2-max sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2-max-1m sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2-max-1m sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2-max-1m sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2-max-1m sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2-max-1m sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2-max-1m sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2-none sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2-none sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2-none sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2-none sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2-none sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2-none sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2-none-1m sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2-none-1m sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2-none-1m sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2-none-1m sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-2-none-1m sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-2-none-1m sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-3-flash-high sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-3-flash-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-3-flash-high sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-3-flash-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-3-flash-high sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-3-flash-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-3-flash-max sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-3-flash-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-3-flash-max sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-3-flash-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=glm-5-3-flash-max sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=glm-5-3-flash-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=gpt-5-6-luna-max sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=gpt-5-6-luna-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=gpt-5-6-luna-max sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=gpt-5-6-luna-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=gpt-5-6-luna-max sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=gpt-5-6-luna-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=gpt-5-6-luna-max-priority sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=gpt-5-6-luna-max-priority sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=gpt-5-6-luna-max-priority sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=gpt-5-6-luna-max-priority sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=gpt-5-6-luna-max-priority sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=gpt-5-6-luna-max-priority sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=gpt-6-luna-max sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=gpt-6-luna-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=gpt-6-luna-max sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=gpt-6-luna-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=gpt-6-luna-max sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=gpt-6-luna-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=gpt-6-luna-max-priority sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=gpt-6-luna-max-priority sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=gpt-6-luna-max-priority sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=gpt-6-luna-max-priority sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=gpt-6-luna-max-priority sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=gpt-6-luna-max-priority sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-1-7 sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-1-7 sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-1-7 sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-1-7 sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-1-7 sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-1-7 sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-1-7-lightning sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-1-7-lightning sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-1-7-lightning sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-1-7-lightning sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-1-7-lightning sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-1-7-lightning sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-1-7-medium sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-1-7-medium sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-1-7-medium sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-1-7-medium sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-1-7-medium sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-1-7-medium sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-2-high sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-2-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-2-high sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-2-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-2-high sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-2-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-2-max sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-2-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-2-max sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-2-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-2-max sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-2-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-2-medium sandbox=read-only
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-2-medium sandbox=read-only reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-2-medium sandbox=workspace-write
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-2-medium sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] constructed kind=cli-devin model=swe-2-medium sandbox=danger-full-access
-[combo-matrix] skipped live credentialed dispatch kind=cli-devin model=swe-2-medium sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=composer-2.5 sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=composer-2.5 sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=composer-2.5 sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=composer-2.5 sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=composer-2.5 sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=composer-2.5 sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=composer-2.5-fast sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=composer-2.5-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=composer-2.5-fast sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=composer-2.5-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=composer-2.5-fast sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=composer-2.5-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-high sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-high sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-high sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-high-fast sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-high-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-high-fast sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-high-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-high-fast sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-high-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-low sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-low sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-low sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-low sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-low sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-low sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-low-fast sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-low-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-low-fast sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-low-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-low-fast sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-low-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-medium sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-medium sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-medium sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-medium sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-medium sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-medium sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-medium-fast sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-medium-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-medium-fast sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-medium-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.5-medium-fast sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.5-medium-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-high sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-high sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-high sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-high-fast sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-high-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-high-fast sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-high-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-high-fast sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-high-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-low sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-low sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-low sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-low sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-low sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-low sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-low-fast sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-low-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-low-fast sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-low-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-low-fast sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-low-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-medium sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-medium sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-medium sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-medium sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-medium sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-medium sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-medium-fast sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-medium-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-medium-fast sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-medium-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-medium-fast sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-medium-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-xhigh sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-xhigh sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-xhigh sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-xhigh sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-xhigh sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-xhigh sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-xhigh-fast sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-xhigh-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-xhigh-fast sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-xhigh-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=cursor-grok-4.6-xhigh-fast sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=cursor-grok-4.6-xhigh-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gemini-3.8-flash-high sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gemini-3.8-flash-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gemini-3.8-flash-high sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gemini-3.8-flash-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gemini-3.8-flash-high sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gemini-3.8-flash-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5.2-high sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5.2-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5.2-high sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5.2-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5.2-high sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5.2-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5.2-max sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5.2-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5.2-max sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5.2-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5.2-max sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5.2-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-5.6-luna-max sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-5.6-luna-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-5.6-luna-max sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-5.6-luna-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-5.6-luna-max sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-5.6-luna-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-5.6-luna-max-fast sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-5.6-luna-max-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-5.6-luna-max-fast sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-5.6-luna-max-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-5.6-luna-max-fast sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-5.6-luna-max-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-high sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-high sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-high sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-high-fast sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-high-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-high-fast sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-high-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-high-fast sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-high-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-low sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-low sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-low sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-low sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-low sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-low sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-low-fast sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-low-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-low-fast sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-low-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-low-fast sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-low-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-medium sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-medium sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-medium sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-medium sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-medium sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-medium sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-medium-fast sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-medium-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-medium-fast sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-medium-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-medium-fast sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-medium-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-xhigh sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-xhigh sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-xhigh sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-xhigh sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-xhigh sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-xhigh sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-xhigh-fast sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-xhigh-fast sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-xhigh-fast sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-xhigh-fast sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=grok-4.7-xhigh-fast sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=grok-4.7-xhigh-fast sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=deepseek-v4-1-flash-high sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=deepseek-v4-1-flash-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=deepseek-v4-1-flash-high sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=deepseek-v4-1-flash-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=deepseek-v4-1-flash-high sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=deepseek-v4-1-flash-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=deepseek-v4-1-flash-max sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=deepseek-v4-1-flash-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=deepseek-v4-1-flash-max sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=deepseek-v4-1-flash-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=deepseek-v4-1-flash-max sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=deepseek-v4-1-flash-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=deepseek-v4-flash-max sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=deepseek-v4-flash-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=deepseek-v4-flash-max sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=deepseek-v4-flash-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=deepseek-v4-flash-max sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=deepseek-v4-flash-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gemini-3-8-flash-high sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gemini-3-8-flash-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gemini-3-8-flash-high sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gemini-3-8-flash-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gemini-3-8-flash-high sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gemini-3-8-flash-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2 sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2 sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2 sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2 sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2 sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2 sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2-1m sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2-1m sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2-1m sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2-1m sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2-1m sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2-1m sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2-max sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2-max sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2-max sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2-max-1m sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2-max-1m sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2-max-1m sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2-max-1m sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2-max-1m sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2-max-1m sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2-none sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2-none sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2-none sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2-none sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2-none sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2-none sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2-none-1m sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2-none-1m sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2-none-1m sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2-none-1m sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-2-none-1m sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-2-none-1m sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-3-flash-high sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-3-flash-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-3-flash-high sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-3-flash-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-3-flash-high sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-3-flash-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-3-flash-max sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-3-flash-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-3-flash-max sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-3-flash-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=glm-5-3-flash-max sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=glm-5-3-flash-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-5-6-luna-max sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-5-6-luna-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-5-6-luna-max sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-5-6-luna-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-5-6-luna-max sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-5-6-luna-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-5-6-luna-max-priority sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-5-6-luna-max-priority sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-5-6-luna-max-priority sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-5-6-luna-max-priority sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-5-6-luna-max-priority sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-5-6-luna-max-priority sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-6-luna-max sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-6-luna-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-6-luna-max sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-6-luna-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-6-luna-max sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-6-luna-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-6-luna-max-priority sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-6-luna-max-priority sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-6-luna-max-priority sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-6-luna-max-priority sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=gpt-6-luna-max-priority sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=gpt-6-luna-max-priority sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-1-7 sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-1-7 sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-1-7 sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-1-7 sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-1-7 sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-1-7 sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-1-7-lightning sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-1-7-lightning sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-1-7-lightning sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-1-7-lightning sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-1-7-lightning sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-1-7-lightning sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-1-7-medium sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-1-7-medium sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-1-7-medium sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-1-7-medium sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-1-7-medium sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-1-7-medium sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-2-high sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-2-high sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-2-high sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-2-high sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-2-high sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-2-high sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-2-max sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-2-max sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-2-max sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-2-max sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-2-max sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-2-max sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-2-medium sandbox=read-only
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-2-medium sandbox=read-only reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-2-medium sandbox=workspace-write
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-2-medium sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
+[combo-matrix] constructed kind=removed-cli model=swe-2-medium sandbox=danger-full-access
+[combo-matrix] skipped live credentialed dispatch kind=removed-cli model=swe-2-medium sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
 [combo-matrix] constructed kind=cli-pi model=deepseek-v4.1-flash-1017 sandbox=read-only
 [combo-matrix] skipped live credentialed dispatch kind=cli-pi model=deepseek-v4.1-flash-1017 sandbox=read-only reason=construction coverage only; credentials are intentionally not used
 [combo-matrix] constructed kind=cli-pi model=deepseek-v4.1-flash-1017 sandbox=workspace-write
@@ -1398,7 +1398,7 @@ stdout | ../system-deep-loop/runtime/tests/unit/combo-matrix.vitest.ts > fanout-
 [combo-matrix] skipped live credentialed dispatch kind=cli-hermes model=glm-5.3-flash sandbox=workspace-write reason=construction coverage only; credentials are intentionally not used
 [combo-matrix] constructed kind=cli-hermes model=glm-5.3-flash sandbox=danger-full-access
 [combo-matrix] skipped live credentialed dispatch kind=cli-hermes model=glm-5.3-flash sandbox=danger-full-access reason=construction coverage only; credentials are intentionally not used
-[combo-matrix] SUMMARY constructed=221 rejected=4 liveCredentialedDispatch=SKIPPED outOfScope=true skipped=221 credentialGatedKinds=native,cli-codex,cli-claude-code,cli-opencode,cli-cursor,cli-devin,cli-pi,cli-hermes
+[combo-matrix] SUMMARY constructed=221 rejected=4 liveCredentialedDispatch=SKIPPED outOfScope=true skipped=221 credentialGatedKinds=native,cli-codex,cli-claude-code,cli-opencode,removed-cli,removed-cli,cli-pi,cli-hermes
 
  ✓ ../system-deep-loop/runtime/tests/unit/combo-matrix.vitest.ts (2 tests) 1247ms
      ✓ constructs every matrix combination, proves exact representative argv, and logs live skips  1229ms

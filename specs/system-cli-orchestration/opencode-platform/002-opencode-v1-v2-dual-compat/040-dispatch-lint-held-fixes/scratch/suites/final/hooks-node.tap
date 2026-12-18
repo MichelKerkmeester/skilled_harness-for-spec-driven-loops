@@ -4120,8 +4120,8 @@ ok 688 - second invocation uses only the seed and name, recorded cwd, and the sa
   duration_ms: 1037.155292
   type: 'test'
   ...
-# Subtest: devin runtime dispatch does not fall through to claude
-ok 689 - devin runtime dispatch does not fall through to claude
+# Subtest: removed-cli runtime dispatch does not fall through to claude
+ok 689 - removed-cli runtime dispatch does not fall through to claude
   ---
   duration_ms: 384.022917
   type: 'test'
@@ -4420,8 +4420,8 @@ ok 738 - declined relaunch prints the hermes manual claim command
   duration_ms: 337.168042
   type: 'test'
   ...
-# Subtest: declined relaunch prints the devin manual claim command
-ok 739 - declined relaunch prints the devin manual claim command
+# Subtest: declined relaunch prints the removed-cli manual claim command
+ok 739 - declined relaunch prints the removed-cli manual claim command
   ---
   duration_ms: 324.585042
   type: 'test'
@@ -4654,8 +4654,8 @@ ok 777 - hermes carries model and seed without resume options
   duration_ms: 5381.399583
   type: 'test'
   ...
-# Subtest: devin carries model and seed without resume options
-ok 778 - devin carries model and seed without resume options
+# Subtest: removed-cli carries model and seed without resume options
+ok 778 - removed-cli carries model and seed without resume options
   ---
   duration_ms: 1524.898084
   type: 'test'
@@ -4720,20 +4720,20 @@ ok 788 - cursor manual command reruns the runtime with the relaunch seed form
   duration_ms: 485.463542
   type: 'test'
   ...
-# Subtest: devin command-only launch relaunches the bare seed from the recorded cwd
-ok 789 - devin command-only launch relaunches the bare seed from the recorded cwd
+# Subtest: removed-cli command-only launch relaunches the bare seed from the recorded cwd
+ok 789 - removed-cli command-only launch relaunches the bare seed from the recorded cwd
   ---
   duration_ms: 1756.66225
   type: 'test'
   ...
-# Subtest: devin command-only declines print the manual command and never relaunch
-ok 790 - devin command-only declines print the manual command and never relaunch
+# Subtest: removed-cli command-only declines print the manual command and never relaunch
+ok 790 - removed-cli command-only declines print the manual command and never relaunch
   ---
   duration_ms: 1398.078333
   type: 'test'
   ...
-# Subtest: devin manual command reruns the runtime with the relaunch seed form
-ok 791 - devin manual command reruns the runtime with the relaunch seed form
+# Subtest: removed-cli manual command reruns the runtime with the relaunch seed form
+ok 791 - removed-cli manual command reruns the runtime with the relaunch seed form
   ---
   duration_ms: 480.914458
   type: 'test'
@@ -4933,8 +4933,8 @@ ok 819 - an example line uncommented as-is, trailing comment and all, disables i
       duration_ms: 0.040333
       type: 'test'
       ...
-    # Subtest: dispatch/devin preflight
-    ok 6 - dispatch/devin preflight
+    # Subtest: dispatch/removed-cli preflight
+    ok 6 - dispatch/removed-cli preflight
       ---
       duration_ms: 0.030166
       type: 'test'
@@ -4951,8 +4951,8 @@ ok 819 - an example line uncommented as-is, trailing comment and all, disables i
       duration_ms: 0.070916
       type: 'test'
       ...
-    # Subtest: dispatch/devin audit
-    ok 9 - dispatch/devin audit
+    # Subtest: dispatch/removed-cli audit
+    ok 9 - dispatch/removed-cli audit
       ---
       duration_ms: 0.06675
       type: 'test'
@@ -4963,8 +4963,8 @@ ok 819 - an example line uncommented as-is, trailing comment and all, disables i
       duration_ms: 0.056125
       type: 'test'
       ...
-    # Subtest: goal/devin
-    ok 11 - goal/devin
+    # Subtest: goal/removed-cli
+    ok 11 - goal/removed-cli
       ---
       duration_ms: 0.027958
       type: 'test'
@@ -4999,8 +4999,8 @@ ok 819 - an example line uncommented as-is, trailing comment and all, disables i
       duration_ms: 0.0675
       type: 'test'
       ...
-    # Subtest: sk-vision/devin
-    ok 17 - sk-vision/devin
+    # Subtest: sk-vision/removed-cli
+    ok 17 - sk-vision/removed-cli
       ---
       duration_ms: 0.076542
       type: 'test'
@@ -5011,14 +5011,14 @@ ok 820 - every ESM hook exits 0 at the stdin deadline when its host never closes
   duration_ms: 3132.911417
   type: 'test'
   ...
-# Subtest: the Claude and Devin preflight lints still flag a dispatch sent on a normal payload
-ok 821 - the Claude and Devin preflight lints still flag a dispatch sent on a normal payload
+# Subtest: the Claude and removed-cli preflight lints still flag a dispatch sent on a normal payload
+ok 821 - the Claude and removed-cli preflight lints still flag a dispatch sent on a normal payload
   ---
   duration_ms: 706.941459
   type: 'test'
   ...
-# Subtest: the Claude and Devin dispatch audits still record a dispatch sent on a normal payload
-ok 822 - the Claude and Devin dispatch audits still record a dispatch sent on a normal payload
+# Subtest: the Claude and removed-cli dispatch audits still record a dispatch sent on a normal payload
+ok 822 - the Claude and removed-cli dispatch audits still record a dispatch sent on a normal payload
   ---
   duration_ms: 87.242167
   type: 'test'

@@ -1,4 +1,4 @@
-command: node specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/015-health-default-and-brief-refinements/scratch/dsh-session-probe.mjs (from the repository root)
+command: node specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/015-health-default-and-brief-refinements/scratch/removed-cli-session-probe.mjs (from the repository root)
 chosen: session-ee6df6b3-bda7-4ec2-9a37-ebb1360794a1
 candidate: 03934404-14ae-4e4b-9285-9cf0ac1ff190 records=66
 candidate: 0ef36fa3-effa-4958-b145-a9ec18e14442 records=60

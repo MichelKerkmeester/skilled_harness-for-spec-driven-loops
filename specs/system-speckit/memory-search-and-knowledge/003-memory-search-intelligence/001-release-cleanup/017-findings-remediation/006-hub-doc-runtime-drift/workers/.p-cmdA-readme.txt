@@ -20,10 +20,10 @@ RISK: <what this could break and how you checked>
 FINDING cmdA-readme
 FILES YOU OWN: .opencode/commands/README.txt (ONLY)
 TASK: Four drift defects in this one canonical index, fix all four in a single coherent edit:
-(1) devin-03:F2 — the entire live `interface/` command group is missing from the index. It exists at .opencode/commands/interface/ with real commands (design.md, design-reference.md, motion.md). Add it.
-(2) devin-03:F3 — the index writes `agent_router` (underscore) but the real file is `agent-router.md` (hyphen). Correct the name.
-(3) devin-03:F4 — `create/diff.md` is a live working command missing from the index. Add it.
-(4) devin-03:F5 — `deep/alignment.md` and `deep/command-benchmark.md` are live routers missing from the index. Add them.
+(1) removed-cli-03:F2 — the entire live `interface/` command group is missing from the index. It exists at .opencode/commands/interface/ with real commands (design.md, design-reference.md, motion.md). Add it.
+(2) removed-cli-03:F3 — the index writes `agent_router` (underscore) but the real file is `agent-router.md` (hyphen). Correct the name.
+(3) removed-cli-03:F4 — `create/diff.md` is a live working command missing from the index. Add it.
+(4) removed-cli-03:F5 — `deep/alignment.md` and `deep/command-benchmark.md` are live routers missing from the index. Add them.
 Match the existing formatting and ordering conventions of the file exactly. Verify at the end by listing every .md under .opencode/commands/ and confirming each appears in the index.
 
 EFFICIENCY: Do NOT call MCP tools or load skills. The spec-memory daemon is down and every

@@ -49,7 +49,7 @@
     {
       "id": "question-2-do-the-runtime-sync-docs-and-the-generator-scripts-describe-the-same-sync-mechan",
       "inboxId": null,
-      "text": "Do the runtime sync docs and the generator scripts describe the same sync mechanism, source-of-truth path and runtime copy locations (`.claude`, `.codex`, `.cursor`, `.devin`, `.dsh`, `.opencode`, `.pi`, `.vibe`) that the generators actually implement?",
+      "text": "Do the runtime sync docs and the generator scripts describe the same sync mechanism, source-of-truth path and runtime copy locations (`.claude`, `.codex`, `.cursor`, `.removed-cli`, `.removed-cli`, `.opencode`, `.pi`, `.vibe`) that the generators actually implement?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -131,9 +131,9 @@
       ]
     },
     {
-      "id": "question-5-which-runtime-agent-copies-claude-codex-cursor-devin-dsh-opencode-pi-vibe-diverg",
+      "id": "question-5-which-runtime-agent-copies-claude-codex-cursor-removed-cli-opencode-pi-vibe-diverg",
       "inboxId": null,
-      "text": "Which runtime agent copies (.claude, .codex, .cursor, .devin, .dsh, .opencode, .pi, .vibe) diverge from their `.skilled/agents/*.md` source in a way a doc claims is synchronized?",
+      "text": "Which runtime agent copies (.claude, .codex, .cursor, .removed-cli, .removed-cli, .opencode, .pi, .vibe) diverge from their `.skilled/agents/*.md` source in a way a doc claims is synchronized?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -162,7 +162,7 @@
   "keyFindings": [
     {
       "id": "finding-1-1-readme-md-963-says-the-eleven-agents-are-mirrored-for-claude-code-codex-cursor-d",
-      "text": "`README.md:963` says the eleven agents are \"mirrored for Claude Code, Codex, Cursor, Devin and Pi (`.<runtime>/agents/`)\". That list omits two runtime agent trees that ship all eleven agents: `.dsh/agents/` (eleven `<name>.patch.yml` persona patches) and `.vibe/agents/` (eleven `<name>.toml` profiles). Both are documented as generated agent trees by their own runtime docs, so the README's mirror list is stale by two runtimes. [SOURCE: README.md:963] [SOURCE: .dsh/README.md:43] [SOURCE: .vibe/SYNC.md:28]",
+      "text": "`README.md:963` says the eleven agents are \"mirrored for Claude Code, Codex, Cursor, removed-cli and Pi (`.<runtime>/agents/`)\". That list omits two runtime agent trees that ship all eleven agents: `.removed-cli/agents/` (eleven `<name>.patch.yml` persona patches) and `.vibe/agents/` (eleven `<name>.toml` profiles). Both are documented as generated agent trees by their own runtime docs, so the README's mirror list is stale by two runtimes. [SOURCE: README.md:963] [SOURCE: .removed-cli/README.md:43] [SOURCE: .vibe/SYNC.md:28]",
       "addedAtIteration": 1,
       "sources": [
         "README.md:24, README.md:69, README.md:963",
@@ -173,7 +173,7 @@
         ".skilled/bin/agent-mirror-crosswalk.md",
         ".skilled/bin/check-agent-mirror-sync.cjs",
         ".claude/README.md, .claude/agents/*.md",
-        ".dsh/README.md, .dsh/agents/",
+        ".removed-cli/README.md, .removed-cli/agents/",
         ".vibe/SYNC.md, .vibe/agents/*.toml",
         ".opencode/agents/",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
@@ -184,7 +184,7 @@
     },
     {
       "id": "finding-1-1-skilled-bin-agent-mirror-crosswalk-md-16-states-six-runtime-trees-ship-the-same-",
-      "text": "`.skilled/bin/agent-mirror-crosswalk.md:16` states \"Six runtime trees ship the same eleven agents: `.skilled/agents/`, `.claude/agents/`, `.cursor/agents/`, `.pi/agents/`, `.codex/agents/` and `.devin/agents/`.\" Two further trees ship all eleven and are omitted: `.dsh/agents/` (11 `.patch.yml`) and `.vibe/agents/` (11 `.toml`). The same file's frontmatter description repeats the \"six runtime agent trees\" count. [SOURCE: .skilled/bin/agent-mirror-crosswalk.md:16] [SOURCE: .skilled/CROSS-CLI.md:77] [SOURCE: .skilled/CROSS-CLI.md:78]",
+      "text": "`.skilled/bin/agent-mirror-crosswalk.md:16` states \"Six runtime trees ship the same eleven agents: `.skilled/agents/`, `.claude/agents/`, `.cursor/agents/`, `.pi/agents/`, `.codex/agents/` and `.removed-cli/agents/`.\" Two further trees ship all eleven and are omitted: `.removed-cli/agents/` (11 `.patch.yml`) and `.vibe/agents/` (11 `.toml`). The same file's frontmatter description repeats the \"six runtime agent trees\" count. [SOURCE: .skilled/bin/agent-mirror-crosswalk.md:16] [SOURCE: .skilled/CROSS-CLI.md:77] [SOURCE: .skilled/CROSS-CLI.md:78]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/agents/agent-registry.json`",
@@ -197,7 +197,7 @@
         "`README.md:963`",
         "`AGENTS.md:282`",
         "`.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/template-compliance-contract-enforcement-blocks-non-compliant.md:65`, `:184`",
-        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.devin/agents/`, `.dsh/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
+        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.removed-cli/agents/`, `.removed-cli/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
       ],
       "_lineages": [
         "vibe-b"
@@ -216,7 +216,7 @@
         ".skilled/bin/agent-mirror-crosswalk.md",
         ".skilled/bin/check-agent-mirror-sync.cjs",
         ".claude/README.md, .claude/agents/*.md",
-        ".dsh/README.md, .dsh/agents/",
+        ".removed-cli/README.md, .removed-cli/agents/",
         ".vibe/SYNC.md, .vibe/agents/*.toml",
         ".opencode/agents/",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
@@ -240,7 +240,7 @@
         "`README.md:963`",
         "`AGENTS.md:282`",
         "`.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/template-compliance-contract-enforcement-blocks-non-compliant.md:65`, `:184`",
-        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.devin/agents/`, `.dsh/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
+        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.removed-cli/agents/`, `.removed-cli/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
       ],
       "_lineages": [
         "vibe-b"
@@ -248,7 +248,7 @@
     },
     {
       "id": "finding-1-3-readme-md-963-states-the-eleven-agents-are-mirrored-for-claude-code-codex-cursor",
-      "text": "`README.md:963` states the eleven agents are \"mirrored for Claude Code, Codex, Cursor, Devin and Pi (`.<runtime>/agents/`)\". `.dsh/agents/` and `.vibe/agents/` are omitted, so the README names five of the seven runtime copies. `AGENTS.md:282` names all eight agent directories, including `.dsh/agents/` and `.vibe/agents/`, so the two root docs disagree with each other as well as with the tree. [SOURCE: README.md:963] [SOURCE: AGENTS.md:282]",
+      "text": "`README.md:963` states the eleven agents are \"mirrored for Claude Code, Codex, Cursor, removed-cli and Pi (`.<runtime>/agents/`)\". `.removed-cli/agents/` and `.vibe/agents/` are omitted, so the README names five of the seven runtime copies. `AGENTS.md:282` names all eight agent directories, including `.removed-cli/agents/` and `.vibe/agents/`, so the two root docs disagree with each other as well as with the tree. [SOURCE: README.md:963] [SOURCE: AGENTS.md:282]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/agents/agent-registry.json`",
@@ -261,7 +261,7 @@
         "`README.md:963`",
         "`AGENTS.md:282`",
         "`.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/template-compliance-contract-enforcement-blocks-non-compliant.md:65`, `:184`",
-        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.devin/agents/`, `.dsh/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
+        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.removed-cli/agents/`, `.removed-cli/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
       ],
       "_lineages": [
         "vibe-b"
@@ -269,7 +269,7 @@
     },
     {
       "id": "finding-1-3-skilled-bin-agent-mirror-crosswalk-md-17-19-opens-with-six-runtime-trees-ship-th",
-      "text": "`.skilled/bin/agent-mirror-crosswalk.md:17-19` opens with \"Six runtime trees ship the same eleven agents\" and names only `.skilled/agents/`, `.claude/agents/`, `.cursor/agents/`, `.pi/agents/`, `.codex/agents/` and `.devin/agents/`. Three further trees ship the same eleven agents and are absent from the crosswalk's tree table: `.opencode/agents/`, `.dsh/agents/` and `.vibe/agents/`. The crosswalk is the declared translation contract, so a tree missing from it is an untranslated declaration by its own definition. [SOURCE: .skilled/bin/agent-mirror-crosswalk.md:17] [SOURCE: .dsh/README.md:43] [SOURCE: .vibe/SYNC.md:28] [SOURCE: .opencode/agents/]",
+      "text": "`.skilled/bin/agent-mirror-crosswalk.md:17-19` opens with \"Six runtime trees ship the same eleven agents\" and names only `.skilled/agents/`, `.claude/agents/`, `.cursor/agents/`, `.pi/agents/`, `.codex/agents/` and `.removed-cli/agents/`. Three further trees ship the same eleven agents and are absent from the crosswalk's tree table: `.opencode/agents/`, `.removed-cli/agents/` and `.vibe/agents/`. The crosswalk is the declared translation contract, so a tree missing from it is an untranslated declaration by its own definition. [SOURCE: .skilled/bin/agent-mirror-crosswalk.md:17] [SOURCE: .removed-cli/README.md:43] [SOURCE: .vibe/SYNC.md:28] [SOURCE: .opencode/agents/]",
       "addedAtIteration": 1,
       "sources": [
         "README.md:24, README.md:69, README.md:963",
@@ -280,7 +280,7 @@
         ".skilled/bin/agent-mirror-crosswalk.md",
         ".skilled/bin/check-agent-mirror-sync.cjs",
         ".claude/README.md, .claude/agents/*.md",
-        ".dsh/README.md, .dsh/agents/",
+        ".removed-cli/README.md, .removed-cli/agents/",
         ".vibe/SYNC.md, .vibe/agents/*.toml",
         ".opencode/agents/",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
@@ -302,7 +302,7 @@
         ".skilled/bin/agent-mirror-crosswalk.md",
         ".skilled/bin/check-agent-mirror-sync.cjs",
         ".claude/README.md, .claude/agents/*.md",
-        ".dsh/README.md, .dsh/agents/",
+        ".removed-cli/README.md, .removed-cli/agents/",
         ".vibe/SYNC.md, .vibe/agents/*.toml",
         ".opencode/agents/",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
@@ -313,7 +313,7 @@
     },
     {
       "id": "finding-1-4-skilled-cross-cli-md-57-states-skilled-agents-is-canonical-for-the-claude-fork-t",
-      "text": "`.skilled/CROSS-CLI.md:57` states \"`.skilled/agents/` is canonical for the Claude fork, the Codex TOMLs and the Pi copies, while `.claude/agents/` is canonical for Cursor and Devin.\" The same file's generator table two sections later attributes `.dsh/agents/` to `sync-agents-dsh.cjs` and `.vibe/agents/` to `sync-agents-vibe.cjs`, both reading `.skilled/agents/`, so the \"two upstreams\" enumeration is missing two generated trees it documents itself. [SOURCE: .skilled/CROSS-CLI.md:57] [SOURCE: .skilled/CROSS-CLI.md:77] [SOURCE: .skilled/CROSS-CLI.md:78]",
+      "text": "`.skilled/CROSS-CLI.md:57` states \"`.skilled/agents/` is canonical for the Claude fork, the Codex TOMLs and the Pi copies, while `.claude/agents/` is canonical for Cursor and removed-cli.\" The same file's generator table two sections later attributes `.removed-cli/agents/` to `sync-agents-removed-cli.cjs` and `.vibe/agents/` to `sync-agents-vibe.cjs`, both reading `.skilled/agents/`, so the \"two upstreams\" enumeration is missing two generated trees it documents itself. [SOURCE: .skilled/CROSS-CLI.md:57] [SOURCE: .skilled/CROSS-CLI.md:77] [SOURCE: .skilled/CROSS-CLI.md:78]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/agents/agent-registry.json`",
@@ -326,7 +326,7 @@
         "`README.md:963`",
         "`AGENTS.md:282`",
         "`.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/template-compliance-contract-enforcement-blocks-non-compliant.md:65`, `:184`",
-        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.devin/agents/`, `.dsh/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
+        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.removed-cli/agents/`, `.removed-cli/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
       ],
       "_lineages": [
         "vibe-b"
@@ -334,7 +334,7 @@
     },
     {
       "id": "finding-1-5-skilled-agents-readme-txt-8-states-sibling-runtime-claude-agents-md-one-sibling-",
-      "text": "`.skilled/agents/README.txt:8` states \"Sibling runtime: .claude/agents/ (.md)\" — one sibling. Seven runtime copies exist (`.claude`, `.codex`, `.cursor`, `.devin`, `.dsh`, `.pi`, `.vibe`), and the same file's next paragraph already refers to \"the `.codex` and `.pi` trees\", so the sibling line contradicts its own file. [SOURCE: .skilled/agents/README.txt:8] [SOURCE: .skilled/agents/README.txt:5]",
+      "text": "`.skilled/agents/README.txt:8` states \"Sibling runtime: .claude/agents/ (.md)\" — one sibling. Seven runtime copies exist (`.claude`, `.codex`, `.cursor`, `.removed-cli`, `.removed-cli`, `.pi`, `.vibe`), and the same file's next paragraph already refers to \"the `.codex` and `.pi` trees\", so the sibling line contradicts its own file. [SOURCE: .skilled/agents/README.txt:8] [SOURCE: .skilled/agents/README.txt:5]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/agents/agent-registry.json`",
@@ -347,7 +347,7 @@
         "`README.md:963`",
         "`AGENTS.md:282`",
         "`.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/template-compliance-contract-enforcement-blocks-non-compliant.md:65`, `:184`",
-        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.devin/agents/`, `.dsh/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
+        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.removed-cli/agents/`, `.removed-cli/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
       ],
       "_lineages": [
         "vibe-b"
@@ -366,7 +366,7 @@
         ".skilled/bin/agent-mirror-crosswalk.md",
         ".skilled/bin/check-agent-mirror-sync.cjs",
         ".claude/README.md, .claude/agents/*.md",
-        ".dsh/README.md, .dsh/agents/",
+        ".removed-cli/README.md, .removed-cli/agents/",
         ".vibe/SYNC.md, .vibe/agents/*.toml",
         ".opencode/agents/",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
@@ -390,7 +390,7 @@
         "`README.md:963`",
         "`AGENTS.md:282`",
         "`.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/template-compliance-contract-enforcement-blocks-non-compliant.md:65`, `:184`",
-        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.devin/agents/`, `.dsh/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
+        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.removed-cli/agents/`, `.removed-cli/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
       ],
       "_lineages": [
         "vibe-b"
@@ -409,7 +409,7 @@
         ".skilled/bin/agent-mirror-crosswalk.md",
         ".skilled/bin/check-agent-mirror-sync.cjs",
         ".claude/README.md, .claude/agents/*.md",
-        ".dsh/README.md, .dsh/agents/",
+        ".removed-cli/README.md, .removed-cli/agents/",
         ".vibe/SYNC.md, .vibe/agents/*.toml",
         ".opencode/agents/",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
@@ -420,7 +420,7 @@
     },
     {
       "id": "finding-1-7-skilled-commands-doctor-scripts-agent-roster-mirror-check-cjs-57-68-enumerates-t",
-      "text": "`.skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:57`-`:68` enumerates the roster surfaces as `cursor`, `devin`, `opencode`, `codex` and `pi`. `.dsh/agents/` and `.vibe/agents/` are absent from both the `LINKED` and `AUTHORED` lists, so the check that `.skilled/bin/agent-mirror-crosswalk.md:58` advertises as failing \"when a runtime is missing an agent\" cannot see two of the eight runtime trees. [SOURCE: .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:57] [SOURCE: .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:65] [SOURCE: .skilled/bin/agent-mirror-crosswalk.md:58]",
+      "text": "`.skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:57`-`:68` enumerates the roster surfaces as `cursor`, `removed-cli`, `opencode`, `codex` and `pi`. `.removed-cli/agents/` and `.vibe/agents/` are absent from both the `LINKED` and `AUTHORED` lists, so the check that `.skilled/bin/agent-mirror-crosswalk.md:58` advertises as failing \"when a runtime is missing an agent\" cannot see two of the eight runtime trees. [SOURCE: .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:57] [SOURCE: .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:65] [SOURCE: .skilled/bin/agent-mirror-crosswalk.md:58]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/agents/agent-registry.json`",
@@ -433,7 +433,7 @@
         "`README.md:963`",
         "`AGENTS.md:282`",
         "`.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/template-compliance-contract-enforcement-blocks-non-compliant.md:65`, `:184`",
-        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.devin/agents/`, `.dsh/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
+        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.removed-cli/agents/`, `.removed-cli/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
       ],
       "_lineages": [
         "vibe-b"
@@ -452,7 +452,7 @@
         ".skilled/bin/agent-mirror-crosswalk.md",
         ".skilled/bin/check-agent-mirror-sync.cjs",
         ".claude/README.md, .claude/agents/*.md",
-        ".dsh/README.md, .dsh/agents/",
+        ".removed-cli/README.md, .removed-cli/agents/",
         ".vibe/SYNC.md, .vibe/agents/*.toml",
         ".opencode/agents/",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
@@ -474,7 +474,7 @@
         ".skilled/bin/agent-mirror-crosswalk.md",
         ".skilled/bin/check-agent-mirror-sync.cjs",
         ".claude/README.md, .claude/agents/*.md",
-        ".dsh/README.md, .dsh/agents/",
+        ".removed-cli/README.md, .removed-cli/agents/",
         ".vibe/SYNC.md, .vibe/agents/*.toml",
         ".opencode/agents/",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
@@ -498,7 +498,7 @@
         "`README.md:963`",
         "`AGENTS.md:282`",
         "`.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/template-compliance-contract-enforcement-blocks-non-compliant.md:65`, `:184`",
-        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.devin/agents/`, `.dsh/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
+        "Directory listings of `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.removed-cli/agents/`, `.removed-cli/agents/`, `.opencode/agents/`, `.pi/agents/`, `.vibe/agents/`"
       ],
       "_lineages": [
         "vibe-b"
@@ -506,7 +506,7 @@
     },
     {
       "id": "finding-2-1-skilled-skills-system-deep-loop-deep-research-skill-md-15-states-runtime-path-re",
-      "text": "`.skilled/skills/system-deep-loop/deep-research/SKILL.md:15` states \"Runtime path resolution: OpenCode/Copilot runtime uses `.opencode/agents/*.md`; Claude runtime uses `.claude/agents/*.md`.\" Two problems: it names only two of the eight runtime agent trees that ship the eleven agents, and \"Copilot\" has no agent tree anywhere in this repository. The trees it omits are `.codex/agents/`, `.cursor/agents/`, `.devin/agents/`, `.dsh/agents/`, `.pi/agents/` and `.vibe/agents/`. [SOURCE: .skilled/skills/system-deep-loop/deep-research/SKILL.md:15] [SOURCE: .codex/agents/] [SOURCE: .vibe/agents/] [SOURCE: .dsh/agents/]",
+      "text": "`.skilled/skills/system-deep-loop/deep-research/SKILL.md:15` states \"Runtime path resolution: OpenCode/Copilot runtime uses `.opencode/agents/*.md`; Claude runtime uses `.claude/agents/*.md`.\" Two problems: it names only two of the eight runtime agent trees that ship the eleven agents, and \"Copilot\" has no agent tree anywhere in this repository. The trees it omits are `.codex/agents/`, `.cursor/agents/`, `.removed-cli/agents/`, `.removed-cli/agents/`, `.pi/agents/` and `.vibe/agents/`. [SOURCE: .skilled/skills/system-deep-loop/deep-research/SKILL.md:15] [SOURCE: .codex/agents/] [SOURCE: .vibe/agents/] [SOURCE: .removed-cli/agents/]",
       "addedAtIteration": 2,
       "sources": [
         ".skilled/skills/system-deep-loop/deep-research/SKILL.md:15, :225",
@@ -519,7 +519,7 @@
         ".skilled/agents/ai-council.md:38, .skilled/agents/deep-research.md:6, .skilled/agents/deep-review.md:236, .skilled/agents/review.md:110",
         ".skilled/agents/orchestrate.md:76, :98, :171",
         ".skilled/commands/deep/research.md:13, :24, :31",
-        ".codex/agents/, .cursor/agents/, .dsh/agents/, .pi/agents/, .vibe/agents/"
+        ".codex/agents/, .cursor/agents/, .removed-cli/agents/, .pi/agents/, .vibe/agents/"
       ],
       "_lineages": [
         "vibe-a"
@@ -567,7 +567,7 @@
         ".skilled/agents/ai-council.md:38, .skilled/agents/deep-research.md:6, .skilled/agents/deep-review.md:236, .skilled/agents/review.md:110",
         ".skilled/agents/orchestrate.md:76, :98, :171",
         ".skilled/commands/deep/research.md:13, :24, :31",
-        ".codex/agents/, .cursor/agents/, .dsh/agents/, .pi/agents/, .vibe/agents/"
+        ".codex/agents/, .cursor/agents/, .removed-cli/agents/, .pi/agents/, .vibe/agents/"
       ],
       "_lineages": [
         "vibe-a"
@@ -615,7 +615,7 @@
         ".skilled/agents/ai-council.md:38, .skilled/agents/deep-research.md:6, .skilled/agents/deep-review.md:236, .skilled/agents/review.md:110",
         ".skilled/agents/orchestrate.md:76, :98, :171",
         ".skilled/commands/deep/research.md:13, :24, :31",
-        ".codex/agents/, .cursor/agents/, .dsh/agents/, .pi/agents/, .vibe/agents/"
+        ".codex/agents/, .cursor/agents/, .removed-cli/agents/, .pi/agents/, .vibe/agents/"
       ],
       "_lineages": [
         "vibe-a"
@@ -690,7 +690,7 @@
         ".skilled/agents/ai-council.md:38, .skilled/agents/deep-research.md:6, .skilled/agents/deep-review.md:236, .skilled/agents/review.md:110",
         ".skilled/agents/orchestrate.md:76, :98, :171",
         ".skilled/commands/deep/research.md:13, :24, :31",
-        ".codex/agents/, .cursor/agents/, .dsh/agents/, .pi/agents/, .vibe/agents/"
+        ".codex/agents/, .cursor/agents/, .removed-cli/agents/, .pi/agents/, .vibe/agents/"
       ],
       "_lineages": [
         "vibe-a"
@@ -738,7 +738,7 @@
         ".skilled/agents/ai-council.md:38, .skilled/agents/deep-research.md:6, .skilled/agents/deep-review.md:236, .skilled/agents/review.md:110",
         ".skilled/agents/orchestrate.md:76, :98, :171",
         ".skilled/commands/deep/research.md:13, :24, :31",
-        ".codex/agents/, .cursor/agents/, .dsh/agents/, .pi/agents/, .vibe/agents/"
+        ".codex/agents/, .cursor/agents/, .removed-cli/agents/, .pi/agents/, .vibe/agents/"
       ],
       "_lineages": [
         "vibe-a"
@@ -759,7 +759,7 @@
         ".skilled/agents/ai-council.md:38, .skilled/agents/deep-research.md:6, .skilled/agents/deep-review.md:236, .skilled/agents/review.md:110",
         ".skilled/agents/orchestrate.md:76, :98, :171",
         ".skilled/commands/deep/research.md:13, :24, :31",
-        ".codex/agents/, .cursor/agents/, .dsh/agents/, .pi/agents/, .vibe/agents/"
+        ".codex/agents/, .cursor/agents/, .removed-cli/agents/, .pi/agents/, .vibe/agents/"
       ],
       "_lineages": [
         "vibe-a"
@@ -780,7 +780,7 @@
         ".skilled/agents/ai-council.md:38, .skilled/agents/deep-research.md:6, .skilled/agents/deep-review.md:236, .skilled/agents/review.md:110",
         ".skilled/agents/orchestrate.md:76, :98, :171",
         ".skilled/commands/deep/research.md:13, :24, :31",
-        ".codex/agents/, .cursor/agents/, .dsh/agents/, .pi/agents/, .vibe/agents/"
+        ".codex/agents/, .cursor/agents/, .removed-cli/agents/, .pi/agents/, .vibe/agents/"
       ],
       "_lineages": [
         "vibe-a"
@@ -788,7 +788,7 @@
     },
     {
       "id": "finding-3-1-skilled-commands-doctor-scripts-agent-roster-mirror-check-cjs-9-states-the-same-",
-      "text": "`.skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:9` states \"the same agent roster is exposed to five runtimes\". The script's `LINKED` and `AUTHORED` tables cover five surfaces (`cursor`, `devin`, `opencode`, `codex`, `pi`) plus the canonical tree, but eight runtime agent trees ship the eleven agents. `.dsh/agents/` and `.vibe/agents/` are never inspected, so a new agent that reaches neither is reported as full coverage. [SOURCE: .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:9] [SOURCE: .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:57] [SOURCE: .dsh/agents/] [SOURCE: .vibe/agents/]",
+      "text": "`.skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:9` states \"the same agent roster is exposed to five runtimes\". The script's `LINKED` and `AUTHORED` tables cover five surfaces (`cursor`, `removed-cli`, `opencode`, `codex`, `pi`) plus the canonical tree, but eight runtime agent trees ship the eleven agents. `.removed-cli/agents/` and `.vibe/agents/` are never inspected, so a new agent that reaches neither is reported as full coverage. [SOURCE: .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:9] [SOURCE: .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:57] [SOURCE: .removed-cli/agents/] [SOURCE: .vibe/agents/]",
       "addedAtIteration": 3,
       "sources": [
         ".skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:9, :11, :45, :57, :65",
@@ -805,7 +805,7 @@
         ".skilled/skills/system-deep-loop/deep-research/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/skills/system-deep-loop/deep-review/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/agents/deep-research.md:39, :424, :439",
-        ".cursor/agents/, .devin/agents/, .dsh/agents/, .vibe/agents/, .opencode/agents/"
+        ".cursor/agents/, .removed-cli/agents/, .removed-cli/agents/, .vibe/agents/, .opencode/agents/"
       ],
       "_lineages": [
         "vibe-a"
@@ -830,7 +830,7 @@
         ".skilled/skills/system-deep-loop/deep-research/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/skills/system-deep-loop/deep-review/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/agents/deep-research.md:39, :424, :439",
-        ".cursor/agents/, .devin/agents/, .dsh/agents/, .vibe/agents/, .opencode/agents/"
+        ".cursor/agents/, .removed-cli/agents/, .removed-cli/agents/, .vibe/agents/, .opencode/agents/"
       ],
       "_lineages": [
         "vibe-a"
@@ -855,7 +855,7 @@
         ".skilled/skills/system-deep-loop/deep-research/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/skills/system-deep-loop/deep-review/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/agents/deep-research.md:39, :424, :439",
-        ".cursor/agents/, .devin/agents/, .dsh/agents/, .vibe/agents/, .opencode/agents/"
+        ".cursor/agents/, .removed-cli/agents/, .removed-cli/agents/, .vibe/agents/, .opencode/agents/"
       ],
       "_lineages": [
         "vibe-a"
@@ -863,7 +863,7 @@
     },
     {
       "id": "finding-3-4-skilled-commands-doctor-scripts-agent-roster-mirror-check-cjs-11-13-explains-the",
-      "text": "`.skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:11-13` explains the design as \"Cursor and Devin are served by symlinks into the canonical Claude tree, while OpenCode and Codex keep independently-authored files in their own dialects.\" The symlink half is correct (`.cursor/agents/*.md` and `.devin/agents/*/AGENT.md` are symlinks into `.claude/agents/`), but the second half is not: every `.opencode/agents/*.md` file is byte-identical to its `.skilled/agents/` twin, and `.codex/agents/*.toml` is generated from `.skilled` per the crosswalk. Neither tree is independently authored. [SOURCE: .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:11] [SOURCE: .cursor/agents/] [SOURCE: .devin/agents/] [SOURCE: .skilled/bin/agent-mirror-crosswalk.md:17]",
+      "text": "`.skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:11-13` explains the design as \"Cursor and removed-cli are served by symlinks into the canonical Claude tree, while OpenCode and Codex keep independently-authored files in their own dialects.\" The symlink half is correct (`.cursor/agents/*.md` and `.removed-cli/agents/*/AGENT.md` are symlinks into `.claude/agents/`), but the second half is not: every `.opencode/agents/*.md` file is byte-identical to its `.skilled/agents/` twin, and `.codex/agents/*.toml` is generated from `.skilled` per the crosswalk. Neither tree is independently authored. [SOURCE: .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:11] [SOURCE: .cursor/agents/] [SOURCE: .removed-cli/agents/] [SOURCE: .skilled/bin/agent-mirror-crosswalk.md:17]",
       "addedAtIteration": 3,
       "sources": [
         ".skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs:9, :11, :45, :57, :65",
@@ -880,7 +880,7 @@
         ".skilled/skills/system-deep-loop/deep-research/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/skills/system-deep-loop/deep-review/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/agents/deep-research.md:39, :424, :439",
-        ".cursor/agents/, .devin/agents/, .dsh/agents/, .vibe/agents/, .opencode/agents/"
+        ".cursor/agents/, .removed-cli/agents/, .removed-cli/agents/, .vibe/agents/, .opencode/agents/"
       ],
       "_lineages": [
         "vibe-a"
@@ -905,7 +905,7 @@
         ".skilled/skills/system-deep-loop/deep-research/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/skills/system-deep-loop/deep-review/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/agents/deep-research.md:39, :424, :439",
-        ".cursor/agents/, .devin/agents/, .dsh/agents/, .vibe/agents/, .opencode/agents/"
+        ".cursor/agents/, .removed-cli/agents/, .removed-cli/agents/, .vibe/agents/, .opencode/agents/"
       ],
       "_lineages": [
         "vibe-a"
@@ -930,7 +930,7 @@
         ".skilled/skills/system-deep-loop/deep-research/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/skills/system-deep-loop/deep-review/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/agents/deep-research.md:39, :424, :439",
-        ".cursor/agents/, .devin/agents/, .dsh/agents/, .vibe/agents/, .opencode/agents/"
+        ".cursor/agents/, .removed-cli/agents/, .removed-cli/agents/, .vibe/agents/, .opencode/agents/"
       ],
       "_lineages": [
         "vibe-a"
@@ -955,7 +955,7 @@
         ".skilled/skills/system-deep-loop/deep-research/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/skills/system-deep-loop/deep-review/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/agents/deep-research.md:39, :424, :439",
-        ".cursor/agents/, .devin/agents/, .dsh/agents/, .vibe/agents/, .opencode/agents/"
+        ".cursor/agents/, .removed-cli/agents/, .removed-cli/agents/, .vibe/agents/, .opencode/agents/"
       ],
       "_lineages": [
         "vibe-a"
@@ -980,7 +980,7 @@
         ".skilled/skills/system-deep-loop/deep-research/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/skills/system-deep-loop/deep-review/feature-catalog/loop-lifecycle/iteration-dispatch.md",
         ".skilled/agents/deep-research.md:39, :424, :439",
-        ".cursor/agents/, .devin/agents/, .dsh/agents/, .vibe/agents/, .opencode/agents/"
+        ".cursor/agents/, .removed-cli/agents/, .removed-cli/agents/, .vibe/agents/, .opencode/agents/"
       ],
       "_lineages": [
         "vibe-a"
@@ -1125,7 +1125,7 @@
     },
     {
       "id": "ruled-out-f7561d7cf198",
-      "text": "Counting the CLI bridges as an agent-inventory error: `README.md:69`'s \"Eight CLI bridges\" resolves correctly against `.skilled/skills/system-cli-orchestration/mode-registry.json`, which declares exactly eight `workflow` modes (`cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-cursor`, `cli-devin`, `cli-pi`, `cli-deepseek-harness`, `cli-mistral-vibe`). Not a finding.",
+      "text": "Counting the CLI bridges as an agent-inventory error: `README.md:69`'s \"Eight CLI bridges\" resolves correctly against `.skilled/skills/system-cli-orchestration/mode-registry.json`, which declares exactly eight `workflow` modes (`cli-opencode`, `cli-claude-code`, `cli-codex`, `removed-cli`, `removed-cli`, `cli-pi`, `removed-cli`, `cli-mistral-vibe`). Not a finding.",
       "contentHash": "f7561d7cf198",
       "addedAtIteration": 1,
       "_lineages": [
@@ -1305,7 +1305,7 @@
     },
     {
       "id": "ruled-out-8e149a430c82",
-      "text": "Treating the `.cursor`/`.devin` symlink claim as wrong: `ls -la` confirms `.cursor/agents/*.md` and `.devin/agents/*/AGENT.md` are symlinks into `.claude/agents/`. Only the OpenCode/Codex half of that sentence is wrong.",
+      "text": "Treating the `.cursor`/`.removed-cli` symlink claim as wrong: `ls -la` confirms `.cursor/agents/*.md` and `.removed-cli/agents/*/AGENT.md` are symlinks into `.claude/agents/`. Only the OpenCode/Codex half of that sentence is wrong.",
       "contentHash": "8e149a430c82",
       "addedAtIteration": 3,
       "_lineages": [

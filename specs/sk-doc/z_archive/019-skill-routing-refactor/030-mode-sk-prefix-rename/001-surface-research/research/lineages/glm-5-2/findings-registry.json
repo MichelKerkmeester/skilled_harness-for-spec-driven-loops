@@ -3,7 +3,7 @@
     {"id":"GAP-1","question":"Location of /doc:quality command router file","status":"open"},
     {"id":"GAP-2","question":"Sibling drift-guard tests for the four sk- hubs (only deep-loop confirmed)","status":"open"},
     {"id":"GAP-3","question":"Full labeled-prompts.jsonl scan for mode-level expected labels","status":"open"},
-    {"id":"GAP-4","question":"Whether .devin/skills/ dir names should be renamed (judgment: no)","status":"open"},
+    {"id":"GAP-4","question":"Whether .removed-cli/skills/ dir names should be renamed (judgment: no)","status":"open"},
     {"id":"GAP-5","question":"orchestrate.md/deep-alignment.md agent line-level mode-key verification","status":"open"}
   ],
   "resolvedQuestions": [
@@ -21,7 +21,7 @@
     {"id":"F-004","class":"H","finding":"Runtime mirrors are real dirs in this worktree (SYNC.md symlink claim does not hold) — separate sweep or re-sync"},
     {"id":"F-005","class":"ordering","finding":"create-skill packet shared by two workflowModes; dir rename updates both modes simultaneously; create-skill-parent keeps key!=directory"},
     {"id":"F-006","class":"K","finding":"Advisor DB/cache/state keyed by skill identity not mode keys; no non-filesystem mode-key consumer"},
-    {"id":"F-007","class":"L","finding":".devin/skills/ dir names are advisor identities (out of scope); content mirrors command routers (in scope)"}
+    {"id":"F-007","class":"L","finding":".removed-cli/skills/ dir names are advisor identities (out of scope); content mirrors command routers (in scope)"}
   ],
   "ruledOutDirections": [
     {"id":"R-001","direction":"Exhaustive prose enumeration of every aliases/keywords entry across all hubs","reason":"prose positions flagged as a class, not individually swept; sampled sk-code"},

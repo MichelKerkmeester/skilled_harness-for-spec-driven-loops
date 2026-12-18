@@ -6,8 +6,8 @@
 """
 List every link in a link-only hook folder with its target and its event.
 
-Run it from the repository root. The event of a Claude, Codex, Cursor or Devin
-link is read from the hook registry. The event of a Pi, DSH, OpenCode or Vibe
+Run it from the repository root. The event of a Claude, Codex, Cursor or removed-cli
+link is read from the hook registry. The event of a Pi, removed-cli, OpenCode or Vibe
 link is read from the file the link points to, or from the Vibe hook table.
 
 Usage: python3 build-fold-map.py
@@ -33,11 +33,11 @@ VIBE_TABLE = Path(".vibe/hooks.toml")
 VIBE_WRAPPERS = Path(".vibe/plugins/repo-guards")
 SCRATCH = Path(__file__).resolve().parent
 README_NAME = "README.md"
-REGISTRY_RUNTIMES = ("claude", "codex", "cursor", "devin")
+REGISTRY_RUNTIMES = ("claude", "codex", "cursor", "removed-cli")
 NOT_REGISTERED = "None registered"
 NOT_REGISTERED_SOURCE = "no registry binding, hook key or hook table entry names the file"
 PI_ADAPTERS = Path(".skilled/skills/system-spec-kit/runtime/hooks/pi")
-DSH_ADAPTERS = Path(".skilled/skills/system-spec-kit/runtime/hooks/dsh")
+DSH_ADAPTERS = Path(".skilled/skills/system-spec-kit/runtime/hooks/removed-cli")
 
 PI_EVENT = re.compile(r"""\bpi\.on\(\s*["']([a-z_]+)["']""")
 DSH_EVENT = re.compile(r"""\.on\(\s*["']([a-z]+/[a-z-]+)["']""")
@@ -106,7 +106,7 @@ def lookup(runtime: str, link: Path) -> Tuple[str, str]:
     target = link.resolve()
     if runtime in REGISTRY_RUNTIMES:
         return " + ".join(registry_events(runtime, link)), REGISTRY.name
-    if runtime in ("pi", "dsh"):
+    if runtime in ("pi", "removed-cli"):
         pattern, adapters = (PI_EVENT, PI_ADAPTERS) if runtime == "pi" else (DSH_EVENT, DSH_ADAPTERS)
         events = source_events(pattern, target)
         if events:

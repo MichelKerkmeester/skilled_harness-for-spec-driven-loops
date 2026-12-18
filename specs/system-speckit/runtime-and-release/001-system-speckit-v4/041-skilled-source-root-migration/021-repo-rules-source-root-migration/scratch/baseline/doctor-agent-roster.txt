@@ -4,7 +4,7 @@ $ node .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs
 canonical: .claude/agents (12 agents)
 
   OK   cursor    12/12 symlinked
-  OK   devin     12/12 symlinked
+  OK   removed-cli     12/12 symlinked
   OK   opencode  12/12 present
   OK   codex     12/12 present
   OK   pi        12/12 present

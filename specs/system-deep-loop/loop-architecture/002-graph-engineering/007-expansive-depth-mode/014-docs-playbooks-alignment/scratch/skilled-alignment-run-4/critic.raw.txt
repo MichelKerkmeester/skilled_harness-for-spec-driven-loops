@@ -3873,14 +3873,14 @@ A `focusAlignment` failure can now hold a run at CONTINUE. The hold clears on th
 .skilled/skills/system-deep-loop/runtime/tests/unit/executor-provenance-mismatch.vitest.ts:55:    configDir: null,
 .skilled/skills/system-deep-loop/runtime/tests/unit/executor-provenance-mismatch.vitest.ts:67:    configDir: null,
 .skilled/skills/system-deep-loop/runtime/tests/unit/executor-provenance-mismatch.vitest.ts:79:    configDir: null,
-.skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:80:    expect(() => parseExecutorConfig({ kind: 'cli-deepseek-harness', configDir: '/tmp/dsh-home' }))
+.skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:80:    expect(() => parseExecutorConfig({ kind: 'removed-cli', configDir: '/tmp/removed-cli-home' }))
 .skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:132:      configDir: null,
 .skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:226:  it('rejects configDir for cli-codex', () => {
 .skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:227:    expect(() => parseExecutorConfig({ kind: 'cli-codex', configDir: '~/.codex' })).toThrowError(
 .skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:228:      /configDir.*not supported by executor kind 'cli-codex'/,
-.skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:250:  it('rejects configDir for cli-cursor', () => {
-.skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:251:    expect(() => parseExecutorConfig({ kind: 'cli-cursor', configDir: '~/.cursor' })).toThrowError(
-.skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:252:      /configDir.*not supported by executor kind 'cli-cursor'/,
+.skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:250:  it('rejects configDir for removed-cli', () => {
+.skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:251:    expect(() => parseExecutorConfig({ kind: 'removed-cli', configDir: '~/.cursor' })).toThrowError(
+.skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:252:      /configDir.*not supported by executor kind 'removed-cli'/,
 .skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:274:  it('accepts cli-claude-code configDir when it is a non-empty string path', () => {
 .skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:276:      parseExecutorConfig({ kind: 'cli-claude-code', model: 'claude-fable-5', configDir: '~/.claude-account2' }),
 .skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:280:      configDir: '~/.claude-account2',
@@ -5667,7 +5667,7 @@ Deep loops run research and review passes on their own until their evidence says
 - A pass with no recorded executor fails as `executor_missing`.
 - Deep-loop scripts no longer hang on an open stdin.
 - Deep-loop saves write continuity.
-- One DeepSeek Harness lineage runs through `dispatch-iteration.cjs` with `--spec-folder`.
+- One removed-cli lineage runs through `dispatch-iteration.cjs` with `--spec-folder`.
 - A review that never ran says so.
 
 </details>
@@ -5841,7 +5841,7 @@ EOF
 3027e4052cd docs(system-deep-loop): add wave-two playbooks, catalog pages and changelogs
 29d3359f1c5 docs(system-deep-loop): add wave-one playbooks, catalog line and changelogs
 8baa88ad5b4 feat(system-deep-loop): check a fan-out lineage's executor against its invocation metadata
-49c67419b92 Merge remote-tracking branch 'origin/main' into worktrees/403-dsh-verify-iteration-executor
+49c67419b92 Merge remote-tracking branch 'origin/main' into worktrees/403-removed-cli-verify-iteration-executor
 aa7164583f4 feat(system-deep-loop): fail a non-native iteration that names no executor
 commit 98082bf517770c5bc0515afacc1de94726eca7d9
 Author: Michel Kerkmeester <redacted>
@@ -6393,7 +6393,7 @@ weight: 0.25
 .skilled/commands/deep/assets/deep-research.yaml:1075:          - stop_policy: "Extract stopPolicy from deep-research-config.json, default 'convergence'. Valid values: convergence, max-iterations."
 [0m$ [0mcd /Users/michelkerkmeester/worktrees/public/455-expansive-depth-integration && grep -rn "fail-closed" .skilled/skills/system-deep-loop .skilled/commands/deep --include=*.md --include=*.json --include=*.yaml | head -20
 .skilled/skills/system-deep-loop/changelog/v1.4.0.0.md:21:- **Grok 4.5 / 4.6, GLM-5.2, SWE-1.7 and the Pi roster are unchanged.** The allowlist enforcement mechanism is unchanged. So are sort order and fail-closed rejection of off-list ids. Every other executor config surface is unaffected.
-.skilled/skills/system-deep-loop/changelog/v1.4.1.0.md:22:- **The allowlist enforcement mechanism is unchanged.** Its sort order is unchanged. So is its fail-closed rejection of off-list ids. Cursor's `gemini-3.7-flash-low`/`-medium` tiers remain rejected. So do Devin's `gemini-3-7-flash-minimal`/`-low`/`-medium` tiers.
+.skilled/skills/system-deep-loop/changelog/v1.4.1.0.md:22:- **The allowlist enforcement mechanism is unchanged.** Its sort order is unchanged. So is its fail-closed rejection of off-list ids. Cursor's `gemini-3.7-flash-low`/`-medium` tiers remain rejected. So do removed-cli's `gemini-3-7-flash-minimal`/`-low`/`-medium` tiers.
 .skilled/skills/system-deep-loop/changelog/v1.4.2.0.md:22:- **The write-containment backstop is unchanged.** `write-containment.ts` remains the enforced backstop. It has detection, HEAD-revert of in-scope breaches and a fail-closed contract. Prompt hardening improves the odds. It does not replace the net. The evidence that prompt-hardening alone drove DeepSeek to zero breaches is why the heavier `prevent-not-revert` write-jail was ruled out. Executor rosters, allowlists, dispatch env construction, convergence and stop-policy logic are unchanged. Every mode's ledger/reducer/certificate surface is unchanged too. No behavior changes for strong-model executors.
 .skilled/skills/system-deep-loop/changelog/v1.4.4.0.md:26:- **Existing runtime contracts are unchanged.** The `write-containment.ts` fail-closed contract is unchanged. Executor rosters, allowlists and dispatch env are unchanged. Convergence and stop-policy are unchanged too. Every mode's ledger/reducer surface is also unchanged.
 .skilled/skills/system-deep-loop/deep-research/feature-catalog/convergence/divergent-convergence-mode.md:34:| `.skilled/commands/deep/assets/deep-research.yaml` | Workflow | Routes an eligible stop returned by convergence.cjs into native seat dispatch, continuation, and fail-closed synthesis. |
@@ -6810,7 +6810,7 @@ Do not invoke the same CLI from within itself, and do not assume auth propagates
 
 The executor kinds are the `EXECUTOR_KINDS` array in `runtime/lib/deep-loop/executor-config.ts`.
 The research YAML carries an inline branch for every kind. `native` dispatches the `@deep-research` agent.
-`cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-cursor`, `cli-devin`, `cli-pi` and `cli-deepseek-harness` each run one iteration through `runtime/scripts/dispatch-iteration.cjs`, and `cli-deepseek-harness` also passes `--spec-folder`.
+`cli-codex`, `cli-claude-code`, `cli-opencode`, `removed-cli`, `removed-cli`, `cli-pi` and `removed-cli` each run one iteration through `runtime/scripts/dispatch-iteration.cjs`, and `removed-cli` also passes `--spec-folder`.
 `cli-mistral-vibe` runs only as a fan-out lineage, so its inline branch fails closed.
 Flag compatibility remains in [loop-protocol.md §3](references/protocol/loop-protocol.md).
 

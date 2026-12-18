@@ -8,6 +8,6 @@ You are a non-interactive dispatched worker. AI_SESSION_CHILD' as a value, use '
 
 You are a non-interactive dispatched worker. AI_SESSION_CHILD'
 
-Usage: devin --print [<PROMPT>] --model <MODEL> --permission-mode <PERMISSION_MODE> --respect-workspace-trust [<RESPECT_WORKSPACE_TRUST>] [PATH]... [-- <PROMPT>...]
+Usage: removed-cli --print [<PROMPT>] --model <MODEL> --permission-mode <PERMISSION_MODE> --respect-workspace-trust [<RESPECT_WORKSPACE_TRUST>] [PATH]... [-- <PROMPT>...]
 
 For more information, try '--help'.

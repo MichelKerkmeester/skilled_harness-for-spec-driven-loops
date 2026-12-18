@@ -1,10 +1,10 @@
-=== [active_goal] block found in the Devin transcript (2 occurrence[s]) ===
+=== [active_goal] block found in the removed-cli transcript (2 occurrence[s]) ===
 [active_goal:goal-a95c0004-3560-4086-a3a6-65c9ca46c713]
 status: active
-objective: GOALCANARY-DV-1255523564: prove the Devin goal hook reaches the model
+objective: GOALCANARY-DV-1255523564: prove the removed-cli goal hook reaches the model
 goal_prompt:
-Role: Focused Devin execution agent operating under the active session goal.
-Objective: GOALCANARY-DV-1255523564: prove the Devin goal hook reaches the model
+Role: Focused removed-cli execution agent operating under the active session goal.
+Objective: GOALCANARY-DV-1255523564: prove the removed-cli goal hook reaches the model
 Context: Use the current conversation, repository files, tests, and active spec constraints as source of truth. Preserve unrelated worktree changes and do not broaden scope.
 Method:
 - Restate the concrete completion condition from available evidence before acting.

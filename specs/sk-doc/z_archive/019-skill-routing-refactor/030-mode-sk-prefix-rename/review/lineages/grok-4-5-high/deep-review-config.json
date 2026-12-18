@@ -34,7 +34,7 @@
   "releaseReadinessState": "in-progress",
   "executionMode": "auto",
   "executor": {
-    "kind": "cli-cursor",
+    "kind": "removed-cli",
     "model": "cursor-grok-4.5-high",
     "reasoningEffort": null,
     "serviceTier": null,

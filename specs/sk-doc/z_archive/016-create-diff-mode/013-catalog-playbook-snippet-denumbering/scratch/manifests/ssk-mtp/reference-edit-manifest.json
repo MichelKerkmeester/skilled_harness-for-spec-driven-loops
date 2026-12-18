@@ -4200,11 +4200,11 @@
     ]
   },
   {
-    "file": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/0006-snippet-denumber/.opencode/skills/system-spec-kit/manual_testing_playbook/18--ux-hooks/286-D--comment-hygiene-devin-precommit.md",
+    "file": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/0006-snippet-denumber/.opencode/skills/system-spec-kit/manual_testing_playbook/18--ux-hooks/286-D--comment-hygiene-removed-cli-precommit.md",
     "edits": [
       {
-        "old": "18--ux-hooks/286-D--comment-hygiene-devin-precommit.md",
-        "new": "18--ux-hooks/D--comment-hygiene-devin-precommit.md",
+        "old": "18--ux-hooks/286-D--comment-hygiene-removed-cli-precommit.md",
+        "new": "18--ux-hooks/D--comment-hygiene-removed-cli-precommit.md",
         "count": 1
       }
     ]

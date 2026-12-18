@@ -16,7 +16,7 @@ EXECUTION MODE (read this first): THIS process is the executor for EVERY iterati
 Perform each iteration yourself in THIS session — read the sources, then write the iteration
 file, its delta, the state record, and the synthesis directly into the lineage directory below.
 NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no
-'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.
+'opencode run', no 'removed-cli', no 'removed-cli', no 'pi', no 'claude', no Task/agent dispatch.
 The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this
 process: treat them as done and run the iteration inline. A nested dispatch is a failure of
 this lineage, not a way to run it.
@@ -630,7 +630,7 @@ This skill is invoked exclusively through `/deep:research:auto` or `/deep:resear
 
 ### Executor Selection Contract
 
-The YAML workflow owns executor selection (native `@deep-research` by default, or a routed CLI executor -- never ad hoc shell loops). Cross-CLI delegation inside an executor sandbox is possible but discouraged: do not invoke the same CLI from within itself, and do not assume auth propagates to child CLIs. The seven executor kinds are owned by `runtime/lib/deep-loop/executor-config.ts`; the inline research YAML currently carries branches for `native`, `cli-claude-code`, `cli-opencode`, and `cli-codex`, while `cli-cursor`, `cli-devin`, and `cli-pi` are handled by the shared fan-out adapters. Flag compatibility remains in [loop-protocol.md §3](references/protocol/loop-protocol.md).
+The YAML workflow owns executor selection (native `@deep-research` by default, or a routed CLI executor -- never ad hoc shell loops). Cross-CLI delegation inside an executor sandbox is possible but discouraged: do not invoke the same CLI from within itself, and do not assume auth propagates to child CLIs. The seven executor kinds are owned by `runtime/lib/deep-loop/executor-config.ts`; the inline research YAML currently carries branches for `native`, `cli-claude-code`, `cli-opencode`, and `cli-codex`, while `removed-cli`, `removed-cli`, and `cli-pi` are handled by the shared fan-out adapters. Flag compatibility remains in [loop-protocol.md §3](references/protocol/loop-protocol.md).
 
 Executor invariants:
 
@@ -1489,13 +1489,13 @@ specs/system-speckit/049-doctor-audit-followups/019-doctor-test-environment-rese
 .skilled/skills/system-spec-kit/references/structure/phase-system.md
 .skilled/skills/system-spec-kit/references/structure/sub-folder-versioning.md
 .skilled/skills/system-spec-kit/runtime/stress-test/README.md
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/skill-benchmark-report.json
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/results.csv
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/failed-runs.md
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/README.md
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/findings-and-recommendations.md
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/source.md
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/skill-benchmark-report.md
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-adapter/skill-benchmark-report.json
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-adapter/results.csv
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-adapter/failed-runs.md
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-adapter/README.md
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-adapter/findings-and-recommendations.md
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-adapter/source.md
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-adapter/skill-benchmark-report.md
 .skilled/skills/system-spec-kit/runtime/cli/validation/evidence-marker-audit.ts
 .skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md
 .skilled/skills/system-spec-kit/runtime/cli/validation/continuity-freshness.ts
@@ -1587,7 +1587,7 @@ specs/system-speckit/049-doctor-audit-followups/019-doctor-test-environment-rese
 .skilled/skills/system-spec-kit/benchmark/reports/2026-09-26--manual-testing-playbook--directive-lifecycle-dedup-five-cli/outcomes/codex.json
 .skilled/skills/system-spec-kit/benchmark/reports/2026-09-26--manual-testing-playbook--directive-lifecycle-dedup-five-cli/outcomes/pi.json
 .skilled/skills/system-spec-kit/benchmark/reports/2026-09-26--manual-testing-playbook--directive-lifecycle-dedup-five-cli/outcomes/opencode.json
-.skilled/skills/system-spec-kit/benchmark/reports/2026-09-26--manual-testing-playbook--directive-lifecycle-dedup-five-cli/outcomes/devin.json
+.skilled/skills/system-spec-kit/benchmark/reports/2026-09-26--manual-testing-playbook--directive-lifecycle-dedup-five-cli/outcomes/removed-cli.json
 .skilled/skills/system-spec-kit/benchmark/reports/2026-09-26--manual-testing-playbook--directive-lifecycle-dedup-five-cli/outcomes/cursor.json
 .skilled/skills/system-spec-kit/benchmark/reports/2026-09-26--manual-testing-playbook--directive-lifecycle-dedup-five-cli/README.md
 .skilled/skills/system-deep-loop/deep-research/feature-catalog/convergence/three-signal-model.md
@@ -1681,13 +1681,13 @@ specs/system-speckit/049-doctor-audit-followups/019-doctor-test-environment-rese
 .skilled/skills/system-spec-kit/runtime/lib/validation/spec-doc-structure.ts
 .skilled/skills/system-deep-loop/deep-research/feature-catalog/research-output/progressive-synthesis.md
 .skilled/skills/system-deep-loop/deep-research/feature-catalog/research-output/negative-knowledge.md
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/skill-benchmark-report.json
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/results.csv
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/failed-runs.md
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/README.md
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/findings-and-recommendations.md
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/source.md
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/skill-benchmark-report.md
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-final/skill-benchmark-report.json
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-final/results.csv
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-final/failed-runs.md
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-final/README.md
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-final/findings-and-recommendations.md
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-final/source.md
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-final/skill-benchmark-report.md
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--claude-registered-path-final/findings-and-recommendations.md
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--claude-registered-path-final/source.md
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--claude-registered-path-final/skill-benchmark-report.md
@@ -1737,7 +1737,7 @@ specs/system-speckit/049-doctor-audit-followups/019-doctor-test-environment-rese
 .skilled/skills/system-spec-kit/benchmark/reports/2026-09-27--manual-testing-playbook--directive-lifecycle-dedup-five-cli/outcomes/codex.json
 .skilled/skills/system-spec-kit/benchmark/reports/2026-09-27--manual-testing-playbook--directive-lifecycle-dedup-five-cli/outcomes/pi.json
 .skilled/skills/system-spec-kit/benchmark/reports/2026-09-27--manual-testing-playbook--directive-lifecycle-dedup-five-cli/outcomes/opencode.json
-.skilled/skills/system-spec-kit/benchmark/reports/2026-09-27--manual-testing-playbook--directive-lifecycle-dedup-five-cli/outcomes/devin.json
+.skilled/skills/system-spec-kit/benchmark/reports/2026-09-27--manual-testing-playbook--directive-lifecycle-dedup-five-cli/outcomes/removed-cli.json
 .skilled/skills/system-spec-kit/benchmark/reports/2026-09-27--manual-testing-playbook--directive-lifecycle-dedup-five-cli/outcomes/cursor.json
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--pi-adapter-driven-final/skill-benchmark-report.json
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--pi-adapter-driven-final/results.csv
@@ -1747,29 +1747,29 @@ specs/system-speckit/049-doctor-audit-followups/019-doctor-test-environment-rese
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--pi-adapter-driven-final/source.md
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--pi-adapter-driven-final/skill-benchmark-report.md
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--codex-registered-path-verified/README.md
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/skill-benchmark-report.json
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-verified/skill-benchmark-report.json
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--codex-registered-path-verified/findings-and-recommendations.md
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/results.csv
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-verified/results.csv
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--codex-registered-path-verified/source.md
 .skilled/skills/system-spec-kit/runtime/tests/smart-router-telemetry.vitest.ts
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--codex-registered-path-verified/skill-benchmark-report.md
 .skilled/skills/system-spec-kit/runtime/tests/hook-stop-token-tracking.vitest.ts
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/failed-runs.md
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-verified/failed-runs.md
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--codex-registered-path-verified/results.csv
 .skilled/skills/system-spec-kit/runtime/tests/README.md
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/README.md
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-verified/README.md
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--codex-registered-path-verified/failed-runs.md
 .skilled/skills/system-spec-kit/runtime/tests/hooks-reexport-parity.vitest.ts
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--codex-registered-path-verified/skill-benchmark-report.json
 .skilled/skills/system-spec-kit/runtime/tests/compact-merger.vitest.ts
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/findings-and-recommendations.md
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-verified/findings-and-recommendations.md
 .skilled/skills/system-spec-kit/runtime/tests/api-validation.vitest.ts
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--ux-hooks/README.md
 .skilled/skills/system-spec-kit/runtime/tests/session-token-resume.vitest.ts
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/source.md
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-verified/source.md
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--ux-hooks/findings-and-recommendations.md
 .skilled/skills/system-spec-kit/runtime/tests/launcher-session-proxy.vitest.ts
-.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/skill-benchmark-report.md
+.skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-verified/skill-benchmark-report.md
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--ux-hooks/source.md
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--ux-hooks/skill-benchmark-report.md
 .skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--ux-hooks/results.csv
@@ -1864,7 +1864,7 @@ specs/system-speckit/049-doctor-audit-followups/019-doctor-test-environment-rese
 .skilled/skills/system-spec-kit/runtime/tests/compaction-recall-fixtures/missing-written-file.jsonl
 .skilled/skills/system-spec-kit/runtime/tests/compaction-recall-fixtures/clean.jsonl
 .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs
-.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-devin.test.mjs
+.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-removed-cli.test.mjs
 .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs
 .skilled/skills/system-spec-kit/runtime/tests/hooks/README.md
 .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs
@@ -2494,16 +2494,16 @@ specs/system-speckit/049-doctor-audit-followups/019-doctor-test-environment-rese
 .skilled/skills/system-spec-kit/runtime/hooks/codex/README.md
 .skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-classify.mjs
 .skilled/skills/system-spec-kit/runtime/hooks/codex/session-start.ts
-.skilled/skills/system-spec-kit/runtime/hooks/devin/session-start.ts
-.skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-classify.mjs
-.skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-enforce.mjs
-.skilled/skills/system-spec-kit/runtime/hooks/devin/README.md
-.skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs
-.skilled/skills/system-spec-kit/runtime/hooks/devin/shared.ts
-.skilled/skills/system-spec-kit/runtime/hooks/devin/user-prompt-submit.ts
-.skilled/skills/system-spec-kit/runtime/hooks/devin/session-stop.ts
-.skilled/skills/system-spec-kit/runtime/hooks/devin/post-compaction.cjs
-.skilled/skills/system-spec-kit/runtime/hooks/devin/completion-evidence-stop.cjs
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/session-start.ts
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/README.md
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/shared.ts
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/user-prompt-submit.ts
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/session-stop.ts
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/post-compaction.cjs
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/completion-evidence-stop.cjs
 .skilled/skills/system-spec-kit/runtime/cli/tests/snapshots/scaffold-golden-snapshots.vitest.ts.snap
 .skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-prebind.mjs
 .skilled/skills/system-spec-kit/runtime/hooks/cursor/session-end.ts

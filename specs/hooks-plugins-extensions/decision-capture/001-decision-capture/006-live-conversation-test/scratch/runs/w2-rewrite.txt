@@ -35,7 +35,7 @@ Rules for the file:
   block, then Runtime Matrix, Checkpoint Derivation (S8-compact plus S8-ask join into one S8 row;
   with the kill-switch run's S12 that makes 13 rows), Stage Marks and Siblings (deviation is FAIL
   printing `DEVIATION: ...`; not-applicable is a check exit 77 with the blocker on its first line;
-  siblings 002-table-row-matching, 003-codex-and-pi-capture, 004-opencode-devin-live-capture and
+  siblings 002-table-row-matching, 003-codex-and-pi-capture, 004-opencode-removed-cli-live-capture and
   005-chat-question-detection add S13 and up or variants like S5b, never renumber, and append a
   matrix row with the commit), Commands, Expected, Evidence, Pass / Fail, Failure Triage.
 - The Prompt line equals turn S1's send text exactly.

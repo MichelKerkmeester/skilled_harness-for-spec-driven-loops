@@ -30,7 +30,7 @@
     ".skilled/hooks/README.md",
     ".skilled/hooks/spec-gate/README.md",
     ".skilled/skills/system-skill-advisor/references/scoring/advisor-scorer.md",
-    ".devin/README.md",
+    ".removed-cli/README.md",
     "AGENTS.md"
   ],
   "graphEvents": [
@@ -49,7 +49,7 @@
     {"label": "Mechanism B ranks first on four of five criteria and loses only on load reliability which is one line", "sources": [".skilled/skills/system-spec-kit/ROUTER.md", ".skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md"]},
     {"label": "Mechanism D ranks second and should carry exactly one check", "sources": [".skilled/skills/system-spec-kit/references/validation/validation-rules.md"]},
     {"label": "Mechanism C ranks third and suits a nudge not the check", "sources": [".skilled/hooks/README.md", ".skilled/hooks/spec-gate/README.md"]},
-    {"label": "Mechanism E ranks fourth and is mis-specified because command recommendation does not exist", "sources": ["AGENTS.md", ".skilled/skills/system-skill-advisor/runtime/scripts/command-bridges/command-bridges.generated.json", ".devin/README.md"]},
+    {"label": "Mechanism E ranks fourth and is mis-specified because command recommendation does not exist", "sources": ["AGENTS.md", ".skilled/skills/system-skill-advisor/runtime/scripts/command-bridges/command-bridges.generated.json", ".removed-cli/README.md"]},
     {"label": "Mechanism A ranks last on change cost and enforcement at once", "sources": ["AGENTS.md"]},
     {"label": "The missing chat-path check is the workflow's unconditional document_all_decisions rule", "sources": [".skilled/commands/speckit/assets/speckit-plan.yaml", ".skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md"]},
     {"label": "The card declares a fill note to be the section contract so an existing note is the cheapest carrier", "sources": [".skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md", ".skilled/skills/system-spec-kit/templates/core/plan.md.tmpl"]},

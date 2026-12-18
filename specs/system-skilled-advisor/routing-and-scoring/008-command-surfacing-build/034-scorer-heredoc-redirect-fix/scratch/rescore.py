@@ -5,7 +5,7 @@ W = '/Users/michelkerkmeester/worktrees/public/352-command-surfacing-research'
 PK = f'{W}/specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build'
 SP, OSP = f'{PK}/034-scorer-heredoc-redirect-fix/scratch', f'{PK}/033-untuned-arm-arena-run/scratch'
 S = f'{W}/.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs'
-LOGS = [f'{OSP}/runs/{rt}.jsonl' for rt in ('claude', 'opencode', 'pi', 'devin', 'dsh')]
+LOGS = [f'{OSP}/runs/{rt}.jsonl' for rt in ('claude', 'opencode', 'pi', 'removed-cli', 'removed-cli')]
 src = open(f'{PK}/026-untuned-behaviour-arm/tasks.md').read()
 def filt(name):
     m = re.search(r'^- `' + name + r'` is `(jq [^\n]*?)`(?:,|\.| one| the)', src, re.M)

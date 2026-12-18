@@ -227,13 +227,13 @@ RESULT: PASSED
 [0m→ [0mRead .opencode/skills/cli-gemini/assets/prompt_quality_card.md[90m [offset=1, limit=120][0m
 [0m→ [0mRead .opencode/skills/cli-codex/assets/prompt_quality_card.md[90m [offset=1, limit=120][0m
 [0m→ [0mRead .opencode/skills/cli-claude-code/assets/prompt_quality_card.md[90m [offset=1, limit=120][0m
-[0m→ [0mRead .opencode/skills/cli-devin/assets/prompt_quality_card.md[90m [offset=1, limit=120][0m
-[0m✱ [0mGrep "Framework Selection Table|CLEAR 5-Question|STAR|BUILD|ATLAS|canonical|cli_prompt_quality_card|sk-prompt-models"[90m in .opencode/skills/cli-devin/assets · 18 matches[0m
+[0m→ [0mRead .opencode/skills/removed-cli/assets/prompt_quality_card.md[90m [offset=1, limit=120][0m
+[0m✱ [0mGrep "Framework Selection Table|CLEAR 5-Question|STAR|BUILD|ATLAS|canonical|cli_prompt_quality_card|sk-prompt-models"[90m in .opencode/skills/removed-cli/assets · 18 matches[0m
 [0m
 [0m$ [0mbash ".opencode/skills/system-skill-advisor/mcp_server/scripts/check-prompt-quality-card-sync.sh"
 PASS  cli-opencode/assets/prompt_quality_card.md
 PASS  cli-gemini/assets/prompt_quality_card.md
-PASS  cli-devin/assets/prompt_quality_card.md
+PASS  removed-cli/assets/prompt_quality_card.md
 PASS  cli-codex/assets/prompt_quality_card.md
 PASS  cli-claude-code/assets/prompt_quality_card.md
 GUARD PASS — no cli-* card inlines the framework or CLEAR table
@@ -246,8 +246,8 @@ GUARD PASS — no cli-* card inlines the framework or CLEAR table
 [0m⚙ [0mmk_skill_advisor_skill_graph_status Unknown
 [0m→ [0mRead .opencode/skills/system-skill-advisor/mcp_server/scripts/skill-graph.json[90m [offset=1, limit=80][0m
 [0m→ [0mRead .opencode/skills/system-skill-advisor/mcp_server/database/skill-graph.json[90m [offset=1, limit=80][0m
-[0m✱ [0mGrep "sk-prompt|sk-prompt-models|cli-opencode|cli-devin|last|generated|skill"[90m in .opencode/skills/system-skill-advisor/mcp_server/scripts · 1 match[0m
-[0m✱ [0mGrep "sk-prompt|sk-prompt-models|cli-opencode|cli-devin|last|generated|skill"[90m in .opencode/skills/system-skill-advisor/mcp_server/database · 49 matches[0m
+[0m✱ [0mGrep "sk-prompt|sk-prompt-models|cli-opencode|removed-cli|last|generated|skill"[90m in .opencode/skills/system-skill-advisor/mcp_server/scripts · 1 match[0m
+[0m✱ [0mGrep "sk-prompt|sk-prompt-models|cli-opencode|removed-cli|last|generated|skill"[90m in .opencode/skills/system-skill-advisor/mcp_server/database · 49 matches[0m
 [0m✗ [0mGrep "framework|CLEAR|Prompt-Composition|Prompt construction|sk-prompt-models|recommended_frameworks|profile_ref" failed[90m in .opencode/skills/cli-*/SKILL.md[0m
 [91m[1mError: [0mNo such file or directory: '/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.opencode/skills/cli-*'
 [0m✱ [0mGrep "references/prompt_quality_card|assets/prompt_quality_card"[90m in .opencode/specs/skilled-agent-orchestration/130-prompt-knowledge-layering · 10 matches[0m

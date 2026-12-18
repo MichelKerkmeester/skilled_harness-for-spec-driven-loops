@@ -271,12 +271,12 @@ OUTPUT (verbatim)
       "flag '--claude-config-dir' is only valid with --executor cli-claude-code",
     );
   }
-  const harness = values.executor === 'cli-deepseek-harness';
+  const harness = values.executor === 'removed-cli';
   if (harness && !hasFlag(values, 'specFolder')) {
     throw new UsageError("missing required flag '--spec-folder'");
   }
   if (!harness && hasFlag(values, 'specFolder')) {
-    throw new UsageError("flag '--spec-folder' is only valid with --executor cli-deepseek-harness");
+    throw new UsageError("flag '--spec-folder' is only valid with --executor removed-cli");
   }
 
 EXIT STATUS

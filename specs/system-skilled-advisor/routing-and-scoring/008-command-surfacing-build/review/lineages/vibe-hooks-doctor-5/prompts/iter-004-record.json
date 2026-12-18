@@ -57,10 +57,10 @@
     {
       "id": "R4-P2-002",
       "severity": "P2",
-      "title": "The doctor contract test name says it checks DSH only while it now asserts the Vibe rows too",
+      "title": "The doctor contract test name says it checks removed-cli only while it now asserts the Vibe rows too",
       "file": ".skilled/commands/doctor/scripts/tests/doctor-runtime-mirrors-contract.test.cjs:203",
       "findingClass": "test_naming_gap",
-      "claim": "MIRROR_CHECKS is the union of DSH and Vibe rows and routeGaps iterates both, but the route test is still named for the three DSH checks.",
+      "claim": "MIRROR_CHECKS is the union of removed-cli and Vibe rows and routeGaps iterates both, but the route test is still named for the three removed-cli checks.",
       "evidenceRefs": [
         "doctor-runtime-mirrors-contract.test.cjs:68-88",
         "doctor-runtime-mirrors-contract.test.cjs:118-137",
@@ -210,7 +210,7 @@
         {
           "method": "direct_read",
           "queryOrPath": "doctor-runtime-mirrors-contract.test.cjs:68-137,203-205",
-          "result": "MIRROR_CHECKS includes Vibe; the route test name says DSH only.",
+          "result": "MIRROR_CHECKS includes Vibe; the route test name says removed-cli only.",
           "evidenceRefs": [
             "doctor-runtime-mirrors-contract.test.cjs:203"
           ]
@@ -233,14 +233,14 @@
         {
           "method": "exact_search",
           "queryOrPath": "ERROR_POLICY",
-          "result": "Every import belongs to the DSH hooks; the Vibe export has no consumer.",
+          "result": "Every import belongs to the removed-cli hooks; the Vibe export has no consumer.",
           "evidenceRefs": [
             "prompt-advisor.mjs:51"
           ]
         }
       ],
       "disposition": "ruled_out",
-      "ruledOutReason": "The constant documents the fail-open policy the composer relies on and matches the DSH adapters."
+      "ruledOutReason": "The constant documents the fail-open policy the composer relies on and matches the removed-cli adapters."
     },
     {
       "id": "SL-015",

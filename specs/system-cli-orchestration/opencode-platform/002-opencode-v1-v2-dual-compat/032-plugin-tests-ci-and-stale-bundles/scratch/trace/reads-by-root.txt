@@ -41,6 +41,6 @@
    1 .opencode/skills/mcp-code-mode
    1 .opencode/skills/
    1 .env.example/
-   1 .devin/hooks.v1.json
+   1 .removed-cli/hooks.v1.json
    1 .cursor/hooks.json
    1 .cursor/commands

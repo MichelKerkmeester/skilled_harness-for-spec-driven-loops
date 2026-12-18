@@ -19,7 +19,7 @@ RISK: <what this could break and how you checked>
 
 FINDING agentsB-readme
 FILES YOU OWN: .opencode/agents/README.txt (ONLY)
-TASK: devin-03:F6 — the agent inventory omits the live agent .opencode/agents/deep-alignment.md, which exists on disk. Add it, matching the surrounding row/entry format exactly. Verify by comparing `ls .opencode/agents/*.md` against the inventory entries.
+TASK: removed-cli-03:F6 — the agent inventory omits the live agent .opencode/agents/deep-alignment.md, which exists on disk. Add it, matching the surrounding row/entry format exactly. Verify by comparing `ls .opencode/agents/*.md` against the inventory entries.
 
 EFFICIENCY: Do NOT call MCP tools or load skills. The spec-memory daemon is down and every
 call costs ~30s to time out. Work directly with Read, Glob, Grep and Edit. Start immediately.

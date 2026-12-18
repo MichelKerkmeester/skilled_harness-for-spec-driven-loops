@@ -26,7 +26,7 @@
     "The automatic consume path exports SESSION_RELAUNCH_GOAL_PACKET for a packet-bearing hop and clears it for a hop without a packet.",
     "The Hermes receiver binds HERMES_SPEC_FOLDER through shared goal-core logic, and its loop tests cover export and restoration."
   ],
-  "edgeCase": "Manual Cursor and Devin launches intentionally start outside the automatic consume path; the remaining gap is explicitly documented.",
+  "edgeCase": "Manual Cursor and removed-cli launches intentionally start outside the automatic consume path; the remaining gap is explicitly documented.",
   "toolsUsed": [
     "Read",
     "Grep"

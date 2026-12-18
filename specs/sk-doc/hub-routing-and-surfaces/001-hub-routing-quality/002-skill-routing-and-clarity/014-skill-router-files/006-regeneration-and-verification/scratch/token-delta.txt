@@ -17,8 +17,8 @@ The other routers, words / tokens, and why:
    +32 /  +35  system-cli-orchestration/ROUTER.md: hub section: phase 004 heading prose
    +49 /  +68  system-cli-orchestration/cli-claude-code/ROUTER.md: header plus NO_LOAD_INTENTS = ("DESIGN",)
    +49 /  +68  system-cli-orchestration/cli-codex/ROUTER.md: header plus NO_LOAD_INTENTS = ("DESIGN",)
-   +49 /  +68  system-cli-orchestration/cli-cursor/ROUTER.md: header plus NO_LOAD_INTENTS = ("DESIGN",)
-   +49 /  +68  system-cli-orchestration/cli-devin/ROUTER.md: header plus NO_LOAD_INTENTS = ("DESIGN",)
+   +49 /  +68  system-cli-orchestration/removed-cli/ROUTER.md: header plus NO_LOAD_INTENTS = ("DESIGN",)
+   +49 /  +68  system-cli-orchestration/removed-cli/ROUTER.md: header plus NO_LOAD_INTENTS = ("DESIGN",)
    +49 /  +68  system-cli-orchestration/cli-opencode/ROUTER.md: header plus NO_LOAD_INTENTS = ("DESIGN",)
    +49 /  +69  system-cli-orchestration/cli-pi/ROUTER.md: header plus NO_LOAD_INTENTS = ("CLASSIFIER",)
    +40 /  +55  mcp-tooling/ROUTER.md: hub section: phase 004 heading prose

@@ -22,8 +22,8 @@
   },
   "timestamp_anomalies": [
     {
-      "label": "devin-a",
-      "state_log": "specs/system-deep-loop/045-fanout-write-containment-hardening/014-alignment-review/review/lineages/devin-a/deep-review-state.jsonl",
+      "label": "removed-cli-a",
+      "state_log": "specs/system-deep-loop/045-fanout-write-containment-hardening/014-alignment-review/review/lineages/removed-cli-a/deep-review-state.jsonl",
       "window": {
         "start_at_iso": "2026-09-15T00:40:54.150Z",
         "end_at_iso": "2026-09-15T00:50:31.549Z",
@@ -69,8 +69,8 @@
       ]
     },
     {
-      "label": "devin-b",
-      "state_log": "specs/system-deep-loop/045-fanout-write-containment-hardening/014-alignment-review/review/lineages/devin-b/deep-review-state.jsonl",
+      "label": "removed-cli-b",
+      "state_log": "specs/system-deep-loop/045-fanout-write-containment-hardening/014-alignment-review/review/lineages/removed-cli-b/deep-review-state.jsonl",
       "window": {
         "start_at_iso": "2026-09-15T00:40:55.317Z",
         "end_at_iso": "2026-09-15T00:50:03.988Z",
@@ -104,8 +104,8 @@
       ]
     },
     {
-      "label": "devin-c",
-      "state_log": "specs/system-deep-loop/045-fanout-write-containment-hardening/014-alignment-review/review/lineages/devin-c/deep-review-state.jsonl",
+      "label": "removed-cli-c",
+      "state_log": "specs/system-deep-loop/045-fanout-write-containment-hardening/014-alignment-review/review/lineages/removed-cli-c/deep-review-state.jsonl",
       "window": {
         "start_at_iso": "2026-09-15T00:40:55.323Z",
         "end_at_iso": "2026-09-15T00:47:22.961Z",

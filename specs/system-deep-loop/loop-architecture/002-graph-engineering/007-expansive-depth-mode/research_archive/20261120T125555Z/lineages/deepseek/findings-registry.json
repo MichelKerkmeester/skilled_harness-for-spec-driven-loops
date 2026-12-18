@@ -37,9 +37,9 @@
       "resolved": false
     },
     {
-      "id": "question-3-where-do-the-cli-claude-code-cli-opencode-cli-codex-cli-pi-cli-devin-cli-cursor-",
+      "id": "question-3-where-do-the-cli-claude-code-cli-opencode-cli-codex-cli-pi-removed-cli-",
       "inboxId": null,
-      "text": "Where do the cli-claude-code, cli-opencode, cli-codex, cli-pi, cli-devin, cli-cursor, cli-deepseek-harness and cli-mistral-vibe lineages still differ in permissions, effort flags, failure classes, resume and log shape, and what single executor contract would remove the differences?",
+      "text": "Where do the cli-claude-code, cli-opencode, cli-codex, cli-pi, removed-cli, removed-cli, removed-cli and cli-mistral-vibe lineages still differ in permissions, effort flags, failure classes, resume and log shape, and what single executor contract would remove the differences?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -100,7 +100,7 @@
     {
       "id": "question-8-cross-cli-parity-where-do-cli-claude-code-cli-opencode-cli-codex-cli-pi-cli-devi",
       "inboxId": "F-1-004",
-      "text": "Cross-CLI parity: where do cli-claude-code, cli-opencode, cli-codex, cli-pi, cli-devin, cli-cursor, cli-deepseek-harness and cli-mistral-vibe lineages still differ in permissions, effort flags, failure classes, resume and log shape, and what single executor contract would remove the differences?",
+      "text": "Cross-CLI parity: where do cli-claude-code, cli-opencode, cli-codex, cli-pi, removed-cli, removed-cli, removed-cli and cli-mistral-vibe lineages still differ in permissions, effort flags, failure classes, resume and log shape, and what single executor contract would remove the differences?",
       "origin": "frontier",
       "source": "frontier",
       "injectedAtIteration": 0,
@@ -163,9 +163,9 @@
       "resolvedAtIteration": null
     },
     {
-      "id": "question-3-where-do-the-cli-claude-code-cli-opencode-cli-codex-cli-pi-cli-devin-cli-cursor-",
+      "id": "question-3-where-do-the-cli-claude-code-cli-opencode-cli-codex-cli-pi-removed-cli-",
       "inboxId": null,
-      "text": "Where do the cli-claude-code, cli-opencode, cli-codex, cli-pi, cli-devin, cli-cursor, cli-deepseek-harness and cli-mistral-vibe lineages still differ in permissions, effort flags, failure classes, resume and log shape, and what single executor contract would remove the differences?",
+      "text": "Where do the cli-claude-code, cli-opencode, cli-codex, cli-pi, removed-cli, removed-cli, removed-cli and cli-mistral-vibe lineages still differ in permissions, effort flags, failure classes, resume and log shape, and what single executor contract would remove the differences?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -234,7 +234,7 @@
     {
       "id": "question-8-cross-cli-parity-where-do-cli-claude-code-cli-opencode-cli-codex-cli-pi-cli-devi",
       "inboxId": "F-1-004",
-      "text": "Cross-CLI parity: where do cli-claude-code, cli-opencode, cli-codex, cli-pi, cli-devin, cli-cursor, cli-deepseek-harness and cli-mistral-vibe lineages still differ in permissions, effort flags, failure classes, resume and log shape, and what single executor contract would remove the differences?",
+      "text": "Cross-CLI parity: where do cli-claude-code, cli-opencode, cli-codex, cli-pi, removed-cli, removed-cli, removed-cli and cli-mistral-vibe lineages still differ in permissions, effort flags, failure classes, resume and log shape, and what single executor contract would remove the differences?",
       "origin": "frontier",
       "source": "frontier",
       "injectedAtIteration": 0,
@@ -283,7 +283,7 @@
   "carriedForwardOpenQuestions": [],
   "uncoveredQuestions": [
     "How discoverable are the expansive-depth flags and defaults, how is the budget sized, and how clear are the warnings, dashboards, reports and the fan-out dry-run preview, and how does an operator recover mid-run from a provider quota failure, resume, extend, or rerun one failed lineage?",
-    "Where do the cli-claude-code, cli-opencode, cli-codex, cli-pi, cli-devin, cli-cursor, cli-deepseek-harness and cli-mistral-vibe lineages still differ in permissions, effort flags, failure classes, resume and log shape, and what single executor contract would remove the differences?",
+    "Where do the cli-claude-code, cli-opencode, cli-codex, cli-pi, removed-cli, removed-cli, removed-cli and cli-mistral-vibe lineages still differ in permissions, effort flags, failure classes, resume and log shape, and what single executor contract would remove the differences?",
     "What do the 8-11 minute setup, the cost per iteration, the 24-iteration ceiling and the 50/35/15 depth-band split cost in the measured runs under the spec folder's review/ and review-archive/ and the live playbook logs, and which change cuts the most time or money?"
   ],
   "keyFindings": [
@@ -369,7 +369,7 @@
     },
     {
       "id": "finding-2-2-reasoningeffort-is-a-per-kind-lottery-in-an-otherwise-shared-matrix-the-zod-sche",
-      "text": "**`reasoningEffort` is a per-kind lottery in an otherwise shared matrix.** The Zod schema accepts it for every kind (`executor-config.ts:91`), but the supported-field table rejects it for `cli-cursor`, `cli-devin` and `cli-mistral-vibe` because those ids bake the tier into the model name (`:117-141`), so one `--executors` matrix that sets effort for all lineages fails on the three that cannot honor it. One concrete change: keep the field accepted for every kind, map it in the adapter (`--effort`, `--variant`, `--thinking`, or a `#effort` model suffix), and report `effortApplied: \"flag\" | \"baked\" | \"none\"` in `effectiveConfig`, with a loud warning when a requested tier cannot be honored. Value: one matrix works across all eight kinds. Effort M. Risk medium (a silent downgrade would be worse than the current hard failure; the warning is the contract). [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:91] [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:117] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2659]",
+      "text": "**`reasoningEffort` is a per-kind lottery in an otherwise shared matrix.** The Zod schema accepts it for every kind (`executor-config.ts:91`), but the supported-field table rejects it for `removed-cli`, `removed-cli` and `cli-mistral-vibe` because those ids bake the tier into the model name (`:117-141`), so one `--executors` matrix that sets effort for all lineages fails on the three that cannot honor it. One concrete change: keep the field accepted for every kind, map it in the adapter (`--effort`, `--variant`, `--thinking`, or a `#effort` model suffix), and report `effortApplied: \"flag\" | \"baked\" | \"none\"` in `effectiveConfig`, with a loud warning when a requested tier cannot be honored. Value: one matrix works across all eight kinds. Effort M. Risk medium (a silent downgrade would be worse than the current hard failure; the warning is the contract). [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:91] [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:117] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2659]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:11,91,112,117,159`",
@@ -380,7 +380,7 @@
     },
     {
       "id": "finding-2-3-failure-classification-keeps-kind-specific-branches-in-the-shared-worker-instead",
-      "text": "**Failure classification keeps kind-specific branches in the shared worker instead of in the adapter table.** `fanout-run.cjs:4695` ignores a non-zero exit for `cli-pi` only, `:4664-4667` runs extra completion validators for `cli-deepseek-harness` and `cli-mistral-vibe`, and `:4714` maps quota exhaustion to its own reason across all kinds. The worker therefore knows four kinds by name, and a new kind must edit it. One concrete change: let each entry in `LINEAGE_COMMAND_ADAPTERS` (`:3557-3567`) carry `exitPolicy` and `completionValidator`, and have the worker classify from those fields only. Value: one failure model; new kinds add data, not branches. Effort M. Risk medium (the pi tolerance and the vibe partial verdict must move without behavior change). [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:3557] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:4695] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:4664]",
+      "text": "**Failure classification keeps kind-specific branches in the shared worker instead of in the adapter table.** `fanout-run.cjs:4695` ignores a non-zero exit for `cli-pi` only, `:4664-4667` runs extra completion validators for `removed-cli` and `cli-mistral-vibe`, and `:4714` maps quota exhaustion to its own reason across all kinds. The worker therefore knows four kinds by name, and a new kind must edit it. One concrete change: let each entry in `LINEAGE_COMMAND_ADAPTERS` (`:3557-3567`) carry `exitPolicy` and `completionValidator`, and have the worker classify from those fields only. Value: one failure model; new kinds add data, not branches. Effort M. Risk medium (the pi tolerance and the vibe partial verdict must move without behavior change). [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:3557] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:4695] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:4664]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:11,91,112,117,159`",
@@ -402,7 +402,7 @@
     },
     {
       "id": "finding-2-1-the-single-executor-contract-already-exists-as-data-but-only-half-of-it-is-print",
-      "text": "**The \"single executor contract\" already exists as data — but only half of it is printed.** `EXECUTOR_KIND_FLAG_SUPPORT` (`executor-config.ts:112-142`) declares which config fields each kind accepts, and `EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY` (`:159-169`) declares whether the kind's sandbox is a real OS boundary, a compensating control, or nothing. `finalizeLineageCommand` then emits `sandboxMode` and `permissionMode` in `effectiveConfig` (`fanout-run.cjs:2507-2516`) and the preview prints exactly those two, so a `cli-pi` or `cli-devin` lineage shows `sandboxMode: workspace-write` even though the matrix says `false` (no preventive boundary). One concrete change: add `sandboxEnforcement: \"preventive\" | \"compensating\" | \"none\"` to `effectiveConfig` from the capability matrix and print it beside `sandbox` in the preview and `invocation-metadata.json`. Value: ends the \"which CLI actually confines\" question with one field. Effort S. Risk low. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:159] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2507]",
+      "text": "**The \"single executor contract\" already exists as data — but only half of it is printed.** `EXECUTOR_KIND_FLAG_SUPPORT` (`executor-config.ts:112-142`) declares which config fields each kind accepts, and `EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY` (`:159-169`) declares whether the kind's sandbox is a real OS boundary, a compensating control, or nothing. `finalizeLineageCommand` then emits `sandboxMode` and `permissionMode` in `effectiveConfig` (`fanout-run.cjs:2507-2516`) and the preview prints exactly those two, so a `cli-pi` or `removed-cli` lineage shows `sandboxMode: workspace-write` even though the matrix says `false` (no preventive boundary). One concrete change: add `sandboxEnforcement: \"preventive\" | \"compensating\" | \"none\"` to `effectiveConfig` from the capability matrix and print it beside `sandbox` in the preview and `invocation-metadata.json`. Value: ends the \"which CLI actually confines\" question with one field. Effort S. Risk low. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:159] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2507]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:11,91,112,117,159`",
@@ -413,7 +413,7 @@
     },
     {
       "id": "finding-2-4-the-six-per-kind-single-executor-branches-in-each-yaml-are-the-same-command-with",
-      "text": "**The six per-kind single-executor branches in each YAML are the same command with a different `--executor` argument.** `deep-research.yaml:1762-1837` has eight `if_cli_*` branches; six of them (claude-code, cursor, devin, pi, opencode, codex) run `dispatch-iteration.cjs --executor <kind>` with identical arguments, and only `cli-deepseek-harness` (extra `--spec-folder`) and `cli-mistral-vibe` (fail closed) differ. `deep-review.yaml` carries the same duplication. One concrete change: collapse the six into one `if_cli` branch whose `--executor` is `{config.executor.kind}`, keep the two special branches, in both YAMLs. Value: roughly 60 lines removed per YAML and one place to add the next kind. Effort S. Risk low (`dispatch-iteration.cjs` already accepts the kind as a value). [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1762] [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1812] [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1738] [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1752]",
+      "text": "**The six per-kind single-executor branches in each YAML are the same command with a different `--executor` argument.** `deep-research.yaml:1762-1837` has eight `if_cli_*` branches; six of them (claude-code, cursor, removed-cli, pi, opencode, codex) run `dispatch-iteration.cjs --executor <kind>` with identical arguments, and only `removed-cli` (extra `--spec-folder`) and `cli-mistral-vibe` (fail closed) differ. `deep-review.yaml` carries the same duplication. One concrete change: collapse the six into one `if_cli` branch whose `--executor` is `{config.executor.kind}`, keep the two special branches, in both YAMLs. Value: roughly 60 lines removed per YAML and one place to add the next kind. Effort S. Risk low (`dispatch-iteration.cjs` already accepts the kind as a value). [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1762] [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1812] [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1738] [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1752]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:11,91,112,117,159`",
@@ -583,8 +583,8 @@
       ]
     },
     {
-      "id": "finding-5-4-runlineagebuiltin-forces-workspace-write-for-cursor-devin-and-pi-so-a-configured",
-      "text": "**`runLineageBuiltin` forces `workspace-write` for cursor, devin and pi, so a configured `read-only` request is silently upgraded to a writable run.** `dispatch-iteration.cjs:459-468` sets `const sandboxMode = 'workspace-write'` and passes it to `buildLineageCommand` for all three kinds, discarding `context.sandboxMode`. The fan-out path resolves the requested sandbox and fails closed when a kind cannot honor it (`fanout-run.cjs:3963-3966`, `:2501-2506`). One concrete change: pass the configured sandbox and let `buildLineageCommand` refuse an unhonorable request, as it already does for `cli-opencode`. Value: a confinement request is never silently widened. Effort S. Risk low. [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:459] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2501]",
+      "id": "finding-5-4-runlineagebuiltin-forces-workspace-write-for-cursor-removed-cli-and-pi-so-a-configured",
+      "text": "**`runLineageBuiltin` forces `workspace-write` for cursor, removed-cli and pi, so a configured `read-only` request is silently upgraded to a writable run.** `dispatch-iteration.cjs:459-468` sets `const sandboxMode = 'workspace-write'` and passes it to `buildLineageCommand` for all three kinds, discarding `context.sandboxMode`. The fan-out path resolves the requested sandbox and fails closed when a kind cannot honor it (`fanout-run.cjs:3963-3966`, `:2501-2506`). One concrete change: pass the configured sandbox and let `buildLineageCommand` refuse an unhonorable request, as it already does for `cli-opencode`. Value: a confinement request is never silently widened. Effort S. Risk low. [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:459] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2501]",
       "addedAtIteration": 5,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:55,214,373,423,459`",
@@ -617,7 +617,7 @@
     },
     {
       "id": "finding-5-2-the-six-branch-collapse-is-verified-dispatch-iteration-cjs-already-reads-executo",
-      "text": "**The six-branch collapse is verified: `dispatch-iteration.cjs` already reads `--executor` as a value and validates it against `EXECUTOR_KINDS`.** `:55-61` parses the raw flag and refuses an unknown kind before any module loads; `:214-229` adds only the claude `--claude-config-dir` and dsh `--spec-folder` constraints. So one `if_cli` branch with `--executor \"{config.executor.kind}\"` covers claude-code, cursor, devin, pi, opencode and codex in both YAMLs; the per-kind notes (`deep-research.yaml:1772-1776`, `:1819-1824`) restate the `EXECUTOR_KIND_FLAG_SUPPORT` matrix and can be deleted with them. Value: roughly 60 lines plus 40 lines of notes removed per YAML, one place to add the next kind. Effort S. Risk low. [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:55] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:214] [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1772] [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1819]",
+      "text": "**The six-branch collapse is verified: `dispatch-iteration.cjs` already reads `--executor` as a value and validates it against `EXECUTOR_KINDS`.** `:55-61` parses the raw flag and refuses an unknown kind before any module loads; `:214-229` adds only the claude `--claude-config-dir` and removed-cli `--spec-folder` constraints. So one `if_cli` branch with `--executor \"{config.executor.kind}\"` covers claude-code, cursor, removed-cli, pi, opencode and codex in both YAMLs; the per-kind notes (`deep-research.yaml:1772-1776`, `:1819-1824`) restate the `EXECUTOR_KIND_FLAG_SUPPORT` matrix and can be deleted with them. Value: roughly 60 lines plus 40 lines of notes removed per YAML, one place to add the next kind. Effort S. Risk low. [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:55] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:214] [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1772] [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1819]",
       "addedAtIteration": 5,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:55,214,373,423,459`",
@@ -708,7 +708,7 @@
     },
     {
       "id": "finding-8-2-six-of-the-eight-executor-branches-in-each-yaml-are-the-same-command-and-their-n",
-      "text": "**Six of the eight executor branches in each YAML are the same command, and their notes restate the capability matrix.** `deep-research.yaml:1762-1837` and the review YAML carry eight `if_cli_*` blocks; six differ only in `--executor <kind>`, and the notes under them repeat `EXECUTOR_KIND_FLAG_SUPPORT`. One concrete change: one `if_cli` branch with `--executor \"{config.executor.kind}\"`, keep the claude config-dir and dsh spec-folder special cases, delete the notes. Value: about 100 lines per YAML, and the matrix stays the only place capabilities are stated. Effort S. Risk low. [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1762] [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1819] [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:112]",
+      "text": "**Six of the eight executor branches in each YAML are the same command, and their notes restate the capability matrix.** `deep-research.yaml:1762-1837` and the review YAML carry eight `if_cli_*` blocks; six differ only in `--executor <kind>`, and the notes under them repeat `EXECUTOR_KIND_FLAG_SUPPORT`. One concrete change: one `if_cli` branch with `--executor \"{config.executor.kind}\"`, keep the claude config-dir and removed-cli spec-folder special cases, delete the notes. Value: about 100 lines per YAML, and the matrix stays the only place capabilities are stated. Effort S. Risk low. [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1762] [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1819] [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:112]",
       "addedAtIteration": 8,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:354,478,919`",
@@ -957,7 +957,7 @@
     },
     {
       "id": "ruled-out-7b70c53fe861",
-      "text": "Claiming the six YAML branches need different arguments: only claude (config dir) and dsh (spec folder) add a flag, and both are already optional in the shared script.",
+      "text": "Claiming the six YAML branches need different arguments: only claude (config dir) and removed-cli (spec folder) add a flag, and both are already optional in the shared script.",
       "contentHash": "7b70c53fe861",
       "addedAtIteration": 5
     },
@@ -1138,7 +1138,7 @@
         "parentId": "root",
         "depth": 1,
         "scope": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs, .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
-        "question": "Cross-CLI parity: where do cli-claude-code, cli-opencode, cli-codex, cli-pi, cli-devin, cli-cursor, cli-deepseek-harness and cli-mistral-vibe lineages still differ in permissions, effort flags, failure classes, resume and log shape, and what single executor contract would remove the differences?",
+        "question": "Cross-CLI parity: where do cli-claude-code, cli-opencode, cli-codex, cli-pi, removed-cli, removed-cli, removed-cli and cli-mistral-vibe lineages still differ in permissions, effort flags, failure classes, resume and log shape, and what single executor contract would remove the differences?",
         "status": "answered",
         "reason": null,
         "iteration": 0
@@ -1218,7 +1218,7 @@
         "parentId": "F-1-004",
         "depth": 2,
         "scope": ".skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs, .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
-        "question": "Does the single-executor builder drift from the fan-out adapter for codex, cursor, devin or pi the way the claude review branch does, and can one shared argument builder remove the drift for every kind?",
+        "question": "Does the single-executor builder drift from the fan-out adapter for codex, cursor, removed-cli or pi the way the claude review branch does, and can one shared argument builder remove the drift for every kind?",
         "status": "pruned",
         "reason": "fanout",
         "iteration": 5

@@ -398,7 +398,7 @@ external_anchors:
     role: "feature catalog standards"
   - path: ".opencode/skills/sk-doc/references/manual_testing_playbook_creation.md"
     role: "playbook standards"
-  - path: ".opencode/skills/cli-devin/SKILL.md"
+  - path: ".opencode/skills/removed-cli/SKILL.md"
     role: "phase-5 RCAF + medium-density dispatch rule (read before dispatch)"
   - path: ".opencode/skills/sk-prompt-models/SKILL.md"
     role: "phase-5 small-model dispatch sentinel"
@@ -437,7 +437,7 @@ spec_folder_deliverables:
 phase5_augmentation:
   meta:
     loop: "10-cap deep-research; converged at iter 7 (adjudication) after full surface coverage"
-    executor: "cli-devin swe-1.6 (read-only research-iter recipe)"
+    executor: "removed-cli swe-1.6 (read-only research-iter recipe)"
     iterations_run: 7   # 6 breadth + 1 adjudication
     verified_verdict: "0 P0, 5 P1, 1 P2 (by-design)"
     summary_doc: "research/convergence-summary.md"
@@ -448,7 +448,7 @@ phase5_augmentation:
       severity: P1
       class: doc-vs-code
       source_iter: iteration-01
-      description: "SKILL.md §6 Dimension Trajectory claimed a +/-2 tolerance band, but reduce-state.cjs:767-770 implements exact-equality plateau (last 3 scores identical), matching the README. Doc inaccuracy, not a runtime bug (downgraded from Devin's P0)."
+      description: "SKILL.md §6 Dimension Trajectory claimed a +/-2 tolerance band, but reduce-state.cjs:767-770 implements exact-equality plateau (last 3 scores identical), matching the README. Doc inaccuracy, not a runtime bug (downgraded from removed-cli's P0)."
       disposition: FIXED
       fix: "SKILL.md §6 reworded to exact-repeat; if a +/-2 tolerance was intended per the ADR-003 design note, that is a code feature escalated as a follow-on."
     - gap_id: LG-0002

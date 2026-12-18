@@ -10,7 +10,7 @@ Modified only `.opencode/skills/sk-prompt/assets/cli_prompt_quality_card.md`.
 Specific edits:
 - Moved `deepseek-v4-pro` and `kimi-k2.6` out of the frontier-model parenthetical and into the small-model-hub/coding-specialized wording.
 - Added `mimo-v2.5-pro` to the Budget Awareness small-model list.
-- Updated Mirror Sync to state all five cli-* cards delegate here: `cli-claude-code`, `cli-codex`, `cli-devin`, `cli-gemini`, `cli-opencode`.
+- Updated Mirror Sync to state all five cli-* cards delegate here: `cli-claude-code`, `cli-codex`, `removed-cli`, `cli-gemini`, `cli-opencode`.
 
 Verification:
 - `git diff --check -- .opencode/skills/sk-prompt/assets/cli_prompt_quality_card.md` passed.

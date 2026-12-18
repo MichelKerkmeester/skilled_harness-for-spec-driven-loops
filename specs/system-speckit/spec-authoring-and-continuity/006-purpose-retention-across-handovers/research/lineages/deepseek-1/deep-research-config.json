@@ -20,7 +20,7 @@
   "stopPolicy": "max-iterations",
   "fanout_lineage_artifact_dir": "specs/system-speckit/spec-authoring-and-continuity/006-purpose-retention-across-handovers/research/lineages/deepseek-1",
   "executor": {
-    "kind": "cli-deepseek-harness",
+    "kind": "removed-cli",
     "model": "deepseek-v4.1-flash-1017",
     "reasoningEffort": "max",
     "serviceTier": null,

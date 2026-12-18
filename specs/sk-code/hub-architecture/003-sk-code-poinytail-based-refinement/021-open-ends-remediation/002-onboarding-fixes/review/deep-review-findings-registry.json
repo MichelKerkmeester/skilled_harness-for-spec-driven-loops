@@ -874,7 +874,7 @@
         ".cursor",
         ".pi",
         ".hermes",
-        ".devin",
+        ".removed-cli",
         ".claude",
         ".opencode"
       ],
@@ -1326,7 +1326,7 @@
         ".cursor",
         ".pi",
         ".hermes",
-        ".devin",
+        ".removed-cli",
         ".claude",
         ".opencode"
       ],

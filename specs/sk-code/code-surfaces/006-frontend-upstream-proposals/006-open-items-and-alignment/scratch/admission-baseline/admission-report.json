@@ -40,11 +40,11 @@
             "scenarios": 0
           },
           {
-            "workflowMode": "cli-cursor",
+            "workflowMode": "removed-cli",
             "scenarios": 0
           },
           {
-            "workflowMode": "cli-devin",
+            "workflowMode": "removed-cli",
             "scenarios": 0
           },
           {
@@ -62,8 +62,8 @@
         ],
         "uncovered": [
           "cli-codex",
-          "cli-cursor",
-          "cli-devin",
+          "removed-cli",
+          "removed-cli",
           "cli-hermes",
           "cli-pi"
         ],

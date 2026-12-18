@@ -1,6 +1,6 @@
 {
   "auditedAt": "2026-05-16T13:06:00Z",
-  "auditor": "cli-devin/swe-1.6",
+  "auditor": "removed-cli/swe-1.6",
   "totalFiles": 17,
   "skills": [
     {
@@ -102,8 +102,8 @@
       "summary": "Four Section 1 tables must be removed or converted per zero-table rule."
     },
     {
-      "skill": "cli-devin",
-      "readme": ".opencode/skills/cli-devin/README.md",
+      "skill": "removed-cli",
+      "readme": ".opencode/skills/removed-cli/README.md",
       "lineCount": 348,
       "crossSkillCoupling": [
         {
@@ -136,7 +136,7 @@
           "endLine": 72,
           "columns": 5,
           "rows": 6,
-          "purpose": "Comparison table with Claude Code, Codex, Gemini, OpenCode, Devin for Web search, Code review, Sandbox/permission control, Image input, Session management, Cloud execution, MCP support, ACP, Custom skills/rules",
+          "purpose": "Comparison table with Claude Code, Codex, Gemini, OpenCode, removed-cli for Web search, Code review, Sandbox/permission control, Image input, Session management, Cloud execution, MCP support, ACP, Custom skills/rules",
           "conversionHint": "move-to-§3"
         },
         {
@@ -151,10 +151,10 @@
       "emDashes": {
         "count": 29,
         "citations": [
-          {"line": 3, "literalText": "description: \"Cross-AI task delegation to Cognition AI's Devin for Terminal — autonomous coding work with optional local-to-cloud handoff.\""},
-          {"line": 14, "literalText": "> Delegate tasks from any AI assistant to Cognition's \"Devin for Terminal\" — autonomous coding agent, four-model preset (SWE-1.6 default for context gathering / tool use / simple-medium tasks; DeepSeek v4 for complex work; GLM 5.1 and Kimi k2.6 as complex-task fallbacks), permission-mode taxonomy, and the family's only local-to-cloud handoff."},
-          {"line": 42, "literalText": "This skill lets any AI assistant invoke Cognition AI's official \"Devin for Terminal\" Rust CLI (`devin`) for tasks that benefit from Devin's autonomous coding loop, its coding-specialized SWE-1.6 model, or its unique local-to-cloud handoff. The calling AI stays the conductor — selecting (model, permission-mode, prompt-file), running the dispatch, validating Devin's output, and integrating the result."},
-          {"line": 44, "literalText": "Three capabilities distinguish Devin in the cli-* family. **Local-to-cloud handoff** is the headline — when work outgrows the laptop, operators can migrate the live session to a Devin cloud VM that keeps working after the laptop closes and returns a PR. No other family member has this. **Permission modes** (`auto` / `dangerous`) give the calling AI explicit risk-tier control mirroring Codex's `--sandbox` levels. **The four-model preset** — SWE-1.6 default for context gathering, tool use, and simple-to-medium well-defined tasks; DeepSeek v4 as the primary pick for complex work; GLM 5.1 and Kimi k2.6 as documented complex-task fallbacks — lets a single skill invocation cover most workloads."},
+          {"line": 3, "literalText": "description: \"Cross-AI task delegation to Cognition AI's removed-cli for Terminal — autonomous coding work with optional local-to-cloud handoff.\""},
+          {"line": 14, "literalText": "> Delegate tasks from any AI assistant to Cognition's \"removed-cli for Terminal\" — autonomous coding agent, four-model preset (SWE-1.6 default for context gathering / tool use / simple-medium tasks; DeepSeek v4 for complex work; GLM 5.1 and Kimi k2.6 as complex-task fallbacks), permission-mode taxonomy, and the family's only local-to-cloud handoff."},
+          {"line": 42, "literalText": "This skill lets any AI assistant invoke Cognition AI's official \"removed-cli for Terminal\" Rust CLI (`removed-cli`) for tasks that benefit from removed-cli's autonomous coding loop, its coding-specialized SWE-1.6 model, or its unique local-to-cloud handoff. The calling AI stays the conductor — selecting (model, permission-mode, prompt-file), running the dispatch, validating removed-cli's output, and integrating the result."},
+          {"line": 44, "literalText": "Three capabilities distinguish removed-cli in the cli-* family. **Local-to-cloud handoff** is the headline — when work outgrows the laptop, operators can migrate the live session to a removed-cli cloud VM that keeps working after the laptop closes and returns a PR. No other family member has this. **Permission modes** (`auto` / `dangerous`) give the calling AI explicit risk-tier control mirroring Codex's `--sandbox` levels. **The four-model preset** — SWE-1.6 default for context gathering, tool use, and simple-to-medium well-defined tasks; DeepSeek v4 as the primary pick for complex work; GLM 5.1 and Kimi k2.6 as documented complex-task fallbacks — lets a single skill invocation cover most workloads."},
           {"line": 57, "literalText": "**Version** | 1.0.2.0 | 2026-05-15 — wave-2 SKIP promotions (8 of 13 SKIPs now PASS) + 6 doc corrections (stdin rule, session-id slugs, --format json, mcp full lifecycle, cloud drs, mcp add separator)"}
         ]
       },

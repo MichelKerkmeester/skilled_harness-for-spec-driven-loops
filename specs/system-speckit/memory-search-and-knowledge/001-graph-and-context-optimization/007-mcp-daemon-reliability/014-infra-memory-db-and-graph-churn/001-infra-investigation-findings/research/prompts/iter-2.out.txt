@@ -4639,9 +4639,9 @@ exec
 .opencode/skills/system-spec-kit/mcp_server/tests/memory-governance.vitest.ts:175:      action: 'memory_save',
 .opencode/skills/system-spec-kit/mcp_server/tests/memory-governance.vitest.ts:183:      action: 'memory_save',
 .opencode/skills/system-spec-kit/mcp_server/tests/memory-governance.vitest.ts:235:      action: 'memory_save',
-.opencode/skills/system-spec-kit/mcp_server/hooks/devin/session-start.ts:103:      '- `memory_match_triggers({ prompt })` — fast trigger matching',
-.opencode/skills/system-spec-kit/mcp_server/hooks/devin/session-start.ts:155:        '- `memory_match_triggers({ prompt })` — fast trigger matching',
-.opencode/skills/system-spec-kit/mcp_server/hooks/devin/session-start.ts:184:    content: 'Session cleared. Spec Kit Memory is active. Use `memory_context` or `memory_match_triggers` to load relevant context.',
+.opencode/skills/system-spec-kit/mcp_server/hooks/removed-cli/session-start.ts:103:      '- `memory_match_triggers({ prompt })` — fast trigger matching',
+.opencode/skills/system-spec-kit/mcp_server/hooks/removed-cli/session-start.ts:155:        '- `memory_match_triggers({ prompt })` — fast trigger matching',
+.opencode/skills/system-spec-kit/mcp_server/hooks/removed-cli/session-start.ts:184:    content: 'Session cleared. Spec Kit Memory is active. Use `memory_context` or `memory_match_triggers` to load relevant context.',
 .opencode/skills/system-spec-kit/mcp_server/lib/parsing/trigger-matcher.ts:4:// Feature catalog: Trigger phrase matching (memory_match_triggers)
 .opencode/skills/system-spec-kit/mcp_server/stress_test/memory/gate-d-benchmark-trigger-fast-path.vitest.ts:111:import { handle_memory_match_triggers } from '../../handlers/memory-triggers.js';
 .opencode/skills/system-spec-kit/mcp_server/stress_test/memory/gate-d-benchmark-trigger-fast-path.vitest.ts:204:      const response = await handle_memory_match_triggers({

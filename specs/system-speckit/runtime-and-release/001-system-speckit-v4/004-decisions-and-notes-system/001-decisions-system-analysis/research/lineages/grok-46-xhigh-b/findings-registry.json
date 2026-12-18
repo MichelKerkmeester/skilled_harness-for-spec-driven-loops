@@ -4,7 +4,7 @@
   "resolvedQuestions": [
     {
       "id": "Q-B1",
-      "question": "Always-loaded memory patterns (CC native memory + @-imports, Cursor rules) — what makes them active vs static constitutional files?",
+      "question": "Always-loaded memory patterns (CC native memory + @-imports, removed-cli) — what makes them active vs static constitutional files?",
       "origin": "analyst-strategy",
       "status": "answered",
       "iteration": 2

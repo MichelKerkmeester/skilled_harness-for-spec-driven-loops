@@ -33,12 +33,12 @@ node:test  .skilled/bin/tests/opencode-compat-layout.test.cjs
 node:test  .skilled/hooks/dispatch/lib/dispatch-rule-checks.test.mjs
 node:test  .skilled/hooks/goal/bin/goal.test.cjs
 node:test  .skilled/hooks/goal/cursor/goal-cursor.test.mjs
-node:test  .skilled/hooks/goal/devin/goal-devin.test.mjs
+node:test  .skilled/hooks/goal/removed-cli/goal-removed-cli.test.mjs
 node:test  .skilled/hooks/goal/lib/goal-core.test.cjs
 node:test  .skilled/hooks/goal/lib/goal-slice.test.cjs
 node:test  .skilled/hooks/goal/pi/goal-pi.test.mjs
 node:test  .skilled/hooks/mcp-route-guard/lib/mcp-route-guard.test.cjs
-node:test  .skilled/hooks/post-edit-quality/devin/post-edit-quality.test.cjs
+node:test  .skilled/hooks/post-edit-quality/removed-cli/post-edit-quality.test.cjs
 node:test  .skilled/hooks/shared/hook-adapter-shared.test.cjs
 node:test  .skilled/hooks/shared/hook-flags.test.cjs
 node:test  .skilled/hooks/shared/hook-stdin-deadline.test.mjs
@@ -83,7 +83,7 @@ node:test  .skilled/skills/sk-doc/sk-create-skill/scripts/tests/validate-playboo
 node:test  .skilled/skills/sk-git/scripts/hooks/git-preflight-advisory.test.mjs
 node:test  .skilled/skills/sk-git/scripts/lib/git-rule-checks.test.mjs
 node:test  .skilled/skills/sk-git/scripts/lib/message-contract.test.mjs
-node:test  .skilled/skills/sk-vision/hooks/devin/sk-vision-devin.test.mjs
+node:test  .skilled/skills/sk-vision/hooks/removed-cli/sk-vision-removed-cli.test.mjs
 node:test  .skilled/skills/system-deep-loop/deep-research/scripts/reduce-state-sparkline.test.cjs
 node:test  .skilled/skills/system-deep-loop/deep-review/scripts/tests/reduce-state-summary-fallback.test.cjs
 node:test  .skilled/skills/system-deep-loop/runtime/tests/unit/runtime-bootstrap.test.cjs
@@ -98,7 +98,7 @@ node:test  .skilled/skills/system-spec-kit/runtime/tests/hooks/permission-reques
 node:test  .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs
 node:test  .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs
 node:test  .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs
-node:test  .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-devin.test.mjs
+node:test  .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-removed-cli.test.mjs
 node:test  .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-prebind.test.mjs
 vitest     .skilled/hooks/dispatch/codex/codex-shell-tool.test.mjs
 vitest     .skilled/hooks/dispatch/lib/dispatch-audit.test.mjs

@@ -1,5 +1,5 @@
 {
-  "executor": "cli-devin",
+  "executor": "removed-cli",
   "model": "swe-1.6",
   "permission": "dangerous",
   "max_iterations": 10,

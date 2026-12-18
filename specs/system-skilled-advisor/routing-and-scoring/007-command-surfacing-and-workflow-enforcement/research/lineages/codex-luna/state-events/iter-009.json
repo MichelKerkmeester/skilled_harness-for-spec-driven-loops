@@ -32,7 +32,7 @@
   "answeredQuestions": [],
   "ruledOut": [
     "Adding a static table of all commands to every fallback; the strategy marks universal fallback guidance BLOCKED.",
-    "Assuming every runtime has an API to invoke slash commands from model context; the strategy marks this BLOCKED after the DSH evidence."
+    "Assuming every runtime has an API to invoke slash commands from model context; the strategy marks this BLOCKED after the removed-cli evidence."
   ],
   "edgeCase": "contradictory-evidence",
   "toolsUsed": [

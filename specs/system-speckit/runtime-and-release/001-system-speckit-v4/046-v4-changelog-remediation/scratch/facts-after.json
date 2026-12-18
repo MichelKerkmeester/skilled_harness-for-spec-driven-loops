@@ -349,11 +349,11 @@
       2
     ],
     [
-      "cli-cursor",
+      "removed-cli",
       1
     ],
     [
-      "cli-devin",
+      "removed-cli",
       1
     ],
     [
@@ -437,7 +437,7 @@
       1
     ],
     [
-      "cursor-agent",
+      "removed-cli",
       1
     ],
     [
@@ -493,7 +493,7 @@
       2
     ],
     [
-      "devin",
+      "removed-cli",
       1
     ],
     [
@@ -1356,7 +1356,7 @@
       1
     ],
     [
-      "#### Goals in OpenCode, Cursor, Pi and Devin",
+      "#### Goals in OpenCode, Cursor, Pi and removed-cli",
       1
     ],
     [

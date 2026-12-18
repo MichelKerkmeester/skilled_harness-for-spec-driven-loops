@@ -18,8 +18,8 @@
         "count": 1
       },
       {
-        "old": "02--cli-hooks-and-plugin/014-devin-user-prompt-submit.md",
-        "new": "02--cli-hooks-and-plugin/devin-user-prompt-submit.md",
+        "old": "02--cli-hooks-and-plugin/014-removed-cli-user-prompt-submit.md",
+        "new": "02--cli-hooks-and-plugin/removed-cli-user-prompt-submit.md",
         "count": 1
       },
       {
@@ -335,11 +335,11 @@
     ]
   },
   {
-    "file": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/0006-snippet-denumber/.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/014-devin-user-prompt-submit.md",
+    "file": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/0006-snippet-denumber/.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/014-removed-cli-user-prompt-submit.md",
     "edits": [
       {
-        "old": "02--cli-hooks-and-plugin/014-devin-user-prompt-submit.md",
-        "new": "02--cli-hooks-and-plugin/devin-user-prompt-submit.md",
+        "old": "02--cli-hooks-and-plugin/014-removed-cli-user-prompt-submit.md",
+        "new": "02--cli-hooks-and-plugin/removed-cli-user-prompt-submit.md",
         "count": 1
       }
     ]

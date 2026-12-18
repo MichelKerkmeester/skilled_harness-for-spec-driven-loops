@@ -459,52 +459,52 @@
       ]
     },
     {
-      "id": "finding-5-3-dsh-generates-prompt-stubs-that-a-dispatcher-composes-into-task-text-and-its-doc",
-      "text": "DSH generates prompt stubs that a dispatcher composes into task text, and its documentation says it has no command loader. A DSH model therefore needs a skill or prompt-stub route; emitting /command text alone cannot invoke the workflow through a native command loader. Prompt stubs do exist and can be composed, so this is an adapter constraint rather than a total routing dead end. [SOURCE: .dsh/SYNC.md:31-33] [SOURCE: .dsh/SYNC.md:49] [SOURCE: .dsh/README.md:43-48]",
+      "id": "finding-5-3-removed-cli-generates-prompt-stubs-that-a-dispatcher-composes-into-task-text-and-its-doc",
+      "text": "removed-cli generates prompt stubs that a dispatcher composes into task text, and its documentation says it has no command loader. A removed-cli model therefore needs a skill or prompt-stub route; emitting /command text alone cannot invoke the workflow through a native command loader. Prompt stubs do exist and can be composed, so this is an adapter constraint rather than a total routing dead end. [SOURCE: .removed-cli/SYNC.md:31-33] [SOURCE: .removed-cli/SYNC.md:49] [SOURCE: .removed-cli/README.md:43-48]",
       "addedAtIteration": 5,
       "sources": [
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:21-60",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook-validation.md:126-147",
-        ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:17-30, 115-180",
-        ".skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs:80-121",
+        ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:17-30, 115-180",
+        ".skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs:80-121",
         ".skilled/skills/system-skill-advisor/runtime/lib/advisor-runtime-values.ts:10-19",
         ".skilled/skills/system-spec-kit/runtime/tests/hook-adapter-path-parity.vitest.ts:5-14",
-        ".dsh/SYNC.md:29-49",
-        ".dsh/README.md:43-48",
+        ".removed-cli/SYNC.md:29-49",
+        ".removed-cli/README.md:43-48",
         "AGENTS.md:63-70",
         "specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:234-235"
       ]
     },
     {
-      "id": "finding-5-2-dsh-has-an-adapter-not-listed-in-that-table-it-runs-at-agent-pre-step-extracts-o",
-      "text": "DSH has an adapter not listed in that table. It runs at agent/pre-step, extracts only the operator-typed prompt, calls the shared handler with runtime dsh, and adds the returned brief as a notice; docs say it is interactive-only and off in a fan-out leaf. This proves a plain-chat DSH path exists, but the main per-runtime list is incomplete. [SOURCE: .skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:115-180] [SOURCE: .skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs:80-121] [SOURCE: .dsh/SYNC.md:47-49] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:51-60]",
+      "id": "finding-5-2-removed-cli-has-an-adapter-not-listed-in-that-table-it-runs-at-agent-pre-step-extracts-o",
+      "text": "removed-cli has an adapter not listed in that table. It runs at agent/pre-step, extracts only the operator-typed prompt, calls the shared handler with runtime removed-cli, and adds the returned brief as a notice; docs say it is interactive-only and off in a fan-out leaf. This proves a plain-chat removed-cli path exists, but the main per-runtime list is incomplete. [SOURCE: .skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:115-180] [SOURCE: .skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs:80-121] [SOURCE: .removed-cli/SYNC.md:47-49] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:51-60]",
       "addedAtIteration": 5,
       "sources": [
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:21-60",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook-validation.md:126-147",
-        ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:17-30, 115-180",
-        ".skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs:80-121",
+        ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:17-30, 115-180",
+        ".skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs:80-121",
         ".skilled/skills/system-skill-advisor/runtime/lib/advisor-runtime-values.ts:10-19",
         ".skilled/skills/system-spec-kit/runtime/tests/hook-adapter-path-parity.vitest.ts:5-14",
-        ".dsh/SYNC.md:29-49",
-        ".dsh/README.md:43-48",
+        ".removed-cli/SYNC.md:29-49",
+        ".removed-cli/README.md:43-48",
         "AGENTS.md:63-70",
         "specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:234-235"
       ]
     },
     {
       "id": "finding-5-4-runtime-support-evidence-conflicts-the-advisor-enum-contains-eight-labels-includ",
-      "text": "Runtime support evidence conflicts. The advisor enum contains eight labels including copilot and dsh; the hook registration test explicitly excludes Copilot because its wiring was removed and lists six active registrations; the main table lists the same six but validation still prescribes a Copilot smoke. Build an active adapter inventory from registrations, keep runtime labels separate from installed hooks, and remove or repair stale validation claims. [SOURCE: .skilled/skills/system-skill-advisor/runtime/lib/advisor-runtime-values.ts:10-19] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hook-adapter-path-parity.vitest.ts:5-14] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:51-60] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook-validation.md:126-147]",
+      "text": "Runtime support evidence conflicts. The advisor enum contains eight labels including copilot and removed-cli; the hook registration test explicitly excludes Copilot because its wiring was removed and lists six active registrations; the main table lists the same six but validation still prescribes a Copilot smoke. Build an active adapter inventory from registrations, keep runtime labels separate from installed hooks, and remove or repair stale validation claims. [SOURCE: .skilled/skills/system-skill-advisor/runtime/lib/advisor-runtime-values.ts:10-19] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hook-adapter-path-parity.vitest.ts:5-14] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:51-60] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook-validation.md:126-147]",
       "addedAtIteration": 5,
       "sources": [
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:21-60",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook-validation.md:126-147",
-        ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:17-30, 115-180",
-        ".skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs:80-121",
+        ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:17-30, 115-180",
+        ".skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs:80-121",
         ".skilled/skills/system-skill-advisor/runtime/lib/advisor-runtime-values.ts:10-19",
         ".skilled/skills/system-spec-kit/runtime/tests/hook-adapter-path-parity.vitest.ts:5-14",
-        ".dsh/SYNC.md:29-49",
-        ".dsh/README.md:43-48",
+        ".removed-cli/SYNC.md:29-49",
+        ".removed-cli/README.md:43-48",
         "AGENTS.md:63-70",
         "specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:234-235"
       ]
@@ -516,12 +516,12 @@
       "sources": [
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:21-60",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook-validation.md:126-147",
-        ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:17-30, 115-180",
-        ".skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs:80-121",
+        ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:17-30, 115-180",
+        ".skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs:80-121",
         ".skilled/skills/system-skill-advisor/runtime/lib/advisor-runtime-values.ts:10-19",
         ".skilled/skills/system-spec-kit/runtime/tests/hook-adapter-path-parity.vitest.ts:5-14",
-        ".dsh/SYNC.md:29-49",
-        ".dsh/README.md:43-48",
+        ".removed-cli/SYNC.md:29-49",
+        ".removed-cli/README.md:43-48",
         "AGENTS.md:63-70",
         "specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:234-235"
       ]
@@ -533,12 +533,12 @@
       "sources": [
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:21-60",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook-validation.md:126-147",
-        ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:17-30, 115-180",
-        ".skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs:80-121",
+        ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:17-30, 115-180",
+        ".skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs:80-121",
         ".skilled/skills/system-skill-advisor/runtime/lib/advisor-runtime-values.ts:10-19",
         ".skilled/skills/system-spec-kit/runtime/tests/hook-adapter-path-parity.vitest.ts:5-14",
-        ".dsh/SYNC.md:29-49",
-        ".dsh/README.md:43-48",
+        ".removed-cli/SYNC.md:29-49",
+        ".removed-cli/README.md:43-48",
         "AGENTS.md:63-70",
         "specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:234-235"
       ]
@@ -844,7 +844,7 @@
     },
     {
       "id": "finding-9-5-prior-art-and-local-adapters-support-one-runtime-neutral-route-contract-with-hos",
-      "text": "Prior art and local adapters support one runtime-neutral route contract with host-specific invocation: explicit slash input resolves exactly, plain-language descriptions resolve the same packaged workflow, then the workflow’s action policy decides run or ask. Copilot’s commands are context-bound, the local adapters use different delivery channels, and DSH has no command loader, so no source supports assuming every runtime can invoke the same slash API. [SOURCE: https://docs.github.com/en/copilot/reference/github-copilot-app-reference/slash-commands?plain=1] [SOURCE: https://developers.openai.com/plugins/concepts/skills] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:47-60] [SOURCE: specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/iterations/iteration-005.md:8-16] [SOURCE: specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:123-132]",
+      "text": "Prior art and local adapters support one runtime-neutral route contract with host-specific invocation: explicit slash input resolves exactly, plain-language descriptions resolve the same packaged workflow, then the workflow’s action policy decides run or ask. Copilot’s commands are context-bound, the local adapters use different delivery channels, and removed-cli has no command loader, so no source supports assuming every runtime can invoke the same slash API. [SOURCE: https://docs.github.com/en/copilot/reference/github-copilot-app-reference/slash-commands?plain=1] [SOURCE: https://developers.openai.com/plugins/concepts/skills] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:47-60] [SOURCE: specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/iterations/iteration-005.md:8-16] [SOURCE: specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:123-132]",
       "addedAtIteration": 9,
       "sources": [
         "https://docs.github.com/en/copilot/reference/github-copilot-app-reference/slash-commands?plain=1",
@@ -1061,7 +1061,7 @@
     },
     {
       "id": "ruled-out-b1cda5730759",
-      "text": "Assuming every runtime has an API to invoke slash commands from model context; DSH has no command loader and dispatches prompt stubs as task text.",
+      "text": "Assuming every runtime has an API to invoke slash commands from model context; removed-cli has no command loader and dispatches prompt stubs as task text.",
       "contentHash": "b1cda5730759",
       "addedAtIteration": 5
     },
@@ -1139,7 +1139,7 @@
     },
     {
       "id": "ruled-out-8a724bd0c069",
-      "text": "Assuming every runtime can invoke slash commands from model context; the reducer marks this direction BLOCKED because DSH uses prompt stubs and has no command loader. [SOURCE: specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:129-132]",
+      "text": "Assuming every runtime can invoke slash commands from model context; the reducer marks this direction BLOCKED because removed-cli uses prompt stubs and has no command loader. [SOURCE: specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:129-132]",
       "contentHash": "8a724bd0c069",
       "addedAtIteration": 9
     },

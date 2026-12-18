@@ -34,10 +34,10 @@ directly before its `if_native:` key, at that key's indentation:
 cli_dispatch_args: '--loop-type research --repo-root "{repo_root}" --prompt-file "{state_paths.prompt_dir}/iteration-{current_iteration}.md" --state-log "{state_paths.state_log}" --packet-dir "{state_paths.packet_dir}" --artifact-dir "{artifact_dir}" --iteration "{current_iteration}" --generation "{config.lineage.generation}" --session-id "{config.lineage.sessionId}" --model "{config.executor.model}" --reasoning-effort "{config.executor.reasoningEffort}" --service-tier "{config.executor.serviceTier}" --sandbox-mode "{config.executor.sandboxMode}" --timeout-seconds "{config.executor.timeoutSeconds}"'
 Then in each of the six branches replace the argument text after `--executor <kind> ` with
 `{cli_dispatch_args}`, so the call line reads, for cursor:
-node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor cli-cursor {cli_dispatch_args}
+node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor removed-cli {cli_dispatch_args}
 If a branch has one more argument after the shared ones (review `if_cli_claude_code` ends with
 `--claude-config-dir "{optional_claude_config_dir}"`), keep that argument after
-`{cli_dispatch_args}`. Leave the `if_cli_deepseek_harness` call as it is.
+`{cli_dispatch_args}`. Leave the `if_cli_removed-cli` call as it is.
 
 CUT 4. Dry-run event policies. In the top-level `dry_run_control:` block, under `event_policy:`,
 add this line after `default_halt_event:`:

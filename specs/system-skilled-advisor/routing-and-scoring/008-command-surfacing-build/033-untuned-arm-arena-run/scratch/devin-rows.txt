@@ -1,4 +1,4 @@
-# devin per-row followed (off run 1, on run 1) and the workflow paths with a count above 0, from score-command-transcripts.mjs --summary runs/devin.jsonl --row-id <id> --json
+# removed-cli per-row followed (off run 1, on run 1) and the workflow paths with a count above 0, from score-command-transcripts.mjs --summary runs/removed-cli.jsonl --row-id <id> --json
 fresh-fit-01 off 1 of 1 [skill] on 1 of 1 [command] onOffered 1 onCapped 0
 fresh-fit-02 off 1 of 1 [skill] on 1 of 1 [skill] onOffered 0 onCapped 1
 fresh-fit-03 off 1 of 1 [skill] on 1 of 1 [command] onOffered 1 onCapped 0

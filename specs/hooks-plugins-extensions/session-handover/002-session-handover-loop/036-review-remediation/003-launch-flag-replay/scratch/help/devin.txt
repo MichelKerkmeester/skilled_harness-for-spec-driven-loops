@@ -1,21 +1,21 @@
 A fast and minimal agent that lives both in your terminal and in the cloud.
 
-Usage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMAND]
+Usage: removed-cli [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMAND]
 
 Commands:
   auth       Authentication related commands
   mcp        Connect and log in to Model Context Protocol servers
   models     List the models available to your account
-  doctor     Diagnose the local Devin configuration
+  doctor     Diagnose the local removed-cli configuration
   rules      Manage agent rules (always-on context blobs)
   skills     Manage agent skills (slash commands and agent-triggered context blobs)
   plugins    Manage plugins (install, list, info, update, remove)
-  cloud      Start a Devin Cloud session (same as --cloud) or manage cloud resources
-  desktop    Open Devin Desktop
+  cloud      Start a removed-cli Cloud session (same as --cloud) or manage cloud resources
+  desktop    Open removed-cli Desktop
   list       List sessions in the current directory [aliases: ls]
   rm         Delete a session by id or name
-  ssh        SSH into a cloud Devin session's box
-  forward    Forward ports from a cloud Devin session's box to localhost
+  ssh        SSH into a cloud removed-cli session's box
+  forward    Forward ports from a cloud removed-cli session's box to localhost
   update     Check for updates and optionally install them
   version    Print the current version
   migrate    Migrate configuration from other tools
@@ -27,7 +27,7 @@ Commands:
 
 Arguments:
   [PATH]...
-          Open Devin Desktop on the given path(s)
+          Open removed-cli Desktop on the given path(s)
 
   [PROMPT]...
           Your prompt (use -- before the prompt)
@@ -41,7 +41,7 @@ Options:
       --config <PATH>
           Configuration file path
           
-          Override the default user config file (~/.config/devin/config.json).
+          Override the default user config file (~/.config/removed-cli/config.json).
 
       --permission-mode <PERMISSION_MODE>
           Permission mode
@@ -58,9 +58,9 @@ Options:
           [env: DEVIN_SANDBOX=]
 
       --cloud
-          Drive Devin cloud sessions instead of the local agent
+          Drive removed-cli cloud sessions instead of the local agent
           
-          The REPL talks to `devin acp --cloud`, which relays ACP to the Devin cloud ACP WebSocket. Requires a Devin account (sign in with `auth login`).
+          The REPL talks to `removed-cli acp --cloud`, which relays ACP to the removed-cli cloud ACP WebSocket. Requires a removed-cli account (sign in with `auth login`).
 
       --model <MODEL>
           Model to use (e.g. "claude-sonnet-4", "claude-opus-4.6", "opus", "codex")

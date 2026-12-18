@@ -304,7 +304,7 @@
     {
       "findingId": "F011",
       "severity": "P2",
-      "title": "Changelog contradicts itself on Devin: injection-only adapter regained vs 'deliberately decommissioned'",
+      "title": "Changelog contradicts itself on removed-cli: injection-only adapter regained vs 'deliberately decommissioned'",
       "file": "specs/system-speckit/033-system-speckit-v4/CHANGELOG-v4.0.0.0.md",
       "line": 305,
       "description": "",
@@ -333,7 +333,7 @@
     {
       "findingId": "F012",
       "severity": "P2",
-      "title": "009 REQ-010 still requires docs to call Devin decommissioned; ADR-005's promised amendment is absent",
+      "title": "009 REQ-010 still requires docs to call removed-cli decommissioned; ADR-005's promised amendment is absent",
       "file": "specs/hooks/009-goal-isolation/spec.md",
       "line": 150,
       "description": "",
@@ -761,7 +761,7 @@
           "F013",
           "F015"
         ],
-        "summary": "Pi, Cursor and Devin match their decision rows; the OpenCode tool and injection surfaces diverge on actions, workspace normalization and reminder."
+        "summary": "Pi, Cursor and removed-cli match their decision rows; the OpenCode tool and injection surfaces diverge on actions, workspace normalization and reminder."
       },
       {
         "protocolId": "feature_catalog_code",
@@ -780,7 +780,7 @@
         "findingRefs": [
           "F012"
         ],
-        "summary": "Feature catalog describes the packet-bound plugin; the 009 requirement row still calls Devin decommissioned."
+        "summary": "Feature catalog describes the packet-bound plugin; the 009 requirement row still calls removed-cli decommissioned."
       },
       {
         "protocolId": "playbook_capability",

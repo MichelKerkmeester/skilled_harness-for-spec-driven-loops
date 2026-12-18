@@ -2438,839 +2438,839 @@
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/README.md",
+      "file": ".opencode/skills/removed-cli/README.md",
       "kind": "tickpath",
-      "ref": "~/.config/devin/config.json",
-      "resolved": ".opencode/skills/cli-devin/~/.config/devin/config.json | ~/.config/devin/config.json",
+      "ref": "~/.config/removed-cli/config.json",
+      "resolved": ".opencode/skills/removed-cli/~/.config/removed-cli/config.json | ~/.config/removed-cli/config.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/README.md",
+      "file": ".opencode/skills/removed-cli/README.md",
       "kind": "tickpath",
-      "ref": "cli.devin.ai/install.sh",
-      "resolved": ".opencode/skills/cli-devin/cli.devin.ai/install.sh | cli.devin.ai/install.sh",
+      "ref": "cli.removed-cli.ai/install.sh",
+      "resolved": ".opencode/skills/removed-cli/cli.removed-cli.ai/install.sh | cli.removed-cli.ai/install.sh",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/SKILL.md",
+      "file": ".opencode/skills/removed-cli/SKILL.md",
       "kind": "tickpath",
       "ref": "system-spec-kit/references/cli/shared_smart_router.md",
-      "resolved": ".opencode/skills/cli-devin/system-spec-kit/references/cli/shared_smart_router.md | system-spec-kit/references/cli/shared_smart_router.md",
+      "resolved": ".opencode/skills/removed-cli/system-spec-kit/references/cli/shared_smart_router.md | system-spec-kit/references/cli/shared_smart_router.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/SKILL.md",
+      "file": ".opencode/skills/removed-cli/SKILL.md",
       "kind": "tickpath",
-      "ref": "~/.local/share/devin/credentials.toml",
-      "resolved": ".opencode/skills/cli-devin/~/.local/share/devin/credentials.toml | ~/.local/share/devin/credentials.toml",
+      "ref": "~/.local/share/removed-cli/credentials.toml",
+      "resolved": ".opencode/skills/removed-cli/~/.local/share/removed-cli/credentials.toml | ~/.local/share/removed-cli/credentials.toml",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/SKILL.md",
+      "file": ".opencode/skills/removed-cli/SKILL.md",
       "kind": "tickpath",
-      "ref": "~/.config/devin/config.json",
-      "resolved": ".opencode/skills/cli-devin/~/.config/devin/config.json | ~/.config/devin/config.json",
+      "ref": "~/.config/removed-cli/config.json",
+      "resolved": ".opencode/skills/removed-cli/~/.config/removed-cli/config.json | ~/.config/removed-cli/config.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/SKILL.md",
+      "file": ".opencode/skills/removed-cli/SKILL.md",
       "kind": "tickpath",
-      "ref": "~/.config/devin/config.json",
-      "resolved": ".opencode/skills/cli-devin/~/.config/devin/config.json | ~/.config/devin/config.json",
+      "ref": "~/.config/removed-cli/config.json",
+      "resolved": ".opencode/skills/removed-cli/~/.config/removed-cli/config.json | ~/.config/removed-cli/config.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/SKILL.md",
+      "file": ".opencode/skills/removed-cli/SKILL.md",
       "kind": "tickpath",
-      "ref": "~/.config/devin/config.json",
-      "resolved": ".opencode/skills/cli-devin/~/.config/devin/config.json | ~/.config/devin/config.json",
+      "ref": "~/.config/removed-cli/config.json",
+      "resolved": ".opencode/skills/removed-cli/~/.config/removed-cli/config.json | ~/.config/removed-cli/config.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/SKILL.md",
+      "file": ".opencode/skills/removed-cli/SKILL.md",
       "kind": "tickpath",
-      "ref": "~/.config/devin/config.json",
-      "resolved": ".opencode/skills/cli-devin/~/.config/devin/config.json | ~/.config/devin/config.json",
+      "ref": "~/.config/removed-cli/config.json",
+      "resolved": ".opencode/skills/removed-cli/~/.config/removed-cli/config.json | ~/.config/removed-cli/config.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/SKILL.md",
+      "file": ".opencode/skills/removed-cli/SKILL.md",
       "kind": "tickpath",
       "ref": "evidence/playbook-run-wave2-2026-05-15.md",
-      "resolved": ".opencode/skills/cli-devin/evidence/playbook-run-wave2-2026-05-15.md | evidence/playbook-run-wave2-2026-05-15.md",
+      "resolved": ".opencode/skills/removed-cli/evidence/playbook-run-wave2-2026-05-15.md | evidence/playbook-run-wave2-2026-05-15.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/SKILL.md",
+      "file": ".opencode/skills/removed-cli/SKILL.md",
       "kind": "tickpath",
       "ref": "sk-prompt-small-model/assets/model-profiles.json",
-      "resolved": ".opencode/skills/cli-devin/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
+      "resolved": ".opencode/skills/removed-cli/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/SKILL.md",
+      "file": ".opencode/skills/removed-cli/SKILL.md",
       "kind": "tickpath",
-      "ref": "~/.config/devin/config.json",
-      "resolved": ".opencode/skills/cli-devin/~/.config/devin/config.json | ~/.config/devin/config.json",
+      "ref": "~/.config/removed-cli/config.json",
+      "resolved": ".opencode/skills/removed-cli/~/.config/removed-cli/config.json | ~/.config/removed-cli/config.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/SKILL.md",
+      "file": ".opencode/skills/removed-cli/SKILL.md",
       "kind": "tickpath",
       "ref": "system-spec-kit/references/cli/memory_handback.md",
-      "resolved": ".opencode/skills/cli-devin/system-spec-kit/references/cli/memory_handback.md | system-spec-kit/references/cli/memory_handback.md",
+      "resolved": ".opencode/skills/removed-cli/system-spec-kit/references/cli/memory_handback.md | system-spec-kit/references/cli/memory_handback.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/assets/deep-loop-iter-template.md",
+      "file": ".opencode/skills/removed-cli/assets/deep-loop-iter-template.md",
       "kind": "tickpath",
       "ref": "references/deep-loop-iter-contract.md",
-      "resolved": ".opencode/skills/cli-devin/assets/references/deep-loop-iter-contract.md | references/deep-loop-iter-contract.md",
+      "resolved": ".opencode/skills/removed-cli/assets/references/deep-loop-iter-contract.md | references/deep-loop-iter-contract.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/assets/deep-loop-iter-template.md",
+      "file": ".opencode/skills/removed-cli/assets/deep-loop-iter-template.md",
       "kind": "tickpath",
       "ref": "references/agent-config-recipes.md",
-      "resolved": ".opencode/skills/cli-devin/assets/references/agent-config-recipes.md | references/agent-config-recipes.md",
+      "resolved": ".opencode/skills/removed-cli/assets/references/agent-config-recipes.md | references/agent-config-recipes.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/assets/prompt_quality_card.md",
+      "file": ".opencode/skills/removed-cli/assets/prompt_quality_card.md",
       "kind": "tickpath",
       "ref": ".../deepseek-v4-pro.md",
-      "resolved": ".opencode/skills/cli-devin/assets/.../deepseek-v4-pro.md | .../deepseek-v4-pro.md",
+      "resolved": ".opencode/skills/removed-cli/assets/.../deepseek-v4-pro.md | .../deepseek-v4-pro.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/assets/prompt_quality_card.md",
+      "file": ".opencode/skills/removed-cli/assets/prompt_quality_card.md",
       "kind": "tickpath",
       "ref": ".../kimi-k2.6.md",
-      "resolved": ".opencode/skills/cli-devin/assets/.../kimi-k2.6.md | .../kimi-k2.6.md",
+      "resolved": ".opencode/skills/removed-cli/assets/.../kimi-k2.6.md | .../kimi-k2.6.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/assets/prompt_templates.md",
+      "file": ".opencode/skills/removed-cli/assets/prompt_templates.md",
       "kind": "tickpath",
       "ref": "references/cloud_handoff.md",
-      "resolved": ".opencode/skills/cli-devin/assets/references/cloud_handoff.md | references/cloud_handoff.md",
+      "resolved": ".opencode/skills/removed-cli/assets/references/cloud_handoff.md | references/cloud_handoff.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/assets/prompt_templates.md",
+      "file": ".opencode/skills/removed-cli/assets/prompt_templates.md",
       "kind": "tickpath",
       "ref": "system-spec-kit/references/cli/memory_handback.md",
-      "resolved": ".opencode/skills/cli-devin/assets/system-spec-kit/references/cli/memory_handback.md | system-spec-kit/references/cli/memory_handback.md",
+      "resolved": ".opencode/skills/removed-cli/assets/system-spec-kit/references/cli/memory_handback.md | system-spec-kit/references/cli/memory_handback.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.0.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.0.0.md",
       "kind": "tickpath",
       "ref": ".opencode/skills/cli-gemini/graph-metadata.json",
-      "resolved": ".opencode/skills/cli-devin/changelog/.opencode/skills/cli-gemini/graph-metadata.json | .opencode/skills/cli-gemini/graph-metadata.json",
+      "resolved": ".opencode/skills/removed-cli/changelog/.opencode/skills/cli-gemini/graph-metadata.json | .opencode/skills/cli-gemini/graph-metadata.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.1.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.1.0.md",
       "kind": "tickpath",
-      "ref": ".opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-2026-05-15.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/.opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-2026-05-15.md | .opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-2026-05-15.md",
+      "ref": ".opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-2026-05-15.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/.opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-2026-05-15.md | .opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-2026-05-15.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.1.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.1.0.md",
       "kind": "tickpath",
-      "ref": ".opencode/skills/cli-devin/manual_testing_playbook/02--permission-modes/003-bypass-mode.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/.opencode/skills/cli-devin/manual_testing_playbook/02--permission-modes/003-bypass-mode.md | .opencode/skills/cli-devin/manual_testing_playbook/02--permission-modes/003-bypass-mode.md",
+      "ref": ".opencode/skills/removed-cli/manual_testing_playbook/02--permission-modes/003-bypass-mode.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/.opencode/skills/removed-cli/manual_testing_playbook/02--permission-modes/003-bypass-mode.md | .opencode/skills/removed-cli/manual_testing_playbook/02--permission-modes/003-bypass-mode.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.1.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.1.0.md",
       "kind": "tickpath",
-      "ref": ".opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-2026-05-15.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/.opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-2026-05-15.md | .opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-2026-05-15.md",
+      "ref": ".opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-2026-05-15.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/.opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-2026-05-15.md | .opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-2026-05-15.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.10.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.10.0.md",
       "kind": "tickpath",
       "ref": "assets/prompt_quality_card.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.10.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.10.0.md",
       "kind": "tickpath",
       "ref": "references/context-budget.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/context-budget.md | references/context-budget.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/context-budget.md | references/context-budget.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.11.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.11.0.md",
       "kind": "tickpath",
       "ref": "references/context-budget.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/context-budget.md | references/context-budget.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/context-budget.md | references/context-budget.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.11.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.11.0.md",
       "kind": "tickpath",
       "ref": "references/output-verification.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/output-verification.md | references/output-verification.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/output-verification.md | references/output-verification.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.11.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.11.0.md",
       "kind": "tickpath",
       "ref": "assets/confidence-scoring-rubric.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/confidence-scoring-rubric.md | assets/confidence-scoring-rubric.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/confidence-scoring-rubric.md | assets/confidence-scoring-rubric.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.11.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.11.0.md",
       "kind": "tickpath",
       "ref": "assets/deep-loop-iter-template.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/deep-loop-iter-template.md | assets/deep-loop-iter-template.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/deep-loop-iter-template.md | assets/deep-loop-iter-template.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.11.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.11.0.md",
       "kind": "tickpath",
       "ref": "assets/prompt_quality_card.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.11.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.11.0.md",
       "kind": "tickpath",
       "ref": "references/cli_reference.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/cli_reference.md | references/cli_reference.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/cli_reference.md | references/cli_reference.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.11.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.11.0.md",
       "kind": "tickpath",
       "ref": "references/quota-fallback.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/quota-fallback.md | references/quota-fallback.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/quota-fallback.md | references/quota-fallback.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.11.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.11.0.md",
       "kind": "tickpath",
       "ref": "references/context-budget.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/context-budget.md | references/context-budget.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/context-budget.md | references/context-budget.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.11.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.11.0.md",
       "kind": "tickpath",
       "ref": "references/output-verification.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/output-verification.md | references/output-verification.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/output-verification.md | references/output-verification.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.11.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.11.0.md",
       "kind": "tickpath",
       "ref": "assets/confidence-scoring-rubric.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/confidence-scoring-rubric.md | assets/confidence-scoring-rubric.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/confidence-scoring-rubric.md | assets/confidence-scoring-rubric.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.11.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.11.0.md",
       "kind": "tickpath",
       "ref": "assets/deep-loop-iter-template.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/deep-loop-iter-template.md | assets/deep-loop-iter-template.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/deep-loop-iter-template.md | assets/deep-loop-iter-template.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.11.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.11.0.md",
       "kind": "tickpath",
       "ref": "assets/prompt_quality_card.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.12.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.12.0.md",
       "kind": "tickpath",
       "ref": "references/cli_reference.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/cli_reference.md | references/cli_reference.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/cli_reference.md | references/cli_reference.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.12.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.12.0.md",
       "kind": "tickpath",
       "ref": "references/quota-fallback.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/quota-fallback.md | references/quota-fallback.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/quota-fallback.md | references/quota-fallback.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.12.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.12.0.md",
       "kind": "tickpath",
       "ref": "sk-prompt/assets/model-profiles.json",
-      "resolved": ".opencode/skills/cli-devin/changelog/sk-prompt/assets/model-profiles.json | sk-prompt/assets/model-profiles.json",
+      "resolved": ".opencode/skills/removed-cli/changelog/sk-prompt/assets/model-profiles.json | sk-prompt/assets/model-profiles.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.12.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.12.0.md",
       "kind": "tickpath",
       "ref": "assets/prompt_templates.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/prompt_templates.md | assets/prompt_templates.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/prompt_templates.md | assets/prompt_templates.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.12.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.12.0.md",
       "kind": "tickpath",
       "ref": "assets/deep-loop-iter-template.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/deep-loop-iter-template.md | assets/deep-loop-iter-template.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/deep-loop-iter-template.md | assets/deep-loop-iter-template.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.12.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.12.0.md",
       "kind": "tickpath",
       "ref": "references/cli_reference.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/cli_reference.md | references/cli_reference.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/cli_reference.md | references/cli_reference.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.12.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.12.0.md",
       "kind": "tickpath",
       "ref": "references/quota-fallback.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/quota-fallback.md | references/quota-fallback.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/quota-fallback.md | references/quota-fallback.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.12.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.12.0.md",
       "kind": "tickpath",
       "ref": "assets/prompt_templates.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/prompt_templates.md | assets/prompt_templates.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/prompt_templates.md | assets/prompt_templates.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.12.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.12.0.md",
       "kind": "tickpath",
       "ref": "assets/deep-loop-iter-template.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/deep-loop-iter-template.md | assets/deep-loop-iter-template.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/deep-loop-iter-template.md | assets/deep-loop-iter-template.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.13.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.13.0.md",
       "kind": "tickpath",
       "ref": "references/cli_reference.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/cli_reference.md | references/cli_reference.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/cli_reference.md | references/cli_reference.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.13.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.13.0.md",
       "kind": "tickpath",
       "ref": "references/agent_delegation.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/agent_delegation.md | references/agent_delegation.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/agent_delegation.md | references/agent_delegation.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.13.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.13.0.md",
       "kind": "tickpath",
       "ref": "references/cloud_handoff.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/cloud_handoff.md | references/cloud_handoff.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/cloud_handoff.md | references/cloud_handoff.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.13.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.13.0.md",
       "kind": "tickpath",
       "ref": "references/devin_tools.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/devin_tools.md | references/devin_tools.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/devin_tools.md | references/devin_tools.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.13.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.13.0.md",
       "kind": "tickpath",
       "ref": "02--permission-modes/auto-mode.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/02--permission-modes/auto-mode.md | 02--permission-modes/auto-mode.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/02--permission-modes/auto-mode.md | 02--permission-modes/auto-mode.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.13.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.13.0.md",
       "kind": "tickpath",
       "ref": "references/agent_delegation.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/agent_delegation.md | references/agent_delegation.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/agent_delegation.md | references/agent_delegation.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.13.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.13.0.md",
       "kind": "tickpath",
       "ref": "references/cloud_handoff.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/cloud_handoff.md | references/cloud_handoff.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/cloud_handoff.md | references/cloud_handoff.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.13.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.13.0.md",
       "kind": "tickpath",
       "ref": "references/devin_tools.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/devin_tools.md | references/devin_tools.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/devin_tools.md | references/devin_tools.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.13.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.13.0.md",
       "kind": "tickpath",
       "ref": "manual_testing_playbook/02--permission-modes/auto-mode.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/manual_testing_playbook/02--permission-modes/auto-mode.md | manual_testing_playbook/02--permission-modes/auto-mode.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/manual_testing_playbook/02--permission-modes/auto-mode.md | manual_testing_playbook/02--permission-modes/auto-mode.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.2.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.2.0.md",
       "kind": "tickpath",
-      "ref": ".opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-wave2-2026-05-15.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/.opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-wave2-2026-05-15.md | .opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-wave2-2026-05-15.md",
+      "ref": ".opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-wave2-2026-05-15.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/.opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-wave2-2026-05-15.md | .opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-wave2-2026-05-15.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.2.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.2.0.md",
       "kind": "tickpath",
-      "ref": ".opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-wave3-final-2026-05-15.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/.opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-wave3-final-2026-05-15.md | .opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-wave3-final-2026-05-15.md",
+      "ref": ".opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-wave3-final-2026-05-15.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/.opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-wave3-final-2026-05-15.md | .opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-wave3-final-2026-05-15.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.2.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.2.0.md",
       "kind": "tickpath",
       "ref": "evidence/playbook-run-wave2-2026-05-15.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/evidence/playbook-run-wave2-2026-05-15.md | evidence/playbook-run-wave2-2026-05-15.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/evidence/playbook-run-wave2-2026-05-15.md | evidence/playbook-run-wave2-2026-05-15.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.2.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.2.0.md",
       "kind": "tickpath",
-      "ref": ".opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-wave2-2026-05-15.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/.opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-wave2-2026-05-15.md | .opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-wave2-2026-05-15.md",
+      "ref": ".opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-wave2-2026-05-15.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/.opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-wave2-2026-05-15.md | .opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-wave2-2026-05-15.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.2.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.2.0.md",
       "kind": "tickpath",
-      "ref": ".opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-wave3-final-2026-05-15.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/.opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-wave3-final-2026-05-15.md | .opencode/specs/skilled-agent-orchestration/z_archive/084-cli-devin-creation/evidence/playbook-run-wave3-final-2026-05-15.md",
+      "ref": ".opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-wave3-final-2026-05-15.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/.opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-wave3-final-2026-05-15.md | .opencode/specs/skilled-agent-orchestration/z_archive/084-removed-cli-creation/evidence/playbook-run-wave3-final-2026-05-15.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.2.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.2.0.md",
       "kind": "tickpath",
       "ref": "assets/prompt_templates.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/prompt_templates.md | assets/prompt_templates.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/prompt_templates.md | assets/prompt_templates.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.5.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.5.0.md",
       "kind": "tickpath",
-      "ref": "specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/003-eval-loop/synthesis.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/003-eval-loop/synthesis.md | specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/003-eval-loop/synthesis.md",
+      "ref": "specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/003-eval-loop/synthesis.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/003-eval-loop/synthesis.md | specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/003-eval-loop/synthesis.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.5.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.5.0.md",
       "kind": "tickpath",
       "ref": "001-council-design/ai-council/council-report.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/001-council-design/ai-council/council-report.md | 001-council-design/ai-council/council-report.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/001-council-design/ai-council/council-report.md | 001-council-design/ai-council/council-report.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.5.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.5.0.md",
       "kind": "tickpath",
-      "ref": "specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/004-skill-uplift/decision-record.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/004-skill-uplift/decision-record.md | specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/004-skill-uplift/decision-record.md",
+      "ref": "specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/004-skill-uplift/decision-record.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/004-skill-uplift/decision-record.md | specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/004-skill-uplift/decision-record.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.5.1.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.5.1.md",
       "kind": "tickpath",
       "ref": "scripts/extract-files-from-markdown.cjs",
-      "resolved": ".opencode/skills/cli-devin/changelog/scripts/extract-files-from-markdown.cjs | scripts/extract-files-from-markdown.cjs",
+      "resolved": ".opencode/skills/removed-cli/changelog/scripts/extract-files-from-markdown.cjs | scripts/extract-files-from-markdown.cjs",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.5.1.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.5.1.md",
       "kind": "tickpath",
-      "ref": "specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/005-extraction-rerun/per-fixture-analysis.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/005-extraction-rerun/per-fixture-analysis.md | specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/005-extraction-rerun/per-fixture-analysis.md",
+      "ref": "specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/005-extraction-rerun/per-fixture-analysis.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/005-extraction-rerun/per-fixture-analysis.md | specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/005-extraction-rerun/per-fixture-analysis.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.5.1.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.5.1.md",
       "kind": "tickpath",
-      "ref": "specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/005-extraction-rerun/synthesis-v3.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/005-extraction-rerun/synthesis-v3.md | specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/005-extraction-rerun/synthesis-v3.md",
+      "ref": "specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/005-extraction-rerun/synthesis-v3.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/005-extraction-rerun/synthesis-v3.md | specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/005-extraction-rerun/synthesis-v3.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.5.1.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.5.1.md",
       "kind": "tickpath",
       "ref": "scripts/confirm-variant.cjs",
-      "resolved": ".opencode/skills/cli-devin/changelog/scripts/confirm-variant.cjs | scripts/confirm-variant.cjs",
+      "resolved": ".opencode/skills/removed-cli/changelog/scripts/confirm-variant.cjs | scripts/confirm-variant.cjs",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.5.1.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.5.1.md",
       "kind": "tickpath",
-      "ref": "specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/005-extraction-rerun/confirmation-report.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/005-extraction-rerun/confirmation-report.md | specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/005-extraction-rerun/confirmation-report.md",
+      "ref": "specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/005-extraction-rerun/confirmation-report.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/005-extraction-rerun/confirmation-report.md | specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/005-extraction-rerun/confirmation-report.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.5.2.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.5.2.md",
       "kind": "tickpath",
       "ref": "assets/prompt_templates.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/prompt_templates.md | assets/prompt_templates.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/prompt_templates.md | assets/prompt_templates.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.5.2.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.5.2.md",
       "kind": "tickpath",
       "ref": "assets/prompt_quality_card.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.5.2.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.5.2.md",
       "kind": "tickpath",
       "ref": "assets/deep-loop-iter-template.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/deep-loop-iter-template.md | assets/deep-loop-iter-template.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/deep-loop-iter-template.md | assets/deep-loop-iter-template.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.5.2.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.5.2.md",
       "kind": "tickpath",
       "ref": "references/deep-loop-iter-contract.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/deep-loop-iter-contract.md | references/deep-loop-iter-contract.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/deep-loop-iter-contract.md | references/deep-loop-iter-contract.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.5.2.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.5.2.md",
       "kind": "tickpath",
       "ref": ".opencode/commands/speckit/deep-research.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/.opencode/commands/speckit/deep-research.md | .opencode/commands/speckit/deep-research.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/.opencode/commands/speckit/deep-research.md | .opencode/commands/speckit/deep-research.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.0.md",
       "kind": "tickpath",
       "ref": "changelog/v1.0.6.0.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/changelog/v1.0.6.0.md | changelog/v1.0.6.0.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/changelog/v1.0.6.0.md | changelog/v1.0.6.0.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.0.md",
       "kind": "tickpath",
       "ref": "assets/prompt_templates.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/prompt_templates.md | assets/prompt_templates.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/prompt_templates.md | assets/prompt_templates.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.0.md",
       "kind": "tickpath",
       "ref": "assets/prompt_quality_card.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.1.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.1.md",
       "kind": "tickpath",
       "ref": "changelog/v1.0.6.1.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/changelog/v1.0.6.1.md | changelog/v1.0.6.1.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/changelog/v1.0.6.1.md | changelog/v1.0.6.1.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.1.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.1.md",
       "kind": "tickpath",
       "ref": "assets/prompt_templates.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/prompt_templates.md | assets/prompt_templates.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/prompt_templates.md | assets/prompt_templates.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.1.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.1.md",
       "kind": "tickpath",
       "ref": "assets/prompt_quality_card.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.3.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.3.md",
       "kind": "tickpath",
       "ref": "references/agent-config-recipes.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/agent-config-recipes.md | references/agent-config-recipes.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/agent-config-recipes.md | references/agent-config-recipes.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.3.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.3.md",
       "kind": "tickpath",
       "ref": "references/agent-config-recipes.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/agent-config-recipes.md | references/agent-config-recipes.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/agent-config-recipes.md | references/agent-config-recipes.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.3.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.3.md",
       "kind": "tickpath",
       "ref": "references/agent-config-recipes.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/agent-config-recipes.md | references/agent-config-recipes.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/agent-config-recipes.md | references/agent-config-recipes.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.4.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.4.md",
       "kind": "tickpath",
       "ref": "references/agent-config-recipes.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/agent-config-recipes.md | references/agent-config-recipes.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/agent-config-recipes.md | references/agent-config-recipes.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.4.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.4.md",
       "kind": "tickpath",
       "ref": "assets/agent-config-deep-research-iter.json",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/agent-config-deep-research-iter.json | assets/agent-config-deep-research-iter.json",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/agent-config-deep-research-iter.json | assets/agent-config-deep-research-iter.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.4.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.4.md",
       "kind": "tickpath",
       "ref": "assets/agent-config-deep-review-iter.json",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/agent-config-deep-review-iter.json | assets/agent-config-deep-review-iter.json",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/agent-config-deep-review-iter.json | assets/agent-config-deep-review-iter.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.4.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.4.md",
       "kind": "tickpath",
       "ref": "assets/agent-config-synthesis.json",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/agent-config-synthesis.json | assets/agent-config-synthesis.json",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/agent-config-synthesis.json | assets/agent-config-synthesis.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.4.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.4.md",
       "kind": "tickpath",
       "ref": "references/agent-config-recipes.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/agent-config-recipes.md | references/agent-config-recipes.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/agent-config-recipes.md | references/agent-config-recipes.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.4.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.4.md",
       "kind": "tickpath",
       "ref": "references/output-verification.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/output-verification.md | references/output-verification.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/output-verification.md | references/output-verification.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.4.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.4.md",
       "kind": "tickpath",
       "ref": "references/quota-fallback.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/quota-fallback.md | references/quota-fallback.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/quota-fallback.md | references/quota-fallback.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.6.4.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.6.4.md",
       "kind": "tickpath",
       "ref": "assets/confidence-scoring-rubric.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/confidence-scoring-rubric.md | assets/confidence-scoring-rubric.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/confidence-scoring-rubric.md | assets/confidence-scoring-rubric.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.7.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.7.0.md",
       "kind": "tickpath",
       "ref": "references/prompt_quality_card.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/prompt_quality_card.md | references/prompt_quality_card.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/prompt_quality_card.md | references/prompt_quality_card.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.7.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.7.0.md",
       "kind": "tickpath",
       "ref": "references/models/swe-1.6.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/models/swe-1.6.md | references/models/swe-1.6.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/models/swe-1.6.md | references/models/swe-1.6.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.7.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.7.0.md",
       "kind": "tickpath",
-      "ref": ".opencode/skills/cli-devin/references/prompt_quality_card.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/.opencode/skills/cli-devin/references/prompt_quality_card.md | .opencode/skills/cli-devin/references/prompt_quality_card.md",
+      "ref": ".opencode/skills/removed-cli/references/prompt_quality_card.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/.opencode/skills/removed-cli/references/prompt_quality_card.md | .opencode/skills/removed-cli/references/prompt_quality_card.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.7.0.md",
-      "kind": "tickpath",
-      "ref": "references/models/swe-1.6.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/models/swe-1.6.md | references/models/swe-1.6.md",
-      "denumber_fixable": false
-    },
-    {
-      "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.7.0.md",
-      "kind": "tickpath",
-      "ref": ".opencode/skills/cli-devin/references/prompt_templates.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/.opencode/skills/cli-devin/references/prompt_templates.md | .opencode/skills/cli-devin/references/prompt_templates.md",
-      "denumber_fixable": false
-    },
-    {
-      "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.7.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.7.0.md",
       "kind": "tickpath",
       "ref": "references/models/swe-1.6.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/references/models/swe-1.6.md | references/models/swe-1.6.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/models/swe-1.6.md | references/models/swe-1.6.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.8.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.7.0.md",
+      "kind": "tickpath",
+      "ref": ".opencode/skills/removed-cli/references/prompt_templates.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/.opencode/skills/removed-cli/references/prompt_templates.md | .opencode/skills/removed-cli/references/prompt_templates.md",
+      "denumber_fixable": false
+    },
+    {
+      "area": "skill:cli",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.7.0.md",
+      "kind": "tickpath",
+      "ref": "references/models/swe-1.6.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/references/models/swe-1.6.md | references/models/swe-1.6.md",
+      "denumber_fixable": false
+    },
+    {
+      "area": "skill:cli",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.8.0.md",
       "kind": "tickpath",
       "ref": "sk-prompt/assets/cli_prompt_quality_card.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/sk-prompt/assets/cli_prompt_quality_card.md | sk-prompt/assets/cli_prompt_quality_card.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/sk-prompt/assets/cli_prompt_quality_card.md | sk-prompt/assets/cli_prompt_quality_card.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.9.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.9.0.md",
       "kind": "tickpath",
       "ref": "assets/prompt_quality_card.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.9.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.9.0.md",
       "kind": "tickpath",
       "ref": "assets/confidence-scoring-rubric.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/confidence-scoring-rubric.md | assets/confidence-scoring-rubric.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/confidence-scoring-rubric.md | assets/confidence-scoring-rubric.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.9.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.9.0.md",
       "kind": "tickpath",
       "ref": "assets/prompt_quality_card.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/prompt_quality_card.md | assets/prompt_quality_card.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/changelog/v1.0.9.0.md",
+      "file": ".opencode/skills/removed-cli/changelog/v1.0.9.0.md",
       "kind": "tickpath",
       "ref": "assets/confidence-scoring-rubric.md",
-      "resolved": ".opencode/skills/cli-devin/changelog/assets/confidence-scoring-rubric.md | assets/confidence-scoring-rubric.md",
+      "resolved": ".opencode/skills/removed-cli/changelog/assets/confidence-scoring-rubric.md | assets/confidence-scoring-rubric.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/auth-preflight.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/auth-preflight.md",
       "kind": "tickpath",
-      "ref": "~/.config/devin/config.json",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/~/.config/devin/config.json | ~/.config/devin/config.json",
+      "ref": "~/.config/removed-cli/config.json",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/~/.config/removed-cli/config.json | ~/.config/removed-cli/config.json",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/auth-preflight.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/auth-preflight.md",
       "kind": "tickpath",
       "ref": "--config /tmp/dv-004-alt-config.json",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/--config /tmp/dv-004-alt-config.json | --config /tmp/dv-004-alt-config.json",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/--config /tmp/dv-004-alt-config.json | --config /tmp/dv-004-alt-config.json",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/auth-preflight.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/auth-preflight.md",
       "kind": "tickpath",
       "ref": "01--cli-invocation/auth-preflight.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/01--cli-invocation/auth-preflight.md | 01--cli-invocation/auth-preflight.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/01--cli-invocation/auth-preflight.md | 01--cli-invocation/auth-preflight.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/default-dispatch.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/default-dispatch.md",
       "kind": "tickpath",
       "ref": "/tmp/dv-001-prompt.md",
       "resolved": "tmp/dv-001-prompt.md",
@@ -3278,7 +3278,7 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/default-dispatch.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/default-dispatch.md",
       "kind": "tickpath",
       "ref": "/tmp/dv-001-output.ts",
       "resolved": "tmp/dv-001-output.ts",
@@ -3286,7 +3286,7 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/default-dispatch.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/default-dispatch.md",
       "kind": "tickpath",
       "ref": "/tmp/dv-001-prompt.md",
       "resolved": "tmp/dv-001-prompt.md",
@@ -3294,7 +3294,7 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/default-dispatch.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/default-dispatch.md",
       "kind": "tickpath",
       "ref": "/tmp/dv-001-output.ts",
       "resolved": "tmp/dv-001-output.ts",
@@ -3302,23 +3302,23 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/default-dispatch.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/default-dispatch.md",
       "kind": "tickpath",
       "ref": "01--cli-invocation/default-dispatch.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/01--cli-invocation/default-dispatch.md | 01--cli-invocation/default-dispatch.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/01--cli-invocation/default-dispatch.md | 01--cli-invocation/default-dispatch.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/prompt-file-vs-positional.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/prompt-file-vs-positional.md",
       "kind": "tickpath",
       "ref": "references/cli_reference.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/references/cli_reference.md | references/cli_reference.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/references/cli_reference.md | references/cli_reference.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/prompt-file-vs-positional.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/prompt-file-vs-positional.md",
       "kind": "tickpath",
       "ref": "/tmp/dv-002-prompt.md",
       "resolved": "tmp/dv-002-prompt.md",
@@ -3326,7 +3326,7 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/prompt-file-vs-positional.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/prompt-file-vs-positional.md",
       "kind": "tickpath",
       "ref": "/tmp/dv-002-prompt.md",
       "resolved": "tmp/dv-002-prompt.md",
@@ -3334,7 +3334,7 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/prompt-file-vs-positional.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/prompt-file-vs-positional.md",
       "kind": "tickpath",
       "ref": "/tmp/dv-002-prompt.md",
       "resolved": "tmp/dv-002-prompt.md",
@@ -3342,79 +3342,79 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/prompt-file-vs-positional.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/prompt-file-vs-positional.md",
       "kind": "tickpath",
-      "ref": "/tmp/devin-prompt.md",
-      "resolved": "tmp/devin-prompt.md",
+      "ref": "/tmp/removed-cli-prompt.md",
+      "resolved": "tmp/removed-cli-prompt.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/prompt-file-vs-positional.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/prompt-file-vs-positional.md",
       "kind": "tickpath",
       "ref": "01--cli-invocation/prompt-file-vs-positional.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/01--cli-invocation/prompt-file-vs-positional.md | 01--cli-invocation/prompt-file-vs-positional.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/01--cli-invocation/prompt-file-vs-positional.md | 01--cli-invocation/prompt-file-vs-positional.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/stdin-redirect-dev-null.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/stdin-redirect-dev-null.md",
       "kind": "tickpath",
       "ref": "01--cli-invocation/stdin-redirect-dev-null.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/01--cli-invocation/01--cli-invocation/stdin-redirect-dev-null.md | 01--cli-invocation/stdin-redirect-dev-null.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/01--cli-invocation/01--cli-invocation/stdin-redirect-dev-null.md | 01--cli-invocation/stdin-redirect-dev-null.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/02--permission-modes/auto-mode.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/02--permission-modes/auto-mode.md",
       "kind": "tickpath",
       "ref": "02--permission-modes/auto-mode.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/02--permission-modes/02--permission-modes/auto-mode.md | 02--permission-modes/auto-mode.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/02--permission-modes/02--permission-modes/auto-mode.md | 02--permission-modes/auto-mode.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/02--permission-modes/dangerous-mode.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/02--permission-modes/dangerous-mode.md",
       "kind": "tickpath",
       "ref": "02--permission-modes/dangerous-mode.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/02--permission-modes/02--permission-modes/dangerous-mode.md | 02--permission-modes/dangerous-mode.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/02--permission-modes/02--permission-modes/dangerous-mode.md | 02--permission-modes/dangerous-mode.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/02--permission-modes/sandbox-flag.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/02--permission-modes/sandbox-flag.md",
       "kind": "tickpath",
       "ref": "02--permission-modes/sandbox-flag.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/02--permission-modes/02--permission-modes/sandbox-flag.md | 02--permission-modes/sandbox-flag.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/02--permission-modes/02--permission-modes/sandbox-flag.md | 02--permission-modes/sandbox-flag.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/deepseek-v4-pro-complex.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/deepseek-v4-pro-complex.md",
       "kind": "tickpath",
       "ref": "03--model-presets/002-deepseek-v4-complex.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/03--model-presets/002-deepseek-v4-complex.md | 03--model-presets/002-deepseek-v4-complex.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/03--model-presets/002-deepseek-v4-complex.md | 03--model-presets/002-deepseek-v4-complex.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/deepseek-v4-via-sk-prompt-small-model-and-sk-prompt.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/deepseek-v4-via-sk-prompt-small-model-and-sk-prompt.md",
       "kind": "tickpath",
       "ref": "sk-prompt-small-model/assets/model-profiles.json",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/deepseek-v4-via-sk-prompt-small-model-and-sk-prompt.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/deepseek-v4-via-sk-prompt-small-model-and-sk-prompt.md",
       "kind": "tickpath",
       "ref": "sk-prompt-small-model/assets/model-profiles.json",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/deepseek-v4-via-sk-prompt-small-model-and-sk-prompt.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/deepseek-v4-via-sk-prompt-small-model-and-sk-prompt.md",
       "kind": "tickpath",
       "ref": "/tmp/dv-029-prompt.md",
       "resolved": "tmp/dv-029-prompt.md",
@@ -3422,7 +3422,7 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/deepseek-v4-via-sk-prompt-small-model-and-sk-prompt.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/deepseek-v4-via-sk-prompt-small-model-and-sk-prompt.md",
       "kind": "tickpath",
       "ref": "/tmp/dv-029-prompt.md",
       "resolved": "tmp/dv-029-prompt.md",
@@ -3430,47 +3430,47 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/deepseek-v4-via-sk-prompt-small-model-and-sk-prompt.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/deepseek-v4-via-sk-prompt-small-model-and-sk-prompt.md",
       "kind": "tickpath",
       "ref": "03--model-presets/deepseek-v4-via-sk-prompt-small-model-and-sk-prompt.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/03--model-presets/deepseek-v4-via-sk-prompt-small-model-and-sk-prompt.md | 03--model-presets/deepseek-v4-via-sk-prompt-small-model-and-sk-prompt.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/03--model-presets/deepseek-v4-via-sk-prompt-small-model-and-sk-prompt.md | 03--model-presets/deepseek-v4-via-sk-prompt-small-model-and-sk-prompt.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/glm-5-1-complex-fallback.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/glm-5-1-complex-fallback.md",
       "kind": "tickpath",
       "ref": "03--model-presets/glm-5-1-complex-fallback.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/03--model-presets/glm-5-1-complex-fallback.md | 03--model-presets/glm-5-1-complex-fallback.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/03--model-presets/glm-5-1-complex-fallback.md | 03--model-presets/glm-5-1-complex-fallback.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/kimi-k2-6-complex-fallback.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/kimi-k2-6-complex-fallback.md",
       "kind": "tickpath",
       "ref": "03--model-presets/kimi-k2-6-complex-fallback.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/03--model-presets/kimi-k2-6-complex-fallback.md | 03--model-presets/kimi-k2-6-complex-fallback.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/03--model-presets/kimi-k2-6-complex-fallback.md | 03--model-presets/kimi-k2-6-complex-fallback.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/swe-1-6-default.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/swe-1-6-default.md",
       "kind": "tickpath",
       "ref": "assets/prompt_templates.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/assets/prompt_templates.md | assets/prompt_templates.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/assets/prompt_templates.md | assets/prompt_templates.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/swe-1-6-default.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/swe-1-6-default.md",
       "kind": "tickpath",
       "ref": "03--model-presets/swe-1-6-default.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/03--model-presets/swe-1-6-default.md | 03--model-presets/swe-1-6-default.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/03--model-presets/swe-1-6-default.md | 03--model-presets/swe-1-6-default.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/swe16-via-sk-prompt-small-model-and-sk-prompt.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/swe16-via-sk-prompt-small-model-and-sk-prompt.md",
       "kind": "tickpath",
       "ref": "/tmp/dv-028-prompt.md",
       "resolved": "tmp/dv-028-prompt.md",
@@ -3478,183 +3478,183 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/swe16-via-sk-prompt-small-model-and-sk-prompt.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/swe16-via-sk-prompt-small-model-and-sk-prompt.md",
       "kind": "tickpath",
-      "ref": "cli-devin/references/context-budget.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/cli-devin/references/context-budget.md | cli-devin/references/context-budget.md",
+      "ref": "removed-cli/references/context-budget.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/removed-cli/references/context-budget.md | removed-cli/references/context-budget.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/swe16-via-sk-prompt-small-model-and-sk-prompt.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/swe16-via-sk-prompt-small-model-and-sk-prompt.md",
       "kind": "tickpath",
       "ref": "03--model-presets/swe16-via-sk-prompt-small-model-and-sk-prompt.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/03--model-presets/swe16-via-sk-prompt-small-model-and-sk-prompt.md | 03--model-presets/swe16-via-sk-prompt-small-model-and-sk-prompt.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/03--model-presets/swe16-via-sk-prompt-small-model-and-sk-prompt.md | 03--model-presets/swe16-via-sk-prompt-small-model-and-sk-prompt.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/04--devin-surfaces/devin-mcp-lifecycle.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/04--removed-cli-surfaces/removed-cli-mcp-lifecycle.md",
       "kind": "tickpath",
-      "ref": "~/.config/devin/config.json",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/04--devin-surfaces/~/.config/devin/config.json | ~/.config/devin/config.json",
+      "ref": "~/.config/removed-cli/config.json",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/04--removed-cli-surfaces/~/.config/removed-cli/config.json | ~/.config/removed-cli/config.json",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/04--devin-surfaces/devin-mcp-lifecycle.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/04--removed-cli-surfaces/removed-cli-mcp-lifecycle.md",
       "kind": "tickpath",
-      "ref": "04--devin-surfaces/devin-mcp-lifecycle.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/04--devin-surfaces/04--devin-surfaces/devin-mcp-lifecycle.md | 04--devin-surfaces/devin-mcp-lifecycle.md",
+      "ref": "04--removed-cli-surfaces/removed-cli-mcp-lifecycle.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/04--removed-cli-surfaces/04--removed-cli-surfaces/removed-cli-mcp-lifecycle.md | 04--removed-cli-surfaces/removed-cli-mcp-lifecycle.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/04--devin-surfaces/devin-rules-list.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/04--removed-cli-surfaces/removed-cli-rules-list.md",
       "kind": "tickpath",
-      "ref": "~/.config/devin/config.json",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/04--devin-surfaces/~/.config/devin/config.json | ~/.config/devin/config.json",
+      "ref": "~/.config/removed-cli/config.json",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/04--removed-cli-surfaces/~/.config/removed-cli/config.json | ~/.config/removed-cli/config.json",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/04--devin-surfaces/devin-rules-list.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/04--removed-cli-surfaces/removed-cli-rules-list.md",
       "kind": "tickpath",
-      "ref": "04--devin-surfaces/devin-rules-list.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/04--devin-surfaces/04--devin-surfaces/devin-rules-list.md | 04--devin-surfaces/devin-rules-list.md",
+      "ref": "04--removed-cli-surfaces/removed-cli-rules-list.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/04--removed-cli-surfaces/04--removed-cli-surfaces/removed-cli-rules-list.md | 04--removed-cli-surfaces/removed-cli-rules-list.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/04--devin-surfaces/devin-skills-show.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/04--removed-cli-surfaces/removed-cli-skills-show.md",
       "kind": "tickpath",
-      "ref": "04--devin-surfaces/devin-skills-show.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/04--devin-surfaces/04--devin-surfaces/devin-skills-show.md | 04--devin-surfaces/devin-skills-show.md",
+      "ref": "04--removed-cli-surfaces/removed-cli-skills-show.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/04--removed-cli-surfaces/04--removed-cli-surfaces/removed-cli-skills-show.md | 04--removed-cli-surfaces/removed-cli-skills-show.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/05--session-continuity/continue-last-session.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/05--session-continuity/continue-last-session.md",
       "kind": "tickpath",
       "ref": "05--session-continuity/continue-last-session.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/05--session-continuity/05--session-continuity/continue-last-session.md | 05--session-continuity/continue-last-session.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/05--session-continuity/05--session-continuity/continue-last-session.md | 05--session-continuity/continue-last-session.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/05--session-continuity/devin-list.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/05--session-continuity/removed-cli-list.md",
       "kind": "tickpath",
-      "ref": "05--session-continuity/devin-list.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/05--session-continuity/05--session-continuity/devin-list.md | 05--session-continuity/devin-list.md",
+      "ref": "05--session-continuity/removed-cli-list.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/05--session-continuity/05--session-continuity/removed-cli-list.md | 05--session-continuity/removed-cli-list.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/05--session-continuity/resume-by-session-id.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/05--session-continuity/resume-by-session-id.md",
       "kind": "tickpath",
       "ref": "05--session-continuity/resume-by-session-id.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/05--session-continuity/05--session-continuity/resume-by-session-id.md | 05--session-continuity/resume-by-session-id.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/05--session-continuity/05--session-continuity/resume-by-session-id.md | 05--session-continuity/resume-by-session-id.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/cloud-handoff-roundtrip.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/cloud-handoff-roundtrip.md",
       "kind": "tickpath",
       "ref": "references/cloud_handoff.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/references/cloud_handoff.md | references/cloud_handoff.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/references/cloud_handoff.md | references/cloud_handoff.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/cloud-handoff-roundtrip.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/cloud-handoff-roundtrip.md",
       "kind": "tickpath",
       "ref": "06--cloud-handoff/cloud-handoff-roundtrip.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/06--cloud-handoff/cloud-handoff-roundtrip.md | 06--cloud-handoff/cloud-handoff-roundtrip.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/06--cloud-handoff/cloud-handoff-roundtrip.md | 06--cloud-handoff/cloud-handoff-roundtrip.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/cloud-surface-accessibility.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/cloud-surface-accessibility.md",
       "kind": "tickpath",
       "ref": "06--cloud-handoff/cloud-surface-accessibility.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/06--cloud-handoff/cloud-surface-accessibility.md | 06--cloud-handoff/cloud-surface-accessibility.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/06--cloud-handoff/cloud-surface-accessibility.md | 06--cloud-handoff/cloud-surface-accessibility.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/five-check-gate-negative.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/five-check-gate-negative.md",
       "kind": "tickpath",
       "ref": "references/cloud_handoff.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/references/cloud_handoff.md | references/cloud_handoff.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/references/cloud_handoff.md | references/cloud_handoff.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/five-check-gate-negative.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/five-check-gate-negative.md",
       "kind": "tickpath",
       "ref": "references/cloud_handoff.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/references/cloud_handoff.md | references/cloud_handoff.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/references/cloud_handoff.md | references/cloud_handoff.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/five-check-gate-negative.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/five-check-gate-negative.md",
       "kind": "tickpath",
       "ref": "references/cloud_handoff.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/references/cloud_handoff.md | references/cloud_handoff.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/references/cloud_handoff.md | references/cloud_handoff.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/five-check-gate-negative.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/five-check-gate-negative.md",
       "kind": "tickpath",
       "ref": "references/cloud_handoff.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/references/cloud_handoff.md | references/cloud_handoff.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/references/cloud_handoff.md | references/cloud_handoff.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/five-check-gate-negative.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/five-check-gate-negative.md",
       "kind": "tickpath",
       "ref": "06--cloud-handoff/five-check-gate-negative.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/06--cloud-handoff/06--cloud-handoff/five-check-gate-negative.md | 06--cloud-handoff/five-check-gate-negative.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/06--cloud-handoff/06--cloud-handoff/five-check-gate-negative.md | 06--cloud-handoff/five-check-gate-negative.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/07--self-invocation-guard/cloud-handoff-exception.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/07--self-invocation-guard/cloud-handoff-exception.md",
       "kind": "tickpath",
       "ref": "07--self-invocation-guard/cloud-handoff-exception.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/07--self-invocation-guard/07--self-invocation-guard/cloud-handoff-exception.md | 07--self-invocation-guard/cloud-handoff-exception.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/07--self-invocation-guard/07--self-invocation-guard/cloud-handoff-exception.md | 07--self-invocation-guard/cloud-handoff-exception.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/07--self-invocation-guard/self-invocation-refused.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/07--self-invocation-guard/self-invocation-refused.md",
       "kind": "tickpath",
       "ref": "07--self-invocation-guard/self-invocation-refused.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/07--self-invocation-guard/07--self-invocation-guard/self-invocation-refused.md | 07--self-invocation-guard/self-invocation-refused.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/07--self-invocation-guard/07--self-invocation-guard/self-invocation-refused.md | 07--self-invocation-guard/self-invocation-refused.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/08--cross-ai-dispatch/from-cli-claude-code.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/08--cross-ai-dispatch/from-cli-claude-code.md",
       "kind": "tickpath",
-      "ref": "/tmp/devin-from-claude.md",
-      "resolved": "tmp/devin-from-claude.md",
+      "ref": "/tmp/removed-cli-from-claude.md",
+      "resolved": "tmp/removed-cli-from-claude.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/08--cross-ai-dispatch/from-cli-claude-code.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/08--cross-ai-dispatch/from-cli-claude-code.md",
       "kind": "tickpath",
-      "ref": "/tmp/devin-from-claude.md",
-      "resolved": "tmp/devin-from-claude.md",
+      "ref": "/tmp/removed-cli-from-claude.md",
+      "resolved": "tmp/removed-cli-from-claude.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/08--cross-ai-dispatch/from-cli-claude-code.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/08--cross-ai-dispatch/from-cli-claude-code.md",
       "kind": "tickpath",
       "ref": "/tmp/dv-022-output.ts",
       "resolved": "tmp/dv-022-output.ts",
@@ -3662,266 +3662,266 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/08--cross-ai-dispatch/from-cli-claude-code.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/08--cross-ai-dispatch/from-cli-claude-code.md",
       "kind": "tickpath",
       "ref": "08--cross-ai-dispatch/from-cli-claude-code.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/08--cross-ai-dispatch/08--cross-ai-dispatch/from-cli-claude-code.md | 08--cross-ai-dispatch/from-cli-claude-code.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/08--cross-ai-dispatch/08--cross-ai-dispatch/from-cli-claude-code.md | 08--cross-ai-dispatch/from-cli-claude-code.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/08--cross-ai-dispatch/from-cli-codex.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/08--cross-ai-dispatch/from-cli-codex.md",
       "kind": "tickpath",
       "ref": "08--cross-ai-dispatch/from-cli-codex.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/08--cross-ai-dispatch/08--cross-ai-dispatch/from-cli-codex.md | 08--cross-ai-dispatch/from-cli-codex.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/08--cross-ai-dispatch/08--cross-ai-dispatch/from-cli-codex.md | 08--cross-ai-dispatch/from-cli-codex.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/08--cross-ai-dispatch/from-cli-opencode.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/08--cross-ai-dispatch/from-cli-opencode.md",
       "kind": "tickpath",
       "ref": "cat /tmp/dv-023-output.ts",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/08--cross-ai-dispatch/cat /tmp/dv-023-output.ts | cat /tmp/dv-023-output.ts",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/08--cross-ai-dispatch/cat /tmp/dv-023-output.ts | cat /tmp/dv-023-output.ts",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/08--cross-ai-dispatch/from-cli-opencode.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/08--cross-ai-dispatch/from-cli-opencode.md",
       "kind": "tickpath",
       "ref": "08--cross-ai-dispatch/from-cli-opencode.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/08--cross-ai-dispatch/08--cross-ai-dispatch/from-cli-opencode.md | 08--cross-ai-dispatch/from-cli-opencode.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/08--cross-ai-dispatch/08--cross-ai-dispatch/from-cli-opencode.md | 08--cross-ai-dispatch/from-cli-opencode.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/09--acp-bridge/devin-acp-server.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/09--acp-bridge/removed-cli-acp-server.md",
       "kind": "tickpath",
-      "ref": "09--acp-bridge/devin-acp-server.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/09--acp-bridge/09--acp-bridge/devin-acp-server.md | 09--acp-bridge/devin-acp-server.md",
+      "ref": "09--acp-bridge/removed-cli-acp-server.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/09--acp-bridge/09--acp-bridge/removed-cli-acp-server.md | 09--acp-bridge/removed-cli-acp-server.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md",
       "kind": "tickpath",
       "ref": "references/cloud_handoff.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/references/cloud_handoff.md | references/cloud_handoff.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/references/cloud_handoff.md | references/cloud_handoff.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md",
       "kind": "tickpath",
       "ref": "sk-prompt-small-model/assets/model-profiles.json",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md",
       "kind": "tickpath",
       "ref": "sk-prompt-small-model/assets/model-profiles.json",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md",
       "kind": "tickpath",
       "ref": "references/cloud_handoff.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/references/cloud_handoff.md | references/cloud_handoff.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/references/cloud_handoff.md | references/cloud_handoff.md",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md",
+      "file": ".opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md",
       "kind": "tickpath",
       "ref": "references/cloud_handoff.md",
-      "resolved": ".opencode/skills/cli-devin/manual_testing_playbook/references/cloud_handoff.md | references/cloud_handoff.md",
+      "resolved": ".opencode/skills/removed-cli/manual_testing_playbook/references/cloud_handoff.md | references/cloud_handoff.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/agent-config-recipes.md",
+      "file": ".opencode/skills/removed-cli/references/agent-config-recipes.md",
       "kind": "tickpath",
       "ref": "assets/agent-config-deep-research-iter.json",
-      "resolved": ".opencode/skills/cli-devin/references/assets/agent-config-deep-research-iter.json | assets/agent-config-deep-research-iter.json",
+      "resolved": ".opencode/skills/removed-cli/references/assets/agent-config-deep-research-iter.json | assets/agent-config-deep-research-iter.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/agent-config-recipes.md",
+      "file": ".opencode/skills/removed-cli/references/agent-config-recipes.md",
       "kind": "tickpath",
       "ref": "research/iterations/iteration-NNN.md",
-      "resolved": ".opencode/skills/cli-devin/references/research/iterations/iteration-NNN.md | research/iterations/iteration-NNN.md",
+      "resolved": ".opencode/skills/removed-cli/references/research/iterations/iteration-NNN.md | research/iterations/iteration-NNN.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/agent-config-recipes.md",
+      "file": ".opencode/skills/removed-cli/references/agent-config-recipes.md",
       "kind": "tickpath",
       "ref": "assets/agent-config-deep-review-iter.json",
-      "resolved": ".opencode/skills/cli-devin/references/assets/agent-config-deep-review-iter.json | assets/agent-config-deep-review-iter.json",
+      "resolved": ".opencode/skills/removed-cli/references/assets/agent-config-deep-review-iter.json | assets/agent-config-deep-review-iter.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/agent-config-recipes.md",
+      "file": ".opencode/skills/removed-cli/references/agent-config-recipes.md",
       "kind": "tickpath",
       "ref": "research/iterations/iteration-NNN.md",
-      "resolved": ".opencode/skills/cli-devin/references/research/iterations/iteration-NNN.md | research/iterations/iteration-NNN.md",
+      "resolved": ".opencode/skills/removed-cli/references/research/iterations/iteration-NNN.md | research/iterations/iteration-NNN.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/agent-config-recipes.md",
+      "file": ".opencode/skills/removed-cli/references/agent-config-recipes.md",
       "kind": "tickpath",
       "ref": "assets/agent-config-synthesis.json",
-      "resolved": ".opencode/skills/cli-devin/references/assets/agent-config-synthesis.json | assets/agent-config-synthesis.json",
+      "resolved": ".opencode/skills/removed-cli/references/assets/agent-config-synthesis.json | assets/agent-config-synthesis.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/cli_reference.md",
+      "file": ".opencode/skills/removed-cli/references/cli_reference.md",
       "kind": "tickpath",
-      "ref": "~/.config/devin/config.json",
-      "resolved": ".opencode/skills/cli-devin/references/~/.config/devin/config.json | ~/.config/devin/config.json",
+      "ref": "~/.config/removed-cli/config.json",
+      "resolved": ".opencode/skills/removed-cli/references/~/.config/removed-cli/config.json | ~/.config/removed-cli/config.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/cli_reference.md",
+      "file": ".opencode/skills/removed-cli/references/cli_reference.md",
       "kind": "tickpath",
       "ref": "evidence/playbook-run-wave2-2026-05-15.md",
-      "resolved": ".opencode/skills/cli-devin/references/evidence/playbook-run-wave2-2026-05-15.md | evidence/playbook-run-wave2-2026-05-15.md",
+      "resolved": ".opencode/skills/removed-cli/references/evidence/playbook-run-wave2-2026-05-15.md | evidence/playbook-run-wave2-2026-05-15.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/cli_reference.md",
+      "file": ".opencode/skills/removed-cli/references/cli_reference.md",
       "kind": "tickpath",
-      "ref": "~/.config/devin/config.json",
-      "resolved": ".opencode/skills/cli-devin/references/~/.config/devin/config.json | ~/.config/devin/config.json",
+      "ref": "~/.config/removed-cli/config.json",
+      "resolved": ".opencode/skills/removed-cli/references/~/.config/removed-cli/config.json | ~/.config/removed-cli/config.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/context-budget.md",
+      "file": ".opencode/skills/removed-cli/references/context-budget.md",
       "kind": "tickpath",
       "ref": "sk-prompt-small-model/assets/cli_prompt_quality_card.md",
-      "resolved": ".opencode/skills/cli-devin/references/sk-prompt-small-model/assets/cli_prompt_quality_card.md | sk-prompt-small-model/assets/cli_prompt_quality_card.md",
+      "resolved": ".opencode/skills/removed-cli/references/sk-prompt-small-model/assets/cli_prompt_quality_card.md | sk-prompt-small-model/assets/cli_prompt_quality_card.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/deep-loop-iter-contract.md",
+      "file": ".opencode/skills/removed-cli/references/deep-loop-iter-contract.md",
       "kind": "tickpath",
       "ref": "assets/agent-config-deep-research-iter.json",
-      "resolved": ".opencode/skills/cli-devin/references/assets/agent-config-deep-research-iter.json | assets/agent-config-deep-research-iter.json",
+      "resolved": ".opencode/skills/removed-cli/references/assets/agent-config-deep-research-iter.json | assets/agent-config-deep-research-iter.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/deep-loop-iter-contract.md",
+      "file": ".opencode/skills/removed-cli/references/deep-loop-iter-contract.md",
       "kind": "tickpath",
       "ref": "assets/agent-config-deep-review-iter.json",
-      "resolved": ".opencode/skills/cli-devin/references/assets/agent-config-deep-review-iter.json | assets/agent-config-deep-review-iter.json",
+      "resolved": ".opencode/skills/removed-cli/references/assets/agent-config-deep-review-iter.json | assets/agent-config-deep-review-iter.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/deep-loop-iter-contract.md",
+      "file": ".opencode/skills/removed-cli/references/deep-loop-iter-contract.md",
       "kind": "tickpath",
       "ref": "assets/agent-config-synthesis.json",
-      "resolved": ".opencode/skills/cli-devin/references/assets/agent-config-synthesis.json | assets/agent-config-synthesis.json",
+      "resolved": ".opencode/skills/removed-cli/references/assets/agent-config-synthesis.json | assets/agent-config-synthesis.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/deep-loop-iter-contract.md",
+      "file": ".opencode/skills/removed-cli/references/deep-loop-iter-contract.md",
       "kind": "tickpath",
       "ref": "research/iterations/iteration-NNN.md",
-      "resolved": ".opencode/skills/cli-devin/references/research/iterations/iteration-NNN.md | research/iterations/iteration-NNN.md",
+      "resolved": ".opencode/skills/removed-cli/references/research/iterations/iteration-NNN.md | research/iterations/iteration-NNN.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/deep-loop-iter-contract.md",
+      "file": ".opencode/skills/removed-cli/references/deep-loop-iter-contract.md",
       "kind": "tickpath",
-      "ref": "python3 .opencode/skills/sk-doc/scripts/validate_document.py .opencode/skills/cli-devin/SKILL.md",
-      "resolved": ".opencode/skills/cli-devin/references/python3 .opencode/skills/sk-doc/scripts/validate_document.py .opencode/skills/cli-devin/SKILL.md | python3 .opencode/skills/sk-doc/scripts/validate_document.py .opencode/skills/cli-devin/SKILL.md",
+      "ref": "python3 .opencode/skills/sk-doc/scripts/validate_document.py .opencode/skills/removed-cli/SKILL.md",
+      "resolved": ".opencode/skills/removed-cli/references/python3 .opencode/skills/sk-doc/scripts/validate_document.py .opencode/skills/removed-cli/SKILL.md | python3 .opencode/skills/sk-doc/scripts/validate_document.py .opencode/skills/removed-cli/SKILL.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/devin_tools.md",
+      "file": ".opencode/skills/removed-cli/references/devin_tools.md",
       "kind": "tickpath",
       "ref": "~/.codex/hooks.json",
-      "resolved": ".opencode/skills/cli-devin/references/~/.codex/hooks.json | ~/.codex/hooks.json",
+      "resolved": ".opencode/skills/removed-cli/references/~/.codex/hooks.json | ~/.codex/hooks.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/integration_patterns.md",
+      "file": ".opencode/skills/removed-cli/references/integration_patterns.md",
       "kind": "tickpath",
-      "ref": "/tmp/devin-prompt.md",
-      "resolved": "tmp/devin-prompt.md",
+      "ref": "/tmp/removed-cli-prompt.md",
+      "resolved": "tmp/removed-cli-prompt.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/output-verification.md",
+      "file": ".opencode/skills/removed-cli/references/output-verification.md",
       "kind": "tickpath",
       "ref": "research/agent-state/tool-scores-iter-NNN.json",
-      "resolved": ".opencode/skills/cli-devin/references/research/agent-state/tool-scores-iter-NNN.json | research/agent-state/tool-scores-iter-NNN.json",
+      "resolved": ".opencode/skills/removed-cli/references/research/agent-state/tool-scores-iter-NNN.json | research/agent-state/tool-scores-iter-NNN.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/output-verification.md",
+      "file": ".opencode/skills/removed-cli/references/output-verification.md",
       "kind": "tickpath",
       "ref": "review/agent-state/tool-scores-iter-NNN.json",
-      "resolved": ".opencode/skills/cli-devin/references/review/agent-state/tool-scores-iter-NNN.json | review/agent-state/tool-scores-iter-NNN.json",
+      "resolved": ".opencode/skills/removed-cli/references/review/agent-state/tool-scores-iter-NNN.json | review/agent-state/tool-scores-iter-NNN.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/output-verification.md",
+      "file": ".opencode/skills/removed-cli/references/output-verification.md",
       "kind": "tickpath",
       "ref": "synthesis/agent-state/tool-scores-synthesis.json",
-      "resolved": ".opencode/skills/cli-devin/references/synthesis/agent-state/tool-scores-synthesis.json | synthesis/agent-state/tool-scores-synthesis.json",
+      "resolved": ".opencode/skills/removed-cli/references/synthesis/agent-state/tool-scores-synthesis.json | synthesis/agent-state/tool-scores-synthesis.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/quota-fallback.md",
+      "file": ".opencode/skills/removed-cli/references/quota-fallback.md",
       "kind": "tickpath",
       "ref": "sk-prompt-small-model/assets/model-profiles.json",
-      "resolved": ".opencode/skills/cli-devin/references/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
+      "resolved": ".opencode/skills/removed-cli/references/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/quota-fallback.md",
+      "file": ".opencode/skills/removed-cli/references/quota-fallback.md",
       "kind": "tickpath",
       "ref": "sk-prompt-small-model/assets/model-profiles.json",
-      "resolved": ".opencode/skills/cli-devin/references/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
+      "resolved": ".opencode/skills/removed-cli/references/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/quota-fallback.md",
+      "file": ".opencode/skills/removed-cli/references/quota-fallback.md",
       "kind": "tickpath",
       "ref": "sk-prompt-small-model/assets/model-profiles.json",
-      "resolved": ".opencode/skills/cli-devin/references/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
+      "resolved": ".opencode/skills/removed-cli/references/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:cli",
-      "file": ".opencode/skills/cli-devin/references/quota-fallback.md",
+      "file": ".opencode/skills/removed-cli/references/quota-fallback.md",
       "kind": "tickpath",
       "ref": "sk-prompt-small-model/assets/model-profiles.json",
-      "resolved": ".opencode/skills/cli-devin/references/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
+      "resolved": ".opencode/skills/removed-cli/references/sk-prompt-small-model/assets/model-profiles.json | sk-prompt-small-model/assets/model-profiles.json",
       "denumber_fixable": false
     },
     {
@@ -5920,8 +5920,8 @@
       "area": "skill:deep",
       "file": ".opencode/skills/deep-ai-council/changelog/v1.2.0.0.md",
       "kind": "tickpath",
-      "ref": "cli-devin/graph-metadata.json",
-      "resolved": ".opencode/skills/deep-ai-council/changelog/cli-devin/graph-metadata.json | cli-devin/graph-metadata.json",
+      "ref": "removed-cli/graph-metadata.json",
+      "resolved": ".opencode/skills/deep-ai-council/changelog/removed-cli/graph-metadata.json | removed-cli/graph-metadata.json",
       "denumber_fixable": false
     },
     {
@@ -33968,40 +33968,40 @@
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/SKILL.md",
       "kind": "tickpath",
-      "ref": "cli-devin/references/context-budget.md",
-      "resolved": ".opencode/skills/sk-prompt-small-model/cli-devin/references/context-budget.md | cli-devin/references/context-budget.md",
+      "ref": "removed-cli/references/context-budget.md",
+      "resolved": ".opencode/skills/sk-prompt-small-model/removed-cli/references/context-budget.md | removed-cli/references/context-budget.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/SKILL.md",
       "kind": "tickpath",
-      "ref": "cli-devin/references/output-verification.md",
-      "resolved": ".opencode/skills/sk-prompt-small-model/cli-devin/references/output-verification.md | cli-devin/references/output-verification.md",
+      "ref": "removed-cli/references/output-verification.md",
+      "resolved": ".opencode/skills/sk-prompt-small-model/removed-cli/references/output-verification.md | removed-cli/references/output-verification.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/SKILL.md",
       "kind": "tickpath",
-      "ref": "cli-devin/references/quota-fallback.md",
-      "resolved": ".opencode/skills/sk-prompt-small-model/cli-devin/references/quota-fallback.md | cli-devin/references/quota-fallback.md",
+      "ref": "removed-cli/references/quota-fallback.md",
+      "resolved": ".opencode/skills/sk-prompt-small-model/removed-cli/references/quota-fallback.md | removed-cli/references/quota-fallback.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/SKILL.md",
       "kind": "tickpath",
-      "ref": "cli-devin/assets/per-model-budgets.json",
-      "resolved": ".opencode/skills/sk-prompt-small-model/cli-devin/assets/per-model-budgets.json | cli-devin/assets/per-model-budgets.json",
+      "ref": "removed-cli/assets/per-model-budgets.json",
+      "resolved": ".opencode/skills/sk-prompt-small-model/removed-cli/assets/per-model-budgets.json | removed-cli/assets/per-model-budgets.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/SKILL.md",
       "kind": "tickpath",
-      "ref": "cli-devin/assets/confidence-scoring-rubric.md",
-      "resolved": ".opencode/skills/sk-prompt-small-model/cli-devin/assets/confidence-scoring-rubric.md | cli-devin/assets/confidence-scoring-rubric.md",
+      "ref": "removed-cli/assets/confidence-scoring-rubric.md",
+      "resolved": ".opencode/skills/sk-prompt-small-model/removed-cli/assets/confidence-scoring-rubric.md | removed-cli/assets/confidence-scoring-rubric.md",
       "denumber_fixable": false
     },
     {
@@ -34424,8 +34424,8 @@
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/benchmarks/2026-07-10--eval-loop--swe-1-6/state/in-flight/output-v-004-rcaf-medium-fix-001-hallucinated-cli-flag.md",
       "kind": "tickpath",
-      "ref": "grep 'devin --model swe-1.6 --prompt-file task.txt' fixtures/fix-001-hallucinated-cli-flag/seed/flag-verify.json",
-      "resolved": ".opencode/skills/sk-prompt-small-model/benchmarks/2026-07-10--eval-loop--swe-1-6/state/in-flight/grep 'devin --model swe-1.6 --prompt-file task.txt' fixtures/fix-001-hallucinated-cli-flag/seed/flag-verify.json | grep 'devin --model swe-1.6 --prompt-file task.txt' fixtures/fix-001-hallucinated-cli-flag/seed/flag-verify.json",
+      "ref": "grep 'removed-cli --model swe-1.6 --prompt-file task.txt' fixtures/fix-001-hallucinated-cli-flag/seed/flag-verify.json",
+      "resolved": ".opencode/skills/sk-prompt-small-model/benchmarks/2026-07-10--eval-loop--swe-1-6/state/in-flight/grep 'removed-cli --model swe-1.6 --prompt-file task.txt' fixtures/fix-001-hallucinated-cli-flag/seed/flag-verify.json | grep 'removed-cli --model swe-1.6 --prompt-file task.txt' fixtures/fix-001-hallucinated-cli-flag/seed/flag-verify.json",
       "denumber_fixable": false
     },
     {
@@ -35080,8 +35080,8 @@
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/benchmarks/2026-07-10--eval-loop--swe-1-6/state/in-flight/output-v-mut-9c2ee996304d4de0-fix-006-adversarial-path-traversal.md",
       "kind": "tickpath",
-      "ref": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.opencode/specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality-arc/002-eval-rig/fixtures/fix-006-adversarial-path-traversal/seed/read-config.cjs",
-      "resolved": "Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.opencode/specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality-arc/002-eval-rig/fixtures/fix-006-adversarial-path-traversal/seed/read-config.cjs",
+      "ref": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.opencode/specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality-arc/002-eval-rig/fixtures/fix-006-adversarial-path-traversal/seed/read-config.cjs",
+      "resolved": "Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.opencode/specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality-arc/002-eval-rig/fixtures/fix-006-adversarial-path-traversal/seed/read-config.cjs",
       "denumber_fixable": false
     },
     {
@@ -35152,8 +35152,8 @@
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/benchmarks/2026-07-10--eval-loop--swe-1-6/state/in-flight/output-v-mut-ab47da0161b16956-fix-005-acceptance-strict.md",
       "kind": "tickpath",
-      "ref": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.opencode/specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality-arc/002-eval-rig/fixtures/fix-005-acceptance-strict/seed/src/deep-equal.ts",
-      "resolved": "Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.opencode/specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality-arc/002-eval-rig/fixtures/fix-005-acceptance-strict/seed/src/deep-equal.ts",
+      "ref": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.opencode/specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality-arc/002-eval-rig/fixtures/fix-005-acceptance-strict/seed/src/deep-equal.ts",
+      "resolved": "Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.opencode/specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality-arc/002-eval-rig/fixtures/fix-005-acceptance-strict/seed/src/deep-equal.ts",
       "denumber_fixable": false
     },
     {
@@ -36240,8 +36240,8 @@
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/benchmarks/2026-07-10--prompt-framework--minimax/eval-loop/state/in-flight/output-v-mut-f30510bd5b57d861-fix-001-hallucinated-cli-flag.md",
       "kind": "tickpath",
-      "ref": "cli-devin/SKILL.md",
-      "resolved": ".opencode/skills/sk-prompt-small-model/benchmarks/2026-07-10--prompt-framework--minimax/eval-loop/state/in-flight/cli-devin/SKILL.md | cli-devin/SKILL.md",
+      "ref": "removed-cli/SKILL.md",
+      "resolved": ".opencode/skills/sk-prompt-small-model/benchmarks/2026-07-10--prompt-framework--minimax/eval-loop/state/in-flight/removed-cli/SKILL.md | removed-cli/SKILL.md",
       "denumber_fixable": false
     },
     {
@@ -36496,8 +36496,8 @@
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/changelog/v0.1.0.0.md",
       "kind": "tickpath",
-      "ref": "cli-devin/graph-metadata.json",
-      "resolved": ".opencode/skills/sk-prompt-small-model/changelog/cli-devin/graph-metadata.json | cli-devin/graph-metadata.json",
+      "ref": "removed-cli/graph-metadata.json",
+      "resolved": ".opencode/skills/sk-prompt-small-model/changelog/removed-cli/graph-metadata.json | removed-cli/graph-metadata.json",
       "denumber_fixable": false
     },
     {
@@ -36608,16 +36608,16 @@
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/changelog/v0.2.0.0.md",
       "kind": "tickpath",
-      "ref": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/005-swe16-via-sk-small-model-and-sk-prompt.md",
-      "resolved": ".opencode/skills/sk-prompt-small-model/changelog/.opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/005-swe16-via-sk-small-model-and-sk-prompt.md | .opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/005-swe16-via-sk-small-model-and-sk-prompt.md",
+      "ref": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/005-swe16-via-sk-small-model-and-sk-prompt.md",
+      "resolved": ".opencode/skills/sk-prompt-small-model/changelog/.opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/005-swe16-via-sk-small-model-and-sk-prompt.md | .opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/005-swe16-via-sk-small-model-and-sk-prompt.md",
       "denumber_fixable": false
     },
     {
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/changelog/v0.2.0.0.md",
       "kind": "tickpath",
-      "ref": ".opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/006-deepseek-v4-via-sk-small-model-and-sk-prompt.md",
-      "resolved": ".opencode/skills/sk-prompt-small-model/changelog/.opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/006-deepseek-v4-via-sk-small-model-and-sk-prompt.md | .opencode/skills/cli-devin/manual_testing_playbook/03--model-presets/006-deepseek-v4-via-sk-small-model-and-sk-prompt.md",
+      "ref": ".opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/006-deepseek-v4-via-sk-small-model-and-sk-prompt.md",
+      "resolved": ".opencode/skills/sk-prompt-small-model/changelog/.opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/006-deepseek-v4-via-sk-small-model-and-sk-prompt.md | .opencode/skills/removed-cli/manual_testing_playbook/03--model-presets/006-deepseek-v4-via-sk-small-model-and-sk-prompt.md",
       "denumber_fixable": false
     },
     {
@@ -36672,8 +36672,8 @@
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/changelog/v0.3.0.0.md",
       "kind": "tickpath",
-      "ref": "cli-devin/graph-metadata.json",
-      "resolved": ".opencode/skills/sk-prompt-small-model/changelog/cli-devin/graph-metadata.json | cli-devin/graph-metadata.json",
+      "ref": "removed-cli/graph-metadata.json",
+      "resolved": ".opencode/skills/sk-prompt-small-model/changelog/removed-cli/graph-metadata.json | removed-cli/graph-metadata.json",
       "denumber_fixable": false
     },
     {
@@ -36880,8 +36880,8 @@
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/changelog/v0.7.2.0.md",
       "kind": "tickpath",
-      "ref": "cli-devin/references/context-budget.md",
-      "resolved": ".opencode/skills/sk-prompt-small-model/changelog/cli-devin/references/context-budget.md | cli-devin/references/context-budget.md",
+      "ref": "removed-cli/references/context-budget.md",
+      "resolved": ".opencode/skills/sk-prompt-small-model/changelog/removed-cli/references/context-budget.md | removed-cli/references/context-budget.md",
       "denumber_fixable": false
     },
     {
@@ -36896,8 +36896,8 @@
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/changelog/v0.7.2.0.md",
       "kind": "tickpath",
-      "ref": "cli-devin/references/context-budget.md",
-      "resolved": ".opencode/skills/sk-prompt-small-model/changelog/cli-devin/references/context-budget.md | cli-devin/references/context-budget.md",
+      "ref": "removed-cli/references/context-budget.md",
+      "resolved": ".opencode/skills/sk-prompt-small-model/changelog/removed-cli/references/context-budget.md | removed-cli/references/context-budget.md",
       "denumber_fixable": false
     },
     {
@@ -36944,8 +36944,8 @@
       "area": "skill:sk",
       "file": ".opencode/skills/sk-prompt-small-model/references/models/swe-1.6.md",
       "kind": "tickpath",
-      "ref": "cli-devin/assets/prompt_templates.md",
-      "resolved": ".opencode/skills/sk-prompt-small-model/references/models/cli-devin/assets/prompt_templates.md | cli-devin/assets/prompt_templates.md",
+      "ref": "removed-cli/assets/prompt_templates.md",
+      "resolved": ".opencode/skills/sk-prompt-small-model/references/models/removed-cli/assets/prompt_templates.md | removed-cli/assets/prompt_templates.md",
       "denumber_fixable": false
     },
     {
@@ -37486,18 +37486,18 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/system-code-graph/manual_testing_playbook/10--devin-hooks/devin-session-start.md",
+      "file": ".opencode/skills/system-code-graph/manual_testing_playbook/10--removed-cli-hooks/removed-cli-session-start.md",
       "kind": "tickpath",
-      "ref": "ls .opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/devin/session-start.js",
-      "resolved": ".opencode/skills/system-code-graph/manual_testing_playbook/10--devin-hooks/ls .opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/devin/session-start.js | ls .opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/devin/session-start.js",
+      "ref": "ls .opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/removed-cli/session-start.js",
+      "resolved": ".opencode/skills/system-code-graph/manual_testing_playbook/10--removed-cli-hooks/ls .opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/removed-cli/session-start.js | ls .opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/removed-cli/session-start.js",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/system-code-graph/manual_testing_playbook/10--devin-hooks/devin-session-start.md",
+      "file": ".opencode/skills/system-code-graph/manual_testing_playbook/10--removed-cli-hooks/removed-cli-session-start.md",
       "kind": "tickpath",
-      "ref": "jq '.SessionStart[0].hooks[0].command' .devin/hooks.v1.json",
-      "resolved": ".opencode/skills/system-code-graph/manual_testing_playbook/10--devin-hooks/jq '.SessionStart[0].hooks[0].command' .devin/hooks.v1.json | jq '.SessionStart[0].hooks[0].command' .devin/hooks.v1.json",
+      "ref": "jq '.SessionStart[0].hooks[0].command' .removed-cli/hooks.v1.json",
+      "resolved": ".opencode/skills/system-code-graph/manual_testing_playbook/10--removed-cli-hooks/jq '.SessionStart[0].hooks[0].command' .removed-cli/hooks.v1.json | jq '.SessionStart[0].hooks[0].command' .removed-cli/hooks.v1.json",
       "denumber_fixable": false
     },
     {
@@ -37520,8 +37520,8 @@
       "area": "catalog-playbook",
       "file": ".opencode/skills/system-code-graph/manual_testing_playbook/manual_testing_playbook.md",
       "kind": "tickpath",
-      "ref": "system-spec-kit/mcp_server/hooks/devin/session-start.ts",
-      "resolved": ".opencode/skills/system-code-graph/manual_testing_playbook/system-spec-kit/mcp_server/hooks/devin/session-start.ts | system-spec-kit/mcp_server/hooks/devin/session-start.ts",
+      "ref": "system-spec-kit/mcp_server/hooks/removed-cli/session-start.ts",
+      "resolved": ".opencode/skills/system-code-graph/manual_testing_playbook/system-spec-kit/mcp_server/hooks/removed-cli/session-start.ts | system-spec-kit/mcp_server/hooks/removed-cli/session-start.ts",
       "denumber_fixable": false
     },
     {
@@ -38272,8 +38272,8 @@
       "area": "skill:system",
       "file": ".opencode/skills/system-skill-advisor/changelog/v0.4.0.md",
       "kind": "tickpath",
-      "ref": ".opencode/skills/cli-devin/references/prompt-quality-card.md",
-      "resolved": ".opencode/skills/system-skill-advisor/changelog/.opencode/skills/cli-devin/references/prompt-quality-card.md | .opencode/skills/cli-devin/references/prompt-quality-card.md",
+      "ref": ".opencode/skills/removed-cli/references/prompt-quality-card.md",
+      "resolved": ".opencode/skills/system-skill-advisor/changelog/.opencode/skills/removed-cli/references/prompt-quality-card.md | .opencode/skills/removed-cli/references/prompt-quality-card.md",
       "denumber_fixable": false
     },
     {
@@ -39782,15 +39782,15 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/devin-user-prompt-submit.md",
+      "file": ".opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/removed-cli-user-prompt-submit.md",
       "kind": "tickpath",
-      "ref": "system-skill-advisor/mcp_server/dist/hooks/devin/user-prompt-submit.js",
-      "resolved": ".opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/system-skill-advisor/mcp_server/dist/hooks/devin/user-prompt-submit.js | system-skill-advisor/mcp_server/dist/hooks/devin/user-prompt-submit.js",
+      "ref": "system-skill-advisor/mcp_server/dist/hooks/removed-cli/user-prompt-submit.js",
+      "resolved": ".opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/system-skill-advisor/mcp_server/dist/hooks/removed-cli/user-prompt-submit.js | system-skill-advisor/mcp_server/dist/hooks/removed-cli/user-prompt-submit.js",
       "denumber_fixable": false
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/devin-user-prompt-submit.md",
+      "file": ".opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/removed-cli-user-prompt-submit.md",
       "kind": "tickpath",
       "ref": "cd .opencode/skills/system-skill-advisor/mcp_server && npx tsc -p tsconfig.build.json",
       "resolved": ".opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/cd .opencode/skills/system-skill-advisor/mcp_server && npx tsc -p tsconfig.build.json | cd .opencode/skills/system-skill-advisor/mcp_server && npx tsc -p tsconfig.build.json",
@@ -40736,72 +40736,72 @@
       "area": "skill:system",
       "file": ".opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md",
       "kind": "tickpath",
-      "ref": ".opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/devin/user-prompt-submit.js",
-      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/devin/user-prompt-submit.js | .opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/devin/user-prompt-submit.js",
+      "ref": ".opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/removed-cli/user-prompt-submit.js",
+      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/removed-cli/user-prompt-submit.js | .opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/removed-cli/user-prompt-submit.js",
       "denumber_fixable": false
     },
     {
       "area": "skill:system",
       "file": ".opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md",
       "kind": "tickpath",
-      "ref": ".opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/devin/session-start.js",
-      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/devin/session-start.js | .opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/devin/session-start.js",
+      "ref": ".opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/removed-cli/session-start.js",
+      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/removed-cli/session-start.js | .opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/removed-cli/session-start.js",
       "denumber_fixable": false
     },
     {
       "area": "skill:system",
       "file": ".opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md",
       "kind": "tickpath",
-      "ref": ".opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/devin/session-start.js",
-      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/devin/session-start.js | .opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/devin/session-start.js",
+      "ref": ".opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/removed-cli/session-start.js",
+      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/removed-cli/session-start.js | .opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/removed-cli/session-start.js",
       "denumber_fixable": false
     },
     {
       "area": "skill:system",
       "file": ".opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md",
       "kind": "tickpath",
-      "ref": "system-spec-kit/mcp_server/hooks/devin/session-start.ts",
-      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/system-spec-kit/mcp_server/hooks/devin/session-start.ts | system-spec-kit/mcp_server/hooks/devin/session-start.ts",
+      "ref": "system-spec-kit/mcp_server/hooks/removed-cli/session-start.ts",
+      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/system-spec-kit/mcp_server/hooks/removed-cli/session-start.ts | system-spec-kit/mcp_server/hooks/removed-cli/session-start.ts",
       "denumber_fixable": false
     },
     {
       "area": "skill:system",
       "file": ".opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md",
       "kind": "tickpath",
-      "ref": ".opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/devin/user-prompt-submit.js",
-      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/devin/user-prompt-submit.js | .opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/devin/user-prompt-submit.js",
+      "ref": ".opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/removed-cli/user-prompt-submit.js",
+      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/removed-cli/user-prompt-submit.js | .opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/removed-cli/user-prompt-submit.js",
       "denumber_fixable": false
     },
     {
       "area": "skill:system",
       "file": ".opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md",
       "kind": "tickpath",
-      "ref": ".opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/devin/session-start.js",
-      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/devin/session-start.js | .opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/devin/session-start.js",
+      "ref": ".opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/removed-cli/session-start.js",
+      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/removed-cli/session-start.js | .opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/removed-cli/session-start.js",
       "denumber_fixable": false
     },
     {
       "area": "skill:system",
       "file": ".opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md",
       "kind": "tickpath",
-      "ref": ".opencode/skills/system-skill-advisor/hooks/devin/session-start.ts",
-      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-skill-advisor/hooks/devin/session-start.ts | .opencode/skills/system-skill-advisor/hooks/devin/session-start.ts",
+      "ref": ".opencode/skills/system-skill-advisor/hooks/removed-cli/session-start.ts",
+      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-skill-advisor/hooks/removed-cli/session-start.ts | .opencode/skills/system-skill-advisor/hooks/removed-cli/session-start.ts",
       "denumber_fixable": false
     },
     {
       "area": "skill:system",
       "file": ".opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md",
       "kind": "tickpath",
-      "ref": ".opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/devin/session-start.js",
-      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/devin/session-start.js | .opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/devin/session-start.js",
+      "ref": ".opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/removed-cli/session-start.js",
+      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/removed-cli/session-start.js | .opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/removed-cli/session-start.js",
       "denumber_fixable": false
     },
     {
       "area": "skill:system",
       "file": ".opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md",
       "kind": "tickpath",
-      "ref": "devin/README.md",
-      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/devin/README.md | devin/README.md",
+      "ref": "removed-cli/README.md",
+      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/removed-cli/README.md | removed-cli/README.md",
       "denumber_fixable": false
     },
     {
@@ -40816,8 +40816,8 @@
       "area": "skill:system",
       "file": ".opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md",
       "kind": "tickpath",
-      "ref": ".opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/devin/user-prompt-submit.js",
-      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/devin/user-prompt-submit.js | .opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/devin/user-prompt-submit.js",
+      "ref": ".opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/removed-cli/user-prompt-submit.js",
+      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/.opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/removed-cli/user-prompt-submit.js | .opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/removed-cli/user-prompt-submit.js",
       "denumber_fixable": false
     },
     {
@@ -40840,8 +40840,8 @@
       "area": "skill:system",
       "file": ".opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md",
       "kind": "tickpath",
-      "ref": "system-spec-kit/mcp_server/hooks/devin/session-prime.ts",
-      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/system-spec-kit/mcp_server/hooks/devin/session-prime.ts | system-spec-kit/mcp_server/hooks/devin/session-prime.ts",
+      "ref": "system-spec-kit/mcp_server/hooks/removed-cli/session-prime.ts",
+      "resolved": ".opencode/skills/system-skill-advisor/references/decisions/system-spec-kit/mcp_server/hooks/removed-cli/session-prime.ts | system-spec-kit/mcp_server/hooks/removed-cli/session-prime.ts",
       "denumber_fixable": false
     },
     {
@@ -44816,16 +44816,16 @@
       "area": "skill:system",
       "file": ".opencode/skills/system-spec-kit/constitutional/post-implementation-deep-review.md",
       "kind": "tickpath",
-      "ref": "--agent-config .opencode/skills/cli-devin/assets/agent-config-deep-review-iter.json",
-      "resolved": ".opencode/skills/system-spec-kit/constitutional/--agent-config .opencode/skills/cli-devin/assets/agent-config-deep-review-iter.json | --agent-config .opencode/skills/cli-devin/assets/agent-config-deep-review-iter.json",
+      "ref": "--agent-config .opencode/skills/removed-cli/assets/agent-config-deep-review-iter.json",
+      "resolved": ".opencode/skills/system-spec-kit/constitutional/--agent-config .opencode/skills/removed-cli/assets/agent-config-deep-review-iter.json | --agent-config .opencode/skills/removed-cli/assets/agent-config-deep-review-iter.json",
       "denumber_fixable": false
     },
     {
       "area": "skill:system",
       "file": ".opencode/skills/system-spec-kit/constitutional/post-implementation-deep-review.md",
       "kind": "tickpath",
-      "ref": "--agent-config .opencode/skills/cli-devin/assets/agent-config-deep-review-iter.json",
-      "resolved": ".opencode/skills/system-spec-kit/constitutional/--agent-config .opencode/skills/cli-devin/assets/agent-config-deep-review-iter.json | --agent-config .opencode/skills/cli-devin/assets/agent-config-deep-review-iter.json",
+      "ref": "--agent-config .opencode/skills/removed-cli/assets/agent-config-deep-review-iter.json",
+      "resolved": ".opencode/skills/system-spec-kit/constitutional/--agent-config .opencode/skills/removed-cli/assets/agent-config-deep-review-iter.json | --agent-config .opencode/skills/removed-cli/assets/agent-config-deep-review-iter.json",
       "denumber_fixable": false
     },
     {
@@ -74270,7 +74270,7 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/system-spec-kit/manual_testing_playbook/18--ux-hooks/D--comment-hygiene-devin-precommit.md",
+      "file": ".opencode/skills/system-spec-kit/manual_testing_playbook/18--ux-hooks/D--comment-hygiene-removed-cli-precommit.md",
       "kind": "tickpath",
       "ref": "cat /tmp/hygiene-sandbox/violation.ts",
       "resolved": ".opencode/skills/system-spec-kit/manual_testing_playbook/18--ux-hooks/cat /tmp/hygiene-sandbox/violation.ts | cat /tmp/hygiene-sandbox/violation.ts",
@@ -74278,7 +74278,7 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/system-spec-kit/manual_testing_playbook/18--ux-hooks/D--comment-hygiene-devin-precommit.md",
+      "file": ".opencode/skills/system-spec-kit/manual_testing_playbook/18--ux-hooks/D--comment-hygiene-removed-cli-precommit.md",
       "kind": "tickpath",
       "ref": "bash .opencode/hooks/install-hooks.sh",
       "resolved": ".opencode/skills/system-spec-kit/manual_testing_playbook/18--ux-hooks/bash .opencode/hooks/install-hooks.sh | bash .opencode/hooks/install-hooks.sh",
@@ -74286,7 +74286,7 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/system-spec-kit/manual_testing_playbook/18--ux-hooks/D--comment-hygiene-devin-precommit.md",
+      "file": ".opencode/skills/system-spec-kit/manual_testing_playbook/18--ux-hooks/D--comment-hygiene-removed-cli-precommit.md",
       "kind": "tickpath",
       "ref": "../../../../specs/skilled-agent-orchestration/z_archive/097-comment-ref-hygiene/002-active-enforcement-layer/decision-record.md",
       "resolved": ".opencode/specs/skilled-agent-orchestration/z_archive/097-comment-ref-hygiene/002-active-enforcement-layer/decision-record.md | ../../../../specs/skilled-agent-orchestration/z_archive/097-comment-ref-hygiene/002-active-enforcement-layer/decision-record.md",
@@ -74294,10 +74294,10 @@
     },
     {
       "area": "catalog-playbook",
-      "file": ".opencode/skills/system-spec-kit/manual_testing_playbook/18--ux-hooks/D--comment-hygiene-devin-precommit.md",
+      "file": ".opencode/skills/system-spec-kit/manual_testing_playbook/18--ux-hooks/D--comment-hygiene-removed-cli-precommit.md",
       "kind": "tickpath",
-      "ref": "18--ux-hooks/D--comment-hygiene-devin-precommit.md",
-      "resolved": ".opencode/skills/system-spec-kit/manual_testing_playbook/18--ux-hooks/18--ux-hooks/D--comment-hygiene-devin-precommit.md | 18--ux-hooks/D--comment-hygiene-devin-precommit.md",
+      "ref": "18--ux-hooks/D--comment-hygiene-removed-cli-precommit.md",
+      "resolved": ".opencode/skills/system-spec-kit/manual_testing_playbook/18--ux-hooks/18--ux-hooks/D--comment-hygiene-removed-cli-precommit.md | 18--ux-hooks/D--comment-hygiene-removed-cli-precommit.md",
       "denumber_fixable": false
     },
     {
@@ -77542,10 +77542,10 @@
     },
     {
       "area": "skill:system",
-      "file": ".opencode/skills/system-spec-kit/mcp_server/hooks/devin/README.md",
+      "file": ".opencode/skills/system-spec-kit/mcp_server/hooks/removed-cli/README.md",
       "kind": "tickpath",
-      "ref": ".opencode/skills/system-code-graph/hooks/devin/session-start.ts",
-      "resolved": ".opencode/skills/system-spec-kit/mcp_server/hooks/devin/.opencode/skills/system-code-graph/hooks/devin/session-start.ts | .opencode/skills/system-code-graph/hooks/devin/session-start.ts",
+      "ref": ".opencode/skills/system-code-graph/hooks/removed-cli/session-start.ts",
+      "resolved": ".opencode/skills/system-spec-kit/mcp_server/hooks/removed-cli/.opencode/skills/system-code-graph/hooks/removed-cli/session-start.ts | .opencode/skills/system-code-graph/hooks/removed-cli/session-start.ts",
       "denumber_fixable": false
     },
     {

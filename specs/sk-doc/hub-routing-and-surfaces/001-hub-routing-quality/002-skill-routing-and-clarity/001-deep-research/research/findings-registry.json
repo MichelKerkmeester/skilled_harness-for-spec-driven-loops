@@ -1,11 +1,11 @@
 {
   "mergedFrom": [
-    "devin",
+    "removed-cli",
     "pi"
   ],
   "lineageExecutors": {
-    "devin": {
-      "kind": "cli-devin",
+    "removed-cli": {
+      "kind": "removed-cli",
       "model": "deepseek-v4-1-flash-max",
       "reasoningEffort": null
     },
@@ -28,7 +28,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -70,7 +70,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -84,7 +84,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -112,7 +112,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -140,7 +140,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -256,7 +256,7 @@
         "`.skilled/skills/sk-doc/sk-create-skill/scripts/generate-leaf-manifest.cjs` (path existence)"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -288,7 +288,7 @@
         "`.skilled/skills/sk-doc/sk-create-skill/scripts/generate-leaf-manifest.cjs` (path existence)"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -311,7 +311,7 @@
         "`.skilled/skills/sk-doc/sk-create-skill/scripts/generate-leaf-manifest.cjs` (path existence)"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -325,7 +325,7 @@
         "`.skilled/skills/sk-doc/sk-create-skill/scripts/generate-leaf-manifest.cjs` (path existence)"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -348,7 +348,7 @@
         "`.skilled/skills/sk-doc/sk-create-skill/scripts/generate-leaf-manifest.cjs` (path existence)"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -380,7 +380,7 @@
         "`.skilled/skills/sk-doc/sk-create-skill/scripts/generate-leaf-manifest.cjs` (path existence)"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -394,7 +394,7 @@
         "`.skilled/skills/sk-doc/sk-create-skill/scripts/generate-leaf-manifest.cjs` (path existence)"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -427,7 +427,7 @@
         "`.skilled/skills/sk-vision/SKILL.md`, `graph-metadata.json`, `leaf-manifest.json`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -460,7 +460,7 @@
         "`.skilled/skills/sk-vision/SKILL.md`, `graph-metadata.json`, `leaf-manifest.json`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -475,7 +475,7 @@
         "`.skilled/skills/sk-vision/SKILL.md`, `graph-metadata.json`, `leaf-manifest.json`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -499,7 +499,7 @@
         "`.skilled/skills/sk-vision/SKILL.md`, `graph-metadata.json`, `leaf-manifest.json`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -532,7 +532,7 @@
         "`.skilled/skills/sk-vision/SKILL.md`, `graph-metadata.json`, `leaf-manifest.json`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -547,7 +547,7 @@
         "`.skilled/skills/sk-vision/SKILL.md`, `graph-metadata.json`, `leaf-manifest.json`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -580,7 +580,7 @@
         "`.skilled/skills/sk-vision/SKILL.md`, `graph-metadata.json`, `leaf-manifest.json`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -611,10 +611,10 @@
         "`.skilled/commands/doctor/assets/doctor-router-reach.yaml`, `.skilled/commands/doctor/skill-advisor.md`",
         "`.skilled/commands/deep/research.md`, `.skilled/commands/deep/review.md`",
         "`.skilled/agents/*.md` (advisor paragraph count, `code.md:66`, `orchestrate.md` table)",
-        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.devin/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
+        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.removed-cli/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -636,10 +636,10 @@
         "`.skilled/commands/doctor/assets/doctor-router-reach.yaml`, `.skilled/commands/doctor/skill-advisor.md`",
         "`.skilled/commands/deep/research.md`, `.skilled/commands/deep/review.md`",
         "`.skilled/agents/*.md` (advisor paragraph count, `code.md:66`, `orchestrate.md` table)",
-        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.devin/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
+        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.removed-cli/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -652,10 +652,10 @@
         "`.skilled/commands/doctor/assets/doctor-router-reach.yaml`, `.skilled/commands/doctor/skill-advisor.md`",
         "`.skilled/commands/deep/research.md`, `.skilled/commands/deep/review.md`",
         "`.skilled/agents/*.md` (advisor paragraph count, `code.md:66`, `orchestrate.md` table)",
-        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.devin/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
+        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.removed-cli/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -686,10 +686,10 @@
         "`.skilled/commands/doctor/assets/doctor-router-reach.yaml`, `.skilled/commands/doctor/skill-advisor.md`",
         "`.skilled/commands/deep/research.md`, `.skilled/commands/deep/review.md`",
         "`.skilled/agents/*.md` (advisor paragraph count, `code.md:66`, `orchestrate.md` table)",
-        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.devin/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
+        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.removed-cli/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -711,10 +711,10 @@
         "`.skilled/commands/doctor/assets/doctor-router-reach.yaml`, `.skilled/commands/doctor/skill-advisor.md`",
         "`.skilled/commands/deep/research.md`, `.skilled/commands/deep/review.md`",
         "`.skilled/agents/*.md` (advisor paragraph count, `code.md:66`, `orchestrate.md` table)",
-        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.devin/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
+        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.removed-cli/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -727,10 +727,10 @@
         "`.skilled/commands/doctor/assets/doctor-router-reach.yaml`, `.skilled/commands/doctor/skill-advisor.md`",
         "`.skilled/commands/deep/research.md`, `.skilled/commands/deep/review.md`",
         "`.skilled/agents/*.md` (advisor paragraph count, `code.md:66`, `orchestrate.md` table)",
-        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.devin/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
+        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.removed-cli/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -744,7 +744,7 @@
     },
     {
       "id": "finding-4-7-only-one-runtime-mirror-copies-routing-text-the-rest-symlink-or-omit-it-hermes-s",
-      "text": "Only one runtime mirror copies routing text; the rest symlink or omit it. `.hermes/skills/<name>/SKILL.md` is a generated markdown-only copy of every canonical `SKILL.md` (56 real skills plus 11 `agent-<name>` copies on disk), checked by `sync-skills-hermes.cjs --check`; `.claude/skills` and `.devin/skills` are whole-directory symlinks to `../.skilled/skills`; `.opencode` mirrors the tree with per-entry symlinks; `.codex` and `.cursor` carry no skills mirror at all. A routing edit therefore propagates by symlink to Claude, Devin and OpenCode, requires one Hermes regeneration, and requires `sync-prompts.cjs`/`sync-prompts-hermes.cjs` only for command docs. [SOURCE: .hermes/SYNC.md:24] [SOURCE: .claude/SYNC.md:60] [SOURCE: .devin/SYNC.md:57] [SOURCE: .codex/SYNC.md:28]",
+      "text": "Only one runtime mirror copies routing text; the rest symlink or omit it. `.hermes/skills/<name>/SKILL.md` is a generated markdown-only copy of every canonical `SKILL.md` (56 real skills plus 11 `agent-<name>` copies on disk), checked by `sync-skills-hermes.cjs --check`; `.claude/skills` and `.removed-cli/skills` are whole-directory symlinks to `../.skilled/skills`; `.opencode` mirrors the tree with per-entry symlinks; `.codex` and `.cursor` carry no skills mirror at all. A routing edit therefore propagates by symlink to Claude, removed-cli and OpenCode, requires one Hermes regeneration, and requires `sync-prompts.cjs`/`sync-prompts-hermes.cjs` only for command docs. [SOURCE: .hermes/SYNC.md:24] [SOURCE: .claude/SYNC.md:60] [SOURCE: .removed-cli/SYNC.md:57] [SOURCE: .codex/SYNC.md:28]",
       "addedAtIteration": 4,
       "sources": [
         "`.skilled/skills/system-skill-advisor/SKILL.md`, `leaf-manifest.json`",
@@ -752,10 +752,10 @@
         "`.skilled/commands/doctor/assets/doctor-router-reach.yaml`, `.skilled/commands/doctor/skill-advisor.md`",
         "`.skilled/commands/deep/research.md`, `.skilled/commands/deep/review.md`",
         "`.skilled/agents/*.md` (advisor paragraph count, `code.md:66`, `orchestrate.md` table)",
-        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.devin/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
+        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.removed-cli/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -786,10 +786,10 @@
         "`.skilled/commands/doctor/assets/doctor-router-reach.yaml`, `.skilled/commands/doctor/skill-advisor.md`",
         "`.skilled/commands/deep/research.md`, `.skilled/commands/deep/review.md`",
         "`.skilled/agents/*.md` (advisor paragraph count, `code.md:66`, `orchestrate.md` table)",
-        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.devin/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
+        "`.hermes/SYNC.md`, `.claude/SYNC.md`, `.removed-cli/SYNC.md`, `.codex/SYNC.md`, `.cursor/SYNC.md`, `.opencode/README.md`, `.cursor/rules/skill-routing.md`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -815,7 +815,7 @@
         "`specs/sk-doc/072-skill-routing-and-clarity/001-deep-research/scratch/sk-code-advisor-report.md` (prior evidence, not re-verified)"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -847,7 +847,7 @@
     },
     {
       "id": "finding-5-2-mode-packet-verdict-no-per-mode-router-md-keep-a-short-2-and-move-the-machine-bl",
-      "text": "**Mode-packet verdict: no per-mode `ROUTER.md`; keep a short §2 and move the machine block to an appendix, but keep the packet's task-intent map.** The packet's `INTENT_SIGNALS` answers a different question from the hub's: the hub scores executor identity (`OPENCODE`, `DEVIN`) while the packet scores task intent inside one executor (`GENERATION`, `REVIEW`, `CLOUD_HANDOFF`). That map cannot be replaced by the hub router, so the hypothesis report's \"remove the per-packet loading tables\" is only half right — remove the first-slice restatement that duplicates `ROUTER.md`, keep the task-intent map. A packet-root router would be a fifth copy of the leaf decision and is invisible to `router-reach` and to the hub-root contract. [SOURCE: .skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:97] [SOURCE: .skilled/skills/system-cli-orchestration/ROUTER.md:93]",
+      "text": "**Mode-packet verdict: no per-mode `ROUTER.md`; keep a short §2 and move the machine block to an appendix, but keep the packet's task-intent map.** The packet's `INTENT_SIGNALS` answers a different question from the hub's: the hub scores executor identity (`OPENCODE`, `removed-cli`) while the packet scores task intent inside one executor (`GENERATION`, `REVIEW`, `CLOUD_HANDOFF`). That map cannot be replaced by the hub router, so the hypothesis report's \"remove the per-packet loading tables\" is only half right — remove the first-slice restatement that duplicates `ROUTER.md`, keep the task-intent map. A packet-root router would be a fifth copy of the leaf decision and is invisible to `router-reach` and to the hub-root contract. [SOURCE: .skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:97] [SOURCE: .skilled/skills/system-cli-orchestration/ROUTER.md:93]",
       "addedAtIteration": 5,
       "sources": [
         "Iterations 1-4 of this lineage (`iterations/iteration-001.md` … `iteration-004.md`)",
@@ -859,7 +859,7 @@
         "`specs/sk-doc/072-skill-routing-and-clarity/001-deep-research/scratch/sk-code-advisor-report.md` (prior evidence, not re-verified)"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -885,7 +885,7 @@
         "`specs/sk-doc/072-skill-routing-and-clarity/001-deep-research/scratch/sk-code-advisor-report.md` (prior evidence, not re-verified)"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -929,7 +929,7 @@
         "`specs/sk-doc/072-skill-routing-and-clarity/001-deep-research/scratch/sk-code-advisor-report.md` (prior evidence, not re-verified)"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -955,7 +955,7 @@
         "`specs/sk-doc/072-skill-routing-and-clarity/001-deep-research/scratch/sk-code-advisor-report.md` (prior evidence, not re-verified)"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -993,7 +993,7 @@
       "contentHash": "e6ab689c1cab",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1002,7 +1002,7 @@
       "contentHash": "ed12811b5d5f",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1011,7 +1011,7 @@
       "contentHash": "fdd5a1cae2b4",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1020,7 +1020,7 @@
       "contentHash": "57acd74a4fb5",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1029,7 +1029,7 @@
       "contentHash": "d68fc67948a8",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1038,7 +1038,7 @@
       "contentHash": "e1243023aac8",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1047,7 +1047,7 @@
       "contentHash": "41d8b3fedc9c",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1056,7 +1056,7 @@
       "contentHash": "4746b63916f2",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1065,7 +1065,7 @@
       "contentHash": "d43e3dc0cad5",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1074,7 +1074,7 @@
       "contentHash": "44e87f281cf3",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1083,7 +1083,7 @@
       "contentHash": "90702488f164",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1092,7 +1092,7 @@
       "contentHash": "a21c65d20fbf",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1101,7 +1101,7 @@
       "contentHash": "b304b9283cbe",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1110,7 +1110,7 @@
       "contentHash": "1ad0dd560140",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1119,7 +1119,7 @@
       "contentHash": "a60c68e2c301",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1128,7 +1128,7 @@
       "contentHash": "b4ec1a9eaba6",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1137,7 +1137,7 @@
       "contentHash": "cd640ccd740e",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1146,7 +1146,7 @@
       "contentHash": "de312c7acd08",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     }
   ],

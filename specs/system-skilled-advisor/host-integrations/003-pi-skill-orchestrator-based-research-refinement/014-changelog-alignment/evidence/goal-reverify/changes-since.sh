@@ -7,7 +7,7 @@ cd /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public || exit 1
 CODE=(.skilled/skills/system-skill-advisor .skilled/hooks .opencode/plugins .skilled/bin/skill-advisor.cjs
   .skilled/bin/system-skill-advisor-launcher.cjs .skilled/bin/lib/launcher-ipc-bridge.cjs
   .skilled/skills/system-spec-kit/runtime/hooks .skilled/skills/system-spec-kit/runtime/dist/hooks
-  .pi .codex .cursor .devin .claude/settings.json)
+  .pi .codex .cursor .removed-cli .claude/settings.json)
 ROUTES=(.skilled/bin/compiled-route.cjs .skilled/bin/lib/compiled-routing)
 {
 echo "# What changed since the phase 11 goal re-verification, $(date -u +%Y-%m-%dT%H:%M:%SZ)"

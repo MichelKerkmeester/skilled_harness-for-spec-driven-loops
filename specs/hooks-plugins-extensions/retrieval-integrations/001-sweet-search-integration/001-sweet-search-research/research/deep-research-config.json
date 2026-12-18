@@ -18,7 +18,7 @@
   "status": "complete",
   "executionMode": "auto",
   "executor": {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "deepseek-v4-1-flash-max",
     "reasoningEffort": null,
     "serviceTier": null,
@@ -117,7 +117,7 @@
     {
       "iterations": "7-10",
       "changedAt": "2026-11-09T12:55:06.427Z",
-      "reason": "Operator override: replace gpt-6-luna with cli-devin deepseek-v4-1-flash-max and run iterations 7-10 in parallel"
+      "reason": "Operator override: replace gpt-6-luna with removed-cli deepseek-v4-1-flash-max and run iterations 7-10 in parallel"
     }
   ]
 }

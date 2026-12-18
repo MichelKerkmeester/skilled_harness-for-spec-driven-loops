@@ -71,7 +71,7 @@ const IRON_LAW_FILES = [
 const IRON_LAW_REQUIRED = ['completion claim', 'verification'];
 
 // (c) DELIVERY PREFIX invariant: some runtimes deliver only the head of
-// AGENTS.md (Devin truncates it at 16,384 bytes, Codex at 32,768), so every
+// AGENTS.md (removed-cli truncates it at 16,384 bytes, Codex at 32,768), so every
 // clause that must bind on every runtime has to END inside the smaller prefix.
 // A `section` anchor is a heading whose clause runs to the next heading or
 // `---` divider; a `line` anchor is a single line. Offsets are bytes, not

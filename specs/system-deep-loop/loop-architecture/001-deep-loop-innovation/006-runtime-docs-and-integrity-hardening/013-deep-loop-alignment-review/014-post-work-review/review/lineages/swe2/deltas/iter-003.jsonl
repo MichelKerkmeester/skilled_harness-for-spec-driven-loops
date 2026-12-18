@@ -2,6 +2,6 @@
 {"type":"ruled_out","hypothesis":"A tree still demands budgetProfile/edgeCases state keys","result":"refuted","evidence":"Zero occurrences of either key across all six agent trees","iteration":3}
 {"type":"ruled_out","hypothesis":"A crosswalk row misstates a translation","result":"refuted","evidence":"All five key rows verified against trees: permission->sandbox_mode codex boundary, temperature/mode sanctioned loss, pi Unmapped convention fires only for allowed-unmappable keys","iteration":3}
 {"type":"ruled_out","hypothesis":"Improvement lanes still share hash-equal leaf sets","result":"refuted","evidence":"leaf-manifest.json carries disjoint per-mode leaf sets for agent-improvement vs model-benchmark","iteration":3}
-{"type":"classification","detail":"Crosswalk verified end-to-end: 12 agents, 6 trees, .cursor/.devin symlinks onto .claude confirmed, authored bodies byte-identical after sanctioned normalization","iteration":3}
+{"type":"classification","detail":"Crosswalk verified end-to-end: 12 agents, 6 trees, .cursor/.removed-cli symlinks onto .claude confirmed, authored bodies byte-identical after sanctioned normalization","iteration":3}
 {"type":"traceability","protocolId":"agent_cross_runtime","status":"complete","iteration":3}
 {"type":"traceability","protocolId":"spec_code","status":"partial","iteration":3}

@@ -18,4 +18,4 @@ Operator action: address the five findings, then rerun the named suite where its
 
 REVIEW_STATUS: REQUESTED_CHANGES
 FINDINGS: 5 P1, 0 P0, 0 P2
-FILES READ: `spec.md`, `acceptance-criteria.md`, `spec-gate-core.mjs`, `gate-3-classifier.ts`, Claude, Codex, Cursor, Devin, DSH and Pi spec-gate adapters, `.opencode/plugins/system-spec-gate.js`, `.vibe/plugins/repo-guards/spec-gate.mjs`, `spec-gate-core.test.mjs`, `spec-gate-codex.test.mjs`, system-spec-kit `SKILL.md`, `ROUTER.md`, `quick-reference.md`, `hook-system.md`, `communication.md`, `communication-handoff.md`, `uncertainty-and-honesty.md`
+FILES READ: `spec.md`, `acceptance-criteria.md`, `spec-gate-core.mjs`, `gate-3-classifier.ts`, Claude, Codex, Cursor, removed-cli, removed-cli and Pi spec-gate adapters, `.opencode/plugins/system-spec-gate.js`, `.vibe/plugins/repo-guards/spec-gate.mjs`, `spec-gate-core.test.mjs`, `spec-gate-codex.test.mjs`, system-spec-kit `SKILL.md`, `ROUTER.md`, `quick-reference.md`, `hook-system.md`, `communication.md`, `communication-handoff.md`, `uncertainty-and-honesty.md`

@@ -1,4 +1,4 @@
-The requested copy was applied to [.skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs](/Users/michelkerkmeester/worktrees/public/474-advisor-pasted-context-and-crash-fallback/.skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs). The required `cmp` exited 0.
+The requested copy was applied to [.skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs](/Users/michelkerkmeester/worktrees/public/474-advisor-pasted-context-and-crash-fallback/.skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs). The required `cmp` exited 0.
 
 The diff contains these two additions:
 

@@ -33,7 +33,7 @@
   "sourcesQueried": [
     ".pi/extensions/README.md:23-30,67-74",
     "README.md:304-310",
-    ".devin/hooks.v1.json:2-9,137-149",
+    ".removed-cli/hooks.v1.json:2-9,137-149",
     ".opencode/specs/system-speckit/054-decommission-debt-fixes/research/lineages/luna-max-research/deep-research-config.json:3-9,18,37"
   ],
   "timestamp": "2026-09-05T06:55:00.000Z",

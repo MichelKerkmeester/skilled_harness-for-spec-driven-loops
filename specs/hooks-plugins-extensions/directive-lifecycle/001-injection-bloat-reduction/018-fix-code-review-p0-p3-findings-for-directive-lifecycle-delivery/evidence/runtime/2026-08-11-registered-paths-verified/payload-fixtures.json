@@ -22,7 +22,7 @@
       "<repo-root>"
     ]
   },
-  "devin": {
+  "removed-cli": {
     "hook_event_name": "UserPromptSubmit",
     "prompt": "implement feature",
     "session_id": "cadence-session",

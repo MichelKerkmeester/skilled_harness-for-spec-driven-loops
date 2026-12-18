@@ -126,8 +126,8 @@ function permissionForMode(mode) {
   return executorConfig().resolveClaudePermissionMode(mode);
 }
 
-// A mode name says what the run was asked for, not what confines it: codex, cursor and the
-// deepseek harness enforce the mode before a forbidden call runs, while every other kind
+// A mode name says what the run was asked for, not what confines it: codex enforces the
+// mode before a forbidden call runs, while every other kind
 // guards it with a tool gate, an approval mode or a post-hoc check. The row records which,
 // so a write beside the workspace is judged against the claim the kind actually makes.
 function sandboxPosture(kind) {

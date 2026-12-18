@@ -409,114 +409,114 @@
     },
     {
       "id": "finding-3-3-cursor-has-no-evidenced-ask-tool-the-cursor-skill-s-tool-reference-documents-wor",
-      "text": "**Cursor has no evidenced ask tool.** The Cursor skill's tool reference documents worktrees, the cloud worker, the plugin marketplace and MCP, but no question tool; `.skilled/hooks/decision-capture/` has no Cursor adapter; and no `ask_user_question`-style name appears in the Cursor references. Treat Cursor as a runtime without a native ask surface until a tool name is proven. [SOURCE: .skilled/skills/system-cli-orchestration/cli-cursor/references/cursor-tools.md:1] [SOURCE: .skilled/hooks/decision-capture/bin/README.md:1]",
+      "text": "**Cursor has no evidenced ask tool.** The Cursor skill's tool reference documents worktrees, the cloud worker, the plugin marketplace and MCP, but no question tool; `.skilled/hooks/decision-capture/` has no Cursor adapter; and no `ask_user_question`-style name appears in the Cursor references. Treat Cursor as a runtime without a native ask surface until a tool name is proven. [SOURCE: .skilled/skills/system-cli-orchestration/removed-cli/references/cursor-tools.md:1] [SOURCE: .skilled/hooks/decision-capture/bin/README.md:1]",
       "addedAtIteration": 3,
       "sources": [
-        ".skilled/skills/system-cli-orchestration/cli-devin/references/devin-tools.md",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs",
-        ".devin/hooks.v1.json",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/cursor-tools.md",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/removed-cli-tools.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs",
+        ".removed-cli/hooks.v1.json",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/cursor-tools.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/hook-contract.md",
         ".skilled/skills/system-spec-kit/runtime/hooks/cursor/completion-evidence-response.mjs",
-        ".dsh/plugins/repo-guards/README.md",
-        ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/guards-and-hooks.md",
-        ".skilled/hooks/decision-capture/bin/sweep-dsh.mjs",
+        ".removed-cli/plugins/repo-guards/README.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/guards-and-hooks.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/changelog/skilled/v4.0.2.0.md",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
       ]
     },
     {
       "id": "finding-3-4-cursor-s-turn-end-events-are-post-hoc-afteragentresponse-and-stop-are-listed-as-",
-      "text": "**Cursor's turn-end events are post-hoc.** `afterAgentResponse` and `stop` are listed as documented agent events, and the response envelope carries `permission: allow | deny | ask`, but the envelope is a gate for the action a hook intercepts; the repository's Cursor completion adapter returns no decision at all and is advisory. Cursor turn-end blocking is therefore unproven, and the honest classification is observe-only. [SOURCE: .skilled/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md:83] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/cursor/completion-evidence-response.mjs:1]",
+      "text": "**Cursor's turn-end events are post-hoc.** `afterAgentResponse` and `stop` are listed as documented agent events, and the response envelope carries `permission: allow | deny | ask`, but the envelope is a gate for the action a hook intercepts; the repository's Cursor completion adapter returns no decision at all and is advisory. Cursor turn-end blocking is therefore unproven, and the honest classification is observe-only. [SOURCE: .skilled/skills/system-cli-orchestration/removed-cli/references/hook-contract.md:83] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/cursor/completion-evidence-response.mjs:1]",
       "addedAtIteration": 3,
       "sources": [
-        ".skilled/skills/system-cli-orchestration/cli-devin/references/devin-tools.md",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs",
-        ".devin/hooks.v1.json",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/cursor-tools.md",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/removed-cli-tools.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs",
+        ".removed-cli/hooks.v1.json",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/cursor-tools.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/hook-contract.md",
         ".skilled/skills/system-spec-kit/runtime/hooks/cursor/completion-evidence-response.mjs",
-        ".dsh/plugins/repo-guards/README.md",
-        ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/guards-and-hooks.md",
-        ".skilled/hooks/decision-capture/bin/sweep-dsh.mjs",
+        ".removed-cli/plugins/repo-guards/README.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/guards-and-hooks.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/changelog/skilled/v4.0.2.0.md",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
       ]
     },
     {
-      "id": "finding-3-1-devin-s-ask-tool-is-ask-user-question-and-it-is-not-available-to-subagents-the-t",
-      "text": "**Devin's ask tool is `ask_user_question`, and it is not available to subagents.** The tool inventory lists it under clarification with the explicit parenthetical \"not available to subagents\", and the decision-capture sweep keys on the same name. [SOURCE: .skilled/skills/system-cli-orchestration/cli-devin/references/devin-tools.md:212] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-devin.mjs:41]",
+      "id": "finding-3-1-removed-cli-s-ask-tool-is-ask-user-question-and-it-is-not-available-to-subagents-the-t",
+      "text": "**removed-cli's ask tool is `ask_user_question`, and it is not available to subagents.** The tool inventory lists it under clarification with the explicit parenthetical \"not available to subagents\", and the decision-capture sweep keys on the same name. [SOURCE: .skilled/skills/system-cli-orchestration/removed-cli/references/removed-cli-tools.md:212] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs:41]",
       "addedAtIteration": 3,
       "sources": [
-        ".skilled/skills/system-cli-orchestration/cli-devin/references/devin-tools.md",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs",
-        ".devin/hooks.v1.json",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/cursor-tools.md",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/removed-cli-tools.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs",
+        ".removed-cli/hooks.v1.json",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/cursor-tools.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/hook-contract.md",
         ".skilled/skills/system-spec-kit/runtime/hooks/cursor/completion-evidence-response.mjs",
-        ".dsh/plugins/repo-guards/README.md",
-        ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/guards-and-hooks.md",
-        ".skilled/hooks/decision-capture/bin/sweep-dsh.mjs",
+        ".removed-cli/plugins/repo-guards/README.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/guards-and-hooks.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/changelog/skilled/v4.0.2.0.md",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
       ]
     },
     {
-      "id": "finding-3-2-devin-s-only-block-capable-event-in-this-repository-is-permissionrequest-not-sto",
-      "text": "**Devin's only block-capable event in this repository is `PermissionRequest`, not `Stop`.** The permission policy emits `{decision: 'block', reason, hookSpecificOutput.permissionDecision}`, while the Stop registrations run the advisory session-stop and completion-evidence adapters. A Devin turn-end guard would observe, not block, on today's contract. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs:102] [SOURCE: .devin/hooks.v1.json:1]",
+      "id": "finding-3-2-removed-cli-s-only-block-capable-event-in-this-repository-is-permissionrequest-not-sto",
+      "text": "**removed-cli's only block-capable event in this repository is `PermissionRequest`, not `Stop`.** The permission policy emits `{decision: 'block', reason, hookSpecificOutput.permissionDecision}`, while the Stop registrations run the advisory session-stop and completion-evidence adapters. A removed-cli turn-end guard would observe, not block, on today's contract. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs:102] [SOURCE: .removed-cli/hooks.v1.json:1]",
       "addedAtIteration": 3,
       "sources": [
-        ".skilled/skills/system-cli-orchestration/cli-devin/references/devin-tools.md",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs",
-        ".devin/hooks.v1.json",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/cursor-tools.md",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/removed-cli-tools.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs",
+        ".removed-cli/hooks.v1.json",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/cursor-tools.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/hook-contract.md",
         ".skilled/skills/system-spec-kit/runtime/hooks/cursor/completion-evidence-response.mjs",
-        ".dsh/plugins/repo-guards/README.md",
-        ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/guards-and-hooks.md",
-        ".skilled/hooks/decision-capture/bin/sweep-dsh.mjs",
+        ".removed-cli/plugins/repo-guards/README.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/guards-and-hooks.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/changelog/skilled/v4.0.2.0.md",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
       ]
     },
     {
-      "id": "finding-3-6-dsh-is-the-only-non-claude-runtime-with-a-genuine-turn-end-block-seam-agent-turn",
-      "text": "**DSH is the only non-Claude runtime with a genuine turn-end block seam.** `agent/turn-stopping` is documented as \"Force another step before the turn ends\", and the repository's own completion-evidence adapter is attached there — but with the error policy \"Log and continue\", so it observes. The seam exists; the policy is what would change. [SOURCE: .skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/guards-and-hooks.md:53] [SOURCE: .dsh/plugins/repo-guards/README.md:84]",
+      "id": "finding-3-6-removed-cli-is-the-only-non-claude-runtime-with-a-genuine-turn-end-block-seam-agent-turn",
+      "text": "**removed-cli is the only non-Claude runtime with a genuine turn-end block seam.** `agent/turn-stopping` is documented as \"Force another step before the turn ends\", and the repository's own completion-evidence adapter is attached there — but with the error policy \"Log and continue\", so it observes. The seam exists; the policy is what would change. [SOURCE: .skilled/skills/system-cli-orchestration/removed-cli/references/guards-and-hooks.md:53] [SOURCE: .removed-cli/plugins/repo-guards/README.md:84]",
       "addedAtIteration": 3,
       "sources": [
-        ".skilled/skills/system-cli-orchestration/cli-devin/references/devin-tools.md",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs",
-        ".devin/hooks.v1.json",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/cursor-tools.md",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/removed-cli-tools.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs",
+        ".removed-cli/hooks.v1.json",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/cursor-tools.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/hook-contract.md",
         ".skilled/skills/system-spec-kit/runtime/hooks/cursor/completion-evidence-response.mjs",
-        ".dsh/plugins/repo-guards/README.md",
-        ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/guards-and-hooks.md",
-        ".skilled/hooks/decision-capture/bin/sweep-dsh.mjs",
+        ".removed-cli/plugins/repo-guards/README.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/guards-and-hooks.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/changelog/skilled/v4.0.2.0.md",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
       ]
     },
     {
-      "id": "finding-3-5-dsh-s-ask-tool-is-ask-user-question-and-headless-runs-have-no-question-tool-the-",
-      "text": "**DSH's ask tool is `ask_user_question`, and headless runs have no question tool.** The repo-guards adapter table says so in the decision-capture row: \"runs, headless has no question tool\". Since fan-out lineages are headless, a DSH worker cannot satisfy an ask-the-operator obligation. [SOURCE: .dsh/plugins/repo-guards/README.md:94] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-dsh.mjs:33]",
+      "id": "finding-3-5-removed-cli-s-ask-tool-is-ask-user-question-and-headless-runs-have-no-question-tool-the-",
+      "text": "**removed-cli's ask tool is `ask_user_question`, and headless runs have no question tool.** The repo-guards adapter table says so in the decision-capture row: \"runs, headless has no question tool\". Since fan-out lineages are headless, a removed-cli worker cannot satisfy an ask-the-operator obligation. [SOURCE: .removed-cli/plugins/repo-guards/README.md:94] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs:33]",
       "addedAtIteration": 3,
       "sources": [
-        ".skilled/skills/system-cli-orchestration/cli-devin/references/devin-tools.md",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs",
-        ".devin/hooks.v1.json",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/cursor-tools.md",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/removed-cli-tools.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs",
+        ".removed-cli/hooks.v1.json",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/cursor-tools.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/hook-contract.md",
         ".skilled/skills/system-spec-kit/runtime/hooks/cursor/completion-evidence-response.mjs",
-        ".dsh/plugins/repo-guards/README.md",
-        ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/guards-and-hooks.md",
-        ".skilled/hooks/decision-capture/bin/sweep-dsh.mjs",
+        ".removed-cli/plugins/repo-guards/README.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/guards-and-hooks.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/changelog/skilled/v4.0.2.0.md",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
       ]
@@ -526,42 +526,42 @@
       "text": "**Hermes is no longer a runtime in this repository.** The v4.0.2.0 changelog states that `cli-hermes`, the `.hermes/` folder and the `hermes` launcher function are gone, `.hermes/` is absent from the checkout, and the CLI hub's mode registry holds seven modes with no `cli-hermes` entry. Any rule text or hook wiring that still names Hermes is stale. [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:47] [SOURCE: .skilled/skills/system-cli-orchestration/mode-registry.json:1]",
       "addedAtIteration": 3,
       "sources": [
-        ".skilled/skills/system-cli-orchestration/cli-devin/references/devin-tools.md",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs",
-        ".devin/hooks.v1.json",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/cursor-tools.md",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/removed-cli-tools.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs",
+        ".removed-cli/hooks.v1.json",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/cursor-tools.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/hook-contract.md",
         ".skilled/skills/system-spec-kit/runtime/hooks/cursor/completion-evidence-response.mjs",
-        ".dsh/plugins/repo-guards/README.md",
-        ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/guards-and-hooks.md",
-        ".skilled/hooks/decision-capture/bin/sweep-dsh.mjs",
+        ".removed-cli/plugins/repo-guards/README.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/guards-and-hooks.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/changelog/skilled/v4.0.2.0.md",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
       ]
     },
     {
       "id": "finding-3-8-the-runtime-matrix-resolves-into-three-classes-blocking-turn-end-seams-exist-on-",
-      "text": "**The runtime matrix resolves into three classes.** Blocking turn-end seams exist on Claude Code (`Stop`, `decision: \"block\"`) and DSH (`agent/turn-stopping`, \"force another step\"). Codex, Cursor and Devin have turn-end events with no documented block contract in this repository, so they are observe-only in practice. OpenCode and Pi have no turn-end seam at all. Hermes is out of scope. [INFERENCE: from findings 1-7 above]",
+      "text": "**The runtime matrix resolves into three classes.** Blocking turn-end seams exist on Claude Code (`Stop`, `decision: \"block\"`) and removed-cli (`agent/turn-stopping`, \"force another step\"). Codex, Cursor and removed-cli have turn-end events with no documented block contract in this repository, so they are observe-only in practice. OpenCode and Pi have no turn-end seam at all. Hermes is out of scope. [INFERENCE: from findings 1-7 above]",
       "addedAtIteration": 3,
       "sources": [
-        ".skilled/skills/system-cli-orchestration/cli-devin/references/devin-tools.md",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs",
-        ".devin/hooks.v1.json",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/cursor-tools.md",
-        ".skilled/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/removed-cli-tools.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs",
+        ".removed-cli/hooks.v1.json",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/cursor-tools.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/hook-contract.md",
         ".skilled/skills/system-spec-kit/runtime/hooks/cursor/completion-evidence-response.mjs",
-        ".dsh/plugins/repo-guards/README.md",
-        ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/guards-and-hooks.md",
-        ".skilled/hooks/decision-capture/bin/sweep-dsh.mjs",
+        ".removed-cli/plugins/repo-guards/README.md",
+        ".skilled/skills/system-cli-orchestration/removed-cli/references/guards-and-hooks.md",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/changelog/skilled/v4.0.2.0.md",
         ".skilled/skills/system-cli-orchestration/mode-registry.json"
       ]
     },
     {
       "id": "finding-4-9-a-fixture-base-already-exists-and-needs-negatives-not-positives-the-tree-holds-p",
-      "text": "**A fixture base already exists and needs negatives, not positives.** The tree holds positive ask fixtures for Claude, Codex, OpenCode, Pi and Devin, plus 13 detector tests; what it lacks is the negative set a guard must not fire on: numbered steps, a summary question with no options, a fenced code menu, a blockquoted menu, a single option, and a question already asked through the tool. [SOURCE: .skilled/hooks/decision-capture/bin/fixtures/claude-chat-questions.jsonl] [SOURCE: .skilled/hooks/decision-capture/lib/chat-questions.test.mjs:10]",
+      "text": "**A fixture base already exists and needs negatives, not positives.** The tree holds positive ask fixtures for Claude, Codex, OpenCode, Pi and removed-cli, plus 13 detector tests; what it lacks is the negative set a guard must not fire on: numbered steps, a summary question with no options, a fenced code menu, a blockquoted menu, a single option, and a question already asked through the tool. [SOURCE: .skilled/hooks/decision-capture/bin/fixtures/claude-chat-questions.jsonl] [SOURCE: .skilled/hooks/decision-capture/lib/chat-questions.test.mjs:10]",
       "addedAtIteration": 4,
       "sources": [
         ".skilled/hooks/decision-capture/lib/chat-questions.mjs",
@@ -657,7 +657,7 @@
     },
     {
       "id": "finding-4-7-the-no-ask-tool-call-in-the-turn-half-is-already-implemented-per-runtime-claude-",
-      "text": "**The \"no ask-tool call in the turn\" half is already implemented per runtime.** Claude's transcript sweep keys on `AskUserQuestion`, Codex on `request_user_input`, OpenCode on `question`, Pi on `ask_user_question` or `question`, Devin and DSH on `ask_user_question`. A guard can reuse those readers to prove the negative. [SOURCE: .skilled/hooks/decision-capture/bin/sweep-transcript.mjs:41] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.mjs:38] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-opencode.mjs:46] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-pi.mjs:35]",
+      "text": "**The \"no ask-tool call in the turn\" half is already implemented per runtime.** Claude's transcript sweep keys on `AskUserQuestion`, Codex on `request_user_input`, OpenCode on `question`, Pi on `ask_user_question` or `question`, removed-cli and removed-cli on `ask_user_question`. A guard can reuse those readers to prove the negative. [SOURCE: .skilled/hooks/decision-capture/bin/sweep-transcript.mjs:41] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.mjs:38] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-opencode.mjs:46] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-pi.mjs:35]",
       "addedAtIteration": 4,
       "sources": [
         ".skilled/hooks/decision-capture/lib/chat-questions.mjs",
@@ -714,13 +714,13 @@
         ".skilled/hooks/shared/hook-flags.cjs",
         ".skilled/repo-rules/communication-handoff.md",
         "REPO RULES.md",
-        ".dsh/plugins/repo-guards/README.md",
+        ".removed-cli/plugins/repo-guards/README.md",
         "https://docs.claude.com/en/docs/claude-code/hooks"
       ]
     },
     {
       "id": "finding-5-1-hook-registry-json-is-the-canonical-set-for-four-runtimes-plus-pi-not-for-every-",
-      "text": "**`hook-registry.json` is the canonical set for four runtimes plus Pi, not for every runtime.** The synchronizer renders `.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json` and `.devin/hooks.v1.json`, and verifies Pi extensions as symlinks. DSH registers through `.dsh/plugins/repo-guards/index.mjs` and OpenCode through `.opencode/plugins/`, so a complete ask-surface guard needs three registration surfaces, not one. [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs:30] [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:1] [SOURCE: .dsh/plugins/repo-guards/README.md:9]",
+      "text": "**`hook-registry.json` is the canonical set for four runtimes plus Pi, not for every runtime.** The synchronizer renders `.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json` and `.removed-cli/hooks.v1.json`, and verifies Pi extensions as symlinks. removed-cli registers through `.removed-cli/plugins/repo-guards/index.mjs` and OpenCode through `.opencode/plugins/`, so a complete ask-surface guard needs three registration surfaces, not one. [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs:30] [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:1] [SOURCE: .removed-cli/plugins/repo-guards/README.md:9]",
       "addedAtIteration": 5,
       "sources": [
         ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs",
@@ -729,7 +729,7 @@
         ".skilled/hooks/shared/hook-flags.cjs",
         ".skilled/repo-rules/communication-handoff.md",
         "REPO RULES.md",
-        ".dsh/plugins/repo-guards/README.md",
+        ".removed-cli/plugins/repo-guards/README.md",
         "https://docs.claude.com/en/docs/claude-code/hooks"
       ]
     },
@@ -744,7 +744,7 @@
         ".skilled/hooks/shared/hook-flags.cjs",
         ".skilled/repo-rules/communication-handoff.md",
         "REPO RULES.md",
-        ".dsh/plugins/repo-guards/README.md",
+        ".removed-cli/plugins/repo-guards/README.md",
         "https://docs.claude.com/en/docs/claude-code/hooks"
       ]
     },
@@ -759,7 +759,7 @@
         ".skilled/hooks/shared/hook-flags.cjs",
         ".skilled/repo-rules/communication-handoff.md",
         "REPO RULES.md",
-        ".dsh/plugins/repo-guards/README.md",
+        ".removed-cli/plugins/repo-guards/README.md",
         "https://docs.claude.com/en/docs/claude-code/hooks"
       ]
     },
@@ -774,7 +774,7 @@
         ".skilled/hooks/shared/hook-flags.cjs",
         ".skilled/repo-rules/communication-handoff.md",
         "REPO RULES.md",
-        ".dsh/plugins/repo-guards/README.md",
+        ".removed-cli/plugins/repo-guards/README.md",
         "https://docs.claude.com/en/docs/claude-code/hooks"
       ]
     },
@@ -789,13 +789,13 @@
         ".skilled/hooks/shared/hook-flags.cjs",
         ".skilled/repo-rules/communication-handoff.md",
         "REPO RULES.md",
-        ".dsh/plugins/repo-guards/README.md",
+        ".removed-cli/plugins/repo-guards/README.md",
         "https://docs.claude.com/en/docs/claude-code/hooks"
       ]
     },
     {
-      "id": "finding-5-5-the-adapter-layout-is-skilled-hooks-concern-runtime-with-pi-and-dsh-as-real-file",
-      "text": "**The adapter layout is `.skilled/hooks/<concern>/<runtime>/`, with Pi and DSH as real files behind symlinks.** Pi's `.ts` file is the real implementation and `.pi/extensions/` symlinks to it; DSH's `.mjs` file is real and `.dsh/plugins/repo-guards/adapters/` symlinks to it. A new `ask-surface-guard` concern follows the same shape. [SOURCE: .skilled/hooks/README.md:135]",
+      "id": "finding-5-5-the-adapter-layout-is-skilled-hooks-concern-runtime-with-pi-and-removed-cli-as-real-file",
+      "text": "**The adapter layout is `.skilled/hooks/<concern>/<runtime>/`, with Pi and removed-cli as real files behind symlinks.** Pi's `.ts` file is the real implementation and `.pi/extensions/` symlinks to it; removed-cli's `.mjs` file is real and `.removed-cli/plugins/repo-guards/adapters/` symlinks to it. A new `ask-surface-guard` concern follows the same shape. [SOURCE: .skilled/hooks/README.md:135]",
       "addedAtIteration": 5,
       "sources": [
         ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs",
@@ -804,13 +804,13 @@
         ".skilled/hooks/shared/hook-flags.cjs",
         ".skilled/repo-rules/communication-handoff.md",
         "REPO RULES.md",
-        ".dsh/plugins/repo-guards/README.md",
+        ".removed-cli/plugins/repo-guards/README.md",
         "https://docs.claude.com/en/docs/claude-code/hooks"
       ]
     },
     {
       "id": "finding-5-10-the-amendment-set-that-satisfies-all-four-constraints-4-keep-the-three-condition",
-      "text": "**The amendment set that satisfies all four constraints.** §4: keep the three-condition test and add \"ask it through the surface §5 names for this runtime\". §5: update the OpenCode row to `question`, add Devin `ask_user_question`, add DSH `ask_user_question` with the headless exception, mark Cursor as no evidenced surface, and replace the fallback sentence with \"only when the runtime has no surface, or the surface is unavailable in this session\". Gate 3: \"Ask through the surface `communication-handoff.md` §5 names for this runtime; the A/B/C/D lines below are the option labels you pass to it, printed as prose only under §5's fallback.\" [INFERENCE: composed from findings 1-9 and the carve-out text]",
+      "text": "**The amendment set that satisfies all four constraints.** §4: keep the three-condition test and add \"ask it through the surface §5 names for this runtime\". §5: update the OpenCode row to `question`, add removed-cli `ask_user_question`, add removed-cli `ask_user_question` with the headless exception, mark Cursor as no evidenced surface, and replace the fallback sentence with \"only when the runtime has no surface, or the surface is unavailable in this session\". Gate 3: \"Ask through the surface `communication-handoff.md` §5 names for this runtime; the A/B/C/D lines below are the option labels you pass to it, printed as prose only under §5's fallback.\" [INFERENCE: composed from findings 1-9 and the carve-out text]",
       "addedAtIteration": 5,
       "sources": [
         ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs",
@@ -819,7 +819,7 @@
         ".skilled/hooks/shared/hook-flags.cjs",
         ".skilled/repo-rules/communication-handoff.md",
         "REPO RULES.md",
-        ".dsh/plugins/repo-guards/README.md",
+        ".removed-cli/plugins/repo-guards/README.md",
         "https://docs.claude.com/en/docs/claude-code/hooks"
       ]
     },
@@ -834,7 +834,7 @@
         ".skilled/hooks/shared/hook-flags.cjs",
         ".skilled/repo-rules/communication-handoff.md",
         "REPO RULES.md",
-        ".dsh/plugins/repo-guards/README.md",
+        ".removed-cli/plugins/repo-guards/README.md",
         "https://docs.claude.com/en/docs/claude-code/hooks"
       ]
     },
@@ -849,7 +849,7 @@
         ".skilled/hooks/shared/hook-flags.cjs",
         ".skilled/repo-rules/communication-handoff.md",
         "REPO RULES.md",
-        ".dsh/plugins/repo-guards/README.md",
+        ".removed-cli/plugins/repo-guards/README.md",
         "https://docs.claude.com/en/docs/claude-code/hooks"
       ]
     }
@@ -905,7 +905,7 @@
     },
     {
       "id": "ruled-out-201df0a69c5e",
-      "text": "**Devin `Stop` as a blocking guard.** The repository uses Devin's blocking decision on",
+      "text": "**removed-cli `Stop` as a blocking guard.** The repository uses removed-cli's blocking decision on",
       "contentHash": "201df0a69c5e",
       "addedAtIteration": 3
     },
@@ -941,7 +941,7 @@
     },
     {
       "id": "ruled-out-3a4c5c320163",
-      "text": "**A blocking guard on every runtime.** Only Claude Code and DSH expose a turn-end seam; the",
+      "text": "**A blocking guard on every runtime.** Only Claude Code and removed-cli expose a turn-end seam; the",
       "contentHash": "3a4c5c320163",
       "addedAtIteration": 5
     },
@@ -953,7 +953,7 @@
     },
     {
       "id": "ruled-out-0e07dd60b432",
-      "text": "**Removing the prose fallback entirely.** Claude subagents, DSH headless runs and",
+      "text": "**Removing the prose fallback entirely.** Claude subagents, removed-cli headless runs and",
       "contentHash": "0e07dd60b432",
       "addedAtIteration": 5
     },

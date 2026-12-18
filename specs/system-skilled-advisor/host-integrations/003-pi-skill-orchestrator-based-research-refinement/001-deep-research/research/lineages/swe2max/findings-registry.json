@@ -198,7 +198,7 @@
       "iteration": 3
     },
     {
-      "approach": "Full read of system-skill-advisor.js (1499 lines) + devin/cursor adapters",
+      "approach": "Full read of system-skill-advisor.js (1499 lines) + removed-cli/cursor adapters",
       "reason": "Plugin mirrors canonical lifecycle; adapters share the module",
       "iteration": 4
     },

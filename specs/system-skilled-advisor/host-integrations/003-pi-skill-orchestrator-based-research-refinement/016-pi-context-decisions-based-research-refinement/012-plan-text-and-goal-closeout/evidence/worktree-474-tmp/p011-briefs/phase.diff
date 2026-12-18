@@ -141,10 +141,10 @@ index 446fa1c1fdc..3c75d8f64f9 100644
      const renderOptions = { deliveryState, setupWording: !brief && SETUP_WORDING.test(prompt) };
      const emitted = brief ?? renderAdvisorFallbackDirective(renderOptions, result);
      const { effectiveEmitted, commitFullReceipt } = applyDirectiveLifecycle(emitted, input, dependencies);
-diff --git a/.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs b/.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs
+diff --git a/.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs b/.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs
 index 0e5783a3aee..9789ae7a02e 100644
---- a/.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs
-+++ b/.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs
+--- a/.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs
++++ b/.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs
 @@ -18,6 +18,10 @@ const ADVISOR_MODULE_URL = new URL(
    '../../runtime/dist/hooks/claude/user-prompt-submit.js',
    import.meta.url,
@@ -178,13 +178,13 @@ index 0e5783a3aee..9789ae7a02e 100644
  }
  
 +/**
-+ * Rotate the shared lifecycle clock for one session at a DSH boundary, so advisor
++ * Rotate the shared lifecycle clock for one session at a removed-cli boundary, so advisor
 + * state stamped with that clock expires with the context it described.
 + *
 + * Without a session id nothing rotates, because the shared call would then
 + * advance the store generation and reset every session.
 + *
-+ * @param {string|undefined} sessionId - The DSH session id.
++ * @param {string|undefined} sessionId - The removed-cli session id.
 + * @param {Function} [load] - Loads the lifecycle module, injectable for tests.
 + * @returns {Promise<boolean>} Whether a session clock was rotated.
 + */
@@ -195,7 +195,7 @@ index 0e5783a3aee..9789ae7a02e 100644
 +}
 +
  /**
-  * Register the advisor brief on the DSH pre-step waterfall for interactive sessions.
+  * Register the advisor brief on the removed-cli pre-step waterfall for interactive sessions.
   *
 @@ -139,7 +170,7 @@ export async function runAdvisor(input, load = () => import(ADVISOR_MODULE_URL))
   */
@@ -549,10 +549,10 @@ index 1d32fe10d04..9fad63fcc7c 100644
    };
  }
  
-diff --git a/.skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs b/.skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs
+diff --git a/.skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs b/.skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs
 index c187b18ec70..59b4f40bcf8 100644
---- a/.skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs
-+++ b/.skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs
+--- a/.skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs
++++ b/.skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs
 @@ -186,3 +186,92 @@ test('directive lifecycle: its kill switch restores the full brief on every turn
    const repeat = await step(fire, agent, [humanMessage('Two.')]);
    assert.equal(noticeText(repeat.messages[0]), brief);
@@ -628,7 +628,7 @@ index c187b18ec70..59b4f40bcf8 100644
 +});
 +
 +test('route receipts: advanceBoundary rotates only a named session', async () => {
-+  const { advanceBoundary } = await import('../dsh/prompt-advisor.mjs');
++  const { advanceBoundary } = await import('../removed-cli/prompt-advisor.mjs');
 +  const calls = [];
 +  const store = { name: 'fixture-store' };
 +  const load = async () => ({

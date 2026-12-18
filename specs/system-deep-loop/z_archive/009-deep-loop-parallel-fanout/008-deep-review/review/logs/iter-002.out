@@ -617,7 +617,7 @@ exec
    111	  'cli-gemini': 'SPECKIT_GEMINI_STATE_DIR',
    112	  'cli-claude-code': 'SPECKIT_CLAUDE_CODE_STATE_DIR',
    113	  'cli-opencode': 'SPECKIT_OPENCODE_STATE_DIR',
-   114	  'cli-devin': 'SPECKIT_DEVIN_STATE_DIR',
+   114	  'removed-cli': 'SPECKIT_DEVIN_STATE_DIR',
    115	};
    116	
    117	/**
@@ -734,9 +734,9 @@ exec
    228	    return { command: 'opencode', args, input: '' };
    229	  }
    230	
-   231	  if (kind === 'cli-devin') {
+   231	  if (kind === 'removed-cli') {
    232	    return {
-   233	      command: 'devin',
+   233	      command: 'removed-cli',
    234	      args: [
    235	        '--print',
    236	        '--model',
@@ -836,7 +836,7 @@ exec
    320	      const resolvedDevinPermission = resolveDevinPermissionMode(lineage.sandboxMode);
    321	
    322	      const effectiveSandbox = lineage.kind === 'cli-gemini' ? resolvedGeminiSandbox : resolvedSandbox;
-   323	      const effectivePermission = lineage.kind === 'cli-devin' ? resolvedDevinPermission : resolvedPermission;
+   323	      const effectivePermission = lineage.kind === 'removed-cli' ? resolvedDevinPermission : resolvedPermission;
    324	
    325	      const { command, args: cmdArgs, input } = buildLineageCommand(
    326	        lineage,
@@ -1472,7 +1472,7 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/017-fix-sidecar-investigation-remaining-p1s-and-p2s-for-resource-bounds-and-deadcode/003-fix-investigation-p1s-for-sidecar-client-constructor-and-helpers/plan.md:25:      session_id: "010-003-003-sidecar-client-p1"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/017-fix-sidecar-investigation-remaining-p1s-and-p2s-for-resource-bounds-and-deadcode/003-fix-investigation-p1s-for-sidecar-client-constructor-and-helpers/plan.md:26:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/002-causal-graph-channel-routing/001-deliver-causal-graph-channel-routing-mvp/review/resource-map.md:4:session_id: "2026-05-11T05:42:00Z"
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-3-deep-archives/007-037-system-code-graph-comprehensive-deep-review/spec.md:26:      session_id: "2026-05-15-037-deep-review-cli-devin"
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-3-deep-archives/007-037-system-code-graph-comprehensive-deep-review/spec.md:26:      session_id: "2026-05-15-037-deep-review-removed-cli"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-3-deep-archives/007-037-system-code-graph-comprehensive-deep-review/spec.md:27:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/017-fix-sidecar-investigation-remaining-p1s-and-p2s-for-resource-bounds-and-deadcode/003-fix-investigation-p1s-for-sidecar-client-constructor-and-helpers/checklist.md:21:      session_id: "010-003-003-sidecar-client-p1"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/017-fix-sidecar-investigation-remaining-p1s-and-p2s-for-resource-bounds-and-deadcode/003-fix-investigation-p1s-for-sidecar-client-constructor-and-helpers/checklist.md:22:      parent_session_id: null
@@ -1692,7 +1692,7 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/007-mcp-daemon-reliability/004-nondestructive-build/tasks.md:21:      session_id: "031-tasks"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/007-mcp-daemon-reliability/004-nondestructive-build/tasks.md:22:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-3-deep-archives/007-038-system-code-graph-deep-review-remediation/spec.md:23:      session_id: "2026-05-15-038-remediation"
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-3-deep-archives/007-038-system-code-graph-deep-review-remediation/spec.md:24:      parent_session_id: "2026-05-15-037-deep-review-cli-devin"
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-3-deep-archives/007-038-system-code-graph-deep-review-remediation/spec.md:24:      parent_session_id: "2026-05-15-037-deep-review-removed-cli"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/020-fix-investigation-deferred-p2s-for-behavior-and-api-changes/001-fix-deferred-p2s-for-test-only-and-shared-exports/spec.md:24:      session_id: "020-001-f44-f109-barrel-cleanup"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/020-fix-investigation-deferred-p2s-for-behavior-and-api-changes/001-fix-deferred-p2s-for-test-only-and-shared-exports/spec.md:25:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/007-mcp-daemon-reliability/007-bridge-liveness-reap/spec.md:23:      session_id: "007-007-bridge-liveness-reap-spec"
@@ -2408,8 +2408,8 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/013-evergreen-doc-packet-id-removal/spec.md:27:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/005-cross-cutting-quality/001-playbook-quality-audit/003-scenario-expansion/implementation-summary.md:21:      session_id: "017-003-scenario-expansion"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/005-cross-cutting-quality/001-playbook-quality-audit/003-scenario-expansion/implementation-summary.md:22:      parent_session_id: "017-playbook-quality-audit"
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/spec.md:33:      session_id: "2026-05-15-phase-b-036-cli-devin-code-graph-hook"
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/spec.md:34:      parent_session_id: null
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/spec.md:33:      session_id: "2026-05-15-phase-b-036-removed-cli-code-graph-hook"
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/spec.md:34:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/013-evergreen-doc-packet-id-removal/plan.md:24:      session_id: "013-evergreen-doc-packet-id-removal"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/013-evergreen-doc-packet-id-removal/plan.md:25:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/002-ollama-backend-and-multi-dim-schema/plan.md:18:      session_id: "016-002-plan"
@@ -2422,9 +2422,9 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/002-ollama-backend-and-multi-dim-schema/tasks.md:19:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/013-evergreen-doc-packet-id-removal/implementation-summary.md:26:      session_id: "013-evergreen-doc-packet-id-removal"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/013-evergreen-doc-packet-id-removal/implementation-summary.md:27:      parent_session_id: null
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/implementation-summary.md:28:      session_id: "2026-05-15-claude-orchestrate-cli-devin-hooks"
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/implementation-summary.md:29:      parent_session_id: null
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/implementation-summary.md:99:- **Devin SessionStart smoke test**: `echo '{"source":"startup","session_id":"test"}' | node .opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/devin/session-start.js` → returns `{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"## Session Context\\n..."}}`, exit 0.
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/implementation-summary.md:28:      session_id: "2026-05-15-claude-orchestrate-removed-cli-hooks"
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/implementation-summary.md:29:      parent_session_id: null
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/implementation-summary.md:99:- **removed-cli SessionStart smoke test**: `echo '{"source":"startup","session_id":"test"}' | node .opencode/skills/system-spec-kit/mcp_server/dist/system-spec-kit/mcp_server/hooks/removed-cli/session-start.js` → returns `{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"## Session Context\\n..."}}`, exit 0.
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/002-ollama-backend-and-multi-dim-schema/implementation-summary.md:23:      session_id: "016-002-summary"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/002-ollama-backend-and-multi-dim-schema/implementation-summary.md:24:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/005-cross-cutting-quality/001-playbook-quality-audit/002-tool-coverage-audit/spec.md:20:      session_id: "017-002-tool-coverage-audit"
@@ -2636,16 +2636,16 @@ exec
 .opencode/specs/system-spec-kit/z_archive/022-hybrid-rag-fusion/001-hybrid-rag-fusion-epic/research/deep-research-strategy.md:15:- [x] Q13. Are the 32 MCP tool names and parameters intuitive? What UX friction exists for developers? **Answer: 32 tools across 7 groups with consistent `{domain}_{action}` naming. TWO naming issues: (a) `memory_drift_why` should be `memory_causal_trace` (misfiled outside causal group), (b) TriggerArgs uses snake_case (`session_id`, `include_cognitive`) while all other interfaces use camelCase. MAJOR UX issue: `memory_search` has 28 parameters including a duplicate (`minQualityScore` + `min_quality_score`). No "simple search" variant exists. All 32 tools appear flat with no grouping.**
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/scratch/codex-batch-c-phases-011-014.md:92:  "sessionId": "<ISO now>-<phase-slug>",
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/scratch/codex-batch-c-phases-011-014.md:112:  "sessionId": "<phase session id>",
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-devin-static-scenarios/spec.md:23:      session_id: "session-2026-05-26-code-graph-playbook"
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-devin-static-scenarios/spec.md:24:      parent_session_id: null
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-removed-cli-static-scenarios/spec.md:23:      session_id: "session-2026-05-26-code-graph-playbook"
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-removed-cli-static-scenarios/spec.md:24:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/007-docs-and-readmes/001-doctor-diagnostic-command-phase-a/implementation-summary.md:29:      session_id: "005-doctor-diagnostic-command-phase-a-impl"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/007-docs-and-readmes/001-doctor-diagnostic-command-phase-a/implementation-summary.md:30:      parent_session_id: "026-phase-root-flatten-2026-04-21"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/020-cocoindex-feature-catalog/tasks.md:31:      session_id: "020-cocoindex-feature-catalog"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/020-cocoindex-feature-catalog/tasks.md:32:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/022-hardcoded-default-remediation-arc/003-codex-agents-mirror-fill/spec.md:23:      session_id: "016-002-022-003"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/022-hardcoded-default-remediation-arc/003-codex-agents-mirror-fill/spec.md:24:      parent_session_id: null
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-devin-static-scenarios/plan.md:21:      session_id: "session-2026-05-26-code-graph-playbook"
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-devin-static-scenarios/plan.md:22:      parent_session_id: null
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-removed-cli-static-scenarios/plan.md:21:      session_id: "session-2026-05-26-code-graph-playbook"
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-removed-cli-static-scenarios/plan.md:22:      parent_session_id: null
 .opencode/specs/system-spec-kit/z_archive/022-hybrid-rag-fusion/001-hybrid-rag-fusion-epic/research/iterations/iteration-010.md:42:11. **The cognitive subsystem introduces significant parameter complexity into the MCP tool layer.** The `memory_search` tool accepts session-aware parameters (sessionId, enableSessionBoost, enableDedup, enableCausalBoost) that directly trigger cognitive module behavior. The `memory_match_triggers` tool has (include_cognitive, session_id, turnNumber) -- 3 cognitive-specific parameters. Developers must understand session lifecycle, attention decay semantics, and rollout policy to use these effectively. This is a UX friction point for Q3 investigation.
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/007-docs-and-readmes/002-system-code-graph-readmes-update/spec.md:31:      session_id: "2026-05-14-013-readmes-update"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/007-docs-and-readmes/002-system-code-graph-readmes-update/spec.md:32:      parent_session_id: null
@@ -2659,8 +2659,8 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/020-cocoindex-feature-catalog/implementation-summary.md:32:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/007-docs-and-readmes/002-system-code-graph-readmes-update/plan.md:30:      session_id: "2026-05-14-013-readmes-update"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/007-docs-and-readmes/002-system-code-graph-readmes-update/plan.md:31:      parent_session_id: null
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-devin-static-scenarios/checklist.md:21:      session_id: "session-2026-05-26-code-graph-playbook"
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-devin-static-scenarios/checklist.md:22:      parent_session_id: null
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-removed-cli-static-scenarios/checklist.md:21:      session_id: "session-2026-05-26-code-graph-playbook"
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-removed-cli-static-scenarios/checklist.md:22:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/022-hardcoded-default-remediation-arc/003-codex-agents-mirror-fill/plan.md:19:      session_id: "016-002-022-003-plan"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/022-hardcoded-default-remediation-arc/003-codex-agents-mirror-fill/plan.md:20:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/007-docs-and-readmes/002-system-code-graph-readmes-update/tasks.md:30:      session_id: "2026-05-14-013-readmes-update"
@@ -2671,8 +2671,8 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/020-cocoindex-feature-catalog/audit-findings.md:32:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/007-docs-and-readmes/002-system-code-graph-readmes-update/implementation-summary.md:30:      session_id: "2026-05-14-013-readmes-update"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/007-docs-and-readmes/002-system-code-graph-readmes-update/implementation-summary.md:31:      parent_session_id: null
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-devin-static-scenarios/scratch/devin-prompt-G-021-025.md:13:   b. `mkdir -p /tmp/devin-session-playbook`; for SRC in startup resume clear compact: `printf '%s' "{\"source\":\"$SRC\",\"session_id\":\"025-$SRC\",\"cwd\":\"$PWD\"}" | node <hook-path> > /tmp/devin-session-playbook/025-$SRC.stdout.json 2> /tmp/devin-session-playbook/025-$SRC.stderr`. Acceptance: each exits 0; startup/resume/compact stdout has `hookSpecificOutput.hookEventName=="SessionStart"` and `additionalContext` containing a `## Session Context` block; clear may emit startup payload or `{}`.
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-devin-static-scenarios/scratch/devin-prompt-G-021-025.md:15:   d. Disabled: `SPECKIT_CODE_GRAPH_DEVIN_HOOK_DISABLED=1 printf '{"source":"startup","session_id":"x","cwd":"."}' | node <hook-path>` (set the env var on the node invocation) → expect `{}`, exit 0, stderr "hook disabled via env var".
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-removed-cli-static-scenarios/scratch/removed-cli-prompt-G-021-025.md:13:   b. `mkdir -p /tmp/removed-cli-session-playbook`; for SRC in startup resume clear compact: `printf '%s' "{\"source\":\"$SRC\",\"session_id\":\"025-$SRC\",\"cwd\":\"$PWD\"}" | node <hook-path> > /tmp/removed-cli-session-playbook/025-$SRC.stdout.json 2> /tmp/removed-cli-session-playbook/025-$SRC.stderr`. Acceptance: each exits 0; startup/resume/compact stdout has `hookSpecificOutput.hookEventName=="SessionStart"` and `additionalContext` containing a `## Session Context` block; clear may emit startup payload or `{}`.
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-removed-cli-static-scenarios/scratch/removed-cli-prompt-G-021-025.md:15:   d. Disabled: `SPECKIT_CODE_GRAPH_DEVIN_HOOK_DISABLED=1 printf '{"source":"startup","session_id":"x","cwd":"."}' | node <hook-path>` (set the env var on the node invocation) → expect `{}`, exit 0, stderr "hook disabled via env var".
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/scratch/manual-test-prompts-029-hooks/code-graph-hooks.md:222:echo '{"source":"startup","session_id":"smoke-test"}' | node .opencode/skills/system-spec-kit/mcp_server/dist/hooks/copilot/session-prime.js
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/scratch/manual-test-prompts-029-hooks/code-graph-hooks.md:266:echo '{"source":"startup","session_id":"smoke"}' | node .opencode/skills/system-spec-kit/mcp_server/dist/hooks/gemini/session-prime.js 2>&1 | head -40
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/002-spec-kit-internals/001-resource-map-deep-loop-fix/002-resource-map-template-creation/implementation-summary.md:25:      session_id: "claude-opus-4-7-2026-04-24"
@@ -2689,8 +2689,8 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/006-operator-tooling/001-hook-parity/spec.md:35:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/012-code-graph-catalog-and-playbook/spec.md:25:      session_id: "012-code-graph-catalog-and-playbook"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/012-code-graph-catalog-and-playbook/spec.md:26:      parent_session_id: null
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-devin-static-scenarios/tasks.md:21:      session_id: "session-2026-05-26-code-graph-playbook"
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-devin-static-scenarios/tasks.md:22:      parent_session_id: null
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-removed-cli-static-scenarios/tasks.md:21:      session_id: "session-2026-05-26-code-graph-playbook"
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-removed-cli-static-scenarios/tasks.md:22:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/006-extraction-and-isolation/001-system-code-graph-extraction/spec.md:25:      session_id: "013-system-code-graph-extraction"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/006-extraction-and-isolation/001-system-code-graph-extraction/spec.md:26:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/012-code-graph-catalog-and-playbook/plan.md:25:      session_id: "012-code-graph-catalog-and-playbook"
@@ -2701,8 +2701,8 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/012-code-graph-catalog-and-playbook/checklist.md:26:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/022-hardcoded-default-remediation-arc/001-profile-ts-fallback-fix/plan.md:21:      session_id: "016-002-022-001-plan"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/022-hardcoded-default-remediation-arc/001-profile-ts-fallback-fix/plan.md:22:      parent_session_id: null
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-devin-static-scenarios/implementation-summary.md:22:      session_id: "session-2026-05-26-code-graph-playbook"
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-devin-static-scenarios/implementation-summary.md:23:      parent_session_id: null
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-removed-cli-static-scenarios/implementation-summary.md:22:      session_id: "session-2026-05-26-code-graph-playbook"
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/004-code-graph/010-playbook-validation-and-hardening/002-removed-cli-static-scenarios/implementation-summary.md:23:      parent_session_id: null
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/scratch/codex-fix-026-findings-prompt.md:40:   - `session-resume.ts:346` — derive scope from the resume request's `specFolder`/`sessionId` fields
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/030-test-fixture-singular-to-plural-sweep/spec.md:24:      session_id: "scaffold-030-test-fixture-singular-to-plural-sweep"
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/030-test-fixture-singular-to-plural-sweep/spec.md:25:      parent_session_id: null
@@ -3807,7 +3807,7 @@ nl: .opencode/commands/deep/assets/deep_start-ai-council_auto.yaml: No such file
      4	
      5	// ───── TYPE DEFINITIONS ─────
      6	
-     7	export const EXECUTOR_KINDS = ['native', 'cli-codex', 'cli-gemini', 'cli-claude-code', 'cli-opencode', 'cli-devin'] as const;
+     7	export const EXECUTOR_KINDS = ['native', 'cli-codex', 'cli-gemini', 'cli-claude-code', 'cli-opencode', 'removed-cli'] as const;
      8	export type ExecutorKind = typeof EXECUTOR_KINDS[number];
      9	
     10	export const REASONING_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'] as const;
@@ -3840,7 +3840,7 @@ nl: .opencode/commands/deep/assets/deep_start-ai-council_auto.yaml: No such file
     37	  'cli-gemini': ['model', 'sandboxMode', 'timeoutSeconds'],
     38	  'cli-claude-code': ['model', 'reasoningEffort', 'sandboxMode', 'timeoutSeconds'],
     39	  'cli-opencode': ['model', 'reasoningEffort', 'timeoutSeconds'],
-    40	  'cli-devin': ['model', 'sandboxMode', 'timeoutSeconds'],
+    40	  'removed-cli': ['model', 'sandboxMode', 'timeoutSeconds'],
     41	};
     42	
     43	export const GEMINI_SUPPORTED_MODELS = ['gemini-3.1-pro-preview'] as const;
@@ -3961,7 +3961,7 @@ nl: .opencode/commands/deep/assets/deep_start-ai-council_auto.yaml: No such file
    158	}
    159	
    160	/**
-   161	 * Map a generic sandbox mode to the Devin CLI permission mode.
+   161	 * Map a generic sandbox mode to the removed-cli CLI permission mode.
    162	 *
    163	 * @param mode - Generic sandbox mode or undefined.
    164	 * @returns 'auto' for workspace-write/read-only, 'dangerous' for danger-full-access.
@@ -3994,9 +3994,9 @@ nl: .opencode/commands/deep/assets/deep_start-ai-council_auto.yaml: No such file
    191	      issues: [{ path: ['model'], message: 'model is required when kind is cli-codex' }],
    192	    });
    193	  }
-   194	  if (config.kind === 'cli-devin' && config.model === null) {
+   194	  if (config.kind === 'removed-cli' && config.model === null) {
    195	    throw new ExecutorConfigError({
-   196	      issues: [{ path: ['model'], message: 'model is required when kind is cli-devin' }],
+   196	      issues: [{ path: ['model'], message: 'model is required when kind is removed-cli' }],
    197	    });
    198	  }
    199	
@@ -4043,7 +4043,7 @@ nl: .opencode/commands/deep/assets/deep_start-ai-council_auto.yaml: No such file
    240	  }
    241	
    242	  if (
-   243	    config.kind === 'cli-devin' &&
+   243	    config.kind === 'removed-cli' &&
    244	    config.model !== null &&
    245	    !DEVIN_SUPPORTED_MODELS.some((model) => model === config.model)
    246	  ) {
@@ -4051,7 +4051,7 @@ nl: .opencode/commands/deep/assets/deep_start-ai-council_auto.yaml: No such file
    248	      issues: [
    249	        {
    250	          path: ['model'],
-   251	          message: `model '${config.model}' is not a supported cli-devin model. Supported: ${DEVIN_SUPPORTED_MODELS.join(', ')}.`,
+   251	          message: `model '${config.model}' is not a supported removed-cli model. Supported: ${DEVIN_SUPPORTED_MODELS.join(', ')}.`,
    252	        },
    253	      ],
    254	    });
@@ -4115,7 +4115,7 @@ nl: .opencode/commands/deep/assets/deep_start-ai-council_auto.yaml: No such file
    312	 * Parse and validate a raw fan-out configuration.
    313	 *
    314	 * Each entry's executor subset is routed through {@link parseExecutorConfig} so
-   315	 * ALL existing kind/model/flag rules (cli-codex needs model, gemini/devin model
+   315	 * ALL existing kind/model/flag rules (cli-codex needs model, gemini/removed-cli model
    316	 * whitelists, per-kind flag support) apply per lineage with zero duplication.
    317	 * Labels must be unique and base-label (count>1) expansion must not collide.
    318	 *
@@ -4229,7 +4229,7 @@ exec
     62	|------|-------------------|-------------|
     63	| `cli-codex` | `fanout-run.cjs` spawns N headless `codex exec` subprocesses, each running the full loop with `--artifact-dir-override` | True parallel (pool-capped) |
     64	| `cli-claude-code` | `fanout-run.cjs` spawns N headless `claude -p` subprocesses, each running the full loop | True parallel (pool-capped) |
-    65	| `cli-opencode` / `cli-gemini` / `cli-devin` | Same pattern — pool-spawned subprocess per lineage | True parallel (pool-capped) |
+    65	| `cli-opencode` / `cli-gemini` / `removed-cli` | Same pattern — pool-spawned subprocess per lineage | True parallel (pool-capped) |
     66	| `native` | YAML `step_fanout_spawn_native` dispatches N sequential `agent: deep-research/deep-review` runs with isolated dirs | Sequential (in-context, expected for count 1–3) |
     67	
     68	Mixed configs: CLI lineages run via `fanout-run.cjs` pool (background, headless); native
@@ -4735,7 +4735,7 @@ exec
    320	      const resolvedDevinPermission = resolveDevinPermissionMode(lineage.sandboxMode);
    321	
    322	      const effectiveSandbox = lineage.kind === 'cli-gemini' ? resolvedGeminiSandbox : resolvedSandbox;
-   323	      const effectivePermission = lineage.kind === 'cli-devin' ? resolvedDevinPermission : resolvedPermission;
+   323	      const effectivePermission = lineage.kind === 'removed-cli' ? resolvedDevinPermission : resolvedPermission;
    324	
    325	      const { command, args: cmdArgs, input } = buildLineageCommand(
    326	        lineage,

@@ -4,7 +4,7 @@ references: files=987 pass 597->615 failures 1864->1695 new_failing_lines=0 newl
   NEWLY PASS .skilled/skills/system-cli-orchestration/README.md
   NEWLY PASS .skilled/skills/system-cli-orchestration/cli-claude-code/README.md
   NEWLY PASS .skilled/skills/system-cli-orchestration/cli-codex/README.md
-  NEWLY PASS .skilled/skills/system-cli-orchestration/cli-cursor/README.md
+  NEWLY PASS .skilled/skills/system-cli-orchestration/removed-cli/README.md
   NEWLY PASS .skilled/skills/mcp-code-mode/README.md
   NEWLY PASS .skilled/skills/mcp-code-mode/mcp-server/README.md
   NEWLY PASS .skilled/skills/mcp-code-mode/scripts/README.md

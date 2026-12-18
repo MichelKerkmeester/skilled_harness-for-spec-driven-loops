@@ -20,7 +20,7 @@
       "description": "loadCodexSession records containment.path as source.storePath but reads the bytes from transcriptPath, so the checked file and the opened file can differ.",
       "findingClass": "security-hardening",
       "deltaStatus": null,
-      "scopeProof": "rg -n \"readFileSync\\(transcriptPath\" .skilled/hooks/shared/session-readers returns only codex.mjs:167; claude.mjs:219, devin.mjs:356 and dsh.mjs:313 read storePath.",
+      "scopeProof": "rg -n \"readFileSync\\(transcriptPath\" .skilled/hooks/shared/session-readers returns only codex.mjs:167; claude.mjs:219, removed-cli.mjs:356 and removed-cli.mjs:313 read storePath.",
       "affectedSurfaceHints": [
         "loadCodexSession",
         "source.storePath",

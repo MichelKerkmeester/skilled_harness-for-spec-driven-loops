@@ -114,8 +114,8 @@ last_check: not_evaluated ; reason: none
 usage: tokens n/a/none; time 0s; iteration 0 (source: turn-count-estimate)
 directive: Continue toward this objective. Before ending, run the goal verifier or explain why it is blocked.
 [/active_goal]
---- parity with the other runtimes' injectors (renderGoalBrief with workspace, as Cursor and Devin call it)
+--- parity with the other runtimes' injectors (renderGoalBrief with workspace, as Cursor and removed-cli call it)
 equals Cursor render (Role label normalized): true
-equals Devin render (Role label normalized): true
+equals removed-cli render (Role label normalized): true
 
 VERDICT B: PASS. Exit 0, line 1 is the bound packet path, line 2 the objective sentence, goal.cjs show reports STATUS=OK and goal_present=true for the session, repo-guards-goal is 2347 chars (under 4000), and the section holds the core's brief rather than the fallback.

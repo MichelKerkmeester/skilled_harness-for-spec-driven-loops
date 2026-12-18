@@ -37,7 +37,7 @@ R  specs/system-speckit/042-decision-capture/scratch/runs/w2-writer/prompt.txt -
 R  specs/system-speckit/042-decision-capture/scratch/runs/w3-save-wiring/prompt.txt -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w3-save-wiring/prompt.txt
 R  specs/system-speckit/042-decision-capture/scratch/runs/w4-sweep/prompt.txt -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w4-sweep/prompt.txt
 R  specs/system-speckit/042-decision-capture/scratch/runs/w5-stop-nudge/prompt.txt -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w5-stop-nudge/prompt.txt
-R  specs/system-speckit/042-decision-capture/scratch/runs/w6-devin-sweep/prompt.txt -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w6-devin-sweep/prompt.txt
+R  specs/system-speckit/042-decision-capture/scratch/runs/w6-removed-cli-sweep/prompt.txt -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w6-removed-cli-sweep/prompt.txt
 R  specs/system-speckit/042-decision-capture/scratch/runs/w7-opencode-sweep/prompt.txt -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w7-opencode-sweep/prompt.txt
 R  specs/system-speckit/042-decision-capture/scratch/t001-probe/T001-result.md -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/t001-probe/T001-result.md
 R  specs/system-speckit/042-decision-capture/scratch/t001-probe/posttooluse-hook.json -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/t001-probe/posttooluse-hook.json
@@ -96,7 +96,7 @@ A  specs/system-speckit/043-decision-capture/research/resource-map.md
 ?? specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/playbook/
 ?? specs/system-speckit/043-decision-capture/002-table-row-matching/
 ?? specs/system-speckit/043-decision-capture/003-codex-and-pi-capture/
-?? specs/system-speckit/043-decision-capture/004-opencode-devin-live-capture/
+?? specs/system-speckit/043-decision-capture/004-opencode-removed-cli-live-capture/
 ?? specs/system-speckit/043-decision-capture/005-chat-question-detection/
 ?? specs/system-speckit/043-decision-capture/006-live-conversation-test/
 ?? specs/system-speckit/043-decision-capture/decision-record.md
@@ -192,9 +192,9 @@ A  specs/system-speckit/043-decision-capture/research/resource-map.md
 !! specs/system-cli-orchestration/082-opencode-v1-v2-dual-compat/scratch/a7-probe/.opencode/.gitignore
 !! specs/system-cli-orchestration/082-opencode-v1-v2-dual-compat/scratch/a7-probe/.opencode/package-lock.json
 !! specs/system-cli-orchestration/082-opencode-v1-v2-dual-compat/scratch/a7-probe/.opencode/package.json
-!! specs/system-cli-orchestration/z_archive/022-cli-devin-deprecation/context/
+!! specs/system-cli-orchestration/z_archive/022-removed-cli-deprecation/context/
 !! specs/system-cli-orchestration/z_archive/042-improved-communication/context/
-!! specs/system-cli-orchestration/z_archive/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/orchestration-status.log
+!! specs/system-cli-orchestration/z_archive/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/orchestration-status.log
 !! specs/system-cli-orchestration/z_archive/049-cline-provider-roster/002-cline-support-pi-investigation/scratch/dispatch-stderr.log
 !! specs/system-cli-orchestration/z_archive/049-cline-provider-roster/002-cline-support-pi-investigation/scratch/dispatch-stdout.log
 !! specs/system-cli-orchestration/z_archive/069-llmgateway-deepseek-v4-1-flash/review/lineages/deepseek-v4-1-flash-max/logs/deep-review-run.log
@@ -296,8 +296,8 @@ A  specs/system-speckit/043-decision-capture/research/resource-map.md
 !! specs/other/
 !! specs/sk-code/001-sk-code-parent/001-research-and-context/context/
 !! specs/sk-code/001-sk-code-parent/009-cutover-and-rollout/.canonical-save.lock/
-!! specs/sk-code/009-sk-code-mobile-cli-deprecation/scratch/devin-swe2-drift.stderr.log
-!! specs/sk-code/009-sk-code-mobile-cli-deprecation/scratch/devin-swe2-drift.stdout.log
+!! specs/sk-code/009-sk-code-mobile-cli-deprecation/scratch/removed-cli-swe2-drift.stderr.log
+!! specs/sk-code/009-sk-code-mobile-cli-deprecation/scratch/removed-cli-swe2-drift.stdout.log
 !! specs/sk-code/009-sk-code-mobile-cli-deprecation/scratch/hub-deregister-stderr.log
 !! specs/sk-code/009-sk-code-mobile-cli-deprecation/scratch/hub-deregister-stdout.log
 !! specs/sk-code/009-sk-code-mobile-cli-deprecation/scratch/obsidian-rewrite-stderr.log
@@ -478,19 +478,19 @@ A  specs/system-speckit/043-decision-capture/research/resource-map.md
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/codex-attempt6/codex/turns/other-answer/raw-pane.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/codex-attempt6/codex/turns/restart/raw-pane.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/codex-attempt6/codex/turns/single-select/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/devin-attempt1.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/devin-attempt1/devin/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/devin-attempt1/devin/setup.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/devin-attempt1/devin/turns/single-select/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/devin-attempt2.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/devin-attempt2/devin/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/devin-attempt2/devin/setup.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/devin-attempt2/devin/turns/chat-reply/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/devin-attempt2/devin/turns/compact/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/devin-attempt2/devin/turns/multi-select/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/devin-attempt2/devin/turns/other-answer/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/devin-attempt2/devin/turns/restart/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/devin-attempt2/devin/turns/single-select/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/removed-cli-attempt1.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/removed-cli-attempt1/removed-cli/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/removed-cli-attempt1/removed-cli/setup.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/removed-cli-attempt1/removed-cli/turns/single-select/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/removed-cli-attempt2.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/removed-cli-attempt2/removed-cli/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/removed-cli-attempt2/removed-cli/setup.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/removed-cli-attempt2/removed-cli/turns/chat-reply/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/removed-cli-attempt2/removed-cli/turns/compact/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/removed-cli-attempt2/removed-cli/turns/multi-select/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/removed-cli-attempt2/removed-cli/turns/other-answer/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/removed-cli-attempt2/removed-cli/turns/restart/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/removed-cli-attempt2/removed-cli/turns/single-select/raw-pane.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix/claude-code/raw-pane.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix/claude-code/setup.log
@@ -508,7 +508,7 @@ A  specs/system-speckit/043-decision-capture/research/resource-map.md
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix/codex/turns/other-answer/raw-pane.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix/codex/turns/restart/raw-pane.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix/codex/turns/single-select/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix/devin/
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix/removed-cli/
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix/opencode/raw-pane.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix/opencode/setup.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix/opencode/turns/multi-select/raw-pane.log
@@ -533,14 +533,14 @@ A  specs/system-speckit/043-decision-capture/research/resource-map.md
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/codex/turns/other-answer/raw-pane.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/codex/turns/restart/raw-pane.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/codex/turns/single-select/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/devin/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/devin/setup.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/devin/turns/chat-reply/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/devin/turns/compact/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/devin/turns/multi-select/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/devin/turns/other-answer/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/devin/turns/restart/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/devin/turns/single-select/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/removed-cli/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/removed-cli/setup.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/removed-cli/turns/chat-reply/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/removed-cli/turns/compact/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/removed-cli/turns/multi-select/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/removed-cli/turns/other-answer/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/removed-cli/turns/restart/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/removed-cli/turns/single-select/raw-pane.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/opencode/raw-pane.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/opencode/setup.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix2/opencode/turns/chat-reply/raw-pane.log
@@ -574,14 +574,14 @@ A  specs/system-speckit/043-decision-capture/research/resource-map.md
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/codex/turns/other-answer/raw-pane.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/codex/turns/restart/raw-pane.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/codex/turns/single-select/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/devin/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/devin/setup.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/devin/turns/chat-reply/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/devin/turns/compact/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/devin/turns/multi-select/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/devin/turns/other-answer/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/devin/turns/restart/raw-pane.log
-!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/devin/turns/single-select/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/removed-cli/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/removed-cli/setup.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/removed-cli/turns/chat-reply/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/removed-cli/turns/compact/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/removed-cli/turns/multi-select/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/removed-cli/turns/other-answer/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/removed-cli/turns/restart/raw-pane.log
+!! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/removed-cli/turns/single-select/raw-pane.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/opencode/raw-pane.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/opencode/setup.log
 !! specs/sk-doc/065-conversation-playbook-scenarios/002-conversation-runner/scratch/runs/matrix3/opencode/turns/chat-reply/raw-pane.log
@@ -709,7 +709,7 @@ A  specs/system-speckit/043-decision-capture/research/resource-map.md
 !! specs/sk-doc/z_archive/013-sk-doc-readme/context/
 !! specs/sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/002-cli-claude-code-readme/context/
 !! specs/sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/003-cli-codex-readme/context/
-!! specs/sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/context/
+!! specs/sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/context/
 !! specs/sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/005-cli-opencode-readme/context/
 !! specs/sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/
 !! specs/sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/013-mcp-click-up-readme/context/
@@ -747,9 +747,9 @@ A  specs/system-speckit/043-decision-capture/research/resource-map.md
 !! specs/sk-git/035-fsmonitor-daemon-and-worktree-relocation-regression/001-deep-research/research/orchestration-status.log
 !! specs/sk-prompt/010-sk-prompt-improvements/research/lineages/codex-luna/.legacy-projection-watermarks/
 !! specs/sk-prompt/010-sk-prompt-improvements/research/lineages/codex-luna/containment/
-!! specs/sk-prompt/010-sk-prompt-improvements/research/lineages/devin-swe2/.legacy-projection-watermarks/
-!! specs/sk-prompt/010-sk-prompt-improvements/research/lineages/devin-swe2/containment/
-!! specs/sk-prompt/010-sk-prompt-improvements/research/lineages/devin-swe2/orchestration-status.log
+!! specs/sk-prompt/010-sk-prompt-improvements/research/lineages/removed-cli-swe2/.legacy-projection-watermarks/
+!! specs/sk-prompt/010-sk-prompt-improvements/research/lineages/removed-cli-swe2/containment/
+!! specs/sk-prompt/010-sk-prompt-improvements/research/lineages/removed-cli-swe2/orchestration-status.log
 !! specs/sk-prompt/010-sk-prompt-improvements/research/orchestration-status.log
 !! specs/system-deep-loop/.DS_Store
 !! specs/system-deep-loop/036-deep-loop-innovation/.canonical-save.lock/
@@ -889,7 +889,7 @@ A  specs/system-speckit/043-decision-capture/research/resource-map.md
 !! specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w3-save-wiring/stdout.log
 !! specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w4-sweep/stdout.log
 !! specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w5-stop-nudge/stdout.log
-!! specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w6-devin-sweep/stdout.log
+!! specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w6-removed-cli-sweep/stdout.log
 !! specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w7-opencode-sweep/stdout.log
 !! specs/system-speckit/043-decision-capture/002-table-row-matching/scratch/real-run/save-1.log
 !! specs/system-speckit/043-decision-capture/002-table-row-matching/scratch/real-run/save-2.log

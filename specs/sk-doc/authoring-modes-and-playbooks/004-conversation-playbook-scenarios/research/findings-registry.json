@@ -45,7 +45,7 @@
     {
       "id": "question-4-q4-are-the-per-runtime-feasibility-claims-for-claude-code-opencode-codex-pi-and-",
       "inboxId": null,
-      "text": "Q4: Are the per-runtime feasibility claims for Claude Code, OpenCode, Codex, Pi and Devin supported by the cli-* skills and each CLI's --help?",
+      "text": "Q4: Are the per-runtime feasibility claims for Claude Code, OpenCode, Codex, Pi and removed-cli supported by the cli-* skills and each CLI's --help?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -105,7 +105,7 @@
     {
       "id": "question-4-q4-are-the-per-runtime-feasibility-claims-for-claude-code-opencode-codex-pi-and-",
       "inboxId": null,
-      "text": "Q4: Are the per-runtime feasibility claims for Claude Code, OpenCode, Codex, Pi and Devin supported by the cli-* skills and each CLI's --help?",
+      "text": "Q4: Are the per-runtime feasibility claims for Claude Code, OpenCode, Codex, Pi and removed-cli supported by the cli-* skills and each CLI's --help?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -147,7 +147,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "**Probe additions for T001.** Verify `devin list`, what `devin --resume` with no id does, and whether Codex needs `--dangerously-bypass-hook-trust` for hooks to fire in a fresh project.",
+      "text": "**Probe additions for T001.** Verify `removed-cli list`, what `removed-cli --resume` with no id does, and whether Codex needs `--dangerously-bypass-hook-trust` for hooks to fire in a fresh project.",
       "addedAtIteration": 3,
       "source": "iteration-markdown"
     }

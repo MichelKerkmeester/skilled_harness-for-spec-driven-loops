@@ -1,9 +1,9 @@
 // Read-only probe: does each hook-based runtime's brief name the command and
 // policy the advisor attached to its top recommendation?
 //
-// Codex, Cursor and Devin run their compiled entry point with a stubbed stdin.
-// Pi and DSH have no stdin entry, so their adapters are loaded in-process: the
-// Pi extension with a stub host that records its `input` handler, and the DSH
+// Codex, Cursor and removed-cli run their compiled entry point with a stubbed stdin.
+// Pi and removed-cli have no stdin entry, so their adapters are loaded in-process: the
+// Pi extension with a stub host that records its `input` handler, and the removed-cli
 // plugin's exported `runAdvisor`. Every path ends in the real advisor CLI, so no
 // model session starts. Hook state goes where each adapter already writes it,
 // under the system temp folder.
@@ -74,21 +74,21 @@ async function piAdapter() {
 }
 
 async function dshAdapter() {
-  const file = '.dsh/plugins/repo-guards/adapters/prompt-advisor.mjs';
+  const file = '.removed-cli/plugins/repo-guards/adapters/prompt-advisor.mjs';
   const mod = await import(pathToFileURL(resolve(ROOT, file)).href);
   const output = await mod.runAdvisor({
     prompt: PROMPT,
     cwd: ROOT,
-    session_id: 'probe-013-dsh',
+    session_id: 'probe-013-removed-cli',
     hook_event_name: 'UserPromptSubmit',
   });
-  return report('dsh', file, headOf(output?.hookSpecificOutput?.additionalContext ?? null), output ? 0 : 1);
+  return report('removed-cli', file, headOf(output?.hookSpecificOutput?.additionalContext ?? null), output ? 0 : 1);
 }
 
 let ok = true;
 ok = stdinAdapter('codex', 'UserPromptSubmit') && ok;
 ok = stdinAdapter('cursor', 'beforeSubmitPrompt') && ok;
-ok = stdinAdapter('devin', 'UserPromptSubmit') && ok;
+ok = stdinAdapter('removed-cli', 'UserPromptSubmit') && ok;
 ok = (await piAdapter()) && ok;
 ok = (await dshAdapter()) && ok;
 process.exitCode = ok ? 0 : 1;

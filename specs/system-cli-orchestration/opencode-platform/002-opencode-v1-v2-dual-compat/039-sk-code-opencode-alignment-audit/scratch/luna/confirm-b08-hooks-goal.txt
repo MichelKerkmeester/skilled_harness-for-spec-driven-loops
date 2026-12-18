@@ -18,6 +18,6 @@ b08-hooks-goal-016 | CONFIRMED | P2 | Core relabeling is tested, but the Pi hook
 
 NEW
 .skilled/hooks/goal/bin/goal.cjs:73 | P1 | `.skilled/skills/sk-code/sk-code-review/references/review-core.md` §6 (“Correctness minimums: regression risk, contract safety, spec mismatch…”) | Current-session CLI actions accept an omitted `--workspace` and silently use `process.cwd()`, contrary to README §2’s required scope and risking state under the wrong workspace. | Require explicit `--workspace` for current-session actions and cover omission in a CLI test. | behaviour-change: yes
-.skilled/hooks/goal/devin/goal-devin.test.mjs:72 | P2 | `.skilled/skills/sk-code/sk-code-review/assets/test-quality-checklist.md` §2 (“Changed behavior that lacks a corresponding test update or addition.”) | The Devin hook test checks the block prefix but not the runtime-specific role label passed by the adapter. | Assert that `additionalContext` contains the Devin role line. | behaviour-change: no
+.skilled/hooks/goal/removed-cli/goal-removed-cli.test.mjs:72 | P2 | `.skilled/skills/sk-code/sk-code-review/assets/test-quality-checklist.md` §2 (“Changed behavior that lacks a corresponding test update or addition.”) | The removed-cli hook test checks the block prefix but not the runtime-specific role label passed by the adapter. | Assert that `additionalContext` contains the removed-cli role line. | behaviour-change: no
 
 SUMMARY: confirmed=10 rejected=6 new=2 P0=1 P1=3 P2=8

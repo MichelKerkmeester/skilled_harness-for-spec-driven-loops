@@ -7,7 +7,7 @@ BASE=0dc044de8c
 CODE=(.skilled/skills/system-skill-advisor .skilled/hooks .opencode/plugins .skilled/bin/skill-advisor.cjs
   .skilled/bin/system-skill-advisor-launcher.cjs .skilled/bin/lib/launcher-ipc-bridge.cjs
   .skilled/skills/system-spec-kit/runtime/hooks .skilled/skills/system-spec-kit/runtime/dist/hooks
-  .skilled/scripts/session-cleanup.sh .pi .codex .cursor .devin .claude/settings.json)
+  .skilled/scripts/session-cleanup.sh .pi .codex .cursor .removed-cli .claude/settings.json)
 ROUTES=(.skilled/bin/compiled-route.cjs .skilled/bin/lib/compiled-routing)
 {
 echo "# What changed since the re-proof after phase 14, $(date -u +%Y-%m-%dT%H:%M:%SZ)"

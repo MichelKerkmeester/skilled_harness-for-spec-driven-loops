@@ -24,8 +24,8 @@
 .hermes/skills/agent-review/SKILL.md
 .hermes/skills/cli-claude-code/SKILL.md
 .hermes/skills/cli-codex/SKILL.md
-.hermes/skills/cli-cursor/SKILL.md
-.hermes/skills/cli-devin/SKILL.md
+.hermes/skills/removed-cli/SKILL.md
+.hermes/skills/removed-cli/SKILL.md
 .hermes/skills/system-cli-orchestration/SKILL.md
 .hermes/skills/cli-opencode/SKILL.md
 .hermes/skills/deep-ai-council/SKILL.md

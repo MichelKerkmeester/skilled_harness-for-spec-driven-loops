@@ -279,11 +279,11 @@ MergedBrief.metadata.deduplicatedFiles=1
  ✓ runtime/tests/directive-lifecycle-adapter-parity.vitest.ts (16 tests) 12422ms
      ✓ codex preserves full, route-only, and boundary-full context  371ms
      ✓ cursor preserves full, route-only, and boundary-full context  434ms
-     ✓ devin preserves full, route-only, and boundary-full context  361ms
+     ✓ removed-cli preserves full, route-only, and boundary-full context  361ms
      ✓ claude fails open on malformed and timed-out advisor children  2605ms
      ✓ codex fails open on malformed and timed-out advisor children  2643ms
      ✓ cursor fails open on malformed and timed-out advisor children  2646ms
-     ✓ devin fails open on malformed and timed-out advisor children  2712ms
+     ✓ removed-cli fails open on malformed and timed-out advisor children  2712ms
  ✓ runtime/tests/progressive-validation.vitest.ts (50 tests) 165436ms
        ✓ Level 1 detect runs and produces output  5609ms
        ✓ Level 1 detect identifies missing files  2879ms

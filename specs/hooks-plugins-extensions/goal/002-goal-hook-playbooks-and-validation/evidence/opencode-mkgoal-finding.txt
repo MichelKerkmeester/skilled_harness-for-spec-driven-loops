@@ -28,8 +28,8 @@ CONCLUSION: mk-goal's injection is designed for and exercised in INTERACTIVE Ope
 via `opencode run` is not achievable. mk-goal's setGoal / injection / lifecycle / supervisor
 behavior is covered by its 7 committed unit suites (.opencode/plugins/tests/mk-goal-*.test.cjs).
 
-This is orthogonal to packet 003: the cross-runtime hooks (Pi/Devin/Cursor) read a shared
+This is orthogonal to packet 003: the cross-runtime hooks (Pi/removed-cli/Cursor) read a shared
 state file the manage CLI controls, so they ARE live-validatable headless — and were
-(Pi + Devin POSITIVE, Cursor RECORDED-EVIDENCE). mk-goal is the pre-existing native system.
+(Pi + removed-cli POSITIVE, Cursor RECORDED-EVIDENCE). mk-goal is the pre-existing native system.
 
 (No paid model behaved incorrectly; the limitation is the headless run surface, not the model.)

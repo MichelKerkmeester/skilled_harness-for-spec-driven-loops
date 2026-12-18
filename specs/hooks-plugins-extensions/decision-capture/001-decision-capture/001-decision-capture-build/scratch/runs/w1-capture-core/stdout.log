@@ -100,12 +100,12 @@ timeline.md
 [0m$ [0mls "REPO RULES.md" 2>&1; echo "---"; find .skilled/hooks -name "*.test.mjs" -not -path "*/node_modules/*" | head -20
 REPO RULES.md
 ---
-.skilled/hooks/dispatch/devin/devin-dispatch-audit.test.mjs
+.skilled/hooks/dispatch/removed-cli/removed-cli-dispatch-audit.test.mjs
 .skilled/hooks/dispatch/codex/codex-shell-tool.test.mjs
 .skilled/hooks/dispatch/lib/dispatch-rule-checks.test.mjs
 .skilled/hooks/dispatch/lib/dispatch-audit.test.mjs
 .skilled/hooks/shared/hook-stdin-deadline.test.mjs
-.skilled/hooks/goal/devin/goal-devin.test.mjs
+.skilled/hooks/goal/removed-cli/goal-removed-cli.test.mjs
 .skilled/hooks/goal/cursor/goal-cursor.test.mjs
 .skilled/hooks/goal/pi/goal-pi.test.mjs
 > build · deepseek-v4.1-flash-1017
@@ -119,7 +119,7 @@ REPO RULES.md
 [0m→ [0mRead specs/system-speckit/042-decision-capture/decision-record.md [90m[offset=150, limit=45][0m
 [0m→ [0mRead specs/system-speckit/042-decision-capture/plan.md [90m[offset=55, limit=70][0m
 > build · deepseek-v4.1-flash-1017
-[0m→ [0mRead .skilled/hooks/dispatch/devin/devin-dispatch-audit.test.mjs [90m[limit=80][0m
+[0m→ [0mRead .skilled/hooks/dispatch/removed-cli/removed-cli-dispatch-audit.test.mjs [90m[limit=80][0m
 [0m$ [0mls -la specs/system-speckit/042-decision-capture/scratch/runs/w1-capture-core/ 2>&1; echo "---"; ls .skilled/hooks/dispatch/lib/
 total 32
 drwxr-xr-x@ 4 michelkerkmeester  staff   128 Nov  1 12:07 .

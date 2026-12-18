@@ -51,7 +51,7 @@ Apart from the known direct-call issue, I found one path, the `CLAUDE.md` item a
 - **What the switch silences:** on Claude it returns only the advisor hook's output (`hooks/claude/user-prompt-submit.ts:301`). The spec-gate and context-nudge hooks are separate entries.
 - **Daemon started inside an off turn:** it does not carry the switch into on turns, because the launcher filters the daemon's environment through an allowlist (`.skilled/bin/system-skill-advisor-launcher.cjs:312-315`). The stored probe agrees: a fresh-folder direct call under the switch printed no disabled line.
 
-One asymmetry is by design and already a printed limit: on Codex an on-arm run whose brief did not arrive reads `unknown` and is scored (`command-offer.mjs:296-298`), while on Claude, Pi, Devin and DSH it is dropped.
+One asymmetry is by design and already a printed limit: on Codex an on-arm run whose brief did not arrive reads `unknown` and is scored (`command-offer.mjs:296-298`), while on Claude, Pi, removed-cli and removed-cli it is dropped.
 
 **Question 3: does the scorer print the target as written?**
 Yes, except for the `unpaired` gap and the hand-pooled skill-only starts.

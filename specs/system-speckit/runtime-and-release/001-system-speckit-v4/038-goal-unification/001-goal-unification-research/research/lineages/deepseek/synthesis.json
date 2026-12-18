@@ -26,7 +26,7 @@
     { "id": "KQ2", "decision": "D3", "angle": "A2", "question": "Which surfaces render goal text and where does the strip boundary live?", "state": "answered", "answer": "Marker slice from body start to the log anchor, shared by resend, both renderers, and CLI show; the objective keeps its own pointer+criteria slice.", "iterations": [2, 10] },
     { "id": "KQ3", "decision": "D2", "angle": "A3", "question": "What does the legacy store hold that goal.md cannot?", "state": "answered", "answer": "Locks, per-session liveness, telemetry, retention and archive; the durable objective is the only thing that must stop living there.", "iterations": [3, 9] },
     { "id": "KQ4", "decision": "D4", "angle": "A4", "question": "What triggers a resend and how is it deduped?", "state": "answered", "answer": "Edge trigger on the durable-slice hash with a packet-scoped dedup key; never mtime, never the in-file fingerprint, never a timer.", "iterations": [4, 10] },
-    { "id": "KQ5", "decision": "D5", "angle": "A5", "question": "Which runtimes can ship and with which identity?", "state": "answered-partial", "answer": "pi/opencode/cursor ship; devin defers for lack of a command surface; Claude Code and Codex keep host-private native goal stores. Host injection caps remain UNKNOWN.", "iterations": [5] },
+    { "id": "KQ5", "decision": "D5", "angle": "A5", "question": "Which runtimes can ship and with which identity?", "state": "answered-partial", "answer": "pi/opencode/cursor ship; removed-cli defers for lack of a command surface; Claude Code and Codex keep host-private native goal stores. Host injection caps remain UNKNOWN.", "iterations": [5] },
     { "id": "KQ6", "decision": "D7", "angle": "A6", "question": "What must stay per-session under a shared goal.md?", "state": "answered", "answer": "Selection, liveness, telemetry, locks and dedup state; only the directive content is shared.", "iterations": [6] },
     { "id": "KQ7", "decision": "D7", "angle": "A7", "question": "What may mutate the parent goal unprompted?", "state": "answered", "answer": "Log appends and continuity bookkeeping only; durable-slice changes are command-mediated and operator-ratified; child amendments apply to the parent first, then resend.", "iterations": [7] },
     { "id": "KQ8", "decision": "D6", "angle": "A8", "question": "What are the real caps and where is the budget enforced?", "state": "answered", "answer": "Accepted objective 4000, prompt 4000, prompt Objective 1200, injected objective preview 576, block 4800; enforce at the TS validator that already owns goal.md rules, with the 4000 frozen threshold.", "iterations": [8] }
@@ -36,7 +36,7 @@
     { "id": "D2", "name": "store fate", "chosen": "O3-B demote to per-session index + telemetry", "rejected": ["O3-A retire", "O3-C duplicate objective", "O3-D liveness in frontmatter"], "enforcementSite": "goal-core.cjs:622 (read) / :897 (write)" },
     { "id": "D3", "name": "strip", "chosen": "O2-B marker slice, resolved IF level:phase", "rejected": ["O2-A YAML parse", "O2-C delimiter only", "O2-D materialized slice"], "enforcementSite": "shared CJS slice module under .opencode/hooks/goal/lib/, consumed by both renderers" },
     { "id": "D4", "name": "resend", "chosen": "O4-A edge trigger on durable-slice hash, packet-scoped dedup", "rejected": ["O4-B cadence", "O4-C mtime", "O4-D in-file fingerprint", "O4-E manual"], "enforcementSite": "injection evaluation path + plugin brief cache key" },
-    { "id": "D5", "name": "runtimes", "chosen": "ship pi/opencode/cursor; defer devin; Claude Code and Codex via native goal + speckit", "rejected": ["devin hook-only ship", "repo hook into host-private stores"], "enforcementSite": "adapter table in .opencode/hooks/goal/README.md §3" },
+    { "id": "D5", "name": "runtimes", "chosen": "ship pi/opencode/cursor; defer removed-cli; Claude Code and Codex via native goal + speckit", "rejected": ["removed-cli hook-only ship", "repo hook into host-private stores"], "enforcementSite": "adapter table in .opencode/hooks/goal/README.md §3" },
     { "id": "D6", "name": "budget", "chosen": "O8-A enforce 4000 on the durable slice with a warming tier + consumer-side check", "rejected": ["O8-C no enforcement"], "enforcementSite": ".opencode/skills/system-spec-kit/runtime/lib/validation/spec-doc-structure.ts:207/:229 region" },
     { "id": "D7", "name": "isolation reconciliation", "chosen": "shared directive + per-session selection/liveness/telemetry; durable edits ratified", "rejected": ["per-session directive copies", "inference binding", "auto durable rewrite"], "enforcementSite": "record schema (goal-core.cjs:869 region) + speckit command whitelists" }
   ],
@@ -63,7 +63,7 @@
     { "id": "R10", "risk": "continuity goal-facet naming collision", "severity": "low" }
   ],
   "openGaps": [
-    "Host injection caps for pi, cursor, devin, claude-code, codex are UNKNOWN",
+    "Host injection caps for pi, cursor, removed-cli, claude-code, codex are UNKNOWN",
     "Whether opencode-goal.js can import a shared CJS slice module without a build step",
     "Whether the 'unbound' vocabulary is reused for packet-unbound state",
     "Ratification UX for the child-to-parent amendment path",

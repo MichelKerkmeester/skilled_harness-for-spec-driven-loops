@@ -259,7 +259,7 @@
     ".skilled/package-lock.json",
     ".skilled/package.json",
     ".skilled/skills/system-cli-orchestration/cli-claude-code/references/claude-tools.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/references/providers-and-models.md",
+    ".skilled/skills/system-cli-orchestration/removed-cli/references/providers-and-models.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/README.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/ROUTER.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/SKILL.md",

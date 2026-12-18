@@ -1,4 +1,4 @@
-.dsh/agents/deep-review.patch.yml
+.removed-cli/agents/deep-review.patch.yml
 .pi/agents/deep-review.md
 .claude/agents/deep-review.md
 .codex/agents/deep-review.toml

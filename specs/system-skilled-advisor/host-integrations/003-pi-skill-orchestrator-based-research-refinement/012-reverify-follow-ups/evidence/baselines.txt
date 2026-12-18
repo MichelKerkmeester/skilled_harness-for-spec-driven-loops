@@ -46,7 +46,7 @@ none
 Total issues: 0
 ✅ VALID: .skilled/skills/system-skill-advisor/manual-testing-playbook/compat-and-disable/global-disable-flag.md
 Total issues: 0
-✅ VALID: .skilled/skills/system-cli-orchestration/cli-devin/SKILL.md
+✅ VALID: .skilled/skills/system-cli-orchestration/removed-cli/SKILL.md
 Total issues: 0
 
 Note: the package validator above SKIPs the advisor package, because all 47 scenarios are routing-gold, so it never opens CP-003 or CP-004.

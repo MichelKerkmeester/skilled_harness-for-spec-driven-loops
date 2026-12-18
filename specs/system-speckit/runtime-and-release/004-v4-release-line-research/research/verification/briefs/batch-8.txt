@@ -65,5 +65,5 @@ FINDINGS
   CITES / CHECKS: .skilled/scripts/git-hooks/commit-msg; sk-git validate-message.mjs (--explain); `ls -d .sk-git`; `git config skgit.contractDir`
 
 - V60 [P1] (introduced: v4.0.0.0 / v4.0.2.0)
-  CLAIM: The canonical agent root is ambiguous: check-agent-mirror-sync.cjs treats .opencode/agents (=.skilled/agents) as canonical while sync-runtime-mirrors.cjs sources Cursor/Devin from .claude/agents; .cursor/agents/* link into .claude/agents (copies), and .claude/agents/Explore.md has no canonical source yet the gate never sees mirror-only files.
+  CLAIM: The canonical agent root is ambiguous: check-agent-mirror-sync.cjs treats .opencode/agents (=.skilled/agents) as canonical while sync-runtime-mirrors.cjs sources Cursor/removed-cli from .claude/agents; .cursor/agents/* link into .claude/agents (copies), and .claude/agents/Explore.md has no canonical source yet the gate never sees mirror-only files.
   CITES / CHECKS: .skilled/bin/check-agent-mirror-sync.cjs:6; sync-runtime-mirrors.cjs CLAUDE_AGENTS; `ls -l .cursor/agents | head`; `ls .claude/agents .skilled/agents`; .skilled/agents/README.txt:9

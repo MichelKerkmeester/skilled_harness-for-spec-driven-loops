@@ -561,7 +561,7 @@
           ".claude/agents/deep-review.md",
           ".codex/agents/deep-review.toml",
           ".pi/agents/deep-review.md",
-          ".dsh/agents/deep-review.patch.yml",
+          ".removed-cli/agents/deep-review.patch.yml",
           ".vibe/agents/deep-review.toml"
         ],
         "gateClass": "soft",

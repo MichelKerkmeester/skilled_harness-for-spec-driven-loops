@@ -125,7 +125,7 @@
   "releaseReadinessState": "release-blocking",
   "executionMode": "auto",
   "executor": {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "deepseek-v4-1-flash-max",
     "reasoningEffort": null,
     "serviceTier": null,
@@ -133,7 +133,7 @@
     "timeoutSeconds": 1800
   },
   "fanout": {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "deepseek-v4-1-flash-max",
     "label": "deepseek",
     "laneIterations": 10

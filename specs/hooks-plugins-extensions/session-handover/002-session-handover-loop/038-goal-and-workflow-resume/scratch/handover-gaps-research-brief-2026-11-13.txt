@@ -20,7 +20,7 @@ You are a senior engineer reviewing the session-relaunch loop of this repository
 at the moment a session hands over to a fresh one.
 
 CONTEXT
-The loop relaunches a runtime (Claude Code, OpenCode, Pi, Codex, Cursor, Devin) in a fresh
+The loop relaunches a runtime (Claude Code, OpenCode, Pi, Codex, Cursor, removed-cli) in a fresh
 session when the context window fills. The sending session writes a handoff note, runs
 `prepare`, a detached killer ends it when it goes idle, and the `skilled-loop` wrapper starts
 a receiver that claims the note. Start from these files and follow what they reference:

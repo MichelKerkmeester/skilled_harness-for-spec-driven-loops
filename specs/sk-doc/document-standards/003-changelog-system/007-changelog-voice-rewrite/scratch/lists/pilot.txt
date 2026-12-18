@@ -6,7 +6,7 @@
 .skilled/skills/system-spec-kit/changelog/v2.12.43.0.md
 .skilled/skills/sk-code/changelog/v2.1.0.0.md
 .skilled/skills/sk-code/sk-code-review/changelog/v1.9.1.0.md
-.skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.6.0.md
+.skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.6.0.md
 .skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.9.0.md
 .skilled/skills/system-deep-loop/deep-research/changelog/v1.15.5.0.md
 .skilled/skills/system-deep-loop/deep-research/changelog/v1.6.3.0.md

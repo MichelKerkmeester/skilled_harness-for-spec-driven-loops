@@ -47,8 +47,8 @@
     {
       "findingId": "SUMMARY-2-P1-001",
       "severity": "P1",
-      "title": "Devin post-compaction.cjs duplicates boundary bridge logic with hardcoded path — drift risk",
-      "file": "devin/post-compaction.cjs",
+      "title": "removed-cli post-compaction.cjs duplicates boundary bridge logic with hardcoded path — drift risk",
+      "file": "removed-cli/post-compaction.cjs",
       "line": null,
       "description": "",
       "findingClass": null,

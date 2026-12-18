@@ -82,7 +82,7 @@ print("- Seconds are dispatch start to end. Means use valid runs only: exit 0, u
       "Excluded runs are counted by reason in the first table.")
 print("- `strict` is valid runs whose strict validation passed. An untouched scaffold passes strict, "
       "so read it next to `hints`. `hints`, `anchors`, `oos`, `side`, `procs`, `refs_054` and `outside` are the worst valid run.")
-print("- Tokens come from the Devin session store. UNKNOWN means the store held no figure for at least one valid run.")
+print("- Tokens come from the removed-cli session store. UNKNOWN means the store held no figure for at least one valid run.")
 print("- Absolute seconds are not comparable with the earlier authoring benchmark: the sandboxes, the cap, "
       "the parallel load and the hook builds differ. Compare variants within this file only.\n")
 

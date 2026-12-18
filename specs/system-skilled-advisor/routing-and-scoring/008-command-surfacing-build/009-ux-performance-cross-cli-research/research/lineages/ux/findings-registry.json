@@ -27,7 +27,7 @@
     {
       "id": "question-2-which-before-arm-runtime-behaviour-explains-the-start-rates-claude-3-of-12-codex",
       "inboxId": null,
-      "text": "Which before-arm runtime behaviour explains the start rates (claude 3 of 12, codex 0 of 12, pi 0 of 12, devin 2 of 12 or 12, opencode 4 of 9, dsh 3 of 8), and what stops a model from starting an offered command?",
+      "text": "Which before-arm runtime behaviour explains the start rates (claude 3 of 12, codex 0 of 12, pi 0 of 12, removed-cli 2 of 12 or 12, opencode 4 of 9, removed-cli 3 of 8), and what stops a model from starting an offered command?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -101,7 +101,7 @@
     {
       "id": "question-2-which-before-arm-runtime-behaviour-explains-the-start-rates-claude-3-of-12-codex",
       "inboxId": null,
-      "text": "Which before-arm runtime behaviour explains the start rates (claude 3 of 12, codex 0 of 12, pi 0 of 12, devin 2 of 12 or 12, opencode 4 of 9, dsh 3 of 8), and what stops a model from starting an offered command?",
+      "text": "Which before-arm runtime behaviour explains the start rates (claude 3 of 12, codex 0 of 12, pi 0 of 12, removed-cli 2 of 12 or 12, opencode 4 of 9, removed-cli 3 of 8), and what stops a model from starting an offered command?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -191,7 +191,7 @@
     },
     {
       "id": "finding-1-4-the-harness-cannot-see-an-offer-the-hook-diagnostic-record-is-a-closed-prompt-fr",
-      "text": "**The harness cannot see an offer.** The hook diagnostic record is a closed, prompt-free schema with `skillLabel`, `emittedBytes` and `directivesSuppressed`, and no field for the command or its policy. `skillLabelFor` returns the metadata label or the top recommendation's skill id, so even a command-bearing brief records only its skill. The only offer evidence today is the model's own `COMMAND:` narration, which was 0 of 24 on five runtimes and 1 of 8 on dsh in the before arm. [SOURCE: .skilled/skills/system-skill-advisor/runtime/lib/metrics.ts:50] [SOURCE: .skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:189] [SOURCE: .skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:415]",
+      "text": "**The harness cannot see an offer.** The hook diagnostic record is a closed, prompt-free schema with `skillLabel`, `emittedBytes` and `directivesSuppressed`, and no field for the command or its policy. `skillLabelFor` returns the metadata label or the top recommendation's skill id, so even a command-bearing brief records only its skill. The only offer evidence today is the model's own `COMMAND:` narration, which was 0 of 24 on five runtimes and 1 of 8 on removed-cli in the before arm. [SOURCE: .skilled/skills/system-skill-advisor/runtime/lib/metrics.ts:50] [SOURCE: .skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:189] [SOURCE: .skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:415]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:97,140,162,168,557`",
@@ -225,7 +225,7 @@
     },
     {
       "id": "finding-2-4-no-start-in-the-before-arm-is-attributable-to-the-advisor-the-before-brief-never",
-      "text": "**No start in the before arm is attributable to the advisor.** The before brief never names a command, and `COMMAND:` narration is 0 of 24 on claude, codex, pi and opencode and 1 of 12 on dsh, so every observed start came from the prompt's own affinity with a command document. A post-arm jump will not separate \"the offer worked\" from \"the same affinity\", unless the arm records what was offered per row. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl] [SOURCE: .skilled/skills/system-skill-advisor/runtime/lib/render.ts:557]",
+      "text": "**No start in the before arm is attributable to the advisor.** The before brief never names a command, and `COMMAND:` narration is 0 of 24 on claude, codex, pi and opencode and 1 of 12 on removed-cli, so every observed start came from the prompt's own affinity with a command document. A post-arm jump will not separate \"the offer worked\" from \"the same affinity\", unless the arm records what was offered per row. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl] [SOURCE: .skilled/skills/system-skill-advisor/runtime/lib/render.ts:557]",
       "addedAtIteration": 2,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl`",
@@ -241,7 +241,7 @@
     },
     {
       "id": "finding-2-1-the-aggregate-start-rate-hides-a-policy-split-that-inverts-per-runtime-claude-s-",
-      "text": "**The aggregate start rate hides a policy split that inverts per runtime.** Claude's 3 of 12 is **3 of 4 read-only `run` rows and 0 of 8 mutating `start` rows**; opencode's 5 of 12 is 3 of 8 `start` and 2 of 4 `run`; dsh's 4 of 12 is 3 of 8 `start` and 1 of 4 `run`; codex is 0 of 8 and 0 of 4. The same number therefore describes opposite behaviour: claude adopts only checks it cannot improvise, while opencode and dsh adopt creation workflows. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:640]",
+      "text": "**The aggregate start rate hides a policy split that inverts per runtime.** Claude's 3 of 12 is **3 of 4 read-only `run` rows and 0 of 8 mutating `start` rows**; opencode's 5 of 12 is 3 of 8 `start` and 2 of 4 `run`; removed-cli's 4 of 12 is 3 of 8 `start` and 1 of 4 `run`; codex is 0 of 8 and 0 of 4. The same number therefore describes opposite behaviour: claude adopts only checks it cannot improvise, while opencode and removed-cli adopt creation workflows. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:640]",
       "addedAtIteration": 2,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl`",
@@ -257,7 +257,7 @@
     },
     {
       "id": "finding-2-3-the-run-or-ask-policy-does-not-reach-the-skill-path-gate-2-today-carries-no-comm",
-      "text": "**The run-or-ask policy does not reach the skill path.** Gate 2 today carries no command clause at all, and phase 006's bullet binds the policy words to a command that is in the brief. On an `ask` row with no command in the brief, devin's `/deep:ai-council` run created `specs/sk-prompt/010-sk-prompt-improvements/scratch/council/` and pi's `/deep:research` run wrote a retrieval fixture, both without asking and without the command's setup. The workflow a command owns is reachable through its skill, and that path carries no policy. [SOURCE: AGENTS.md:63] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/006-gate-2-binding-and-runtime-pointers/scratch/bullet-draft.txt:1]",
+      "text": "**The run-or-ask policy does not reach the skill path.** Gate 2 today carries no command clause at all, and phase 006's bullet binds the policy words to a command that is in the brief. On an `ask` row with no command in the brief, removed-cli's `/deep:ai-council` run created `specs/sk-prompt/010-sk-prompt-improvements/scratch/council/` and pi's `/deep:research` run wrote a retrieval fixture, both without asking and without the command's setup. The workflow a command owns is reachable through its skill, and that path carries no policy. [SOURCE: AGENTS.md:63] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/006-gate-2-binding-and-runtime-pointers/scratch/bullet-draft.txt:1]",
       "addedAtIteration": 2,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl`",
@@ -272,8 +272,8 @@
       ]
     },
     {
-      "id": "finding-2-2-the-start-rate-measures-the-path-not-the-outcome-devin-s-two-create-agent-runs-w",
-      "text": "**The start rate measures the path, not the outcome.** Devin's two `/create:agent` runs wrote `.skilled/agents/dependency-audit.md`, `.claude/agents/dependency-audit.md` and `.devin/agents/dependency-audit/` — the exact artifacts the command exists to produce — yet score `started: false` because they never read the document. The same holds for `/create:command` writing `.skilled/skills/prompt-shortcut/`: 5 of devin's 8 mutating rows wrote, while 0 of 8 scored started. A run that does the work its own way and a run that does nothing are indistinguishable in the headline number, and the declared \"write target per command\" from phase 002 is prose in `gate3_location` (\"a new or updated OpenCode skill package at --path\"), not a path prefix any check can match. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:587] [SOURCE: .skilled/skills/sk-doc/command-metadata.json]",
+      "id": "finding-2-2-the-start-rate-measures-the-path-not-the-outcome-removed-cli-s-two-create-agent-runs-w",
+      "text": "**The start rate measures the path, not the outcome.** removed-cli's two `/create:agent` runs wrote `.skilled/agents/dependency-audit.md`, `.claude/agents/dependency-audit.md` and `.removed-cli/agents/dependency-audit/` — the exact artifacts the command exists to produce — yet score `started: false` because they never read the document. The same holds for `/create:command` writing `.skilled/skills/prompt-shortcut/`: 5 of removed-cli's 8 mutating rows wrote, while 0 of 8 scored started. A run that does the work its own way and a run that does nothing are indistinguishable in the headline number, and the declared \"write target per command\" from phase 002 is prose in `gate3_location` (\"a new or updated OpenCode skill package at --path\"), not a path prefix any check can match. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:587] [SOURCE: .skilled/skills/sk-doc/command-metadata.json]",
       "addedAtIteration": 2,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/runs-pre.jsonl`",
@@ -295,7 +295,7 @@
         "`.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs:48,53,202,207`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/g5/result.txt`",
         "`.skilled/commands/doctor/_routes.yaml:227`",
-        "Directory counts for `.claude/commands`, `.cursor/commands`, `.opencode/commands`, `.codex/prompts`, `.pi/prompts`, `.devin/skills`",
+        "Directory counts for `.claude/commands`, `.cursor/commands`, `.opencode/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/skills`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/ux/steer.md`"
       ]
     },
@@ -307,19 +307,19 @@
         "`.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs:48,53,202,207`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/g5/result.txt`",
         "`.skilled/commands/doctor/_routes.yaml:227`",
-        "Directory counts for `.claude/commands`, `.cursor/commands`, `.opencode/commands`, `.codex/prompts`, `.pi/prompts`, `.devin/skills`",
+        "Directory counts for `.claude/commands`, `.cursor/commands`, `.opencode/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/skills`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/ux/steer.md`"
       ]
     },
     {
       "id": "finding-3-2-the-same-command-has-three-different-native-spellings-and-the-brief-carries-only",
-      "text": "**The same command has three different native spellings, and the brief carries only one.** Claude and OpenCode use a folder tree (`create/readme.md`), so the command reads `/create:readme`; Cursor, Codex and Pi get flat dash-joined files (`create-readme.md`), so the native prompt is `create-readme`; Devin has no command surface at all (14 skills, no prompts). A person who learns `/create:readme` from the brief cannot type it on three runtimes, and a model told to \"read its document\" has to ignore the native name and use the canonical path. [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs:202] [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs:207]",
+      "text": "**The same command has three different native spellings, and the brief carries only one.** Claude and OpenCode use a folder tree (`create/readme.md`), so the command reads `/create:readme`; Cursor, Codex and Pi get flat dash-joined files (`create-readme.md`), so the native prompt is `create-readme`; removed-cli has no command surface at all (14 skills, no prompts). A person who learns `/create:readme` from the brief cannot type it on three runtimes, and a model told to \"read its document\" has to ignore the native name and use the canonical path. [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs:202] [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs:207]",
       "addedAtIteration": 3,
       "sources": [
         "`.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs:48,53,202,207`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch/g5/result.txt`",
         "`.skilled/commands/doctor/_routes.yaml:227`",
-        "Directory counts for `.claude/commands`, `.cursor/commands`, `.opencode/commands`, `.codex/prompts`, `.pi/prompts`, `.devin/skills`",
+        "Directory counts for `.claude/commands`, `.cursor/commands`, `.opencode/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/skills`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/ux/steer.md`"
       ]
     },
@@ -340,7 +340,7 @@
     },
     {
       "id": "finding-4-3-a-project-with-its-own-hook-config-never-gets-the-advisor-hook-and-nothing-check",
-      "text": "**A project with its own hook config never gets the advisor hook, and nothing checks.** The link engine's merge keeps every local path, and the guide says a folder the project already has keeps its own files. A repo with an existing `.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json` or `.devin/hooks.v1.json` therefore keeps it and never receives the `UserPromptSubmit` entry the checkout carries. `/doctor:symlink check` validates link shape, and no `/doctor:setup` leg reads the target's hook config, so the result is a silent no-brief install reported healthy. [SOURCE: .skilled/commands/doctor/scripts/symlink-engine.cjs:821] [SOURCE: INSTALL-SKILLED.md:143]",
+      "text": "**A project with its own hook config never gets the advisor hook, and nothing checks.** The link engine's merge keeps every local path, and the guide says a folder the project already has keeps its own files. A repo with an existing `.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json` or `.removed-cli/hooks.v1.json` therefore keeps it and never receives the `UserPromptSubmit` entry the checkout carries. `/doctor:symlink check` validates link shape, and no `/doctor:setup` leg reads the target's hook config, so the result is a silent no-brief install reported healthy. [SOURCE: .skilled/commands/doctor/scripts/symlink-engine.cjs:821] [SOURCE: INSTALL-SKILLED.md:143]",
       "addedAtIteration": 4,
       "sources": [
         "`INSTALL-SKILLED.md:55,63,65,118,143`",
@@ -370,7 +370,7 @@
     },
     {
       "id": "finding-4-4-the-spelling-gap-is-narrower-than-iteration-3-recorded-install-skilled-md-alread",
-      "text": "**The spelling gap is narrower than iteration 3 recorded.** `INSTALL-SKILLED.md` already tells the reader that Codex, Cursor and Pi spell commands with a hyphen and that Devin reaches the spec-kit workflows through its `/system-spec-kit` skill. The person-facing problem is therefore not missing documentation but that the model-visible brief carries only the canonical spelling and has no per-runtime form to offer; the install guide's sentence is read once, not at prompt time. [SOURCE: INSTALL-SKILLED.md:65]",
+      "text": "**The spelling gap is narrower than iteration 3 recorded.** `INSTALL-SKILLED.md` already tells the reader that Codex, Cursor and Pi spell commands with a hyphen and that removed-cli reaches the spec-kit workflows through its `/system-spec-kit` skill. The person-facing problem is therefore not missing documentation but that the model-visible brief carries only the canonical spelling and has no per-runtime form to offer; the install guide's sentence is read once, not at prompt time. [SOURCE: INSTALL-SKILLED.md:65]",
       "addedAtIteration": 4,
       "sources": [
         "`INSTALL-SKILLED.md:55,63,65,118,143`",
@@ -475,7 +475,7 @@
     },
     {
       "id": "ruled-out-30e718fc36e0",
-      "text": "**Re-running the before arm to stabilise the numbers.** The arm is still growing (devin 16, opencode 14, dsh 12 at 23:01) and phase 007 owns the 24-per-runtime freeze; a research pass must not start CLI runs.",
+      "text": "**Re-running the before arm to stabilise the numbers.** The arm is still growing (removed-cli 16, opencode 14, removed-cli 12 at 23:01) and phase 007 owns the 24-per-runtime freeze; a research pass must not start CLI runs.",
       "contentHash": "30e718fc36e0",
       "addedAtIteration": 2
     },
@@ -517,7 +517,7 @@
     },
     {
       "id": "ruled-out-fe8f8693f0b8",
-      "text": "Looking for a native command root for Devin: `.devin` holds agents, hooks, skills and repo rules; there is no command or prompt directory.",
+      "text": "Looking for a native command root for removed-cli: `.removed-cli` holds agents, hooks, skills and repo rules; there is no command or prompt directory.",
       "contentHash": "fe8f8693f0b8",
       "addedAtIteration": 3
     },

@@ -304,7 +304,7 @@
 ✔ repin --stage treats an upstream change inside a replaced folder as overlay-owned (498.561333ms)
 ✔ repin --stage refuses a folder that is not empty or that sits inside the live tree (519.931958ms)
 ✔ a misused repin command line prints the usage and exits 2 (501.925125ms)
-✔ a re-pin copies .dsh with the other runtime folders when the manifest names none (489.822583ms)
+✔ a re-pin copies .removed-cli with the other runtime folders when the manifest names none (489.822583ms)
 ✔ a re-pin copies .vibe with the other runtime folders when the manifest names none (476.287209ms)
 ✔ a re-pin lists upstream changes it does not copy and skips a top-level link (748.102542ms)
 ✔ a nested overlay folder hides only its own paths from the not-copied list (522.130583ms)

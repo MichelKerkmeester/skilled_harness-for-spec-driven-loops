@@ -1,5 +1,5 @@
  .hermes/skills/cli-opencode/SKILL.md:183:odels <provider>` for live choices, or `opencode2 models <provider>`
- .skilled/skills/system-cli-orchestration/cli-devin/references/providers-and-models.md:78:o a v2 reader confirms the provider in `opencode2 models`
+ .skilled/skills/system-cli-orchestration/removed-cli/references/providers-and-models.md:78:o a v2 reader confirms the provider in `opencode2 models`
  .skilled/skills/system-cli-orchestration/cli-opencode/README.md:96:same providers, so on OpenCode 2 check `opencode2 models`
  .skilled/skills/system-cli-orchestration/cli-opencode/README.md:148:th `opencode models <provider-id>`, or `opencode2 models <provider-id>`
  .skilled/skills/system-cli-orchestration/cli-opencode/SKILL.md:178:odels <provider>` for live choices, or `opencode2 models <provider>`

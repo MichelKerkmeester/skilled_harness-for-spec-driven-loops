@@ -1,7 +1,7 @@
 #!/bin/bash
 # usage: step.sh <variant> <round> <author|upkeep> <results dir> <timeout seconds> <launch order> [--dry-run] [--last]
 # One timed step of one variant: snapshot the sandbox, wait at the shared start barrier,
-# dispatch the brief inside the sandbox, audit the Devin session, score the packet with the
+# dispatch the brief inside the sandbox, audit the removed-cli session, score the packet with the
 # frozen quality guards, and write <results dir>/<variant>/r<round>/<step>.kv, which loop.sh
 # renders as one results.tsv row. Every exit, early ones included, leaves a .kv file.
 # --last removes the packet afterwards so the sandbox is clean for the next round.
@@ -54,14 +54,14 @@ fi
 
 # The timed span is the dispatch alone. The child runs in its own process group (its
 # PGID is written to .pgid, so an interrupted loop can kill it), and the whole group is
-# killed once it returns or times out. Print mode cannot show Devin's workspace-trust prompt
+# killed once it returns or times out. Print mode cannot show removed-cli's workspace-trust prompt
 # and refuses an untrusted directory at exit 1, and every sandbox is a new directory, so
 # the trust check is skipped per dispatch rather than by trusting each sandbox in config.
 # Newer trees self-heal stale package builds at session start. A sandbox does not prebuild
 # every package, so that rebuild would land inside the timed step and write build output;
 # trees without the hook ignore the switch, so every variant runs under the same conditions.
 run "date +%s > '$P.t0'"
-run "AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 SPECKIT_DIST_AUTO_REBUILD=0 perl -e 'setpgrp(0,0); alarm shift; exec @ARGV' $TO devin -p --model $MODEL --permission-mode dangerous --respect-workspace-trust=false -- \"\$(cat '$P.brief')\" </dev/null > '$P.out' 2> '$P.err' & DPID=\$!; echo \$DPID > '$P.pgid'; wait \$DPID; echo \$? > '$P.rc'; date +%s > '$P.t1'; pkill -9 -g \$DPID 2>/dev/null; true"
+run "AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 SPECKIT_DIST_AUTO_REBUILD=0 perl -e 'setpgrp(0,0); alarm shift; exec @ARGV' $TO removed-cli -p --model $MODEL --permission-mode dangerous --respect-workspace-trust=false -- \"\$(cat '$P.brief')\" </dev/null > '$P.out' 2> '$P.err' & DPID=\$!; echo \$DPID > '$P.pgid'; wait \$DPID; echo \$? > '$P.rc'; date +%s > '$P.t1'; pkill -9 -g \$DPID 2>/dev/null; true"
 
 # Leftovers: any process outside this loop's own process group whose working directory
 # or command line is inside the sandbox, such as a detached hook follower.

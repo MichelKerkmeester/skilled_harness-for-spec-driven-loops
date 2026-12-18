@@ -233,7 +233,7 @@
 .skilled/skills/system-spec-kit/runtime/hooks/claude/README.md
 .skilled/skills/system-spec-kit/runtime/hooks/codex/README.md
 .skilled/skills/system-spec-kit/runtime/hooks/cursor/README.md
-.skilled/skills/system-spec-kit/runtime/hooks/devin/README.md
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/README.md
 .skilled/skills/system-spec-kit/runtime/hooks/lib/README.md
 .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md
 .skilled/skills/system-spec-kit/runtime/hooks/lib/workspace/README.md

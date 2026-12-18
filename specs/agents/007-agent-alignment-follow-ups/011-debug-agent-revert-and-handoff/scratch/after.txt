@@ -21,8 +21,8 @@ exit=0
 $ node .skilled/bin/check-agent-mirror-sync.cjs | tail -1
 agent-mirror-sync: 11 agent(s) checked — all comparable mirrors in sync — OK
 exit=0
-$ rg -c -i 'revert' .skilled/agents/debug.md .claude/agents/debug.md .pi/agents/debug.md .codex/agents/debug.toml .dsh/agents/debug.patch.yml
-.dsh/agents/debug.patch.yml:2
+$ rg -c -i 'revert' .skilled/agents/debug.md .claude/agents/debug.md .pi/agents/debug.md .codex/agents/debug.toml .removed-cli/agents/debug.patch.yml
+.removed-cli/agents/debug.patch.yml:2
 .pi/agents/debug.md:2
 .codex/agents/debug.toml:2
 .skilled/agents/debug.md:2

@@ -18,7 +18,7 @@ READ FIRST:
 
 ALREADY DECIDED BY THE OPERATOR TODAY (do not reopen):
 - Raising the sealed reach (1 of 44 fixture, 4 of 44 real) goes to a follow-up packet, not this one.
-- A new live behaviour arm WILL run on untuned rows, on all six runtimes: claude, codex, opencode, pi, devin and dsh. The operator will approve the Codex project hooks in a prepared arena so Codex finally receives the brief.
+- A new live behaviour arm WILL run on untuned rows, on all six runtimes: claude, codex, opencode, pi, removed-cli and removed-cli. The operator will approve the Codex project hooks in a prepared arena so Codex finally receives the brief.
 - The branch stays unpushed. The operator pushes and opens the pull request.
 - Deleting untracked files (the nested repository under review/lineages, the arenas) stays with the operator. Do not decide those.
 

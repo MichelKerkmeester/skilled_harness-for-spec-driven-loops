@@ -39,8 +39,8 @@ The intended behavior of each change:
    input is validated, so a crash in the brief build is observed against the session; the crash
    path returns `{}` for a payload with no prompt string; `writeHookOutput` is exported with an
    optional stream and commits the deferred receipt only when the write reports no error.
-4. `A/hooks/dsh/prompt-advisor.mjs` logs a clock rotation that returned false for a named session.
-5. New tests in `A/runtime/tests/...` and `A/hooks/tests/dsh-prompt-advisor.test.mjs`, one new
+4. `A/hooks/removed-cli/prompt-advisor.mjs` logs a clock rotation that returned false for a named session.
+5. New tests in `A/runtime/tests/...` and `A/hooks/tests/removed-cli-prompt-advisor.test.mjs`, one new
    fixture row in `A/runtime/tests/fixtures/pasted-reply-strip-cases.json`.
 Check that each change does what it says, breaks no caller or contract (find every caller and
 implementor), and that each new test would fail if its change were reverted. Report defects in

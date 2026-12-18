@@ -1,7 +1,7 @@
 #!/bin/bash
 # usage: loop.sh [--task quiet|minpct] [--variants pre054,main-no054,now054[,refined]] [--runs N] [--dry-run]
 #                [--no-upkeep] [--author-timeout S] [--upkeep-timeout S] [--reuse-refined] [--fresh] [--parallel-ok]
-# Measures how long cli-devin deepseek-v4-1-flash-1017-max takes to author, then maintain,
+# Measures how long removed-cli deepseek-v4-1-flash-1017-max takes to author, then maintain,
 # the same packet on each variant tree. --task picks the briefs, packet and scoring (lib.sh
 # set_task); quiet is the default. Each round starts every variant's step at
 # the same moment, in a shuffled order, so all variants share the machine load; the upkeep
@@ -34,9 +34,9 @@ for to in "$TO_A" "$TO_U"; do
   case $to in ''|*[!0-9]*) echo "timeouts need a whole number of seconds, got '$to'"; exit 2;; esac
   [ "$to" -ge 1 ] || { echo "timeouts must be at least 1 second"; exit 2; }
 done
-# cli-devin allows parallel dispatches only when the operator authorizes them explicitly.
+# removed-cli allows parallel dispatches only when the operator authorizes them explicitly.
 if [ "$DRY" != 1 ] && [ "${#VS[@]}" -gt 1 ] && [ "$PAR_OK" != 1 ]; then
-  echo "REFUSED: a real run launches ${#VS[@]} parallel cli-devin dispatches per round in --permission-mode dangerous."
+  echo "REFUSED: a real run launches ${#VS[@]} parallel removed-cli dispatches per round in --permission-mode dangerous."
   echo "Pass --parallel-ok to authorize that explicitly."; exit 2
 fi
 # Every input the task names must exist before anything is prepared. A dry run only warns,
@@ -50,7 +50,7 @@ DF=; [ "$DRY" = 1 ] && DF=--dry-run
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)-$$; OUT=$LOOP/results/$STAMP
 STEPS=author; [ "$UPKEEP" = 1 ] && STEPS="author upkeep"
 echo "== speed loop $STAMP task=$TASK packet=$PK variants=$VARIANTS runs=$RUNS steps=[$STEPS] model=$MODEL timeouts author=${TO_A}s upkeep=${TO_U}s round_budget=${ROUND_BUDGET}s dry_run=$DRY"
-echo "== each round launches ${#VS[@]} parallel cli-devin dispatches (authorized by --parallel-ok=$PAR_OK)"
+echo "== each round launches ${#VS[@]} parallel removed-cli dispatches (authorized by --parallel-ok=$PAR_OK)"
 
 # Interrupts: background steps ignore SIGINT and every dispatch runs in its own process
 # group, so Ctrl-C alone would leave them running. The exit trap kills every dispatch
@@ -74,10 +74,10 @@ if [ "$DRY" != 1 ]; then
   trap on_exit EXIT; trap 'exit 130' INT TERM HUP
 fi
 
-# Preflight: never dispatch from inside Devin, and only with a logged-in CLI.
-if [ -n "$DEVIN_PROJECT_DIR" ]; then echo "REFUSED: running inside Devin (DEVIN_PROJECT_DIR is set)"; exit 9; fi
-run "command -v devin > /dev/null" || { echo "devin CLI not installed"; exit 9; }
-run "devin auth status 2>&1 | $GREP -qi 'logged in'" || { echo "devin is not logged in: run devin auth login"; exit 9; }
+# Preflight: never dispatch from inside removed-cli, and only with a logged-in CLI.
+if [ -n "$DEVIN_PROJECT_DIR" ]; then echo "REFUSED: running inside removed-cli (DEVIN_PROJECT_DIR is set)"; exit 9; fi
+run "command -v removed-cli > /dev/null" || { echo "removed-cli CLI not installed"; exit 9; }
+run "removed-cli auth status 2>&1 | $GREP -qi 'logged in'" || { echo "removed-cli is not logged in: run removed-cli auth login"; exit 9; }
 case ",$VARIANTS," in *,refined,*)
   # main-no054 is the main side of the last merge before now054. If main was merged into
   # this branch again, refined carries main drift that main-no054 lacks.

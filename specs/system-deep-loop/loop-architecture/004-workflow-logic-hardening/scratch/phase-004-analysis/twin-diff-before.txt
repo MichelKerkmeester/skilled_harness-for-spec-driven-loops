@@ -42,7 +42,7 @@
   DIFF step_handle_convergence [phase_loop] A12467 C19937: +C:if_consecutive_failures, if_continue, if_stop, if_stuck_recovery
   AUTO-ONLY step_rejected_pattern_cache [phase_loop] 2705b
   AUTO-ONLY step_ideas_backlog_lifecycle [phase_loop] 1110b
-  DIFF step_dispatch_iteration [phase_loop] A36449 C15147: +C:dry_run_boundary, +C:dry_run_halt_event, +C:dry_run_preview, if_cli_claude_code, +A:if_cli_codex, +A:if_cli_cursor, +A:if_cli_deepseek_harness, +A:if_cli_devin, if_cli_opencode, +A:if_cli_pi, post_dispatch_validate, pre_dispatc
+  DIFF step_dispatch_iteration [phase_loop] A36449 C15147: +C:dry_run_boundary, +C:dry_run_halt_event, +C:dry_run_preview, if_cli_claude_code, +A:if_cli_codex, +A:if_cli_cursor, +A:if_cli_removed-cli, +A:if_cli_devin, if_cli_opencode, +A:if_cli_pi, post_dispatch_validate, pre_dispatc
   AUTO-ONLY step_run_now_restore_check [phase_loop] 2289b
   DIFF step_reduce_state [phase_loop] A1173 C1109: +C:dry_run_boundary, +C:dry_run_halt_event, failure_modes, outputs
   DIFF step_graph_upsert [phase_loop] A2955 C3366: +C:dry_run_boundary, +C:dry_run_halt_event
@@ -92,7 +92,7 @@
   DIFF step_record_artifact_migration [phase_loop] A574 C959: +C:dry_run_boundary, +C:dry_run_halt_event
   DIFF step_handle_convergence [phase_loop] A12857 C20164: +C:if_consecutive_failures, if_continue, if_stop, if_stuck_recovery
   AUTO-ONLY step_generate_state_summary [phase_loop] 633b
-  DIFF step_dispatch_iteration [phase_loop] A42043 C14260: if_cli_claude_code, +A:if_cli_codex, +A:if_cli_cursor, +A:if_cli_deepseek_harness, +A:if_cli_devin, if_cli_opencode, +A:if_cli_pi
+  DIFF step_dispatch_iteration [phase_loop] A42043 C14260: if_cli_claude_code, +A:if_cli_codex, +A:if_cli_cursor, +A:if_cli_removed-cli, +A:if_cli_devin, if_cli_opencode, +A:if_cli_pi
   DIFF step_update_tracking [phase_loop] A282 C101: +A:log
   DIFF step_stage_artifact_dir [phase_synthesis] A655 C784: note
   CONFIRM-ONLY gate_init_approval [phase_init] 1580b

@@ -18,5 +18,5 @@ CHANGE: <files touched, what changed>
 EVIDENCE: <command proving the change is correct>
 RISK: <what this could break and how you checked>
 
-FINDING devin-02-F5
+FINDING removed-cli-02-F5
 TASK: Remove the redundant .gitkeep at .opencode/skills/mcp-tooling/benchmark/.gitkeep. The directory holds substantial tracked content (README.md, baseline/, compiled-routing/, run-label folders), so git tracks it without the placeholder. First confirm other content in that directory is tracked by git; if it is not, return BLOCKED.

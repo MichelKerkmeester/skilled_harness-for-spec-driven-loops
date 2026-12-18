@@ -42,7 +42,7 @@
       "dimension": "correctness",
       "file": ".skilled/commands/doctor/assets/doctor-install-presentation.txt:78",
       "evidence": "Main-side asset rewrite kept, branch-side contract test kept; test assertions at doctor-install-contract.test.cjs:240-241 match no text in the asset.",
-      "recommendation": "Update the contract test to the merged sentence and retire or correct the stale DSH line in doctor-install.yaml.",
+      "recommendation": "Update the contract test to the merged sentence and retire or correct the stale removed-cli line in doctor-install.yaml.",
       "disposition": "active",
       "findingClass": "merge-resolution-integration",
       "scopeProof": "Both merge directions read; grep -F for either asserted sentence returns no match in the HEAD asset.",

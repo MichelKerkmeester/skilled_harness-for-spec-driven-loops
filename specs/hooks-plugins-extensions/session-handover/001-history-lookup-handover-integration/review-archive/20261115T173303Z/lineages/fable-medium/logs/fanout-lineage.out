@@ -14,7 +14,7 @@ The Claude reader fix, the shell quoting of the printed command, the Vibe detect
 
 Coverage limits:
 - The catalog, playbook and README changes in f320d9d9bcd got a stat-level read only.
-- The Claude, Pi, DSH and Devin compaction hunks in 8cd3fa79da9 were read as a stat plus a leftover search.
+- The Claude, Pi, removed-cli and removed-cli compaction hunks in 8cd3fa79da9 were read as a stat plus a leftover search.
 - Test counts in the phase summaries were not rerun.
 
 Workflow steps I did not run, because each writes outside the lineage directory or is a git write:

@@ -16,7 +16,7 @@ PASS R14 save lock is packet-level and fails fast
 PASS R15 deep-loop runtime depends on spec-kit shared and tsc
 PASS R16 improvement lanes are host-driven
 PASS R17 legal_stop_evaluated absent from research/review assets
-PASS R18 runner allowlists for Cursor, Pi, Devin
+PASS R18 runner allowlists for Cursor, Pi, removed-cli
 PASS R19 three benchmark scorers
 PASS R20 15 skills, sk-communication excluded from routing
 PASS R21 sk-code-obsidian is read-only Note Database evidence

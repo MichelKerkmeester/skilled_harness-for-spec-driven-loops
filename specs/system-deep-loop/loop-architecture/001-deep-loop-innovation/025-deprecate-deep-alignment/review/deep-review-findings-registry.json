@@ -1204,7 +1204,7 @@
         ".codex/",
         ".cursor/",
         ".pi/",
-        ".devin/",
+        ".removed-cli/",
         "README.md"
       ],
       "bugClass": "orphan_reference",
@@ -1494,7 +1494,7 @@
         ".codex/",
         ".cursor/",
         ".pi/",
-        ".devin/",
+        ".removed-cli/",
         "README.md"
       ],
       "bugClass": "orphan_reference",

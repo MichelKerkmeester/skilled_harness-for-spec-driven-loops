@@ -2,11 +2,11 @@
 .skilled/skills/system-cli-orchestration/cli-claude-code/manual-testing-playbook/goal-hook/goal-hook.md	38	305	547c3b20cb096b17	rewrite	absence check names the tree; goal hooks are under .skilled
 .skilled/skills/system-cli-orchestration/cli-claude-code/references/agent-delegation.md	29	44	c78d383210f14a19	rewrite	names the tree's agent-source directory; it is .skilled/agents
 .skilled/skills/system-cli-orchestration/cli-claude-code/references/agent-delegation.md	94	101	04799434bb1e0f59	keep	opencode-view: names it the OpenCode runtime's own directory
-.skilled/skills/system-cli-orchestration/cli-cursor/references/shared-editor-config.md	25	138	a4717f8932e25fb5	keep	opencode-view: states which config directory OpenCode reads
-.skilled/skills/system-cli-orchestration/cli-cursor/references/shared-editor-config.md	100	77	35371d82dce78c2b	keep	opencode-view: tool-private config directory OpenCode reads
-.skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/commands-and-skills/mirrored-command-invocation.md	3	89	7137e2221052e533	keep	legacy-layout: scenario asserts Devin discovers skills through the linked root
-.skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/commands-and-skills/skills-roster.md	3	74	7af4f43e2561b8ba	keep	legacy-layout: scenario asserts Devin discovers skills through the linked root
-.skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/commands-and-skills/skills-roster.md	42	15	ac570dca96c99a64	keep	legacy-layout: recipe greps Devin's linked .opencode/skills output paths
+.skilled/skills/system-cli-orchestration/removed-cli/references/shared-editor-config.md	25	138	a4717f8932e25fb5	keep	opencode-view: states which config directory OpenCode reads
+.skilled/skills/system-cli-orchestration/removed-cli/references/shared-editor-config.md	100	77	35371d82dce78c2b	keep	opencode-view: tool-private config directory OpenCode reads
+.skilled/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/commands-and-skills/mirrored-command-invocation.md	3	89	7137e2221052e533	keep	legacy-layout: scenario asserts removed-cli discovers skills through the linked root
+.skilled/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/commands-and-skills/skills-roster.md	3	74	7af4f43e2561b8ba	keep	legacy-layout: scenario asserts removed-cli discovers skills through the linked root
+.skilled/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/commands-and-skills/skills-roster.md	42	15	ac570dca96c99a64	keep	legacy-layout: recipe greps removed-cli's linked .opencode/skills output paths
 .skilled/skills/system-cli-orchestration/cli-hermes/README.md	131	60	448d04723b5742e7	rewrite	sync sources derive from the real tree, .skilled
 .skilled/skills/system-cli-orchestration/cli-hermes/manual-testing-playbook/agent-routing/inlined-persona-via-agent-router-template.md	65	942	fbdbbce76fbc265a	rewrite	expected path must match the template's .skilled/commands path
 .skilled/skills/system-cli-orchestration/cli-hermes/manual-testing-playbook/git-preflight-advisory/git-advisory-delivery.md	74	292	3617af2ef9553122	keep	history: record of a run before the move at the old root

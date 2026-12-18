@@ -25,7 +25,7 @@
   "ruledOut": [
     "Codex goal capture is explicitly unsupported and pinned by tests.",
     "Hermes HERMES_SPEC_FOLDER restoration and wrapper packet clearing across later hops have direct tests.",
-    "OpenCode, Pi, Cursor, and Devin receiver binding use the shared goal core and guard switch-off, dispatched children, and pre-existing goals."
+    "OpenCode, Pi, Cursor, and removed-cli receiver binding use the shared goal core and guard switch-off, dispatched children, and pre-existing goals."
   ],
   "edgeCase": "A goal packet already written to a note remains there while the switch is off; if the switch changes before a later consumer call, that prior value can become usable again.",
   "toolsUsed": [

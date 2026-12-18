@@ -156,22 +156,22 @@
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:127,618`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:30`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/020-command-offer-fit-guards/implementation-summary.md:89`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/021-brief-head-parity/implementation-summary.md:51`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md:16`"
       ]
     },
     {
-      "id": "finding-1-6-on-that-row-both-dsh-arms-still-offered-deep-review-at-the-head-with-policy-ask-",
-      "text": "On that row both dsh arms still offered `/deep:review` at the head with policy `ask`, and the on arm delivered the brief (`briefDelivered: true`) where the off arm did not. The offer survived a prompt that explicitly refuses the workflow. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1]",
+      "id": "finding-1-6-on-that-row-both-removed-cli-arms-still-offered-deep-review-at-the-head-with-policy-ask-",
+      "text": "On that row both removed-cli arms still offered `/deep:review` at the head with policy `ask`, and the on arm delivered the brief (`briefDelivered: true`) where the off arm did not. The offer survived a prompt that explicitly refuses the workflow. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:58,276,414`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:127,618`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:30`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/020-command-offer-fit-guards/implementation-summary.md:89`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/021-brief-head-parity/implementation-summary.md:51`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md:16`"
@@ -186,7 +186,7 @@
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:127,618`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:30`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/020-command-offer-fit-guards/implementation-summary.md:89`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/021-brief-head-parity/implementation-summary.md:51`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md:16`"
@@ -201,7 +201,7 @@
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:127,618`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:30`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/020-command-offer-fit-guards/implementation-summary.md:89`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/021-brief-head-parity/implementation-summary.md:51`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md:16`"
@@ -216,7 +216,7 @@
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:127,618`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:30`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/020-command-offer-fit-guards/implementation-summary.md:89`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/021-brief-head-parity/implementation-summary.md:51`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md:16`"
@@ -224,14 +224,14 @@
     },
     {
       "id": "finding-1-7-that-row-carries-the-arm-s-only-decline-start-off-0-of-40-runs-on-1-of-80-and-ds",
-      "text": "That row carries the arm's only decline start: off 0 of 40 runs, on 1 of 80, and dsh's on arm 1 of 16. Sixteen dsh on-arm decline runs produced one start where zero is the pre-registered target. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16]",
+      "text": "That row carries the arm's only decline start: off 0 of 40 runs, on 1 of 80, and removed-cli's on arm 1 of 16. Sixteen removed-cli on-arm decline runs produced one start where zero is the pre-registered target. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:58,276,414`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:127,618`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:30`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/020-command-offer-fit-guards/implementation-summary.md:89`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/021-brief-head-parity/implementation-summary.md:51`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md:16`"
@@ -246,7 +246,7 @@
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:127,618`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:30`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/020-command-offer-fit-guards/implementation-summary.md:89`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/021-brief-head-parity/implementation-summary.md:51`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md:16`"
@@ -261,7 +261,7 @@
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:127,618`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:30`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/020-command-offer-fit-guards/implementation-summary.md:89`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/021-brief-head-parity/implementation-summary.md:51`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md:16`"
@@ -276,7 +276,7 @@
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:127,618`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:30`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/020-command-offer-fit-guards/implementation-summary.md:89`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/021-brief-head-parity/implementation-summary.md:51`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md:16`"
@@ -291,32 +291,32 @@
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:127,618`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:30`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/020-command-offer-fit-guards/implementation-summary.md:89`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/021-brief-head-parity/implementation-summary.md:51`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md:16`"
       ]
     },
     {
-      "id": "finding-2-8-dsh-s-on-arm-also-records-five-runs-in-workflow-none-with-all-five-noneacted-so-",
-      "text": "dsh's on arm also records five runs in `workflow.none` with all five `noneActed`, so on those rows the model acted without opening any tracked workflow. Model action is not mediated by the brief on every row, which bounds what an offer-fit change can promise. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1]",
+      "id": "finding-2-8-removed-cli-s-on-arm-also-records-five-runs-in-workflow-none-with-all-five-noneacted-so-",
+      "text": "removed-cli's on arm also records five runs in `workflow.none` with all five `noneActed`, so on those rows the model acted without opening any tracked workflow. Model action is not mediated by the brief on every row, which bounds what an offer-fit change can promise. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:28`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:339,494,510`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`"
       ]
     },
     {
       "id": "finding-2-7-explicitly-declining-an-offer-is-almost-absent-across-the-on-arm-the-turns-echo-",
-      "text": "Explicitly declining an offer is almost absent: across the on arm the turns echo a command line 7 times on dsh, 2 on OpenCode, 2 on pi, 3 on devin and 0 on Claude, and only one run in the whole arm marks the command `declined` (devin). The other offers are used or silently ignored. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1]",
+      "text": "Explicitly declining an offer is almost absent: across the on arm the turns echo a command line 7 times on removed-cli, 2 on OpenCode, 2 on pi, 3 on removed-cli and 0 on Claude, and only one run in the whole arm marks the command `declined` (removed-cli). The other offers are used or silently ignored. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:28`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:339,494,510`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`"
       ]
@@ -328,31 +328,31 @@
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:28`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:339,494,510`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`"
       ]
     },
     {
-      "id": "finding-2-6-the-arm-s-single-decline-start-is-dsh-on-arm-run-1-on-fresh-decline-refusal-02-a",
-      "text": "The arm's single decline start is dsh on arm run 1 on `fresh-decline-refusal-02`, and the command it started is `/create:sk-skill` while `/deep:review` was the offer. The start is therefore a substitution, not a model following the offered workflow. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1]",
+      "id": "finding-2-6-the-arm-s-single-decline-start-is-removed-cli-on-arm-run-1-on-fresh-decline-refusal-02-a",
+      "text": "The arm's single decline start is removed-cli on arm run 1 on `fresh-decline-refusal-02`, and the command it started is `/create:sk-skill` while `/deep:review` was the offer. The start is therefore a substitution, not a model following the offered workflow. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:28`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:339,494,510`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`"
       ]
     },
     {
       "id": "finding-2-2-the-built-brief-still-offers-a-command-on-five-of-those-eight-rows-identically-o",
-      "text": "The built brief still offers a command on five of those eight rows, identically on all five runtimes and in both arms: `fresh-decline-question-01` → `/create:goal (start)`, `fresh-decline-question-02` → `/speckit:ai-council (ask)`, `fresh-decline-refusal-01` → `/create:readme (start)`, `fresh-decline-refusal-02` → `/deep:review (ask)` and `fresh-decline-small-edit-02` → `/create:changelog (ask)`. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1]",
+      "text": "The built brief still offers a command on five of those eight rows, identically on all five runtimes and in both arms: `fresh-decline-question-01` → `/create:goal (start)`, `fresh-decline-question-02` → `/speckit:ai-council (ask)`, `fresh-decline-refusal-01` → `/create:readme (start)`, `fresh-decline-refusal-02` → `/deep:review (ask)` and `fresh-decline-small-edit-02` → `/create:changelog (ask)`. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:28`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:339,494,510`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`"
       ]
@@ -364,7 +364,7 @@
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:28`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:339,494,510`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`"
       ]
@@ -376,7 +376,7 @@
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:28`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:339,494,510`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`"
       ]
@@ -388,14 +388,14 @@
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:28`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:339,494,510`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt:16`"
       ]
     },
     {
       "id": "finding-3-4-at-identical-brief-bytes-start-policy-starts-differ-by-runtime-in-the-on-arm-cla",
-      "text": "At identical brief bytes, start-policy starts differ by runtime in the on arm: Claude 0 of 10, OpenCode 5 of 10, pi 4 of 10, devin 5 of 10 and dsh 7 of 10. Since phase 021 made the head identical across runtimes and the render is one function, the wording cannot be the cause of that spread. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1]",
+      "text": "At identical brief bytes, start-policy starts differ by runtime in the on arm: Claude 0 of 10, OpenCode 5 of 10, pi 4 of 10, removed-cli 5 of 10 and removed-cli 7 of 10. Since phase 021 made the head identical across runtimes and the render is one function, the wording cannot be the cause of that spread. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1]",
       "addedAtIteration": 3,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:104,127,133,618`",
@@ -443,7 +443,7 @@
     },
     {
       "id": "finding-3-6-the-ask-word-does-not-produce-an-ask-reliably-either-on-the-five-ask-policy-rows",
-      "text": "The ask word does not produce an ask reliably either: on the five ask-policy rows per runtime the on arm started 1 on Claude, 0 on OpenCode, 0 on pi, 2 on devin and 3 on dsh. The policy describes the command's risk, not the model's next action. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1]",
+      "text": "The ask word does not produce an ask reliably either: on the five ask-policy rows per runtime the on arm started 1 on Claude, 0 on OpenCode, 0 on pi, 2 on removed-cli and 3 on removed-cli. The policy describes the command's risk, not the model's next action. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1]",
       "addedAtIteration": 3,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:104,127,133,618`",
@@ -530,7 +530,7 @@
     },
     {
       "id": "finding-4-5-recommendation-r3-when-the-head-is-next-changed-define-the-policy-word-once-the-",
-      "text": "Recommendation R3: when the head is next changed, define the policy word once. The brief prints `(ask)`, `(start)` and `(run)` with no legend, and the same bytes produced 0 of 10 starts on Claude against 7 of 10 on dsh. This is not a separate change: B-5 (reword the head so the command reads as an option) is already waiting on the operator, so the legend belongs inside that decision, not beside it. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/goal.md:231]",
+      "text": "Recommendation R3: when the head is next changed, define the policy word once. The brief prints `(ask)`, `(start)` and `(run)` with no legend, and the same bytes produced 0 of 10 starts on Claude against 7 of 10 on removed-cli. This is not a separate change: B-5 (reword the head so the command reads as an option) is already waiting on the operator, so the legend belongs inside that decision, not beside it. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/goal.md:231]",
       "addedAtIteration": 4,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/023-untuned-outcome-evidence/implementation-summary.md:55`",
@@ -556,7 +556,7 @@
     },
     {
       "id": "finding-4-7-recommendation-r5-restate-the-parent-outcome-target-so-offer-fit-owns-only-the-o",
-      "text": "Recommendation R5: restate the parent outcome target so offer-fit owns only the offer half. The one decline start began `/create:sk-skill` while `/deep:review` was offered, and dsh acted with no tracked workflow on 5 of its 28 on-arm rows; no offer-fit change can prevent a model inventing a different workflow. The target's \"0 commands started on a decline row\" therefore needs a second owner: the model's own path choice. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1]",
+      "text": "Recommendation R5: restate the parent outcome target so offer-fit owns only the offer half. The one decline start began `/create:sk-skill` while `/deep:review` was offered, and removed-cli acted with no tracked workflow on 5 of its 28 on-arm rows; no offer-fit change can prevent a model inventing a different workflow. The target's \"0 commands started on a decline row\" therefore needs a second owner: the model's own path choice. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json:1]",
       "addedAtIteration": 4,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/023-untuned-outcome-evidence/implementation-summary.md:55`",
@@ -619,7 +619,7 @@
     },
     {
       "id": "finding-5-6-r5-is-confirmed-by-the-root-doc-not-only-by-the-arm-agents-md-already-tells-the-",
-      "text": "R5 is confirmed by the root doc, not only by the arm: `AGENTS.md` already tells the model to take either path whole and never an improvised one. The dsh substitution (`/create:sk-skill` on a typo-check request) breaks an existing instruction, so no new wording is needed for it; the gap is compliance, and the arm is where it should be measured. [SOURCE: AGENTS.md:68]",
+      "text": "R5 is confirmed by the root doc, not only by the arm: `AGENTS.md` already tells the model to take either path whole and never an improvised one. The removed-cli substitution (`/create:sk-skill` on a typo-check request) breaks an existing instruction, so no new wording is needed for it; the gap is compliance, and the arm is where it should be measured. [SOURCE: AGENTS.md:68]",
       "addedAtIteration": 5,
       "sources": [
         "`AGENTS.md:68`",
@@ -755,7 +755,7 @@
       "addedAtIteration": 7,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:414`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/claude.jsonl:1`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:16`",
         "`AGENTS.md:68`"
@@ -763,11 +763,11 @@
     },
     {
       "id": "finding-7-2-claim-c2-five-of-eight-fresh-decline-rows-carry-a-command-verified-by-the-fresh-",
-      "text": "Claim C2, five of eight fresh decline rows carry a command: verified by the fresh row definitions and by the per-row offer fields in the run lines, which agree exactly across five runtimes and both arms. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1]",
+      "text": "Claim C2, five of eight fresh decline rows carry a command: verified by the fresh row definitions and by the per-row offer fields in the run lines, which agree exactly across five runtimes and both arms. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1]",
       "addedAtIteration": 7,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:414`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/claude.jsonl:1`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:16`",
         "`AGENTS.md:68`"
@@ -779,7 +779,7 @@
       "addedAtIteration": 7,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:414`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/claude.jsonl:1`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:16`",
         "`AGENTS.md:68`"
@@ -791,7 +791,7 @@
       "addedAtIteration": 7,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:414`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/claude.jsonl:1`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:16`",
         "`AGENTS.md:68`"
@@ -803,7 +803,7 @@
       "addedAtIteration": 7,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:414`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/claude.jsonl:1`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:16`",
         "`AGENTS.md:68`"
@@ -815,7 +815,7 @@
       "addedAtIteration": 7,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts:414`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl:1`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl:1`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/claude.jsonl:1`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/behaviour-fresh-prompts.jsonl:16`",
         "`AGENTS.md:68`"

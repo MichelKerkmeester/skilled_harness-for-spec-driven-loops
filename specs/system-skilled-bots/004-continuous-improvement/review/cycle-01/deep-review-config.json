@@ -159,7 +159,7 @@
         "iterations": 3
       },
       {
-        "kind": "cli-devin",
+        "kind": "removed-cli",
         "model": "swe-2-max",
         "label": "swe",
         "count": 1,

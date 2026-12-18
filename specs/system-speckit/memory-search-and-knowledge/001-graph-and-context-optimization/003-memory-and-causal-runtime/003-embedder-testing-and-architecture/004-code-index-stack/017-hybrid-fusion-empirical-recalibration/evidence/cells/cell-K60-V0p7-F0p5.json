@@ -225,7 +225,7 @@
           "top5": [
             "skills/system-spec-kit/mcp_server/lib/session/structural-bootstrap-contract.ts",
             "skills/system-spec-kit/mcp_server/hooks/memory-surface.ts",
-            "skills/cli-devin/references/context-budget.md",
+            "skills/removed-cli/references/context-budget.md",
             "skills/cli-opencode/references/context-budget.md",
             "skills/system-spec-kit/mcp_server/handlers/memory-context.ts"
           ]
@@ -532,7 +532,7 @@
           "top5": [
             "skills/system-spec-kit/mcp_server/lib/session/structural-bootstrap-contract.ts",
             "skills/system-spec-kit/mcp_server/hooks/memory-surface.ts",
-            "skills/cli-devin/references/context-budget.md",
+            "skills/removed-cli/references/context-budget.md",
             "skills/cli-opencode/references/context-budget.md",
             "skills/system-spec-kit/mcp_server/handlers/memory-context.ts"
           ]
@@ -839,7 +839,7 @@
             "skills/system-spec-kit/references/config/environment_variables.md",
             "skills/system-spec-kit/mcp_server/context-server.ts",
             "skills/system-spec-kit/mcp_server/hooks/memory-surface.ts",
-            "skills/cli-devin/references/context-budget.md"
+            "skills/removed-cli/references/context-budget.md"
           ]
         },
         {
@@ -856,7 +856,7 @@
             "skills/system-code-graph/mcp_server/lib/indexer-types.ts",
             "skills/sk-doc/assets/readme/readme_code_template.md",
             "skills/system-code-graph/mcp_server/lib/tree-sitter-parser.ts",
-            "skills/system-spec-kit/mcp_server/tests/devin-session-start-hook.vitest.ts"
+            "skills/system-spec-kit/mcp_server/tests/removed-cli-session-start-hook.vitest.ts"
           ]
         },
         {

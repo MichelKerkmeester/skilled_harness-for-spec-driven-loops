@@ -19,7 +19,7 @@
   },
   "dispatchKind": "in-process-lineage-execution",
   "nestedDispatchPerformed": false,
-  "nestedDispatchNote": "The fan-out dispatch contract makes the lineage process the executor for every iteration, so the per-iteration executor-dispatch step is satisfied in-process. No 'pi', 'codex', 'opencode', 'claude', 'cursor-agent', or 'devin' subprocess was spawned, and no Task/agent dispatch was used.",
+  "nestedDispatchNote": "The fan-out dispatch contract makes the lineage process the executor for every iteration, so the per-iteration executor-dispatch step is satisfied in-process. No 'pi', 'codex', 'opencode', 'claude', 'removed-cli', or 'removed-cli' subprocess was spawned, and no Task/agent dispatch was used.",
   "exitStatus": 0,
   "startedAt": "2026-09-14T16:12:05Z",
   "completedAt": "2026-09-14T16:12:56Z",

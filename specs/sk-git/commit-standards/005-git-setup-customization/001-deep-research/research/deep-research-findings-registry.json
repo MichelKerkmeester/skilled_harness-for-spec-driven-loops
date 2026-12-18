@@ -10,7 +10,7 @@
       "reasoningEffort": "xhigh"
     },
     "swe-2-max": {
-      "kind": "cli-devin",
+      "kind": "removed-cli",
       "model": "swe-2-max",
       "reasoningEffort": null
     }
@@ -1010,7 +1010,7 @@
     },
     {
       "id": "finding-4-8-git-message-gate-mjs-is-the-agent-side-mirror-of-commit-msg-a-pretooluse-gate-th",
-      "text": "`git-message-gate.mjs` is the agent-side mirror of `commit-msg`: a PreToolUse gate that parses the command line (`git commit -m/-F`, `gh pr create/edit --body`, branch-creating commands) and blocks only violations it can see, with no suppression switch, one file serving Claude/Codex `Bash`, older Codex/Devin `exec` and Cursor `Shell` deny envelopes. A setup check for agent-side coverage must therefore detect registration per runtime event, not a git config key. [SOURCE: .skilled/skills/sk-git/scripts/hooks/git-message-gate.mjs:1-40]",
+      "text": "`git-message-gate.mjs` is the agent-side mirror of `commit-msg`: a PreToolUse gate that parses the command line (`git commit -m/-F`, `gh pr create/edit --body`, branch-creating commands) and blocks only violations it can see, with no suppression switch, one file serving Claude/Codex `Bash`, older Codex/removed-cli `exec` and Cursor `Shell` deny envelopes. A setup check for agent-side coverage must therefore detect registration per runtime event, not a git config key. [SOURCE: .skilled/skills/sk-git/scripts/hooks/git-message-gate.mjs:1-40]",
       "addedAtIteration": 4,
       "sources": [
         ".skilled/scripts/git-hooks/README.md:1-60",

@@ -5308,7 +5308,7 @@ exec
 .opencode/skills/system-deep-loop/runtime/tests/unit/coverage-graph-db.vitest.ts:36:    delete process.env.SPEC_KIT_DB_DIR;
 .opencode/skills/system-deep-loop/runtime/tests/unit/coverage-graph-db.vitest.ts:38:    process.env.SPEC_KIT_DB_DIR = originalDbDir;
 .opencode/skills/system-spec-kit/scripts/lib/template-utils.sh:277:  if (process.env.SPECKIT_VERBOSE_RESOLVER === '1' && error instanceof Error && error.stack) {
-.opencode/specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/005-extraction-rerun/decision-record.md:125:- 113/002 score-variant.cjs: add `if (process.env.EVAL_LOOP_EXTRACT === 'true') { require('113/005/scripts/extract-files-from-markdown.cjs').extract(...) }` before det checks
+.opencode/specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/005-extraction-rerun/decision-record.md:125:- 113/002 score-variant.cjs: add `if (process.env.EVAL_LOOP_EXTRACT === 'true') { require('113/005/scripts/extract-files-from-markdown.cjs').extract(...) }` before det checks
 .opencode/skills/system-deep-loop/runtime/tests/unit/cli-guards-writer-lock.vitest.ts:35:  delete process.env[MAX_WAIT_ENV];
 .opencode/skills/system-deep-loop/runtime/tests/unit/cli-guards-writer-lock.vitest.ts:36:  delete process.env[MAX_HOLD_ENV];
 .opencode/skills/system-deep-loop/runtime/tests/unit/cli-guards-writer-lock.vitest.ts:55:    process.env[MAX_WAIT_ENV] = '0';
@@ -8878,14 +8878,14 @@ exec
 .opencode/skills/sk-design/styles/bluesky-social/design-tokens.json
 .opencode/skills/sk-design/styles/bluesky-social/bluesky-social-canonical.json
 .opencode/skills/system-skill-advisor/mcp-server/schemas/daemon-status.ts
-.opencode/specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/002-eval-rig/fixtures/fix-001-hallucinated-cli-flag/task.json
-.opencode/specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/002-eval-rig/fixtures/fix-001-hallucinated-cli-flag/seed/flag-verify.json
+.opencode/specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/002-eval-rig/fixtures/fix-001-hallucinated-cli-flag/task.json
+.opencode/specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/002-eval-rig/fixtures/fix-001-hallucinated-cli-flag/seed/flag-verify.json
 .opencode/skills/system-skill-advisor/mcp-server/tests/handlers/advisor-status.vitest.ts
 .opencode/specs/system-deep-loop/z_archive/007-deep-agent-improvement-benchmark-mode/017-review-two-lane-workflow-with-opus/review/deep-review-config.json
 .opencode/specs/system-deep-loop/z_archive/007-deep-agent-improvement-benchmark-mode/017-review-two-lane-workflow-with-opus/description.json
 .opencode/specs/system-deep-loop/z_archive/007-deep-agent-improvement-benchmark-mode/017-review-two-lane-workflow-with-opus/graph-metadata.json
 .opencode/skills/system-skill-advisor/mcp-server/tests/routing-parity-deep-council.vitest.ts
-.opencode/specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/002-eval-rig/scripts/deterministic/hallucination-flag.cjs
+.opencode/specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/002-eval-rig/scripts/deterministic/hallucination-flag.cjs
 .opencode/skills/system-spec-kit/scripts/tests/ascii-boxes.vitest.ts
 .opencode/skills/system-spec-kit/scripts/tests/multi-ai-council-advise-completion.vitest.ts
 .opencode/skills/system-spec-kit/scripts/tests/sync-phase-map-status.vitest.ts
@@ -8905,8 +8905,8 @@ exec
 .opencode/skills/system-spec-kit/mcp-server/lib/search/decision-audit.ts
 .opencode/skills/system-spec-kit/mcp-server/lib/search/search-decision-envelope.ts
 .opencode/skills/system-spec-kit/mcp-server/lib/feedback/true-citation-emitter.ts
-.opencode/specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/001-council-design/description.json
-.opencode/specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/001-council-design/graph-metadata.json
+.opencode/specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/001-council-design/description.json
+.opencode/specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/001-council-design/graph-metadata.json
 .opencode/skills/sk-design/styles/integrated-biosciences/design-tokens.json
 .opencode/skills/sk-design/styles/integrated-biosciences/integrated-biosciences-canonical.json
 .opencode/specs/system-speckit/z_archive/022-hybrid-rag-fusion/015-manual-testing-per-playbook/010-graph-signal-activation/description.json

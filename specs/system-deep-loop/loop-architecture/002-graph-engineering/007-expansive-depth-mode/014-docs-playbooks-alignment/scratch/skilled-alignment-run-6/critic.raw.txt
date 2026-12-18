@@ -623,7 +623,7 @@ Extending Skilled follows the same framework that built it. The [sk-doc](.skille
 
 **[system-deep-loop](.skilled/skills/system-deep-loop/README.md)** runs the autonomous loops over one shared runtime. Its two modes are deep research and deep review.
 
-**[system-cli-orchestration](.skilled/skills/system-cli-orchestration/README.md)** hands work to another AI CLI. Its eight modes are bridges to OpenCode, Claude Code, Codex, Cursor, Devin, Pi, DeepSeek Harness and Mistral Vibe.
+**[system-cli-orchestration](.skilled/skills/system-cli-orchestration/README.md)** hands work to another AI CLI. Its eight modes are bridges to OpenCode, Claude Code, Codex, Cursor, removed-cli, Pi, removed-cli and Mistral Vibe.
 
 
 **[mcp-tooling](.skilled/skills/mcp-tooling/README.md)** bridges outside tools through Code Mode. Its eight modes cover Chrome DevTools, ClickUp, the Aside browser, Notion and Obsidian. Three more are read-only design sources: Figma, Refero and Mobbin.
@@ -1136,8 +1136,8 @@ diff files 691 scope files 444 in diff not scope 247
 .claude/agents/deep-review.md
 .codex/agents/deep-research.toml
 .codex/agents/deep-review.toml
-.dsh/agents/deep-research.patch.yml
-.dsh/agents/deep-review.patch.yml
+.removed-cli/agents/deep-research.patch.yml
+.removed-cli/agents/deep-review.patch.yml
 .pi/agents/deep-research.md
 .pi/agents/deep-review.md
 .skilled/agents/deep-research.md
@@ -3736,7 +3736,7 @@ Deep loops run research and review passes on their own until their evidence says
 - A pass with no recorded executor fails as `executor_missing`.
 - Deep-loop scripts no longer hang on an open stdin.
 - Deep-loop saves write continuity.
-- One DeepSeek Harness lineage runs through `dispatch-iteration.cjs` with `--spec-folder`.
+- One removed-cli lineage runs through `dispatch-iteration.cjs` with `--spec-folder`.
 - A review that never ran says so.
 === search entire notes
 > build · deepseek-v4.1-flash
@@ -3784,7 +3784,7 @@ index f83c3402dbc..5a735bd0f38 100644
 +  lineage_mode: auto  # one of: auto | resume | restart | completed-continue (set by --extend=N)
 +  extend: ""  # optional positive integer N from --extend=N: extends a completed run by N iterations
 +  extend_minutes: ""  # optional positive integer M from --extend-minutes=M: minutes added to the duration budget, default the prior budget
-   executor: native  # native | cli-codex | cli-claude-code | cli-opencode | cli-cursor | cli-devin | cli-pi | cli-deepseek-harness | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
+   executor: native  # native | cli-codex | cli-claude-code | cli-opencode | removed-cli | removed-cli | cli-pi | removed-cli | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
    executor_model: ""  # optional executor-specific model id (cli-opencode e.g. llmgateway/glm-5.3-flash, minimax-coding-plan/MiniMax-M2.7-highspeed)
    executor_config_dir: ""  # optional, cli-claude-code only; maps to CLAUDE_CONFIG_DIR
 @@ -66,8 +69,11 @@ Rules: see `auto-mode-contract.md` §2 (unspecified fields fall back to default;
@@ -3809,7 +3809,7 @@ index f83c3402dbc..5a735bd0f38 100644
     |-- --lineage-mode=auto|resume|restart -> lineage_mode = value
 +   |-- --extend=N -> extend = N, lineage_mode = completed-continue (positive integer only; a completed run only; refused with fan-out)
 +   |-- --extend-minutes=M -> extend_minutes = M (positive integer only; valid only with --extend)
-    |-- --executor=<type> -> config.executor.kind (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `cli-cursor` | `cli-devin` | `cli-pi` | `cli-deepseek-harness` | `cli-mistral-vibe`, `cli-deepseek-harness` as a single lineage or a fan-out and `cli-mistral-vibe` only as a fan-out lineage. `EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
+    |-- --executor=<type> -> config.executor.kind (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `removed-cli` | `removed-cli` | `cli-pi` | `removed-cli` | `cli-mistral-vibe`, `removed-cli` as a single lineage or a fan-out and `cli-mistral-vibe` only as a fan-out lineage. `EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
     |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
     |-- --config-dir=<path> -> config.executor.configDir (cli-claude-code only; must resolve under ~/.claude* or a repository .claude* folder; fan-out sets CLAUDE_CONFIG_DIR)
 @@ -123,7 +132,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
@@ -3879,7 +3879,7 @@ index ef0fcf096f7..4f44e942640 100644
 +  depth_mode: default  # default | expansive (opt-in frontier growth)
 +  frontier_scope: none  # internal, written by fan-out for an expansive lineage: comma-separated frontier node ids, or none
    stop_policy: convergence  # one of: convergence | max-iterations
-   executor: native  # one of: native | cli-codex | cli-claude-code | cli-opencode | cli-cursor | cli-devin | cli-pi | cli-deepseek-harness | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
+   executor: native  # one of: native | cli-codex | cli-claude-code | cli-opencode | removed-cli | removed-cli | cli-pi | removed-cli | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
    executor_model: ""  # optional, executor-specific (cli-opencode e.g. llmgateway/glm-5.3-flash, minimax-coding-plan/MiniMax-M2.7-highspeed)
 @@ -70,9 +74,12 @@ Rules:
  | `spec_folder` | Y | flag `--spec-folder`, marker `spec_folder`, `scope-extract` → a target/scope path that resolves to an existing spec folder (auto-bound, per `auto_mode_contract` §1 source 3), or target path when target is a spec folder | none | Y, when target is not a spec folder |
@@ -3914,7 +3914,7 @@ index ef0fcf096f7..4f44e942640 100644
     |-- --lineage-mode=auto|resume|restart -> lineage_mode = value
 +   |-- --extend=N -> extend = N, lineage_mode = completed-continue (positive integer only; a completed run only; refused with fan-out)
 +   |-- --extend-minutes=M -> extend_minutes = M (positive integer only; valid only with --extend)
-    |-- --executor=<type> -> config.executor.kind (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `cli-cursor` | `cli-devin` | `cli-pi` | `cli-deepseek-harness` | `cli-mistral-vibe`. Every kind runs in `:auto` and `:confirm`, `cli-deepseek-harness` as a single lineage or a fan-out and `cli-mistral-vibe` only as a fan-out lineage. `EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
+    |-- --executor=<type> -> config.executor.kind (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `removed-cli` | `removed-cli` | `cli-pi` | `removed-cli` | `cli-mistral-vibe`. Every kind runs in `:auto` and `:confirm`, `removed-cli` as a single lineage or a fan-out and `cli-mistral-vibe` only as a fan-out lineage. `EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
     |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
     |-- --config-dir=<path> -> config.executor.configDir (cli-claude-code only; must resolve under ~/.claude* or a repository .claude* folder; fan-out sets CLAUDE_CONFIG_DIR)
 @@ -138,7 +149,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:

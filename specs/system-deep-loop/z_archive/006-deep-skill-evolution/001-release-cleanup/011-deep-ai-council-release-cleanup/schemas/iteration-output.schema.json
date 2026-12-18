@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://internal/spec/131/000/004/iteration-output.schema.json",
   "title": "Deep-Research Iteration Output (deep-ai-council cleanup)",
-  "description": "Shape of one phase-5 iteration output file (research/iterations/iter-{NN}-cli-devin.json). Drives convergence calculation in step 5a and merge logic in step 5b. All phase-5 iterations run on cli-devin SWE-1.6 per ADR-001; cli-codex is a documented fallback executor only.",
+  "description": "Shape of one phase-5 iteration output file (research/iterations/iter-{NN}-removed-cli.json). Drives convergence calculation in step 5a and merge logic in step 5b. All phase-5 iterations run on removed-cli SWE-1.6 per ADR-001; cli-codex is a documented fallback executor only.",
   "type": "object",
   "required": [
     "iteration",
@@ -25,8 +25,8 @@
     },
     "executor": {
       "type": "string",
-      "enum": ["cli-devin", "cli-codex"],
-      "description": "CLI binary that ran this iteration. cli-devin is the standing executor (ADR-001); cli-codex appears only as a documented fallback if a devin dispatch hangs."
+      "enum": ["removed-cli", "cli-codex"],
+      "description": "CLI binary that ran this iteration. removed-cli is the standing executor (ADR-001); cli-codex appears only as a documented fallback if a removed-cli dispatch hangs."
     },
     "model": {
       "type": "string",
@@ -35,7 +35,7 @@
     "prompt_framework": {
       "type": "string",
       "enum": ["RCAF", "STAR", "BUILD", "free-form"],
-      "description": "Framework used to compose the dispatch prompt (RCAF default for SWE-1.6 per cli-devin/SKILL.md + sk-prompt-models)"
+      "description": "Framework used to compose the dispatch prompt (RCAF default for SWE-1.6 per removed-cli/SKILL.md + sk-prompt-models)"
     },
     "started_at": {
       "type": "string",
@@ -114,7 +114,7 @@
   "examples": [
     {
       "iteration": 1,
-      "executor": "cli-devin",
+      "executor": "removed-cli",
       "model": "swe-1.6",
       "prompt_framework": "RCAF",
       "started_at": "2026-05-27T09:00:00Z",
@@ -147,7 +147,7 @@
     },
     {
       "iteration": 7,
-      "executor": "cli-devin",
+      "executor": "removed-cli",
       "model": "swe-1.6",
       "prompt_framework": "RCAF",
       "started_at": "2026-05-27T13:00:00Z",

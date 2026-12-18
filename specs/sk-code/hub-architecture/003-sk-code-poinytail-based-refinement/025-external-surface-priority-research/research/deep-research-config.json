@@ -98,10 +98,10 @@
     "concurrency": 1,
     "executors": [
       {
-        "kind": "cli-devin",
+        "kind": "removed-cli",
         "model": "deepseek-v4-1-flash-max",
         "timeoutSeconds": 570,
-        "label": "dsflash-devin",
+        "label": "dsflash-removed-cli",
         "count": 1,
         "iterations": 10
       },

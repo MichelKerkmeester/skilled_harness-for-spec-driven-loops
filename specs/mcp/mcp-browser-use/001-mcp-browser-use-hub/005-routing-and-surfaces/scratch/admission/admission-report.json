@@ -40,15 +40,15 @@
             "scenarios": 0
           },
           {
-            "workflowMode": "cli-cursor",
+            "workflowMode": "removed-cli",
             "scenarios": 0
           },
           {
-            "workflowMode": "cli-deepseek-harness",
+            "workflowMode": "removed-cli",
             "scenarios": 0
           },
           {
-            "workflowMode": "cli-devin",
+            "workflowMode": "removed-cli",
             "scenarios": 0
           },
           {
@@ -66,9 +66,9 @@
         ],
         "uncovered": [
           "cli-codex",
-          "cli-cursor",
-          "cli-deepseek-harness",
-          "cli-devin",
+          "removed-cli",
+          "removed-cli",
+          "removed-cli",
           "cli-mistral-vibe",
           "cli-pi"
         ],

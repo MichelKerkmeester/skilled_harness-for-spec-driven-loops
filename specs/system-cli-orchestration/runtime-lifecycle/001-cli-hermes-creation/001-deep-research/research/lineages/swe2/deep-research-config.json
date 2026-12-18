@@ -1,5 +1,5 @@
 {
-  "topic": "Hermes Agent (Nous Research, installed at ~/.hermes, v0.21.1) as the seventh system-cli-orchestration runtime: what it can and cannot do as a headless dispatch target; how its providers, repo-local .hermes configuration, skills, agents, commands, hooks, plugins and MCP host compare with the six existing runtimes (cli-opencode, cli-claude-code, cli-codex, cli-cursor, cli-devin, cli-pi); whether it is fit for deep-loop fan-out; and what phase plan the integration should follow. FIRST read specs/system-cli-orchestration/071-cli-hermes-creation/001-deep-research/research-angles.md (the ten angles and the rules of engagement: read-only access to ~/.hermes, no mutating hermes commands, cite file:line, fetch Hermes documentation online and date it) and resource-map.md (known context, do not rediscover it). Work one angle per iteration, then deepen the angles with the most open questions.",
+  "topic": "Hermes Agent (Nous Research, installed at ~/.hermes, v0.21.1) as the seventh system-cli-orchestration runtime: what it can and cannot do as a headless dispatch target; how its providers, repo-local .hermes configuration, skills, agents, commands, hooks, plugins and MCP host compare with the six existing runtimes (cli-opencode, cli-claude-code, cli-codex, removed-cli, removed-cli, cli-pi); whether it is fit for deep-loop fan-out; and what phase plan the integration should follow. FIRST read specs/system-cli-orchestration/071-cli-hermes-creation/001-deep-research/research-angles.md (the ten angles and the rules of engagement: read-only access to ~/.hermes, no mutating hermes commands, cite file:line, fetch Hermes documentation online and date it) and resource-map.md (known context, do not rediscover it). Work one angle per iteration, then deepen the angles with the most open questions.",
   "maxIterations": 5,
   "minIterations": 5,
   "convergenceThreshold": 0.05,
@@ -25,7 +25,7 @@
   },
   "fanout_lineage_artifact_dir": "specs/system-cli-orchestration/071-cli-hermes-creation/001-deep-research/research/lineages/swe2",
   "executor": {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "swe-2-max",
     "reasoningEffort": null,
     "serviceTier": null,

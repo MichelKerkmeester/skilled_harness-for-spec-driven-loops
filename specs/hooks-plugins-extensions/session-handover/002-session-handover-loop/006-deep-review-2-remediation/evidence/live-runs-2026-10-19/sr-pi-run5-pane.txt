@@ -139,7 +139,7 @@
 
  The Session Relaunch folder contains shared handoff logic, runtime adapters, a CLI and tests; adapters prompt near context limits, and skilled-loop relaunches with a claim seed when the handoff
  record is armed, fresh and under the hop cap, otherwise printing a manual claim command for a pending record. The overview describes automatic support for Claude, Pi, OpenCode, Codex and Hermes, but
- command-only handoffs for Cursor and Devin, with runtime-specific settings and thresholds affecting behavior; I read the README, made no changes, know of no residual risk and need nothing from you.
+ command-only handoffs for Cursor and removed-cli, with runtime-specific settings and thresholds affecting behavior; I read the README, made no changes, know of no residual risk and need nothing from you.
 
  Locating Gate1 trigger index
 

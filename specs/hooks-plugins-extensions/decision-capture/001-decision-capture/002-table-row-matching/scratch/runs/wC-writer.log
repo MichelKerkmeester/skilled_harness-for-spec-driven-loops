@@ -8478,7 +8478,7 @@ routes:
       - "runtime mirror drift"
       - "agent command mirror parity"
       - "command catalog drift"
-      - "cursor devin codex sync check"
+      - "cursor removed-cli codex sync check"
       - "discovery mirror out of sync"
       - "hermes prompt copy drift"
       - "runtime copies drift from source"
@@ -8567,7 +8567,7 @@ routes:
     default_target: true
     yaml: doctor-git-setup.yaml
     setup_vars: [execution_mode, tool]
-    allowed_flags: ["--tool=<claude|codex|devin|cursor|opencode|pi|hermes>"]
+    allowed_flags: ["--tool=<claude|codex|removed-cli|cursor|opencode|pi|hermes>"]
     mutating: read-only
     gate3_location: "n/a (read-only setup battery; inspects each sk-git surface in its check-only form and prints repair commands, writes nothing)"
     mcp_tools: []   # script-only battery; no MCP calls
@@ -12314,7 +12314,7 @@ exec
 .skilled/commands/doctor/_routes.yaml-330-    default_target: true
 .skilled/commands/doctor/_routes.yaml-331-    yaml: doctor-git-setup.yaml
 .skilled/commands/doctor/_routes.yaml-332-    setup_vars: [execution_mode, tool]
-.skilled/commands/doctor/_routes.yaml:333:    allowed_flags: ["--tool=<claude|codex|devin|cursor|opencode|pi|hermes>"]
+.skilled/commands/doctor/_routes.yaml:333:    allowed_flags: ["--tool=<claude|codex|removed-cli|cursor|opencode|pi|hermes>"]
 .skilled/commands/doctor/_routes.yaml:334:    mutating: read-only
 .skilled/commands/doctor/_routes.yaml-335-    gate3_location: "n/a (read-only setup battery; inspects each sk-git surface in its check-only form and prints repair commands, writes nothing)"
 .skilled/commands/doctor/_routes.yaml-336-    mcp_tools: []   # script-only battery; no MCP calls
@@ -16233,7 +16233,7 @@ R  specs/system-speckit/042-decision-capture/scratch/runs/w2-writer/prompt.txt -
 R  specs/system-speckit/042-decision-capture/scratch/runs/w3-save-wiring/prompt.txt -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w3-save-wiring/prompt.txt
 R  specs/system-speckit/042-decision-capture/scratch/runs/w4-sweep/prompt.txt -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w4-sweep/prompt.txt
 R  specs/system-speckit/042-decision-capture/scratch/runs/w5-stop-nudge/prompt.txt -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w5-stop-nudge/prompt.txt
-R  specs/system-speckit/042-decision-capture/scratch/runs/w6-devin-sweep/prompt.txt -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w6-devin-sweep/prompt.txt
+R  specs/system-speckit/042-decision-capture/scratch/runs/w6-removed-cli-sweep/prompt.txt -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w6-removed-cli-sweep/prompt.txt
 R  specs/system-speckit/042-decision-capture/scratch/runs/w7-opencode-sweep/prompt.txt -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w7-opencode-sweep/prompt.txt
 R  specs/system-speckit/042-decision-capture/scratch/t001-probe/T001-result.md -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/t001-probe/T001-result.md
 R  specs/system-speckit/042-decision-capture/scratch/t001-probe/posttooluse-hook.json -> specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/t001-probe/posttooluse-hook.json
@@ -16295,7 +16295,7 @@ A  specs/system-speckit/043-decision-capture/research/resource-map.md
 ?? specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/playbook/
 ?? specs/system-speckit/043-decision-capture/002-table-row-matching/
 ?? specs/system-speckit/043-decision-capture/003-codex-and-pi-capture/
-?? specs/system-speckit/043-decision-capture/004-opencode-devin-live-capture/
+?? specs/system-speckit/043-decision-capture/004-opencode-removed-cli-live-capture/
 ?? specs/system-speckit/043-decision-capture/005-chat-question-detection/
 ?? specs/system-speckit/043-decision-capture/006-live-conversation-test/
 ?? specs/system-speckit/043-decision-capture/decision-record.md
@@ -21204,7 +21204,7 @@ The config's additions, such as a ticket prefix, reach the runner alone, so the 
 The write-time warning still applies every core rule, and it never blocks.
 `references/quality-config.md` holds the key's rules.
 
-The write-time warning is one adapter of the shared router in `.skilled/hooks/post-edit-quality/`, which runs after every edit through one adapter per runtime (Claude Code, Codex, Devin, Cursor, Pi and OpenCode) and reports findings before the model's next turn.
+The write-time warning is one adapter of the shared router in `.skilled/hooks/post-edit-quality/`, which runs after every edit through one adapter per runtime (Claude Code, Codex, removed-cli, Cursor, Pi and OpenCode) and reports findings before the model's next turn.
 The pre-commit block can be bypassed for one commit with `SPECKIT_SKIP_COMMENT_HYGIENE=1 git commit`, and the CI block re-checks every PR to main, which `--no-verify` cannot skip.
 The live `.skilled/scripts/git-hooks/pre-commit` also runs the agent-mirror-sync gate and other repository gates, independent of comment hygiene, documented in `.skilled/scripts/git-hooks/README.md`.
 The older `.skilled/hooks/git/pre-commit` and `scripts/hooks/claude-posttooluse.sh` are compatibility helpers kept for direct tests. Neither is an installed hook.

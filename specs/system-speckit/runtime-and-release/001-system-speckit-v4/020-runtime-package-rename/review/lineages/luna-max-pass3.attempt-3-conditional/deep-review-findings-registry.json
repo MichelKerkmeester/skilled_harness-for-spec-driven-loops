@@ -155,7 +155,7 @@
         "README.md:771",
         ".opencode/skills/system-spec-kit/runtime/tests/fixtures/README.md:3,13,38",
         ".opencode/skills/system-spec-kit/runtime/tests/fixtures/hooks/README.md:33",
-        ".devin/hooks.v1.json:35"
+        ".removed-cli/hooks.v1.json:35"
       ],
       "impact": "Current maintainer and operator guidance can misidentify the runtime package as an MCP server even when the linked path is the library runtime.",
       "remediation": "Rename current runtime labels to runtime or engine and retain MCP wording only where the advisor package or historical evidence is the subject.",
@@ -165,7 +165,7 @@
         "operator README",
         "root stress-test link label",
         "runtime fixture guidance",
-        "Devin fallback"
+        "removed-cli fallback"
       ]
     }
   ],

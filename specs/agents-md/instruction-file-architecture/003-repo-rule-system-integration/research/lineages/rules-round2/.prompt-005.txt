@@ -10,7 +10,7 @@ P1. A TEST-RESTRAINT RULE. The operator wants a rule that stops agents adding un
 
 P2. A CONTEXT-GATHERING DELEGATION RULE. The operator wants context gathering and similar cheap, high-volume reading work to prefer lighter and cheaper models, reserving expensive reasoning for judgement. It must connect to `repo-rules/delegation-and-orchestration.md`.
    **Hard requirement: the rule must be runtime-agnostic and model-agnostic.** It must never name a model or a roster, because rosters change. Find the language that expresses "prefer the cheapest model that can do this class of work" without naming one. Check whether any existing document already solves this naming problem and copy its approach.
-   Every runtime here ships a context agent: `.claude/agents/context.md`, `.opencode/agents/context.md`, `.codex/agents/context.toml`, `.cursor/agents/context.md`, `.pi/agents/context.md`, `.devin/agents/context`. Read at least two and report what they already bind, so the rule does not restate them.
+   Every runtime here ships a context agent: `.claude/agents/context.md`, `.opencode/agents/context.md`, `.codex/agents/context.toml`, `.cursor/agents/context.md`, `.pi/agents/context.md`, `.removed-cli/agents/context`. Read at least two and report what they already bind, so the rule does not restate them.
 
 P3. A DESIGN-LOADING RULE. The operator wants a concise rule ensuring any agent doing UI or visual design work loads the design fundamentals first. Every runtime also ships a design agent at the same paths as above with `design` instead of `context`. Read at least two design agents and the `sk-design` skill router. Report what already binds this, whether a rule adds anything, and how a rule would interact with the agents rather than duplicate them.
 
@@ -78,11 +78,11 @@ Go deeper, test what they assumed, or cover a surface they missed.
 - The catalogs: six files `system-cli-orchestration/cli-*/references/providers-and-models.md`, declared as the single source at `system-cli-orchestration/SKILL.md:196` ("dedicated single-source index of that mode's providers, model ids, personas/effort tiers, and dispatch shapes").
 - The delegation rule's existing economics are lens policy, not model policy: `:66-69` (delegate-vs-do cost check) and `:131-136`/`:144-145` (a factual question survives one delegate; judgment needs diverge/ground/escalate). The cheap-work half is already architected; only the tier-selection layer is external.
 ## P3. Design fundamentals before design work
-- Agents bind the load as a first duty: `.opencode/agents/design.md:180`, `.cursor/agents/design.md:166` (byte-identical to `.claude` and `.devin` copies) — "Load the routed skill before acting". Anti-pattern at `:225`/`:211` — "Route first, then load one". A blanket "load fundamentals first" collides with the route-first ordering the agents teach.
+- Agents bind the load as a first duty: `.opencode/agents/design.md:180`, `.cursor/agents/design.md:166` (byte-identical to `.claude` and `.removed-cli` copies) — "Load the routed skill before acting". Anti-pattern at `:225`/`:211` — "Route first, then load one". A blanket "load fundamentals first" collides with the route-first ordering the agents teach.
 - The hub owns the default: `sk-design/SKILL.md:3` ("starting with `sk-design-fundamentals`"), `:141-143` (`routerPolicy.defaultMode` — "a design question with no clearer owner is a values question"), `:197-199`.
 - The rule would cross a deliberate split: `sk-design/SKILL.md:32-33` — implementation is `sk-code`'s, "this hub decides what they should be and never writes the component"; `sk-code/SKILL.md:34-37` (frontend/design-system surfaces), `:45` (extraction pointer to `sk-design-md-generator`).
 - `AGENTS.md`'s only design surface is `:455` (extraction row), so the non-design-agent case, if ever admitted, belongs to the §2 artifact-trigger clause — not the rule set.
-- No runtime gap for a rule to close: cursor and devin design agents are content-identical mirrors of the claude variant; the opencode variant binds the same two statements.
+- No runtime gap for a rule to close: cursor and removed-cli design agents are content-identical mirrors of the claude variant; the opencode variant binds the same two statements.
 ## P4. Shortening `delegation-and-orchestration.md`
 - The checker fails only above 250 (`check-repo-rules.cjs:26`, `:263` — `>` not `≥`), counting physical lines (`:54-59`). At 249, **one line of headroom: a one-line addition reaches the allowed 250; any two-line addition fails.**
 - Largest in the corpus, verified by read-tool totals: delegation 250 > evidence-and-proof 211 > communication 193 > handoff 166 > prevent/scope 165 > root-cause 160 > presenting 157 > blast 155 > uncertainty 145 > skill-hub 128.
@@ -100,7 +100,7 @@ Go deeper, test what they assumed, or cover a surface they missed.
 - Topic-trigger trap still names this subject (`creation-standards.md:140-141`).
 ## P2. Context-gathering delegation on cheaper models
 ## P3. Design fundamentals before design work
-- All six design agents carry the load-first duty — verified directly, including the two mirrors: `.claude/agents/design.md:166`, `.cursor/agents/design.md:166`, `.devin/agents/design/AGENT.md:166`, `.codex/agents/design.toml:170`, `.pi/agents/design.md:174`, `.opencode/agents/design.md:180` — with the anti-pattern "Route first, then load one" (`.pi/agents/design.md:219`).
+- All six design agents carry the load-first duty — verified directly, including the two mirrors: `.claude/agents/design.md:166`, `.cursor/agents/design.md:166`, `.removed-cli/agents/design/AGENT.md:166`, `.codex/agents/design.toml:170`, `.pi/agents/design.md:174`, `.opencode/agents/design.md:180` — with the anti-pattern "Route first, then load one" (`.pi/agents/design.md:219`).
 - The hub defaults an unclear design question to fundamentals (`sk-design/SKILL.md:141-143`).
 - The hub sends a canvas request "directly rather than through the values mode" (`sk-design/SKILL.md:34-35`) — "fundamentals first" contradicts two of the four modes.
 - Hub rule 2: "Load what the mode's own router resolves, not the whole tree" (`:197-205`) — a whole-framework preload is the pattern the hub's own rules refuse.

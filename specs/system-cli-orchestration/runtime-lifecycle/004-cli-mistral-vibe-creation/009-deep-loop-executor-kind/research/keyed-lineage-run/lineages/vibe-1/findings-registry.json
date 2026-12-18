@@ -250,7 +250,7 @@
     },
     {
       "id": "finding-1-6-the-kind-is-fan-out-only-and-both-deep-loop-yamls-enforce-that-the-if-cli-mistra",
-      "text": "The kind is fan-out only, and both deep-loop YAMLs enforce that. The `if_cli_mistral_vibe` branch prints that the kind runs only as a fan-out lineage and exits 2, pointing the operator at `--count=2` or a second `--executor` group. This mirrors the `cli-deepseek-harness` precedent and follows from the lineage-local `VIBE_HOME`, output folder and export scoring all living in the fan-out adapter. [SOURCE: .skilled/commands/deep/assets/deep-research-auto.yaml:1223-1232] [SOURCE: specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/009-deep-loop-executor-kind/goal.md:44]",
+      "text": "The kind is fan-out only, and both deep-loop YAMLs enforce that. The `if_cli_mistral_vibe` branch prints that the kind runs only as a fan-out lineage and exits 2, pointing the operator at `--count=2` or a second `--executor` group. This mirrors the `removed-cli` precedent and follows from the lineage-local `VIBE_HOME`, output folder and export scoring all living in the fan-out adapter. [SOURCE: .skilled/commands/deep/assets/deep-research-auto.yaml:1223-1232] [SOURCE: specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/009-deep-loop-executor-kind/goal.md:44]",
       "addedAtIteration": 1,
       "sources": [
         "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/009-deep-loop-executor-kind/goal.md",

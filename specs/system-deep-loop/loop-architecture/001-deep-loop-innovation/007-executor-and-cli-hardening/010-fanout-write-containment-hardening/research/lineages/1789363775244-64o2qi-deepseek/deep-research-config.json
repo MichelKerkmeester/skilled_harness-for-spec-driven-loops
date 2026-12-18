@@ -12,7 +12,7 @@
   "lineageMode": "new",
   "generation": 1,
   "executor": {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "deepseek-v4-flash-max",
     "reasoningEffort": null,
     "permissionMode": "acceptEdits",

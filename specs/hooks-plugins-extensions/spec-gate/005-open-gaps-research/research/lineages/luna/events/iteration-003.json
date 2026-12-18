@@ -35,8 +35,8 @@
     ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:238",
     ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:10",
     ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:11",
-    ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:10",
-    ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:118",
+    ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-answer.mjs:10",
+    ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs:118",
     ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:122",
     ".opencode/plugins/system-spec-gate.js:321",
     ".vibe/plugins/repo-guards/spec-gate-answer.mjs:46"

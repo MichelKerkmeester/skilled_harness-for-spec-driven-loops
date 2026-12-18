@@ -294,7 +294,7 @@ exec
       "path": ".opencode/skills/system-cli-orchestration/README.md",
       "phrases": [
         "delegate to codex",
-        "delegate to devin",
+        "delegate to removed-cli",
         "delegate to pi"
       ],
       "score": 0
@@ -341,7 +341,7 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-cursor/README.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/README.md",
       "phrases": [
         "delegate to cursor"
       ],
@@ -349,7 +349,7 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/README.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/README.md",
       "phrases": [
         "cli cursor benchmark index"
       ],
@@ -357,7 +357,7 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-cursor/references/agent-delegation.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/references/agent-delegation.md",
       "phrases": [
         "delegate task to cursor"
       ],
@@ -365,9 +365,9 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/README.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/README.md",
       "phrases": [
-        "cli devin benchmark index"
+        "cli removed-cli benchmark index"
       ],
       "score": 0
     },
@@ -2807,7 +2807,7 @@ grep -lqE "window\.Motion|window\.gsap|gsap\.(to|from|set|timeline|registerPlugi
 **Why OPENCODE wins precedence**: `.opencode/` system tools (e.g. preview servers, mock fixtures, animation demos under `.opencode/skills/sk-doc/scripts/`) may import vanilla animation libraries internally without being WEBFLOW-shipping artifacts. A first-match-WEBFLOW order would mis-route this work to the wrong standards. The target/CWD path is the strongest unambiguous signal of which surface owns the work.
 
 **Symlink guard — required for OPENCODE detection.** The Obsidian plugin repository symlinks
-`.opencode`, `.claude`, `.codex`, `.cursor`, and `.devin` at its root back to this hub, so hub skills
+`.opencode`, `.claude`, `.codex`, `.cursor`, and `.removed-cli` at its root back to this hub, so hub skills
 and agents are visible to tooling that expects those folders at a repo root. A literal "is there a
 `.opencode/` segment at or above CWD" test therefore reports OPENCODE for **every** task in that
 repository, including one that never touches a hub file. Resolve symlinks before testing: OPENCODE
@@ -3552,7 +3552,7 @@ sk-code owns surface detection and code verification. system-spec-kit owns Gate 
 
 The router discovers markdown resources dynamically. Start with the CLI reference and prompt-quality card, then load only the references matching the task. Use [prompt-templates.md](./assets/prompt-templates.md) for repeatable prompt construction.
 
-Related skills: cli-opencode, cli-claude-code, cli-codex, cli-cursor, and cli-devin for sibling CLI dispatch; sk-code for code standards; system-deep-loop for execution; and system-spec-kit for packet handback.
+Related skills: cli-opencode, cli-claude-code, cli-codex, removed-cli, and removed-cli for sibling CLI dispatch; sk-code for code standards; system-deep-loop for execution; and system-spec-kit for packet handback.
 
 
  succeeded in 0ms:
@@ -4958,7 +4958,7 @@ mcp-server/
 │   ├── claude/                 # Claude Code adapters
 │   ├── codex/                  # Codex CLI adapters
 │   ├── cursor/
-│   ├── devin/
+│   ├── removed-cli/
 │   ├── opencode/
 │   └── pi/
 ├── lib/                        # Libraries and utilities
@@ -13328,7 +13328,7 @@ version: 1.0.0.18
 
 # Runtime Hooks - Entrypoint Authoring, Wiring, and Maintenance
 
-Reference for the current runtime-hook surfaces in this workspace: checked-in Claude Code hook wiring, checked-in Cursor CLI/editor hook wiring, OpenCode plugin-bridge delivery, and GitHub/Copilot-adjacent hook wrappers. Keep this file aligned with the authoritative hook contract in `system-spec-kit/references/config/hook-system.md` and the live runtime wiring in `.claude/settings.json` / `.cursor/hooks.json`.
+Reference for the current runtime-hook surfaces in this workspace: checked-in Claude Code hook wiring, checked-in removed-cli/editor hook wiring, OpenCode plugin-bridge delivery, and GitHub/Copilot-adjacent hook wrappers. Keep this file aligned with the authoritative hook contract in `system-spec-kit/references/config/hook-system.md` and the live runtime wiring in `.claude/settings.json` / `.cursor/hooks.json`.
 
 ---
 
@@ -13357,8 +13357,8 @@ This reference documents the runtime-hook entrypoint pattern for OpenCode-family
 | Hook system reference | `.opencode/skills/system-spec-kit/references/config/hook-system.md` | Runtime-specific hook system deep-dive |
 | Hook helper inventory | `.opencode/skills/system-spec-kit/runtime/hooks/README.md` | Current hook helper tree; states OpenCode advice is delivered by plugin bridge |
 | Claude settings | `.claude/settings.json` | Live checked-in Claude hook wiring |
-| Cursor hooks | `.cursor/hooks.json` | Live checked-in Cursor CLI/editor hook wiring |
-| Cursor hook contract | `.opencode/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md` | Cursor-specific hook schema, discovery order, and event-delivery caveats |
+| removed-cli | `.cursor/hooks.json` | Live checked-in removed-cli/editor hook wiring |
+| removed-cli contract | `.opencode/skills/system-cli-orchestration/removed-cli/references/hook-contract.md` | Cursor-specific hook schema, discovery order, and event-delivery caveats |
 | OpenCode skill-advisor plugin | `.opencode/plugins/system-skill-advisor.js` | OpenCode prompt-time advisor plugin using `experimental.chat.system.transform` |
 | OpenCode skill-advisor bridge | `.opencode/skills/system-skill-advisor/mcp-server/plugin-bridges/system-skill-advisor-bridge.mjs` | Subprocess bridge from plugin to the advisor server |
 
@@ -13373,7 +13373,7 @@ Static `import` analysis (e.g. `tsc --noUnusedLocals`, `ts-prune`, `knip`) walks
 | Surface | Registration source | Wiring shape |
 |---|---|---|
 | Claude Code | `.claude/settings.json` | Nested `hooks.<Event>[].hooks[]` array; each entry has `type: "command"` + `command` string |
-| Cursor CLI | `.cursor/hooks.json` (project scope; merges with `~/.cursor/hooks.json` user scope, shared with the Cursor editor) | Flat `hooks.<event>[]` array; each entry has `command`, `type: "command"`, `timeout`, and an optional `matcher` for tool-name-scoped routing |
+| removed-cli | `.cursor/hooks.json` (project scope; merges with `~/.cursor/hooks.json` user scope, shared with the Cursor editor) | Flat `hooks.<event>[]` array; each entry has `command`, `type: "command"`, `timeout`, and an optional `matcher` for tool-name-scoped routing |
 | OpenCode | `.opencode/plugins/*.js` and user/workspace OpenCode runtime config | Plugin objects exposing `experimental.chat.system.transform`, `event`, and/or tools |
 | GitHub/Copilot side | lifecycle scripts under `.github/hooks/scripts/` | Copilot session-priming scripts; no checked-in wrapper config |
 
@@ -13426,9 +13426,9 @@ The nested shape (`hooks.<Event>[].hooks[]`) is required. A flat shape with top-
 
 ---
 
-## 4. CURSOR HOOKS
+## 4. removed-cli
 
-Cursor CLI hook wiring is checked in at `.cursor/hooks.json` (project scope). Unlike every sibling runtime, this file is **the exact same hooks.json the Cursor desktop editor reads** — project scope merges with (does not shadow) the pre-existing `~/.cursor/hooks.json` user scope, so registering a hook here also applies to any teammate opening this repo in the editor. Use `.cursor/hooks.json` as the live wiring source for matchers, command strings, and timeouts.
+removed-cli hook wiring is checked in at `.cursor/hooks.json` (project scope). Unlike every sibling runtime, this file is **the exact same hooks.json the Cursor desktop editor reads** — project scope merges with (does not shadow) the pre-existing `~/.cursor/hooks.json` user scope, so registering a hook here also applies to any teammate opening this repo in the editor. Use `.cursor/hooks.json` as the live wiring source for matchers, command strings, and timeouts.
 
 | Event | Matcher | Command | Timeout | Purpose |
 |---|---|---:|---:|---|
@@ -13472,7 +13472,7 @@ The flat shape (`hooks.<event>[]`, each entry optionally carrying `matcher`) is 
 
 ### Startup Prebinding Boundary
 
-`spec-gate-prebind.mjs` compensates only for Cursor CLI's missing prompt-classification delivery. It writes no state for disabled sessions, dispatched children, malformed input, or missing session identity; enforcement remains off unless `SYSTEM_SPEC_GATE_ENFORCE=1` is explicitly present.
+`spec-gate-prebind.mjs` compensates only for removed-cli's missing prompt-classification delivery. It writes no state for disabled sessions, dispatched children, malformed input, or missing session identity; enforcement remains off unless `SYSTEM_SPEC_GATE_ENFORCE=1` is explicitly present.
 
 ### MCP Config And The Split-Shape Caveat
 

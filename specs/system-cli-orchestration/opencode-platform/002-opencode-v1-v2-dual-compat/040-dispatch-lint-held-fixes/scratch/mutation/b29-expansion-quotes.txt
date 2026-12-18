@@ -3,21 +3,21 @@
 
  ❯ .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts (208 tests | 6 failed | 87 skipped) 12ms
    ❯ Pi refusal phrasings (121)
-     × $(echo ")" cli-devin) 3ms
-     × $(echo '\)' cli-devin) 0ms
-     × $(echo \) cli-devin) 0ms
-     × $(echo "a)b" `true` cli-devin) 0ms
-     × $(echo "$(true)" ")" cli-devin) 0ms
-     × $(echo "`" "`" ")" cli-devin) 0ms
+     × $(echo ")" removed-cli) 3ms
+     × $(echo '\)' removed-cli) 0ms
+     × $(echo \) removed-cli) 0ms
+     × $(echo "a)b" `true` removed-cli) 0ms
+     × $(echo "$(true)" ")" removed-cli) 0ms
+     × $(echo "`" "`" ")" removed-cli) 0ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo ")" cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo '\)' cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo \) cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "a)b" `true` cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "$(true)" ")" cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "`" "`" ")" cli-devin)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo ")" removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo '\)' removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo \) removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "a)b" `true` removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "$(true)" ")" removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "`" "`" ")" removed-cli)
 AssertionError: expected false to be true // Object.is equality
 
 - Expected
@@ -27,9 +27,9 @@ AssertionError: expected false to be true // Object.is equality
 + false
 
  ❯ .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts:335:49
-    333|     ['Use cli-devin. Then report back.', false],
+    333|     ['Use removed-cli. Then report back.', false],
     334|   ])('%s', (userText, expected) => {
-    335|     expect(denied('devin -p "task"', userText)).toBe(expected);
+    335|     expect(denied('removed-cli -p "task"', userText)).toBe(expected);
        |                                                 ^
     336|   });
     337| });

@@ -20,7 +20,7 @@
   "status": "complete",
   "executionMode": "detached-fanout",
   "executor": {
-    "kind": "cli-cursor",
+    "kind": "removed-cli",
     "model": "cursor-grok-4.5-high-fast",
     "reasoningEffort": null,
     "serviceTier": null,
@@ -28,9 +28,9 @@
     "timeoutSeconds": 900
   },
   "executorProvenance": {
-    "requested": "cli-cursor model=cursor-grok-4.5-high-fast",
+    "requested": "removed-cli model=cursor-grok-4.5-high-fast",
     "nestedInvocation": "not-run",
-    "reason": "Detached fan-out lineage executes the loop inside the enclosing cli-cursor session; nested cursor-agent self-invocation is not used.",
+    "reason": "Detached fan-out lineage executes the loop inside the enclosing removed-cli session; nested removed-cli self-invocation is not used.",
     "stateProtocol": "executed by the enclosing detached fan-out session"
   },
   "lineage": {

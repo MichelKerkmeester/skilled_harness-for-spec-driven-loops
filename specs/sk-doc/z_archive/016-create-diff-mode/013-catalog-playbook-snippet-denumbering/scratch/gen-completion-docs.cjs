@@ -283,7 +283,7 @@ const phases = {
     title: 'Migrate Remaining Skills (Wave C)',
     t2: '- [x] T003 Run denumber tool on the remaining 12 skills --apply (310)\n- [x] T004 Global active-scope gate',
     gate: '0 old prefixes remain across all 20 skills',
-    built: '310 per-feature snippet files de-numbered across the remaining 12 skills: system-code-graph + cli-* (opencode/devin/codex/claude-code) + sk-* (prompt/code/doc/git/code-review) + mcp-* (code-mode/chrome-devtools). After this wave, all 20 skills are snippet-number-free (1,562 files total).',
+    built: '310 per-feature snippet files de-numbered across the remaining 12 skills: system-code-graph + cli-* (opencode/removed-cli/codex/claude-code) + sk-* (prompt/code/doc/git/code-review) + mcp-* (code-mode/chrome-devtools). After this wave, all 20 skills are snippet-number-free (1,562 files total).',
     delivered: 'Ran the deterministic tool per skill in the worktree. A zsh word-splitting bug in the first loop run was caught by the global gate (0 files migrated) and fixed with a proper array. 310 renames as R-status; 0 collisions.',
     decisions: '| Decision | Why |\n|----------|-----|\n| Global gate after the wave | Caught the no-op loop bug immediately (gate showed 310 still numbered) |',
     verification: '| Check | Result |\n|-------|--------|\n| Numbered files remaining (all 20 skills) | 0 |\n| R-status renames | 310 R / 0 A / 0 D |\n| Digit-initial slugs (e.g. 4-stage) preserved | Yes (verified as rename DSTs) |',

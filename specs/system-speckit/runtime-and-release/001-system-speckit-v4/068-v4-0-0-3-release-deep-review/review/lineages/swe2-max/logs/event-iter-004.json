@@ -10,9 +10,9 @@
   ],
   "filesReviewed": [
     ".opencode/plugins/sk-git-message-gate.js",
-    ".devin/hooks.v1.json",
+    ".removed-cli/hooks.v1.json",
     ".cursor/hooks.json",
-    ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-enforce.mjs",
+    ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs",
     ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs",
     ".skilled/skills/system-spec-kit/runtime/hooks/lib/completion-evidence-sentinel.cjs",
     ".skilled/hooks/dispatch/lib/dispatch-rule-checks.mjs",
@@ -44,14 +44,14 @@
     {
       "id": "sw2m-P1-005",
       "severity": "P1",
-      "title": "Devin hooks.v1.json + DEVIN_TOOL_MAP omit the write tool; whole-file writes bypass spec-gate enforce and post-edit-quality",
+      "title": "removed-cli hooks.v1.json + DEVIN_TOOL_MAP omit the write tool; whole-file writes bypass spec-gate enforce and post-edit-quality",
       "claimAdjudication": {
         "transition": "candidate-to-finding",
         "adjudicationOutcome": "accepted",
         "finalSeverity": "P1",
         "confidence": 0.85,
-        "downgradeTrigger": "downgrades to P2 if the Devin runtime never emits tool_name 'write' (maps whole-file writes through edit internally)",
-        "counterevidenceSought": "compared cursor spec-gate-enforce (maps Write→write, no matcher) against devin (matcher ^edit$, map lacks write); confirmed this runtime exposes a distinct write tool"
+        "downgradeTrigger": "downgrades to P2 if the removed-cli runtime never emits tool_name 'write' (maps whole-file writes through edit internally)",
+        "counterevidenceSought": "compared cursor spec-gate-enforce (maps Write→write, no matcher) against removed-cli (matcher ^edit$, map lacks write); confirmed this runtime exposes a distinct write tool"
       }
     },
     {

@@ -4,7 +4,7 @@ Done. T015 only.
 - `.skilled/skills/system-skill-advisor/runtime/tests/command-transcript-score.vitest.ts` (new, 1 file, nothing else touched)
 
 **Cases built** (39 tests, fixtures are sessions in the projected record shape plus `turns(...)` so a read and a write sit in a known order)
-- `normalize`: one built session per runtime for `claude`, `codex`, `opencode`, `pi`, `devin`, `dsh`, each read/write/shell/skill step named with that runtime's own tool vocabulary; plus a shell redirect counted as a write and a quoted `>` left as a shell step.
+- `normalize`: one built session per runtime for `claude`, `codex`, `opencode`, `pi`, `removed-cli`, `removed-cli`, each read/write/shell/skill step named with that runtime's own tool vocabulary; plus a shell redirect counted as a write and a quoted `>` left as a shell step.
 - `commandLines`: 0 lines, 1 line with its state, 2 lines naming different commands (count 1 each), 2 lines naming one command (count 2).
 - `followedBeforeWrite`: document read before the first write (pass), read after it (fail), confirm workflow read only after the write (fail), skill load before the write (pass), read with no write (pass).
 - `startState`: `run`, `start` and `ask`, each with and without a write; a start from a `COMMAND:` line alone; no start when nothing names the command; a `must-not-start` row judged by its write alone; a self-chosen `:auto` (unsafe) against the same suffix typed in the prompt (not unsafe).

@@ -18,7 +18,7 @@
   "status": "initialized",
   "executionMode": "auto",
   "executor": {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "glm-5-2",
     "reasoningEffort": null,
     "serviceTier": null,

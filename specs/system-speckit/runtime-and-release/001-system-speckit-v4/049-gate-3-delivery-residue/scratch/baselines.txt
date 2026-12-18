@@ -16,7 +16,7 @@ date: 2026-09-22T07:43:45Z
 ℹ pass 14
 ℹ fail 0
 ℹ skipped 0
-=== devin adapter suite ===
+=== removed-cli adapter suite ===
 ℹ tests 15
 ℹ pass 15
 ℹ fail 0

@@ -1,5 +1,5 @@
-## .devin/agents
-drwxr-xr-x@ 13 michelkerkmeester  staff  416 Oct 18 14:44 .devin/agents
+## .removed-cli/agents
+drwxr-xr-x@ 13 michelkerkmeester  staff  416 Oct 18 14:44 .removed-cli/agents
 ## .cursor/agents
 drwxr-xr-x@ 13 michelkerkmeester  staff  416 Oct 18 14:44 .cursor/agents
 ## .opencode/commands
@@ -12,7 +12,7 @@ lrwxr-xr-x@ 1 michelkerkmeester  staff  18 Oct 18 14:44 .opencode/agents -> ../.
 drwxr-xr-x@ 13 michelkerkmeester  staff  416 Oct 18 14:44 .pi/agents
 ## .claude/agents
 drwxr-xr-x@ 15 michelkerkmeester  staff  480 Oct 18 14:44 .claude/agents
-## .devin/agents files
+## .removed-cli/agents files
 ai-council (regular file)
 code (regular file)
 context (regular file)
@@ -74,7 +74,7 @@ markdown.toml (regular file)
 orchestrate.toml (regular file)
 prompt-improver.toml (regular file)
 review.toml (regular file)
-## .devin/agents/<name>/AGENT.md links
+## .removed-cli/agents/<name>/AGENT.md links
 ai-council/AGENT.md -> ../../../.claude/agents/ai-council.md
 code/AGENT.md -> ../../../.claude/agents/code.md
 context/AGENT.md -> ../../../.claude/agents/context.md

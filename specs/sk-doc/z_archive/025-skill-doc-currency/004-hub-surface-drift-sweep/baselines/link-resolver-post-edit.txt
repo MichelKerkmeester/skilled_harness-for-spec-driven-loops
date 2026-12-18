@@ -211,7 +211,7 @@ FAIL .opencode/skills/sk-doc/sk-create-skill/assets/skill/skill-reference-templa
 FAIL .opencode/skills/sk-doc/sk-create-skill/assets/skill/skill-sync-manifest-template.md:145: '../.claude/SYNC.md': path does not exist with exact case
 FAIL .opencode/skills/sk-doc/sk-create-skill/assets/skill/skill-sync-manifest-template.md:145: '../.codex/SYNC.md': path does not exist with exact case
 FAIL .opencode/skills/sk-doc/sk-create-skill/assets/skill/skill-sync-manifest-template.md:145: '../.cursor/SYNC.md': path does not exist with exact case
-FAIL .opencode/skills/sk-doc/sk-create-skill/assets/skill/skill-sync-manifest-template.md:145: '../.devin/SYNC.md': path does not exist with exact case
+FAIL .opencode/skills/sk-doc/sk-create-skill/assets/skill/skill-sync-manifest-template.md:145: '../.removed-cli/SYNC.md': path does not exist with exact case
 FAIL .opencode/skills/sk-doc/sk-create-skill/assets/skill/skill-sync-manifest-template.md:145: '../.pi/SYNC.md': path does not exist with exact case
 FAIL .opencode/skills/sk-doc/sk-create-skill/references/parent-skill/compiled-routing-architecture.md:115: '../../../../../specs/sk-doc/019-skill-routing-refactor/020-router-unification-program/007-unified-refactor-implementation/015-routing-coverage-activation-verification/goal-coverage-buildout.md': path does not exist with exact case
 FAIL .opencode/skills/sk-doc/sk-create-skill/references/parent-skill/compiled-routing-architecture.md:116: '../../../../../specs/sk-doc/019-skill-routing-refactor/020-router-unification-program/007-unified-refactor-implementation/015-routing-coverage-activation-verification/013-compiled-coverage-buildout/handover.md': path does not exist with exact case
@@ -627,7 +627,7 @@ FAIL .opencode/skills/system-spec-kit/references/hooks/injection-contract.md:252
 FAIL .opencode/skills/system-spec-kit/references/hooks/injection-contract.md:253: '../../../../.pi/extensions/README.md': path does not exist with exact case
 FAIL .opencode/skills/system-spec-kit/references/hooks/injection-contract.md:254: '../../../../.claude/hooks/README.md': path does not exist with exact case
 FAIL .opencode/skills/system-spec-kit/references/hooks/injection-contract.md:254: '../../../../.cursor/hooks/README.md': path does not exist with exact case
-FAIL .opencode/skills/system-spec-kit/references/hooks/injection-contract.md:254: '../../../../.devin/hooks/README.md': path does not exist with exact case
+FAIL .opencode/skills/system-spec-kit/references/hooks/injection-contract.md:254: '../../../../.removed-cli/hooks/README.md': path does not exist with exact case
 FAIL .opencode/skills/system-spec-kit/references/hooks/injection-contract.md:254: '../../../../.codex/hooks/README.md': path does not exist with exact case
 FAIL .opencode/skills/system-spec-kit/references/hooks/injection-contract.md:255: '../../../hooks/README.md': path does not exist with exact case
 FAIL .opencode/skills/system-spec-kit/references/templates/template-guide.md:868: 'plan.md': path does not exist with exact case

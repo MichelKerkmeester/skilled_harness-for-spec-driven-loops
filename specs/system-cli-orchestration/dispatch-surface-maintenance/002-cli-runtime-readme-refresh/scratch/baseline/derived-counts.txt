@@ -10,12 +10,12 @@ SUMMARY files=1 pass=0 fail=1
   line 125: numeric count for 'files': 3. Lock files under `~/.codex/state/<id>/lock`, which signal an active session.
 FAIL /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/057-cli-runtime-readme-refresh/.skilled/skills/system-cli-orchestration/cli-codex/README.md: claims=3 failures=3
 SUMMARY files=1 pass=0 fail=1
-=== cli-cursor ===
-  line 119: numeric count for 'guard': If the agent reading this skill is itself running inside Cursor CLI, the skill refuses to load. The guard checks three layers in order:
-FAIL /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/057-cli-runtime-readme-refresh/.skilled/skills/system-cli-orchestration/cli-cursor/README.md: claims=1 failures=1
+=== removed-cli ===
+  line 119: numeric count for 'guard': If the agent reading this skill is itself running inside removed-cli, the skill refuses to load. The guard checks three layers in order:
+FAIL /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/057-cli-runtime-readme-refresh/.skilled/skills/system-cli-orchestration/removed-cli/README.md: claims=1 failures=1
 SUMMARY files=1 pass=0 fail=1
-=== cli-devin ===
-PASS /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/057-cli-runtime-readme-refresh/.skilled/skills/system-cli-orchestration/cli-devin/README.md: claims=0 failures=0
+=== removed-cli ===
+PASS /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/057-cli-runtime-readme-refresh/.skilled/skills/system-cli-orchestration/removed-cli/README.md: claims=0 failures=0
 SUMMARY files=1 pass=1 fail=0
 === cli-hermes ===
 PASS /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/057-cli-runtime-readme-refresh/.skilled/skills/system-cli-orchestration/cli-hermes/README.md: claims=3 failures=0

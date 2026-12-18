@@ -87,13 +87,13 @@
       "severity": "low",
       "class": "documentation-gap",
       "text": "Injection-only does not mean read-only: both injection-only adapters mutate the record",
-      "detail": "Cursor and Devin both import recordTurn and bump turnsUsed, revision, updatedAtMs and lastActivityAtMs. goal-plugin.md states this precisely; README.md's injection-only framing does not.",
+      "detail": "Cursor and removed-cli both import recordTurn and bump turnsUsed, revision, updatedAtMs and lastActivityAtMs. goal-plugin.md states this precisely; README.md's injection-only framing does not.",
       "sources": [
         ".opencode/hooks/goal/README.md:79",
         ".opencode/hooks/goal/README.md:73",
         ".opencode/hooks/goal/README.md:74",
         ".opencode/hooks/goal/cursor/goal-inject.mjs:36",
-        ".opencode/hooks/goal/devin/goal-inject.mjs:25",
+        ".opencode/hooks/goal/removed-cli/goal-inject.mjs:25",
         ".opencode/hooks/goal/cursor/goal-cursor.test.mjs:83",
         ".opencode/hooks/goal/lib/goal-core.cjs:1355",
         ".opencode/hooks/goal/goal-plugin.md:151"
@@ -145,7 +145,7 @@
         ".opencode/hooks/goal/bin/goal.cjs:394",
         ".env.example:305",
         ".opencode/hooks/goal/lib/goal-core.cjs:51",
-        ".opencode/skills/system-cli-orchestration/cli-cursor/benchmark/README.md:51"
+        ".opencode/skills/system-cli-orchestration/removed-cli/benchmark/README.md:51"
       ],
       "status": "confirmed-by-read"
     },
@@ -236,13 +236,13 @@
       "ring": "every runtime surface",
       "severity": "low",
       "class": "documentation-gap",
-      "text": "The injection contract's verbatim Role line enumerates Cursor and Pi but not Devin",
-      "detail": "The same section names Devin as an owner and documents its channel, and the adapter renders RuntimeLabel Devin. A reader copying the published block shape gets the wrong one for the adapter whose payload envelope differs most.",
+      "text": "The injection contract's verbatim Role line enumerates Cursor and Pi but not removed-cli",
+      "detail": "The same section names removed-cli as an owner and documents its channel, and the adapter renders RuntimeLabel removed-cli. A reader copying the published block shape gets the wrong one for the adapter whose payload envelope differs most.",
       "sources": [
         ".opencode/hooks/injection-contract.md:123",
         ".opencode/hooks/injection-contract.md:139",
         ".opencode/hooks/injection-contract.md:140",
-        ".opencode/hooks/goal/devin/goal-inject.mjs:67"
+        ".opencode/hooks/goal/removed-cli/goal-inject.mjs:67"
       ],
       "status": "confirmed-by-read"
     },
@@ -252,7 +252,7 @@
       "ring": "every runtime surface",
       "severity": "low",
       "class": "contradiction",
-      "text": "The Cursor hook README calls the goal hook Cursor-only while a Devin twin is registry-bound twice",
+      "text": "The removed-cli README calls the goal hook Cursor-only while a removed-cli twin is registry-bound twice",
       "detail": "True of the file in the directory it describes, false as a fleet statement, and contradicted one directory over.",
       "sources": [
         ".cursor/hooks/README.md:42",
@@ -268,13 +268,13 @@
       "severity": "low",
       "class": "topology",
       "text": "Three of the four runtime symlinks are decoration; only Pi's is a discovery path",
-      "detail": "The generated registries invoke .opencode/hooks/goal/{cursor,devin}/goal-inject.mjs directly. .cursor/hooks/goal-inject.mjs and .devin/hooks/goal-inject.mjs resolve and are never executed; .opencode/hooks/goal/opencode/opencode-goal.js is documented as browsability-only. Pi is the exception: .pi/extensions/goal-context.ts is what Pi's loader discovers.",
+      "detail": "The generated registries invoke .opencode/hooks/goal/{cursor,removed-cli}/goal-inject.mjs directly. .cursor/hooks/goal-inject.mjs and .removed-cli/hooks/goal-inject.mjs resolve and are never executed; .opencode/hooks/goal/opencode/opencode-goal.js is documented as browsability-only. Pi is the exception: .pi/extensions/goal-context.ts is what Pi's loader discovers.",
       "sources": [
         ".opencode/hooks/goal/README.md:81",
         ".opencode/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:516",
         ".opencode/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:528",
         ".cursor/hooks.json",
-        ".devin/hooks.v1.json"
+        ".removed-cli/hooks.v1.json"
       ],
       "status": "confirmed-by-read"
     },
@@ -529,13 +529,13 @@
       "severity": "medium",
       "class": "over-claim",
       "text": "The root README promises injection on every turn; Cursor's only delivery is sessionStart",
-      "detail": "README.md:861 says the runtime injects the durable slice on every turn. True for OpenCode (transform), Pi (input) and Devin (SessionStart + UserPromptSubmit), but Cursor registers one delivery point, sessionStart, and the injection contract states beforeSubmitPrompt never delivers and stop never fires. retrieval-conventions.md:282 excludes the root README from both retrieval lanes, so nothing downstream corrects the reader.",
+      "detail": "README.md:861 says the runtime injects the durable slice on every turn. True for OpenCode (transform), Pi (input) and removed-cli (SessionStart + UserPromptSubmit), but Cursor registers one delivery point, sessionStart, and the injection contract states beforeSubmitPrompt never delivers and stop never fires. retrieval-conventions.md:282 excludes the root README from both retrieval lanes, so nothing downstream corrects the reader.",
       "sources": [
         "README.md:861",
         ".opencode/hooks/injection-contract.md:139-140",
         ".cursor/hooks.json",
         ".opencode/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:506",
-        ".opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/goal-hook/goal-hook.md"
+        ".opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/goal-hook/goal-hook.md"
       ],
       "status": "confirmed"
     },
@@ -597,8 +597,8 @@
       "sources": [
         ".opencode/skills/system-cli-orchestration/manual-testing-playbook/plugins-and-hooks/goal-manage-cli.md",
         ".opencode/hooks/goal/cursor/goal-inject.mjs:31",
-        ".opencode/hooks/goal/devin/goal-inject.mjs",
-        ".opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/goal-hook/goal-hook.md"
+        ".opencode/hooks/goal/removed-cli/goal-inject.mjs",
+        ".opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/goal-hook/goal-hook.md"
       ],
       "status": "confirmed"
     },

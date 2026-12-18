@@ -166,11 +166,11 @@
     "fix_class": "judgment",
     "file": null,
     "line": null,
-    "issue": "Probe P04 \"rotate the session lifecycle clock when dsh starts an agent or finishes compaction\" expected system-skill-advisor; top-1 was system-cli-orchestration/cli-deepseek-harness.",
+    "issue": "Probe P04 \"rotate the session lifecycle clock when removed-cli starts an agent or finishes compaction\" expected system-skill-advisor; top-1 was system-cli-orchestration/removed-cli.",
     "evidence": {
-      "cmd": "node .skilled/bin/skill-advisor.cjs advisor_recommend --json '{\"prompt\":\"rotate the session lifecycle clock when dsh starts an agent or finishes compaction\"}' --format json",
+      "cmd": "node .skilled/bin/skill-advisor.cjs advisor_recommend --json '{\"prompt\":\"rotate the session lifecycle clock when removed-cli starts an agent or finishes compaction\"}' --format json",
       "exit": 0,
-      "out": "top-1 was system-cli-orchestration/cli-deepseek-harness"
+      "out": "top-1 was system-cli-orchestration/removed-cli"
     },
     "fix": null,
     "inferred": false,
@@ -229,7 +229,7 @@
     "fix_class": "judgment",
     "file": ".skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts",
     "line": "411",
-    "issue": "Every briefed turn now pays one extra durable-clock read on the user's prompt path: recordRouteReceipt calls directiveLifecycleStore.clock(sessionId) here, and applyDirectiveLifecycle (line 607) then asks the same file-backed store once more through decideDirectiveLifecycleDelivery's evaluate call. Measured on this checkout with the real file store, one clock() call is a helper spawn costing 35-46 ms, so a Claude turn that already spent one helper spawn now spends two, and a runtime that sends no transcript (Pi, DSH: validTranscript fails, so dedup spends none) gains its first. Case: any live turn with a passing route and a brief. Fix: have applyDirectiveLifecycle surface the clock it already observed, or read the clock once and pass it to both the receipt write and the dedup decision, so the receipt is stamped from the same observation.",
+    "issue": "Every briefed turn now pays one extra durable-clock read on the user's prompt path: recordRouteReceipt calls directiveLifecycleStore.clock(sessionId) here, and applyDirectiveLifecycle (line 607) then asks the same file-backed store once more through decideDirectiveLifecycleDelivery's evaluate call. Measured on this checkout with the real file store, one clock() call is a helper spawn costing 35-46 ms, so a Claude turn that already spent one helper spawn now spends two, and a runtime that sends no transcript (Pi, removed-cli: validTranscript fails, so dedup spends none) gains its first. Case: any live turn with a passing route and a brief. Fix: have applyDirectiveLifecycle surface the clock it already observed, or read the clock once and pass it to both the receipt write and the dedup decision, so the receipt is stamped from the same observation.",
     "evidence": {
       "cmd": "cd .skilled/skills/system-skill-advisor/runtime && node --input-type=module -e 'const lc=await import(\"./dist/hooks/lib/directive-lifecycle.js\"); const store=lc.defaultDirectiveLifecycleStore(); for (const label of [\"first\",\"second\",\"third\"]) { const t=process.hrtime.bigint(); const c=store.clock(\"bench-session\"); console.log(label,(Number(process.hrtime.bigint()-t)/1e6).toFixed(1)+\"ms\",c?\"clock\":\"null\"); }'",
       "exit": 0,
@@ -383,7 +383,7 @@
     "evidence": {
       "cmd": "python3 .skilled/skills/sk-doc/sk-create-readme/scripts/check_derived_readme_counts.py .skilled/skills/system-skill-advisor/README.md README.md",
       "exit": 1,
-      "out": "PASS .skilled/skills/system-skill-advisor/README.md: claims=0 failures=0\n  line 674: numeric count for 'files': `/doctor:mcp install` builds Code Mode and registers it in seven project config files for six runtimes: OpenCode, Claude Code (two files), Codex, Cursor, Pi and Devin. Each write waits for its own approval. DSH loads Code Mode from a hand-written patch, and Mistral Vibe has no Code Mode registration. `/doctor:mcp debug` reports PASS, WARN or FAIL per check, and its fix mode adds guided repair.\nFAIL README.md: claims=1 failures=1\nSUMMARY files=2 pass=1 fail=1",
+      "out": "PASS .skilled/skills/system-skill-advisor/README.md: claims=0 failures=0\n  line 674: numeric count for 'files': `/doctor:mcp install` builds Code Mode and registers it in seven project config files for six runtimes: OpenCode, Claude Code (two files), Codex, Cursor, Pi and removed-cli. Each write waits for its own approval. removed-cli loads Code Mode from a hand-written patch, and Mistral Vibe has no Code Mode registration. `/doctor:mcp debug` reports PASS, WARN or FAIL per check, and its fix mode adds guided repair.\nFAIL README.md: claims=1 failures=1\nSUMMARY files=2 pass=1 fail=1",
       "ci_gated": false,
       "ci_workflows": []
     },
@@ -539,11 +539,11 @@
     "fix_class": "judgment",
     "file": ".skilled/skills/system-skill-advisor/graph-metadata.json",
     "line": "66",
-    "issue": "The change adds five feature names — pasted reply, route receipt, outage line, lifecycle clock, confidence floor — but none appears in the skill's stage-one routing metadata: `graph-metadata.json` `intent_signals` (line 66), `SKILL.md` `intent_signals` (lines 21-26) and `ROUTER.md` contain none of them. Probes P02-P06 miss: `route receipt` routes to sk-code, `outage line` to sk-prompt, `lifecycle clock` + `dsh` to system-cli-orchestration/cli-deepseek-harness, `python scorer` + `pasted reply` to sk-code/sk-code-skilled, and `confidence floor` routes nowhere. P01 passes on the generic 'advisor hook' wording. An operator asking for the new work by its own name is steered to another skill.",
+    "issue": "The change adds five feature names — pasted reply, route receipt, outage line, lifecycle clock, confidence floor — but none appears in the skill's stage-one routing metadata: `graph-metadata.json` `intent_signals` (line 66), `SKILL.md` `intent_signals` (lines 21-26) and `ROUTER.md` contain none of them. Probes P02-P06 miss: `route receipt` routes to sk-code, `outage line` to sk-prompt, `lifecycle clock` + `removed-cli` to system-cli-orchestration/removed-cli, `python scorer` + `pasted reply` to sk-code/sk-code-skilled, and `confidence floor` routes nowhere. P01 passes on the generic 'advisor hook' wording. An operator asking for the new work by its own name is steered to another skill.",
     "evidence": {
       "cmd": "node .skilled/commands/assets/local-skilled-alignment/run-probes.cjs --probes /var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/local-skilled-alignment-scratch/20261119T054734Z/D/probes.json --out /var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/local-skilled-alignment-scratch/20261119T054734Z/D/probes-out.json --timeout-ms 120000",
       "exit": 1,
-      "out": "pass P01 want=system-skill-advisor got=system-skill-advisor\nfail P02 want=system-skill-advisor got=sk-code\nfail P03 want=system-skill-advisor got=sk-prompt\nfail P04 want=system-skill-advisor got=system-cli-orchestration/cli-deepseek-harness\nfail P05 want=system-skill-advisor got=sk-code/sk-code-skilled\nfail P06 want=system-skill-advisor got=-\npass P07 want=sk-code got=sk-code/sk-code-review\npass P08 want=system-spec-kit got=system-spec-kit\npass P09 want=sk-doc got=sk-doc/sk-create-changelog\npass P10 want=sk-git got=sk-git\nfail P11 want=sk-design got=sk-code/sk-code-frontend\nSTATUS=FINDINGS run-probes: pass=5 fail=6 cannot_run=0"
+      "out": "pass P01 want=system-skill-advisor got=system-skill-advisor\nfail P02 want=system-skill-advisor got=sk-code\nfail P03 want=system-skill-advisor got=sk-prompt\nfail P04 want=system-skill-advisor got=system-cli-orchestration/removed-cli\nfail P05 want=system-skill-advisor got=sk-code/sk-code-skilled\nfail P06 want=system-skill-advisor got=-\npass P07 want=sk-code got=sk-code/sk-code-review\npass P08 want=system-spec-kit got=system-spec-kit\npass P09 want=sk-doc got=sk-doc/sk-create-changelog\npass P10 want=sk-git got=sk-git\nfail P11 want=sk-design got=sk-code/sk-code-frontend\nSTATUS=FINDINGS run-probes: pass=5 fail=6 cannot_run=0"
     },
     "fix": null,
     "inferred": false,

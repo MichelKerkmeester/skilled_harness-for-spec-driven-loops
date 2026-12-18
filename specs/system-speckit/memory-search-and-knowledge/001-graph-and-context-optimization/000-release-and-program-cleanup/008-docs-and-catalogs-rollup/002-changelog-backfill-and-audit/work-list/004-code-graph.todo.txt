@@ -45,7 +45,7 @@
 004-code-graph/009-system-code-graph-uplift-phase-parent/002-readme-problem-first-rewrite
 004-code-graph/009-system-code-graph-uplift-phase-parent/003-sk-doc-type-validation-alignment
 004-code-graph/010-playbook-validation-and-hardening/001-opencode-runtime-scenarios
-004-code-graph/010-playbook-validation-and-hardening/002-devin-static-scenarios
+004-code-graph/010-playbook-validation-and-hardening/002-removed-cli-static-scenarios
 004-code-graph/010-playbook-validation-and-hardening/003-release-readiness-synthesis
 004-code-graph/010-playbook-validation-and-hardening/004-hook-and-doc-fixes
 004-code-graph/010-playbook-validation-and-hardening/005-db-binding-cleanup

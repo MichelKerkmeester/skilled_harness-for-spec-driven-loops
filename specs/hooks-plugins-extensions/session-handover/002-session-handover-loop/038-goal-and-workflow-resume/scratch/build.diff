@@ -155,16 +155,16 @@ index 8ba65e0f89..ad1c8da148 100644
  #
  # Usage: source /abs/path/.skilled/bin/skilled-loop-shell.sh
  #
--# Defines claude, pi, opencode, codex, devin and cursor-agent. Each one runs
-+# Defines claude, pi, opencode, codex, devin and cursor-agent, plus the `skilled-loop`
+-# Defines claude, pi, opencode, codex, removed-cli and removed-cli. Each one runs
++# Defines claude, pi, opencode, codex, removed-cli and removed-cli, plus the `skilled-loop`
 +# command the wrapper prints for a manual claim. Each runtime function runs
  # `bash <repo>/.skilled/bin/skilled-loop <arm> "$@"` when stdin and stdout are a
  # terminal, no loop is running yet, the arguments open an interactive session, and a
  # wrapper sits in $PWD or a parent; otherwise it runs the binary itself. A linked
 @@ -315,3 +316,10 @@ function opencode { skilled_loop_launch opencode opencode "$@"; }
  function codex { skilled_loop_launch codex codex "$@"; }
- function devin { skilled_loop_launch devin devin "$@"; }
- function cursor-agent { skilled_loop_launch cursor cursor-agent "$@"; }
+ function removed-cli { skilled_loop_launch removed-cli "$@"; }
+ function removed-cli { skilled_loop_launch cursor removed-cli "$@"; }
 +
 +# A manual claim is pasted as `skilled-loop <runtime>`, so the shim answers to that name.
 +# The wrapper comes from the checkout that owns this shim, never from the current directory,
@@ -176,7 +176,7 @@ diff --git a/.skilled/commands/speckit/handoff.md b/.skilled/commands/speckit/ha
 index c7fde86208..99db42facf 100644
 --- a/.skilled/commands/speckit/handoff.md
 +++ b/.skilled/commands/speckit/handoff.md
-@@ -60,7 +60,7 @@ If a runtime has no session-id variable, such as Devin or Cursor, run `uuidgen`
+@@ -60,7 +60,7 @@ If a runtime has no session-id variable, such as removed-cli or Cursor, run `uuidgen`
  | 1 | Resolve inputs | Session id, cwd, spec binding | Values for the note |
  | 2 | Save the packet | Claude runs `/speckit:save`. Other runtimes use the continuity writer when a packet is bound | Fresh continuity |
  | 3 | Write the note | `status: open` handoff file | The note path |
@@ -318,8 +318,8 @@ index 00dbdd96a6..0e01b5bc18 100644
 -  // left: end the turn and let the idle hop take over.
 -  process.stdout.write(
 -    '[session-relaunch] handoff prepared; stop now and end this turn.'
-+  // left. Cursor and Devin have no relaunch hook, so their session ends by hand.
-+  const prepared = runtime === 'cursor' || runtime === 'devin'
++  // left. Cursor and removed-cli have no relaunch hook, so their session ends by hand.
++  const prepared = runtime === 'cursor' || runtime === 'removed-cli'
 +    ? '[session-relaunch] handoff prepared; nothing ends this session.'
 +      + ' Exit it and run the claim command the wrapper prints.'
 +    : '[session-relaunch] handoff prepared; stop now and end this turn.'
@@ -440,10 +440,10 @@ index 3d6570203a..fd461594c2 100644
 @@ -52,12 +52,18 @@ const GOAL_FILENAME = 'goal.md';
  // Runtimes whose goal record names the packet the session is bound to; the lookup differs
  // only in how the record is keyed.
- const GOAL_RECORD_RUNTIMES = Object.freeze(['opencode', 'pi', 'devin', 'cursor']);
+ const GOAL_RECORD_RUNTIMES = Object.freeze(['opencode', 'pi', 'removed-cli', 'cursor']);
 +// A manual runtime starts its next session under a fresh native id, so the record the sender
 +// wrote never matches. The sender leaves its packet in the hand-over variable instead.
-+const HANDOVER_GOAL_RUNTIMES = Object.freeze(['devin', 'cursor']);
++const HANDOVER_GOAL_RUNTIMES = Object.freeze(['removed-cli', 'cursor']);
  // The packet a Claude goal names is read from a bounded tail of the session log, so a long
  // session costs the same as a short one.
  const GOAL_LOG_TAIL_BYTES = 262144;
@@ -891,12 +891,12 @@ index 585e972add..60e21caabf 100644
    assert.equal(resolveGoalPacket({}), '');
  });
  
-+test('hands a devin or cursor session the hand-over packet', (t) => {
++test('hands a removed-cli or cursor session the hand-over packet', (t) => {
 +  const sessionId = 'a8bb5429-9c44-4a93-89d3-f8ee3d53bb2c';
 +  const recordPacket = 'specs/hooks/042-recorded-goal';
 +  const outcomes = [];
 +
-+  for (const runtime of ['devin', 'cursor']) {
++  for (const runtime of ['removed-cli', 'cursor']) {
 +    const sandbox = createSandbox(t);
 +    writeGoalPacket(sandbox.repoRoot);
 +    writeGoalPacket(sandbox.repoRoot, recordPacket);
@@ -922,7 +922,7 @@ index 585e972add..60e21caabf 100644
 +  }
 +
 +  assert.deepEqual(outcomes, [
-+    { runtime: 'devin', refused: '', handover: GOAL_PACKET, recorded: recordPacket },
++    { runtime: 'removed-cli', refused: '', handover: GOAL_PACKET, recorded: recordPacket },
 +    { runtime: 'cursor', refused: '', handover: GOAL_PACKET, recorded: recordPacket },
 +  ]);
 +});
@@ -1031,10 +1031,10 @@ index ad6a6529f3..ce20b00a41 100644
 +  );
 +});
 +
-+test('manual route for a cursor or devin session', (t) => {
++test('manual route for a cursor or removed-cli session', (t) => {
 +  const outputs = [];
 +
-+  for (const runtime of ['cursor', 'devin']) {
++  for (const runtime of ['cursor', 'removed-cli']) {
 +    const sandbox = createSandbox(t);
 +    const handoffPath = writeHandoff(sandbox);
 +    sandbox.env.SKILLED_LOOP_ID = LOOP_ID;

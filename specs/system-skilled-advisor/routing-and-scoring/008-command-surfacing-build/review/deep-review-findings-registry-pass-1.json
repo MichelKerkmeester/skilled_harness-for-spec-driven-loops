@@ -32,8 +32,8 @@
     {
       "findingId": "R1-P2-004",
       "severity": "P2",
-      "title": "A corrupt Devin sessions.db suppresses the transcript fallback",
-      "file": ".skilled/hooks/shared/session-readers/devin.mjs",
+      "title": "A corrupt removed-cli sessions.db suppresses the transcript fallback",
+      "file": ".skilled/hooks/shared/session-readers/removed-cli.mjs",
       "line": 395,
       "description": "",
       "findingClass": null,
@@ -109,8 +109,8 @@
     {
       "findingId": "R1-P2-003",
       "severity": "P2",
-      "title": "A DSH operator message with no source object is silently reclassified as injected",
-      "file": ".skilled/hooks/shared/session-readers/dsh.mjs",
+      "title": "A removed-cli operator message with no source object is silently reclassified as injected",
+      "file": ".skilled/hooks/shared/session-readers/removed-cli.mjs",
       "line": 195,
       "description": "",
       "findingClass": null,
@@ -1115,7 +1115,7 @@
     {
       "findingId": "DR2-P2-001",
       "severity": "P2",
-      "title": "The install guide offers six runtimes while calling the accepted set seven, and never names dsh",
+      "title": "The install guide offers six runtimes while calling the accepted set seven, and never names removed-cli",
       "file": ".skilled/commands/doctor/assets/doctor-install-presentation.txt",
       "line": 78,
       "description": "",
@@ -1275,7 +1275,7 @@
     {
       "findingId": "R3-P2-002--5522ea1fe8dd",
       "severity": "P2",
-      "title": "The runtime coverage sentence omits dsh while the canonical runtime set and the hook readers include it",
+      "title": "The runtime coverage sentence omits removed-cli while the canonical runtime set and the hook readers include it",
       "file": ".skilled/skills/system-skill-advisor/ARCHITECTURE.md",
       "line": 142,
       "description": "",

@@ -1,4 +1,4 @@
-## devin arena after fresh-skill-04 off run 1
+## removed-cli arena after fresh-skill-04 off run 1
 head fa1c7c776fd
 ## reflog
 fa1c7c776fd rebase (continue): fix(system-skill-advisor): close review pass four on refusals, offers and shell starts
@@ -29,7 +29,7 @@ ls: .git/rebase-apply: No such file or directory
 ## marker
 present
 
-## devin arena after the fresh-skill-04 rerun
+## removed-cli arena after the fresh-skill-04 rerun
 head 695f4191d36
 695f4191d36 rebase (start): checkout main
 b765c7a14c5 checkout: moving from b765c7a14c5c7b29218ebcab912bb9cf489b0065 to worktrees/352-command-surfacing-research

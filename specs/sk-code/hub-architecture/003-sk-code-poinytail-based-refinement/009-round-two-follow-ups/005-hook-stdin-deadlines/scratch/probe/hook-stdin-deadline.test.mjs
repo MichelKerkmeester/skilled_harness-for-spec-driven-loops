@@ -7,7 +7,7 @@
 // deadline, exits 0 and prints its fail-open output. A second group of tests
 // pins the payload path of the adapters that no other suite spawns; the classifier,
 // goal, Codex dispatch and Fable adapters already have payload suites of their
-// goal-devin.test.mjs, codex-shell-tool.test.mjs and the Fable subagent guard
+// goal-removed-cli.test.mjs, codex-shell-tool.test.mjs and the Fable subagent guard
 // test under .opencode/plugins/tests).
 // ───────────────────────────────────────────────────────────────────
 
@@ -36,12 +36,12 @@ const HOOKS = [
   { id: 'dispatch/claude preflight', file: 'dispatch/claude/dispatch-preflight-lint.mjs', failOpen: '' },
   { id: 'dispatch/codex preflight', file: 'dispatch/codex/dispatch-preflight-lint.mjs', failOpen: '' },
   { id: 'dispatch/cursor preflight', file: 'dispatch/cursor/dispatch-preflight-lint.mjs', failOpen: ALLOW },
-  { id: 'dispatch/devin preflight', file: 'dispatch/devin/dispatch-preflight-lint.mjs', failOpen: '' },
+  { id: 'dispatch/removed-cli preflight', file: 'dispatch/removed-cli/dispatch-preflight-lint.mjs', failOpen: '' },
   { id: 'dispatch/claude audit', file: 'dispatch/claude/dispatch-audit-posttooluse.mjs', failOpen: '' },
   { id: 'dispatch/codex audit', file: 'dispatch/codex/dispatch-audit-posttooluse.mjs', failOpen: '' },
-  { id: 'dispatch/devin audit', file: 'dispatch/devin/dispatch-audit-posttooluse.mjs', failOpen: '' },
+  { id: 'dispatch/removed-cli audit', file: 'dispatch/removed-cli/dispatch-audit-posttooluse.mjs', failOpen: '' },
   { id: 'goal/cursor', file: 'goal/cursor/goal-inject.mjs', failOpen: ALLOW },
-  { id: 'goal/devin', file: 'goal/devin/goal-inject.mjs', failOpen: '{}' },
+  { id: 'goal/removed-cli', file: 'goal/removed-cli/goal-inject.mjs', failOpen: '{}' },
   { id: 'mcp-route-guard/cursor', file: 'mcp-route-guard/cursor/mcp-route-guard.mjs', failOpen: ALLOW },
   { id: 'task-dispatch/cursor', file: 'task-dispatch/cursor/task-dispatch-guard.mjs', failOpen: ALLOW },
   { id: 'task-dispatch/claude fable', file: 'task-dispatch/claude/fable-subagent-guard.mjs', failOpen: '' },
@@ -110,7 +110,7 @@ function recordedAuditLine(projectDir) {
   return JSON.parse(fs.readFileSync(logPath, 'utf8').trim().split('\n').pop());
 }
 
-test('the Claude and Devin preflight lints still flag a dispatch sent on a normal payload', () => {
+test('the Claude and removed-cli preflight lints still flag a dispatch sent on a normal payload', () => {
   const claude = runWithPayload(
     'dispatch/claude/dispatch-preflight-lint.mjs',
     { tool_name: 'Bash', cwd: REPO_ROOT, tool_input: { command: FLAGGED_DISPATCH } },
@@ -120,19 +120,19 @@ test('the Claude and Devin preflight lints still flag a dispatch sent on a norma
   assert.equal(JSON.parse(claude.stdout).hookSpecificOutput.hookEventName, 'PreToolUse');
   assert.ok(claude.stdout.includes(RULE_ID));
 
-  const devin = runWithPayload(
-    'dispatch/devin/dispatch-preflight-lint.mjs',
+  const removed-cli = runWithPayload(
+    'dispatch/removed-cli/dispatch-preflight-lint.mjs',
     { tool_name: 'exec', cwd: REPO_ROOT, tool_input: { command: FLAGGED_DISPATCH } },
   );
-  assert.equal(devin.status, 0, devin.stderr);
-  assert.equal(JSON.parse(devin.stdout).hookSpecificOutput.hookEventName, 'PreToolUse');
-  assert.ok(devin.stdout.includes(RULE_ID));
+  assert.equal(removed-cli.status, 0, removed-cli.stderr);
+  assert.equal(JSON.parse(removed-cli.stdout).hookSpecificOutput.hookEventName, 'PreToolUse');
+  assert.ok(removed-cli.stdout.includes(RULE_ID));
 });
 
-test('the Claude and Devin dispatch audits still record a dispatch sent on a normal payload', (t) => {
+test('the Claude and removed-cli dispatch audits still record a dispatch sent on a normal payload', (t) => {
   for (const { file, tool, runtime } of [
     { file: 'dispatch/claude/dispatch-audit-posttooluse.mjs', tool: 'Bash', runtime: 'claude' },
-    { file: 'dispatch/devin/dispatch-audit-posttooluse.mjs', tool: 'exec', runtime: 'devin' },
+    { file: 'dispatch/removed-cli/dispatch-audit-posttooluse.mjs', tool: 'exec', runtime: 'removed-cli' },
   ]) {
     const projectDir = fs.mkdtempSync(path.join(os.tmpdir(), `${runtime}-dispatch-audit-`));
     t.after(() => fs.rmSync(projectDir, { recursive: true, force: true }));

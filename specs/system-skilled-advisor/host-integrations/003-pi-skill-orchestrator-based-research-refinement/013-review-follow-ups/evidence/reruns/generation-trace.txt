@@ -1,4 +1,4 @@
-Why scenario 433 printed "live generation file CHANGED" in OpenCode and Devin, traced on 2026-09-28
+Why scenario 433 printed "live generation file CHANGED" in OpenCode and removed-cli, traced on 2026-09-28
 
 The mechanism, from the code (paths under .skilled/skills/system-skill-advisor/runtime/)
 - The live daemon held 283 files open for reading (watched-files.txt): 281 skill source files it watches, the
@@ -22,7 +22,7 @@ The mechanism, from the code (paths under .skilled/skills/system-skill-advisor/r
 Each 433 block's window, from the hook diagnostics log (the short-budget call opens each block)
 - pi        07:25:42.3 to about 07:26:12   no live publish inside   unchanged, PASS
 - opencode  07:32:00.4 to 07:32:29.4       live publish 568 at 07:32:03.346   CHANGED, FAIL
-- devin     07:39:16.7 to about 07:39:47   live publish 570 at 07:39:18.152   CHANGED, FAIL
+- removed-cli     07:39:16.7 to about 07:39:47   live publish 570 at 07:39:18.152   CHANGED, FAIL
 - cursor    07:41:35.7 to about 07:42:05   no live publish inside   unchanged, PASS
 - codex     07:43:06.1 to about 07:43:36   no live publish inside   unchanged, PASS
 The OpenCode window comes from its tool call's own start and end times. The others end about 30 seconds after the
@@ -37,10 +37,10 @@ The two live publishes
 - 570 at 07:39:18.152Z, reason advisor-server-watcher-reindex, state live. path-scoped-rules.md was written at
   07:39:12.676Z and validation-rules.md at 07:39:14.932Z. Both are watched, and git status shows both modified by
   the same session. 570 came 3.22 seconds after the second write, which fits the 1-second settle and the 2-second
-  debounce. By the same delays the first write gave 569 just before Devin's block began (inferred).
+  debounce. By the same delays the first write gave 569 just before removed-cli's block began (inferred).
 
 The quiet reruns (quiet-reruns/)
-- devin     07:45:18.4 to about 07:45:48   no live publish between 570 (07:39:18.152Z) and 571 (07:47:17.215Z)   unchanged, PASS
+- removed-cli     07:45:18.4 to about 07:45:48   no live publish between 570 (07:39:18.152Z) and 571 (07:47:17.215Z)   unchanged, PASS
 - opencode  07:54:16.8 to 07:54:45.9       no live publish between 576 (07:53:06.522Z) and the monitor's stop at 07:58:31Z
                                            unchanged, PASS
 Both default-budget calls ended on the outage line, which the scenario accepts.
@@ -53,7 +53,7 @@ Seen directly afterwards
   ../live-advisor-restart.txt covers. No block was running then either.
 
 What the sandbox did
-- Devin's default-budget call answered "stale" with advisor-server-post-index-assertion-failed. That is the sandbox
+- removed-cli's default-budget call answered "stale" with advisor-server-post-index-assertion-failed. That is the sandbox
   daemon's own check after its startup scan (advisor-server.ts:145-157). validation-rules.md changed during that
   scan, so the source signature no longer matched and the daemon marked its own generation stale.
 - Every other sandbox cold start in this phase left the live file unchanged: the three as-written runs at 07:02Z,

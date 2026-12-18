@@ -34,7 +34,7 @@
   "fanout": {
     "executors": [
       {
-        "kind": "cli-cursor",
+        "kind": "removed-cli",
         "model": "cursor-grok-4.6-high",
         "label": "grok",
         "iterations": 5,

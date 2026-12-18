@@ -986,7 +986,7 @@ rg: .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grade
 .opencode/skills/deep-agent-improvement/SKILL.md:269:4. Treat mirror drift as downstream packaging work and review it separately with `scripts/agent-improvement/check-mirror-drift.cjs`.
 .opencode/skills/deep-agent-improvement/SKILL.md:275:Lane B benchmarks a model or prompt framework instead of mutating an agent file. Command: `/deep:start-model-benchmark-loop`. Runtime entry is `scripts/shared/loop-host.cjs --mode=model-benchmark`. It reuses the three pluggable seams (candidate-source, dispatcher, scorer) and keeps the default agent-improvement path byte-identical when no mode flag is set.
 .opencode/skills/deep-agent-improvement/SKILL.md:277:1. **Entry point**: `scripts/shared/loop-host.cjs` resolves the mode. `--mode=agent-improvement` (or no flag) routes to `scripts/agent-improvement/score-candidate.cjs`. `--mode=model-benchmark` runs `scripts/shared/materialize-benchmark-fixtures.cjs` then `scripts/model-benchmark/run-benchmark.cjs`. An unknown mode warns and falls back to agent-improvement.
-.opencode/skills/deep-agent-improvement/SKILL.md:278:2. **Dispatcher**: `scripts/model-benchmark/dispatch-model.cjs` is the model-agnostic dispatcher (executor-routing map across cli-opencode, cli-claude-code, cli-codex, cli-gemini, cli-devin). It is loaded only on the model-benchmark path, never in agent-improvement mode.
+.opencode/skills/deep-agent-improvement/SKILL.md:278:2. **Dispatcher**: `scripts/model-benchmark/dispatch-model.cjs` is the model-agnostic dispatcher (executor-routing map across cli-opencode, cli-claude-code, cli-codex, cli-gemini, removed-cli). It is loaded only on the model-benchmark path, never in agent-improvement mode.
 .opencode/skills/deep-agent-improvement/SKILL.md:279:3. **Scorer selection**: `run-benchmark.cjs --scorer pattern` (default) uses the heading/pattern matcher. `--scorer 5dim` routes materialized outputs through `scripts/model-benchmark/scorer/score-model-variant.cjs`, the ported 120/003 five-dimension scorer (deterministic checks plus a pluggable grader). `--grader noop` (default) stays deterministic with no model dispatch. `--grader mock` or `--grader llm` select the stub or real grader.
 .opencode/skills/deep-agent-improvement/SKILL.md:280:4. **Mode-aware records and promotion path**: every state record carries `mode: agent-improvement` or `mode: model-benchmark`, and benchmark reports carry `scoringMethod: pattern|5dim`, so the reducer (`reduce-state.cjs`) and downstream consumers can attribute results per lane. Record-level mode metadata lives in the reducer, NOT in the promoter. Lane A promotes a scored candidate through the agent-scored gates in `promote-candidate.cjs`. Lane B promotes from the benchmark report: pass `promote-candidate.cjs --benchmark-report <report.json>`, and when the report status is `benchmark-complete` with a passing benchmark recommendation, the benchmark-report path drives promotion and bypasses the agent-scored-file requirement. The promoter is NOT otherwise lane-branching beyond this benchmark-report path, both lanes share the same single canonical-target guard, archive, and runtime-mirror sync.
 .opencode/skills/deep-agent-improvement/SKILL.md:281:5. **Hardening env gates**: set `DEEP_AGENT_ALLOW_CRITERIA_EXEC=0` to refuse criteria-driven shell execution in the 5-dim scorer. When the gate is off, BOTH criteria-exec paths are refused: the deterministic-criterion `execSync` in `score-model-variant.cjs` AND the bundle-gate Layer-3 acceptance-command `execSync` in `bundle-gate.cjs`. Set `DEEP_AGENT_GRADER_CACHE_RAW=0` to redact raw grader output from the on-disk cache. Both default to the permissive value for backward-compat. **Trusted-author default rationale (DOCUMENT-ACCEPT)**: criteria commands originate only from benchmark profiles authored by the operator running the loop, and the deterministic criterion runs in the same trust domain as the loop itself, so the default-on behavior is an intended trusted-author boundary rather than an untrusted-input risk. A shipped backward-compat test asserts the criterion runs by default, so flipping the default would be a behavior change with test impact, not a silent hardening. Hardened or shared-runner deployments set `DEEP_AGENT_ALLOW_CRITERIA_EXEC=0` to fail closed, and `DEEP_AGENT_GRADER_CACHE_RAW=0` to redact cached grader output.
@@ -1717,16 +1717,16 @@ rg: .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grade
 .opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:199:    const spec = dispatchModel.buildSpawnSpec('cli-claude-code', 'prompt', resolved);
 .opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:200:    const idx = spec.args.indexOf('--permission-mode');
 .opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:208:    const spec = dispatchModel.buildSpawnSpec('cli-gemini', 'prompt', resolved);
-.opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:213:  it('cli-devin defaults to --permission-mode auto (not dangerous)', () => {
-.opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:215:    const spec = dispatchModel.buildSpawnSpec('cli-devin', 'prompt', resolved);
+.opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:213:  it('removed-cli defaults to --permission-mode auto (not dangerous)', () => {
+.opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:215:    const spec = dispatchModel.buildSpawnSpec('removed-cli', 'prompt', resolved);
 .opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:216:    const idx = spec.args.indexOf('--permission-mode');
 .opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:221:  it('DEEP_AGENT_DISPATCH_WRITE=1 escalates each executor to its write-capable mode', () => {
 .opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:223:    const codex = dispatchModel.buildSpawnSpec('cli-codex', 'prompt', resolved);
 .opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:225:    const claude = dispatchModel.buildSpawnSpec('cli-claude-code', 'prompt', resolved);
 .opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:226:    expect(claude.args[claude.args.indexOf('--permission-mode') + 1]).toBe('acceptEdits');
 .opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:227:    const gemini = dispatchModel.buildSpawnSpec('cli-gemini', 'prompt', resolved);
-.opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:229:    const devin = dispatchModel.buildSpawnSpec('cli-devin', 'prompt', resolved);
-.opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:230:    expect(devin.args[devin.args.indexOf('--permission-mode') + 1]).toBe('dangerous');
+.opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:229:    const removed-cli = dispatchModel.buildSpawnSpec('removed-cli', 'prompt', resolved);
+.opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:230:    expect(removed-cli.args[removed-cli.args.indexOf('--permission-mode') + 1]).toBe('dangerous');
 .opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:235:      const spec = dispatchModel.buildSpawnSpec(ex, 'prompt', resolved);
 .opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:248:  it('writes the sentinel under opts.state_dir, not the shared skill state dir', () => {
 .opencode/skills/deep-agent-improvement/scripts/tests/remediation.vitest.ts:249:    const written = dispatchModel.writePauseSentinel('rate_limit_exhausted_3_strikes', { state_dir: runDir });
@@ -2720,7 +2720,7 @@ exec
    107	  'cli-claude-code',
    108	  'cli-codex',
    109	  'cli-gemini',
-   110	  'cli-devin',
+   110	  'removed-cli',
    111	]);
    112	
    113	function sha256Hex(input) {
@@ -2832,14 +2832,14 @@ exec
    219	      if (writeCapable) args.push('-y');
    220	      return { bin: process.env.GEMINI_BIN || 'gemini', args, input: null };
    221	    }
-   222	    case 'cli-devin': {
-   223	      // devin reads the prompt from a file; resolved.promptFile is required.
+   222	    case 'removed-cli': {
+   223	      // removed-cli reads the prompt from a file; resolved.promptFile is required.
    224	      // `auto` is the read-only default (auto-approves read-only tools, prompts on
    225	      // write/exec — non-interactive => writes blocked). `dangerous` (auto-approve
    226	      // all) only under the write opt-in.
    227	      const permissionMode = writeCapable ? 'dangerous' : 'auto';
    228	      const args = ['--print', '--prompt-file', resolved.promptFile, '--model', model, '--permission-mode', permissionMode];
-   229	      return { bin: process.env.DEVIN_BIN || 'devin', args, input: null };
+   229	      return { bin: process.env.DEVIN_BIN || 'removed-cli', args, input: null };
    230	    }
    231	    default:
    232	      throw new Error(`Unknown executor: ${executor}`);

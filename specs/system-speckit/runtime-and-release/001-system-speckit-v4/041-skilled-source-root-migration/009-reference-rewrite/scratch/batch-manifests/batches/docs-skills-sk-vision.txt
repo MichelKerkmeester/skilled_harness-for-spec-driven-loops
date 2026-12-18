@@ -2,14 +2,14 @@
 .skilled/skills/sk-vision/SKILL.md
 .skilled/skills/sk-vision/benchmark/README.md
 .skilled/skills/sk-vision/feature-catalog/feature-catalog.md
-.skilled/skills/sk-vision/feature-catalog/host-adapters/devin-hook.md
+.skilled/skills/sk-vision/feature-catalog/host-adapters/removed-cli-hook.md
 .skilled/skills/sk-vision/feature-catalog/host-adapters/opencode-plugin.md
 .skilled/skills/sk-vision/hooks/README.md
 .skilled/skills/sk-vision/hooks/cursor/vision-rule.md
-.skilled/skills/sk-vision/hooks/devin/vision-rule.md
+.skilled/skills/sk-vision/hooks/removed-cli/vision-rule.md
 .skilled/skills/sk-vision/manual-testing-playbook/guaranteed-vision/auto-inspect-guarantee.md
 .skilled/skills/sk-vision/manual-testing-playbook/guaranteed-vision/classifier-and-env.md
-.skilled/skills/sk-vision/manual-testing-playbook/host-adapters/devin-hook.md
+.skilled/skills/sk-vision/manual-testing-playbook/host-adapters/removed-cli-hook.md
 .skilled/skills/sk-vision/manual-testing-playbook/host-adapters/opencode-plugin.md
 .skilled/skills/sk-vision/manual-testing-playbook/host-adapters/opencode-vision-command.md
 .skilled/skills/sk-vision/manual-testing-playbook/host-adapters/pi-extension.md

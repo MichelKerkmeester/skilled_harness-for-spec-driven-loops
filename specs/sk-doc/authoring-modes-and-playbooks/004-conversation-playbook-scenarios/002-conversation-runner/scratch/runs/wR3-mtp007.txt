@@ -25,7 +25,7 @@ TASK:
 1. Create $M/manual-testing-playbook/conversation-runner/drive-a-scripted-conversation.md (MTP-007),
    matching the existing scenarios' frontmatter, five sections and ID style. Its `json conversation`
    block: runtimes all five; setup creates a tiny project (git init, a README.md) and copies each
-   runtime's project config from "$CONVERSATION_REPO_ROOT" (.claude .opencode .codex .pi .devin,
+   runtime's project config from "$CONVERSATION_REPO_ROOT" (.claude .opencode .codex .pi .removed-cli,
    ignoring missing ones) and, for Codex only, writes default_mode_request_user_input = true into
    the scratch .codex/config.toml; turns: (1) send asking the subject to use its question tool for
    one single-choice colour question offering red, green and blue and then write the answer to

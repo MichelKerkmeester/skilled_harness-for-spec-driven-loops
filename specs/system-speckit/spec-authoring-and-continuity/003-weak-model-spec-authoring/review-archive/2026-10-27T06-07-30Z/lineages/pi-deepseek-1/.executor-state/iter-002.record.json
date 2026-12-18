@@ -46,7 +46,7 @@
       "disposition": "active",
       "findingClass": "unverified-containment",
       "scopeProof": "Dispatch line, brief ban list, all four steps and the Pass/Fail block read end to end; no git status or scoped diff appears in the procedure.",
-      "affectedSurfaceHints": ["playbook scenario 483", "cli-devin dangerous-mode dispatch", "phase 008 run report"],
+      "affectedSurfaceHints": ["playbook scenario 483", "removed-cli dangerous-mode dispatch", "phase 008 run report"],
       "claimAdjudication": {"claim": "Scenario 483's procedure and Pass criteria contain no containment check after a dangerous-mode, gate-disabled writer run.", "evidenceRefs": ["level-1-packet-authored-from-card.md:92", "level-1-packet-authored-from-card.md:74", "level-1-packet-authored-from-card.md:118-124"], "counterevidenceSought": "Read all four steps and the Failure Triage paragraph for any status, diff or path check; the triage only re-runs the scenario.", "alternativeExplanation": "Containment might be assumed from the CLI's own workspace scoping. Rejected: the same line passes --permission-mode dangerous, and the packet's benchmark records out_of_scope_writes precisely because the CLI does not bound the writer.", "finalSeverity": "P1", "confidence": 0.85, "downgradeTrigger": "A containment step found in the scenario file or in the phase 008 wrapper that runs it, graded PASS with the run."}
     },
     {
@@ -121,7 +121,7 @@
     ],
     "selectionReason": "The packet's destructive authority lives in its own runbooks and playbook procedures, not in the templates it ships.",
     "discoveryMethods": ["direct_read", "exact_search"],
-    "omittedHighRiskTargets": ["create.sh --track traversal (wave-1 P1, not re-entered)", "cli-devin dangerous-mode approval row (operator-approved, no finding)"],
+    "omittedHighRiskTargets": ["create.sh --track traversal (wave-1 P1, not re-entered)", "removed-cli dangerous-mode approval row (operator-approved, no finding)"],
     "graphStatus": "unavailable",
     "semanticSearchStatus": "partial",
     "evidenceRefs": ["tasks.md:868", "level-1-packet-authored-from-card.md:92"]

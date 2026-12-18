@@ -1,5 +1,5 @@
 ORCHESTRATOR SPOT-VERIFICATION — deep-review / 04 convergence-and-recovery (9 scenarios)
-Date 2026-05-27 | Executor cli-devin SWE-1.6 | Raw log scratch/logs/drv-04-convergence.log
+Date 2026-05-27 | Executor removed-cli SWE-1.6 | Raw log scratch/logs/drv-04-convergence.log
 Corroboration: review-depth-convergence.vitest PASSED (part of the 13/13 review-depth suite). Anchors re-confirmed.
 
 DRV-031 PASS  composite convergence weights 0.30/0.25/0.45 threshold 0.60 @ convergence.md:210-212,50; vitest ✓

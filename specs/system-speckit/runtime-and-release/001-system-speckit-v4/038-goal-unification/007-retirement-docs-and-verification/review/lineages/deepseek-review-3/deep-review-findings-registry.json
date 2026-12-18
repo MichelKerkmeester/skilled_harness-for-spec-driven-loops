@@ -149,7 +149,7 @@
     {
       "findingId": "F306",
       "severity": "P2",
-      "title": "The packet_goal log rule's carve-out is undecidable from any shipped surface, and on Cursor and Devin it is the only branch",
+      "title": "The packet_goal log rule's carve-out is undecidable from any shipped surface, and on Cursor and removed-cli it is the only branch",
       "file": ".opencode/commands/speckit/assets/speckit-plan.yaml",
       "line": 200,
       "dimension": "traceability",
@@ -259,7 +259,7 @@
     {
       "findingId": "F310",
       "severity": "P2",
-      "title": "The recorded Devin limitation names two same-field emitters where the shipped chain has three, so the live check it defers to is scoped to the wrong chain",
+      "title": "The recorded removed-cli limitation names two same-field emitters where the shipped chain has three, so the live check it defers to is scoped to the wrong chain",
       "file": "specs/system-speckit/033-system-speckit-v4/036-goal-unification/008-hardening-research/implementation-summary.md",
       "line": 119,
       "dimension": "traceability",
@@ -269,10 +269,10 @@
       "lastSeen": 5,
       "carriedFrom": "new (pass-2 F107's recorded scope)",
       "affectedSurfaceHints": [
-        ".devin/hooks.v1.json:45,50,55",
-        "runtime/dist/hooks/devin/shared.js:84-108",
-        "runtime/hooks/devin/spec-gate-classify.mjs:21",
-        "goal/devin/goal-inject.mjs:78"
+        ".removed-cli/hooks.v1.json:45,50,55",
+        "runtime/dist/hooks/removed-cli/shared.js:84-108",
+        "runtime/hooks/removed-cli/spec-gate-classify.mjs:21",
+        "goal/removed-cli/goal-inject.mjs:78"
       ],
       "transitions": [
         {

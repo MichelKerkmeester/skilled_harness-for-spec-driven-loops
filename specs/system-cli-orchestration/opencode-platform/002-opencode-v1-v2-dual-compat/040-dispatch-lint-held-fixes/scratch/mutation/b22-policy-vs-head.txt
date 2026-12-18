@@ -10,14 +10,14 @@
      × never one executor then launch another (policy deny) 0ms
      × avoid one executor then prefer another (policy deny) 0ms
    ❯ Pi refusal phrasings (70)
-     × You are forbidden from using cli-devin 0ms
-     × cli-devin, do not use it 0ms
-     × don't use codex, use cli-devin and opencode 0ms
-     × not opencode, use cli-devin, not codex 0ms
-     × use cli-devin, not opencode 0ms
-     × use cli-devin instead of opencode 0ms
-     × use cli-devin rather than codex 0ms
-     × do not use opencode, use cli-devin 0ms
+     × You are forbidden from using removed-cli 0ms
+     × removed-cli, do not use it 0ms
+     × don't use codex, use removed-cli and opencode 0ms
+     × not opencode, use removed-cli, not codex 0ms
+     × use removed-cli, not opencode 0ms
+     × use removed-cli instead of opencode 0ms
+     × use removed-cli rather than codex 0ms
+     × do not use opencode, use removed-cli 0ms
 
 ⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
 
@@ -44,14 +44,14 @@ AssertionError: expected false to be true // Object.is equality
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
 
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > You are forbidden from using cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cli-devin, do not use it
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > don't use codex, use cli-devin and opencode
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > not opencode, use cli-devin, not codex
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use cli-devin, not opencode
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use cli-devin instead of opencode
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use cli-devin rather than codex
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > do not use opencode, use cli-devin
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > You are forbidden from using removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > removed-cli, do not use it
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > don't use codex, use removed-cli and opencode
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > not opencode, use removed-cli, not codex
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use removed-cli, not opencode
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use removed-cli instead of opencode
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use removed-cli rather than codex
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > do not use opencode, use removed-cli
 AssertionError: expected false to be true // Object.is equality
 
 - Expected
@@ -61,9 +61,9 @@ AssertionError: expected false to be true // Object.is equality
 + false
 
  ❯ .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts:264:49
-    262|     ["it's fine to use cli-devin", false],
+    262|     ["it's fine to use removed-cli", false],
     263|   ])('%s', (userText, expected) => {
-    264|     expect(denied('devin -p "task"', userText)).toBe(expected);
+    264|     expect(denied('removed-cli -p "task"', userText)).toBe(expected);
        |                                                 ^
     265|   });
     266| });

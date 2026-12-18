@@ -18,9 +18,9 @@
 {"file": ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.4.10.0.md", "sha": "ca58b7b7dea88d0d", "verdict": "clean", "at": "2026-09-25T13:40:44.127188Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.7.1.0.md", "sha": "ea9ebbf2956eb781", "verdict": "clean", "at": "2026-09-25T13:40:44.127188Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.0.0.md", "sha": "fcb7fe1ab47e387e", "verdict": "clean", "at": "2026-09-25T13:40:44.127188Z"}
-{"file": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.1.0.0.md", "sha": "5bbf2e1b00017d3c", "verdict": "clean", "at": "2026-09-25T13:40:44.127188Z"}
-{"file": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.2.0.0.md", "sha": "fdb1d63025fa78c0", "verdict": "clean", "at": "2026-09-25T13:40:44.127188Z"}
-{"file": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.4.0.0.md", "sha": "1b447a361501231d", "verdict": "clean", "at": "2026-09-25T13:40:44.127188Z"}
+{"file": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.1.0.0.md", "sha": "5bbf2e1b00017d3c", "verdict": "clean", "at": "2026-09-25T13:40:44.127188Z"}
+{"file": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.2.0.0.md", "sha": "fdb1d63025fa78c0", "verdict": "clean", "at": "2026-09-25T13:40:44.127188Z"}
+{"file": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.0.0.md", "sha": "1b447a361501231d", "verdict": "clean", "at": "2026-09-25T13:40:44.127188Z"}
 {"file": ".skilled/skills/cli-orca/changelog/v0.1.0.0.md", "sha": "a60f060f1b2f49ff", "verdict": "clean", "at": "2026-09-25T13:40:44.127188Z", "by": "orchestrator"}
 {"file": ".skilled/skills/mcp-code-mode/changelog/v1.0.0.0.md", "sha": "9dfcfe5d1bd75690", "verdict": "clean", "at": "2026-09-25T13:45:29.760393Z"}
 {"file": ".skilled/skills/mcp-code-mode/changelog/v1.0.0.31.md", "sha": "1187d5cf897ed84a", "verdict": "clean", "at": "2026-09-25T13:45:29.760393Z"}
@@ -42,9 +42,9 @@
 {"file": ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.4.1.0.md", "sha": "97fee5d7d4021ef1", "verdict": "clean", "at": "2026-09-25T13:53:11.690899Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.4.6.0.md", "sha": "d5b079cd3c732d19", "verdict": "clean", "at": "2026-09-25T13:53:11.690899Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.7.0.0.md", "sha": "71cc04765a001a6a", "verdict": "clean", "at": "2026-09-25T13:53:11.690899Z"}
-{"file": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.0.0.0.md", "sha": "943d18d46ec0a401", "verdict": "clean", "at": "2026-09-25T13:53:11.690899Z"}
-{"file": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.4.1.0.md", "sha": "a9ecbac826563cf5", "verdict": "clean", "at": "2026-09-25T13:53:11.690899Z"}
-{"file": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.0.0.0.md", "sha": "e45d5e696d7bbf1b", "verdict": "clean", "at": "2026-09-25T13:53:11.690899Z"}
+{"file": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.0.0.0.md", "sha": "943d18d46ec0a401", "verdict": "clean", "at": "2026-09-25T13:53:11.690899Z"}
+{"file": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.1.0.md", "sha": "a9ecbac826563cf5", "verdict": "clean", "at": "2026-09-25T13:53:11.690899Z"}
+{"file": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.0.0.0.md", "sha": "e45d5e696d7bbf1b", "verdict": "clean", "at": "2026-09-25T13:53:11.690899Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v1.0.0.0.md", "sha": "da71f39fbd428cbb", "verdict": "clean", "at": "2026-09-25T13:56:31.975821Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v1.3.8.0.md", "sha": "558f9ffc8ba5dede", "verdict": "clean", "at": "2026-09-25T13:56:31.975821Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v1.4.8.0.md", "sha": "50a59cb7f891e0ad", "verdict": "clean", "at": "2026-09-25T13:56:31.975821Z"}
@@ -52,14 +52,14 @@
 {"file": ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.4.0.md", "sha": "2ef7182d2a19da91", "verdict": "clean", "at": "2026-09-25T13:56:31.975821Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.6.0.md", "sha": "052041b3504f4b24", "verdict": "clean", "at": "2026-09-25T13:56:31.975821Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-claude-code/changelog/v1.4.0.0.md", "sha": "d68e00f299cbaf8e", "verdict": "clean", "at": "2026-09-25T14:10:32.566944Z"}
-{"file": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.3.0.0.md", "sha": "216c25a5fc831eaf", "verdict": "clean", "at": "2026-09-25T14:10:32.566944Z"}
-{"file": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.0.0.md", "sha": "4d290b2a29df2149", "verdict": "clean", "at": "2026-09-25T14:10:32.566944Z"}
+{"file": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.3.0.0.md", "sha": "216c25a5fc831eaf", "verdict": "clean", "at": "2026-09-25T14:10:32.566944Z"}
+{"file": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.0.0.md", "sha": "4d290b2a29df2149", "verdict": "clean", "at": "2026-09-25T14:10:32.566944Z"}
 {"file": ".skilled/skills/mcp-tooling/mcp-chrome-devtools/changelog/v1.0.2.0.md", "sha": "ac4d76a09ae01696", "verdict": "clean", "at": "2026-09-25T14:10:32.566944Z"}
 {"file": ".skilled/skills/mcp-tooling/mcp-chrome-devtools/changelog/v1.0.7.0.md", "sha": "b1eac7879d2d384e", "verdict": "clean", "at": "2026-09-25T14:10:32.566944Z"}
 {"file": ".skilled/skills/mcp-tooling/mcp-chrome-devtools/changelog/v1.0.8.0.md", "sha": "2efdaa9a6962c1f9", "verdict": "clean", "at": "2026-09-25T14:10:32.566944Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.8.0.0.md", "sha": "d8b6fa3f32cbc013", "verdict": "clean", "at": "2026-09-25T14:30:12.544576Z"}
-{"file": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.1.0.0.md", "sha": "ea0a7532163b5e09", "verdict": "clean", "at": "2026-09-25T14:30:12.544576Z"}
-{"file": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.1.0.md", "sha": "9cab711b8b22ea1a", "verdict": "clean", "at": "2026-09-25T14:30:12.544576Z"}
+{"file": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.1.0.0.md", "sha": "ea0a7532163b5e09", "verdict": "clean", "at": "2026-09-25T14:30:12.544576Z"}
+{"file": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.1.0.md", "sha": "9cab711b8b22ea1a", "verdict": "clean", "at": "2026-09-25T14:30:12.544576Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v1.3.5.0.md", "sha": "e9d050daca2b320e", "verdict": "clean", "at": "2026-09-25T14:34:42.299156Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v1.3.14.0.md", "sha": "cb6b1d3b75961dc9", "verdict": "clean", "at": "2026-09-25T14:34:42.299156Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-claude-code/changelog/v1.1.13.0.md", "sha": "ec187c7d2e50bbc2", "verdict": "clean", "at": "2026-09-25T14:58:32.381046Z"}
@@ -83,7 +83,7 @@
 {"file": ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.0.0.0.md", "sha": "7293c8185d640114", "verdict": "clean", "at": "2026-09-25T15:05:37.977089Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.3.0.0.md", "sha": "c531acd0a8379fba", "verdict": "clean", "at": "2026-09-25T15:05:37.977089Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.4.1.0.md", "sha": "6c5ebcf999db1997", "verdict": "clean", "at": "2026-09-25T15:05:37.977089Z"}
-{"file": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.2.0.0.md", "sha": "a4e798b051a68771", "verdict": "clean", "at": "2026-09-25T15:05:37.977089Z"}
+{"file": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.2.0.0.md", "sha": "a4e798b051a68771", "verdict": "clean", "at": "2026-09-25T15:05:37.977089Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v1.3.2.0.md", "sha": "7968b4e71147a2f5", "verdict": "clean", "at": "2026-09-25T15:05:37.977089Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v1.3.4.0.md", "sha": "dfe1f871f910bc33", "verdict": "clean", "at": "2026-09-25T15:05:37.977089Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v1.3.7.0.md", "sha": "d796363c55e4fa03", "verdict": "clean", "at": "2026-09-25T15:05:37.977089Z"}
@@ -93,7 +93,7 @@
 {"file": ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.4.5.0.md", "sha": "c7f5cb85de10ad2d", "verdict": "clean", "at": "2026-09-25T15:19:00.695313Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.4.8.0.md", "sha": "ea5fefdd0944105b", "verdict": "clean", "at": "2026-09-25T15:19:00.695313Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.6.0.0.md", "sha": "fcb42ec1d2d83db8", "verdict": "clean", "at": "2026-09-25T15:19:00.695313Z"}
-{"file": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.2.0.md", "sha": "44dabdf3e5a5d6ee", "verdict": "clean", "at": "2026-09-25T15:19:00.695313Z"}
+{"file": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.2.0.md", "sha": "44dabdf3e5a5d6ee", "verdict": "clean", "at": "2026-09-25T15:19:00.695313Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-hermes/changelog/v1.0.1.0.md", "sha": "65c56341af22fb9c", "verdict": "clean", "at": "2026-09-25T15:19:00.695313Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.1.0.md", "sha": "8d2e6384623160b4", "verdict": "clean", "at": "2026-09-25T15:19:00.695313Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v1.1.0.0.md", "sha": "7e790d74622569c0", "verdict": "clean", "at": "2026-09-25T15:20:45.434002Z"}
@@ -112,7 +112,7 @@
 {"file": ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.0.0.md", "sha": "df620f078746d2ef", "verdict": "clean", "at": "2026-09-25T15:36:41.470922Z"}
 {"file": ".skilled/skills/mcp-code-mode/changelog/v1.0.7.0.md", "sha": "896479189e496bda", "verdict": "clean", "at": "2026-09-25T15:44:24.067663Z"}
 {"file": ".skilled/skills/system-cli-orchestration/changelog/v1.4.1.0.md", "sha": "be2ecea5ca6a9791", "verdict": "clean", "at": "2026-09-25T15:52:28.380532Z"}
-{"file": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.3.0.0.md", "sha": "b296075685244352", "verdict": "clean", "at": "2026-09-25T15:52:28.380532Z"}
+{"file": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.3.0.0.md", "sha": "b296075685244352", "verdict": "clean", "at": "2026-09-25T15:52:28.380532Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v1.3.15.3.md", "sha": "55c844208873eee7", "verdict": "clean", "at": "2026-09-25T15:52:28.380532Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.2.0.md", "sha": "b6e03ae882c2ffaa", "verdict": "clean", "at": "2026-09-25T15:52:28.380532Z"}
 {"file": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v1.4.6.0.md", "sha": "c76e733bf7fea777", "verdict": "clean", "at": "2026-09-25T16:10:40.829626Z"}

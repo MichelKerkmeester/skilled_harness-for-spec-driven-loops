@@ -12,7 +12,7 @@
   "createdAt": "2026-07-29T08:10:00Z",
   "status": "initialized",
   "executionMode": "auto",
-  "executor": { "kind": "cli-devin", "model": "glm-5-2", "reasoningEffort": "high", "timeoutSeconds": 900 },
+  "executor": { "kind": "removed-cli", "model": "glm-5-2", "reasoningEffort": "high", "timeoutSeconds": 900 },
   "lineage": { "sessionId": "fanout-glm-high-1785305275596-oro54j", "parentSessionId": null, "lineageMode": "new", "label": "glm-high", "generation": 1, "continuedFromRun": null },
   "stopPolicy": "max-iterations",
   "fileProtection": { "deep-research-config.json": "immutable", "deep-research-state.jsonl": "append-only", "deep-research-strategy.md": "mutable", "deep-research-dashboard.md": "auto-generated", "findings-registry.json": "auto-generated", "iteration-*.md": "write-once", "research.md": "mutable" }

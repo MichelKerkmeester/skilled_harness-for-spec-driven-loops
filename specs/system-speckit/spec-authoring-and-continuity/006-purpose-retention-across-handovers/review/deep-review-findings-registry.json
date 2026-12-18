@@ -817,14 +817,14 @@
       "id": "SL-006",
       "dimension": "traceability",
       "targetRefs": [
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/post-compaction.cjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/post-compaction.cjs",
         ".skilled/skills/system-spec-kit/runtime/hooks/opencode"
       ],
       "bugClass": "deferred_runtime_compaction",
       "disposition": "deferred",
       "rationale": "Deferred by the controlling decision, not reviewed here.",
       "evidenceRefs": [],
-      "reason": "D6 defers a purpose after compaction on Devin and OpenCode to a later phase and out of this goal."
+      "reason": "D6 defers a purpose after compaction on removed-cli and OpenCode to a later phase and out of this goal."
     }
   ],
   "ruledOutCandidates": [

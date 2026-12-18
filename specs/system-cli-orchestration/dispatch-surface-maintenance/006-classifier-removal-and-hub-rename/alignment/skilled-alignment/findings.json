@@ -251,19 +251,19 @@
   },
   {
     "id": "BAT-12",
-    "source_id": "S14-packet-validate:specs/agents/007-agent-alignment-follow-ups/002-deepseek-harness-persona-probe",
+    "source_id": "S14-packet-validate:specs/agents/007-agent-alignment-follow-ups/002-removed-cli-persona-probe",
     "lane": "battery",
     "surface": "S14",
     "standard": ".github/workflows/changed-packet-validation.yml",
     "severity": "P0",
     "fix_class": "judgment",
-    "file": "specs/agents/007-agent-alignment-follow-ups/002-deepseek-harness-persona-probe",
+    "file": "specs/agents/007-agent-alignment-follow-ups/002-removed-cli-persona-probe",
     "line": null,
-    "issue": "S14-packet-validate failed for specs/agents/007-agent-alignment-follow-ups/002-deepseek-harness-persona-probe (exit 1).",
+    "issue": "S14-packet-validate failed for specs/agents/007-agent-alignment-follow-ups/002-removed-cli-persona-probe (exit 1).",
     "evidence": {
-      "cmd": "node ../../../MEGA/Development/Skilled/.skilled/commands/assets/local-skilled-alignment/validate-packet.cjs specs/agents/007-agent-alignment-follow-ups/002-deepseek-harness-persona-probe",
+      "cmd": "node ../../../MEGA/Development/Skilled/.skilled/commands/assets/local-skilled-alignment/validate-packet.cjs specs/agents/007-agent-alignment-follow-ups/002-removed-cli-persona-probe",
       "exit": 1,
-      "out": "$ SPECKIT_DRAFT_AUTO_REPAIR=0 bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/agents/007-agent-alignment-follow-ups/002-deepseek-harness-persona-probe --strict --no-recursive --json\n  x GENERATED_METADATA_INTEGRITY: Generated metadata integrity found 1 violation(s) (enforced): graph-metadata.json: SOURCE_FINGERPRINT_MISMATCH: source_fingerprint does not match a re-derive of the current source docs, the stored derived fields may be stale\n  x GENERATED_METADATA_DRIFT: Generated metadata drift found 1 drifted field(s) (enforced): description: stored 'Phase 2: deepseek-harness-persona-probe' drifted from fresh 'Rule 7 of `cli-deepseek-harness/SKILL.md` requires every dispatch to inline the agent persona, and the personas name R\nFAIL specs/agents/007-agent-alignment-follow-ups/002-deepseek-harness-persona-probe: error rules GENERATED_METADATA_DRIFT,GENERATED_METADATA_INTEGRITY (validate.sh exit 2)",
+      "out": "$ SPECKIT_DRAFT_AUTO_REPAIR=0 bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/agents/007-agent-alignment-follow-ups/002-removed-cli-persona-probe --strict --no-recursive --json\n  x GENERATED_METADATA_INTEGRITY: Generated metadata integrity found 1 violation(s) (enforced): graph-metadata.json: SOURCE_FINGERPRINT_MISMATCH: source_fingerprint does not match a re-derive of the current source docs, the stored derived fields may be stale\n  x GENERATED_METADATA_DRIFT: Generated metadata drift found 1 drifted field(s) (enforced): description: stored 'Phase 2: removed-cli-persona-probe' drifted from fresh 'Rule 7 of `removed-cli/SKILL.md` requires every dispatch to inline the agent persona, and the personas name R\nFAIL specs/agents/007-agent-alignment-follow-ups/002-removed-cli-persona-probe: error rules GENERATED_METADATA_DRIFT,GENERATED_METADATA_INTEGRITY (validate.sh exit 2)",
       "ci_gated": true,
       "ci_workflows": [
         "changed-packet-validation.yml > changed-packets > Validate the packets this PR changed"
@@ -801,19 +801,19 @@
   },
   {
     "id": "BAT-34",
-    "source_id": "S14-packet-validate:specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-devin-goal-hooks",
+    "source_id": "S14-packet-validate:specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-removed-cli-goal-hooks",
     "lane": "battery",
     "surface": "S14",
     "standard": ".github/workflows/changed-packet-validation.yml",
     "severity": "P0",
     "fix_class": "judgment",
-    "file": "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-devin-goal-hooks",
+    "file": "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-removed-cli-goal-hooks",
     "line": null,
-    "issue": "S14-packet-validate failed for specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-devin-goal-hooks (exit 1).",
+    "issue": "S14-packet-validate failed for specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-removed-cli-goal-hooks (exit 1).",
     "evidence": {
-      "cmd": "node ../../../MEGA/Development/Skilled/.skilled/commands/assets/local-skilled-alignment/validate-packet.cjs specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-devin-goal-hooks",
+      "cmd": "node ../../../MEGA/Development/Skilled/.skilled/commands/assets/local-skilled-alignment/validate-packet.cjs specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-removed-cli-goal-hooks",
       "exit": 1,
-      "out": "$ SPECKIT_DRAFT_AUTO_REPAIR=0 bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-devin-goal-hooks --strict --no-recursive --json\n  x GENERATED_METADATA_INTEGRITY: Generated metadata integrity found 1 violation(s) (enforced): graph-metadata.json: SOURCE_FINGERPRINT_MISMATCH: source_fingerprint does not match a re-derive of the current source docs, the stored derived fields may be stale\nFAIL specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-devin-goal-hooks: error rules GENERATED_METADATA_INTEGRITY (validate.sh exit 2)",
+      "out": "$ SPECKIT_DRAFT_AUTO_REPAIR=0 bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-removed-cli-goal-hooks --strict --no-recursive --json\n  x GENERATED_METADATA_INTEGRITY: Generated metadata integrity found 1 violation(s) (enforced): graph-metadata.json: SOURCE_FINGERPRINT_MISMATCH: source_fingerprint does not match a re-derive of the current source docs, the stored derived fields may be stale\nFAIL specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-removed-cli-goal-hooks: error rules GENERATED_METADATA_INTEGRITY (validate.sh exit 2)",
       "ci_gated": true,
       "ci_workflows": [
         "changed-packet-validation.yml > changed-packets > Validate the packets this PR changed"

@@ -11,4 +11,4 @@ S=.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-co
 env -u OPENCODE_DB -u SKILL_ADVISOR_FRESH_PROMPTS_PATH node "$S" --summary "$RL/runs-pre.jsonl" "$RL/runs-post.jsonl" --json > "$SP/start-007-$suffix.json"
 env -u OPENCODE_DB -u SKILL_ADVISOR_FRESH_PROMPTS_PATH node "$S" --summary "$RL/runs-pre-final.jsonl" --json > "$SP/pre-set-$suffix.json"
 env -u OPENCODE_DB -u SKILL_ADVISOR_FRESH_PROMPTS_PATH node "$S" --summary "$RL/runs-final.jsonl" --json > "$SP/final-set-$suffix.json"
-env -u SKILL_ADVISOR_FRESH_PROMPTS_PATH node "$S" --summary "$OSP"/runs/{claude,opencode,pi,devin,dsh}.jsonl --pair off,on --json > "$SP/arm-033-$suffix.json"
+env -u SKILL_ADVISOR_FRESH_PROMPTS_PATH node "$S" --summary "$OSP"/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl --pair off,on --json > "$SP/arm-033-$suffix.json"

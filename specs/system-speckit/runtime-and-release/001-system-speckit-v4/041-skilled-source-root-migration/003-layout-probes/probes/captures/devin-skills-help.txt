@@ -1,6 +1,6 @@
 Manage agent skills (slash commands and agent-triggered context blobs)
 
-Usage: devin skills <COMMAND>
+Usage: removed-cli skills <COMMAND>
 
 Commands:
   list   List all available skills

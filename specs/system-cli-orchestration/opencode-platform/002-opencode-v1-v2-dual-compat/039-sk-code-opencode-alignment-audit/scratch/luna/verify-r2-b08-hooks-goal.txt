@@ -10,7 +10,7 @@ b08-hooks-goal-014 | FIXED | String literals now use single quotes; the change i
 b08-hooks-goal-015 | FIXED | Long type and call lines were wrapped; no non-comment code line exceeds 100 characters (`.skilled/hooks/goal/pi/goal-context.ts:48`).
 b08-hooks-goal-016 | FIXED | The Pi test sets an OpenCode label and verifies rendering relabels it to Pi (`.skilled/hooks/goal/pi/goal-pi.test.mjs:54`).
 b08-hooks-goal-N01 | HELD | Current-session CLI actions still default an omitted workspace to `process.cwd()` (`.skilled/hooks/goal/bin/goal.cjs:73`).
-b08-hooks-goal-N02 | FIXED | Devin test asserts its runtime-specific role line; runtime behavior is unchanged (`.skilled/hooks/goal/devin/goal-devin.test.mjs:73`).
+b08-hooks-goal-N02 | FIXED | removed-cli test asserts its runtime-specific role line; runtime behavior is unchanged (`.skilled/hooks/goal/removed-cli/goal-removed-cli.test.mjs:73`).
 
 NEW
 

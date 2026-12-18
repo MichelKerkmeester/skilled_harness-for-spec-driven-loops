@@ -9,7 +9,7 @@ PASS  runtime mirrors        [runtime-mirror-sync] PASS: 168 mirrors across 8 tr
 PASS  codex agents           [codex-agent-sync] PASS: 12 agents are in sync.
 PASS  codex prompts          [codex-prompt-sync] PASS: 33 prompts are in sync.
 PASS  pi agents              [pi-agent-sync] PASS: 12 agents are in sync.
-PASS  hermes skills          drift set unchanged from base: DRIFT cli-devin
+PASS  hermes skills          drift set unchanged from base: DRIFT removed-cli
 PASS  frozen record          no modified or deleted frozen file since c1817442
 PASS  derived re-mints       1 manifest(s) re-minted by the commit gate
 PASS  AGENTS.md links        every rule link resolves

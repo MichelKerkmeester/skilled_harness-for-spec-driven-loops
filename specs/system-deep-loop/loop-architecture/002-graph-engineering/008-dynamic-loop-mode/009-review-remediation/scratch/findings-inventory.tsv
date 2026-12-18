@@ -1,6 +1,6 @@
 DR	R1-P1-001	P1	.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:625	Rotation stop ignores non-repeat items that depend on a repeat item; status reports done while a declared item never ran
 DR	R2-P1-001	P1	.skilled/skills/sk-doc/sk-create-goal/scripts/lint-goal-criteria.cjs:70	Runner and goal lint accept different Loop-row cap wording in both directions
-DR	R5-P1-001	P1	.dsh/SYNC.md:38	/deep:loop has no prompt stub in the dsh and Vibe runtime mirrors; both mirror drift checks fail
+DR	R5-P1-001	P1	.removed-cli/SYNC.md:38	/deep:loop has no prompt stub in the removed-cli and Vibe runtime mirrors; both mirror drift checks fail
 DR	R9-P1-001	P1	.skilled/skills/system-deep-loop/hub-router.json:45	loop-aliases keyword deep-loop matches the hub's own name; hub-only prompts route to loop instead of defer
 DR	R1-P2-001	P2	.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:180	check accepts duplicate repeat ids and areas the contract says must appear once
 DR	R1-P2-002	P2	.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:80	Contract field table says findings on every rotation record; runner writes null for failed, repaired and non-repeat rows
@@ -34,8 +34,8 @@ SA	BAT-05	P0	:	S7-compiled-route-admission failed (exit 1).
 SA	BAT-06	P0	:	S9-command-catalog failed (exit 1).
 SA	A-1	P1	.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:625	In a rotation, a non-repeat item that depends on the last repeat item never runs and status still reports done: getReadyItems (699) checks t
 SA	D-4	P1	.vibe/prompts/deep-loop.md:1	The new command has no Mistral Vibe pointer stub; sync-prompts-vibe.cjs --check runs in CI. Fix: run sync-prompts-vibe.cjs.
-SA	D-5	P1	.dsh/prompts/deep-loop.md:1	The new command has no DeepSeek Harness pointer stub; sync-prompts-dsh.cjs --check runs in CI. Fix: run sync-prompts-dsh.cjs.
-SA	K-1	P1	.dsh/skills/deep-loop:1	The new deep-loop packet has no per-leaf skill link in the DeepSeek Harness or Mistral Vibe skill mirrors. Both mirrors carry deep-research 
+SA	D-5	P1	.removed-cli/prompts/deep-loop.md:1	The new command has no removed-cli pointer stub; sync-prompts-removed-cli.cjs --check runs in CI. Fix: run sync-prompts-removed-cli.cjs.
+SA	K-1	P1	.removed-cli/skills/deep-loop:1	The new deep-loop packet has no per-leaf skill link in the removed-cli or Mistral Vibe skill mirrors. Both mirrors carry deep-research 
 SA	A-2	P1	.skilled/commands/deep/assets/compiled/deep-review.contract.markdown:1	S15-ci-contract-drift was caused by this change: compiled deep-review and deep-research contracts record source digests for mode-registry.js
 SA	A-3	P1	.skilled/skills/system-deep-loop/hub-router.json:45	The loop-aliases keyword deep-loop matches inside the hub name, so SC-004 drifts to clarify and rr-iter3-132 routes to system-deep-loop. Rem
 SA	A-4	P1	.skilled/skills/system-skilled-advisor/runtime/tests/parity/fixtures/local-native-approved-divergences.json:455	S15-ci-divergence-ratchet fails because ledger entry rr-iter3-132 no longer diverges: the new deep-loop trigger routes 'Review the deep-loop

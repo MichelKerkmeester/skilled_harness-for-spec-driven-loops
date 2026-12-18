@@ -2,7 +2,7 @@ Repository remediation worker. Repo root: /Users/michelkerkmeester/MEGA/Developm
 Spec folder pre-approved (skip Gate 3). Make ONLY the change described. Touch NOTHING else.
 Do not run git commands that mutate state. Do not commit.
 
-FINDING devin-04:F14
+FINDING removed-cli-04:F14
 TASK: `.env.example` is a tracked example file that git silently ignores, because `.gitignore` line 23
 carries the pattern `.env.*` with no negation. Confirm with `git check-ignore -v .env.example`.
 

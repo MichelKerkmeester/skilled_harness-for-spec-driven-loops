@@ -127,8 +127,8 @@
   "reviewScopeFiles": [
     ".codex/agents/deep-research.toml",
     ".codex/agents/deep-review.toml",
-    ".dsh/agents/deep-research.patch.yml",
-    ".dsh/agents/deep-review.patch.yml",
+    ".removed-cli/agents/deep-research.patch.yml",
+    ".removed-cli/agents/deep-review.patch.yml",
     ".gitignore",
     ".skilled/bin/lib/compiled-routing/013-live-activation/activation/system-deep-loop/manifest.json",
     ".skilled/commands/deep/assets/compiled/deep-research.contract.markdown",

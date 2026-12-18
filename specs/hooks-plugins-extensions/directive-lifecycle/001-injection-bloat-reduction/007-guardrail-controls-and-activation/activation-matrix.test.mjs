@@ -11,12 +11,12 @@ const schemaPath = path.join(phaseDirectory, 'activation-matrix.schema.json');
 const matrix = JSON.parse(fs.readFileSync(matrixPath, 'utf8'));
 const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
 
-const runtimes = ['Claude Code', 'Codex', 'Cursor', 'Devin', 'OpenCode', 'Pi'];
+const runtimes = ['Claude Code', 'Codex', 'Cursor', 'removed-cli', 'OpenCode', 'Pi'];
 const candidates = ['002', '003', '004', '005', '006'];
 
 function expectedApplicable(runtime, candidate) {
   if (candidate === '002' || candidate === '003') return runtime === 'OpenCode';
-  if (candidate === '004') return ['Claude Code', 'Codex', 'Devin', 'OpenCode'].includes(runtime);
+  if (candidate === '004') return ['Claude Code', 'Codex', 'removed-cli', 'OpenCode'].includes(runtime);
   if (candidate === '005') return true;
   if (candidate === '006') return runtime === 'Pi';
   return false;

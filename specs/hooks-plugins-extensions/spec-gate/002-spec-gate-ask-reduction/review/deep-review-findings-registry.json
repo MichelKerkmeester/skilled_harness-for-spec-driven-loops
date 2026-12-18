@@ -467,7 +467,7 @@
       "dimension": "correctness",
       "targetRefs": [
         ".opencode/plugins/system-spec-gate.js",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs"
       ],
       "bugClass": "delivery",
       "disposition": "deferred",

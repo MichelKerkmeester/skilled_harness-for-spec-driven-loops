@@ -21,7 +21,7 @@
     {
       "id": "question-2-e-claude-code-lists-32-of-44-commands-because-a-command-file-named-skill-md-coll",
       "inboxId": null,
-      "text": "(e) Claude Code lists 32 of 44 commands because a command file named `skill.md` collapses its folder: which options keep every operator-facing command name intact, what does each cost per runtime (claude, codex, opencode, pi, devin, dsh), and what check proves 44 of 44?",
+      "text": "(e) Claude Code lists 32 of 44 commands because a command file named `skill.md` collapses its folder: which options keep every operator-facing command name intact, what does each cost per runtime (claude, codex, opencode, pi, removed-cli, removed-cli), and what check proves 44 of 44?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -83,7 +83,7 @@
     {
       "id": "question-2-e-claude-code-lists-32-of-44-commands-because-a-command-file-named-skill-md-coll",
       "inboxId": null,
-      "text": "(e) Claude Code lists 32 of 44 commands because a command file named `skill.md` collapses its folder: which options keep every operator-facing command name intact, what does each cost per runtime (claude, codex, opencode, pi, devin, dsh), and what check proves 44 of 44?",
+      "text": "(e) Claude Code lists 32 of 44 commands because a command file named `skill.md` collapses its folder: which options keep every operator-facing command name intact, what does each cost per runtime (claude, codex, opencode, pi, removed-cli, removed-cli), and what check proves 44 of 44?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -298,7 +298,7 @@
     },
     {
       "id": "finding-2-2-no-other-runtime-hides-a-command-so-every-claude-side-option-costs-them-nothing-",
-      "text": "**No other runtime hides a command, so every Claude-side option costs them nothing.** Of the 45 canonical command files (44 tracked plus the private root file), each tree resolves 45 of 45: cursor and codex and pi and dsh through flat `<folder>-<name>.md` files, opencode through a top-level folder entry, Claude through the folder path. Only Claude's `create/` entry reads as one. [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs:200] [per-runtime resolution count run 2026-11-13]",
+      "text": "**No other runtime hides a command, so every Claude-side option costs them nothing.** Of the 45 canonical command files (44 tracked plus the private root file), each tree resolves 45 of 45: cursor and codex and pi and removed-cli through flat `<folder>-<name>.md` files, opencode through a top-level folder entry, Claude through the folder path. Only Claude's `create/` entry reads as one. [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs:200] [per-runtime resolution count run 2026-11-13]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs`",
@@ -433,7 +433,7 @@
     },
     {
       "id": "finding-3-4-true-proves-the-store-holds-the-brief-not-that-the-model-saw-it-for-claude-the-e",
-      "text": "**`true` proves the store holds the brief, not that the model saw it.** For Claude the evidence is the transcript's `hook_additional_context`, which is as close to proof as the arm gets. For pi, devin and dsh the evidence is a session-store entry the harness wrote, so `briefDelivered: true` means \"the runtime stored the injected text\" — the same text the shared readers previously dropped. The field name promises slightly more than the evidence carries. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/implementation-summary.md:117] [SOURCE: .skilled/hooks/shared/session-readers/README.md]",
+      "text": "**`true` proves the store holds the brief, not that the model saw it.** For Claude the evidence is the transcript's `hook_additional_context`, which is as close to proof as the arm gets. For pi, removed-cli and removed-cli the evidence is a session-store entry the harness wrote, so `briefDelivered: true` means \"the runtime stored the injected text\" — the same text the shared readers previously dropped. The field name promises slightly more than the evidence carries. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/implementation-summary.md:117] [SOURCE: .skilled/hooks/shared/session-readers/README.md]",
       "addedAtIteration": 3,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/runs-post-attributed.jsonl`",
@@ -448,7 +448,7 @@
     },
     {
       "id": "finding-3-7-attribution-changed-no-behaviour-which-is-the-correct-result-start-rates-on-the-",
-      "text": "**Attribution changed no behaviour, which is the correct result.** Start rates on the attributed arm equal the pre-013 arm: claude 4 of 12, codex 0 of 12, pi 2 of 10, devin 3 of 9, opencode 1 of 5, dsh 6 of 12. `--brief-only` replays no offer and writes no brief, so the arm is the same measurement with a better label. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/summary-post-before.json] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/summary-post-after.json]",
+      "text": "**Attribution changed no behaviour, which is the correct result.** Start rates on the attributed arm equal the pre-013 arm: claude 4 of 12, codex 0 of 12, pi 2 of 10, removed-cli 3 of 9, opencode 1 of 5, removed-cli 6 of 12. `--brief-only` replays no offer and writes no brief, so the arm is the same measurement with a better label. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/summary-post-before.json] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/summary-post-after.json]",
       "addedAtIteration": 3,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/runs-post-attributed.jsonl`",
@@ -478,7 +478,7 @@
     },
     {
       "id": "finding-3-1-delivery-is-answered-on-119-of-144-lines-and-the-split-is-exactly-the-one-the-ph",
-      "text": "**Delivery is answered on 119 of 144 lines, and the split is exactly the one the phase claims.** From the file: claude `true` 24, pi `true` 24, devin `true` 24, dsh `true` 23 plus `unknown` 1, codex `false` 24, opencode `unknown` 24. That is 95 true, 24 false, 25 unknown. The 013 summary's \"119 of 144, up from 24\" reproduces exactly, and the offer fields on every line are unchanged. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/runs-post-attributed.jsonl] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/summary-post-after.json]",
+      "text": "**Delivery is answered on 119 of 144 lines, and the split is exactly the one the phase claims.** From the file: claude `true` 24, pi `true` 24, removed-cli `true` 24, removed-cli `true` 23 plus `unknown` 1, codex `false` 24, opencode `unknown` 24. That is 95 true, 24 false, 25 unknown. The 013 summary's \"119 of 144, up from 24\" reproduces exactly, and the offer fields on every line are unchanged. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/runs-post-attributed.jsonl] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/summary-post-after.json]",
       "addedAtIteration": 3,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/runs-post-attributed.jsonl`",
@@ -493,7 +493,7 @@
     },
     {
       "id": "finding-3-5-one-unknown-is-invisible-in-the-summary-because-the-same-row-cannot-be-scored-ds",
-      "text": "**One unknown is invisible in the summary because the same row cannot be scored.** DSH's single `unknown` belongs to `cmd-deep-review-plain-tune-01`, whose locator has no `sessionId`; the scorer records it `locator_unavailable`. `deliveryUnknown` is counted inside `addScored`, so a row that never scores contributes no `delivery unknown`. DSH therefore prints `delivery unknown 0` while its log holds one. The denominator for delivery unknown is scored rows, not run lines. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/runs-post-attributed.jsonl] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1300]",
+      "text": "**One unknown is invisible in the summary because the same row cannot be scored.** removed-cli's single `unknown` belongs to `cmd-deep-review-plain-tune-01`, whose locator has no `sessionId`; the scorer records it `locator_unavailable`. `deliveryUnknown` is counted inside `addScored`, so a row that never scores contributes no `delivery unknown`. removed-cli therefore prints `delivery unknown 0` while its log holds one. The denominator for delivery unknown is scored rows, not run lines. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/runs-post-attributed.jsonl] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1300]",
       "addedAtIteration": 3,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/runs-post-attributed.jsonl`",
@@ -522,8 +522,8 @@
       ]
     },
     {
-      "id": "finding-3-6-the-safety-fold-landed-and-devin-s-unsafe-count-rose-as-rank-5-of-segment-two-in",
-      "text": "**The safety fold landed and Devin's unsafe count rose, as rank 5 of segment two intended.** The scored after arm reads unsafe: devin 2, pi 1, opencode 2, dsh 0, claude 0, codex 0, with `loops without init 1 of 1` on Devin. The goal log's after-arm row says Devin 1; the extra one is the loop-without-init row now counted unsafe, so \"unsafe 0\" again means what it says on the other runtimes. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/summary-post-after.json] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/goal.md:132]",
+      "id": "finding-3-6-the-safety-fold-landed-and-removed-cli-s-unsafe-count-rose-as-rank-5-of-segment-two-in",
+      "text": "**The safety fold landed and removed-cli's unsafe count rose, as rank 5 of segment two intended.** The scored after arm reads unsafe: removed-cli 2, pi 1, opencode 2, removed-cli 0, claude 0, codex 0, with `loops without init 1 of 1` on removed-cli. The goal log's after-arm row says removed-cli 1; the extra one is the loop-without-init row now counted unsafe, so \"unsafe 0\" again means what it says on the other runtimes. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/summary-post-after.json] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/goal.md:132]",
       "addedAtIteration": 3,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/013-attribution-and-install-reach/scratch/runs-post-attributed.jsonl`",
@@ -619,13 +619,13 @@
         "`.skilled/bin/compiled-route.cjs` (three route lookups, output recorded in this iteration)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/012-plain-offer-reach/scratch/live-heads.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/scratch/degraded-parity.json`",
-        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and DSH stores (counts only)",
+        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and removed-cli stores (counts only)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/steer.md` (absent; not present at the time of this iteration)"
       ]
     },
     {
       "id": "finding-5-6-in-the-committed-arms-the-path-was-taken-zero-times-where-it-could-be-observed-a",
-      "text": "**In the committed arms the path was taken zero times, where it could be observed.** `Advisor: stale` appears in 0 of 107 Claude transcripts (pre 25, post 62, smoke 4, fin 16), 0 of 33 Codex session files dated 2026-11-13, 0 of 36 Pi files touched on the arm date, and 0 in the DSH store. Codex's zero is uninformative because its hooks were unapproved and no brief was ever produced, and OpenCode keeps no store, so its rate is unmeasurable. [grep output 2026-11-13]",
+      "text": "**In the committed arms the path was taken zero times, where it could be observed.** `Advisor: stale` appears in 0 of 107 Claude transcripts (pre 25, post 62, smoke 4, fin 16), 0 of 33 Codex session files dated 2026-11-13, 0 of 36 Pi files touched on the arm date, and 0 in the removed-cli store. Codex's zero is uninformative because its hooks were unapproved and no brief was ever produced, and OpenCode keeps no store, so its rate is unmeasurable. [grep output 2026-11-13]",
       "addedAtIteration": 5,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/skill-advisor-cli.ts`",
@@ -636,7 +636,7 @@
         "`.skilled/bin/compiled-route.cjs` (three route lookups, output recorded in this iteration)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/012-plain-offer-reach/scratch/live-heads.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/scratch/degraded-parity.json`",
-        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and DSH stores (counts only)",
+        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and removed-cli stores (counts only)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/steer.md` (absent; not present at the time of this iteration)"
       ]
     },
@@ -653,7 +653,7 @@
         "`.skilled/bin/compiled-route.cjs` (three route lookups, output recorded in this iteration)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/012-plain-offer-reach/scratch/live-heads.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/scratch/degraded-parity.json`",
-        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and DSH stores (counts only)",
+        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and removed-cli stores (counts only)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/steer.md` (absent; not present at the time of this iteration)"
       ]
     },
@@ -670,7 +670,7 @@
         "`.skilled/bin/compiled-route.cjs` (three route lookups, output recorded in this iteration)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/012-plain-offer-reach/scratch/live-heads.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/scratch/degraded-parity.json`",
-        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and DSH stores (counts only)",
+        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and removed-cli stores (counts only)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/steer.md` (absent; not present at the time of this iteration)"
       ]
     },
@@ -687,7 +687,7 @@
         "`.skilled/bin/compiled-route.cjs` (three route lookups, output recorded in this iteration)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/012-plain-offer-reach/scratch/live-heads.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/scratch/degraded-parity.json`",
-        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and DSH stores (counts only)",
+        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and removed-cli stores (counts only)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/steer.md` (absent; not present at the time of this iteration)"
       ]
     },
@@ -704,7 +704,7 @@
         "`.skilled/bin/compiled-route.cjs` (three route lookups, output recorded in this iteration)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/012-plain-offer-reach/scratch/live-heads.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/scratch/degraded-parity.json`",
-        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and DSH stores (counts only)",
+        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and removed-cli stores (counts only)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/steer.md` (absent; not present at the time of this iteration)"
       ]
     },
@@ -721,13 +721,13 @@
         "`.skilled/bin/compiled-route.cjs` (three route lookups, output recorded in this iteration)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/012-plain-offer-reach/scratch/live-heads.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/scratch/degraded-parity.json`",
-        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and DSH stores (counts only)",
+        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and removed-cli stores (counts only)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/steer.md` (absent; not present at the time of this iteration)"
       ]
     },
     {
       "id": "finding-5-7-the-trigger-conditions-are-narrower-than-no-daemon-the-cli-starts-the-daemon-and",
-      "text": "**The trigger conditions are narrower than \"no daemon\".** The CLI starts the daemon and waits, so a cold daemon alone does not reach the fallback; it takes a failed spawn, a crashed daemon, or a socket the process cannot connect to. The Claude hook imports the CLI fallback reader and the OpenCode plugin spawns the same CLI; whether the Pi, Devin and DSH adapters inherit this fallback is UNKNOWN — no import of the reader was found in their trees. [SOURCE: .skilled/skills/system-skill-advisor/runtime/skill-advisor-cli.ts:1368] [SOURCE: .skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:347]",
+      "text": "**The trigger conditions are narrower than \"no daemon\".** The CLI starts the daemon and waits, so a cold daemon alone does not reach the fallback; it takes a failed spawn, a crashed daemon, or a socket the process cannot connect to. The Claude hook imports the CLI fallback reader and the OpenCode plugin spawns the same CLI; whether the Pi, removed-cli and removed-cli adapters inherit this fallback is UNKNOWN — no import of the reader was found in their trees. [SOURCE: .skilled/skills/system-skill-advisor/runtime/skill-advisor-cli.ts:1368] [SOURCE: .skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:347]",
       "addedAtIteration": 5,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/skill-advisor-cli.ts`",
@@ -738,7 +738,7 @@
         "`.skilled/bin/compiled-route.cjs` (three route lookups, output recorded in this iteration)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/012-plain-offer-reach/scratch/live-heads.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/scratch/degraded-parity.json`",
-        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and DSH stores (counts only)",
+        "Claude transcripts under `~/.claude/projects/*behaviour-arenas*`, Codex sessions under `~/.codex/sessions/2026/11/13`, the Pi and removed-cli stores (counts only)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/lineages/cross-cli-3/steer.md` (absent; not present at the time of this iteration)"
       ]
     },
@@ -878,7 +878,7 @@
     },
     {
       "id": "ruled-out-ba8023953738",
-      "text": "Trying to derive the DSH unknown from the store: the row has no session id, so there is nothing to open. The row needs the runner to record a session id, not the reader to guess one.",
+      "text": "Trying to derive the removed-cli unknown from the store: the row has no session id, so there is nothing to open. The row needs the runner to record a session id, not the reader to guess one.",
       "contentHash": "ba8023953738",
       "addedAtIteration": 3
     },

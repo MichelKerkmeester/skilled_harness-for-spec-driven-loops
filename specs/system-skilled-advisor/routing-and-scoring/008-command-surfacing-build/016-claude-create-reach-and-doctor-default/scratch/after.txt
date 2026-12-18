@@ -34,14 +34,14 @@ $ PSY
 exit=0
 [pi-prompt-sync] PASS: 45 prompts are in sync.
 exit=0
-[dsh-prompt-sync] PASS: 45 prompt stubs are in sync.
+[removed-cli-prompt-sync] PASS: 45 prompt stubs are in sync.
 exit=0
 $ ASY
 [codex-agent-sync] PASS: 11 agents are in sync.
 exit=0
 [pi-agent-sync] PASS: 11 agents are in sync.
 exit=0
-[dsh-agent-sync] PASS: 11 agent patches are in sync.
+[removed-cli-agent-sync] PASS: 11 agent patches are in sync.
 exit=0
 $ AMSC
 agent-mirror-sync: 11 agent(s) checked — all comparable mirrors in sync — OK

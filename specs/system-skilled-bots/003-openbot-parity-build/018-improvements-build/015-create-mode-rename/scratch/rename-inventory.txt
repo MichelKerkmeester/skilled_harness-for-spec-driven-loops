@@ -1,7 +1,7 @@
 README.md
 .codex/prompts/bots-author.md
 .pi/prompts/bots-author.md
-.dsh/prompts/bots-author.md
+.removed-cli/prompts/bots-author.md
 .vibe/prompts/bots-author.md
 .skilled/skills/README.txt
 .skilled/commands/doctor/bots.md
@@ -52,7 +52,7 @@ README.md
 .codex/prompts/bots-author.md
 .pi/prompts/bots-author.md
 .vibe/prompts/bots-author.md
-.dsh/prompts/bots-author.md
+.removed-cli/prompts/bots-author.md
 .skilled/commands/bots/assets/bots-author-confirm.yaml
 .skilled/commands/bots/assets/bots-author-auto.yaml
 .skilled/commands/bots/assets/bots-author-presentation.txt

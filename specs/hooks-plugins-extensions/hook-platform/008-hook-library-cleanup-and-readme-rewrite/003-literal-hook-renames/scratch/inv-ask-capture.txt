@@ -1,11 +1,11 @@
 .claude/hooks/README.md:2
 .claude/settings.json:1
-.devin/hooks.v1.json:1
-.devin/hooks/README.md:2
+.removed-cli/hooks.v1.json:1
+.removed-cli/hooks/README.md:2
 .skilled/hooks/decision-capture/claude/ask-capture-posttooluse.test.mjs:1
 .skilled/hooks/decision-capture/claude/README.md:2
-.skilled/hooks/decision-capture/devin/ask-capture-posttooluse.test.mjs:1
-.skilled/hooks/decision-capture/devin/README.md:2
+.skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.test.mjs:1
+.skilled/hooks/decision-capture/removed-cli/README.md:2
 .skilled/hooks/decision-capture/lib/capture-core.test.mjs:2
 .skilled/hooks/decision-capture/vibe/ask-capture-post-tool.test.mjs:1
 .skilled/hooks/decision-capture/vibe/README.md:2

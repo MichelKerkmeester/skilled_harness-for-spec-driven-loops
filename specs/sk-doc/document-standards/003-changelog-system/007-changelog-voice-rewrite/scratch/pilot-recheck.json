@@ -77,10 +77,10 @@
     }
   },
   {
-    "file": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.6.0.md",
+    "file": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.6.0.md",
     "verdict": "FAIL",
     "items": [
-      "changed (correct it): “copied word for word” appears to apply only to the import and command-file findings in REWRITE; ORIGINAL applies it to both those findings and the `devin skills list` and `devin rules list` output."
+      "changed (correct it): “copied word for word” appears to apply only to the import and command-file findings in REWRITE; ORIGINAL applies it to both those findings and the `removed-cli skills list` and `removed-cli rules list` output."
     ],
     "usage": {
       "input": 18025,

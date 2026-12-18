@@ -102,7 +102,7 @@ e53bec2092a 2026-11-23 docs(specs): record the deep-loop offer packets as merged
 f92669de19c 2026-11-23 chore(system-spec-kit): rebuild the trigger index
 6e366b0f78d 2026-11-23 docs(specs): close the deep-loop offers and brief after the fresh review
 c8eee36a1f5 2026-11-23 fix(system-skill-advisor): withhold deep-loop offers on refusals and subjects
-f719566d860 2026-11-23 docs(specs): record the cli-devin alignment lane and the browser-hub doc topic
+f719566d860 2026-11-23 docs(specs): record the removed-cli alignment lane and the browser-hub doc topic
 a139ac3b248 2026-11-23 docs(specs): reopen the deep-loop brief for the typed-command hint
 587a50974cc 2026-11-23 docs(specs): reopen the deep-loop offers for the fresh-review gate fixes
 a5d054a2f1c 2026-11-23 chore(system-spec-kit): rebuild the trigger index
@@ -387,7 +387,7 @@ e3e885ebe50 2026-11-21 fix(git-hooks): make an unreadable kill switch readable i
 0a9de51c040 2026-11-21 refactor(system-deep-loop): build claude and codex dispatch like every kind
 b196f968af5 2026-11-21 docs(system-deep-loop): describe the stop, budget and gateway changes
 373ec7de88e 2026-11-21 fix(system-skilled-doctor): narrow two routing phrases that pulled update prompts
-90fd5bd1bb4 2026-11-21 fix(system-deep-loop): report a narrowed dsh sandbox and fail stdout overflow
+90fd5bd1bb4 2026-11-21 fix(system-deep-loop): report a narrowed removed-cli sandbox and fail stdout overflow
 534ba42b6db 2026-11-21 docs(specs): bind the last phase's goal and settle the packet's open boxes
 abe1b833b25 2026-11-21 fix(system-skill-advisor): route overlay-manifest and overlay README audit requests to the doctor
 de2fa53e0d3 2026-11-21 docs(doctor): document the REGEN status line and the root/skilled relayout remedy
@@ -562,7 +562,7 @@ af471c253e2 2026-11-20 test(system-spec-kit): expect the leaf-first next focus i
 a30a824aeea 2026-11-20 docs(specs): record the inventory rename and critic rerun follow-up
 9cd204a87b0 2026-11-20 docs(system-spec-kit): correct the OpenCode shim and launch lines in the handover loop entry
 686de1cb4ea 2026-11-20 refactor(opencode-plugins): rename the nativeDual inventory key to selfRegistered
-3bfd7c36fe0 2026-11-20 docs(system-deep-loop): describe the capability record and pi and dsh sandbox
+3bfd7c36fe0 2026-11-20 docs(system-deep-loop): describe the capability record and pi and removed-cli sandbox
 b8c96116192 2026-11-20 feat(system-deep-loop): add an adapter capability record with a conformance test
 c7453b88d5f 2026-11-20 docs(deep-research): name the insufficient source-diversity status
 500ed459c99 2026-11-20 fix(system-deep-loop): judge a research pass by the stamp the model claimed
@@ -774,11 +774,11 @@ c9beeb54cb6 2026-11-19 docs(specs): record the review-fix follow-ups and their e
 e35efa9196a 2026-11-19 docs(deep): owe traceability only when a review configures it
 a586422b0c7 2026-11-19 fix(deep-research): record source findings so a count-only run can close
 bf83b0b2ef0 2026-11-19 test(system-skill-advisor): keep the Vibe brief when the receipt commit throws
-4c4a90eb185 2026-11-19 fix(system-skill-advisor): build the DSH message list before storing any receipt
+4c4a90eb185 2026-11-19 fix(system-skill-advisor): build the removed-cli message list before storing any receipt
 36c2bc12807 2026-11-19 fix(deep-review): require traceability only when the run configures it
 1075ce80303 2026-11-19 test(system-skill-advisor): hold the playbook inventory at its 55 scenarios
 e24acef8fa5 2026-11-19 fix(system-skill-advisor): clear the floor flag when the deep routing layer raises a row
-bad703f0613 2026-11-19 fix(system-skill-advisor): store the DSH directive receipt only once the notice exists
+bad703f0613 2026-11-19 fix(system-skill-advisor): store the removed-cli directive receipt only once the notice exists
 aa19ea18264 2026-11-19 docs(system-skill-advisor): add playbook scenarios for the strip and the receipt guard
 210d50871f7 2026-11-19 docs(system-skill-advisor): release the follow-up fixes as 1.1.1.0
 0cedd64b2f9 2026-11-19 docs(system-skill-advisor): catalog the pasted-reply strip and the route-receipt guard
@@ -791,7 +791,7 @@ f5ed818bebf 2026-11-19 docs(system-skill-advisor): say the validate baseline sli
 625d1dc3327 2026-11-19 docs(system-skill-advisor): name the strip, the floored hold and confidenceFloored in the README
 d40c33e7354 2026-11-19 docs(system-skill-advisor): describe the pasted-reply strip and the route-receipt guard
 b162e1b98f5 2026-11-19 feat(system-skill-advisor): route requests that name the new advisor features
-08497161f38 2026-11-19 fix(system-skill-advisor): commit DSH and Vibe receipts only once the brief is delivered
+08497161f38 2026-11-19 fix(system-skill-advisor): commit removed-cli and Vibe receipts only once the brief is delivered
 6d21278e210 2026-11-19 fix(system-skill-advisor): keep the confidence floor flag through the native bridge
 b0a3b9f2edb 2026-11-19 chore(system-spec-kit): rebuild the trigger index
 a0f0bb4b292 2026-11-19 docs(specs): list the GLM-5.3 roster packet in the model-rosters track

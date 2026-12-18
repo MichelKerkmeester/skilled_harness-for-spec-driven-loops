@@ -1040,7 +1040,7 @@ exec
  succeeded in 0ms:
 ---
 title: Skill Advisor Hook Reference
-description: Operator contract for the maintained Skill Advisor adapters across Claude, Codex, Cursor, Devin, Pi, and the OpenCode plugin. Surfaces a prompt-safe routing brief on each user prompt; advisory only and fail-open.
+description: Operator contract for the maintained Skill Advisor adapters across Claude, Codex, Cursor, removed-cli, Pi, and the OpenCode plugin. Surfaces a prompt-safe routing brief on each user prompt; advisory only and fail-open.
 trigger_phrases:
   - "skill advisor hook reference"
   - "native-first advisor hooks"
@@ -1060,7 +1060,7 @@ version: 3.6.4.0
 
 The Skill Advisor concern surfaces prompt-safe routing context at the moment a user submits a prompt: it scores the prompt against the maintained skill graph and, when a match clears the confidence threshold, injects a brief recommending the matching skill(s). The brief is advisory: it never replaces explicit skill loading, never persists raw prompt text, and never blocks the prompt on an advisor failure.
 
-The maintained advisor implementation lives in `system-skill-advisor/runtime/`. The four editor runtimes (Claude, Codex, Cursor, Devin) each carry a thin `user-prompt-submit` shim in `system-spec-kit/runtime/hooks/<runtime>/` that resolves and spawns the compiled advisor in `system-skill-advisor`. The real brief-building, scoring, freshness, and rendering logic lives in the advisor package. Pi carries a native TypeScript extension that imports the same advisor module in-process (Pi awaits input handlers before agent processing, so the old two-process blocking-spawn bridge stalled every send). OpenCode integrates through the committed plugin at `.opencode/plugins/system-skill-advisor.js`, which shells out to the advisor CLI.
+The maintained advisor implementation lives in `system-skill-advisor/runtime/`. The four editor runtimes (Claude, Codex, Cursor, removed-cli) each carry a thin `user-prompt-submit` shim in `system-spec-kit/runtime/hooks/<runtime>/` that resolves and spawns the compiled advisor in `system-skill-advisor`. The real brief-building, scoring, freshness, and rendering logic lives in the advisor package. Pi carries a native TypeScript extension that imports the same advisor module in-process (Pi awaits input handlers before agent processing, so the old two-process blocking-spawn bridge stalled every send). OpenCode integrates through the committed plugin at `.opencode/plugins/system-skill-advisor.js`, which shells out to the advisor CLI.
 
 The single most important property is that it **fails open**: the prompt always proceeds. When the advisor call times out, fails or finds no route, the handler and the OpenCode plugin emit the directives fallback instead of a brief. An unparseable payload, an unhandled error or a shim that cannot relay its child resolves to `{}`. Every adapter honors the `skill-advisor` kill-switch, default-on.
 
@@ -1093,7 +1093,7 @@ Every native runtime and Pi run the same hook handler, which gates the prompt, c
 | **Claude** | `system-spec-kit/.../hooks/claude/user-prompt-submit.ts` (shim) → `system-skill-advisor/.../dist/hooks/claude/user-prompt-submit.js` | `UserPromptSubmit` in `.claude/settings.json`, matcher `""`, timeout 3s | Shim resolves the advisor target by walking up to the `.opencode` ancestor (install-anchored, not CWD-relative). Bounded stdin (1 MiB), bounded child stdio, 2.5s child timeout, `SIGKILL` on timeout | `hookSpecificOutput.additionalContext` JSON on stdout. `{}` on any failure |
 | **Codex** | `system-spec-kit/.../hooks/codex/user-prompt-submit.ts` (shim) → `.../dist/hooks/codex/user-prompt-submit.js` | `UserPromptSubmit` in `.codex/hooks.json`, timeout 3s | Same shim dispatch. `cd "${CODEX_PROJECT_DIR:-$PWD}"`. Fallback `printf` envelope on resolution failure | Same `additionalContext` JSON |
 | **Cursor** | `system-spec-kit/.../hooks/cursor/user-prompt-submit.ts` (shim) → `.../dist/hooks/cursor/user-prompt-submit.js` | `beforeSubmitPrompt` in `.cursor/hooks.json`, timeout 10s | Same shim dispatch | Same `additionalContext` JSON |
-| **Devin** | `system-spec-kit/.../hooks/devin/user-prompt-submit.ts` (shim) → `.../dist/hooks/devin/user-prompt-submit.js` | `UserPromptSubmit` in `.devin/hooks.v1.json`, matcher `""`, timeout 10s | Same shim dispatch. `cd "${DEVIN_PROJECT_DIR:-$PWD}"`. Fallback `printf` envelope | Same `additionalContext` JSON |
+| **removed-cli** | `system-spec-kit/.../hooks/removed-cli/user-prompt-submit.ts` (shim) → `.../dist/hooks/removed-cli/user-prompt-submit.js` | `UserPromptSubmit` in `.removed-cli/hooks.v1.json`, matcher `""`, timeout 10s | Same shim dispatch. `cd "${DEVIN_PROJECT_DIR:-$PWD}"`. Fallback `printf` envelope | Same `additionalContext` JSON |
 | **Pi** | `system-skill-advisor/hooks/pi/prompt-advisor.ts` (real file, `.pi/extensions/` symlinks here) | `user_input` / prompt event via `.pi/extensions/` | Imports the advisor module **in-process** (not a subprocess). Pi awaits input handlers before agent processing, so the old blocking-spawn bridge stalled every send. In-process calls remove the stall and let the module-level prompt cache work. Captures raw user text (bounded 32 KiB, 64-session LRU). The in-process call passes `runtime: 'pi'` and races a timer of the advisor budget plus 300 ms, delivering the fallback directives if the call hangs | Model-visible message. Delivery-state machine suppresses same-session re-delivery |
 | **OpenCode** | `.opencode/plugins/system-skill-advisor.js` | Plugin, loaded by OpenCode's flat glob over `.opencode/plugins/`. `experimental.chat.system.transform` per prompt, `event` for session lifecycle, `tool` for status | Shells out to the advisor CLI (bounded timeout, stdout cap 256 KiB, grace termination), TTL+LRU prompt cache with in-flight dedup, transform-dedup integration | Brief appended to `output.system`. `spec_kit_skill_advisor_status` tool returns a key=value report (no raw path leakage) |
 
@@ -1120,7 +1120,7 @@ system-skill-advisor/hooks/
     +-- directive-lifecycle-store.py, directive-lifecycle-vectors.json
     `-- skill-advisor-cli-fallback.ts
 
-system-spec-kit/runtime/hooks/<runtime>/user-prompt-submit.{ts,js}  # thin shims (claude/codex/cursor/devin)
+system-spec-kit/runtime/hooks/<runtime>/user-prompt-submit.{ts,js}  # thin shims (claude/codex/cursor/removed-cli)
 system-skill-advisor/runtime/
 +-- dist/hooks/<runtime>/user-prompt-submit.js   # compiled advisor the shims spawn
 +-- lib/skill-advisor-brief.ts, render.ts, metrics.ts, subprocess.ts
@@ -1134,7 +1134,7 @@ system-skill-advisor/runtime/
 
 | File | Responsibility |
 |---|---|
-| `system-skill-advisor/hooks/claude/user-prompt-submit.ts` | The real advisor handler (Claude shape). Builds the brief, runs the CLI fallback, renders, applies directive-lifecycle dedup, emits the `additionalContext` envelope, persists a diagnostic record. The codex/cursor/devin siblings share the same advisor core over their runtime's payload shape. |
+| `system-skill-advisor/hooks/claude/user-prompt-submit.ts` | The real advisor handler (Claude shape). Builds the brief, runs the CLI fallback, renders, applies directive-lifecycle dedup, emits the `additionalContext` envelope, persists a diagnostic record. The codex/cursor/removed-cli siblings share the same advisor core over their runtime's payload shape. |
 | `system-spec-kit/.../hooks/<runtime>/user-prompt-submit.ts` | Thin process-boundary shims. Resolve the advisor target by walking up to the `.opencode` ancestor, spawn the compiled advisor with bounded stdin/stdio/timeout, and relay its stdout (or `{}` on any failure). |
 | `system-skill-advisor/hooks/pi/prompt-advisor.ts` | Native Pi extension. Imports the advisor module in-process, captures raw user text (bounded LRU), runs a delivery-state machine that suppresses same-session re-delivery, and sends the brief as a model-visible message. Races the advisor call against a deadline of the advisor budget plus 300 ms and delivers the fallback directives if it hangs. |
 | `.opencode/plugins/system-skill-advisor.js` | OpenCode plugin. `experimental.chat.system.transform` spawns the bridge and appends the brief to `output.system`. `event` manages session lifecycle and cache invalidation. `tool: spec_kit_skill_advisor_status` returns a sanitized status report. TTL+LRU prompt cache with in-flight dedup and transform-dedup integration. |
@@ -1175,7 +1175,7 @@ Set a flag inline for one command, export it for a session, or persist it in `.s
 | Freshness | Freshness states `live`, `stale`, `absent`, `unavailable`. Status values `ok`, `skipped`, `degraded`, `fail_open`. Default confidence/uncertainty `0.8 / 0.35` unless overridden. |
 | Privacy | Raw prompt text is never persisted in diagnostics, cache metadata, status, or attribution. The OpenCode status tool sanitizes paths (`[configured-node]`, `[skill-advisor-bridge]`). |
 | Dedup | Directive-lifecycle dedup suppresses re-delivery of the same directive to the same session within its cadence. OpenCode adds transform-dedup across co-resident transforms. The plugin decides same-message transform dedup on the full advisor block before lifecycle reduction, so a repeated transform for the same message is suppressed. |
-| Diagnostics | Each hook record carries `runtime` (the Codex, Cursor and Devin adapters set `SPECKIT_RUNTIME` and Pi passes `pi`) plus `emittedBytes` and `directivesSuppressed`. Records are written only with `SKILL_ADVISOR_DEBUG` set, and the subprocess hook waits up to 100 ms for pending writes before exit. |
+| Diagnostics | Each hook record carries `runtime` (the Codex, Cursor and removed-cli adapters set `SPECKIT_RUNTIME` and Pi passes `pi`) plus `emittedBytes` and `directivesSuppressed`. Records are written only with `SKILL_ADVISOR_DEBUG` set, and the subprocess hook waits up to 100 ms for pending writes before exit. |
 | Bounded | Shims bound stdin (1 MiB), child stdio (1 MiB), child timeout (2.5s), and `SIGKILL` on timeout. OpenCode bounds bridge stdout (256 KiB) and uses grace termination. Pi bounds captured user text (32 KiB, 64-session LRU). |
 | Output | Native adapters emit one `additionalContext` JSON on stdout. OpenCode appends to `output.system`. Pi sends a model-visible message. No adapter writes to the TUI prompt line. |
 | Imports | Shims import Node builtins only and spawn the advisor by absolute path. The advisor core imports its `runtime/lib/*` siblings and the shared `hook-flags` resolver. Nothing outside the repo. |
@@ -1217,7 +1217,7 @@ printf '%s' '{"prompt":"update documentation with DQI checks","cwd":"'"$PWD"'"}'
   node .skilled/skills/system-spec-kit/runtime/dist/hooks/claude/user-prompt-submit.js
 ```
 
-Expected: `{}` or `hookSpecificOutput.additionalContext` beginning with `Advisor:`. Repeat for the `codex`, `cursor`, and `devin` siblings.
+Expected: `{}` or `hookSpecificOutput.additionalContext` beginning with `Advisor:`. Repeat for the `codex`, `cursor`, and `removed-cli` siblings.
 
 OpenCode plugin CLI smoke test:
 
@@ -12727,11 +12727,11 @@ exec
 61:- [x] T016 Probe Codex PostToolUse and transcript answer visibility (.skilled/skills/.state/decision-capture/probe/codex.json). Verify: an observed answer shape is recorded or status remains UNKNOWN and its adapter stays disabled. Evidence: probe/codex.json records an offline scan with no answered call; status UNKNOWN, no adapter created.
 62:- [x] T017 Probe OpenCode tool.execute.after and transcript answer visibility (.skilled/skills/.state/decision-capture/probe/opencode.json). Verify: an observed answer shape is recorded or status remains UNKNOWN and its adapter stays disabled. Evidence: probe/opencode.json records a stored question part with state.metadata.answers; the hook payload is unprobed, status stays hook UNKNOWN, no adapter created.
 63:- [x] T018 Probe Pi tool_result and transcript answer visibility (.skilled/skills/.state/decision-capture/probe/pi.json). Verify: an observed answer shape is recorded or status remains UNKNOWN and its adapter stays disabled. Evidence: probe/pi.json records no answered call; status UNKNOWN, no adapter created.
-64:- [x] T019 Probe Devin PostToolUse and transcript answer visibility (.skilled/skills/.state/decision-capture/probe/devin.json). Verify: an observed answer shape is recorded or status remains UNKNOWN and its adapter stays disabled. Evidence: probe/devin.json records a stored tool result starting `User answered your questions:`; the hook payload is unprobed, status stays hook UNKNOWN, no adapter created.
+64:- [x] T019 Probe removed-cli PostToolUse and transcript answer visibility (.skilled/skills/.state/decision-capture/probe/removed-cli.json). Verify: an observed answer shape is recorded or status remains UNKNOWN and its adapter stays disabled. Evidence: probe/removed-cli.json records a stored tool result starting `User answered your questions:`; the hook payload is unprobed, status stays hook UNKNOWN, no adapter created.
 65:- [x] T020 Register only runtime adapters with confirmed answer delivery (hook-registry.json). Verify: node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs --check exits 0, the Claude binding lands only after T001 and UNKNOWN runtimes stay disabled. Evidence: the decision-capture entry is in hook-registry.json and the sync wrote only .claude/settings.json (one PostToolUse group, matcher AskUserQuestion); `--check` prints PASS for 4 files and 32 hooks; hooks README carries the kill-switch, coverage, tree and key-file rows; hook-stdin-deadline.test.mjs 21 of 21 with the new adapter entry; hook-registration-sync.vitest.ts pins 100 bindings and passes 7 of 7. The adapter now resolves the queue from CLAUDE_PROJECT_DIR before the payload cwd, which a test proved wrong first.
-66:- [x] T023 Read Devin's answered ask_user_question calls from its stored transcripts (bin/sweep-devin.mjs). Verify: a redacted real transcript queues each answered product question once, drops the rejected call and the Gate 3 question, and the CLI finds the newest session for the directory in sessions.db. Evidence: sweep-devin.test.mjs 5 of 5 on bin/fixtures/devin-transcript.json; a sweep of five real transcripts into a scratch queue recovered 1, 1, 1, 0 and 0: one product answer each from the three answered sessions, with the Gate 3 questions, the unlettered packet question and the rejected call left out.
+66:- [x] T023 Read removed-cli's answered ask_user_question calls from its stored transcripts (bin/sweep-removed-cli.mjs). Verify: a redacted real transcript queues each answered product question once, drops the rejected call and the Gate 3 question, and the CLI finds the newest session for the directory in sessions.db. Evidence: sweep-removed-cli.test.mjs 5 of 5 on bin/fixtures/removed-cli-transcript.json; a sweep of five real transcripts into a scratch queue recovered 1, 1, 1, 0 and 0: one product answer each from the three answered sessions, with the Gate 3 questions, the unlettered packet question and the rejected call left out.
 67:- [x] T024 Read OpenCode's answered question calls from its SQLite store (bin/sweep-opencode.mjs). Verify: redacted real parts queue each answered question with multi-select answers joined, error and running parts give nothing, and the CLI finds the newest session for the directory. Evidence: sweep-opencode.test.mjs 6 of 6 on bin/fixtures/opencode-question-parts.json; 206 real stored parts gave 202 records from 167 calls; the live opencode.db opened read-only, resolved this repository's session and recovered 0 in 3 ms, with no queue written.
-68:- [x] T025 Tighten the process filter for the shapes the Devin sessions showed (capture-core.mjs). Verify: a work menu with a "Commit ..." item stays a decision, a question about when to commit is dropped, and an unlettered "New packet" offer is dropped. Evidence: both new tests failed first; under the old filter the Devin suite fails 5 of 5; all four decision-capture suites now pass 34 of 34.
+68:- [x] T025 Tighten the process filter for the shapes the removed-cli sessions showed (capture-core.mjs). Verify: a work menu with a "Commit ..." item stays a decision, a question about when to commit is dropped, and an unlettered "New packet" offer is dropped. Evidence: both new tests failed first; under the old filter the removed-cli suite fails 5 of 5; all four decision-capture suites now pass 34 of 34.
 69-
 70-<!-- /ANCHOR:phase-2 -->
 71-
@@ -12739,7 +12739,7 @@ exec
 74-<!-- ANCHOR:phase-3 -->
 75-## Phase 3: Verification
 76-
-77:- [x] T021 Run the focused capture, transcript, filter, save-payload and writer suites (decision-capture test files). Verify: node --test reports all ESM tests passing and the CLI Vitest project reports all save and writer tests passing. Evidence: node --test over capture-core, sweep-transcript, sweep-devin and sweep-opencode 34 of 34; hook-stdin-deadline and hook-flags 49 of 49; CLI writer, save and registration-sync files 42 of 42; runtime hook-session-stop and path-parity 148 of 148; full CLI project 194 files, 2273 passed, 20 skipped, exit 0, the same counts as before the registration change.
+77:- [x] T021 Run the focused capture, transcript, filter, save-payload and writer suites (decision-capture test files). Verify: node --test reports all ESM tests passing and the CLI Vitest project reports all save and writer tests passing. Evidence: node --test over capture-core, sweep-transcript, sweep-removed-cli and sweep-opencode 34 of 34; hook-stdin-deadline and hook-flags 49 of 49; CLI writer, save and registration-sync files 42 of 42; runtime hook-session-stop and path-parity 148 of 148; full CLI project 194 files, 2273 passed, 20 skipped, exit 0, the same counts as before the registration change.
 78:- [x] T022 Validate the packet and reconcile acceptance evidence (specs/system-speckit/042-decision-capture/). Verify: validate.sh --strict prints RESULT: PASSED. Evidence: validate.sh --strict printed RESULT: PASSED with Errors 0 and Warnings 1 (AI_PROTOCOLS); all ten acceptance criteria Met.
 79-
 80-<!-- /ANCHOR:phase-3 -->
@@ -12779,7 +12779,7 @@ exec
 129-
 130:- [x] CHK-001 [P0] The actual Claude PostToolUse result is recorded by T001. Evidence: scratch/t001-probe/T001-result.md and probe-capture.json record tool_response.answers.
 131:- [x] CHK-002 [P0] The writer preserves the packet's detected level from before the record write. Evidence: T011 guard and control tests.
-132:- [x] CHK-003 [P1] Codex, OpenCode, Pi and Devin have separate probe results or explicit UNKNOWN states. Evidence: scratch probe files for all four runtimes (T016-T019).
+132:- [x] CHK-003 [P1] Codex, OpenCode, Pi and removed-cli have separate probe results or explicit UNKNOWN states. Evidence: scratch probe files for all four runtimes (T016-T019).
 133-
 134-<!-- /ANCHOR:pre-impl -->
 135-
@@ -12946,7 +12946,7 @@ contextType: "implementation"
 | AC-006 | REQ-006 | Given a source event with a stable question id, When full-auto save runs twice, Then the second run leaves decision-record.md byte-identical with no duplicate entry. | tasks.md:54, tasks.md:57 Observed: two identical full-auto saves leave decision-record.md byte-identical with one Q001 row. | Met | - |
 | AC-007 | REQ-007 | Given a question with options and an answer, When the writer appends it, Then the same id links the concise decision to the exact question, options and answer in the tracked appendix. | tasks.md:55 Observed: one id links the row and the appendix item; fenced values, a piped option and a quoted heading round-trip exactly. | Met | - |
 | AC-008 | REQ-008 | Given a markerless packet with a resolvable current level, When the writer creates decision-record.md, Then it writes the matching level marker first and the detected level is unchanged before and after. | tasks.md:39, tasks.md:56 Observed: a markerless Level 2 fixture gets `<!-- SPECKIT_LEVEL: 2 -->` first and detectLevel reads 2 before and after; without the guard the same shape reads 3. | Met | - |
-| AC-009 | REQ-009 | Given Codex, OpenCode, Pi or Devin, When its answer surface is probed, Then confirmed delivery enables its adapter and an unresolved result stays UNKNOWN with the adapter disabled. | tasks.md:61, tasks.md:62, tasks.md:63, tasks.md:64, tasks.md:65, tasks.md:66, tasks.md:67 Observed: OpenCode and Devin store the answer in their sessions, so their save-time readers are enabled (Q006) and pass 6 of 6 and 5 of 5 on redacted real samples. Codex and Pi have no observed answered call and stay UNKNOWN with no adapter. No runtime besides Claude has a live hook, because no hook payload was probed. | Met | - |
+| AC-009 | REQ-009 | Given Codex, OpenCode, Pi or removed-cli, When its answer surface is probed, Then confirmed delivery enables its adapter and an unresolved result stays UNKNOWN with the adapter disabled. | tasks.md:61, tasks.md:62, tasks.md:63, tasks.md:64, tasks.md:65, tasks.md:66, tasks.md:67 Observed: OpenCode and removed-cli store the answer in their sessions, so their save-time readers are enabled (Q006) and pass 6 of 6 and 5 of 5 on redacted real samples. Codex and Pi have no observed answered call and stay UNKNOWN with no adapter. No runtime besides Claude has a live hook, because no hook payload was probed. | Met | - |
 | AC-010 | REQ-010 | Given eligible unconsumed queue events, When the session ends, Then the Stop hook reports a pending count without writing a decision entry. | tasks.md:58 Observed: the compiled Stop hook printed one systemMessage for two pending answers, nothing on the next run, and wrote no decision entry. | Met | - |
 
 ### Status values
@@ -12970,7 +12970,7 @@ Write a dash when a row is Met or Unmet. Write an ADR id when a row is Waived or
 
 **Closeable:** Yes.
 
-All ten criteria are Met. The live probe settled AC-001 and the Claude hook is registered. AC-009 is met by the OpenCode and Devin transcript readers the operator chose over a waiver (Q006), while Codex and Pi stay UNKNOWN with no adapter, as REQ-009 requires. The commit waits for the main session (Q007).
+All ten criteria are Met. The live probe settled AC-001 and the Claude hook is registered. AC-009 is met by the OpenCode and removed-cli transcript readers the operator chose over a waiver (Q006), while Codex and Pi stay UNKNOWN with no adapter, as REQ-009 requires. The commit waits for the main session (Q007).
 
 <!-- /ANCHOR:closure -->
 
@@ -13108,7 +13108,7 @@ N/A: No non-mutating command can exercise the missing capture-to-save writer. T0
 - Find plain chat questions in the transcript and include them only when the session model confirms a matching operator answer at save time.
 - Filter process questions about Gate 3, spec-folder choice, worktree or branch choice and commit or push permission out of the tracked decision record.
 - Rewrite accepted answers into a short decision entry, retain the verbatim exchange in the same file and route the entry to the bound packet or the correct phase folder.
-- Probe Codex, OpenCode, Pi and Devin answer surfaces. Keep each runtime UNKNOWN and disabled until its hook or transcript proves the answer shape.
+- Probe Codex, OpenCode, Pi and removed-cli answer surfaces. Keep each runtime UNKNOWN and disabled until its hook or transcript proves the answer shape.
 
 ### Out of Scope
 - Calling a separate model from a synchronous hook. The session model already has the conversation context at save time.
@@ -13122,7 +13122,7 @@ N/A: No non-mutating command can exercise the missing capture-to-save writer. T0
 | .skilled/hooks/decision-capture/lib/capture-core.mjs | Create | Normalize events, filter process questions and append deduplicated records under a lock. |
 | .skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs | Create | Capture Claude AskUserQuestion events; the live probe confirmed tool_response.answers. |
 | .skilled/hooks/decision-capture/claude/fixtures/claude-posttooluse-askuserquestion.json | Create | The probe's real PostToolUse payload with paths and ids redacted. |
-| .skilled/hooks/decision-capture/bin/sweep-opencode.mjs and bin/sweep-devin.mjs, with tests and bin/fixtures/ | Create | Read answered question calls from OpenCode's SQLite store and Devin's transcripts, tested on redacted real samples. |
+| .skilled/hooks/decision-capture/bin/sweep-opencode.mjs and bin/sweep-removed-cli.mjs, with tests and bin/fixtures/ | Create | Read answered question calls from OpenCode's SQLite store and removed-cli's transcripts, tested on redacted real samples. |
 | .skilled/hooks/decision-capture/bin/sweep-transcript.mjs | Create | Recover missed tool answers and identify candidate plain-chat exchanges, with its own JSONL reader. |
 | .skilled/skills/.state/decision-capture/README.md | Create | Explain the gitignored queue and retention boundary. |
 | .skilled/skills/system-spec-kit/runtime/lib/continuity/decision-record-writer.ts | Create | Upsert decision entries and their verbatim appendix by stable question id, guard the level and record consumed keys. |
@@ -13137,7 +13137,7 @@ N/A: No non-mutating command can exercise the missing capture-to-save writer. T0
 | .claude/settings.json | Regenerate | Mirror the Claude hook registration through sync-hook-registrations. |
 | .skilled/hooks/README.md and .skilled/hooks/shared/hook-stdin-deadline.test.mjs | Modify | Kill-switch, coverage, tree and key-file rows, and the adapter's stdin-deadline entry. |
 | .skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts | Modify | Move the pinned registry binding count from 99 to 100. |
-| .codex/hooks.json and .devin/hooks.v1.json | No change | No hook payload was probed; Devin answers come from the save-time sweep. |
+| .codex/hooks.json and .removed-cli/hooks.v1.json | No change | No hook payload was probed; removed-cli answers come from the save-time sweep. |
 | .opencode/plugins/decision-capture.js and .pi/extensions/decision-capture.ts | Not created | OpenCode answers come from the save-time sweep; Pi has no observed answered call. |
 | .skilled/skills/system-spec-kit/templates/addons/decision-record.md.tmpl | Modify | Add the operator-decisions and operator-answers-verbatim anchors. |
 | .skilled/skills/system-spec-kit/runtime/lib/validation/spec-doc-structure.ts | Verify, no change | The ADR sufficiency check already reads only adr- anchors (ADR-002). |

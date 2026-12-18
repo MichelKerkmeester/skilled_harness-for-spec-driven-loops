@@ -13,7 +13,7 @@
   "config": {
     "fanout": {
       "executors": [
-        { "kind": "cli-deepseek-harness", "model": "deepseek-v4.1-flash-1017", "reasoningEffort": "max", "label": "dsh", "count": 2, "iterations": 5 }
+        { "kind": "removed-cli", "model": "deepseek-v4.1-flash-1017", "reasoningEffort": "max", "label": "removed-cli", "count": 2, "iterations": 5 }
       ],
       "concurrency": 2
     }

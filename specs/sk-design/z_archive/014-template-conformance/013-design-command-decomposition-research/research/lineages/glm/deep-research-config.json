@@ -4,7 +4,7 @@
   "specFolder": ".opencode/specs/sk-design/014-template-conformance/013-design-command-decomposition-research",
   "artifactDir": ".opencode/specs/sk-design/014-template-conformance/013-design-command-decomposition-research/research/lineages/glm",
   "executor": {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "glm-5-2",
     "label": "glm"
   },

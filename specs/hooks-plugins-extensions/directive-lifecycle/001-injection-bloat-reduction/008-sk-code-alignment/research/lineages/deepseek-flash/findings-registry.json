@@ -1,6 +1,6 @@
 {
   "openQuestions": [
-    "Whether a future cursor-agent build delivers beforeSubmitPrompt (README already marks unconfirmed)",
+    "Whether a future removed-cli build delivers beforeSubmitPrompt (README already marks unconfirmed)",
     "Whether the follow-on pass should add observer-timing note to skill-advisor-hook.md SHARED BEHAVIOR"
   ],
   "resolvedQuestions": [
@@ -19,7 +19,7 @@
     {"id": "F11", "title": "lib/spec-gate/README.md ENTRYPOINTS omits delivery-observation API + suppression env", "severity": "must-fix", "evidence": "lib/spec-gate/README.md:23-29"},
     {"id": "F12", "title": "ENV-REFERENCE.md has no spec-gate section", "severity": "must-fix", "evidence": "grep MK_SPEC_GATE -> 0 rows"},
     {"id": "F15", "title": "All 12 changed files pass verify_alignment_drift.py (0 findings)", "severity": "pass", "evidence": "verifier run, 431 files scanned"},
-    {"id": "F19", "title": "Post-emission observer ordering confirmed with line numbers", "severity": "pass", "evidence": "claude:76, codex:73, cursor:78, devin:79"},
+    {"id": "F19", "title": "Post-emission observer ordering confirmed with line numbers", "severity": "pass", "evidence": "claude:76, codex:73, cursor:78, removed-cli:79"},
     {"id": "F20", "title": "Return-based hooks observe as final pre-return step confirmed", "severity": "pass", "evidence": "pi/spec-gate-classify.ts:55, prompt-advisor.ts:489, user-prompt-submit.ts:294"}
   ],
   "ruledOutDirections": [

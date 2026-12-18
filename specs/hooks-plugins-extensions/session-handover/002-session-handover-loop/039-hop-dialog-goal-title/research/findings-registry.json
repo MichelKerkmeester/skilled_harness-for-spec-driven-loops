@@ -261,7 +261,7 @@
     },
     {
       "id": "finding-2-6-confirmed-a-permission-prompt-is-not-pretooluse-visible-as-a-prompt-pretooluse-r",
-      "text": "**CONFIRMED — a permission prompt is not PreToolUse-visible as a prompt.** PreToolUse runs for every tool call whether or not it needs permission, while PermissionRequest runs only when Claude is about to ask for permission, and PreToolUse cannot refuse the prompt without refusing the tool call itself [SOURCE: https://docs.claude.com/en/docs/claude-code/hooks]. PermissionRequest can deny through its own decision object, but exit code 2 is not honored there [SOURCE: https://docs.claude.com/en/docs/claude-code/hooks]. The Claude `eventOrder` has no `PermissionRequest`, so no such binding can render today [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:9]. Only Devin has a PermissionRequest binding in the registry [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:917].",
+      "text": "**CONFIRMED — a permission prompt is not PreToolUse-visible as a prompt.** PreToolUse runs for every tool call whether or not it needs permission, while PermissionRequest runs only when Claude is about to ask for permission, and PreToolUse cannot refuse the prompt without refusing the tool call itself [SOURCE: https://docs.claude.com/en/docs/claude-code/hooks]. PermissionRequest can deny through its own decision object, but exit code 2 is not honored there [SOURCE: https://docs.claude.com/en/docs/claude-code/hooks]. The Claude `eventOrder` has no `PermissionRequest`, so no such binding can render today [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:9]. Only removed-cli has a PermissionRequest binding in the registry [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:917].",
       "addedAtIteration": 2,
       "sources": [
         "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/039-hop-dialog-goal-title/001-sender-dialog-after-prepare/implementation-summary.md",
@@ -4747,7 +4747,7 @@
     },
     {
       "id": "ruled-out-ef78ad3315eb",
-      "text": "No Claude `PermissionRequest` binding exists anywhere in the repository to copy; the only one is Devin's [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:917].",
+      "text": "No Claude `PermissionRequest` binding exists anywhere in the repository to copy; the only one is removed-cli's [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:917].",
       "contentHash": "ef78ad3315eb",
       "addedAtIteration": 2
     },

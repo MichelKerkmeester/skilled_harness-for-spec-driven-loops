@@ -31,10 +31,10 @@
         "iterations": 5
       },
       {
-        "kind": "cli-devin",
+        "kind": "removed-cli",
         "model": "deepseek-v4-1-flash-max",
         "timeoutSeconds": 1800,
-        "label": "devin",
+        "label": "removed-cli",
         "count": 1,
         "iterations": 5
       }

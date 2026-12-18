@@ -93,7 +93,7 @@ const registrations = [
     return { command: server.command, args: server.args, env: server.env || {} };
   }],
   ['.cursor/mcp.json', fromJson],
-  ['.devin/mcp_config.json', fromJson],
+  ['.removed-cli/mcp_config.json', fromJson],
   ['.pi/mcp.json', fromJson],
 ];
 const request = `${JSON.stringify({

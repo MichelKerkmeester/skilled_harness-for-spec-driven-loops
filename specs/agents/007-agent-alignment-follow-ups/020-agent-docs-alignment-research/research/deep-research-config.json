@@ -1,5 +1,5 @@
 {
-  "topic": "Do the READMEs, AGENTS.md, CROSS-CLI.md, runtime sync docs, skill and command docs, feature catalogs and manual testing playbooks across the repo describe the current eleven agents (.skilled/agents/*.md and agent-registry.json) and their runtime copies (.claude, .codex, .cursor, .devin, .dsh, .opencode, .pi, .vibe agent folders) correctly? Find each doc line that misdescribes an agent's role, tools, status values, routing, file location, model pin or sync mechanism, and cite both the doc line and the agent or generator file it contradicts. Exclude changelogs, specs/ and archived packets.",
+  "topic": "Do the READMEs, AGENTS.md, CROSS-CLI.md, runtime sync docs, skill and command docs, feature catalogs and manual testing playbooks across the repo describe the current eleven agents (.skilled/agents/*.md and agent-registry.json) and their runtime copies (.claude, .codex, .cursor, .removed-cli, .removed-cli, .opencode, .pi, .vibe agent folders) correctly? Find each doc line that misdescribes an agent's role, tools, status values, routing, file location, model pin or sync mechanism, and cite both the doc line and the agent or generator file it contradicts. Exclude changelogs, specs/ and archived packets.",
   "maxIterations": 3,
   "convergenceThreshold": 0.05,
   "antiConvergence": {

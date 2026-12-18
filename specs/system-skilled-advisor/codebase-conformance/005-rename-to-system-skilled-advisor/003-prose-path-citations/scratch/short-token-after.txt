@@ -45,7 +45,7 @@
 .skilled/skills/system-skilled-advisor/feature-catalog/hooks-and-plugin/claude-hook.md:1
 .skilled/skills/system-skilled-advisor/feature-catalog/hooks-and-plugin/opencode-plugin-bridge.md:3
 .skilled/skills/system-skilled-advisor/feature-catalog/scorer-fusion/doctor-command-routing.md:1
-.skilled/skills/system-skilled-advisor/hooks/dsh/README.md:1
+.skilled/skills/system-skilled-advisor/hooks/removed-cli/README.md:1
 .skilled/skills/system-skilled-advisor/hooks/lib/README.md:1
 .skilled/skills/system-skilled-advisor/hooks/skill-advisor-hook-validation.md:5
 .skilled/skills/system-skilled-advisor/hooks/skill-advisor-hook.md:11

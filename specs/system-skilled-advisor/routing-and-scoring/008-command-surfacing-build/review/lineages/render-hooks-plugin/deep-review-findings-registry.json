@@ -43,8 +43,8 @@
     {
       "findingId": "R1-P2-003",
       "severity": "P2",
-      "title": "A DSH operator message with no source object is silently reclassified as injected",
-      "file": ".skilled/hooks/shared/session-readers/dsh.mjs",
+      "title": "A removed-cli operator message with no source object is silently reclassified as injected",
+      "file": ".skilled/hooks/shared/session-readers/removed-cli.mjs",
       "line": 195,
       "description": "",
       "findingClass": null,
@@ -72,8 +72,8 @@
     {
       "findingId": "R1-P2-004",
       "severity": "P2",
-      "title": "A corrupt Devin sessions.db suppresses the transcript fallback",
-      "file": ".skilled/hooks/shared/session-readers/devin.mjs",
+      "title": "A corrupt removed-cli sessions.db suppresses the transcript fallback",
+      "file": ".skilled/hooks/shared/session-readers/removed-cli.mjs",
       "line": 395,
       "description": "",
       "findingClass": null,
@@ -687,13 +687,13 @@
       "id": "SL-007",
       "dimension": "correctness",
       "targetRefs": [
-        ".skilled/hooks/shared/session-readers/devin.mjs"
+        ".skilled/hooks/shared/session-readers/removed-cli.mjs"
       ],
       "bugClass": "state_transition",
       "disposition": "ruled_out",
       "rationale": "Both walks refuse rather than truncate.",
       "evidenceRefs": [
-        ".skilled/hooks/shared/session-readers/devin.mjs:120"
+        ".skilled/hooks/shared/session-readers/removed-cli.mjs:120"
       ],
       "reason": "Cycle and missing-parent guards verified."
     },
@@ -839,13 +839,13 @@
       "id": "SL-007",
       "dimension": "correctness",
       "targetRefs": [
-        ".skilled/hooks/shared/session-readers/devin.mjs"
+        ".skilled/hooks/shared/session-readers/removed-cli.mjs"
       ],
       "bugClass": "state_transition",
       "disposition": "ruled_out",
       "rationale": "Both walks refuse rather than truncate.",
       "evidenceRefs": [
-        ".skilled/hooks/shared/session-readers/devin.mjs:120"
+        ".skilled/hooks/shared/session-readers/removed-cli.mjs:120"
       ],
       "proof": "Cycle and missing-parent guards verified."
     },

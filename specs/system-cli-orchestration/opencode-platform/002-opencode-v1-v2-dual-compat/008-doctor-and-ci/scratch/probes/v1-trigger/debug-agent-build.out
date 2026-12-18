@@ -403,7 +403,7 @@
     },
     {
       "permission": "external_directory",
-      "pattern": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/143-opencode-dual-compat-build/.claude/skills/system-cli-orchestration/cli-devin/*",
+      "pattern": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/143-opencode-dual-compat-build/.claude/skills/system-cli-orchestration/removed-cli/*",
       "action": "allow"
     },
     {
@@ -413,7 +413,7 @@
     },
     {
       "permission": "external_directory",
-      "pattern": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/143-opencode-dual-compat-build/.claude/skills/system-cli-orchestration/cli-cursor/*",
+      "pattern": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/143-opencode-dual-compat-build/.claude/skills/system-cli-orchestration/removed-cli/*",
       "action": "allow"
     },
     {
@@ -492,7 +492,7 @@
     },
     {
       "permission": "external_directory",
-      "pattern": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/143-opencode-dual-compat-build/.opencode/skills/system-cli-orchestration/cli-devin/*",
+      "pattern": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/143-opencode-dual-compat-build/.opencode/skills/system-cli-orchestration/removed-cli/*",
       "action": "allow"
     },
     {
@@ -517,7 +517,7 @@
     },
     {
       "permission": "external_directory",
-      "pattern": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/143-opencode-dual-compat-build/.opencode/skills/system-cli-orchestration/cli-cursor/*",
+      "pattern": "/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/143-opencode-dual-compat-build/.opencode/skills/system-cli-orchestration/removed-cli/*",
       "action": "allow"
     },
     {

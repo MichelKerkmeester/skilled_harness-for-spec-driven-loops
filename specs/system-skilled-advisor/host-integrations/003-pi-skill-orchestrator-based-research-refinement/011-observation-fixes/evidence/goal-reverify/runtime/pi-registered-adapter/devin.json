@@ -1,8 +1,8 @@
 {
-  "runtime": "devin",
+  "runtime": "removed-cli",
   "evidenceClass": "registered-path",
   "hostDeliveryStatus": "historical-host-live-current-adapter-driven",
-  "adapter": ".skilled/skills/system-spec-kit/runtime/dist/hooks/devin/user-prompt-submit.js",
+  "adapter": ".skilled/skills/system-spec-kit/runtime/dist/hooks/removed-cli/user-prompt-submit.js",
   "checks": {
     "firstFull": true,
     "repeatRouteOnly": true,

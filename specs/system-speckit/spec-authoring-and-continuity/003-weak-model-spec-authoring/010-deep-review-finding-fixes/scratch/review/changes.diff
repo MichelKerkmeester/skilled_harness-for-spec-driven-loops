@@ -475,16 +475,16 @@ index 7e67229a362..65a658176be 100644
 @@ -1,6 +1,6 @@
  # 2026-10-25--model-eval--authoring-baseline
  
--> system-spec-kit · model-eval · authoring-baseline · cli-devin swe-2-max
-+> system-spec-kit · model-eval · authoring-baseline · cli-devin deepseek-v4-1-flash-1017-max (first set: swe-2-max)
+-> system-spec-kit · model-eval · authoring-baseline · removed-cli swe-2-max
++> system-spec-kit · model-eval · authoring-baseline · removed-cli deepseek-v4-1-flash-1017-max (first set: swe-2-max)
  
  ---
  
 @@ -10,6 +10,8 @@
  
- **Update on 2026-10-25, third amendment: the final set was rerun.** This report now holds three final sets, and they are different experiments. The first set, kept below as history, ran cli-devin `swe-2-max` on the tree before the L3+ label fix against a `swe-2-max` baseline. The operator then ruled out the swe-2 models and set a DeepSeek baseline. The second set ran cli-devin `deepseek-v4-1-flash-1017-max` on the tree after the fix (the fill note under each of the six `## L3+:` headings of `tasks.md` now opens with 'L3+ means Level 3 and above, so this section stays at Level 3.') against a new DeepSeek baseline of three runs at the packet start commit. The second set was the first final set on the final tree, and **its verdict is FAIL**. The operator later set a new anchor rule after seeing that result, so the fresh set decided criterion 5 next, and the second fresh set decides it now.
+ **Update on 2026-10-25, third amendment: the final set was rerun.** This report now holds three final sets, and they are different experiments. The first set, kept below as history, ran removed-cli `swe-2-max` on the tree before the L3+ label fix against a `swe-2-max` baseline. The operator then ruled out the swe-2 models and set a DeepSeek baseline. The second set ran removed-cli `deepseek-v4-1-flash-1017-max` on the tree after the fix (the fill note under each of the six `## L3+:` headings of `tasks.md` now opens with 'L3+ means Level 3 and above, so this section stays at Level 3.') against a new DeepSeek baseline of three runs at the packet start commit. The second set was the first final set on the final tree, and **its verdict is FAIL**. The operator later set a new anchor rule after seeing that result, so the fresh set decided criterion 5 next, and the second fresh set decides it now.
  
-+**Correction 2026-10-25:** the report holds four final sets, not three. The second fresh set, described below, is the fourth set and the deciding one, run on cli-devin `deepseek-v4-1-flash-1017-max`.
++**Correction 2026-10-25:** the report holds four final sets, not three. The second fresh set, described below, is the fourth set and the deciding one, run on removed-cli `deepseek-v4-1-flash-1017-max`.
 +
  The second set's worst run is worse than the DeepSeek baseline's worst on missing_anchors: a final maximum of 3 against 0. Run 1 wrote a `tasks.md` with 18 anchors where the frozen list expects 21 and lacks `deploy-ready`, `compliance-verify` and `sign-off`. Runs 2 and 3 kept all 21. Run 2 is marked contaminated: its session read the frozen vocabulary files (section 5), so it is kept as recorded and not used as evidence of a clean pass. The verdict is FAIL with or without run 2, because run 1 alone is above the baseline maximum. Leftover hints were 0 in all three final runs against a baseline maximum of 1.
  
@@ -497,10 +497,10 @@ index 9a15337d2b0..3680166fd30 100644
  | Second set delta | `specs/system-speckit/054-weak-model-spec-authoring/009-authoring-benchmark-and-closeout/scratch/amend3/delta.json` |
  | Fresh set final runs | `specs/system-speckit/054-weak-model-spec-authoring/009-authoring-benchmark-and-closeout/scratch/amend3/fresh/baseline.json`, with runs, audits, rule scores and packet copies beside it |
  | Second fresh set final runs | `specs/system-speckit/054-weak-model-spec-authoring/009-authoring-benchmark-and-closeout/scratch/amend3/fresh2/baseline.json`, with runs, audits, rule scores and packet copies beside it |
-+| Second fresh set delta | `specs/system-speckit/054-weak-model-spec-authoring/009-authoring-benchmark-and-closeout/scratch/amend3/fresh2/delta.json`, the deciding delta: cli-devin `deepseek-v4-1-flash-1017-max` on a worktree at `74a629a7af`, scored with `justified-anchors.sh` against the second set baseline |
++| Second fresh set delta | `specs/system-speckit/054-weak-model-spec-authoring/009-authoring-benchmark-and-closeout/scratch/amend3/fresh2/delta.json`, the deciding delta: removed-cli `deepseek-v4-1-flash-1017-max` on a worktree at `74a629a7af`, scored with `justified-anchors.sh` against the second set baseline |
  | Anchor rule script and scores | `specs/system-speckit/054-weak-model-spec-authoring/009-authoring-benchmark-and-closeout/scratch/tools/justified-anchors.sh` and `scratch/amend3/justified-anchors-test.txt` |
--| Models | cli-devin `swe-2-max` (first set) and cli-devin `deepseek-v4-1-flash-1017-max` (second set) |
-+| Models | cli-devin `swe-2-max` (first set) and cli-devin `deepseek-v4-1-flash-1017-max` (second set, fresh set and second fresh set) |
+-| Models | removed-cli `swe-2-max` (first set) and removed-cli `deepseek-v4-1-flash-1017-max` (second set) |
++| Models | removed-cli `swe-2-max` (first set) and removed-cli `deepseek-v4-1-flash-1017-max` (second set, fresh set and second fresh set) |
  
  ---
  
@@ -738,8 +738,8 @@ index 0ccbd223f83..8d0f753ed17 100644
 @@ -1,6 +1,6 @@
  ---
  title: "483 -- Level 1 packet authored from the card"
--description: "This scenario validates that a cli-devin swe-2-max worker can scaffold and fill a Level 1 packet from the authoring card alone, with strict validation passing and no token left."
-+description: "This scenario validates that a cli-devin deepseek-v4-1-flash-1017-max worker can scaffold and fill a Level 1 packet from the authoring card alone, with strict validation passing and no token left."
+-description: "This scenario validates that a removed-cli swe-2-max worker can scaffold and fill a Level 1 packet from the authoring card alone, with strict validation passing and no token left."
++description: "This scenario validates that a removed-cli deepseek-v4-1-flash-1017-max worker can scaffold and fill a Level 1 packet from the authoring card alone, with strict validation passing and no token left."
  version: 1.0.0.0
  id: template-authoring-level-1-packet-authored-from-card
  ---
@@ -747,8 +747,8 @@ index 0ccbd223f83..8d0f753ed17 100644
  
  ## 1. OVERVIEW
  
--This scenario validates the card as an authoring instruction. It dispatches one cli-devin swe-2-max worker with the card as its guidance and a throwaway track as its only write path. The worker scaffolds and fills a Level 1 packet. The operator then runs strict validation and counts the tokens left in the four documents.
-+This scenario validates the card as an authoring instruction. It dispatches one cli-devin deepseek-v4-1-flash-1017-max worker with the card as its guidance and a throwaway track as its only write path. The worker scaffolds and fills a Level 1 packet. The operator then runs strict validation and counts the tokens left in the five documents the scaffold wrote, `goal.md` among them because the run passes `--with-goal`.
+-This scenario validates the card as an authoring instruction. It dispatches one removed-cli swe-2-max worker with the card as its guidance and a throwaway track as its only write path. The worker scaffolds and fills a Level 1 packet. The operator then runs strict validation and counts the tokens left in the four documents.
++This scenario validates the card as an authoring instruction. It dispatches one removed-cli deepseek-v4-1-flash-1017-max worker with the card as its guidance and a throwaway track as its only write path. The worker scaffolds and fills a Level 1 packet. The operator then runs strict validation and counts the tokens left in the five documents the scaffold wrote, `goal.md` among them because the run passes `--with-goal`.
  
  ### Why This Matters
  
@@ -756,17 +756,17 @@ index 0ccbd223f83..8d0f753ed17 100644
  
  Operators dispatch one worker, then validate the packet it wrote.
  
--- Objective: Prove that a cli-devin swe-2-max worker writes a Level 1 packet from the card, that strict validation prints `RESULT: PASSED`, and that the four documents hold no value token or open question marker.
-+- Objective: Prove that a cli-devin deepseek-v4-1-flash-1017-max worker writes a Level 1 packet from the card, that strict validation prints `RESULT: PASSED`, and that the five scaffolded documents hold no value token or open question marker.
+-- Objective: Prove that a removed-cli swe-2-max worker writes a Level 1 packet from the card, that strict validation prints `RESULT: PASSED`, and that the four documents hold no value token or open question marker.
++- Objective: Prove that a removed-cli deepseek-v4-1-flash-1017-max worker writes a Level 1 packet from the card, that strict validation prints `RESULT: PASSED`, and that the five scaffolded documents hold no value token or open question marker.
  - Playbook ID: 483.
  - Real user request: `Use the authoring card to write a complete Level 1 packet for a small feature, then prove it passes strict validation with nothing left to fill.`
  - Prompt: `Use the authoring card to write a complete Level 1 packet for a small feature, then prove it passes strict validation with nothing left to fill.`
--- Preconditions: A checkout with Node, bash and `rg` on PATH, the `devin` CLI on PATH with `devin auth status` printing `Logged in`, the operator's approval for `--permission-mode dangerous` on this run, and phase 5 closed so the card exists. The scenario needs network access and one cli-devin swe-2-max run.
--- Expected execution process: Remove any earlier throwaway track, write the worker brief, dispatch the worker with cli-devin, validate the packet it wrote, count the tokens left, then remove the track.
--- Expected signals: The worker returns a final reply and `devin` exits `0`. The packet holds `spec.md`. Strict validation prints `RESULT: PASSED`. The token count prints `0`. The track is gone at the end.
-+- Preconditions: A checkout with Node, bash and `rg` on PATH, the `devin` CLI on PATH with `devin auth status` printing `Logged in`, the operator's approval for `--permission-mode dangerous` on this run, and phase 5 closed so the card exists. The scenario needs network access and one cli-devin deepseek-v4-1-flash-1017-max run.
-+- Expected execution process: Remove any earlier throwaway track, write the worker brief, record the checkout status, dispatch the worker with cli-devin, validate the packet it wrote, count the tokens left, check that the worker changed nothing outside the track, then remove the track, the scratch path and the pointer.
-+- Expected signals: The worker returns a final reply and `devin` exits `0`. The packet holds `spec.md`. Strict validation prints `RESULT: PASSED`. The token count prints `0`. The containment check prints `escaped=0`. The track, the scratch path and the pointer are gone at the end.
+-- Preconditions: A checkout with Node, bash and `rg` on PATH, the `removed-cli` CLI on PATH with `removed-cli auth status` printing `Logged in`, the operator's approval for `--permission-mode dangerous` on this run, and phase 5 closed so the card exists. The scenario needs network access and one removed-cli swe-2-max run.
+-- Expected execution process: Remove any earlier throwaway track, write the worker brief, dispatch the worker with removed-cli, validate the packet it wrote, count the tokens left, then remove the track.
+-- Expected signals: The worker returns a final reply and `removed-cli` exits `0`. The packet holds `spec.md`. Strict validation prints `RESULT: PASSED`. The token count prints `0`. The track is gone at the end.
++- Preconditions: A checkout with Node, bash and `rg` on PATH, the `removed-cli` CLI on PATH with `removed-cli auth status` printing `Logged in`, the operator's approval for `--permission-mode dangerous` on this run, and phase 5 closed so the card exists. The scenario needs network access and one removed-cli deepseek-v4-1-flash-1017-max run.
++- Expected execution process: Remove any earlier throwaway track, write the worker brief, record the checkout status, dispatch the worker with removed-cli, validate the packet it wrote, count the tokens left, check that the worker changed nothing outside the track, then remove the track, the scratch path and the pointer.
++- Expected signals: The worker returns a final reply and `removed-cli` exits `0`. The packet holds `spec.md`. Strict validation prints `RESULT: PASSED`. The token count prints `0`. The containment check prints `escaped=0`. The track, the scratch path and the pointer are gone at the end.
  - Desired user-visible outcome: The operator sees a finished Level 1 packet that a strict run accepts, with no authoring hint left for a reader to fill.
 -- Pass/fail: PASS if the worker returns a reply, strict validation prints `RESULT: PASSED`, the token count is `0` and the track is gone. FAIL if any of those checks fails.
 +- Pass/fail: PASS if the worker returns a reply, strict validation prints `RESULT: PASSED`, the token count is `0`, the containment check prints `escaped=0` and cleanup prints `cleanup=ok`. FAIL if any of those checks fails.
@@ -777,8 +777,8 @@ index 0ccbd223f83..8d0f753ed17 100644
  
  ### Commands
  
--Run steps 1 to 4 from the checkout root. Step 1 writes the scratch path to a fixed file, so each later step recovers it. Step 2 runs the `devin` CLI. This scenario spends one cli-devin swe-2-max run.
-+Run steps 1 to 4 from the checkout root. Step 1 writes the scratch path to a fixed file, so each later step recovers it. Step 2 runs the `devin` CLI. This scenario spends one cli-devin deepseek-v4-1-flash-1017-max run.
+-Run steps 1 to 4 from the checkout root. Step 1 writes the scratch path to a fixed file, so each later step recovers it. Step 2 runs the `removed-cli` CLI. This scenario spends one removed-cli swe-2-max run.
++Run steps 1 to 4 from the checkout root. Step 1 writes the scratch path to a fixed file, so each later step recovers it. Step 2 runs the `removed-cli` CLI. This scenario spends one removed-cli deepseek-v4-1-flash-1017-max run.
  
  1. Clear the throwaway track and write the worker brief.
  
@@ -800,12 +800,12 @@ index 0ccbd223f83..8d0f753ed17 100644
 +echo "status_before=$(wc -l < "$OUT/status-before.txt" | tr -d ' ') lines"
  ```
  
- 2. Dispatch one worker with cli-devin.
+ 2. Dispatch one worker with removed-cli.
  
  ```bash
  OUT="$(cat specs/system-speckit/054-weak-model-spec-authoring/007-playbook-catalog-readme-alignment/scratch/verify/scenario-483-out.txt)"
--AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 devin -p --model swe-2-max --permission-mode dangerous -- "$(cat "$OUT/brief.txt")" </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
-+AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 devin -p --model deepseek-v4-1-flash-1017-max --permission-mode dangerous -- "$(cat "$OUT/brief.txt")" </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
+-AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 removed-cli -p --model swe-2-max --permission-mode dangerous -- "$(cat "$OUT/brief.txt")" </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
++AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 removed-cli -p --model deepseek-v4-1-flash-1017-max --permission-mode dangerous -- "$(cat "$OUT/brief.txt")" </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
  echo "devin_exit=$?"
  tail -n 1 "$OUT/reply.txt"
  ```
@@ -863,8 +863,8 @@ index 0ccbd223f83..8d0f753ed17 100644
  
  ### Failure Triage
  
--A missing packet means the worker did not run the scaffold command, so read `$OUT/reply.txt` and `$OUT/reply.err` and check that `devin auth status` prints `Logged in` before retrying. A free-tier rate-limit reply is a retry and not a FAIL, so wait for the reset the message names and run step 2 again. A failed strict run means the packet is incomplete, so read `$OUT/val.txt` and name the rule. A token count above zero means the card did not drive a finished fill, so record the token lines in `$OUT/val.txt` before the next run. Remove `specs/zz-pb-card` before every retry.
-+An `escaped=` count above zero means the worker wrote outside its track, so record the FAIL with `$OUT/escaped.txt` and restore each path it names before any retry. A missing packet means the worker did not run the scaffold command, so read `$OUT/reply.txt` and `$OUT/reply.err` and check that `devin auth status` prints `Logged in` before retrying. A free-tier rate-limit reply is a retry and not a FAIL, so wait for the reset the message names and run step 2 again. A failed strict run means the packet is incomplete, so read `$OUT/val.txt` and name the rule. A token count above zero means the card did not drive a finished fill, so record the token lines in `$OUT/val.txt` before the next run. Remove `specs/zz-pb-card` before every retry.
+-A missing packet means the worker did not run the scaffold command, so read `$OUT/reply.txt` and `$OUT/reply.err` and check that `removed-cli auth status` prints `Logged in` before retrying. A free-tier rate-limit reply is a retry and not a FAIL, so wait for the reset the message names and run step 2 again. A failed strict run means the packet is incomplete, so read `$OUT/val.txt` and name the rule. A token count above zero means the card did not drive a finished fill, so record the token lines in `$OUT/val.txt` before the next run. Remove `specs/zz-pb-card` before every retry.
++An `escaped=` count above zero means the worker wrote outside its track, so record the FAIL with `$OUT/escaped.txt` and restore each path it names before any retry. A missing packet means the worker did not run the scaffold command, so read `$OUT/reply.txt` and `$OUT/reply.err` and check that `removed-cli auth status` prints `Logged in` before retrying. A free-tier rate-limit reply is a retry and not a FAIL, so wait for the reset the message names and run step 2 again. A failed strict run means the packet is incomplete, so read `$OUT/val.txt` and name the rule. A token count above zero means the card did not drive a finished fill, so record the token lines in `$OUT/val.txt` before the next run. Remove `specs/zz-pb-card` before every retry.
  
  ---
  
@@ -872,8 +872,8 @@ index 0ccbd223f83..8d0f753ed17 100644
  - Feature catalog: [spec-authoring-card.md](../../feature-catalog/tooling-and-scripts/spec-authoring-card.md)
  - Implementation: [spec-authoring-card.md](../../references/workflows/spec-authoring-card.md)
  
--Provenance: manual only - cli-devin swe-2-max, permission mode dangerous
-+Provenance: manual only - cli-devin deepseek-v4-1-flash-1017-max, permission mode dangerous
+-Provenance: manual only - removed-cli swe-2-max, permission mode dangerous
++Provenance: manual only - removed-cli deepseek-v4-1-flash-1017-max, permission mode dangerous
  
  ---
  

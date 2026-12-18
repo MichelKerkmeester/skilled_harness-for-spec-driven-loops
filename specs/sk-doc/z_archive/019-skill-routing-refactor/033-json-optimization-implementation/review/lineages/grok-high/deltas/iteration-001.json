@@ -18,6 +18,6 @@
   "traceabilityChecks": {"core": {"spec_code": "partial", "checklist_evidence": "pending"}, "overlay": {"feature_catalog_code": "pending", "playbook_capability": "notApplicable"}},
   "newInfoRatio": 1.0,
   "verdict": "CONDITIONAL",
-  "executorAudit": {"kind": "cli-cursor", "model": "cursor-grok-4.5-high", "dispatchedAt": "2026-07-30T03:57:00Z"},
+  "executorAudit": {"kind": "removed-cli", "model": "cursor-grok-4.5-high", "dispatchedAt": "2026-07-30T03:57:00Z"},
   "at": "2026-07-30T03:58:30Z"
 }

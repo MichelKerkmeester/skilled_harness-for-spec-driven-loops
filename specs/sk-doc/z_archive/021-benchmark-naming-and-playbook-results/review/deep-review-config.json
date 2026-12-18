@@ -30,7 +30,7 @@
         },
         {
           "label": "glm-5-2-high",
-          "kind": "cli-cursor",
+          "kind": "removed-cli",
           "model": "glm-5.2-high",
           "sandboxMode": "workspace-write",
           "timeoutSeconds": 3600,

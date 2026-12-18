@@ -25,7 +25,7 @@
     },
     "executor": {
       "type": "string",
-      "enum": ["cli-devin", "cli-opencode"],
+      "enum": ["removed-cli", "cli-opencode"],
       "description": "CLI binary that ran this iteration"
     },
     "model": {
@@ -35,7 +35,7 @@
     "prompt_framework": {
       "type": "string",
       "enum": ["RCAF", "STAR", "BUILD", "free-form"],
-      "description": "Framework used to compose the dispatch prompt (RCAF default for SWE-1.6 per cli-devin/SKILL.md:192)"
+      "description": "Framework used to compose the dispatch prompt (RCAF default for SWE-1.6 per removed-cli/SKILL.md:192)"
     },
     "started_at": {
       "type": "string",
@@ -114,7 +114,7 @@
   "examples": [
     {
       "iteration": 1,
-      "executor": "cli-devin",
+      "executor": "removed-cli",
       "model": "swe-1.6",
       "prompt_framework": "RCAF",
       "started_at": "2026-05-27T09:00:00Z",

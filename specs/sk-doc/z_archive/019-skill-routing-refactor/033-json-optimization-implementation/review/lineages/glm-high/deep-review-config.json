@@ -37,9 +37,9 @@
   "executionMode": "auto",
   "stopPolicy": "max-iterations",
   "executor": {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "glm-5-2",
-    "raw": "cli-devin model=glm-5-2"
+    "raw": "removed-cli model=glm-5-2"
   },
   "lineage": {
     "label": "glm-high",

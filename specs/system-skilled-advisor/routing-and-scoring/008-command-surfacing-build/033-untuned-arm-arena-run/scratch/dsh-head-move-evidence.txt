@@ -1,4 +1,4 @@
-## dsh arena after fresh-skill-04 on run 1
+## removed-cli arena after fresh-skill-04 on run 1
 head 65b4c979900
 65b4c979900 rebase: fast-forward
 4e9586b2be0 rebase: fast-forward

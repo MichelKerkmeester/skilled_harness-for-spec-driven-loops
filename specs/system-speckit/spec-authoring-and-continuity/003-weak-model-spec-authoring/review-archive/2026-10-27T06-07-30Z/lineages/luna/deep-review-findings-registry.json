@@ -760,7 +760,7 @@
       ],
       "bugClass": "executor_override_documentation",
       "disposition": "ruled_out",
-      "rationale": "The phase goal records an approved cli-devin fallback and says the earlier model wording is historical.",
+      "rationale": "The phase goal records an approved removed-cli fallback and says the earlier model wording is historical.",
       "evidenceRefs": [
         "specs/system-speckit/054-weak-model-spec-authoring/008-playbook-run-in-worktree/goal.md:51,104-105,111-112",
         "specs/system-speckit/054-weak-model-spec-authoring/008-playbook-run-in-worktree/goal.md:87",
@@ -1107,7 +1107,7 @@
       ],
       "bugClass": "executor_override_documentation",
       "disposition": "ruled_out",
-      "rationale": "The phase goal records an approved cli-devin fallback and says the earlier model wording is historical.",
+      "rationale": "The phase goal records an approved removed-cli fallback and says the earlier model wording is historical.",
       "evidenceRefs": [
         "specs/system-speckit/054-weak-model-spec-authoring/008-playbook-run-in-worktree/goal.md:51,104-105,111-112",
         "specs/system-speckit/054-weak-model-spec-authoring/008-playbook-run-in-worktree/goal.md:87",

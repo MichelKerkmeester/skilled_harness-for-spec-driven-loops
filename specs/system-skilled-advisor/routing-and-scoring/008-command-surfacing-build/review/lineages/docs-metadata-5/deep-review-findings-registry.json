@@ -164,7 +164,7 @@
     {
       "findingId": "DM5-P2-006",
       "severity": "P2",
-      "title": "Generated leaf manifest skips the DSH hook README while listing its three siblings",
+      "title": "Generated leaf manifest skips the removed-cli hook README while listing its three siblings",
       "file": ".skilled/skills/system-skill-advisor/leaf-manifest.json",
       "line": 51,
       "description": "",

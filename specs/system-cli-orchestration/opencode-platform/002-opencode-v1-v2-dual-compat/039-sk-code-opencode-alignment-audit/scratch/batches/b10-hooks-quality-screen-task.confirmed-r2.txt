@@ -10,24 +10,24 @@
   fix: Convert string literals to single quotes, using double quotes only where escaping would otherwise be required.
 
 [b10-hooks-quality-screen-task-007] P2 .skilled/hooks/post-edit-quality/README.md:66 | EXPECTED-FIXED
-  finding: Both adapters deliver findings through the PostToolUse envelope, not plain stdout: `claude/claude-posttooluse.cjs:150-156` writes `hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: advisory }`, and `devin/post-edit-quality.cjs:149-155` writes the same shape. Only the Codex adapter prints plain stdout. The table tells operators Claude/Devin findings are transcript-only when the model actually receives them.
-  fix: Change the Claude and Devin delivery cells to "PostToolUse `hookSpecificOutput.additionalContext`" and keep plain stdout for Codex.
+  finding: Both adapters deliver findings through the PostToolUse envelope, not plain stdout: `claude/claude-posttooluse.cjs:150-156` writes `hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: advisory }`, and `removed-cli/post-edit-quality.cjs:149-155` writes the same shape. Only the Codex adapter prints plain stdout. The table tells operators Claude/removed-cli findings are transcript-only when the model actually receives them.
+  fix: Change the Claude and removed-cli delivery cells to "PostToolUse `hookSpecificOutput.additionalContext`" and keep plain stdout for Codex.
 
 [b10-hooks-quality-screen-task-008] P2 .skilled/hooks/post-edit-quality/README.md:127 | EXPECTED-FIXED
-  finding: The three CommonJS adapters also import `../../shared/hook-adapter-shared.cjs` (`claude/claude-posttooluse.cjs:34`, `codex/post-edit-quality.cjs:23`, `devin/post-edit-quality.cjs:24`), so the boundary list omits a shared dependency that every one of them uses to read stdin.
+  finding: The three CommonJS adapters also import `../../shared/hook-adapter-shared.cjs` (`claude/claude-posttooluse.cjs:34`, `codex/post-edit-quality.cjs:23`, `removed-cli/post-edit-quality.cjs:24`), so the boundary list omits a shared dependency that every one of them uses to read stdin.
   fix: Add `../../shared/hook-adapter-shared.cjs` to the CommonJS adapter import list, or say the adapters may import the shared stdin/flags helpers.
 
 [b10-hooks-quality-screen-task-009] P2 .skilled/hooks/post-edit-quality/codex/post-edit-quality.cjs:60 | HELD-FOR-OPERATOR (behaviour change, must stay unfixed)
   finding: The `const candidate =` OR-chain over `toolInput.file_path`, `toolInput.filePath` and `toolInput.path` selects the first truthy value, not the first string. A truthy non-string `file_path` (for example `123` or `{}`) masks a valid `filePath` or `path`, and `filePathsFrom` then falls through to `patchPaths` with the same OR-chain over `command`, `input` and `patch`, which also stops at a truthy non-string and returns `[]`, so no checker runs for the edited file. The task-dispatch adapters already use a first-non-blank-string helper for the same alias problem.
   fix: Add a first-non-blank-string helper and use it for `file_path`/`filePath`/`path` and for `command`/`input`/`patch`, so a malformed earlier field cannot mask a later valid one.
 
-[b10-hooks-quality-screen-task-010] P2 .skilled/hooks/post-edit-quality/devin/post-edit-quality.cjs:43 | HELD-FOR-OPERATOR (behaviour change, must stay unfixed)
+[b10-hooks-quality-screen-task-010] P2 .skilled/hooks/post-edit-quality/removed-cli/post-edit-quality.cjs:43 | HELD-FOR-OPERATOR (behaviour change, must stay unfixed)
   finding: `filePathFrom` uses an OR-chain over `toolInput.file_path`, `toolInput.filePath` and `toolInput.path` and then rejects a non-string. A truthy non-string `file_path` masks a valid `filePath` or `path`, the function returns `undefined`, and the adapter exits without checking the edit.
   fix: Use a first-non-blank-string helper for the three aliases, as the task-dispatch adapters do.
 
-[b10-hooks-quality-screen-task-011] P2 .skilled/hooks/post-edit-quality/devin/post-edit-quality.test.cjs:1 | EXPECTED-FIXED
-  finding: The file starts with `// Tests for the Devin ...` and carries no `MODULE:` or `COMPONENT:` marker, so the verifier reports `EXACT-HEADER` at line 1.
-  fix: Add the standard `MODULE:` divider header naming the Devin post-edit-quality tests.
+[b10-hooks-quality-screen-task-011] P2 .skilled/hooks/post-edit-quality/removed-cli/post-edit-quality.test.cjs:1 | EXPECTED-FIXED
+  finding: The file starts with `// Tests for the removed-cli ...` and carries no `MODULE:` or `COMPONENT:` marker, so the verifier reports `EXACT-HEADER` at line 1.
+  fix: Add the standard `MODULE:` divider header naming the removed-cli post-edit-quality tests.
 
 [b10-hooks-quality-screen-task-012] P1 .skilled/hooks/post-edit-quality/lib/post-edit-router.cjs:85 | HELD-FOR-OPERATOR (behaviour change, must stay unfixed)
   finding: `SECRET_PATTERN` requires a keyword followed by `:` or `=` and an unbroken 8+ character value. `Authorization: Bearer <token>` and bare `Bearer <token>` do not match because the value starts with the six-character scheme and a space, so the token is left intact. Observed: `redactSecrets('authorization: Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig')` returns the input unchanged, while `token: abcdefgh` is redacted. The README §2 line 56 says bearer and authorization assignments are redacted, and checker stdout is printed or logged through `truncateAndRedact`.
@@ -38,8 +38,8 @@
   fix: Convert string literals to single quotes, using double quotes only where escaping would otherwise be required.
 
 [b10-hooks-quality-screen-task-014] P1 .skilled/hooks/task-dispatch/README.md:38 | EXPECTED-FIXED
-  finding: On a reject, `evaluateDispatch` returns at `lib/dispatch-guard.cjs:547-549` (mode mismatch under the reject env) or `:567-569` (loop count under the reject-loop env) before pushing `detail` into `warnings`. The Claude and Devin adapters append only `result.warnings` (`claude/task-dispatch-guard.cjs:75-76`, `devin/task-dispatch-guard.cjs:76`), and the OpenCode plugin does the same, so a deny writes no WARN line; on a Check 1 reject, Check 2 never runs either. Only the Pi adapter logs `result.detail` on reject (`pi/task-dispatch-guard.ts:61`).
-  fix: Change only README.md: state what the code does today. A reject returns before its detail is added to warnings, so the Claude, Devin and OpenCode adapters write no WARN line for a reject and only the Pi adapter logs the reject detail; and Check 2 runs only when Check 1 does not reject. Do not change any code.
+  finding: On a reject, `evaluateDispatch` returns at `lib/dispatch-guard.cjs:547-549` (mode mismatch under the reject env) or `:567-569` (loop count under the reject-loop env) before pushing `detail` into `warnings`. The Claude and removed-cli adapters append only `result.warnings` (`claude/task-dispatch-guard.cjs:75-76`, `removed-cli/task-dispatch-guard.cjs:76`), and the OpenCode plugin does the same, so a deny writes no WARN line; on a Check 1 reject, Check 2 never runs either. Only the Pi adapter logs `result.detail` on reject (`pi/task-dispatch-guard.ts:61`).
+  fix: Change only README.md: state what the code does today. A reject returns before its detail is added to warnings, so the Claude, removed-cli and OpenCode adapters write no WARN line for a reject and only the Pi adapter logs the reject detail; and Check 2 runs only when Check 1 does not reject. Do not change any code.
 
 [b10-hooks-quality-screen-task-015] P2 .skilled/hooks/task-dispatch/claude/fable-subagent-guard.mjs:1 | EXPECTED-FIXED
   finding: The top comment is `// FABLE SUBAGENT GUARD (Claude PreToolUse, matcher: Task/Agent)` between dividers and carries no `MODULE:` or `COMPONENT:` marker, so the verifier reports `EXACT-HEADER` at line 1.
@@ -105,11 +105,11 @@
   finding: The tool-input conditional exceeds 100 characters.
   fix: Wrap the conditional across lines.
 
-[b10-hooks-quality-screen-task-N15] P2 .skilled/hooks/post-edit-quality/devin/post-edit-quality.cjs:106 | EXPECTED-FIXED
+[b10-hooks-quality-screen-task-N15] P2 .skilled/hooks/post-edit-quality/removed-cli/post-edit-quality.cjs:106 | EXPECTED-FIXED
   finding: The tool-input conditional exceeds 100 characters.
   fix: Wrap the conditional across lines.
 
-[b10-hooks-quality-screen-task-N16] P2 .skilled/hooks/post-edit-quality/devin/post-edit-quality.test.cjs:93 | EXPECTED-FIXED
+[b10-hooks-quality-screen-task-N16] P2 .skilled/hooks/post-edit-quality/removed-cli/post-edit-quality.test.cjs:93 | EXPECTED-FIXED
   finding: The context extraction expression exceeds 100 characters.
   fix: Wrap the expression across lines.
 
@@ -117,7 +117,7 @@
   finding: Several executable expressions, including this retention calculation, exceed 100 characters.
   fix: Break the expressions across lines.
 
-[b10-hooks-quality-screen-task-N18] P2 .skilled/hooks/task-dispatch/devin/task-dispatch-guard.cjs:67 | EXPECTED-FIXED
+[b10-hooks-quality-screen-task-N18] P2 .skilled/hooks/task-dispatch/removed-cli/task-dispatch-guard.cjs:67 | EXPECTED-FIXED
   finding: The `firstNonBlankString` call exceeds 100 characters.
   fix: Wrap the arguments across lines.
 

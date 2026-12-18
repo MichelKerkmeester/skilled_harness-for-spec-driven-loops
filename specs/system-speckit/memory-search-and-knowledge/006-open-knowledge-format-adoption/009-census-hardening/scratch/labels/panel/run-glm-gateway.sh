@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GLM 5.3 Flash max on cli-pi through LLM Gateway, one row per call, five calls at a time.
-# Used after the cli-devin quota ran out; same model, same brief, same single-row files.
+# Used after the removed-cli quota ran out; same model, same brief, same single-row files.
 P="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$TMPDIR/panel-empty-glm"; cd "$TMPDIR/panel-empty-glm" || exit 1
 run(){ b=$1; s=$(date +%s)

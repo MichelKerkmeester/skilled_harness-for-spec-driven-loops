@@ -28,8 +28,8 @@ index 8b5d0e61201..a2a4b54356e 100644
  | **Gate 1 trigger lookup** | a committed index over author-declared `trigger_phrases`, answered from a cold Node process with no service running |
  | **Free-text retrieval** | literal ripgrep recipes scoped by track and packet, ordered by a caller-side ranking tuple |
  | **Continuity** | the `handover.md` then `_memory.continuity` then packet-docs ladder, written by `generate-context.js` |
--| **Session relaunch** | Ships off until `SYSTEM_SESSION_RELAUNCH_ENABLED` turns it on, or a runtime's own `SYSTEM_SESSION_RELAUNCH_<RUNTIME>_ENABLED` turns it on or off for that runtime. `skilled-loop` (`.skilled/bin/`) then relaunches a near-limit session in a fresh runtime in the same terminal, on its own for Claude Code, Codex, Pi, OpenCode and Hermes and through `/speckit:handoff` for Cursor and Devin: the handoff note links to the bound packet, `/speckit:save` runs before the hop and `/speckit:resume` after the claim, while the seed carries the session's Gate 3 answer. Inside the loop the nudge asks for a hop, and outside it only for a note the session keeps through compaction. Sourcing `.skilled/bin/skilled-loop-shell.sh` from the shell profile starts every interactive runtime under it, also in a repository that links `.skilled`. Every hop also adds a line to a gitignored hop history that `session-relaunch.cjs history` and `/doctor:setup` show. Its handoff note is gitignored runtime state for the next session, not the packet's `handover.md` ([`/speckit:handoff`](../../commands/speckit/handoff.md), [session-relaunch](../../hooks/session-relaunch/README.md)) |
--| **Decision capture** | answers you give to the AI's questions are queued per project under `.skilled/skills/.state/decision-capture/` by the Claude Code, Pi, OpenCode and Devin adapters, and the save-time sweeps add Codex and anything a live path missed. A full-auto `/speckit:save` writes each one into the bound packet's `decision-record.md`, offers a plain-chat answer only with its evidence and after you confirm it, and leaves process questions out. `SYSTEM_DECISION_CAPTURE_DISABLED=1` turns it off ([hooks README](../../hooks/README.md), [save workflow](references/memory/save-workflow.md)) |
+-| **Session relaunch** | Ships off until `SYSTEM_SESSION_RELAUNCH_ENABLED` turns it on, or a runtime's own `SYSTEM_SESSION_RELAUNCH_<RUNTIME>_ENABLED` turns it on or off for that runtime. `skilled-loop` (`.skilled/bin/`) then relaunches a near-limit session in a fresh runtime in the same terminal, on its own for Claude Code, Codex, Pi, OpenCode and Hermes and through `/speckit:handoff` for Cursor and removed-cli: the handoff note links to the bound packet, `/speckit:save` runs before the hop and `/speckit:resume` after the claim, while the seed carries the session's Gate 3 answer. Inside the loop the nudge asks for a hop, and outside it only for a note the session keeps through compaction. Sourcing `.skilled/bin/skilled-loop-shell.sh` from the shell profile starts every interactive runtime under it, also in a repository that links `.skilled`. Every hop also adds a line to a gitignored hop history that `session-relaunch.cjs history` and `/doctor:setup` show. Its handoff note is gitignored runtime state for the next session, not the packet's `handover.md` ([`/speckit:handoff`](../../commands/speckit/handoff.md), [session-relaunch](../../hooks/session-relaunch/README.md)) |
+-| **Decision capture** | answers you give to the AI's questions are queued per project under `.skilled/skills/.state/decision-capture/` by the Claude Code, Pi, OpenCode and removed-cli adapters, and the save-time sweeps add Codex and anything a live path missed. A full-auto `/speckit:save` writes each one into the bound packet's `decision-record.md`, offers a plain-chat answer only with its evidence and after you confirm it, and leaves process questions out. `SYSTEM_DECISION_CAPTURE_DISABLED=1` turns it off ([hooks README](../../hooks/README.md), [save workflow](references/memory/save-workflow.md)) |
 +| **Session relaunch** | Relaunches a near-limit session in a fresh runtime in the same terminal, gated per runtime and carrying a handoff note |
 +| **Decision capture** | Queues the answers you give to the AI's questions and writes them into the bound packet's `decision-record.md` on a full-auto save |
  | **Declared loss** | semantic paraphrase, vector and BM25 fusion, decay, access tracking, session dedup and causal traversal are retired with no successor |
@@ -37,7 +37,7 @@ index 8b5d0e61201..a2a4b54356e 100644
 +**Session relaunch**
 +
 +- Ships off until `SYSTEM_SESSION_RELAUNCH_ENABLED` turns it on, or a runtime's own `SYSTEM_SESSION_RELAUNCH_<RUNTIME>_ENABLED` turns it on or off for that runtime.
-+- `skilled-loop` (`.skilled/bin/`) then relaunches a near-limit session in a fresh runtime in the same terminal, on its own for Claude Code, Codex, Pi, OpenCode and Hermes and through `/speckit:handoff` for Cursor and Devin: the handoff note links to the bound packet, `/speckit:save` runs before the hop and `/speckit:resume` after the claim, while the seed carries the session's Gate 3 answer.
++- `skilled-loop` (`.skilled/bin/`) then relaunches a near-limit session in a fresh runtime in the same terminal, on its own for Claude Code, Codex, Pi, OpenCode and Hermes and through `/speckit:handoff` for Cursor and removed-cli: the handoff note links to the bound packet, `/speckit:save` runs before the hop and `/speckit:resume` after the claim, while the seed carries the session's Gate 3 answer.
 +- Inside the loop the nudge asks for a hop, and outside it only for a note the session keeps through compaction.
 +- Sourcing `.skilled/bin/skilled-loop-shell.sh` from the shell profile starts every interactive runtime under it, also in a repository that links `.skilled`.
 +- Every hop also adds a line to a gitignored hop history that `session-relaunch.cjs history` and `/doctor:setup` show.
@@ -45,7 +45,7 @@ index 8b5d0e61201..a2a4b54356e 100644
 +
 +**Decision capture**
 +
-+- Answers you give to the AI's questions are queued per project under `.skilled/skills/.state/decision-capture/` by the Claude Code, Pi, OpenCode and Devin adapters, and the save-time sweeps add Codex and anything a live path missed.
++- Answers you give to the AI's questions are queued per project under `.skilled/skills/.state/decision-capture/` by the Claude Code, Pi, OpenCode and removed-cli adapters, and the save-time sweeps add Codex and anything a live path missed.
 +- A full-auto `/speckit:save` writes each one into the bound packet's `decision-record.md`, offers a plain-chat answer only with its evidence and after you confirm it, and leaves process questions out.
 +- `SYSTEM_DECISION_CAPTURE_DISABLED=1` turns it off ([hooks README](../../hooks/README.md), [save workflow](references/memory/save-workflow.md)).
 +
@@ -472,7 +472,7 @@ index 5cdb8dae41e..54841d27232 100644
  
  # Memory Handback Protocol (cli-* family)
  
--When a calling AI delegates to one of the seven cli-* skills and needs to preserve the resulting session context, the agent runs the same 7-step procedure below. Four prompt templates include both `<!-- MEMORY_HANDBACK_START -->` and `<!-- MEMORY_HANDBACK_END -->`: cli-claude-code, cli-codex, cli-devin, and cli-opencode. The other three do not. Section 4 maps each packet reference to its actual template section and marker status.
+-When a calling AI delegates to one of the seven cli-* skills and needs to preserve the resulting session context, the agent runs the same 7-step procedure below. Four prompt templates include both `<!-- MEMORY_HANDBACK_START -->` and `<!-- MEMORY_HANDBACK_END -->`: cli-claude-code, cli-codex, removed-cli, and cli-opencode. The other three do not. Section 4 maps each packet reference to its actual template section and marker status.
 +Use this procedure to preserve session context after a cli-* delegation.
  
  ---
@@ -487,7 +487,7 @@ index 5cdb8dae41e..54841d27232 100644
 +
 +- Use when a calling AI delegates to one of the seven cli-* skills and needs to preserve the resulting session context.
 +
-+Four prompt templates include both `<!-- MEMORY_HANDBACK_START -->` and `<!-- MEMORY_HANDBACK_END -->`: cli-claude-code, cli-codex, cli-devin, and cli-opencode. The other three do not. Section 4 maps each packet reference to its actual template section and marker status.
++Four prompt templates include both `<!-- MEMORY_HANDBACK_START -->` and `<!-- MEMORY_HANDBACK_END -->`: cli-claude-code, cli-codex, removed-cli, and cli-opencode. The other three do not. Section 4 maps each packet reference to its actual template section and marker status.
 +
  ---
  
@@ -607,7 +607,7 @@ index ad27d8bff21..3ce4f13eaed 100644
  
  ## 1. OVERVIEW
  
--The maintained native hook source set is `system-spec-kit/runtime/hooks/{claude,codex,cursor,devin,pi}/` plus the OpenCode spec-gate adapter `runtime/hooks/opencode/system-spec-gate.js`, with compiled twins under `system-spec-kit/runtime/dist/hooks/` for the TypeScript adapters. OpenCode prompt-time advisor delivery is the plugin, which spawns the advisor CLI, not a source-hook tree.
+-The maintained native hook source set is `system-spec-kit/runtime/hooks/{claude,codex,cursor,removed-cli,pi}/` plus the OpenCode spec-gate adapter `runtime/hooks/opencode/system-spec-gate.js`, with compiled twins under `system-spec-kit/runtime/dist/hooks/` for the TypeScript adapters. OpenCode prompt-time advisor delivery is the plugin, which spawns the advisor CLI, not a source-hook tree.
 +### Purpose
  
  Prompt delivery, startup wiring, compaction, and shutdown handling differ by runtime, but all adapters use the same retrieval primitives and fail-open recovery path.
@@ -616,7 +616,7 @@ index ad27d8bff21..3ce4f13eaed 100644
 +
 +- Use when inspecting a runtime's hook registration or lifecycle behavior.
 +
-+The maintained native hook source set is `system-spec-kit/runtime/hooks/{claude,codex,cursor,devin,pi}/` plus the OpenCode spec-gate adapter `runtime/hooks/opencode/system-spec-gate.js`, with compiled twins under `system-spec-kit/runtime/dist/hooks/` for the TypeScript adapters. OpenCode prompt-time advisor delivery is the plugin, which spawns the advisor CLI, not a source-hook tree.
++The maintained native hook source set is `system-spec-kit/runtime/hooks/{claude,codex,cursor,removed-cli,pi}/` plus the OpenCode spec-gate adapter `runtime/hooks/opencode/system-spec-gate.js`, with compiled twins under `system-spec-kit/runtime/dist/hooks/` for the TypeScript adapters. OpenCode prompt-time advisor delivery is the plugin, which spawns the advisor CLI, not a source-hook tree.
 +
  ---
  
@@ -625,13 +625,13 @@ index ad27d8bff21..3ce4f13eaed 100644
  
  ### Goal transport
  
--The session goal rides the same hook surfaces. The bound packet's `goal.md` is the directive; each runtime injects the objective slice built from it and appends a one-line resend reminder while the operator copy is behind the file. OpenCode injects through `.opencode/plugins/opencode-goal.js` (`experimental.chat.system.transform`, tools `opencode_goal` with `bind`, `resent`, `packet` and `opencode_goal_status`). Pi injects on `input` and `session_start` through `.skilled/hooks/goal/pi/goal-context.ts` and manages through `/goal-pi`. Cursor injects on `sessionStart` through `.skilled/hooks/goal/cursor/goal-inject.mjs` and answers only a session-free packet read. Devin injects on `SessionStart` and `UserPromptSubmit` through `.skilled/hooks/goal/devin/goal-inject.mjs`. Claude Code and Codex keep their native host goal command; the speckit workflows hand them the parent's chat slice to set, as section 4 of `sk-create-goal`'s `references/budget-and-handoff.md` defines it. The model, the actions and the state layout are in `.skilled/hooks/goal/README.md`.
+-The session goal rides the same hook surfaces. The bound packet's `goal.md` is the directive; each runtime injects the objective slice built from it and appends a one-line resend reminder while the operator copy is behind the file. OpenCode injects through `.opencode/plugins/opencode-goal.js` (`experimental.chat.system.transform`, tools `opencode_goal` with `bind`, `resent`, `packet` and `opencode_goal_status`). Pi injects on `input` and `session_start` through `.skilled/hooks/goal/pi/goal-context.ts` and manages through `/goal-pi`. Cursor injects on `sessionStart` through `.skilled/hooks/goal/cursor/goal-inject.mjs` and answers only a session-free packet read. removed-cli injects on `SessionStart` and `UserPromptSubmit` through `.skilled/hooks/goal/removed-cli/goal-inject.mjs`. Claude Code and Codex keep their native host goal command; the speckit workflows hand them the parent's chat slice to set, as section 4 of `sk-create-goal`'s `references/budget-and-handoff.md` defines it. The model, the actions and the state layout are in `.skilled/hooks/goal/README.md`.
 +The session goal rides the same hook surfaces. The bound packet's `goal.md` is the directive; each runtime injects the objective slice built from it and appends a one-line resend reminder while the operator copy is behind the file.
 +
 +- OpenCode injects through `.opencode/plugins/opencode-goal.js` (`experimental.chat.system.transform`, tools `opencode_goal` with `bind`, `resent`, `packet` and `opencode_goal_status`).
 +- Pi injects on `input` and `session_start` through `.skilled/hooks/goal/pi/goal-context.ts` and manages through `/goal-pi`.
 +- Cursor injects on `sessionStart` through `.skilled/hooks/goal/cursor/goal-inject.mjs` and answers only a session-free packet read.
-+- Devin injects on `SessionStart` and `UserPromptSubmit` through `.skilled/hooks/goal/devin/goal-inject.mjs`.
++- removed-cli injects on `SessionStart` and `UserPromptSubmit` through `.skilled/hooks/goal/removed-cli/goal-inject.mjs`.
 +- Claude Code and Codex keep their native host goal command; the speckit workflows hand them the parent's chat slice to set, as section 4 of `sk-create-goal`'s `references/budget-and-handoff.md` defines it.
 +- The model, the actions and the state layout are in `.skilled/hooks/goal/README.md`.
  
@@ -945,9 +945,9 @@ index b102b06581b..dd2b6060ec3 100644
  
  ### Operator Decisions
  
--A `--full-auto` save writes each `operatorDecisions` entry (or `operator_decisions`) into the target packet's `decision-record.md`. A plan-only save lists the entries and writes nothing. On Claude, `.skilled/hooks/decision-capture/bin/sweep-transcript.mjs` prints the answers waiting for a record, each with its `sourceKey`. On OpenCode, Devin, Codex and Pi, `sweep-opencode.mjs`, `sweep-devin.mjs`, `sweep-codex.mjs` and `sweep-pi.mjs` in the same folder do the same from the runtime's stored session. Every sweep also prints chat candidates, through the shared detector in `lib/chat-questions.mjs`. Each candidate carries a deterministic `evidence` object: `questionType`, `optionMatch`, `contentOverlap`, `imperativeOpening` and `topicShift`. Read it before judging whether the reply answers the question; it informs the judgment and never replaces it, and `optionMatch: not_applicable` is no evidence against an answer.
+-A `--full-auto` save writes each `operatorDecisions` entry (or `operator_decisions`) into the target packet's `decision-record.md`. A plan-only save lists the entries and writes nothing. On Claude, `.skilled/hooks/decision-capture/bin/sweep-transcript.mjs` prints the answers waiting for a record, each with its `sourceKey`. On OpenCode, removed-cli, Codex and Pi, `sweep-opencode.mjs`, `sweep-removed-cli.mjs`, `sweep-codex.mjs` and `sweep-pi.mjs` in the same folder do the same from the runtime's stored session. Every sweep also prints chat candidates, through the shared detector in `lib/chat-questions.mjs`. Each candidate carries a deterministic `evidence` object: `questionType`, `optionMatch`, `contentOverlap`, `imperativeOpening` and `topicShift`. Read it before judging whether the reply answers the question; it informs the judgment and never replaces it, and `optionMatch: not_applicable` is no evidence against an answer.
 +- **Save-mode behavior:** A `--full-auto` save writes each `operatorDecisions` entry (or `operator_decisions`) into the target packet's `decision-record.md`. A plan-only save lists the entries and writes nothing.
-+- **Sweep commands by runtime:** On Claude, `.skilled/hooks/decision-capture/bin/sweep-transcript.mjs` prints the answers waiting for a record, each with its `sourceKey`. On OpenCode, Devin, Codex and Pi, `sweep-opencode.mjs`, `sweep-devin.mjs`, `sweep-codex.mjs` and `sweep-pi.mjs` in the same folder do the same from the runtime's stored session. Every sweep also prints chat candidates, through the shared detector in `lib/chat-questions.mjs`.
++- **Sweep commands by runtime:** On Claude, `.skilled/hooks/decision-capture/bin/sweep-transcript.mjs` prints the answers waiting for a record, each with its `sourceKey`. On OpenCode, removed-cli, Codex and Pi, `sweep-opencode.mjs`, `sweep-removed-cli.mjs`, `sweep-codex.mjs` and `sweep-pi.mjs` in the same folder do the same from the runtime's stored session. Every sweep also prints chat candidates, through the shared detector in `lib/chat-questions.mjs`.
 +- **Evidence fields and their use:** Each candidate carries a deterministic `evidence` object: `questionType`, `optionMatch`, `contentOverlap`, `imperativeOpening` and `topicShift`. Read it before judging whether the reply answers the question; it informs the judgment and never replaces it, and `optionMatch: not_applicable` is no evidence against an answer.
  
  | Field        | Type   | Required | Description |

@@ -9,17 +9,17 @@
     "signal": null,
     "stdout": ""
   },
-  "empty hooks/devin/completion-evidence-stop.cjs": {
+  "empty hooks/removed-cli/completion-evidence-stop.cjs": {
     "code": 0,
     "signal": null,
     "stdout": ""
   },
-  "empty hooks/devin/post-compaction.cjs": {
+  "empty hooks/removed-cli/post-compaction.cjs": {
     "code": 0,
     "signal": null,
     "stdout": ""
   },
-  "empty hooks/devin/permission-request-policy.mjs": {
+  "empty hooks/removed-cli/permission-request-policy.mjs": {
     "code": 0,
     "signal": null,
     "stdout": "{\"decision\":\"block\",\"reason\":\"Permission denied: request payload is not valid JSON.\",\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Permission denied: request payload is not valid JSON.\"}}"
@@ -54,7 +54,7 @@
     "signal": null,
     "stdout": "{\"permission\":\"allow\"}"
   },
-  "empty hooks/devin/spec-gate-enforce.mjs": {
+  "empty hooks/removed-cli/spec-gate-enforce.mjs": {
     "code": 0,
     "signal": null,
     "stdout": ""
@@ -74,7 +74,7 @@
     "signal": null,
     "stdout": "{\"permission\":\"allow\"}"
   },
-  "empty hooks/devin/spec-gate-classify.mjs": {
+  "empty hooks/removed-cli/spec-gate-classify.mjs": {
     "code": 0,
     "signal": null,
     "stdout": ""
@@ -144,17 +144,17 @@
     "signal": null,
     "stdout": "{\"permission\":\"allow\"}"
   },
-  "empty dist/hooks/devin/session-start.js": {
+  "empty dist/hooks/removed-cli/session-start.js": {
     "code": 0,
     "signal": null,
     "stdout": ""
   },
-  "empty dist/hooks/devin/session-stop.js": {
+  "empty dist/hooks/removed-cli/session-stop.js": {
     "code": 0,
     "signal": null,
     "stdout": ""
   },
-  "empty dist/hooks/devin/user-prompt-submit.js": {
+  "empty dist/hooks/removed-cli/user-prompt-submit.js": {
     "code": 0,
     "signal": null,
     "stdout": ""
@@ -169,17 +169,17 @@
     "signal": null,
     "stdout": ""
   },
-  "invalid hooks/devin/completion-evidence-stop.cjs": {
+  "invalid hooks/removed-cli/completion-evidence-stop.cjs": {
     "code": 0,
     "signal": null,
     "stdout": ""
   },
-  "invalid hooks/devin/post-compaction.cjs": {
+  "invalid hooks/removed-cli/post-compaction.cjs": {
     "code": 0,
     "signal": null,
     "stdout": ""
   },
-  "invalid hooks/devin/permission-request-policy.mjs": {
+  "invalid hooks/removed-cli/permission-request-policy.mjs": {
     "code": 0,
     "signal": null,
     "stdout": "{\"decision\":\"block\",\"reason\":\"Permission denied: request payload is not valid JSON.\",\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Permission denied: request payload is not valid JSON.\"}}"
@@ -214,7 +214,7 @@
     "signal": null,
     "stdout": "{\"permission\":\"allow\"}"
   },
-  "invalid hooks/devin/spec-gate-enforce.mjs": {
+  "invalid hooks/removed-cli/spec-gate-enforce.mjs": {
     "code": 0,
     "signal": null,
     "stdout": ""
@@ -234,7 +234,7 @@
     "signal": null,
     "stdout": "{\"permission\":\"allow\"}"
   },
-  "invalid hooks/devin/spec-gate-classify.mjs": {
+  "invalid hooks/removed-cli/spec-gate-classify.mjs": {
     "code": 0,
     "signal": null,
     "stdout": ""
@@ -304,17 +304,17 @@
     "signal": null,
     "stdout": "{\"permission\":\"allow\"}"
   },
-  "invalid dist/hooks/devin/session-start.js": {
+  "invalid dist/hooks/removed-cli/session-start.js": {
     "code": 0,
     "signal": null,
     "stdout": ""
   },
-  "invalid dist/hooks/devin/session-stop.js": {
+  "invalid dist/hooks/removed-cli/session-stop.js": {
     "code": 0,
     "signal": null,
     "stdout": ""
   },
-  "invalid dist/hooks/devin/user-prompt-submit.js": {
+  "invalid dist/hooks/removed-cli/user-prompt-submit.js": {
     "code": 0,
     "signal": null,
     "stdout": ""

@@ -34,7 +34,7 @@
       "rerun_command": null
     },
     {
-      "label": "devin",
+      "label": "removed-cli",
       "status": "succeeded",
       "failure_class": null,
       "exit_code": 0,
@@ -45,7 +45,7 @@
     "total": null,
     "by_lineage": {
       "codex": null,
-      "devin": null
+      "removed-cli": null
     }
   }
 }

@@ -72,7 +72,7 @@ term_refs() {
 }
 ADV=.skilled/skills/system-skill-advisor/runtime
 VIS=.skilled/skills/sk-vision/vision-runtime
-DB=$HOME/.local/share/devin/cli/sessions.db
+DB=$HOME/.local/share/removed-cli/cli/sessions.db
 GREP=/usr/bin/grep
 ROUND_BUDGET=900
 

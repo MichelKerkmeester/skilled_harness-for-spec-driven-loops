@@ -44,7 +44,7 @@
       ".codex/",
       ".hermes/",
       ".cursor/",
-      ".devin/",
+      ".removed-cli/",
       "AGENTS.md",
       "REPO RULES.md",
       "git index/refs/staging: no git write, checkout, or commit commands"

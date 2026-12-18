@@ -29,7 +29,7 @@ After each iteration's gateway append, run the workflow's step_reduce_state redu
 node .skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs specs/sk-code/018-frontend-upstream-proposals/010-reference-readability-research --artifact-dir specs/sk-code/018-frontend-upstream-proposals/010-reference-readability-research/research/lineages/luna
 It writes the lineage registry, dashboard, and strategy the merge reads; skipping it leaves the lineage merged with unverified provenance.
 NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no
-'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.
+'opencode run', no 'removed-cli', no 'removed-cli', no 'pi', no 'claude', no Task/agent dispatch.
 The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this
 process: treat them as done and run the iteration inline. A nested dispatch is a failure of
 this lineage, not a way to run it.
@@ -2618,7 +2618,7 @@ Do not invoke the same CLI from within itself, and do not assume auth propagates
 
 The seven executor kinds are owned by `runtime/lib/deep-loop/executor-config.ts`.
 The inline research YAML carries branches for `native`, `cli-claude-code`, `cli-opencode` and `cli-codex`.
-`cli-cursor`, `cli-devin` and `cli-pi` are handled by the shared fan-out adapters.
+`removed-cli`, `removed-cli` and `cli-pi` are handled by the shared fan-out adapters.
 Flag compatibility remains in [loop-protocol.md §3](references/protocol/loop-protocol.md).
 
 Executor invariants:
@@ -3869,7 +3869,7 @@ P0 blocks, P1 requires completion or approved deferral, and P2 is optional. Code
 .skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:121:The runtime supports three lineage modes today. `fork` and `completed-continue` were described in earlier drafts but have no workflow wiring in this release, so they MUST NOT be exposed to operators. If the long-form lineage feature is picked up later it will arrive with first-class event emission, reducer ancestry handling, and replay fixtures; until then treat the contract below as canonical.
 .skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:179:If the legal-stop decision tree returns `blocked`, the workflow MUST append the `blocked_stop` JSONL event before continuing. Reducers and dashboards consume the persisted event; they must not infer blocked-stop state solely from prose logs.
 .skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:232:When every candidate is suppressed, the auto workflow halts for operator input. In a ledger-backed run the operator records the `idea_rejected_removed` or `idea_rejected_reset` row through the append gateway (`append-mode-event.cjs --mode research --run-directory <artifact dir> --event-json <row file>`), never by editing the state log, which the next projection replaces. The row shapes and the full command are in `../state/state-jsonl.md` section 7.
-.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:278:- `cli-claude-code` (spec 019): `claude -p "$(cat prompt)" --model X --permission-mode acceptEdits --output-format text` with optional `--effort Y`. Default permission-mode is `plan` (read-only); we override to `acceptEdits` so iteration writes succeed. The inline workflow branches are not the complete schema: `cli-codex` is also an inline branch, while `cli-cursor`, `cli-devin`, `cli-pi`, and `cli-hermes` use the shared fan-out adapters; the executor-kind authority is `runtime/lib/deep-loop/executor-config.ts` (`EXECUTOR_KINDS`).
+.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:278:- `cli-claude-code` (spec 019): `claude -p "$(cat prompt)" --model X --permission-mode acceptEdits --output-format text` with optional `--effort Y`. Default permission-mode is `plan` (read-only); we override to `acceptEdits` so iteration writes succeed. The inline workflow branches are not the complete schema: `cli-codex` is also an inline branch, while `removed-cli`, `removed-cli`, `cli-pi`, and `cli-hermes` use the shared fan-out adapters; the executor-kind authority is `runtime/lib/deep-loop/executor-config.ts` (`EXECUTOR_KINDS`).
 .skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:432:An optional parallel execution concept for research topics with multiple independent questions. Treat this as reference guidance only; the live workflow remains sequential and does **not** emit wave-specific JSONL events or routing today.
 .skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:536:Compile all iteration findings into final research/research.md. The synthesis workflow owns the canonical `research/research.md` output.
 .skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:574:2. **No extra indexing step in the live contract**: `generate-context.js` is the supported save boundary for this workflow

@@ -521,8 +521,8 @@ tests/generate-context-help.vitest.ts > generate-context --runtime > accepts the
 tests/generate-context-help.vitest.ts > generate-context --runtime > accepts the known runtime slug codex
 tests/generate-context-help.vitest.ts > generate-context --runtime > accepts the known runtime slug opencode
 tests/generate-context-help.vitest.ts > generate-context --runtime > accepts the known runtime slug pi
-tests/generate-context-help.vitest.ts > generate-context --runtime > accepts the known runtime slug devin
-tests/generate-context-help.vitest.ts > generate-context --runtime > accepts the known runtime slug dsh
+tests/generate-context-help.vitest.ts > generate-context --runtime > accepts the known runtime slug removed-cli
+tests/generate-context-help.vitest.ts > generate-context --runtime > accepts the known runtime slug removed-cli
 tests/generate-context-help.vitest.ts > generate-context --runtime > accepts the known runtime slug cursor
 tests/generate-context-help.vitest.ts > generate-context --runtime > rejects an unknown runtime through the argument-error path
 tests/generate-context-help.vitest.ts > generate-context --runtime > rejects a missing runtime value
@@ -823,7 +823,7 @@ tests/hook-registration-sync.vitest.ts > sync-hook-registrations.cjs > reports a
 tests/hook-registration-sync.vitest.ts > sync-hook-registrations.cjs > reports a Pi extension the registry names but the directory does not carry
 tests/hook-registration-sync.vitest.ts > sync-hook-registrations.cjs > renders each runtime in its own wrapper dialect from one binding
 tests/hook-registration-sync.vitest.ts > sync-hook-registrations.cjs > detaches a background binding on Cursor the way the project-dir runtimes do
-tests/hook-registration-sync.vitest.ts > sync-hook-registrations.cjs > Devin edit-path bindings also match write
+tests/hook-registration-sync.vitest.ts > sync-hook-registrations.cjs > removed-cli edit-path bindings also match write
 tests/host-trigger-index.vitest.ts > isHostRepository > treats a real .skilled directory in the root as the framework checkout
 tests/host-trigger-index.vitest.ts > isHostRepository > returns false for this repository, which carries the source tree itself
 tests/host-trigger-index.vitest.ts > isHostRepository > treats a .skilled entry resolving outside the root as a host
@@ -1650,9 +1650,9 @@ tests/save-continuity-write.vitest.ts > save writer continuity write > stamps a 
 tests/save-continuity-write.vitest.ts > save writer continuity write > stamps a completed leaf before the graph refresh, so the graph fingerprint matches
 tests/save-continuity-write.vitest.ts > save writer session_ref > mints exactly the six pointer keys from the explicit inputs
 tests/save-continuity-write.vitest.ts > save writer session_ref > mints the canonical claude locator kind directly
-tests/save-continuity-write.vitest.ts > save writer session_ref > mints the canonical devin locator kind directly
+tests/save-continuity-write.vitest.ts > save writer session_ref > mints the canonical removed-cli locator kind directly
 tests/save-continuity-write.vitest.ts > save writer session_ref > mints the canonical pi locator kind directly
-tests/save-continuity-write.vitest.ts > save writer session_ref > mints the canonical dsh locator kind directly
+tests/save-continuity-write.vitest.ts > save writer session_ref > mints the canonical removed-cli locator kind directly
 tests/save-continuity-write.vitest.ts > save writer session_ref > carries the stored pointer on a later save that cannot mint a new one
 tests/save-continuity-write.vitest.ts > save writer session_ref > writes no pointer on a plan-only save
 tests/save-continuity-write.vitest.ts > save writer session_ref > writes no pointer on a hybrid save

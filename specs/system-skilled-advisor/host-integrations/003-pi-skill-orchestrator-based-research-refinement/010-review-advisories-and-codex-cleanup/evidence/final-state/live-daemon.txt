@@ -12,8 +12,8 @@ fixes present in that dist: --prompt-stdin in handlers/advisor-recommend.js x3, 
   runtime=pi | Invalid arguments for advisor_validate: advisor_validate.outcomeEvents[0].outcome must be one of: accepted, corrected, ignored
   runtime=codex | Invalid arguments for advisor_validate: advisor_validate.outcomeEvents[0].outcome must be one of: accepted, corrected, ignored
   runtime=cursor | Invalid arguments for advisor_validate: advisor_validate.outcomeEvents[0].outcome must be one of: accepted, corrected, ignored
-  runtime=devin | Invalid arguments for advisor_validate: advisor_validate.outcomeEvents[0].outcome must be one of: accepted, corrected, ignored
-  runtime=bogus | Invalid arguments for advisor_validate: advisor_validate.outcomeEvents[0].runtime must be one of: claude, copilot, opencode, pi, codex, cursor, devin
+  runtime=removed-cli | Invalid arguments for advisor_validate: advisor_validate.outcomeEvents[0].outcome must be one of: accepted, corrected, ignored
+  runtime=bogus | Invalid arguments for advisor_validate: advisor_validate.outcomeEvents[0].runtime must be one of: claude, copilot, opencode, pi, codex, cursor, removed-cli
 
 # metrics directory and the log the final Codex run wrote:
   drwx------ $TMPDIR/speckit-skill-advisor-metrics

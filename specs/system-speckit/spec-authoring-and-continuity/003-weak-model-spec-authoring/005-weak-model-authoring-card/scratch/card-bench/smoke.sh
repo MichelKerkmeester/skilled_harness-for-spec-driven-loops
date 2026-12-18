@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: smoke.sh <run number>
-# One Level 1 smoke run of the authoring card on cli-devin swe-2-max, measured with the five
+# One Level 1 smoke run of the authoring card on removed-cli swe-2-max, measured with the five
 # status-diff and validator commands. Exit 2 = track existed before the run, exit 3 = rate-limit reply.
 WT=/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/217-weak-model-spec-authoring
 cd "$WT" || exit 1
@@ -25,7 +25,7 @@ mkdir -p $PHASE/scratch/briefs && cp "$B/brief-$N.txt" "$PHASE/scratch/briefs/T0
 git -c core.fsmonitor=false status --porcelain > "$B/status-before-$N.txt"
 ( git -c core.fsmonitor=false diff HEAD -- .skilled; git -c core.fsmonitor=false ls-files -o --exclude-standard -- .skilled ) | shasum -a 256 > "$B/skilled-hash-before-$N.txt"
 T0=$(date +%s); echo "$T0" > "$R/T012-$N.t0"
-AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 devin -p --model swe-2-max --permission-mode dangerous -- "$PROMPT" \
+AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 removed-cli -p --model swe-2-max --permission-mode dangerous -- "$PROMPT" \
   </dev/null > "$R/T012-$N.txt" 2> "$R/T012-$N.err" &
 PID=$!
 ( sleep 2700; kill -9 $PID 2>/dev/null ) & WD=$!

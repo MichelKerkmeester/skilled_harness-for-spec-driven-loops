@@ -2214,7 +2214,7 @@
       "original_recommendation": "Replace scalar P0/P1/P2 storage with factored impact, confidence, action, evidence_kind, reachability, and lifecycle fields; retain P0/P1/P2 only as a derived presentation projection. Add scoped suppression-memory events with previewed blast radius, expiry/invalidation conditions, and sampled shadow audits.",
       "original_target": "deep-review + runtime/dedup-novelty + runtime/gauges-observability",
       "source_rationale": "It separates dangerous-but-unverified hypotheses from confirmed blockers and turns repeated adjudication into controlled institutional knowledge.",
-      "source_evidence": "https://docs.devin.ai/work-with-devin/devin-review ; https://semgrep.dev/blog/2025/making-zero-false-positive-sast-a-reality-with-ai-powered-memory/",
+      "source_evidence": "https://docs.removed-cli.ai/work-with-removed-cli/removed-cli-review ; https://semgrep.dev/blog/2025/making-zero-false-positive-sast-a-reality-with-ai-powered-memory/",
       "source_effort": "M",
       "source_impact": "high",
       "source_thread": null,

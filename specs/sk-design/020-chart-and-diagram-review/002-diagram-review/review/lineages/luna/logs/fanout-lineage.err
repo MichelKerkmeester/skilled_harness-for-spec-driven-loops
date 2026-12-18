@@ -16,7 +16,7 @@ EXECUTION MODE (read this first): THIS process is the executor for EVERY iterati
 Perform each iteration yourself in THIS session — read the sources, then write the iteration
 file, its delta, the state record, and the synthesis directly into the lineage directory below.
 NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no
-'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.
+'opencode run', no 'removed-cli', no 'removed-cli', no 'pi', no 'claude', no Task/agent dispatch.
 The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this
 process: treat them as done and run the iteration inline. A nested dispatch is a failure of
 this lineage, not a way to run it.
@@ -469,7 +469,7 @@ This skill is invoked EXCLUSIVELY through the `/deep:review` command. The comman
 
 **NEVER:**
 - Write a custom bash/shell dispatcher to parallelize iterations (ad-hoc shell fan-out)
-- Invoke any CLI executor (cli-codex, cli-claude-code, cli-opencode, cli-cursor, cli-devin, cli-pi) directly in a loop to simulate iterations
+- Invoke any CLI executor (cli-codex, cli-claude-code, cli-opencode, removed-cli, removed-cli, cli-pi) directly in a loop to simulate iterations
 - Manually write iteration prompts to `/tmp` and dispatch them via `copilot -p`
 - Dispatch the `@deep-review` LEAF agent via the Task tool for iteration loops (the agent is LEAF, a single iteration, and MUST be driven by the command's workflow)
 - Skip the state machine: `deep-review-state.jsonl`, `deep-review-config.json`, `deltas/`, `prompts/`, `logs/`
@@ -1154,7 +1154,7 @@ exec
 .opencode/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md:266:  - Config: {artifact_dir}/deep-review-config.json
 .opencode/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md:267:  - State: {artifact_dir}/deep-review-state.jsonl
 .opencode/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md:277:Before dispatching, the YAML resolves the executor via `parseExecutorConfig` from `.opencode/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`. The resolved `config.executor.kind` selects the dispatch branch:
-.opencode/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md:281:- `cli-claude-code` (spec 019): `claude -p "$(cat prompt)" --model X --permission-mode acceptEdits --output-format text` with optional `--effort Y`. Default permission-mode is `plan` (read-only). We override to `acceptEdits` so iteration writes succeed. The inline workflow branches are not the complete schema: `cli-codex` is also an inline branch, while `cli-cursor`, `cli-devin`, and `cli-pi` use the shared fan-out adapters; the seven-kind authority is `runtime/lib/deep-loop/executor-config.ts`.
+.opencode/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md:281:- `cli-claude-code` (spec 019): `claude -p "$(cat prompt)" --model X --permission-mode acceptEdits --output-format text` with optional `--effort Y`. Default permission-mode is `plan` (read-only). We override to `acceptEdits` so iteration writes succeed. The inline workflow branches are not the complete schema: `cli-codex` is also an inline branch, while `removed-cli`, `removed-cli`, and `cli-pi` use the shared fan-out adapters; the seven-kind authority is `runtime/lib/deep-loop/executor-config.ts`.
 .opencode/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md:288:Per-kind flag-compatibility is enforced at config parse time by `EXECUTOR_KIND_FLAG_SUPPORT` in `executor-config.ts`. Setting a flag that the chosen kind does not support throws `ExecutorConfigError` before dispatch.
 .opencode/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md:290:Cross-CLI delegation (a running executor invoking other CLIs via its shell) is documented design intent. Runtime recursion detection is out of scope. See the SKILL.md Cross-CLI Delegation subsection.
 .opencode/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md:358:Before the next convergence pass, the orchestrator adjudicates every new P0/P1 finding with a **typed claim-adjudication packet**. This step prevents false positives from inflating severity and distorting convergence, AND acts as a hard STOP gate: `step_post_iteration_claim_adjudication` appends a `claim_adjudication` event to `deep-review-state.jsonl`, and the next iteration's `step_check_convergence` legal-stop decision tree consults that event via `claimAdjudicationGate` (gate `f`). A missing or failing packet vetoes STOP even when every other gate passes.
@@ -1211,7 +1211,7 @@ exec
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:124:13. `.opencode/skills/system-deep-loop/deep-review/assets/deep-review-config.json`
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:162:1. **Tier 1 — Resolve confidently** (contract §1): parse `$ARGUMENTS` flags + `PRE-BOUND SETUP ANSWERS:` block (§2) + the Default Resolution Table below (§3). When every required field is resolved, resolve `{artifact_dir}` and persist to `{artifact_dir}/deep-review-config.json` (shape: `reviewTarget`, `reviewTargetType`, `reviewDimensions`, `specFolder`, `maxIterations`, `convergenceThreshold`, `antiConvergence.convergenceMode`, reserved `antiConvergence.divergent: {}`, `stopPolicy`, `executionMode: "auto"`, `lineageMode`, `resource_map.emit`, `config.executor.*`), bind runtime YAML placeholders, set `STATUS: PASSED`, load `.opencode/commands/deep/assets/deep-review-auto.yaml`. End §0.
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:181: lineage_mode: auto  # one of: auto | resume | restart
-.opencode/commands/deep/assets/compiled/deep-review.contract.md:186:  executor: native  # one of: native | cli-codex | cli-claude-code | cli-opencode | cli-cursor | cli-devin | cli-pi (`EXECUTOR_KINDS` in `.opencode/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
+.opencode/commands/deep/assets/compiled/deep-review.contract.md:186:  executor: native  # one of: native | cli-codex | cli-claude-code | cli-opencode | removed-cli | removed-cli | cli-pi (`EXECUTOR_KINDS` in `.opencode/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:187:  executor_model: ""  # optional, executor-specific (cli-opencode e.g. xiaomi-token-plan-ams/mimo-v2.5-pro, minimax-coding-plan/MiniMax-M2.7-highspeed)
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:188:  executor_config_dir: ""  # optional, cli-claude-code only; maps to CLAUDE_CONFIG_DIR
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:189:  executor_reasoning: ""  # optional
@@ -1231,7 +1231,7 @@ exec
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:231:**Lifecycle policy:** `lineage_mode=auto` preserves the existing classifier behavior, `lineage_mode=resume` continues a valid packet, and `lineage_mode=restart` archives the resolved `{artifact_dir}` before any config write, phase init, or fan-out spawn. In `:auto`, an explicit `--restart` or `--lineage-mode=restart` flag is operator authorization for this archive move, so do not ask for a second confirmation. Preserve rollback by moving the timestamped archive back to `review/` if needed. A restart request must never silently downgrade to resume; if the archive step cannot run, halt with `STATUS=FAIL`.
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:268:   |-- --restart -> lineage_mode = restart
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:269:   |-- --lineage-mode=auto|resume|restart -> lineage_mode = value
-.opencode/commands/deep/assets/compiled/deep-review.contract.md:270:   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `cli-cursor` | `cli-devin` | `cli-pi`; `EXECUTOR_KINDS` in `.opencode/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
+.opencode/commands/deep/assets/compiled/deep-review.contract.md:270:   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `removed-cli` | `removed-cli` | `cli-pi`; `EXECUTOR_KINDS` in `.opencode/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:271:   |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:272:   |-- --config-dir=<path> -> config.executor.configDir (cli-claude-code only; fan-out sets CLAUDE_CONFIG_DIR)
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:273:   |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh` | `max`)
@@ -1254,10 +1254,10 @@ exec
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:299:   - `--service-tier` -> `config.executor.serviceTier`
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:300:   - `--executor-timeout` -> `config.executor.timeoutSeconds`
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:304:   - `parseExecutorConfig` from `.opencode/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` runs at config-write time
-.opencode/commands/deep/assets/compiled/deep-review.contract.md:305:   - Invalid combinations fail fast with clear errors: an unknown executor kind (schema enum), a field the kind does not support (`EXECUTOR_KIND_FLAG_SUPPORT`, e.g. `--service-tier` on `cli-cursor`), an off-allowlist model on `cli-cursor`/`cli-devin`/`cli-pi`, and a missing executor binary
+.opencode/commands/deep/assets/compiled/deep-review.contract.md:305:   - Invalid combinations fail fast with clear errors: an unknown executor kind (schema enum), a field the kind does not support (`EXECUTOR_KIND_FLAG_SUPPORT`, e.g. `--service-tier` on `removed-cli`), an off-allowlist model on `removed-cli`/`removed-cli`/`cli-pi`, and a missing executor binary
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:316:   - Include Q-Exec only when `--executor` is NOT present and the target text does NOT already mention executor hints such as `cli-opencode`, `cli-codex`, or `gpt-5.4`
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:317:   - If Q-Exec is omitted and no executor is otherwise resolved, default to `native`
-.opencode/commands/deep/assets/compiled/deep-review.contract.md:354:     D-G build their commands through the shared fan-out command builder (`LINEAGE_COMMAND_ADAPTERS` in `.opencode/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`). Per-kind flag support (`EXECUTOR_KIND_FLAG_SUPPORT`) and the cli-cursor/cli-devin/cli-pi model allowlists (`CURSOR_SUPPORTED_MODELS`, `DEVIN_SUPPORTED_MODELS`, `PI_SUPPORTED_MODELS`) are owned by `executor-config.ts`; this contract does not restate them. Off-allowlist model or missing binary fails closed — a requested CLI executor never degrades to native.
+.opencode/commands/deep/assets/compiled/deep-review.contract.md:354:     D-G build their commands through the shared fan-out command builder (`LINEAGE_COMMAND_ADAPTERS` in `.opencode/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`). Per-kind flag support (`EXECUTOR_KIND_FLAG_SUPPORT`) and the removed-cli/removed-cli/cli-pi model allowlists (`CURSOR_SUPPORTED_MODELS`, `DEVIN_SUPPORTED_MODELS`, `PI_SUPPORTED_MODELS`) are owned by `executor-config.ts`; this contract does not restate them. Off-allowlist model or missing binary fails closed — a requested CLI executor never degrades to native.
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:360:   - `"review executor drift across CLIs, E, all, A, 7, 0.10, C, gpt-5.4, _, _"`
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:371:   - lineage_mode = [auto/resume/restart from flag, marker, or default auto]
 .opencode/commands/deep/assets/compiled/deep-review.contract.md:376:    - executor config = [CLI flags, compact reply, config file, or default `native`; map compact reply fields to `config.executor.type/model/configDir/reasoningEffort/serviceTier`, and accept an optional volunteered convergence value before executor fields]
@@ -1425,7 +1425,7 @@ exec
 .opencode/commands/deep/assets/deep-review-auto.yaml:1546:            - "Fails closed when the codex binary is absent (exit 1) — parity with the fan-out cli-codex lineage guard in fanout-run.cjs; codex routing never degrades to native"
 .opencode/commands/deep/assets/deep-review-auto.yaml:1554:            import { runAuditedExecutorCommand } from './.opencode/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts';
 .opencode/commands/deep/assets/deep-review-auto.yaml:1555:            import { resolveSandboxMode, resolveClaudePermissionMode } from './.opencode/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts';
-.opencode/commands/deep/assets/deep-review-auto.yaml:1561:            // cursor-agent/devin/pi have no single-executor branch of their own, so
+.opencode/commands/deep/assets/deep-review-auto.yaml:1561:            // removed-cli/removed-cli/pi have no single-executor branch of their own, so
 .opencode/commands/deep/assets/deep-review-auto.yaml:1563:            // same one the fan-out lineage path uses, so the enforced model allowlist,
 .opencode/commands/deep/assets/deep-review-auto.yaml:1566:            // allowlist, so a requested CLI executor never becomes native.
 .opencode/commands/deep/assets/deep-review-auto.yaml:1568:            const { buildLineageCommand } = require('./.opencode/skills/system-deep-loop/runtime/scripts/fanout-run.cjs');
@@ -1437,11 +1437,11 @@ exec
 .opencode/commands/deep/assets/deep-review-auto.yaml:1591:            const executor = {
 .opencode/commands/deep/assets/deep-review-auto.yaml:1610:              executor,
 .opencode/commands/deep/assets/deep-review-auto.yaml:1635:          timeout_seconds: "{config.executor.timeoutSeconds}"
-.opencode/commands/deep/assets/deep-review-auto.yaml:1638:            - "cli-cursor single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced cli-cursor model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
-.opencode/commands/deep/assets/deep-review-auto.yaml:1639:            - "Fails closed when cursor-agent is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested cli-cursor executor never degrades to native"
+.opencode/commands/deep/assets/deep-review-auto.yaml:1638:            - "removed-cli single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced removed-cli model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
+.opencode/commands/deep/assets/deep-review-auto.yaml:1639:            - "Fails closed when removed-cli is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested removed-cli executor never degrades to native"
 .opencode/commands/deep/assets/deep-review-auto.yaml:1645:            import { runAuditedExecutorCommand } from './.opencode/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts';
 .opencode/commands/deep/assets/deep-review-auto.yaml:1646:            import { resolveSandboxMode, resolveClaudePermissionMode } from './.opencode/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts';
-.opencode/commands/deep/assets/deep-review-auto.yaml:1652:            // cursor-agent/devin/pi have no single-executor branch of their own, so
+.opencode/commands/deep/assets/deep-review-auto.yaml:1652:            // removed-cli/removed-cli/pi have no single-executor branch of their own, so
 .opencode/commands/deep/assets/deep-review-auto.yaml:1654:            // same one the fan-out lineage path uses, so the enforced model allowlist,
 .opencode/commands/deep/assets/deep-review-auto.yaml:1657:            // allowlist, so a requested CLI executor never becomes native.
 .opencode/commands/deep/assets/deep-review-auto.yaml:1659:            const { buildLineageCommand } = require('./.opencode/skills/system-deep-loop/runtime/scripts/fanout-run.cjs');
@@ -1453,11 +1453,11 @@ exec
 .opencode/commands/deep/assets/deep-review-auto.yaml:1682:            const executor = {
 .opencode/commands/deep/assets/deep-review-auto.yaml:1701:              executor,
 .opencode/commands/deep/assets/deep-review-auto.yaml:1726:          timeout_seconds: "{config.executor.timeoutSeconds}"
-.opencode/commands/deep/assets/deep-review-auto.yaml:1729:            - "cli-devin single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced cli-devin model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
-.opencode/commands/deep/assets/deep-review-auto.yaml:1730:            - "Fails closed when devin is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested cli-devin executor never degrades to native"
+.opencode/commands/deep/assets/deep-review-auto.yaml:1729:            - "removed-cli single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced removed-cli model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
+.opencode/commands/deep/assets/deep-review-auto.yaml:1730:            - "Fails closed when removed-cli is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested removed-cli executor never degrades to native"
 .opencode/commands/deep/assets/deep-review-auto.yaml:1736:            import { runAuditedExecutorCommand } from './.opencode/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts';
 .opencode/commands/deep/assets/deep-review-auto.yaml:1737:            import { resolveSandboxMode, resolveClaudePermissionMode } from './.opencode/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts';
-.opencode/commands/deep/assets/deep-review-auto.yaml:1743:            // cursor-agent/devin/pi have no single-executor branch of their own, so
+.opencode/commands/deep/assets/deep-review-auto.yaml:1743:            // removed-cli/removed-cli/pi have no single-executor branch of their own, so
 .opencode/commands/deep/assets/deep-review-auto.yaml:1745:            // same one the fan-out lineage path uses, so the enforced model allowlist,
 .opencode/commands/deep/assets/deep-review-auto.yaml:1748:            // allowlist, so a requested CLI executor never becomes native.
 .opencode/commands/deep/assets/deep-review-auto.yaml:1750:            const { buildLineageCommand } = require('./.opencode/skills/system-deep-loop/runtime/scripts/fanout-run.cjs');
@@ -2900,7 +2900,7 @@ exec
               enforceWriteContainment,
             } from './.opencode/skills/system-deep-loop/runtime/lib/deep-loop/write-containment.ts';
 
-            // cursor-agent/devin/pi have no single-executor branch of their own, so
+            // removed-cli/removed-cli/pi have no single-executor branch of their own, so
             // without this they silently degrade to native. The command builder is the
             // same one the fan-out lineage path uses, so the enforced model allowlist,
             // headless write-mode flags, and binary preflight stay one source of truth.
@@ -2977,8 +2977,8 @@ exec
           timeout_seconds: "{config.executor.timeoutSeconds}"
           wait_for_completion: true
           notes:
-            - "cli-cursor single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced cli-cursor model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
-            - "Fails closed when cursor-agent is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested cli-cursor executor never degrades to native"
+            - "removed-cli single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced removed-cli model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
+            - "Fails closed when removed-cli is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested removed-cli executor never degrades to native"
         if_cli_devin:
           command: |
             node --experimental-strip-types --input-type=module <<'EOF'
@@ -2991,7 +2991,7 @@ exec
               enforceWriteContainment,
             } from './.opencode/skills/system-deep-loop/runtime/lib/deep-loop/write-containment.ts';
 
-            // cursor-agent/devin/pi have no single-executor branch of their own, so
+            // removed-cli/removed-cli/pi have no single-executor branch of their own, so
             // without this they silently degrade to native. The command builder is the
             // same one the fan-out lineage path uses, so the enforced model allowlist,
             // headless write-mode flags, and binary preflight stay one source of truth.
@@ -3068,8 +3068,8 @@ exec
           timeout_seconds: "{config.executor.timeoutSeconds}"
           wait_for_completion: true
           notes:
-            - "cli-devin single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced cli-devin model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
-            - "Fails closed when devin is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested cli-devin executor never degrades to native"
+            - "removed-cli single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced removed-cli model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
+            - "Fails closed when removed-cli is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested removed-cli executor never degrades to native"
         if_cli_pi:
           command: |
             node --experimental-strip-types --input-type=module <<'EOF'
@@ -3082,7 +3082,7 @@ exec
               enforceWriteContainment,
             } from './.opencode/skills/system-deep-loop/runtime/lib/deep-loop/write-containment.ts';
 
-            // cursor-agent/devin/pi have no single-executor branch of their own, so
+            // removed-cli/removed-cli/pi have no single-executor branch of their own, so
             // without this they silently degrade to native. The command builder is the
             // same one the fan-out lineage path uses, so the enforced model allowlist,
             // headless write-mode flags, and binary preflight stay one source of truth.

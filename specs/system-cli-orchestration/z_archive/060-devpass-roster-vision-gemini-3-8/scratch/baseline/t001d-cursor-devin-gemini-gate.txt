@@ -1,6 +1,6 @@
-# T001d — Gemini 3.8 gate on cursor + devin (2026-09-04)
+# T001d — Gemini 3.8 gate on cursor + removed-cli (2026-09-04)
 
-$ cursor-agent --list-models | grep -i gemini
+$ removed-cli --list-models | grep -i gemini
 gemini-3.7-flash-high - Gemini 3.7 Flash
 gemini-3.8-flash-low - Gemini 3.8 Flash Low
 gemini-3.8-flash-medium - Gemini 3.8 Flash Medium
@@ -15,7 +15,7 @@ gemini-3.1-pro - Gemini 3.1 Pro
 gemini-3-flash - Gemini 3 Flash
 gemini-3.5-flash - Gemini 3.5 Flash
 
-$ devin models list | grep -i gemini
+$ removed-cli models list | grep -i gemini
 Gemini 3.8 Flash (gemini-3.8-flash)
   aliases: gemini
   gemini-3-8-flash-medium                Gemini 3.8 Flash Medium  [1048576 context, $1.5 / 1M Input · $0.15 / 1M Cached input · $7.5 / 1M Output, new]

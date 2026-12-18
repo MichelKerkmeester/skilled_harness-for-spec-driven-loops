@@ -218,7 +218,7 @@ path	hit_lines	area	subarea	ext	md_fenced_lines	md_inline_lines
 .opencode/hooks/dispatch/claude/dispatch-preflight-lint.mjs	2	opencode:hooks	dispatch	mjs		
 .opencode/hooks/dispatch/codex/dispatch-preflight-lint.mjs	1	opencode:hooks	dispatch	mjs		
 .opencode/hooks/dispatch/cursor/dispatch-preflight-lint.mjs	1	opencode:hooks	dispatch	mjs		
-.opencode/hooks/dispatch/devin/dispatch-preflight-lint.mjs	1	opencode:hooks	dispatch	mjs		
+.opencode/hooks/dispatch/removed-cli/dispatch-preflight-lint.mjs	1	opencode:hooks	dispatch	mjs		
 .opencode/hooks/dispatch/lib/dispatch-audit.mjs	1	opencode:hooks	dispatch	mjs		
 .opencode/hooks/dispatch/lib/dispatch-rule-checks.test.mjs	6	opencode:hooks	dispatch	mjs		
 .opencode/hooks/dispatch/pi/dispatch-audit.ts	2	opencode:hooks	dispatch	ts		
@@ -233,7 +233,7 @@ path	hit_lines	area	subarea	ext	md_fenced_lines	md_inline_lines
 .opencode/hooks/goal/README.md	17	opencode:hooks	goal	md	10	7
 .opencode/hooks/goal/cursor/goal-cursor.test.mjs	2	opencode:hooks	goal	mjs		
 .opencode/hooks/goal/cursor/goal-inject.mjs	1	opencode:hooks	goal	mjs		
-.opencode/hooks/goal/devin/goal-inject.mjs	1	opencode:hooks	goal	mjs		
+.opencode/hooks/goal/removed-cli/goal-inject.mjs	1	opencode:hooks	goal	mjs		
 .opencode/hooks/goal/goal-plugin.md	21	opencode:hooks	goal	md	9	12
 .opencode/hooks/goal/lib/goal-core.cjs	2	opencode:hooks	goal	cjs		
 .opencode/hooks/goal/lib/goal-core.test.cjs	6	opencode:hooks	goal	cjs		
@@ -251,7 +251,7 @@ path	hit_lines	area	subarea	ext	md_fenced_lines	md_inline_lines
 .opencode/hooks/post-edit-quality/README.md	10	opencode:hooks	post-edit-quality	md	4	6
 .opencode/hooks/post-edit-quality/claude/claude-posttooluse.cjs	2	opencode:hooks	post-edit-quality	cjs		
 .opencode/hooks/post-edit-quality/codex/post-edit-quality.cjs	1	opencode:hooks	post-edit-quality	cjs		
-.opencode/hooks/post-edit-quality/devin/post-edit-quality.cjs	1	opencode:hooks	post-edit-quality	cjs		
+.opencode/hooks/post-edit-quality/removed-cli/post-edit-quality.cjs	1	opencode:hooks	post-edit-quality	cjs		
 .opencode/hooks/post-edit-quality/lib/post-edit-router.cjs	9	opencode:hooks	post-edit-quality	cjs		
 .opencode/hooks/post-edit-quality/pi/post-edit-quality.ts	2	opencode:hooks	post-edit-quality	ts		
 .opencode/hooks/session-cleanup/README.md	12	opencode:hooks	session-cleanup	md	3	9
@@ -408,10 +408,10 @@ opencode.json	1	root	opencode.json	json
 .cursor/hooks/README.md	6	runtime:cursor	hooks	md	1	5
 .cursor/mcp.json	1	runtime:cursor	mcp.json	json		
 .cursor/rules/skill-routing.md	10	runtime:cursor	rules	md	0	10
-.devin/SYNC.md	12	runtime:devin	SYNC.md	md	2	10
-.devin/hooks.v1.json	23	runtime:devin	hooks.v1.json	json		
-.devin/hooks/README.md	5	runtime:devin	hooks	md	1	4
-.devin/mcp_config.json	1	runtime:devin	mcp_config.json	json		
+.removed-cli/SYNC.md	12	runtime:removed-cli	SYNC.md	md	2	10
+.removed-cli/hooks.v1.json	23	runtime:removed-cli	hooks.v1.json	json		
+.removed-cli/hooks/README.md	5	runtime:removed-cli	hooks	md	1	4
+.removed-cli/mcp_config.json	1	runtime:removed-cli	mcp_config.json	json		
 .hermes/SYNC.md	14	runtime:hermes	SYNC.md	md	4	10
 .hermes/plugins/repo-guards/__init__.py	18	runtime:hermes	plugins	py		
 .hermes/prompts/agent-router.md	2	runtime:hermes	prompts	md	0	2
@@ -461,8 +461,8 @@ opencode.json	1	root	opencode.json	json
 .hermes/skills/agent-review/SKILL.md	7	runtime:hermes	skills	md	0	7
 .hermes/skills/cli-claude-code/SKILL.md	4	runtime:hermes	skills	md	1	3
 .hermes/skills/cli-codex/SKILL.md	4	runtime:hermes	skills	md	1	3
-.hermes/skills/cli-cursor/SKILL.md	6	runtime:hermes	skills	md	1	5
-.hermes/skills/cli-devin/SKILL.md	16	runtime:hermes	skills	md	12	4
+.hermes/skills/removed-cli/SKILL.md	6	runtime:hermes	skills	md	1	5
+.hermes/skills/removed-cli/SKILL.md	16	runtime:hermes	skills	md	12	4
 .hermes/skills/system-cli-orchestration/SKILL.md	2	runtime:hermes	skills	md	0	2
 .hermes/skills/cli-hermes/SKILL.md	1	runtime:hermes	skills	md	0	1
 .hermes/skills/cli-opencode/SKILL.md	11	runtime:hermes	skills	md	1	10
@@ -778,202 +778,202 @@ opencode.json	1	root	opencode.json	json
 .opencode/skills/system-cli-orchestration/cli-codex/manual-testing-playbook/stress/worktree-collision.md	1	skill:system-cli-orchestration	cli-codex	md	1	0
 .opencode/skills/system-cli-orchestration/cli-codex/references/hook-contract.md	9	skill:system-cli-orchestration	cli-codex	md	2	7
 .opencode/skills/system-cli-orchestration/cli-codex/references/providers-and-models.md	1	skill:system-cli-orchestration	cli-codex	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/README.md	2	skill:system-cli-orchestration	cli-cursor	md	0	2
-.opencode/skills/system-cli-orchestration/cli-cursor/SKILL.md	5	skill:system-cli-orchestration	cli-cursor	md	1	4
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/skill-benchmark-report.json	4	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/skill-benchmark-report.md	4	skill:system-cli-orchestration	cli-cursor	md	0	4
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/source.md	3	skill:system-cli-orchestration	cli-cursor	md	0	3
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--agents-skills-rules/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--agents-skills-rules/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-10/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-10/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-11/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-11/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-12/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-12/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-13/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-13/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-14/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-14/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-15/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-15/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-16/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-16/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-17/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-17/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-18/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-18/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-19/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-19/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-2/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-2/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-20/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-20/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-21/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-21/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-22/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-22/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-23/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-23/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-24/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-24/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-25/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-25/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-26/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-26/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-27/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-27/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-28/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-28/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-3/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-3/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-4/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-4/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-5/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-5/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-6/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-6/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-7/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-7/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-8/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-8/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-9/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-9/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--execution-modes/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--execution-modes/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--git-preflight-advisory/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--git-preflight-advisory/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--mcp-integration/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-cursor	json		
-.opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--mcp-integration/source.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/changelog/v1.0.0.0.md	12	skill:system-cli-orchestration	cli-cursor	md	0	12
-.opencode/skills/system-cli-orchestration/cli-cursor/changelog/v1.1.0.0.md	5	skill:system-cli-orchestration	cli-cursor	md	0	5
-.opencode/skills/system-cli-orchestration/cli-cursor/changelog/v1.2.0.0.md	3	skill:system-cli-orchestration	cli-cursor	md	0	3
-.opencode/skills/system-cli-orchestration/cli-cursor/changelog/v1.3.0.0.md	14	skill:system-cli-orchestration	cli-cursor	md	0	14
-.opencode/skills/system-cli-orchestration/cli-cursor/changelog/v1.4.0.0.md	14	skill:system-cli-orchestration	cli-cursor	md	0	14
-.opencode/skills/system-cli-orchestration/cli-cursor/changelog/v1.4.1.0.md	13	skill:system-cli-orchestration	cli-cursor	md	0	13
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/agents-skills-rules/command-roster-invocation.md	3	skill:system-cli-orchestration	cli-cursor	md	2	1
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/git-preflight-advisory/git-preflight-advisory.md	3	skill:system-cli-orchestration	cli-cursor	md	0	3
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/goal-hook/goal-hook.md	3	skill:system-cli-orchestration	cli-cursor	md	0	3
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/spec-gate-prebind-session-start.md	2	skill:system-cli-orchestration	cli-cursor	md	0	2
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/task-dispatch-guard-live-fire.md	1	skill:system-cli-orchestration	cli-cursor	md	0	1
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/manual-testing-playbook.md	6	skill:system-cli-orchestration	cli-cursor	md	0	6
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/auth-failure.md	1	skill:system-cli-orchestration	cli-cursor	md	1	0
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/budget-rejection.md	1	skill:system-cli-orchestration	cli-cursor	md	1	0
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/child-spec-gate.md	1	skill:system-cli-orchestration	cli-cursor	md	1	0
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/model-or-balance.md	1	skill:system-cli-orchestration	cli-cursor	md	1	0
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/node-modules-integrity.md	1	skill:system-cli-orchestration	cli-cursor	md	1	0
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/orphan-cleanup.md	1	skill:system-cli-orchestration	cli-cursor	md	1	0
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/partial-lineage-death.md	1	skill:system-cli-orchestration	cli-cursor	md	1	0
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/rate-limit.md	1	skill:system-cli-orchestration	cli-cursor	md	1	0
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/sandbox-permission.md	1	skill:system-cli-orchestration	cli-cursor	md	1	0
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/self-invocation.md	1	skill:system-cli-orchestration	cli-cursor	md	1	0
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/stdin-hang.md	1	skill:system-cli-orchestration	cli-cursor	md	1	0
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/timeout.md	1	skill:system-cli-orchestration	cli-cursor	md	1	0
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/transport-missing.md	1	skill:system-cli-orchestration	cli-cursor	md	1	0
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/worktree-collision.md	1	skill:system-cli-orchestration	cli-cursor	md	1	0
-.opencode/skills/system-cli-orchestration/cli-cursor/references/shared-editor-config.md	2	skill:system-cli-orchestration	cli-cursor	md	0	2
-.opencode/skills/system-cli-orchestration/cli-devin/README.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/SKILL.md	15	skill:system-cli-orchestration	cli-devin	md	12	3
-.opencode/skills/system-cli-orchestration/cli-devin/assets/prompt-templates.md	1	skill:system-cli-orchestration	cli-devin	md	1	0
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills-2/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills-2/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/results.csv	1	skill:system-cli-orchestration	cli-devin	csv		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/skill-benchmark-report.json	2	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/skill-benchmark-report.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-10/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-10/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-11/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-11/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-12/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-12/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-13/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-13/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-14/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-14/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/failed-runs.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/findings-and-recommendations.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/results.csv	1	skill:system-cli-orchestration	cli-devin	csv		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/skill-benchmark-report.json	2	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/skill-benchmark-report.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-16/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-16/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-17/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-17/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-18/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-18/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-19/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-19/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-2/results.csv	1	skill:system-cli-orchestration	cli-devin	csv		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-2/skill-benchmark-report.json	2	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-2/skill-benchmark-report.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-2/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-20/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-20/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-21/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-21/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-22/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-22/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-3/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-3/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-4/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-4/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-5/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-5/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-6/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-6/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-7/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-7/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-8/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-8/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-9/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-9/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks-2/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks-2/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--subagents/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--subagents/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--commands-and-skills/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--commands-and-skills/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--hooks/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--hooks/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--subagents/skill-benchmark-report.json	1	skill:system-cli-orchestration	cli-devin	json		
-.opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--subagents/source.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/changelog/v1.0.0.0.md	9	skill:system-cli-orchestration	cli-devin	md	0	9
-.opencode/skills/system-cli-orchestration/cli-devin/changelog/v1.1.0.0.md	5	skill:system-cli-orchestration	cli-devin	md	0	5
-.opencode/skills/system-cli-orchestration/cli-devin/changelog/v1.2.0.0.md	3	skill:system-cli-orchestration	cli-devin	md	0	3
-.opencode/skills/system-cli-orchestration/cli-devin/changelog/v1.3.0.0.md	9	skill:system-cli-orchestration	cli-devin	md	0	9
-.opencode/skills/system-cli-orchestration/cli-devin/changelog/v1.4.0.0.md	9	skill:system-cli-orchestration	cli-devin	md	0	9
-.opencode/skills/system-cli-orchestration/cli-devin/changelog/v1.4.1.0.md	8	skill:system-cli-orchestration	cli-devin	md	0	8
-.opencode/skills/system-cli-orchestration/cli-devin/changelog/v1.4.2.0.md	11	skill:system-cli-orchestration	cli-devin	md	0	11
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/cli-invocation/default-invocation.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/commands-and-skills/mirrored-command-invocation.md	3	skill:system-cli-orchestration	cli-devin	md	0	3
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/commands-and-skills/skills-roster.md	12	skill:system-cli-orchestration	cli-devin	md	0	12
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/git-preflight-advisory/git-preflight-advisory.md	5	skill:system-cli-orchestration	cli-devin	md	0	5
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/goal-hook/goal-hook.md	11	skill:system-cli-orchestration	cli-devin	md	9	2
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/manual-testing-playbook.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/auth-failure.md	1	skill:system-cli-orchestration	cli-devin	md	1	0
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/budget-rejection.md	1	skill:system-cli-orchestration	cli-devin	md	1	0
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/child-spec-gate.md	1	skill:system-cli-orchestration	cli-devin	md	1	0
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/model-or-balance.md	1	skill:system-cli-orchestration	cli-devin	md	1	0
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/node-modules-integrity.md	1	skill:system-cli-orchestration	cli-devin	md	1	0
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/orphan-cleanup.md	1	skill:system-cli-orchestration	cli-devin	md	1	0
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/partial-lineage-death.md	1	skill:system-cli-orchestration	cli-devin	md	1	0
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/rate-limit.md	1	skill:system-cli-orchestration	cli-devin	md	1	0
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/sandbox-permission.md	1	skill:system-cli-orchestration	cli-devin	md	1	0
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/self-invocation.md	1	skill:system-cli-orchestration	cli-devin	md	1	0
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/stdin-hang.md	1	skill:system-cli-orchestration	cli-devin	md	1	0
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/timeout.md	1	skill:system-cli-orchestration	cli-devin	md	1	0
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/transport-missing.md	1	skill:system-cli-orchestration	cli-devin	md	1	0
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/worktree-collision.md	1	skill:system-cli-orchestration	cli-devin	md	1	0
-.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/subagents/roster-enumeration.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
-.opencode/skills/system-cli-orchestration/cli-devin/references/providers-and-models.md	1	skill:system-cli-orchestration	cli-devin	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/README.md	2	skill:system-cli-orchestration	removed-cli	md	0	2
+.opencode/skills/system-cli-orchestration/removed-cli/SKILL.md	5	skill:system-cli-orchestration	removed-cli	md	1	4
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/skill-benchmark-report.json	4	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/skill-benchmark-report.md	4	skill:system-cli-orchestration	removed-cli	md	0	4
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/source.md	3	skill:system-cli-orchestration	removed-cli	md	0	3
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--agents-skills-rules/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--agents-skills-rules/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-10/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-10/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-11/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-11/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-12/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-12/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-13/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-13/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-14/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-14/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-15/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-15/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-16/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-16/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-17/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-17/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-18/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-18/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-19/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-19/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-2/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-2/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-20/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-20/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-21/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-21/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-22/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-22/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-23/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-23/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-24/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-24/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-25/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-25/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-26/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-26/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-27/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-27/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-28/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-28/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-3/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-3/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-4/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-4/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-5/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-5/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-6/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-6/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-7/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-7/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-8/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-8/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-9/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-9/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--cursor/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--execution-modes/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--execution-modes/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--git-preflight-advisory/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--git-preflight-advisory/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--mcp-integration/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--mcp-integration/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/changelog/v1.0.0.0.md	12	skill:system-cli-orchestration	removed-cli	md	0	12
+.opencode/skills/system-cli-orchestration/removed-cli/changelog/v1.1.0.0.md	5	skill:system-cli-orchestration	removed-cli	md	0	5
+.opencode/skills/system-cli-orchestration/removed-cli/changelog/v1.2.0.0.md	3	skill:system-cli-orchestration	removed-cli	md	0	3
+.opencode/skills/system-cli-orchestration/removed-cli/changelog/v1.3.0.0.md	14	skill:system-cli-orchestration	removed-cli	md	0	14
+.opencode/skills/system-cli-orchestration/removed-cli/changelog/v1.4.0.0.md	14	skill:system-cli-orchestration	removed-cli	md	0	14
+.opencode/skills/system-cli-orchestration/removed-cli/changelog/v1.4.1.0.md	13	skill:system-cli-orchestration	removed-cli	md	0	13
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/agents-skills-rules/command-roster-invocation.md	3	skill:system-cli-orchestration	removed-cli	md	2	1
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/git-preflight-advisory/git-preflight-advisory.md	3	skill:system-cli-orchestration	removed-cli	md	0	3
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/goal-hook/goal-hook.md	3	skill:system-cli-orchestration	removed-cli	md	0	3
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/hooks/spec-gate-prebind-session-start.md	2	skill:system-cli-orchestration	removed-cli	md	0	2
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/hooks/task-dispatch-guard-live-fire.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/manual-testing-playbook.md	6	skill:system-cli-orchestration	removed-cli	md	0	6
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/auth-failure.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/budget-rejection.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/child-spec-gate.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/model-or-balance.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/node-modules-integrity.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/orphan-cleanup.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/partial-lineage-death.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/rate-limit.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/sandbox-permission.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/self-invocation.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/stdin-hang.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/timeout.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/transport-missing.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/worktree-collision.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/references/shared-editor-config.md	2	skill:system-cli-orchestration	removed-cli	md	0	2
+.opencode/skills/system-cli-orchestration/removed-cli/README.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/SKILL.md	15	skill:system-cli-orchestration	removed-cli	md	12	3
+.opencode/skills/system-cli-orchestration/removed-cli/assets/prompt-templates.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills-2/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills-2/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/results.csv	1	skill:system-cli-orchestration	removed-cli	csv		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/skill-benchmark-report.json	2	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/skill-benchmark-report.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-10/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-10/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-11/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-11/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-12/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-12/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-13/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-13/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-14/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-14/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-15/failed-runs.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-15/findings-and-recommendations.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-15/results.csv	1	skill:system-cli-orchestration	removed-cli	csv		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-15/skill-benchmark-report.json	2	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-15/skill-benchmark-report.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-15/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-16/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-16/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-17/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-17/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-18/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-18/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-19/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-19/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-2/results.csv	1	skill:system-cli-orchestration	removed-cli	csv		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-2/skill-benchmark-report.json	2	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-2/skill-benchmark-report.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-2/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-20/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-20/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-21/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-21/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-22/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-22/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-3/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-3/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-4/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-4/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-5/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-5/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-6/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-6/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-7/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-7/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-8/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-8/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-9/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli-9/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--removed-cli/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--hooks-2/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--hooks-2/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--hooks/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--hooks/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--subagents/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-08--manual-testing-playbook--subagents/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-09--manual-testing-playbook--commands-and-skills/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-09--manual-testing-playbook--commands-and-skills/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-09--manual-testing-playbook--hooks/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-09--manual-testing-playbook--hooks/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-09--manual-testing-playbook--subagents/skill-benchmark-report.json	1	skill:system-cli-orchestration	removed-cli	json		
+.opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/2026-08-09--manual-testing-playbook--subagents/source.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/changelog/v1.0.0.0.md	9	skill:system-cli-orchestration	removed-cli	md	0	9
+.opencode/skills/system-cli-orchestration/removed-cli/changelog/v1.1.0.0.md	5	skill:system-cli-orchestration	removed-cli	md	0	5
+.opencode/skills/system-cli-orchestration/removed-cli/changelog/v1.2.0.0.md	3	skill:system-cli-orchestration	removed-cli	md	0	3
+.opencode/skills/system-cli-orchestration/removed-cli/changelog/v1.3.0.0.md	9	skill:system-cli-orchestration	removed-cli	md	0	9
+.opencode/skills/system-cli-orchestration/removed-cli/changelog/v1.4.0.0.md	9	skill:system-cli-orchestration	removed-cli	md	0	9
+.opencode/skills/system-cli-orchestration/removed-cli/changelog/v1.4.1.0.md	8	skill:system-cli-orchestration	removed-cli	md	0	8
+.opencode/skills/system-cli-orchestration/removed-cli/changelog/v1.4.2.0.md	11	skill:system-cli-orchestration	removed-cli	md	0	11
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/cli-invocation/default-invocation.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/commands-and-skills/mirrored-command-invocation.md	3	skill:system-cli-orchestration	removed-cli	md	0	3
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/commands-and-skills/skills-roster.md	12	skill:system-cli-orchestration	removed-cli	md	0	12
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/git-preflight-advisory/git-preflight-advisory.md	5	skill:system-cli-orchestration	removed-cli	md	0	5
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/goal-hook/goal-hook.md	11	skill:system-cli-orchestration	removed-cli	md	9	2
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/manual-testing-playbook.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/auth-failure.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/budget-rejection.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/child-spec-gate.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/model-or-balance.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/node-modules-integrity.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/orphan-cleanup.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/partial-lineage-death.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/rate-limit.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/sandbox-permission.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/self-invocation.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/stdin-hang.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/timeout.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/transport-missing.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/stress/worktree-collision.md	1	skill:system-cli-orchestration	removed-cli	md	1	0
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/subagents/roster-enumeration.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
+.opencode/skills/system-cli-orchestration/removed-cli/references/providers-and-models.md	1	skill:system-cli-orchestration	removed-cli	md	0	1
 .opencode/skills/system-cli-orchestration/cli-hermes/README.md	5	skill:system-cli-orchestration	cli-hermes	md	1	4
 .opencode/skills/system-cli-orchestration/cli-hermes/benchmark/reports/2026-09-14-phase-008-first-pass/failed-runs.md	1	skill:system-cli-orchestration	cli-hermes	md	0	1
 .opencode/skills/system-cli-orchestration/cli-hermes/benchmark/reports/2026-09-14-phase-008-first-pass/results.csv	1	skill:system-cli-orchestration	cli-hermes	csv		
@@ -1298,7 +1298,7 @@ opencode.json	1	root	opencode.json	json
 .opencode/skills/system-cli-orchestration/feature-catalog/cli-dispatch-authorization/cli-dispatch-authorization.md	8	skill:system-cli-orchestration	feature-catalog	md	0	8
 .opencode/skills/system-cli-orchestration/feature-catalog/cli-executor-dispatch-routing/cli-executor-dispatch-routing.md	4	skill:system-cli-orchestration	feature-catalog	md	0	4
 .opencode/skills/system-cli-orchestration/feature-catalog/compiled-routing-and-legacy-fallback/compiled-routing-and-legacy-fallback.md	9	skill:system-cli-orchestration	feature-catalog	md	0	9
-.opencode/skills/system-cli-orchestration/feature-catalog/cursor-hooks-and-spec-gate/cursor-hooks-and-spec-gate.md	15	skill:system-cli-orchestration	feature-catalog	md	0	15
+.opencode/skills/system-cli-orchestration/feature-catalog/removed-cli-and-spec-gate/removed-cli-and-spec-gate.md	15	skill:system-cli-orchestration	feature-catalog	md	0	15
 .opencode/skills/system-cli-orchestration/feature-catalog/feature-catalog.md	3	skill:system-cli-orchestration	feature-catalog	md	0	3
 .opencode/skills/system-cli-orchestration/graph-metadata.json	74	skill:system-cli-orchestration	graph-metadata.json	json		
 .opencode/skills/system-cli-orchestration/manual-testing-playbook/compiled-routing/ordered-bundle-cli-transport-compiled-routing.md	2	skill:system-cli-orchestration	manual-testing-playbook	md	2	0
@@ -2382,38 +2382,38 @@ opencode.json	1	root	opencode.json	json
 .opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-018-cursor-status/skill-benchmark-report.json	1	skill:sk-vision	benchmark	json		
 .opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-018-cursor-status/skill-benchmark-report.md	1	skill:sk-vision	benchmark	md	0	1
 .opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-018-cursor-status/source.md	1	skill:sk-vision	benchmark	md	0	1
-.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-019-devin-status-pass/skill-benchmark-report.json	3	skill:sk-vision	benchmark	json		
-.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-019-devin-status-pass/skill-benchmark-report.md	1	skill:sk-vision	benchmark	md	0	1
-.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-019-devin-status-pass/source.md	1	skill:sk-vision	benchmark	md	0	1
-.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-019-devin-status/skill-benchmark-report.json	1	skill:sk-vision	benchmark	json		
-.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-019-devin-status/skill-benchmark-report.md	1	skill:sk-vision	benchmark	md	0	1
-.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-019-devin-status/source.md	1	skill:sk-vision	benchmark	md	0	1
+.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-019-removed-cli-status-pass/skill-benchmark-report.json	3	skill:sk-vision	benchmark	json		
+.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-019-removed-cli-status-pass/skill-benchmark-report.md	1	skill:sk-vision	benchmark	md	0	1
+.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-019-removed-cli-status-pass/source.md	1	skill:sk-vision	benchmark	md	0	1
+.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-019-removed-cli-status/skill-benchmark-report.json	1	skill:sk-vision	benchmark	json		
+.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-019-removed-cli-status/skill-benchmark-report.md	1	skill:sk-vision	benchmark	md	0	1
+.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-019-removed-cli-status/source.md	1	skill:sk-vision	benchmark	md	0	1
 .opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-cursor-vision-blind-pass/skill-benchmark-report.json	3	skill:sk-vision	benchmark	json		
 .opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-cursor-vision-blind-pass/skill-benchmark-report.md	1	skill:sk-vision	benchmark	md	0	1
 .opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-cursor-vision-blind-pass/source.md	1	skill:sk-vision	benchmark	md	0	1
 .opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-cursor-vision-blind/skill-benchmark-report.json	1	skill:sk-vision	benchmark	json		
 .opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-cursor-vision-blind/skill-benchmark-report.md	1	skill:sk-vision	benchmark	md	0	1
 .opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-cursor-vision-blind/source.md	1	skill:sk-vision	benchmark	md	0	1
-.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-devin-vision-blind-pass/skill-benchmark-report.json	3	skill:sk-vision	benchmark	json		
-.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-devin-vision-blind-pass/skill-benchmark-report.md	1	skill:sk-vision	benchmark	md	0	1
-.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-devin-vision-blind-pass/source.md	1	skill:sk-vision	benchmark	md	0	1
-.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-devin-vision-blind/skill-benchmark-report.json	1	skill:sk-vision	benchmark	json		
-.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-devin-vision-blind/skill-benchmark-report.md	1	skill:sk-vision	benchmark	md	0	1
-.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-devin-vision-blind/source.md	1	skill:sk-vision	benchmark	md	0	1
+.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-removed-cli-vision-blind-pass/skill-benchmark-report.json	3	skill:sk-vision	benchmark	json		
+.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-removed-cli-vision-blind-pass/skill-benchmark-report.md	1	skill:sk-vision	benchmark	md	0	1
+.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-removed-cli-vision-blind-pass/source.md	1	skill:sk-vision	benchmark	md	0	1
+.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-removed-cli-vision-blind/skill-benchmark-report.json	1	skill:sk-vision	benchmark	json		
+.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-removed-cli-vision-blind/skill-benchmark-report.md	1	skill:sk-vision	benchmark	md	0	1
+.opencode/skills/sk-vision/benchmark/reports/2026-08-17--manual-testing-playbook--vsn-020-removed-cli-vision-blind/source.md	1	skill:sk-vision	benchmark	md	0	1
 .opencode/skills/sk-vision/benchmark/reports/supersession-manifest.json	3	skill:sk-vision	benchmark	json		
 .opencode/skills/sk-vision/changelog/v0.2.0.0.md	14	skill:sk-vision	changelog	md	0	14
 .opencode/skills/sk-vision/changelog/v0.3.0.0.md	17	skill:sk-vision	changelog	md	0	17
 .opencode/skills/sk-vision/feature-catalog/feature-catalog.md	1	skill:sk-vision	feature-catalog	md	0	1
-.opencode/skills/sk-vision/feature-catalog/host-adapters/devin-hook.md	1	skill:sk-vision	feature-catalog	md	0	1
+.opencode/skills/sk-vision/feature-catalog/host-adapters/removed-cli-hook.md	1	skill:sk-vision	feature-catalog	md	0	1
 .opencode/skills/sk-vision/feature-catalog/host-adapters/opencode-plugin.md	2	skill:sk-vision	feature-catalog	md	0	2
 .opencode/skills/sk-vision/graph-metadata.json	2	skill:sk-vision	graph-metadata.json	json		
 .opencode/skills/sk-vision/hooks/README.md	2	skill:sk-vision	hooks	md	0	2
 .opencode/skills/sk-vision/hooks/cursor/vision-rule.md	1	skill:sk-vision	hooks	md	1	0
-.opencode/skills/sk-vision/hooks/devin/vision-rule.md	1	skill:sk-vision	hooks	md	0	1
+.opencode/skills/sk-vision/hooks/removed-cli/vision-rule.md	1	skill:sk-vision	hooks	md	0	1
 .opencode/skills/sk-vision/hooks/pi/sk-vision.ts	5	skill:sk-vision	hooks	ts		
 .opencode/skills/sk-vision/manual-testing-playbook/guaranteed-vision/auto-inspect-guarantee.md	1	skill:sk-vision	manual-testing-playbook	md	0	1
 .opencode/skills/sk-vision/manual-testing-playbook/guaranteed-vision/classifier-and-env.md	2	skill:sk-vision	manual-testing-playbook	md	0	2
-.opencode/skills/sk-vision/manual-testing-playbook/host-adapters/devin-hook.md	3	skill:sk-vision	manual-testing-playbook	md	0	3
+.opencode/skills/sk-vision/manual-testing-playbook/host-adapters/removed-cli-hook.md	3	skill:sk-vision	manual-testing-playbook	md	0	3
 .opencode/skills/sk-vision/manual-testing-playbook/host-adapters/opencode-plugin.md	4	skill:sk-vision	manual-testing-playbook	md	0	4
 .opencode/skills/sk-vision/manual-testing-playbook/host-adapters/opencode-vision-command.md	3	skill:sk-vision	manual-testing-playbook	md	0	3
 .opencode/skills/sk-vision/manual-testing-playbook/host-adapters/pi-extension.md	4	skill:sk-vision	manual-testing-playbook	md	0	4
@@ -3566,14 +3566,14 @@ opencode.json	1	root	opencode.json	json
 .opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-verified/skill-benchmark-report.json	7	skill:system-spec-kit	benchmark	json		
 .opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-verified/skill-benchmark-report.md	1	skill:system-spec-kit	benchmark	md	0	1
 .opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-verified/source.md	1	skill:system-spec-kit	benchmark	md	0	1
-.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/skill-benchmark-report.json	3	skill:system-spec-kit	benchmark	json		
-.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/source.md	1	skill:system-spec-kit	benchmark	md	0	1
-.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/skill-benchmark-report.json	5	skill:system-spec-kit	benchmark	json		
-.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/skill-benchmark-report.md	1	skill:system-spec-kit	benchmark	md	0	1
-.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/source.md	1	skill:system-spec-kit	benchmark	md	0	1
-.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/skill-benchmark-report.json	7	skill:system-spec-kit	benchmark	json		
-.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/skill-benchmark-report.md	1	skill:system-spec-kit	benchmark	md	0	1
-.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/source.md	1	skill:system-spec-kit	benchmark	md	0	1
+.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-adapter/skill-benchmark-report.json	3	skill:system-spec-kit	benchmark	json		
+.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-adapter/source.md	1	skill:system-spec-kit	benchmark	md	0	1
+.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-final/skill-benchmark-report.json	5	skill:system-spec-kit	benchmark	json		
+.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-final/skill-benchmark-report.md	1	skill:system-spec-kit	benchmark	md	0	1
+.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-final/source.md	1	skill:system-spec-kit	benchmark	md	0	1
+.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-verified/skill-benchmark-report.json	7	skill:system-spec-kit	benchmark	json		
+.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-verified/skill-benchmark-report.md	1	skill:system-spec-kit	benchmark	md	0	1
+.opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--removed-cli-registered-path-verified/source.md	1	skill:system-spec-kit	benchmark	md	0	1
 .opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--directive-unit-final/skill-benchmark-report.json	2	skill:system-spec-kit	benchmark	json		
 .opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--directive-unit-final/skill-benchmark-report.md	1	skill:system-spec-kit	benchmark	md	0	1
 .opencode/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--directive-unit-final/source.md	1	skill:system-spec-kit	benchmark	md	0	1
@@ -4115,13 +4115,13 @@ opencode.json	1	root	opencode.json	json
 .opencode/skills/system-spec-kit/runtime/hooks/cursor/session-end.ts	1	skill:system-spec-kit	runtime	ts		
 .opencode/skills/system-spec-kit/runtime/hooks/cursor/session-start.ts	1	skill:system-spec-kit	runtime	ts		
 .opencode/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-prebind.test.mjs	1	skill:system-spec-kit	tests	mjs		
-.opencode/skills/system-spec-kit/runtime/hooks/devin/README.md	1	skill:system-spec-kit	runtime	md	0	1
-.opencode/skills/system-spec-kit/runtime/hooks/devin/completion-evidence-stop.cjs	1	skill:system-spec-kit	runtime	cjs		
-.opencode/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs	1	skill:system-spec-kit	runtime	mjs		
-.opencode/skills/system-spec-kit/runtime/hooks/devin/post-compaction.cjs	3	skill:system-spec-kit	runtime	cjs		
-.opencode/skills/system-spec-kit/runtime/hooks/devin/session-start.ts	1	skill:system-spec-kit	runtime	ts		
-.opencode/skills/system-spec-kit/runtime/hooks/devin/session-stop.ts	1	skill:system-spec-kit	runtime	ts		
-.opencode/skills/system-spec-kit/runtime/hooks/devin/spec-gate-devin.test.mjs	4	skill:system-spec-kit	tests	mjs		
+.opencode/skills/system-spec-kit/runtime/hooks/removed-cli/README.md	1	skill:system-spec-kit	runtime	md	0	1
+.opencode/skills/system-spec-kit/runtime/hooks/removed-cli/completion-evidence-stop.cjs	1	skill:system-spec-kit	runtime	cjs		
+.opencode/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs	1	skill:system-spec-kit	runtime	mjs		
+.opencode/skills/system-spec-kit/runtime/hooks/removed-cli/post-compaction.cjs	3	skill:system-spec-kit	runtime	cjs		
+.opencode/skills/system-spec-kit/runtime/hooks/removed-cli/session-start.ts	1	skill:system-spec-kit	runtime	ts		
+.opencode/skills/system-spec-kit/runtime/hooks/removed-cli/session-stop.ts	1	skill:system-spec-kit	runtime	ts		
+.opencode/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-removed-cli.test.mjs	4	skill:system-spec-kit	tests	mjs		
 .opencode/skills/system-spec-kit/runtime/hooks/lib/README.md	1	skill:system-spec-kit	runtime	md	0	1
 .opencode/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md	17	skill:system-spec-kit	runtime	md	10	7
 .opencode/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs	5	skill:system-spec-kit	runtime	mjs		

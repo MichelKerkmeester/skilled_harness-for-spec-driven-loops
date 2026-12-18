@@ -1,8 +1,8 @@
 skill,skill_md_words_before,skill_md_words_after,skill_md_words_saved,router_md_words
 system-cli-orchestration/cli-claude-code,3766,3023,743,1285
 system-cli-orchestration/cli-codex,4284,3758,526,1035
-system-cli-orchestration/cli-cursor,4797,4214,583,1168
-system-cli-orchestration/cli-devin,4933,4430,503,1006
+system-cli-orchestration/removed-cli,4797,4214,583,1168
+system-cli-orchestration/removed-cli,4933,4430,503,1006
 system-cli-orchestration/cli-hermes,2951,2385,566,1038
 system-cli-orchestration/cli-opencode,5057,4162,895,1290
 system-cli-orchestration/cli-pi,3179,2774,405,888

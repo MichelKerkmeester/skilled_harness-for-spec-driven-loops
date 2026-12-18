@@ -1,6 +1,6 @@
-# row 17: the Pi preflight suite on a CI-like PATH (node 20.19.5, PATH=/usr/bin:/bin:/usr/sbin:/sbin, no devin or pi)
-## command -v devin / pi
-devin: absent
+# row 17: the Pi preflight suite on a CI-like PATH (node 20.19.5, PATH=/usr/bin:/bin:/usr/sbin:/sbin, no removed-cli or pi)
+## command -v removed-cli / pi
+removed-cli: absent
 pi: absent
 ## old test (HEAD)
      × allows a positive raw user override for the inspected executor 3ms

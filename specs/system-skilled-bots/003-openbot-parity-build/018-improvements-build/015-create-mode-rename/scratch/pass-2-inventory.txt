@@ -123,10 +123,10 @@ specs/system-skilled-bots/003-openbot-parity-build/018-improvements-build/spec.m
   create run schedule status status create schedule run create-aliases create-workflow run-aliases run-workflow schedule-aliases schedule-workflow status-aliases status-workflow description:create description:run description:schedule description:status
   1
 # NAMES, folders and links
-.dsh/skills/bots-create
-.dsh/skills/bots-run
-.dsh/skills/bots-schedule
-.dsh/skills/bots-status
+.removed-cli/skills/bots-create
+.removed-cli/skills/bots-run
+.removed-cli/skills/bots-schedule
+.removed-cli/skills/bots-status
 .skilled/skills/system-skilled-bots/bots-create
 .skilled/skills/system-skilled-bots/bots-run
 .skilled/skills/system-skilled-bots/bots-schedule

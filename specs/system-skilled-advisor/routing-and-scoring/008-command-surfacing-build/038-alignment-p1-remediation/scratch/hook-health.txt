@@ -1,1 +1,1 @@
-dsh 1 vibe 1 pi 1
+removed-cli 1 vibe 1 pi 1

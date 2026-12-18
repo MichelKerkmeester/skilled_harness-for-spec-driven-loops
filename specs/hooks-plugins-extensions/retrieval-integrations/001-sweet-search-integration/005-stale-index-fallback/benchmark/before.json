@@ -227,7 +227,7 @@
       "query": "skill advisor hook",
       "exit": 0,
       "resultCount": 20,
-      "topPath": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-004-004-devin-advisor-hook-integration.md",
+      "topPath": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-004-004-removed-cli-advisor-hook-integration.md",
       "staleFallback": null,
       "fallbackLine": null,
       "indexAnswerSha256": "de8c0f70c32415a3e0c7a048e18b1dd487d5deeb6a2fd935dc3453f29de76f72",

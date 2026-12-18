@@ -4990,7 +4990,7 @@ mcp-server/
 │   ├── claude/                 # Claude Code adapters
 │   ├── codex/                  # Codex CLI adapters
 │   ├── cursor/
-│   ├── devin/
+│   ├── removed-cli/
 │   ├── opencode/
 │   └── pi/
 ├── lib/                        # Libraries and utilities

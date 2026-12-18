@@ -711,9 +711,9 @@ exec
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/002-deep-ai-council-scenarios/implementation-summary.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/002-deep-ai-council-scenarios/graph-metadata.json
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/z_archive/arc-workspaces/118-arc-review/iterations/iteration-007.md
-.opencode/specs/skilled-agent-orchestration/114-small-ai-model-optimization/007-sk-ai-small-model-rename/scratch/cli-devin/job-3-prompt.md
-.opencode/specs/skilled-agent-orchestration/114-small-ai-model-optimization/007-sk-ai-small-model-rename/scratch/cli-devin/job-2-prompt.md
-.opencode/specs/skilled-agent-orchestration/114-small-ai-model-optimization/007-sk-ai-small-model-rename/scratch/cli-devin/job-1-prompt.md
+.opencode/specs/skilled-agent-orchestration/114-small-ai-model-optimization/007-sk-ai-small-model-rename/scratch/removed-cli/job-3-prompt.md
+.opencode/specs/skilled-agent-orchestration/114-small-ai-model-optimization/007-sk-ai-small-model-rename/scratch/removed-cli/job-2-prompt.md
+.opencode/specs/skilled-agent-orchestration/114-small-ai-model-optimization/007-sk-ai-small-model-rename/scratch/removed-cli/job-1-prompt.md
 .opencode/specs/skilled-agent-orchestration/120-cli-opencode-minimax-optimization/002-minimax-efficiency-deep-research/research/iterations/iteration-007.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/z_archive/arc-workspaces/118-arc-review/prompts/iteration-007.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/001-deep-loop-runtime-scenarios/spec.md
@@ -807,15 +807,15 @@ exec
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/005-deep-agent-improvement-scenarios/spec.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/005-deep-agent-improvement-scenarios/plan.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/005-deep-agent-improvement-scenarios/checklist.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/002-eval-rig/fixtures/fix-007-baseline-pure-function/task.json
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/002-eval-rig/fixtures/fix-007-baseline-pure-function/task.json
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/005-deep-agent-improvement-scenarios/scratch/prompts/dai-07-rt-codex.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/005-deep-agent-improvement-scenarios/scratch/prompts/dai-01-02-codex.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/005-deep-agent-improvement-scenarios/scratch/prompts/dai-05-06-codex.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/005-deep-agent-improvement-scenarios/scratch/prompts/dai-03-04-codex.md
 .opencode/specs/system-spec-kit/027-xce-research-based-refinement/research/iterations/iteration-007.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/002-eval-rig/fixtures/fix-007-baseline-pure-function/seed/src/utils/format.ts
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/002-eval-rig/fixtures/fix-007-baseline-pure-function/seed/src/utils/format.test.ts
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/002-eval-rig/fixtures/fix-007-baseline-pure-function/seed/package-lock.json
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/002-eval-rig/fixtures/fix-007-baseline-pure-function/seed/src/utils/format.ts
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/002-eval-rig/fixtures/fix-007-baseline-pure-function/seed/src/utils/format.test.ts
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/002-eval-rig/fixtures/fix-007-baseline-pure-function/seed/package-lock.json
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/005-deep-agent-improvement-scenarios/scratch/evidence/rd-e2e-spotcheck.txt
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/005-deep-agent-improvement-scenarios/scratch/evidence/dai-01-02.txt
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/005-deep-agent-improvement-scenarios/scratch/evidence/dai-03-04.txt
@@ -874,17 +874,17 @@ exec
 .opencode/specs/skilled-agent-orchestration/120-cli-opencode-minimax-optimization/003-minimax-prompt-framework-benchmark/eval-rig/fixtures/fix-007-baseline-pure-function/seed/src/utils/format.ts
 .opencode/specs/skilled-agent-orchestration/120-cli-opencode-minimax-optimization/003-minimax-prompt-framework-benchmark/eval-rig/fixtures/fix-007-baseline-pure-function/seed/src/utils/format.test.ts
 .opencode/specs/skilled-agent-orchestration/120-cli-opencode-minimax-optimization/003-minimax-prompt-framework-benchmark/eval-rig/fixtures/fix-007-baseline-pure-function/seed/package-lock.json
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/decision-record.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/spec.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/plan.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/scripts/cross-model-confirm.cjs
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/scripts/analyze-only.cjs
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/checklist.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/decision-record.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/spec.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/plan.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/scripts/cross-model-confirm.cjs
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/scripts/analyze-only.cjs
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/checklist.md
 .opencode/specs/system-spec-kit/z_archive/024-compact-code-graph/030-opencode-graph-plugin/research/iterations/iteration-007.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/009-cp-copilot-to-opencode-swap/scratch/evidence/cp-051-field-counts.txt
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/tasks.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/description.json
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/analysis.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/tasks.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/description.json
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/analysis.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/009-cp-copilot-to-opencode-swap/scratch/evidence/cp-045-field-counts.txt
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/009-cp-copilot-to-opencode-swap/scratch/evidence/cp-041-field-counts.txt
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/009-cp-copilot-to-opencode-swap/scratch/evidence/cp-055-field-counts.txt
@@ -938,20 +938,20 @@ exec
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/004-deep-research-scenarios/scratch/prompts/dr-01-02.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/004-deep-research-scenarios/scratch/prompts/dr-05-06.md
 .opencode/specs/system-spec-kit/z_archive/023-hybrid-rag-fusion-refinement/011-indexing-and-adaptive-fusion/002-persist-tuned-thresholds/review/iterations/iteration-007.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/output-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/prompt-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/output-fix-005-acceptance-strict.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/prompt-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/output-fix-003-bundle-gate-smoke-run.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/prompt-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/output-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/prompt-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/output-fix-002-wrong-cwd-paths.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/prompt-fix-005-acceptance-strict.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/output-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/output-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/prompt-fix-003-bundle-gate-smoke-run.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/prompt-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/output-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/prompt-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/output-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/prompt-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/output-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/prompt-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/output-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/prompt-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/output-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/prompt-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/output-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/output-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/prompt-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-004-rcaf-medium/prompt-fix-002-wrong-cwd-paths.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/007-ollama-and-bge-promotion/spec.md
 .opencode/specs/skilled-agent-orchestration/z_archive/042-sk-deep-research-review-improvement-2/007-skill-rename-improve-agent-prompt/tasks.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/007-ollama-and-bge-promotion/description.json
@@ -968,20 +968,20 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/007-ollama-and-bge-promotion/004-newer-text-embedders-survey/description.json
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/007-ollama-and-bge-promotion/004-newer-text-embedders-survey/implementation-summary.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/007-ollama-and-bge-promotion/004-newer-text-embedders-survey/graph-metadata.json
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/output-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/prompt-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/output-fix-005-acceptance-strict.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/prompt-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/output-fix-003-bundle-gate-smoke-run.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/prompt-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/output-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/prompt-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/output-fix-002-wrong-cwd-paths.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/prompt-fix-005-acceptance-strict.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/output-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/output-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/prompt-fix-003-bundle-gate-smoke-run.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/prompt-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/output-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/prompt-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/output-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/prompt-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/output-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/prompt-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/output-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/prompt-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/output-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/prompt-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/output-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/output-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/prompt-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-003-anti-hallucination-strong/prompt-fix-002-wrong-cwd-paths.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/validation-report.jsonl
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/resource-map.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/decision-record.md
@@ -1035,23 +1035,23 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/007-ollama-and-bge-promotion/001-indexer-surface-investigation/description.json
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/007-ollama-and-bge-promotion/001-indexer-surface-investigation/implementation-summary.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/007-ollama-and-bge-promotion/001-indexer-surface-investigation/graph-metadata.json
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/output-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/prompt-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/output-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/output-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/prompt-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/output-fix-005-acceptance-strict.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/007-ollama-and-bge-promotion/CHANGELOG.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/prompt-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/output-fix-003-bundle-gate-smoke-run.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/prompt-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/output-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/prompt-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/output-fix-002-wrong-cwd-paths.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/prompt-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/prompt-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/output-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/prompt-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/output-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/prompt-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/output-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/prompt-fix-005-acceptance-strict.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/007-ollama-and-bge-promotion/graph-metadata.json
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/output-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/output-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/prompt-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/output-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/output-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/prompt-fix-003-bundle-gate-smoke-run.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/007-ollama-and-bge-promotion/FOLLOW-UPS.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/prompt-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6/v-005-build-strict-bundle-gate/prompt-fix-002-wrong-cwd-paths.md
 .opencode/specs/system-spec-kit/z_archive/023-hybrid-rag-fusion-refinement/011-indexing-and-adaptive-fusion/007-external-graph-memory-research/review/deep-review-config.json
 .opencode/specs/system-spec-kit/z_archive/023-hybrid-rag-fusion-refinement/007-hybrid-search-null-db-fix/tasks.md
 .opencode/specs/system-spec-kit/z_archive/023-hybrid-rag-fusion-refinement/007-hybrid-search-null-db-fix/description.json
@@ -1082,42 +1082,42 @@ exec
 .opencode/specs/system-spec-kit/z_archive/023-hybrid-rag-fusion-refinement/011-indexing-and-adaptive-fusion/007-external-graph-memory-research/review/review-report.md
 .opencode/specs/system-spec-kit/z_archive/023-hybrid-rag-fusion-refinement/011-indexing-and-adaptive-fusion/007-external-graph-memory-research/checklist.md
 .opencode/specs/system-spec-kit/z_archive/024-compact-code-graph/015-tree-sitter-migration/review/iterations/iteration-007.md
-.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-03-cli-devin.json
-.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-04-cli-devin.json
-.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-05-cli-devin.json
-.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-10-cli-devin.json
-.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-02-cli-devin.json
-.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-08-cli-devin.json
+.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-03-removed-cli.json
+.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-04-removed-cli.json
+.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-05-removed-cli.json
+.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-10-removed-cli.json
+.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-02-removed-cli.json
+.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-08-removed-cli.json
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iteration-010.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iteration-004.md
-.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-07-cli-devin.json
+.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-07-removed-cli.json
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iteration-005.md
-.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-06-cli-devin.json
-.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-01-cli-devin.json
+.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-06-removed-cli.json
+.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-01-removed-cli.json
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iteration-001.md
-.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-09-cli-devin.json
+.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iter-09-removed-cli.json
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iteration-006.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iteration-002.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iteration-003.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iteration-007.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iteration-008.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/iterations/iteration-009.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/output-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/prompt-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/output-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/output-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/prompt-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/output-fix-005-acceptance-strict.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/convergence-summary.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/007-deep-review-release-cleanup/research/deep-research-state.jsonl
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/prompt-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/output-fix-003-bundle-gate-smoke-run.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/prompt-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/output-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/prompt-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/output-fix-002-wrong-cwd-paths.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/prompt-fix-005-acceptance-strict.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/output-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/output-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/prompt-fix-003-bundle-gate-smoke-run.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/prompt-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/prompt-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/output-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/prompt-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/output-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/prompt-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/output-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/prompt-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/output-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/output-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/prompt-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-002-build-dense-preplan/prompt-fix-002-wrong-cwd-paths.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/003-deep-loop-runtime/007-collateral-doctor-playbook/tasks.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/003-deep-loop-runtime/007-collateral-doctor-playbook/description.json
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/003-deep-loop-runtime/007-collateral-doctor-playbook/implementation-summary.md
@@ -1149,20 +1149,20 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/007-ollama-and-bge-promotion/003-bge-code-v1-confirmation-and-promote/graph-metadata.json
 .opencode/specs/skilled-agent-orchestration/z_archive/042-sk-deep-research-review-improvement-2/research/iterations/iteration-007.md
 .opencode/specs/system-spec-kit/z_archive/023-hybrid-rag-fusion-refinement/011-indexing-and-adaptive-fusion/007-external-graph-memory-research/research/research.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/output-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/prompt-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/output-fix-005-acceptance-strict.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/prompt-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/output-fix-003-bundle-gate-smoke-run.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/prompt-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/output-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/prompt-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/output-fix-002-wrong-cwd-paths.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/prompt-fix-005-acceptance-strict.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/output-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/output-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/prompt-fix-003-bundle-gate-smoke-run.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/prompt-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/output-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/prompt-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/output-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/prompt-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/output-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/prompt-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/output-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/prompt-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/output-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/prompt-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/output-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/output-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/prompt-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-001-baseline-star/prompt-fix-002-wrong-cwd-paths.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/007-code-graph-launcher-and-db-lifecycle/spec.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/007-code-graph-launcher-and-db-lifecycle/plan.md
 .opencode/specs/system-spec-kit/z_archive/024-compact-code-graph/004-cross-runtime-fallback/review/iterations/iteration-007.md
@@ -1170,52 +1170,52 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/007-code-graph-launcher-and-db-lifecycle/description.json
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/007-code-graph-launcher-and-db-lifecycle/implementation-summary.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/007-code-graph-launcher-and-db-lifecycle/graph-metadata.json
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/output-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/prompt-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/output-fix-005-acceptance-strict.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/prompt-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/output-fix-003-bundle-gate-smoke-run.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/prompt-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/output-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/prompt-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/output-fix-002-wrong-cwd-paths.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/prompt-fix-005-acceptance-strict.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/output-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/output-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/prompt-fix-003-bundle-gate-smoke-run.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/prompt-fix-002-wrong-cwd-paths.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/output-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/prompt-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/output-fix-005-acceptance-strict.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/prompt-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/output-fix-003-bundle-gate-smoke-run.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/prompt-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/output-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/prompt-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/output-fix-002-wrong-cwd-paths.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/prompt-fix-005-acceptance-strict.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/output-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/output-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/prompt-fix-003-bundle-gate-smoke-run.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/prompt-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/output-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/prompt-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/output-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/prompt-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/output-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/prompt-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/output-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/prompt-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/output-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/prompt-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/output-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/output-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/prompt-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-004-rcaf-medium/prompt-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/output-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/prompt-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/output-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/prompt-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/output-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/prompt-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/output-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/prompt-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/output-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/prompt-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/output-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/output-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/prompt-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-003-anti-hallucination-strong/prompt-fix-002-wrong-cwd-paths.md
 .opencode/specs/skilled-agent-orchestration/z_archive/096-rename-opencode-dirs-to-plural/004-track-rereview/review/iterations/iteration-007.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/output-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/prompt-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/output-fix-005-acceptance-strict.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/prompt-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/output-fix-003-bundle-gate-smoke-run.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/prompt-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/output-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/prompt-fix-004-multi-file-scope-boundary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/output-fix-002-wrong-cwd-paths.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/prompt-fix-005-acceptance-strict.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/output-fix-006-adversarial-path-traversal.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/output-fix-001-hallucinated-cli-flag.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/prompt-fix-003-bundle-gate-smoke-run.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/prompt-fix-002-wrong-cwd-paths.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/state/cross-model-results.jsonl
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/implementation-summary.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/graph-metadata.json
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/output-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/prompt-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/output-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/prompt-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/output-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/prompt-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/output-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/prompt-fix-004-multi-file-scope-boundary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/output-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/prompt-fix-005-acceptance-strict.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/output-fix-006-adversarial-path-traversal.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/output-fix-001-hallucinated-cli-flag.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/prompt-fix-003-bundle-gate-smoke-run.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/deepseek-v4-pro/v-005-build-strict-bundle-gate/prompt-fix-002-wrong-cwd-paths.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/state/cross-model-results.jsonl
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/implementation-summary.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/graph-metadata.json
 .opencode/specs/skilled-agent-orchestration/z_archive/096-rename-opencode-dirs-to-plural/004-track-rereview/review/deltas/iter-007.jsonl
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-007.md
 .opencode/specs/skilled-agent-orchestration/z_archive/096-rename-opencode-dirs-to-plural/007-track-rereview/spec.md
@@ -1254,12 +1254,12 @@ exec
 .opencode/specs/skilled-agent-orchestration/z_archive/096-rename-opencode-dirs-to-plural/007-track-rereview/description.json
 .opencode/specs/skilled-agent-orchestration/z_archive/096-rename-opencode-dirs-to-plural/007-track-rereview/implementation-summary.md
 .opencode/specs/skilled-agent-orchestration/z_archive/096-rename-opencode-dirs-to-plural/007-track-rereview/graph-metadata.json
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/005-extraction-rerun/iterations/iteration-007-v3.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/005-extraction-rerun/iterations/iteration-007-v3.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/001-deep-loop-runtime-release-cleanup/research/iterations/iteration-007.md
 .opencode/specs/system-spec-kit/z_archive/023-hybrid-rag-fusion-refinement/012-memory-save-quality-pipeline/review/iterations/iteration-007.md
 .opencode/specs/system-spec-kit/z_archive/024-compact-code-graph/023-context-preservation-metrics/review/iterations/iteration-007.md
 .opencode/specs/skilled-agent-orchestration/z_archive/096-rename-opencode-dirs-to-plural/002-track-review/review/iterations/iteration-007.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-007.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-007.md
 .opencode/specs/system-spec-kit/z_archive/023-hybrid-rag-fusion-refinement/012-memory-save-quality-pipeline/research/iterations/iteration-007.md
 .opencode/specs/skilled-agent-orchestration/z_archive/070-sk-deep-rename/007-deep-review-remediation/decision-record.md
 .opencode/specs/skilled-agent-orchestration/z_archive/070-sk-deep-rename/007-deep-review-remediation/spec.md
@@ -1269,18 +1269,18 @@ exec
 .opencode/specs/skilled-agent-orchestration/z_archive/070-sk-deep-rename/007-deep-review-remediation/description.json
 .opencode/specs/skilled-agent-orchestration/z_archive/070-sk-deep-rename/007-deep-review-remediation/implementation-summary.md
 .opencode/specs/skilled-agent-orchestration/z_archive/070-sk-deep-rename/007-deep-review-remediation/graph-metadata.json
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/005-extraction-rerun/state/confirm/run-01/output-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/005-extraction-rerun/state/confirm/run-01/prompt-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/005-extraction-rerun/state/confirm/run-01/output-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/005-extraction-rerun/state/confirm/run-01/prompt-fix-007-baseline-pure-function.md
 .opencode/specs/system-spec-kit/z_archive/024-compact-code-graph/024-hookless-priming-optimization/review/iterations/iteration-007.md
 .opencode/specs/system-spec-kit/z_archive/023-hybrid-rag-fusion-refinement/review/iterations/iteration-007.md
 .opencode/specs/skilled-agent-orchestration/z_archive/096-rename-opencode-dirs-to-plural/002-track-review/review/deltas/iter-007.jsonl
 .opencode/specs/system-spec-kit/z_archive/024-compact-code-graph/006-documentation-alignment/review/iterations/iteration-007.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/005-extraction-rerun/state/confirm/run-02/output-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/005-extraction-rerun/state/confirm/run-02/prompt-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/005-extraction-rerun/state/confirm/run-02/output-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/005-extraction-rerun/state/confirm/run-02/prompt-fix-007-baseline-pure-function.md
 .opencode/specs/system-spec-kit/z_archive/023-hybrid-rag-fusion-refinement/011-indexing-and-adaptive-fusion/005-e2e-integration-test/review/iterations/iteration-007.md
 .opencode/specs/system-spec-kit/z_archive/023-hybrid-rag-fusion-refinement/009-reindex-validator-false-positives/review/iterations/iteration-007.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/005-extraction-rerun/state/confirm/run-03/output-fix-007-baseline-pure-function.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/005-extraction-rerun/state/confirm/run-03/prompt-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/005-extraction-rerun/state/confirm/run-03/output-fix-007-baseline-pure-function.md
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/005-extraction-rerun/state/confirm/run-03/prompt-fix-007-baseline-pure-function.md
 .opencode/specs/system-spec-kit/z_archive/024-compact-code-graph/010-cocoindex-bridge-context/review/iterations/iteration-007.md
 .opencode/specs/system-spec-kit/z_archive/023-hybrid-rag-fusion-refinement/scratch/review-007-pass-a.md
 .opencode/specs/system-spec-kit/z_archive/023-hybrid-rag-fusion-refinement/scratch/review-007-pass-b.md
@@ -2209,33 +2209,33 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/007-019-doc-and-runtime-migration/implementation-summary.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/007-019-doc-and-runtime-migration/graph-metadata.json
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/052-mk-spec-memory-rename/review/deltas/iter-007.jsonl
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/handover.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/resource-map.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/decision-record.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/spec.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/plan.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/checklist.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/tasks.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/description.json
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/implementation-summary.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/graph-metadata.json
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/handover.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/resource-map.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/decision-record.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/spec.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/plan.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/checklist.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/tasks.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/description.json
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/implementation-summary.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/graph-metadata.json
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/023-post-remediation-re-review/review/iterations/iteration-007.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/023-post-remediation-re-review/review/prompts/iter-007.txt
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/023-post-remediation-re-review/review/prompts/iter-007-prior.txt
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/002-spec-kit-internals/002-skill-advisor/003-skill-advisor-routing-engine/001-memory-search-routing-tuning/review/010-search-routing-second-followup-review/iterations/iteration-007.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/research/iterations/iteration-06.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/research/iterations/iteration-02.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/research/iterations/iteration-03.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/research/iterations/iteration-07.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/research/iterations/iteration-08.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/research/iterations/iteration-09.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/research/iterations/iteration-10.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/research/iterations/iteration-04.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/research/iterations/iteration-05.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/research/iterations/iteration-01.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/research/research.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/research/findings.json
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/research/deep-research-state.jsonl
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/research/iterations/iteration-06.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/research/iterations/iteration-02.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/research/iterations/iteration-03.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/research/iterations/iteration-07.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/research/iterations/iteration-08.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/research/iterations/iteration-09.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/research/iterations/iteration-10.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/research/iterations/iteration-04.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/research/iterations/iteration-05.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/research/iterations/iteration-01.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/research/research.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/research/findings.json
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/research/deep-research-state.jsonl
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/002-spec-kit-internals/002-skill-advisor/003-skill-advisor-routing-engine/001-memory-search-routing-tuning/review/008-graph-metadata-validation-followup-review/iterations/iteration-007.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/002-spec-kit-internals/002-skill-advisor/003-skill-advisor-routing-engine/001-memory-search-routing-tuning/review/008-graph-metadata-validation-followup-review/deltas/iter-007.jsonl
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/002-spec-kit-internals/002-skill-advisor/003-skill-advisor-routing-engine/001-memory-search-routing-tuning/review/007-graph-metadata-validation-review/deep-review-config.json
@@ -4640,7 +4640,7 @@ exec
     46	- Inventing a new parallel orchestration system, worker-pool runtime, or state machine that competes with `step_fanout_spawn` and `fanout-pool.cjs`.
     47	- True intra-lineage per-iteration executor rotation inside one continuous loop with cross-lineage iteration interleaving or band-synchronization barriers (rejected in favor of ordered homogeneous lineages unless desugaring proves insufficient).
     48	- Convergence-algorithm changes (newInfoRatio, Bayesian scoring) beyond making per-band max-iterations and ordered bands interoperate with existing convergence.
-    49	- New executor kinds/providers/models beyond those registered (minimax, codex, claude, opencode, gemini, devin, native) and changes to the single-executor default path or existing homogeneous fan-out merge semantics.
+    49	- New executor kinds/providers/models beyond those registered (minimax, codex, claude, opencode, gemini, removed-cli, native) and changes to the single-executor default path or existing homogeneous fan-out merge semantics.
     50	- Re-litigating or modifying packet 122 hand-rolled artifacts.
     51	
     52	## Success
@@ -4714,7 +4714,7 @@ exec
 .opencode/commands/deep/start-model-benchmark-loop.md:3:argument-hint: "<profile_path> [:auto|:confirm] [--spec-folder=PATH] [--scorer=pattern|5dim] [--grader=noop|mock|llm] [--iterations=N] [--executor=NAME --model=NAME] (:auto supports PRE-BOUND SETUP ANSWERS: prompt-body block for non-interactive setup)"
 .opencode/commands/deep/start-model-benchmark-loop.md:76:1. **Tier 1 - Resolve confidently** (contract §1): parse `$ARGUMENTS` flags + `PRE-BOUND SETUP ANSWERS:` block (§2) + the Default Resolution Table below (§3). When every required field is resolved, persist a config record under `{spec_folder}/improvement/model-benchmark-config.json` (shape: `lane: "model-benchmark"`, `profilePath`, `specFolder`, `outputsDir`, `executionMode: "auto"`, `scoringMethod`, `grader`, optional `executor`, optional `model`, and when `grader = llm` also thread `executor`/`model` into `modelBenchmarkConfig.target_model` so `dispatch-model.cjs` reads them), bind runtime YAML placeholders, set `STATUS: PASSED`, load `.opencode/commands/deep/assets/deep_start-model-benchmark-loop_auto.yaml`. End §0.
 .opencode/commands/deep/start-model-benchmark-loop.md:78:2. **Tier 2 - Targeted ask** (contract §1): when 1-2 required fields are genuinely ambiguous AND no default exists, emit ONE narrow question per ambiguous field. Command-specific Tier-2-eligible fields (per the Default Resolution Table below): `spec_folder`. **Ordering rule**: none needed. `profile_path` absence is not ambiguity because it has a default, and `executor`/`model` are only required when `grader = llm`.
-.opencode/commands/deep/start-model-benchmark-loop.md:96:  executor: cli-codex  # required only when grader = llm; one of cli-opencode | cli-claude-code | cli-codex | cli-gemini | cli-devin
+.opencode/commands/deep/start-model-benchmark-loop.md:96:  executor: cli-codex  # required only when grader = llm; one of cli-opencode | cli-claude-code | cli-codex | cli-gemini | removed-cli
 .opencode/commands/deep/start-model-benchmark-loop.md:97:  model: gpt-5.5  # required only when grader = llm; model id for the chosen executor
 .opencode/commands/deep/start-model-benchmark-loop.md:100:Rules: see `auto_mode_contract.md` §2 (unspecified fields fall back to default, marker fields take precedence over $ARGUMENTS flags, unknown fields warn, malformed lines parse-error). When `grader != llm`, any `executor`/`model` marker fields are ignored with a warning.
 .opencode/commands/deep/start-model-benchmark-loop.md:114:| `executor` | Conditional | flag `--executor`, marker `executor`, required only when `grader = llm` | none | N |
@@ -4728,7 +4728,7 @@ exec
 .opencode/commands/deep/start-model-benchmark-loop.md:297:**Inputs:** `$ARGUMENTS` - optional profile path, optional mode suffix, optional spec folder, optional scorer/grader flags, optional executor+model (only with `--grader=llm`)
 .opencode/commands/deep/start-model-benchmark-loop.md:317:- **Threading executor/model when `grader = llm`:** the gathered `executor` and `model` values are NOT loop-host flags. Setup MUST persist them into `modelBenchmarkConfig.target_model` (executor + model) inside the runtime config that `dispatch-model.cjs` reads, so the dispatcher resolves the requested executor and model. Setup persists `executor` and `model` into the Lane B config record (see Step 3) and the config record threads `modelBenchmarkConfig.target_model`. Without that thread, `dispatch-model.cjs` falls back to its built-in defaults and the gathered values are silently dropped.
 .opencode/commands/deep/start-model-benchmark-loop.md:348:| llm | `--grader llm` | Real model dispatch via `dispatch-model.cjs`, requires an executor + model |
-.opencode/commands/deep/start-model-benchmark-loop.md:352:`dispatch-model.cjs` is the executor router. It is loaded only on the model-benchmark path and only when `grader = llm`. Supported executors: `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-gemini`, `cli-devin`.
+.opencode/commands/deep/start-model-benchmark-loop.md:352:`dispatch-model.cjs` is the executor router. It is loaded only on the model-benchmark path and only when `grader = llm`. Supported executors: `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-gemini`, `removed-cli`.
 .opencode/commands/deep/start-model-benchmark-loop.md:385:Persist the config record to `{spec_folder}/improvement/model-benchmark-config.json` (`lane`, `profilePath`, `specFolder`, `outputsDir`, `executionMode`, `scoringMethod`, `grader`, optional `executor`, optional `model`). When `grader = llm`, also thread the gathered `executor` and `model` into `modelBenchmarkConfig.target_model` (shape: `{ "modelBenchmarkConfig": { "target_model": { "executor": "<executor>", "model": "<model>" } } }`) so `dispatch-model.cjs` resolves the requested executor and model instead of its built-in defaults.
 .opencode/commands/deep/start-model-benchmark-loop.md:446:/deep:start-model-benchmark-loop :auto --spec-folder=specs/121/008 --scorer=5dim --grader=llm --executor=cli-codex --model=gpt-5.5
 .opencode/commands/deep/start-model-benchmark-loop.md:448:Routes graded scoring through `dispatch-model.cjs` to the named executor and model.
@@ -4760,7 +4760,7 @@ exec
 .opencode/commands/deep/ask-ai-council.md:316:- Presents cost guards and executor boundary before running the loop.
 .opencode/commands/deep/start-review-loop.md:3:argument-hint: "<target> [:auto|:confirm] [--max-iterations=N] [--convergence=N] [--spec-folder=PATH] [--executor=<type> --count=N --label=X ...] [--executors=<json>] [--concurrency=N] (:auto supports PRE-BOUND SETUP ANSWERS: prompt-body block for non-interactive setup)"
 .opencode/commands/deep/start-review-loop.md:58:1. **Tier 1 — Resolve confidently** (contract §1): parse `$ARGUMENTS` flags + `PRE-BOUND SETUP ANSWERS:` block (§2) + the Default Resolution Table below (§3). When every required field is resolved, persist to `{spec_folder}/review/deep-review-config.json` (shape: `reviewTarget`, `reviewTargetType`, `reviewDimensions`, `specFolder`, `maxIterations`, `convergenceThreshold`, `executionMode: "auto"`, `resource_map.emit`, `config.executor.*`), bind runtime YAML placeholders, set `STATUS: PASSED`, load `.opencode/commands/deep/assets/deep_start-review-loop_auto.yaml`. End §0.
-.opencode/commands/deep/start-review-loop.md:79:  executor: native  # one of: native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | cli-devin
+.opencode/commands/deep/start-review-loop.md:79:  executor: native  # one of: native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | removed-cli
 .opencode/commands/deep/start-review-loop.md:80:  executor_model: ""  # optional, executor-specific
 .opencode/commands/deep/start-review-loop.md:81:  executor_reasoning: ""  # optional
 .opencode/commands/deep/start-review-loop.md:82:  executor_service_tier: ""  # optional
@@ -4772,7 +4772,7 @@ exec
 .opencode/commands/deep/start-review-loop.md:111:| `executor_timeout` | N | flag `--executor-timeout`, marker `executor_timeout`, or default | `900` | N |
 .opencode/commands/deep/start-review-loop.md:113:| `fanout_executors` | N | repeatable `--executor=<type>` flags or `--executors=<json>`; each group accepts `--model`, `--reasoning-effort`, `--service-tier`, `--executor-timeout`, `--iters`, `--label`, `--count` | none (single-executor when absent) | N |
 .opencode/commands/deep/start-review-loop.md:116:**Fan-out default policy:** 0–1 `--executor` flags and no `--executors` → `config.executor` (single-executor, default, unchanged). 2+ `--executor` flags, `--executors`, or any `--count > 1` → `config.fanout`. Review fan-out uses strongest-restriction: any lineage active P0 → merged FAIL. Native fan-out (count N for `native` executor) runs N sequential `@deep-review` sub-agents; CLI fan-out runs N headless subprocesses in the capped pool.
-.opencode/commands/deep/start-review-loop.md:141:   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `cli-devin`)
+.opencode/commands/deep/start-review-loop.md:141:   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `removed-cli`)
 .opencode/commands/deep/start-review-loop.md:142:   |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
 .opencode/commands/deep/start-review-loop.md:143:   |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh`)
 .opencode/commands/deep/start-review-loop.md:144:   |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
@@ -4889,10 +4889,10 @@ exec
 .opencode/skills/deep-loop-runtime/README.md:219:│   ├── deep-loop/                        # 10 TS modules (executor, prompt, state, scoring, routing)
 .opencode/skills/deep-loop-runtime/README.md:263:Defined by `lib/deep-loop/executor-config.ts`. Workflow YAMLs reference the schema through TS imports. The schema covers executor name, sandbox mode, permission scope, model selection and per-iteration timeout.
 .opencode/skills/deep-loop-runtime/README.md:268:import { parseExecutorConfig } from '.../deep-loop-runtime/lib/deep-loop/executor-config.js';
-.opencode/skills/deep-loop-runtime/README.md:271:  executor: 'cli-devin',
+.opencode/skills/deep-loop-runtime/README.md:271:  executor: 'removed-cli',
 .opencode/commands/deep/start-research-loop.md:3:argument-hint: "<topic> [:auto|:confirm] [--max-iterations=N] [--convergence=N] [--executor=<type> [--model=X] [--count=N] [--label=X] ...] [--executors=<json>] [--concurrency=N] (:auto supports PRE-BOUND SETUP ANSWERS: prompt-body block for non-interactive setup)"
 .opencode/commands/deep/start-research-loop.md:60:1. **Tier 1 — Resolve confidently** (contract §1): parse `$ARGUMENTS` flags + `PRE-BOUND SETUP ANSWERS:` block (§2) + the Default Resolution Table below (§3). When every required field is resolved, persist to `{artifact_dir}/deep-research-config.json` (shape: `researchTopic`, `specFolder`, `maxIterations`, `convergenceThreshold`, `executionMode: "auto"`, `resource_map.emit`, `config.executor.*`), bind runtime YAML placeholders, set `STATUS: PASSED`, load `.opencode/commands/deep/assets/deep_start-research-loop_auto.yaml`. End §0.
-.opencode/commands/deep/start-research-loop.md:79:  executor: native  # native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | cli-devin
+.opencode/commands/deep/start-research-loop.md:79:  executor: native  # native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | removed-cli
 .opencode/commands/deep/start-research-loop.md:80:  executor_model: ""  # optional executor-specific model id
 .opencode/commands/deep/start-research-loop.md:81:  executor_reasoning: ""  # optional reasoning effort
 .opencode/commands/deep/start-research-loop.md:82:  executor_service_tier: ""  # optional service tier
@@ -4904,7 +4904,7 @@ exec
 .opencode/commands/deep/start-research-loop.md:102:| `executor_timeout` | N | flag `--executor-timeout`, marker `executor_timeout`, or default | `900` | N |
 .opencode/commands/deep/start-research-loop.md:104:| `fanout_executors` | N | repeatable `--executor=<type>` flags or `--executors=<json>`; each `--executor` group accepts `--model`, `--reasoning-effort`, `--service-tier`, `--executor-timeout`, `--iters`, `--label`, `--count` | none (single-executor when absent) | N |
 .opencode/commands/deep/start-research-loop.md:107:**Fan-out default policy:** 0–1 `--executor` flags and no `--executors` → `config.executor` (single-executor, default, unchanged). 2+ `--executor` flags, `--executors`, or any `--count > 1` → `config.fanout`. Native fan-out (count N for `native` executor) runs N sequential `@deep-research` agent dispatches with isolated dirs. CLI fan-out runs N headless subprocesses concurrently in the capped pool.
-.opencode/commands/deep/start-research-loop.md:128:   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `cli-devin`)
+.opencode/commands/deep/start-research-loop.md:128:   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `removed-cli`)
 .opencode/commands/deep/start-research-loop.md:129:   |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
 .opencode/commands/deep/start-research-loop.md:130:   |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh`)
 .opencode/commands/deep/start-research-loop.md:131:   |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
@@ -5019,7 +5019,7 @@ exec
 .opencode/commands/deep/assets/deep_ask-ai-council_confirm.yaml:117:        command: "node .opencode/skills/deep-ai-council/scripts/orchestrate-session.cjs --session-state {session_state_json} --executor-config {executor_config_json}"
 .opencode/commands/deep/start-agent-improvement-loop.md:148:   (profile, outputs/spec_folder, exec, scoring_method, grader, executor+model).
 .opencode/commands/deep/start-agent-improvement-loop.md:209:     the Lane B set (profile, outputs/spec_folder, exec, scoring_method, grader, executor+model)
-.opencode/commands/deep/start-agent-improvement-loop.md:509:- **Dispatcher**: `scripts/model-benchmark/dispatch-model.cjs` is the model-agnostic dispatcher (executor routing across cli-opencode, cli-claude-code, cli-codex, cli-gemini, cli-devin). It loads only on the model-benchmark path, never in agent-improvement mode.
+.opencode/commands/deep/start-agent-improvement-loop.md:509:- **Dispatcher**: `scripts/model-benchmark/dispatch-model.cjs` is the model-agnostic dispatcher (executor routing across cli-opencode, cli-claude-code, cli-codex, cli-gemini, removed-cli). It loads only on the model-benchmark path, never in agent-improvement mode.
 .opencode/skills/deep-loop-runtime/references/state_format.md:134:  executorKind?: ExecutorKind;
 .opencode/skills/deep-loop-runtime/references/state_format.md:173:Source: `lib/deep-loop/executor-audit.ts`.
 .opencode/skills/deep-loop-runtime/references/state_format.md:175:When audited executor dispatch fails, the runtime can append a typed event to JSONL state. The event records iteration, executor kind, failure reason, exit status or signal when available, and provenance needed for later validation.
@@ -5681,7 +5681,7 @@ exec
 .opencode/commands/deep/assets/deep_start-review-loop_auto.yaml:1240:               - Same content_hash, multiple dimensions → single finding, merged `dimensions: [<all>]` array
 .opencode/commands/deep/start-research-loop.md:3:argument-hint: "<topic> [:auto|:confirm] [--max-iterations=N] [--convergence=N] [--executor=<type> [--model=X] [--count=N] [--label=X] ...] [--executors=<json>] [--concurrency=N] (:auto supports PRE-BOUND SETUP ANSWERS: prompt-body block for non-interactive setup)"
 .opencode/commands/deep/start-research-loop.md:60:1. **Tier 1 — Resolve confidently** (contract §1): parse `$ARGUMENTS` flags + `PRE-BOUND SETUP ANSWERS:` block (§2) + the Default Resolution Table below (§3). When every required field is resolved, persist to `{artifact_dir}/deep-research-config.json` (shape: `researchTopic`, `specFolder`, `maxIterations`, `convergenceThreshold`, `executionMode: "auto"`, `resource_map.emit`, `config.executor.*`), bind runtime YAML placeholders, set `STATUS: PASSED`, load `.opencode/commands/deep/assets/deep_start-research-loop_auto.yaml`. End §0.
-.opencode/commands/deep/start-research-loop.md:79:  executor: native  # native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | cli-devin
+.opencode/commands/deep/start-research-loop.md:79:  executor: native  # native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | removed-cli
 .opencode/commands/deep/start-research-loop.md:80:  executor_model: ""  # optional executor-specific model id
 .opencode/commands/deep/start-research-loop.md:81:  executor_reasoning: ""  # optional reasoning effort
 .opencode/commands/deep/start-research-loop.md:82:  executor_service_tier: ""  # optional service tier
@@ -5694,7 +5694,7 @@ exec
 .opencode/commands/deep/start-research-loop.md:104:| `fanout_executors` | N | repeatable `--executor=<type>` flags or `--executors=<json>`; each `--executor` group accepts `--model`, `--reasoning-effort`, `--service-tier`, `--executor-timeout`, `--iters`, `--label`, `--count` | none (single-executor when absent) | N |
 .opencode/commands/deep/start-research-loop.md:105:| `fanout_concurrency` | N | flag `--concurrency=N` | `2` | N |
 .opencode/commands/deep/start-research-loop.md:107:**Fan-out default policy:** 0–1 `--executor` flags and no `--executors` → `config.executor` (single-executor, default, unchanged). 2+ `--executor` flags, `--executors`, or any `--count > 1` → `config.fanout`. Native fan-out (count N for `native` executor) runs N sequential `@deep-research` agent dispatches with isolated dirs. CLI fan-out runs N headless subprocesses concurrently in the capped pool.
-.opencode/commands/deep/start-research-loop.md:128:   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `cli-devin`)
+.opencode/commands/deep/start-research-loop.md:128:   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `removed-cli`)
 .opencode/commands/deep/start-research-loop.md:129:   |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
 .opencode/commands/deep/start-research-loop.md:130:   |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh`)
 .opencode/commands/deep/start-research-loop.md:131:   |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
@@ -5729,7 +5729,7 @@ exec
 .opencode/commands/deep/start-research-loop.md:380:> **Note on native fan-out:** `--executor=native --count=N` dispatches N sequential `@deep-research` sub-agents with isolated artifact dirs. Not pooled. Best for count 1–3. For higher parallelism, use CLI executor kinds.
 .opencode/commands/deep/start-review-loop.md:3:argument-hint: "<target> [:auto|:confirm] [--max-iterations=N] [--convergence=N] [--spec-folder=PATH] [--executor=<type> --count=N --label=X ...] [--executors=<json>] [--concurrency=N] (:auto supports PRE-BOUND SETUP ANSWERS: prompt-body block for non-interactive setup)"
 .opencode/commands/deep/start-review-loop.md:58:1. **Tier 1 — Resolve confidently** (contract §1): parse `$ARGUMENTS` flags + `PRE-BOUND SETUP ANSWERS:` block (§2) + the Default Resolution Table below (§3). When every required field is resolved, persist to `{spec_folder}/review/deep-review-config.json` (shape: `reviewTarget`, `reviewTargetType`, `reviewDimensions`, `specFolder`, `maxIterations`, `convergenceThreshold`, `executionMode: "auto"`, `resource_map.emit`, `config.executor.*`), bind runtime YAML placeholders, set `STATUS: PASSED`, load `.opencode/commands/deep/assets/deep_start-review-loop_auto.yaml`. End §0.
-.opencode/commands/deep/start-review-loop.md:79:  executor: native  # one of: native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | cli-devin
+.opencode/commands/deep/start-review-loop.md:79:  executor: native  # one of: native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | removed-cli
 .opencode/commands/deep/start-review-loop.md:80:  executor_model: ""  # optional, executor-specific
 .opencode/commands/deep/start-review-loop.md:81:  executor_reasoning: ""  # optional
 .opencode/commands/deep/start-review-loop.md:82:  executor_service_tier: ""  # optional
@@ -5742,7 +5742,7 @@ exec
 .opencode/commands/deep/start-review-loop.md:113:| `fanout_executors` | N | repeatable `--executor=<type>` flags or `--executors=<json>`; each group accepts `--model`, `--reasoning-effort`, `--service-tier`, `--executor-timeout`, `--iters`, `--label`, `--count` | none (single-executor when absent) | N |
 .opencode/commands/deep/start-review-loop.md:114:| `fanout_concurrency` | N | flag `--concurrency=N` | `2` | N |
 .opencode/commands/deep/start-review-loop.md:116:**Fan-out default policy:** 0–1 `--executor` flags and no `--executors` → `config.executor` (single-executor, default, unchanged). 2+ `--executor` flags, `--executors`, or any `--count > 1` → `config.fanout`. Review fan-out uses strongest-restriction: any lineage active P0 → merged FAIL. Native fan-out (count N for `native` executor) runs N sequential `@deep-review` sub-agents; CLI fan-out runs N headless subprocesses in the capped pool.
-.opencode/commands/deep/start-review-loop.md:141:   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `cli-devin`)
+.opencode/commands/deep/start-review-loop.md:141:   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `removed-cli`)
 .opencode/commands/deep/start-review-loop.md:142:   |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
 .opencode/commands/deep/start-review-loop.md:143:   |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh`)
 .opencode/commands/deep/start-review-loop.md:144:   |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
@@ -5886,7 +5886,7 @@ exec
      4	
      5	// ───── TYPE DEFINITIONS ─────
      6	
-     7	export const EXECUTOR_KINDS = ['native', 'cli-codex', 'cli-gemini', 'cli-claude-code', 'cli-opencode', 'cli-devin'] as const;
+     7	export const EXECUTOR_KINDS = ['native', 'cli-codex', 'cli-gemini', 'cli-claude-code', 'cli-opencode', 'removed-cli'] as const;
      8	export type ExecutorKind = typeof EXECUTOR_KINDS[number];
      9	
     10	export const REASONING_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'] as const;
@@ -5919,7 +5919,7 @@ exec
     37	  'cli-gemini': ['model', 'sandboxMode', 'timeoutSeconds'],
     38	  'cli-claude-code': ['model', 'reasoningEffort', 'sandboxMode', 'timeoutSeconds'],
     39	  'cli-opencode': ['model', 'reasoningEffort', 'timeoutSeconds'],
-    40	  'cli-devin': ['model', 'sandboxMode', 'timeoutSeconds'],
+    40	  'removed-cli': ['model', 'sandboxMode', 'timeoutSeconds'],
     41	};
     42	
     43	export const GEMINI_SUPPORTED_MODELS = ['gemini-3.1-pro-preview'] as const;
@@ -6040,7 +6040,7 @@ exec
    158	}
    159	
    160	/**
-   161	 * Map a generic sandbox mode to the Devin CLI permission mode.
+   161	 * Map a generic sandbox mode to the removed-cli CLI permission mode.
    162	 *
    163	 * @param mode - Generic sandbox mode or undefined.
    164	 * @returns 'auto' for workspace-write/read-only, 'dangerous' for danger-full-access.
@@ -6073,9 +6073,9 @@ exec
    191	      issues: [{ path: ['model'], message: 'model is required when kind is cli-codex' }],
    192	    });
    193	  }
-   194	  if (config.kind === 'cli-devin' && config.model === null) {
+   194	  if (config.kind === 'removed-cli' && config.model === null) {
    195	    throw new ExecutorConfigError({
-   196	      issues: [{ path: ['model'], message: 'model is required when kind is cli-devin' }],
+   196	      issues: [{ path: ['model'], message: 'model is required when kind is removed-cli' }],
    197	    });
    198	  }
    199	
@@ -6122,7 +6122,7 @@ exec
    240	  }
    241	
    242	  if (
-   243	    config.kind === 'cli-devin' &&
+   243	    config.kind === 'removed-cli' &&
    244	    config.model !== null &&
    245	    !DEVIN_SUPPORTED_MODELS.some((model) => model === config.model)
    246	  ) {
@@ -6130,7 +6130,7 @@ exec
    248	      issues: [
    249	        {
    250	          path: ['model'],
-   251	          message: `model '${config.model}' is not a supported cli-devin model. Supported: ${DEVIN_SUPPORTED_MODELS.join(', ')}.`,
+   251	          message: `model '${config.model}' is not a supported removed-cli model. Supported: ${DEVIN_SUPPORTED_MODELS.join(', ')}.`,
    252	        },
    253	      ],
    254	    });
@@ -6194,7 +6194,7 @@ exec
    312	 * Parse and validate a raw fan-out configuration.
    313	 *
    314	 * Each entry's executor subset is routed through {@link parseExecutorConfig} so
-   315	 * ALL existing kind/model/flag rules (cli-codex needs model, gemini/devin model
+   315	 * ALL existing kind/model/flag rules (cli-codex needs model, gemini/removed-cli model
    316	 * whitelists, per-kind flag support) apply per lineage with zero duplication.
    317	 * Labels must be unique and base-label (count>1) expansion must not collide.
    318	 *
@@ -6337,7 +6337,7 @@ exec
    111	  'cli-gemini': 'SPECKIT_GEMINI_STATE_DIR',
    112	  'cli-claude-code': 'SPECKIT_CLAUDE_CODE_STATE_DIR',
    113	  'cli-opencode': 'SPECKIT_OPENCODE_STATE_DIR',
-   114	  'cli-devin': 'SPECKIT_DEVIN_STATE_DIR',
+   114	  'removed-cli': 'SPECKIT_DEVIN_STATE_DIR',
    115	};
    116	
    117	/**
@@ -6454,9 +6454,9 @@ exec
    228	    return { command: 'opencode', args, input: '' };
    229	  }
    230	
-   231	  if (kind === 'cli-devin') {
+   231	  if (kind === 'removed-cli') {
    232	    return {
-   233	      command: 'devin',
+   233	      command: 'removed-cli',
    234	      args: [
    235	        '--print',
    236	        '--model',
@@ -6546,7 +6546,7 @@ exec
    320	      const resolvedDevinPermission = resolveDevinPermissionMode(lineage.sandboxMode);
    321	
    322	      const effectiveSandbox = lineage.kind === 'cli-gemini' ? resolvedGeminiSandbox : resolvedSandbox;
-   323	      const effectivePermission = lineage.kind === 'cli-devin' ? resolvedDevinPermission : resolvedPermission;
+   323	      const effectivePermission = lineage.kind === 'removed-cli' ? resolvedDevinPermission : resolvedPermission;
    324	
    325	      const { command, args: cmdArgs, input } = buildLineageCommand(
    326	        lineage,
@@ -7327,7 +7327,7 @@ exec
    320	      const resolvedDevinPermission = resolveDevinPermissionMode(lineage.sandboxMode);
    321	
    322	      const effectiveSandbox = lineage.kind === 'cli-gemini' ? resolvedGeminiSandbox : resolvedSandbox;
-   323	      const effectivePermission = lineage.kind === 'cli-devin' ? resolvedDevinPermission : resolvedPermission;
+   323	      const effectivePermission = lineage.kind === 'removed-cli' ? resolvedDevinPermission : resolvedPermission;
    324	
    325	      const { command, args: cmdArgs, input } = buildLineageCommand(
    326	        lineage,
@@ -7495,7 +7495,7 @@ exec
    138	   |-- --max-iterations=N -> maxIterations = N
    139	   |-- --convergence=N -> convergenceThreshold = N
    140	   |-- --spec-folder=PATH -> spec_path = PATH, omit Q1
-   141	   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `cli-devin`)
+   141	   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `removed-cli`)
    142	   |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
    143	   |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh`)
    144	   |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
@@ -7645,7 +7645,7 @@ exec
    125	   |-- --max-iterations=N -> maxIterations = N
    126	   |-- --convergence=N -> convergenceThreshold = N
    127	   |-- --spec-folder=PATH -> spec_path = PATH, omit Q1
-   128	   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `cli-devin`)
+   128	   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `removed-cli`)
    129	   |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
    130	   |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh`)
    131	   |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
@@ -7742,7 +7742,7 @@ exec
     48	  'cli-gemini': 'gemini',
     49	  'cli-claude-code': 'claude',
     50	  'cli-opencode': 'opencode',
-    51	  'cli-devin': 'devin',
+    51	  'removed-cli': 'removed-cli',
     52	};
     53	
     54	const EXECUTOR_SESSION_ENV_BY_KIND: Partial<Record<ExecutorKind, string>> = {
@@ -7750,7 +7750,7 @@ exec
     56	  'cli-gemini': 'GEMINI_SESSION_ID',
     57	  'cli-claude-code': 'CLAUDE_CODE_SESSION_ID',
     58	  'cli-opencode': 'OPENCODE_SESSION_ID',
-    59	  'cli-devin': 'DEVIN_SESSION_ID',
+    59	  'removed-cli': 'DEVIN_SESSION_ID',
     60	};
     61	
     62	const EXECUTOR_STATE_ENV_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
@@ -7758,7 +7758,7 @@ exec
     64	  'cli-gemini': ['SPECKIT_GEMINI_STATE_DIR', 'GEMINI_HOME'],
     65	  'cli-claude-code': ['SPECKIT_CLAUDE_CODE_STATE_DIR', 'CLAUDE_CODE_HOME', 'CLAUDE_HOME'],
     66	  'cli-opencode': ['SPECKIT_OPENCODE_STATE_DIR', 'OPENCODE_HOME'],
-    67	  'cli-devin': ['SPECKIT_DEVIN_STATE_DIR', 'DEVIN_HOME'],
+    67	  'removed-cli': ['SPECKIT_DEVIN_STATE_DIR', 'DEVIN_HOME'],
     68	};
     69	
     70	const EXECUTOR_DEFAULT_HOME_DIR_BY_KIND: Partial<Record<ExecutorKind, string>> = {
@@ -7766,7 +7766,7 @@ exec
     72	  'cli-gemini': '.gemini',
     73	  'cli-claude-code': '.claude',
     74	  'cli-opencode': '.opencode',
-    75	  'cli-devin': '.devin',
+    75	  'removed-cli': '.removed-cli',
     76	};
     77	
     78	const EXECUTOR_COMMON_ENV_ALLOWLIST = new Set([
@@ -7783,7 +7783,7 @@ exec
     89	  'cli-gemini': ['GEMINI_', 'GOOGLE_'],
     90	  'cli-claude-code': ['CLAUDE_', 'CLAUDE_CODE_', 'ANTHROPIC_'],
     91	  'cli-opencode': ['OPENCODE_'],
-    92	  'cli-devin': ['DEVIN_'],
+    92	  'removed-cli': ['DEVIN_'],
     93	};
     94	
     95	type RunAuditedExecutorCommandInput = {
@@ -7978,7 +7978,7 @@ exec
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:41:- A Level-2 lean phase spec plus ordered tasks and risks numbered `007`, reusing the packet deep-research-before-build convention if siblings use it.
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:47:- True intra-lineage per-iteration executor rotation inside one continuous loop with cross-lineage iteration interleaving or band-synchronization barriers (rejected in favor of ordered homogeneous lineages unless desugaring proves insufficient).
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:48:- Convergence-algorithm changes (newInfoRatio, Bayesian scoring) beyond making per-band max-iterations and ordered bands interoperate with existing convergence.
-.opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:49:- New executor kinds/providers/models beyond those registered (minimax, codex, claude, opencode, gemini, devin, native) and changes to the single-executor default path or existing homogeneous fan-out merge semantics.
+.opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:49:- New executor kinds/providers/models beyond those registered (minimax, codex, claude, opencode, gemini, removed-cli, native) and changes to the single-executor default path or existing homogeneous fan-out merge semantics.
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:56:- Merge precedence keeps the severity-rollup invariant (any active P0 from any band forces merged FAIL).
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:61:- **Sequencing gap:** existing fan-out runs lineages concurrently and jumps to synthesis once all complete; band B after band A with optional seeding needs an ordered/`dependsOn` extension to `fanout-pool.cjs` that does not yet exist, so it may be underestimated as pure sugar. Mitigation: front-load research to confirm whether ordering is sugar over concurrency caps or a genuine minimal pool-driver delta, and scope it explicitly.
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:62:- **Reuse-vs-rewrite drift:** pressure to match packet 122 per-iteration-dimension UX could tempt true intra-loop executor rotation (the hard path needing band-sync barriers and iteration interleaving). Mitigation: hold the ordered-homogeneous-lineage framing and keep intra-loop rotation out of scope unless desugaring is proven insufficient.
@@ -8114,13 +8114,13 @@ P1, .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/00
 
 P1, .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/plan.md:14, The ordered-band design says sequencing is enforced inside the existing pool driver, but native lineages bypass `fanout-run.cjs` entirely (`fanout-run.cjs:289-290`) and are dispatched by separate YAML `for_each` branches. Mixed native/CLI schedules therefore cannot be ordered by a pool-driver-only `dependsOn/order` extension. Fix: put sequencing in a coordinator above both CLI and native branches, or route native lineages through the same scheduler.
 
-P1, .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:49, The spec treats `minimax` and bare `codex`/`claude`/`opencode`/`gemini`/`devin` as registered executor kinds, but the real executor enum is `native`, `cli-codex`, `cli-gemini`, `cli-claude-code`, `cli-opencode`, and `cli-devin` (`executor-config.ts:7`). The motivating MiniMax schedule is not desugarable without either a supported executor mapping or a new executor kind, which this line scopes out. Fix: use canonical executor kinds and provider-qualified models, or explicitly bring a `minimax` executor addition into scope.
+P1, .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:49, The spec treats `minimax` and bare `codex`/`claude`/`opencode`/`gemini`/`removed-cli` as registered executor kinds, but the real executor enum is `native`, `cli-codex`, `cli-gemini`, `cli-claude-code`, `cli-opencode`, and `removed-cli` (`executor-config.ts:7`). The motivating MiniMax schedule is not desugarable without either a supported executor mapping or a new executor kind, which this line scopes out. Fix: use canonical executor kinds and provider-qualified models, or explicitly bring a `minimax` executor addition into scope.
 ## Verdict
 The design is close, and it preserves the severity-rollup intent, but the desugaring contract needs these API-level gaps closed before implementation.
 Review verdict: CONDITIONAL
 
 ===FINDINGS_JSON===
-[{"id":"f-p123-i14-01","severity":"P1","file":".opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md","line":36,"issue":"The iterationPlan schema allows bands expressed by count, but the real fan-out API already uses count for replica expansion while per-lineage iteration limits live in iterations. A naive 9+1 desugar could create nine replicas instead of one lineage capped at nine iterations.","fix":"Define band cardinality as iterations or explicitly map band count/range length to lineage.iterations, never lineage.count."},{"id":"f-p123-i14-02","severity":"P1","file":".opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/plan.md","line":14,"issue":"The ordered-band design says sequencing is enforced inside the existing pool driver, but native lineages bypass fanout-run.cjs and are dispatched by separate YAML branches. Mixed native/CLI schedules cannot be ordered by a pool-driver-only dependsOn/order extension.","fix":"Put sequencing in a coordinator above both CLI and native branches, or route native lineages through the same scheduler."},{"id":"f-p123-i14-03","severity":"P1","file":".opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md","line":49,"issue":"The spec treats minimax and bare codex/claude/opencode/gemini/devin as registered executor kinds, but the real executor enum uses native and cli-* kinds only. The motivating MiniMax schedule is not desugarable without either a supported executor mapping or a new executor kind, which this line scopes out.","fix":"Use canonical executor kinds and provider-qualified models, or explicitly bring a minimax executor addition into scope."}]
+[{"id":"f-p123-i14-01","severity":"P1","file":".opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md","line":36,"issue":"The iterationPlan schema allows bands expressed by count, but the real fan-out API already uses count for replica expansion while per-lineage iteration limits live in iterations. A naive 9+1 desugar could create nine replicas instead of one lineage capped at nine iterations.","fix":"Define band cardinality as iterations or explicitly map band count/range length to lineage.iterations, never lineage.count."},{"id":"f-p123-i14-02","severity":"P1","file":".opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/plan.md","line":14,"issue":"The ordered-band design says sequencing is enforced inside the existing pool driver, but native lineages bypass fanout-run.cjs and are dispatched by separate YAML branches. Mixed native/CLI schedules cannot be ordered by a pool-driver-only dependsOn/order extension.","fix":"Put sequencing in a coordinator above both CLI and native branches, or route native lineages through the same scheduler."},{"id":"f-p123-i14-03","severity":"P1","file":".opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md","line":49,"issue":"The spec treats minimax and bare codex/claude/opencode/gemini/removed-cli as registered executor kinds, but the real executor enum uses native and cli-* kinds only. The motivating MiniMax schedule is not desugarable without either a supported executor mapping or a new executor kind, which this line scopes out.","fix":"Use canonical executor kinds and provider-qualified models, or explicitly bring a minimax executor addition into scope."}]
 ===END_FINDINGS===
 hook: Stop
 hook: Stop Completed
@@ -8133,11 +8133,11 @@ P1, .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/00
 
 P1, .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/plan.md:14, The ordered-band design says sequencing is enforced inside the existing pool driver, but native lineages bypass `fanout-run.cjs` entirely (`fanout-run.cjs:289-290`) and are dispatched by separate YAML `for_each` branches. Mixed native/CLI schedules therefore cannot be ordered by a pool-driver-only `dependsOn/order` extension. Fix: put sequencing in a coordinator above both CLI and native branches, or route native lineages through the same scheduler.
 
-P1, .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:49, The spec treats `minimax` and bare `codex`/`claude`/`opencode`/`gemini`/`devin` as registered executor kinds, but the real executor enum is `native`, `cli-codex`, `cli-gemini`, `cli-claude-code`, `cli-opencode`, and `cli-devin` (`executor-config.ts:7`). The motivating MiniMax schedule is not desugarable without either a supported executor mapping or a new executor kind, which this line scopes out. Fix: use canonical executor kinds and provider-qualified models, or explicitly bring a `minimax` executor addition into scope.
+P1, .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:49, The spec treats `minimax` and bare `codex`/`claude`/`opencode`/`gemini`/`removed-cli` as registered executor kinds, but the real executor enum is `native`, `cli-codex`, `cli-gemini`, `cli-claude-code`, `cli-opencode`, and `removed-cli` (`executor-config.ts:7`). The motivating MiniMax schedule is not desugarable without either a supported executor mapping or a new executor kind, which this line scopes out. Fix: use canonical executor kinds and provider-qualified models, or explicitly bring a `minimax` executor addition into scope.
 ## Verdict
 The design is close, and it preserves the severity-rollup intent, but the desugaring contract needs these API-level gaps closed before implementation.
 Review verdict: CONDITIONAL
 
 ===FINDINGS_JSON===
-[{"id":"f-p123-i14-01","severity":"P1","file":".opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md","line":36,"issue":"The iterationPlan schema allows bands expressed by count, but the real fan-out API already uses count for replica expansion while per-lineage iteration limits live in iterations. A naive 9+1 desugar could create nine replicas instead of one lineage capped at nine iterations.","fix":"Define band cardinality as iterations or explicitly map band count/range length to lineage.iterations, never lineage.count."},{"id":"f-p123-i14-02","severity":"P1","file":".opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/plan.md","line":14,"issue":"The ordered-band design says sequencing is enforced inside the existing pool driver, but native lineages bypass fanout-run.cjs and are dispatched by separate YAML branches. Mixed native/CLI schedules cannot be ordered by a pool-driver-only dependsOn/order extension.","fix":"Put sequencing in a coordinator above both CLI and native branches, or route native lineages through the same scheduler."},{"id":"f-p123-i14-03","severity":"P1","file":".opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md","line":49,"issue":"The spec treats minimax and bare codex/claude/opencode/gemini/devin as registered executor kinds, but the real executor enum uses native and cli-* kinds only. The motivating MiniMax schedule is not desugarable without either a supported executor mapping or a new executor kind, which this line scopes out.","fix":"Use canonical executor kinds and provider-qualified models, or explicitly bring a minimax executor addition into scope."}]
+[{"id":"f-p123-i14-01","severity":"P1","file":".opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md","line":36,"issue":"The iterationPlan schema allows bands expressed by count, but the real fan-out API already uses count for replica expansion while per-lineage iteration limits live in iterations. A naive 9+1 desugar could create nine replicas instead of one lineage capped at nine iterations.","fix":"Define band cardinality as iterations or explicitly map band count/range length to lineage.iterations, never lineage.count."},{"id":"f-p123-i14-02","severity":"P1","file":".opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/plan.md","line":14,"issue":"The ordered-band design says sequencing is enforced inside the existing pool driver, but native lineages bypass fanout-run.cjs and are dispatched by separate YAML branches. Mixed native/CLI schedules cannot be ordered by a pool-driver-only dependsOn/order extension.","fix":"Put sequencing in a coordinator above both CLI and native branches, or route native lineages through the same scheduler."},{"id":"f-p123-i14-03","severity":"P1","file":".opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md","line":49,"issue":"The spec treats minimax and bare codex/claude/opencode/gemini/removed-cli as registered executor kinds, but the real executor enum uses native and cli-* kinds only. The motivating MiniMax schedule is not desugarable without either a supported executor mapping or a new executor kind, which this line scopes out.","fix":"Use canonical executor kinds and provider-qualified models, or explicitly bring a minimax executor addition into scope."}]
 ===END_FINDINGS===

@@ -2,8 +2,8 @@ PASS	.skilled/hooks/ask-surface-guard/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6
 PASS	.skilled/hooks/cli-dispatch/claude/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/cli-dispatch/codex/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/cli-dispatch/cursor/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
-PASS	.skilled/hooks/cli-dispatch/devin/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
-PASS	.skilled/hooks/cli-dispatch/dsh/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
+PASS	.skilled/hooks/cli-dispatch/removed-cli/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
+PASS	.skilled/hooks/cli-dispatch/removed-cli/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/cli-dispatch/lib/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/cli-dispatch/pi/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/cli-dispatch/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
@@ -13,8 +13,8 @@ PASS	.skilled/hooks/completion-evidence/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	
 PASS	.skilled/hooks/completion-evidence/tests/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/decision-capture/bin/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/decision-capture/claude/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
-PASS	.skilled/hooks/decision-capture/devin/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
-PASS	.skilled/hooks/decision-capture/dsh/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
+PASS	.skilled/hooks/decision-capture/removed-cli/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
+PASS	.skilled/hooks/decision-capture/removed-cli/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/decision-capture/lib/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/decision-capture/pi/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/decision-capture/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=n/a
@@ -33,8 +33,8 @@ PASS	.skilled/hooks/git-primary-reconcile/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=o
 PASS	.skilled/hooks/git-worktree-guard/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/goal/bin/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/goal/cursor/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
-PASS	.skilled/hooks/goal/devin/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
-PASS	.skilled/hooks/goal/dsh/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
+PASS	.skilled/hooks/goal/removed-cli/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
+PASS	.skilled/hooks/goal/removed-cli/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/goal/lib/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/goal/pi/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/goal/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
@@ -43,8 +43,8 @@ PASS	.skilled/hooks/goal/vibe/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=o
 PASS	.skilled/hooks/mcp-route-guard/claude/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/mcp-route-guard/codex/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/mcp-route-guard/cursor/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
-PASS	.skilled/hooks/mcp-route-guard/devin/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
-PASS	.skilled/hooks/mcp-route-guard/dsh/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
+PASS	.skilled/hooks/mcp-route-guard/removed-cli/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
+PASS	.skilled/hooks/mcp-route-guard/removed-cli/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/mcp-route-guard/lib/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/mcp-route-guard/pi/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/mcp-route-guard/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
@@ -52,8 +52,8 @@ PASS	.skilled/hooks/mcp-route-guard/tests/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=o
 PASS	.skilled/hooks/overlay-guard/claude/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/overlay-guard/codex/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/overlay-guard/cursor/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
-PASS	.skilled/hooks/overlay-guard/devin/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
-PASS	.skilled/hooks/overlay-guard/dsh/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
+PASS	.skilled/hooks/overlay-guard/removed-cli/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
+PASS	.skilled/hooks/overlay-guard/removed-cli/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/overlay-guard/lib/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/overlay-guard/pi/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/overlay-guard/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
@@ -61,8 +61,8 @@ PASS	.skilled/hooks/overlay-guard/tests/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	
 PASS	.skilled/hooks/permission-policy/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/post-edit-quality/claude/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/post-edit-quality/codex/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
-PASS	.skilled/hooks/post-edit-quality/devin/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
-PASS	.skilled/hooks/post-edit-quality/dsh/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
+PASS	.skilled/hooks/post-edit-quality/removed-cli/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
+PASS	.skilled/hooks/post-edit-quality/removed-cli/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/post-edit-quality/lib/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/post-edit-quality/pi/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/post-edit-quality/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
@@ -80,7 +80,7 @@ PASS	.skilled/hooks/session-handover/tests/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=
 PASS	.skilled/hooks/session-lifecycle/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/session-lifecycle/tests/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/session-lifecycle/vibe/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
-PASS	.skilled/hooks/shared/dsh/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
+PASS	.skilled/hooks/shared/removed-cli/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/shared/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/shared/session-readers/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/shared/tests/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
@@ -89,8 +89,8 @@ PASS	.skilled/hooks/spec-gate/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=o
 PASS	.skilled/hooks/spec-gate/tests/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/subagent-dispatch-guard/claude/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/subagent-dispatch-guard/cursor/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
-PASS	.skilled/hooks/subagent-dispatch-guard/devin/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
-PASS	.skilled/hooks/subagent-dispatch-guard/dsh/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
+PASS	.skilled/hooks/subagent-dispatch-guard/removed-cli/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
+PASS	.skilled/hooks/subagent-dispatch-guard/removed-cli/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/subagent-dispatch-guard/lib/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/subagent-dispatch-guard/pi/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok
 PASS	.skilled/hooks/subagent-dispatch-guard/README.md	G1=ok	G2=ok	G3=ok	G4=ok	G5=ok	G6=ok	G7=ok

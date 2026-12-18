@@ -233,8 +233,8 @@
     {
       "findingId": "P1-003",
       "severity": "P1",
-      "title": "cli-devin still contains a contradictory permission-mode authority",
-      "file": ".opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/manual-testing-playbook.md",
+      "title": "removed-cli still contains a contradictory permission-mode authority",
+      "file": ".opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/manual-testing-playbook.md",
       "line": 42,
       "description": "",
       "findingClass": null,

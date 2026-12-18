@@ -205,7 +205,7 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-cursor/benchmark/reports/README.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/README.md",
       "phrases": [
         "cli cursor benchmark index"
       ],
@@ -213,9 +213,9 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-devin/benchmark/reports/README.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/benchmark/reports/README.md",
       "phrases": [
-        "cli devin benchmark index"
+        "cli removed-cli benchmark index"
       ],
       "score": 0
     },

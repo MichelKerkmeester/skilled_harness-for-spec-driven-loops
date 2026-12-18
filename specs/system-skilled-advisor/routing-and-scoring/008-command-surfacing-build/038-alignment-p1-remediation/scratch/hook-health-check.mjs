@@ -1,10 +1,10 @@
-// Runs the DSH, Vibe and Pi prompt hooks' shared handler call once each, as each
+// Runs the removed-cli, Vibe and Pi prompt hooks' shared handler call once each, as each
 // adapter makes it, and counts the health records written. Run it with TMPDIR set to
 // an empty folder, so the records it counts are the ones these calls wrote.
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { runAdvisor as runDsh } from '../../../../../../.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs';
+import { runAdvisor as runDsh } from '../../../../../../.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs';
 import { buildAdvisorPart } from '../../../../../../.skilled/skills/system-skill-advisor/hooks/vibe/prompt-advisor.mjs';
 
 const root = join(tmpdir(), 'speckit-skill-advisor-metrics');
@@ -33,4 +33,4 @@ const advisor = await import('../../../../../../.skilled/skills/system-skill-adv
 await advisor.handleClaudeUserPromptSubmit(input, { runtime: 'pi', writeDiagnostic: () => {} });
 await new Promise((resolve) => setTimeout(resolve, 500));
 const counts = byRuntime();
-console.log(['dsh', 'vibe', 'pi'].map((runtime) => `${runtime} ${counts[runtime] ?? 0}`).join(' '));
+console.log(['removed-cli', 'vibe', 'pi'].map((runtime) => `${runtime} ${counts[runtime] ?? 0}`).join(' '));

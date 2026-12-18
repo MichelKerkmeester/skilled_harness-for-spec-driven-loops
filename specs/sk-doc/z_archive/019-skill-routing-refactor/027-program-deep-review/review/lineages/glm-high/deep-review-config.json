@@ -36,7 +36,7 @@
   "status": "complete",
   "executionMode": "auto",
   "stopPolicy": "max-iterations",
-  "executor": "cli-devin model=glm-5-2",
+  "executor": "removed-cli model=glm-5-2",
   "lineageArtifactDir": ".opencode/specs/sk-doc/019-skill-routing-refactor/027-program-deep-review/review/lineages/glm-high",
   "fileProtection": {
     "deep-review-config.json": "immutable",

@@ -1,7 +1,7 @@
 {
   "mergedFrom": [
     "codex",
-    "devin",
+    "removed-cli",
     "pi",
     "vibe-1",
     "vibe-2"
@@ -12,8 +12,8 @@
       "model": "gpt-6-luna",
       "reasoningEffort": "xhigh"
     },
-    "devin": {
-      "kind": "cli-devin",
+    "removed-cli": {
+      "kind": "removed-cli",
       "model": "deepseek-v4-1-flash-max",
       "reasoningEffort": null
     },
@@ -111,7 +111,7 @@
           "originalId": "R1-P2-001",
           "peerId": "R1-P2-001--6c50f035dd4d",
           "peerLineages": [
-            "devin"
+            "removed-cli"
           ],
           "basis": "same-id-different-content"
         }
@@ -147,7 +147,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ],
       "_conflictOf": "R1-P2-001",
       "_conflict_id": "R1-P2-001--6c50f035dd4d",
@@ -292,7 +292,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ],
       "_conflictOf": "R5-P2-001",
       "_conflict_id": "R5-P2-001--eabd083e533e",
@@ -348,7 +348,7 @@
           "originalId": "R1-P2-002",
           "peerId": "R1-P2-002--86f876544aa8",
           "peerLineages": [
-            "devin"
+            "removed-cli"
           ],
           "basis": "same-id-different-content"
         }
@@ -885,7 +885,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -955,7 +955,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1409,7 +1409,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1513,7 +1513,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1612,7 +1612,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1753,7 +1753,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ],
       "_conflictOf": "R6-P2-001",
       "_conflict_id": "R6-P2-001--1dc364af268c",
@@ -1940,7 +1940,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2049,7 +2049,7 @@
           "originalId": "R6-P2-001",
           "peerId": "R6-P2-001--1dc364af268c",
           "peerLineages": [
-            "devin"
+            "removed-cli"
           ],
           "basis": "same-id-different-content"
         }
@@ -2085,7 +2085,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2188,7 +2188,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2254,7 +2254,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ],
       "_conflictOf": "R1-P2-002",
       "_conflict_id": "R1-P2-002--86f876544aa8",
@@ -2300,7 +2300,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2440,7 +2440,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2520,7 +2520,7 @@
           "originalId": "R5-P2-001",
           "peerId": "R5-P2-001--eabd083e533e",
           "peerLineages": [
-            "devin"
+            "removed-cli"
           ],
           "basis": "same-id-different-content"
         }
@@ -2556,7 +2556,7 @@
       ],
       "mergedFindingIds": [],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2691,7 +2691,7 @@
       "mergedFindingIds": [],
       "resolution": "false_positive",
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     }
   ],
@@ -3377,7 +3377,7 @@
           0
         ],
         "lineages": [
-          "devin"
+          "removed-cli"
         ]
       },
       "frontier:F-1-005": {
@@ -4061,7 +4061,7 @@
       "remainingFrontier": [],
       "currentFocus": ""
     },
-    "devin": {
+    "removed-cli": {
       "started": [],
       "completed": [],
       "failed": [],
@@ -4847,7 +4847,7 @@
         "lineage": "codex"
       },
       {
-        "nodeId": "devin:F-1-004",
+        "nodeId": "removed-cli:F-1-004",
         "parentId": "root",
         "depth": 1,
         "scope": [
@@ -4874,7 +4874,7 @@
         "nextDimension": null,
         "visits": 4,
         "lineageNodeId": "F-1-004",
-        "lineage": "devin"
+        "lineage": "removed-cli"
       },
       {
         "nodeId": "pi:F-1-003",

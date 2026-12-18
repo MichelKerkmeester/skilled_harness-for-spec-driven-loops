@@ -7,6 +7,6 @@ exec node .opencode/skills/system-deep-loop/runtime/scripts/fanout-run.cjs \
   --spec-folder "$P" \
   --loop-type research \
   --research-topic "$TOPIC" \
-  --fanout-config-json '{"executors":[{"label":"luna","kind":"cli-codex","model":"gpt-5.6-luna","reasoningEffort":"xhigh","serviceTier":"fast","timeoutSeconds":3600,"iterations":10},{"label":"deepseek","kind":"cli-devin","model":"deepseek-v4-flash-max","timeoutSeconds":3600,"iterations":10}],"concurrency":2}' \
+  --fanout-config-json '{"executors":[{"label":"luna","kind":"cli-codex","model":"gpt-5.6-luna","reasoningEffort":"xhigh","serviceTier":"fast","timeoutSeconds":3600,"iterations":10},{"label":"deepseek","kind":"removed-cli","model":"deepseek-v4-flash-max","timeoutSeconds":3600,"iterations":10}],"concurrency":2}' \
   --base-artifact-dir "$P/research" \
   --convergence-threshold 3 --stop-policy max-iterations

@@ -5257,9 +5257,9 @@ exec
 .opencode/skills/system-spec-kit/mcp_server/tests/structural-contract.vitest.ts:201:  it('falls back gracefully when reachable marker stats are absent', () => {
 .opencode/skills/system-spec-kit/mcp_server/tests/structural-contract.vitest.ts:212:  it('falls back gracefully when reachable marker stats throw', () => {
 .opencode/skills/system-spec-kit/mcp_server/tests/structural-contract.vitest.ts:215:      throw new Error('marker unreadable');
-.opencode/skills/system-spec-kit/mcp_server/tests/devin-session-start-hook.vitest.ts:31:        sourceRefs: ['code-graph-readiness-marker'],
-.opencode/skills/system-spec-kit/mcp_server/tests/devin-session-start-hook.vitest.ts:48:        sourceRefs: ['code-graph-readiness-marker'],
-.opencode/skills/system-spec-kit/mcp_server/tests/devin-session-start-hook.vitest.ts:200:    expect(context).toContain('"code-graph-readiness-marker"');
+.opencode/skills/system-spec-kit/mcp_server/tests/removed-cli-session-start-hook.vitest.ts:31:        sourceRefs: ['code-graph-readiness-marker'],
+.opencode/skills/system-spec-kit/mcp_server/tests/removed-cli-session-start-hook.vitest.ts:48:        sourceRefs: ['code-graph-readiness-marker'],
+.opencode/skills/system-spec-kit/mcp_server/tests/removed-cli-session-start-hook.vitest.ts:200:    expect(context).toContain('"code-graph-readiness-marker"');
 .opencode/skills/system-spec-kit/mcp_server/tests/safety.vitest.ts:163:    it('CHK-116: Successful indexing → mtime marker updated → skipped on next scan', () => {
 .opencode/skills/system-spec-kit/mcp_server/tests/handler-memory-save.vitest.ts:3213:        content: `${buildParsedMemory(filePath).content}\nStale content marker.`,
 .opencode/skills/system-spec-kit/mcp_server/tests/handler-memory-save.vitest.ts:3219:        content: `${buildParsedMemory(filePath).content}\nFresh content marker.`,
@@ -5367,7 +5367,7 @@ exec
 .opencode/skills/system-spec-kit/mcp_server/tests/code-graph-boundary-path-validation.vitest.ts:47:    const traversalPath = path.resolve(markerBaseDir, '../../../etc/passwd');
 .opencode/skills/system-spec-kit/mcp_server/tests/code-graph-boundary-path-validation.vitest.ts:56:  it('reads and parses a valid marker path inside the base', () => {
 .opencode/skills/system-spec-kit/mcp_server/tests/context-metrics.vitest.ts:6:// Mock the code-graph boundary to avoid real marker reads in computeGraphFreshness.
-.opencode/skills/system-spec-kit/mcp_server/hooks/devin/session-start.ts:6:// with startup context from the code-graph readiness marker.
+.opencode/skills/system-spec-kit/mcp_server/hooks/removed-cli/session-start.ts:6:// with startup context from the code-graph readiness marker.
 .opencode/skills/system-spec-kit/mcp_server/hooks/gemini/compact-cache.ts:157:      'Strip recovered hook-cache source markers before transcript summarization.',
 .opencode/skills/system-spec-kit/mcp_server/hooks/gemini/session-prime.ts:136:  const marker = '/.opencode/specs/';
 .opencode/skills/system-spec-kit/mcp_server/hooks/gemini/session-prime.ts:137:  const markerIndex = normalized.indexOf(marker);

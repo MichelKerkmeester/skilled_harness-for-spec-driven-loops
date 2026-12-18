@@ -690,7 +690,7 @@
     },
     {
       "id": "finding-4-19-observed-claude-skills-sk-code-and-nested-code-quality-exist-as-real-directories",
-      "text": "**Observed:** `.claude/skills/sk-code/` (and nested `code-quality/`) exist as real directories (not symlinks in this worktree). `.cursor/skills/sk-code`, `.codex/skills/sk-code`, `.devin/skills/sk-code` are **absent** here.",
+      "text": "**Observed:** `.claude/skills/sk-code/` (and nested `code-quality/`) exist as real directories (not symlinks in this worktree). `.cursor/skills/sk-code`, `.codex/skills/sk-code`, `.removed-cli/skills/sk-code` are **absent** here.",
       "addedAtIteration": 4,
       "sources": []
     },
@@ -714,7 +714,7 @@
     },
     {
       "id": "finding-4-22-verification-lever-list-diff-mirror-trees-against-opencode-skills-hub-newpacket-",
-      "text": "**Verification lever:** list/diff mirror trees against `.opencode/skills/{hub}/{newPacket}` after sync; parent packet risks call out `.claude/.cursor/.codex/.devin` explicitly [SOURCE: parent spec.md risks]",
+      "text": "**Verification lever:** list/diff mirror trees against `.opencode/skills/{hub}/{newPacket}` after sync; parent packet risks call out `.claude/.cursor/.codex/.removed-cli` explicitly [SOURCE: parent spec.md risks]",
       "addedAtIteration": 4,
       "sources": []
     },

@@ -47,14 +47,14 @@
   ],
   "keyFindings": [
     {
-      "id": "finding-2-4-opencode-skills-cli-devin-assets-per-model-budgets-json-append-the-minimax-2-7-e",
-      "text": "`.opencode/skills/cli-devin/assets/per-model-budgets.json`: append the `minimax-2.7` entry above, preserving schema version 1 and the existing defaults. This gives both cli-devin-owned budget docs and cli-opencode mirrors one canonical data row. [SOURCE: .opencode/skills/cli-devin/assets/per-model-budgets.json:1]",
+      "id": "finding-2-4-opencode-skills-removed-cli-assets-per-model-budgets-json-append-the-minimax-2-7-e",
+      "text": "`.opencode/skills/removed-cli/assets/per-model-budgets.json`: append the `minimax-2.7` entry above, preserving schema version 1 and the existing defaults. This gives both removed-cli-owned budget docs and cli-opencode mirrors one canonical data row. [SOURCE: .opencode/skills/removed-cli/assets/per-model-budgets.json:1]",
       "addedAtIteration": 2,
       "sources": []
     },
     {
-      "id": "finding-2-7-opencode-skills-cli-devin-references-output-verification-md-or-the-cli-opencode-",
-      "text": "`.opencode/skills/cli-devin/references/output-verification.md` or the cli-opencode MiniMax provider reference: add a short MiniMax-specific continuity note that reuses the existing verification pipeline and treats message-boundary preservation as an integration assertion. The better ownership choice is cli-opencode provider docs unless future automation needs this in the shared verifier. [SOURCE: .opencode/skills/cli-devin/references/output-verification.md:201]",
+      "id": "finding-2-7-opencode-skills-removed-cli-references-output-verification-md-or-the-cli-opencode-",
+      "text": "`.opencode/skills/removed-cli/references/output-verification.md` or the cli-opencode MiniMax provider reference: add a short MiniMax-specific continuity note that reuses the existing verification pipeline and treats message-boundary preservation as an integration assertion. The better ownership choice is cli-opencode provider docs unless future automation needs this in the shared verifier. [SOURCE: .opencode/skills/removed-cli/references/output-verification.md:201]",
       "addedAtIteration": 2,
       "sources": []
     },
@@ -84,13 +84,13 @@
     },
     {
       "id": "finding-2-1-for-pure-research-iterations-keep-verification-disabled-or-n-a-when-no-supported",
-      "text": "For pure research iterations, keep verification disabled or N/A when no supported fenced code is produced, matching the current rule. [SOURCE: .opencode/skills/cli-devin/references/output-verification.md:84]",
+      "text": "For pure research iterations, keep verification disabled or N/A when no supported fenced code is produced, matching the current rule. [SOURCE: .opencode/skills/removed-cli/references/output-verification.md:84]",
       "addedAtIteration": 2,
       "sources": []
     },
     {
       "id": "finding-2-2-for-reusable-code-output-use-the-existing-supported-language-scorer-and-default-",
-      "text": "For reusable code output, use the existing supported-language scorer and default 0.50 threshold; below-threshold output emits `verification_degraded`. [SOURCE: .opencode/skills/cli-devin/references/output-verification.md:116] [SOURCE: .opencode/skills/cli-devin/references/output-verification.md:161]",
+      "text": "For reusable code output, use the existing supported-language scorer and default 0.50 threshold; below-threshold output emits `verification_degraded`. [SOURCE: .opencode/skills/removed-cli/references/output-verification.md:116] [SOURCE: .opencode/skills/removed-cli/references/output-verification.md:161]",
       "addedAtIteration": 2,
       "sources": []
     },
@@ -282,7 +282,7 @@
     },
     {
       "id": "finding-5-24-add-a-row-for-minimax-context-budget-adoption-owned-by-cli-opencode-plus-cli-dev",
-      "text": "Add a row for \"MiniMax context-budget adoption\" owned by `cli-opencode` plus `cli-devin`, pointing to `../../cli-opencode/references/context-budget.md` and `../../cli-devin/assets/per-model-budgets.json`, shipped in `120/002`.",
+      "text": "Add a row for \"MiniMax context-budget adoption\" owned by `cli-opencode` plus `removed-cli`, pointing to `../../cli-opencode/references/context-budget.md` and `../../removed-cli/assets/per-model-budgets.json`, shipped in `120/002`.",
       "addedAtIteration": 5,
       "sources": []
     },
@@ -437,8 +437,8 @@
       "sources": []
     },
     {
-      "id": "finding-6-10-cli-devin-assets-per-model-budgets-json-append-the-minimax-array-row-described-i",
-      "text": "`cli-devin/assets/per-model-budgets.json`: append the MiniMax array row described in F2.",
+      "id": "finding-6-10-removed-cli-assets-per-model-budgets-json-append-the-minimax-array-row-described-i",
+      "text": "`removed-cli/assets/per-model-budgets.json`: append the MiniMax array row described in F2.",
       "addedAtIteration": 6,
       "sources": []
     },
@@ -600,7 +600,7 @@
     },
     {
       "id": "finding-7-15-score-below-0-50-emits-degrades-score-below-0-30-is-the-hard-fail-candidate-thre",
-      "text": "Score below 0.50 emits/degrades; score below 0.30 is the hard-fail candidate threshold for retry/escalation. [SOURCE: file:.opencode/skills/cli-devin/references/output-verification.md:116] [SOURCE: file:.opencode/skills/cli-devin/references/output-verification.md:120] [SOURCE: file:.opencode/skills/cli-devin/references/output-verification.md:122]",
+      "text": "Score below 0.50 emits/degrades; score below 0.30 is the hard-fail candidate threshold for retry/escalation. [SOURCE: file:.opencode/skills/removed-cli/references/output-verification.md:116] [SOURCE: file:.opencode/skills/removed-cli/references/output-verification.md:120] [SOURCE: file:.opencode/skills/removed-cli/references/output-verification.md:122]",
       "addedAtIteration": 7,
       "sources": []
     },
@@ -617,8 +617,8 @@
       "sources": []
     },
     {
-      "id": "finding-8-5-cli-devin-assets-per-model-budgets-json-append-a-minimax-2-7-row-using-the-curre",
-      "text": "`cli-devin/assets/per-model-budgets.json`: append a `minimax-2.7` row using the current `models[]` schema: `context_length: 204800`, `max_budget_pct: 70`, `working_memory_tokens: 500`, `summary_threshold_lines: 200`, and the existing truncation marker.",
+      "id": "finding-8-5-removed-cli-assets-per-model-budgets-json-append-a-minimax-2-7-row-using-the-curre",
+      "text": "`removed-cli/assets/per-model-budgets.json`: append a `minimax-2.7` row using the current `models[]` schema: `context_length: 204800`, `max_budget_pct: 70`, `working_memory_tokens: 500`, `summary_threshold_lines: 200`, and the existing truncation marker.",
       "addedAtIteration": 8,
       "sources": []
     },

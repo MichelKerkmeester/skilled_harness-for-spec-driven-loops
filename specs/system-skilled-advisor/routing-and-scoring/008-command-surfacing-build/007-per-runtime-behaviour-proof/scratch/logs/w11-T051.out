@@ -27,8 +27,8 @@ All three verify clauses pass: `node --check` passes (exit 0), the `stdin.end(` 
 
 ## Extra checks (cheap, read-only)
 
-- `node $R --print-argv dsh` → exit 0, argv carries `--session-id sample-session-id` and ends with `-`; the sample prompt is not in argv (existing guard in `writeArgv` still holds).
+- `node $R --print-argv removed-cli` → exit 0, argv carries `--session-id sample-session-id` and ends with `-`; the sample prompt is not in argv (existing guard in `writeArgv` still holds).
 - `node $R --print-argv cursor` → exit 2 with `runtime cursor is not measured`, unchanged.
 - `git status` / `git diff --stat`: the only file I changed is the one named above. `tasks.md`, `graph-metadata.json` and the `scratch/` files are other workers'/orchestrator's and were left untouched. Checkbox not ticked, no git state written.
 
-Nothing I could not do. Note for the orchestrator: the prompt-on-stdin path is proven by argv inspection only — no live codex or dsh turn was started, since the task line names none.
+Nothing I could not do. Note for the orchestrator: the prompt-on-stdin path is proven by argv inspection only — no live codex or removed-cli turn was started, since the task line names none.

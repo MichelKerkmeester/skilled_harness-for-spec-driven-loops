@@ -27,7 +27,7 @@
 .skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/deep-review-agent-audit.md	playbook_feature	write
 .skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/deep-research-agent-iterations.md	playbook_feature	write
 .skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/orchestrate-agent-multi-agent.md	playbook_feature	write
-.skilled/skills/system-cli-orchestration/cli-devin/references/providers-and-models.md	reference	write
+.skilled/skills/system-cli-orchestration/removed-cli/references/providers-and-models.md	reference	write
 .skilled/skills/system-cli-orchestration/cli-claude-code/references/claude-tools.md	reference	write
 .opencode/plugins/README.md	code_folder	write
 .skilled/skills/system-deep-loop/runtime/scripts/README.md	code_folder	write

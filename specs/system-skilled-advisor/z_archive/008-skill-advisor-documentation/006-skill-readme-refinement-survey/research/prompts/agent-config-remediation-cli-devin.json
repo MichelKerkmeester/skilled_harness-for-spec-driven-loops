@@ -29,7 +29,7 @@
       "Exec(wc)",
       "Exec(awk)",
       "Exec(sed)",
-      "Write(/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.opencode/skills/cli-devin/README.md)"
+      "Write(/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.opencode/skills/removed-cli/README.md)"
     ],
     "deny": [
       "Exec(rm)",

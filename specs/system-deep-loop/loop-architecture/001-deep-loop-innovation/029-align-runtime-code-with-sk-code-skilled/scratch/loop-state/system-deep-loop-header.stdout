@@ -65,7 +65,7 @@ targets: 128 (system-deep-loop header), already done: 3
 2026-09-30T09:09:39Z	.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/claude-code-shim.cjs	KEPT	header
 2026-09-30T09:09:56Z	.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/codex-shim.cjs	KEPT	header
 2026-09-30T09:10:13Z	.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/cursor-shim.cjs	KEPT	header
-2026-09-30T09:10:26Z	.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/devin-shim.cjs	KEPT	header
+2026-09-30T09:10:26Z	.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/removed-cli-shim.cjs	KEPT	header
 2026-09-30T09:10:43Z	.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/hermes-shim.cjs	KEPT	header
 2026-09-30T09:11:00Z	.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/opencode-shim.cjs	KEPT	header
 2026-09-30T09:11:13Z	.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/pi-shim.cjs	KEPT	header

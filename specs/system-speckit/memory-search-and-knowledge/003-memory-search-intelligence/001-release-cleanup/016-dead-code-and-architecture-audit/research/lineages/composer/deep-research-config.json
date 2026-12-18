@@ -1,5 +1,5 @@
 {
-  "topic": "Dead code, legacy files, backup/scratch residue, misplaced files, architecture problems, and over-engineered subsystems across .opencode/, repo-root config, and runtime mirrors (.claude/, .codex/, .cursor/, .devin/)",
+  "topic": "Dead code, legacy files, backup/scratch residue, misplaced files, architecture problems, and over-engineered subsystems across .opencode/, repo-root config, and runtime mirrors (.claude/, .codex/, .cursor/, .removed-cli/)",
   "maxIterations": 5,
   "convergenceThreshold": 0.05,
   "antiConvergence": {
@@ -19,7 +19,7 @@
   "executionMode": "auto",
   "fanoutLineage": "composer",
   "executor": {
-    "kind": "cli-cursor",
+    "kind": "removed-cli",
     "model": "composer-2.5-fast",
     "reasoningEffort": null,
     "serviceTier": null,

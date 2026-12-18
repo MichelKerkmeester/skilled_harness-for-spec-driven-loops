@@ -10,7 +10,7 @@ Judge these findings:
 - b09-hooks-dispatch-N03 (P1): the resolver returned only the first dispatch in a chain. Judge only the resolver; wiring the preflight adapters comes in a later commit.
 - b09-hooks-dispatch-N05 (P1): a heredoc the same call runs was stripped as data. Re-check the herestring and two-heredocs shapes.
 - b09-hooks-dispatch-N06 (P2): the audit matched only direct dispatches while the preflight unwraps wrappers.
-- b09-hooks-dispatch-N07 and N08 (P2): the Codex and Devin audit hooks matched the raw registry, so a dispatch inside heredoc data was logged.
+- b09-hooks-dispatch-N07 and N08 (P2): the Codex and removed-cli audit hooks matched the raw registry, so a dispatch inside heredoc data was logged.
 - b09-hooks-dispatch-012 (P1): `non-interactive-permission-mode-risk` missed `claude --model sonnet -p "x"`.
 - b09-hooks-dispatch-N04 (P1): the stdin and model checks read quoted prompt text as real flags and redirects.
 

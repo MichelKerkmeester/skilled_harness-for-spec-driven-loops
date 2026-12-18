@@ -25,7 +25,7 @@ import {
   composeCompactionContext,
   mintHistoryLocator as mintDshLocator,
   registerSessionCompactContext,
-} from '../hooks/dsh/session-compact-context.mjs';
+} from '../hooks/removed-cli/session-compact-context.mjs';
 
 const require = createRequire(import.meta.url);
 const WORKSPACE = checkoutRoot();
@@ -42,7 +42,7 @@ interface DevinAdapter {
   ): string[];
 }
 
-const devin = require('../hooks/devin/post-compaction.cjs') as DevinAdapter;
+const removed-cli = require('../hooks/removed-cli/post-compaction.cjs') as DevinAdapter;
 
 const NOW = '2026-11-07T12:00:00.000Z';
 const sessions = new Set<string>();
@@ -239,48 +239,48 @@ describe('Pi post-compaction locator', () => {
   });
 });
 
-describe('Devin post-compaction locator', () => {
+describe('removed-cli post-compaction locator', () => {
   it('mints a schema-valid locator from session id and cwd', () => {
-    const locator = devin.mintHistoryLocator('devin-session', WORKSPACE, NOW);
+    const locator = removed-cli.mintHistoryLocator('removed-cli-session', WORKSPACE, NOW);
     expect(locator).not.toBeNull();
     expect(HistoryLocatorSchema.safeParse(locator).success).toBe(true);
     const typed = locator as { runtime: string; locatorKind: string; provenance: { source: string } };
-    expect(typed.runtime).toBe('devin');
+    expect(typed.runtime).toBe('removed-cli');
     expect(typed.locatorKind).toBe('transcript_file');
     expect(typed.provenance.source).toBe('post_compaction');
   });
 
-  it('leaves the lookup offer to the next prompt and builds it for Devin', () => {
-    const locator = devin.mintHistoryLocator('devin-session', WORKSPACE, NOW);
-    const text = devin.composeRecoverySections('Devin summary', 'devin-session', WORKSPACE).join('\n\n');
-    expect(text).toContain('Devin summary');
+  it('leaves the lookup offer to the next prompt and builds it for removed-cli', () => {
+    const locator = removed-cli.mintHistoryLocator('removed-cli-session', WORKSPACE, NOW);
+    const text = removed-cli.composeRecoverySections('removed-cli summary', 'removed-cli-session', WORKSPACE).join('\n\n');
+    expect(text).toContain('removed-cli summary');
     expect(text).toContain('/speckit:resume');
     expect(text).not.toContain('## History Lookup');
 
     const offer = buildLookupSection(locator, true) as string;
     expect(offer).toContain('(cd "$(git rev-parse --show-toplevel)" && ');
-    expect(offer).toContain('SPECKIT_RUNTIME=devin');
-    expect(offer).toContain("--session 'devin-session'");
+    expect(offer).toContain('SPECKIT_RUNTIME=removed-cli');
+    expect(offer).toContain("--session 'removed-cli-session'");
     expect(offer).toContain(`browse '{"direction":"backward"}'`);
   });
 
   it('never selects newest-in-project when the exact id is absent', () => {
-    const sections = devin.composeRecoverySections('Devin summary', null, WORKSPACE);
+    const sections = removed-cli.composeRecoverySections('removed-cli summary', null, WORKSPACE);
     const text = sections.join('\n\n');
 
-    expect(text).toContain('Devin summary');
+    expect(text).toContain('removed-cli summary');
     expect(text).not.toContain('## History Lookup');
     expect(text).toContain('/speckit:resume');
   });
 
   it('emits no lookup section when the capability is off', () => {
-    const locator = devin.mintHistoryLocator('devin-session', WORKSPACE, NOW);
+    const locator = removed-cli.mintHistoryLocator('removed-cli-session', WORKSPACE, NOW);
     expect(buildLookupSection(locator, false)).toBeNull();
   });
 
   it('keeps the recovery pointer whole when a long summary fills the budget', () => {
-    const sections = devin.composeRecoverySections('y'.repeat(5_000), 'devin-session', WORKSPACE);
-    const text = devin.fitSections(sections) as string;
+    const sections = removed-cli.composeRecoverySections('y'.repeat(5_000), 'removed-cli-session', WORKSPACE);
+    const text = removed-cli.fitSections(sections) as string;
 
     expect(Buffer.byteLength(text, 'utf8')).toBeLessThanOrEqual(4_096);
     expect(text.startsWith('## Post-Compaction Summary')).toBe(true);
@@ -288,7 +288,7 @@ describe('Devin post-compaction locator', () => {
   });
 });
 
-describe('DSH post-compaction locator', () => {
+describe('removed-cli post-compaction locator', () => {
   function createDsh(overrides: {
     runSessionPrime?: () => string;
     inject?: (notice: unknown) => void;
@@ -312,15 +312,15 @@ describe('DSH post-compaction locator', () => {
   }
 
   it('mints a schema-valid locator from session.id and header cwd', () => {
-    const locator = mintDshLocator('dsh-session', WORKSPACE, NOW);
+    const locator = mintDshLocator('removed-cli-session', WORKSPACE, NOW);
     expect(locator).not.toBeNull();
     expect(HistoryLocatorSchema.safeParse(locator).success).toBe(true);
-    expect(locator!.runtime).toBe('dsh');
+    expect(locator!.runtime).toBe('removed-cli');
     expect(locator!.locatorKind).toBe('session_log');
   });
 
   it('offers the lookup section through agent.inject on compaction/end', async () => {
-    const sessionId = uniqueSession('dsh-offer');
+    const sessionId = uniqueSession('removed-cli-offer');
     const { handlers, injected } = createDsh();
     await handlers[0](
       { id: sessionId, header: { cwd: WORKSPACE } },
@@ -333,7 +333,7 @@ describe('DSH post-compaction locator', () => {
     expect(notice.text).toContain('hl1_');
     expect(notice.text).toContain('(cd "$(git rev-parse --show-toplevel)" && ');
     expect(notice.text).toContain(`load '{"historyIds":["<id>"]}'`);
-    expect(notice.text).toContain('SPECKIT_RUNTIME=dsh');
+    expect(notice.text).toContain('SPECKIT_RUNTIME=removed-cli');
     expect(notice.text).toContain(
       'node .skilled/hooks/session-handover/bin/history-lookup.mjs',
     );
@@ -345,7 +345,7 @@ describe('DSH post-compaction locator', () => {
   it('offers nothing when the compaction failed', async () => {
     const { handlers, injected } = createDsh();
     await handlers[0](
-      { id: 'dsh-session', header: { cwd: WORKSPACE } },
+      { id: 'removed-cli-session', header: { cwd: WORKSPACE } },
       { type: 'compaction/end', data: { error: 'failed' } },
     );
     expect(injected).toHaveLength(0);
@@ -369,7 +369,7 @@ describe('DSH post-compaction locator', () => {
   });
 
   it('emits no lookup section when the capability is off', () => {
-    const locator = mintDshLocator('dsh-session', WORKSPACE, NOW);
+    const locator = mintDshLocator('removed-cli-session', WORKSPACE, NOW);
     expect(buildLookupSection(locator!, false)).toBeNull();
   });
 });
@@ -391,7 +391,7 @@ describe('shared history handle digest', () => {
         mintedAt: NOW,
       });
       const piLocator = mintPiLocator(sessionId, workspace, NOW)!;
-      const devinLocator = devin.mintHistoryLocator(sessionId, workspace, NOW) as {
+      const devinLocator = removed-cli.mintHistoryLocator(sessionId, workspace, NOW) as {
         handle: string;
       } | null;
       const dshLocator = mintDshLocator(sessionId, workspace, NOW)!;
@@ -411,8 +411,8 @@ describe('shared history handle digest', () => {
 
       const identityOnly = [
         ['pi', piLocator, 'live_branch_or_session_log'],
-        ['devin', devinLocator!, 'transcript_file'],
-        ['dsh', dshLocator, 'session_log'],
+        ['removed-cli', devinLocator!, 'transcript_file'],
+        ['removed-cli', dshLocator, 'session_log'],
       ] as const;
 
       for (const [runtime, locator, locatorKind] of identityOnly) {

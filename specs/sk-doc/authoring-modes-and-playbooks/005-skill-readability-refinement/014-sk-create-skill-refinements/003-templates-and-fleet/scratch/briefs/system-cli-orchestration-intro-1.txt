@@ -11,9 +11,9 @@ FILES (path:line of the intro):
 - .skilled/skills/system-cli-orchestration/cli-claude-code/references/cli-reference.md:19
 - .skilled/skills/system-cli-orchestration/cli-claude-code/references/integration-patterns.md:18
 - .skilled/skills/system-cli-orchestration/cli-codex/references/integration-patterns.md:18
-- .skilled/skills/system-cli-orchestration/cli-cursor/references/cli-reference.md:18
-- .skilled/skills/system-cli-orchestration/cli-cursor/references/integration-patterns.md:18
-- .skilled/skills/system-cli-orchestration/cli-devin/references/integration-patterns.md:18
+- .skilled/skills/system-cli-orchestration/removed-cli/references/cli-reference.md:18
+- .skilled/skills/system-cli-orchestration/removed-cli/references/integration-patterns.md:18
+- .skilled/skills/system-cli-orchestration/removed-cli/references/integration-patterns.md:18
 - .skilled/skills/system-cli-orchestration/cli-opencode/references/permissions-matrix.md:17
 - .skilled/skills/system-cli-orchestration/cli-pi/references/integration-patterns.md:17
 - .skilled/skills/system-cli-orchestration/cli-pi/references/native-skills-and-extensions.md:17

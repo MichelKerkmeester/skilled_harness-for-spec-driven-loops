@@ -20,8 +20,8 @@ RISK: <what this could break and how you checked>
 FINDING gitD-skill
 FILES YOU OWN: .opencode/skills/sk-git/SKILL.md and .opencode/skills/sk-git/benchmark/README.md (ONLY)
 TASK: Two items:
-(1) devin-01:F14 — sk-git/SKILL.md uses routing language claiming it routes to git-worktrees / git-commit / git-finish, but sk-git has NO mode-registry.json and NO hub-router.json (verify both are absent). sk-git is a single flat skill, not a routing parent hub. Correct the prose so it describes what the skill actually is, without inventing a mechanism. Do NOT create registry files.
-(2) devin-01:F15 (routed in from an earlier phase) — .opencode/skills/sk-git/benchmark/ holds two run-label folders (2026-07-10--live--glm-5-2-high, 2026-07-10--live--kimi-2-7) with NO README documenting them. Other hubs document their benchmark archives as additive and never-overwritten. Create benchmark/README.md cataloguing these two runs and stating the additive never-repurposed convention. Model it on .opencode/skills/sk-doc/benchmark/README.md but do not copy content that is untrue for sk-git.
+(1) removed-cli-01:F14 — sk-git/SKILL.md uses routing language claiming it routes to git-worktrees / git-commit / git-finish, but sk-git has NO mode-registry.json and NO hub-router.json (verify both are absent). sk-git is a single flat skill, not a routing parent hub. Correct the prose so it describes what the skill actually is, without inventing a mechanism. Do NOT create registry files.
+(2) removed-cli-01:F15 (routed in from an earlier phase) — .opencode/skills/sk-git/benchmark/ holds two run-label folders (2026-07-10--live--glm-5-2-high, 2026-07-10--live--kimi-2-7) with NO README documenting them. Other hubs document their benchmark archives as additive and never-overwritten. Create benchmark/README.md cataloguing these two runs and stating the additive never-repurposed convention. Model it on .opencode/skills/sk-doc/benchmark/README.md but do not copy content that is untrue for sk-git.
 
 EFFICIENCY: Do NOT call MCP tools or load skills. The spec-memory daemon is down and every
 call costs ~30s to time out. Work directly with Read, Glob, Grep and Edit. Start immediately.

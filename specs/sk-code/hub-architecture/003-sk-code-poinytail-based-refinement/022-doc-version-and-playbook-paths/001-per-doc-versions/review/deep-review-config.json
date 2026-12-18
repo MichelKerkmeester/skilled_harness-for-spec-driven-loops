@@ -164,7 +164,7 @@
     ".skilled/skills/sk-doc/sk-create-skill/scripts/init_skill.py",
     ".skilled/skills/sk-doc/sk-create-skill/scripts/package_skill.py",
     ".skilled/skills/sk-doc/SKILL.md",
-    ".skilled/skills/sk-vision/hooks/devin/vision-rule.md",
+    ".skilled/skills/sk-vision/hooks/removed-cli/vision-rule.md",
     ".skilled/skills/sk-vision/hooks/README.md",
     ".skilled/skills/system-deep-loop/shared/rollout/promotion-rule.md",
     ".skilled/skills/system-deep-loop/shared/rollout/README.md",

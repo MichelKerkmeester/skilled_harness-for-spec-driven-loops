@@ -22,7 +22,7 @@ index f9d32c73f5..6a0b9ffafc 100755
 +      claude:--resume|claude:-r|claude:--session-id|claude:--setting-sources|\
 +      claude:--settings|claude:--system-prompt|claude:--system-prompt-snapshot|\
 +      claude:--teleport|claude:--tools|claude:--worktree|claude:-w|\
-+      codex:-n|codex:--name|cursor:-n|cursor:--name|devin:-n|devin:--name|\
++      codex:-n|codex:--name|cursor:-n|cursor:--name|removed-cli:-n|removed-cli:--name|\
 +      opencode:-n|opencode:--name)
 +      return 0 ;;
 +    pi:--provider|pi:--model|pi:--api-key|pi:--system-prompt|\
@@ -46,9 +46,9 @@ index f9d32c73f5..6a0b9ffafc 100755
 +      cursor:--sandbox|cursor:--workspace|cursor:--add-dir|cursor:--plugin-dir|\
 +      cursor:-w|cursor:--worktree|cursor:--worktree-base)
 +      return 0 ;;
-+    devin:--prompt-file|devin:--config|devin:--permission-mode|devin:--model|\
-+      devin:--export|devin:-r|devin:--resume|devin:--respect-workspace-trust|\
-+      devin:--print|devin:-p|devin:--verbosity)
++    removed-cli:--prompt-file|removed-cli:--config|removed-cli:--permission-mode|removed-cli:--model|\
++      removed-cli:--export|removed-cli:-r|removed-cli:--resume|removed-cli:--respect-workspace-trust|\
++      removed-cli:--print|removed-cli:-p|removed-cli:--verbosity)
 +      return 0 ;;
 +  esac
 +  return 1
@@ -91,8 +91,8 @@ index f9d32c73f5..6a0b9ffafc 100755
 +      cursor:--yolo|cursor:--auto-review|cursor:--approve-mcps|cursor:--trust|\
 +      cursor:--skip-worktree-setup|cursor:-v|cursor:--version|cursor:-h|cursor:--help)
 +      return 0 ;;
-+    devin:--sandbox|devin:--cloud|devin:--continue|devin:-c|devin:-h|\
-+      devin:--help|devin:-V|devin:--version)
++    removed-cli:--sandbox|removed-cli:--cloud|removed-cli:--continue|removed-cli:-c|removed-cli:-h|\
++      removed-cli:--help|removed-cli:-V|removed-cli:--version)
 +      return 0 ;;
 +  esac
 +  return 1
@@ -106,8 +106,8 @@ index f9d32c73f5..6a0b9ffafc 100755
 +      claude:--teleport|claude:-w|claude:--worktree|claude:--tmux|\
 +      pi:-c|pi:--continue|pi:-r|pi:--resume|pi:--session|pi:--session-id|pi:--fork|\
 +      opencode:-c|opencode:--continue|opencode:-s|opencode:--session|opencode:--prompt|\
-+      codex:-i|codex:--image|codex:--worktree|devin:-c|devin:--continue|\
-+      devin:-r|devin:--resume|devin:--prompt-file|cursor:--resume|\
++      codex:-i|codex:--image|codex:--worktree|removed-cli:-c|removed-cli:--continue|\
++      removed-cli:-r|removed-cli:--resume|removed-cli:--prompt-file|cursor:--resume|\
 +      cursor:--continue|cursor:-w|cursor:--worktree|cursor:--worktree-base|\
 +      cursor:--skip-worktree-setup)
 +      return 0 ;;
@@ -122,7 +122,7 @@ index f9d32c73f5..6a0b9ffafc 100755
 +      pi:--model|pi:--provider|pi:--thinking|pi:-n|pi:--name|pi:-e|\
 +      pi:--extension|pi:-ne|pi:--no-extensions|opencode:--model|opencode:-m|\
 +      opencode:-n|opencode:--name|codex:-m|codex:--model|codex:-n|codex:--name|\
-+      cursor:--model|cursor:-n|cursor:--name|devin:--model|devin:-n|devin:--name|\
++      cursor:--model|cursor:-n|cursor:--name|removed-cli:--model|removed-cli:-n|removed-cli:--name|\
 +      codex:--no-daemon|opencode:--standalone)
 +      return 0 ;;
 +  esac
@@ -146,7 +146,7 @@ index f9d32c73f5..6a0b9ffafc 100755
        relaunch_seed_index=$((${#launch_arguments[@]} - 1))
        ;;
    esac
-+  if [[ "$mode" == 'hop' && "$runtime" != 'devin' ]] \
++  if [[ "$mode" == 'hop' && "$runtime" != 'removed-cli' ]] \
 +    && [[ ${#replayed_extra_arguments[@]} -gt 0 ]]; then
 +    launch_arguments+=("${replayed_extra_arguments[@]}")
 +  fi
@@ -317,9 +317,9 @@ index cd8ae77320..7bb5563833 100644
 +    (seed) => [seed, '--api-key', 'token', '--trust']);
 +});
 +
-+test('Devin first launch arguments are replayed', (t) => {
-+  assertHopReplaysArguments(t, 'devin', ['--config', '/tmp/devin.json', '--sandbox', 'first prompt'],
-+    (seed) => ['--config', '/tmp/devin.json', '--sandbox', '--', seed]);
++test('removed-cli first launch arguments are replayed', (t) => {
++  assertHopReplaysArguments(t, 'removed-cli', ['--config', '/tmp/removed-cli.json', '--sandbox', 'first prompt'],
++    (seed) => ['--config', '/tmp/removed-cli.json', '--sandbox', '--', seed]);
 +});
 +
 +test('deny list flags are absent from a hop', (t) => {
@@ -381,7 +381,7 @@ index cd8ae77320..7bb5563833 100644
 +  ]);
 +});
 +
- test('devin runtime dispatch does not fall through to claude', (t) => {
+ test('removed-cli runtime dispatch does not fall through to claude', (t) => {
    const sandbox = createSandbox(t);
    const { recordPath } = installRuntimeStub(sandbox);
 @@ -1017,7 +1121,7 @@ test('opencode 2 does not duplicate an operator-supplied --standalone', (t) => {
@@ -405,7 +405,7 @@ index cd8ae77320..7bb5563833 100644
    },
    {
      name: 'short Pi extension before a resume flag',
--The wrapper accepts `skilled-loop [claude|pi|opencode|codex|cursor|devin] [args...]` and defaults to `claude`. The `cursor` arm launches the `cursor-agent` binary. It keeps the first launch's arguments. Across hops, it preserves model selection for each runtime, the effort flag where the runtime has one (see Model And Effort Across A Hop), the provider flag for Pi, and Pi's extension flags. It resolves relative Pi extension paths against the starting directory before a hop changes directories. It carries `-n` or `--name` for Claude and Pi. The other runtimes have no launch-time name flag. For model, name, Pi extension and Pi provider options, values equal to `--` or starting with `-` stay in the first launch's arguments and are not carried into relaunches.
-+The wrapper accepts `skilled-loop [claude|pi|opencode|codex|cursor|devin] [args...]` and defaults to `claude`. The `cursor` arm launches the `cursor-agent` binary. A hop replays the first launch's options in their original order and replaces the start prompt with the claim seed. Model, effort, name, provider and Pi extension settings come from the relaunch record; flags that select or continue a session, including Claude `-c`, `--resume` and `--session-id`, Pi `--session` and `--fork`, OpenCode `--session` and `--prompt`, Codex `--image` and `--worktree`, Devin `--resume` and `--prompt-file`, and Cursor `--worktree` and `--worktree-base`, are in the deny list and are not repeated. Options documented by each runtime's help are replayed with their values, including repeated options. If an unknown option is followed by a bare word, the wrapper warns and declines the hop because it cannot distinguish an option value from the start prompt. Relative Pi extension paths are resolved against the starting directory before a hop changes directories.
+-The wrapper accepts `skilled-loop [claude|pi|opencode|codex|cursor|removed-cli] [args...]` and defaults to `claude`. The `cursor` arm launches the `removed-cli` binary. It keeps the first launch's arguments. Across hops, it preserves model selection for each runtime, the effort flag where the runtime has one (see Model And Effort Across A Hop), the provider flag for Pi, and Pi's extension flags. It resolves relative Pi extension paths against the starting directory before a hop changes directories. It carries `-n` or `--name` for Claude and Pi. The other runtimes have no launch-time name flag. For model, name, Pi extension and Pi provider options, values equal to `--` or starting with `-` stay in the first launch's arguments and are not carried into relaunches.
++The wrapper accepts `skilled-loop [claude|pi|opencode|codex|cursor|removed-cli] [args...]` and defaults to `claude`. The `cursor` arm launches the `removed-cli` binary. A hop replays the first launch's options in their original order and replaces the start prompt with the claim seed. Model, effort, name, provider and Pi extension settings come from the relaunch record; flags that select or continue a session, including Claude `-c`, `--resume` and `--session-id`, Pi `--session` and `--fork`, OpenCode `--session` and `--prompt`, Codex `--image` and `--worktree`, removed-cli `--resume` and `--prompt-file`, and Cursor `--worktree` and `--worktree-base`, are in the deny list and are not repeated. Options documented by each runtime's help are replayed with their values, including repeated options. If an unknown option is followed by a bare word, the wrapper warns and declines the hop because it cannot distinguish an option value from the start prompt. Relative Pi extension paths are resolved against the starting directory before a hop changes directories.
  
  The wrapper exports one loop id and starts `SKILLED_LOOP_HOPS` at 0. It relaunches only when a matching record is armed, fresh and below the configured hop limit.

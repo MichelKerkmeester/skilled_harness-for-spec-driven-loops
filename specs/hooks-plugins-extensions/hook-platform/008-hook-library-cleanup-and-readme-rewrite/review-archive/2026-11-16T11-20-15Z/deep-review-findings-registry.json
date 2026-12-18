@@ -749,14 +749,14 @@
       "dimension": "correctness",
       "targetRefs": [
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/session-start-advisories.mjs"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/session-start-advisories.mjs"
       ],
       "bugClass": "error_handling",
       "disposition": "ruled_out",
       "rationale": "both adapters keep the warning on a non-zero exit",
       "evidenceRefs": [
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts:59",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/session-start-advisories.mjs:65-70"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/session-start-advisories.mjs:65-70"
       ],
       "reason": "suppression is gated on success in both runtimes"
     },
@@ -800,7 +800,7 @@
       "targetRefs": [
         ".skilled/hooks/cli-dispatch/lib/dispatch-audit.mjs",
         ".skilled/hooks/decision-capture/lib/capture-core.mjs",
-        ".skilled/hooks/goal/dsh/goal-manage.mjs",
+        ".skilled/hooks/goal/removed-cli/goal-manage.mjs",
         ".skilled/hooks/cli-dispatch/cursor/dispatch-preflight-lint.mjs"
       ],
       "bugClass": "command_injection",
@@ -809,7 +809,7 @@
       "evidenceRefs": [
         ".skilled/hooks/cli-dispatch/lib/dispatch-audit.mjs:1208",
         ".skilled/hooks/decision-capture/lib/capture-core.mjs:251",
-        ".skilled/hooks/goal/dsh/goal-manage.mjs:47",
+        ".skilled/hooks/goal/removed-cli/goal-manage.mjs:47",
         ".skilled/hooks/cli-dispatch/cursor/dispatch-preflight-lint.mjs:80"
       ],
       "reason": "all reached sinks pass argv arrays; no shell-string interpolation found"
@@ -838,7 +838,7 @@
       "targetRefs": [
         ".skilled/bin/install-codex-hooks.mjs",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/session-start-advisories.mjs"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/session-start-advisories.mjs"
       ],
       "bugClass": "guard_bypass",
       "disposition": "ruled_out",
@@ -847,7 +847,7 @@
         ".skilled/bin/install-codex-hooks.mjs:324",
         ".skilled/bin/install-codex-hooks.mjs:336-344",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts:59",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/session-start-advisories.mjs:65-67"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/session-start-advisories.mjs:65-67"
       ],
       "reason": "check path writes nothing and drift still exits 1"
     },
@@ -986,14 +986,14 @@
       "dimension": "correctness",
       "targetRefs": [
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/session-start-advisories.mjs"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/session-start-advisories.mjs"
       ],
       "bugClass": "error_handling",
       "disposition": "ruled_out",
       "rationale": "both adapters keep the warning on a non-zero exit",
       "evidenceRefs": [
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts:59",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/session-start-advisories.mjs:65-70"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/session-start-advisories.mjs:65-70"
       ],
       "proof": "suppression is gated on success in both runtimes"
     },
@@ -1037,7 +1037,7 @@
       "targetRefs": [
         ".skilled/hooks/cli-dispatch/lib/dispatch-audit.mjs",
         ".skilled/hooks/decision-capture/lib/capture-core.mjs",
-        ".skilled/hooks/goal/dsh/goal-manage.mjs",
+        ".skilled/hooks/goal/removed-cli/goal-manage.mjs",
         ".skilled/hooks/cli-dispatch/cursor/dispatch-preflight-lint.mjs"
       ],
       "bugClass": "command_injection",
@@ -1046,7 +1046,7 @@
       "evidenceRefs": [
         ".skilled/hooks/cli-dispatch/lib/dispatch-audit.mjs:1208",
         ".skilled/hooks/decision-capture/lib/capture-core.mjs:251",
-        ".skilled/hooks/goal/dsh/goal-manage.mjs:47",
+        ".skilled/hooks/goal/removed-cli/goal-manage.mjs:47",
         ".skilled/hooks/cli-dispatch/cursor/dispatch-preflight-lint.mjs:80"
       ],
       "proof": "all reached sinks pass argv arrays; no shell-string interpolation found"
@@ -1075,7 +1075,7 @@
       "targetRefs": [
         ".skilled/bin/install-codex-hooks.mjs",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/session-start-advisories.mjs"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/session-start-advisories.mjs"
       ],
       "bugClass": "guard_bypass",
       "disposition": "ruled_out",
@@ -1084,7 +1084,7 @@
         ".skilled/bin/install-codex-hooks.mjs:324",
         ".skilled/bin/install-codex-hooks.mjs:336-344",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts:59",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/session-start-advisories.mjs:65-67"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/session-start-advisories.mjs:65-67"
       ],
       "proof": "check path writes nothing and drift still exits 1"
     },

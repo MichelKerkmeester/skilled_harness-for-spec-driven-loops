@@ -21,7 +21,7 @@
     {
       "id": "question-2-session-names-what-happens-to-a-session-name-on-a-hop-per-runtime-and-which-flag",
       "inboxId": null,
-      "text": "Session names: what happens to a session name on a hop per runtime, and which flag, command or API does each runtime's own help output (claude, pi, opencode, codex, cursor-agent, devin) offer for naming a session, including the shape of a Claude /rename entry?",
+      "text": "Session names: what happens to a session name on a hop per runtime, and which flag, command or API does each runtime's own help output (claude, pi, opencode, codex, removed-cli, removed-cli) offer for naming a session, including the shape of a Claude /rename entry?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -83,7 +83,7 @@
     {
       "id": "question-2-session-names-what-happens-to-a-session-name-on-a-hop-per-runtime-and-which-flag",
       "inboxId": null,
-      "text": "Session names: what happens to a session name on a hop per runtime, and which flag, command or API does each runtime's own help output (claude, pi, opencode, codex, cursor-agent, devin) offer for naming a session, including the shape of a Claude /rename entry?",
+      "text": "Session names: what happens to a session name on a hop per runtime, and which flag, command or API does each runtime's own help output (claude, pi, opencode, codex, removed-cli, removed-cli) offer for naming a session, including the shape of a Claude /rename entry?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -185,7 +185,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -207,7 +207,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -229,7 +229,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -251,7 +251,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -273,7 +273,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -295,7 +295,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -317,7 +317,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -325,7 +325,7 @@
     },
     {
       "id": "finding-1-10-confirmed-both-skills-prescribe-the-pattern-codex-exec-codex-pid-source-skilled-",
-      "text": "**CONFIRMED.** Both skills prescribe the `&` pattern: `codex exec ... & CODEX_PID=$!` [SOURCE: .skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213] and `devin -p -- \"$PROMPT\" > \"$LOG\" 2>&1 </dev/null &`. [SOURCE: .skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258] Once the tool shell exits, a worker started with `&` is not a direct child of the runtime. It is not a shell either, so the check at :277-281 cannot see it on two counts. [INFERENCE: based on session-relaunch.cjs:277-281]",
+      "text": "**CONFIRMED.** Both skills prescribe the `&` pattern: `codex exec ... & CODEX_PID=$!` [SOURCE: .skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213] and `removed-cli -p -- \"$PROMPT\" > \"$LOG\" 2>&1 </dev/null &`. [SOURCE: .skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258] Once the tool shell exits, a worker started with `&` is not a direct child of the runtime. It is not a shell either, so the check at :277-281 cannot see it on two counts. [INFERENCE: based on session-relaunch.cjs:277-281]",
       "addedAtIteration": 1,
       "sources": [
         ".skilled/hooks/session-relaunch/claude/stop-arm.mjs:39, :119-135",
@@ -339,7 +339,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -361,7 +361,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -383,7 +383,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -405,7 +405,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -427,7 +427,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -449,7 +449,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -471,7 +471,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -493,7 +493,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -515,7 +515,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -537,7 +537,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -559,7 +559,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -581,7 +581,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -603,7 +603,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:270-310, :524",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:166-203",
         ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:213",
-        ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md:258",
+        ".skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:258",
         ".skilled/commands/speckit/handoff.md:132",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:41, :348-353, :386, :589-593, :631-646, :715-730, :2113, :3520, :3525",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:176-196, :284-324"
@@ -624,7 +624,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -643,7 +643,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -662,7 +662,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -681,13 +681,13 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
     {
-      "id": "finding-2-12-confirmed-n-name-is-classed-value-taking-for-codex-cursor-devin-and-opencode-in-",
-      "text": "**CONFIRMED.** `-n/--name` is classed value-taking for codex, cursor, devin and opencode in `skilled_loop_replay_takes_value`. [SOURCE: .skilled/bin/skilled-loop:478] [SOURCE: .skilled/bin/skilled-loop:495] [SOURCE: .skilled/bin/skilled-loop:496] It is also record-backed. [SOURCE: .skilled/bin/skilled-loop:596] [SOURCE: .skilled/bin/skilled-loop:597] Record-backed options are kept out of replay. [SOURCE: .skilled/bin/skilled-loop:940] No arm for the four adds a name. [SOURCE: .skilled/bin/skilled-loop:637] [SOURCE: .skilled/bin/skilled-loop:674]",
+      "id": "finding-2-12-confirmed-n-name-is-classed-value-taking-for-codex-cursor-removed-cli-and-opencode-in-",
+      "text": "**CONFIRMED.** `-n/--name` is classed value-taking for codex, cursor, removed-cli and opencode in `skilled_loop_replay_takes_value`. [SOURCE: .skilled/bin/skilled-loop:478] [SOURCE: .skilled/bin/skilled-loop:495] [SOURCE: .skilled/bin/skilled-loop:496] It is also record-backed. [SOURCE: .skilled/bin/skilled-loop:596] [SOURCE: .skilled/bin/skilled-loop:597] Record-backed options are kept out of replay. [SOURCE: .skilled/bin/skilled-loop:940] No arm for the four adds a name. [SOURCE: .skilled/bin/skilled-loop:637] [SOURCE: .skilled/bin/skilled-loop:674]",
       "addedAtIteration": 2,
       "sources": [
         "scratch/handover-gaps-research-2026-11-13.md:35-46, :70-81",
@@ -700,7 +700,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -719,7 +719,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -738,7 +738,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -757,13 +757,13 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
     {
-      "id": "finding-2-21-confirmed-cursor-and-devin-start-a-hop-only-from-the-printed-claim-command-becau",
-      "text": "**CONFIRMED.** Cursor and Devin start a hop only from the printed claim command, because no arm event exists for them. [SOURCE: .skilled/hooks/session-relaunch/README.md:58]",
+      "id": "finding-2-21-confirmed-cursor-and-removed-cli-start-a-hop-only-from-the-printed-claim-command-becau",
+      "text": "**CONFIRMED.** Cursor and removed-cli start a hop only from the printed claim command, because no arm event exists for them. [SOURCE: .skilled/hooks/session-relaunch/README.md:58]",
       "addedAtIteration": 2,
       "sources": [
         "scratch/handover-gaps-research-2026-11-13.md:35-46, :70-81",
@@ -776,7 +776,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -795,7 +795,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -814,7 +814,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -833,7 +833,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -852,13 +852,13 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
     {
-      "id": "finding-2-17-devin-sessions-have-names-rm-delete-a-session-by-id-or-name-but-no-flag-sets-one",
-      "text": "**Devin:** sessions have names (`rm Delete a session by id or name`), but no flag sets one.",
+      "id": "finding-2-17-removed-cli-sessions-have-names-rm-delete-a-session-by-id-or-name-but-no-flag-sets-one",
+      "text": "**removed-cli:** sessions have names (`rm Delete a session by id or name`), but no flag sets one.",
       "addedAtIteration": 2,
       "sources": [
         "scratch/handover-gaps-research-2026-11-13.md:35-46, :70-81",
@@ -871,7 +871,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -890,7 +890,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -909,13 +909,13 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
     {
       "id": "finding-2-19-new-the-name-still-reaches-the-record-on-these-runtimes-because-the-capture-at-s",
-      "text": "**NEW: the name still reaches the record on these runtimes.** Because the capture at skilled-loop:775 is runtime-agnostic and `prepare` reads `SKILLED_LOOP_NAME`, an OpenCode, Codex, Cursor or Devin record carries the launch name; nothing consumes it. [INFERENCE: based on skilled-loop:775-787 and session-relaunch.cjs:560]",
+      "text": "**NEW: the name still reaches the record on these runtimes.** Because the capture at skilled-loop:775 is runtime-agnostic and `prepare` reads `SKILLED_LOOP_NAME`, an OpenCode, Codex, Cursor or removed-cli record carries the launch name; nothing consumes it. [INFERENCE: based on skilled-loop:775-787 and session-relaunch.cjs:560]",
       "addedAtIteration": 2,
       "sources": [
         "scratch/handover-gaps-research-2026-11-13.md:35-46, :70-81",
@@ -928,7 +928,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -947,7 +947,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -966,7 +966,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -985,13 +985,13 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
     {
       "id": "finding-2-13-resolved-was-unconfirmed-none-of-the-four-takes-a-name-flag-at-launch-a-grep-of-",
-      "text": "**RESOLVED (was UNCONFIRMED): none of the four takes a name flag at launch.** A grep of each root help for `-n`, `--name`, `--title`, `rename` and `title` matched nothing on opencode, codex, cursor-agent or devin. Per runtime:",
+      "text": "**RESOLVED (was UNCONFIRMED): none of the four takes a name flag at launch.** A grep of each root help for `-n`, `--name`, `--title`, `rename` and `title` matched nothing on opencode, codex, removed-cli or removed-cli. Per runtime:",
       "addedAtIteration": 2,
       "sources": [
         "scratch/handover-gaps-research-2026-11-13.md:35-46, :70-81",
@@ -1004,7 +1004,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -1023,7 +1023,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -1042,7 +1042,7 @@
         ".opencode/plugins/session-relaunch.js:400-416; .opencode/plugins/ask-surface-guard.js:80",
         ".opencode/node_modules/@opencode-ai/sdk/dist/gen/types.gen.d.ts, dist/gen/sdk.gen.d.ts, dist/v2/gen/sdk.gen.js, dist/v2/gen/types.gen.d.ts",
         ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:360-372; fanout-run.cjs:355-392",
-        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode (+ run, session), codex (+ exec, resume), removed-cli, removed-cli",
         "~/.claude/projects/**/*.jsonl (entry types and key names only)"
       ]
     },
@@ -1059,7 +1059,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1077,7 +1077,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1095,7 +1095,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1113,7 +1113,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1131,7 +1131,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1149,7 +1149,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1167,7 +1167,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1185,7 +1185,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1203,7 +1203,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1221,7 +1221,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1239,7 +1239,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1257,7 +1257,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1275,7 +1275,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1293,7 +1293,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1311,7 +1311,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1329,7 +1329,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1347,7 +1347,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1365,7 +1365,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1383,7 +1383,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1401,7 +1401,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1419,7 +1419,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1437,7 +1437,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1455,7 +1455,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1473,7 +1473,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1491,7 +1491,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1509,7 +1509,7 @@
         ".skilled/hooks/session-relaunch/bin/session-relaunch.cjs:630-648",
         ".skilled/hooks/session-relaunch/lib/nudge.cjs:160-190",
         ".skilled/bin/skilled-loop:476-602, :936-948",
-        "`command <binary> --help` for claude, pi, opencode, codex, cursor-agent, devin",
+        "`command <binary> --help` for claude, pi, opencode, codex, removed-cli, removed-cli",
         "~/.claude directory names only",
         "https://code.claude.com/docs/en/scheduled-tasks"
       ]
@@ -1536,7 +1536,7 @@
     },
     {
       "id": "ruled-out-b0480bc8cf84",
-      "text": "A launch flag for naming on Codex, Cursor, Devin and the OpenCode root command: the help output has none. Candidates for \"Exhausted Approaches\".",
+      "text": "A launch flag for naming on Codex, Cursor, removed-cli and the OpenCode root command: the help output has none. Candidates for \"Exhausted Approaches\".",
       "contentHash": "b0480bc8cf84",
       "addedAtIteration": 2
     },
@@ -1560,7 +1560,7 @@
     },
     {
       "id": "ruled-out-284346436cf7",
-      "text": "A launch flag carrying added directories on OpenCode, Pi or Devin: their help has none.",
+      "text": "A launch flag carrying added directories on OpenCode, Pi or removed-cli: their help has none.",
       "contentHash": "284346436cf7",
       "addedAtIteration": 3
     },

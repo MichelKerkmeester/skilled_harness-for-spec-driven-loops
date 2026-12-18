@@ -4,12 +4,12 @@
  ❯ .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts (170 tests | 2 failed | 158 skipped) 8ms
    ❯ Pi reset forms across executor aliases (12)
      × claude -p "task" 5ms
-     × cursor-agent -p "task" 0ms
+     × removed-cli -p "task" 0ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > claude -p "task"
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > cursor-agent -p "task"
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > removed-cli -p "task"
 AssertionError: expected false to be true // Object.is equality
 
 - Expected

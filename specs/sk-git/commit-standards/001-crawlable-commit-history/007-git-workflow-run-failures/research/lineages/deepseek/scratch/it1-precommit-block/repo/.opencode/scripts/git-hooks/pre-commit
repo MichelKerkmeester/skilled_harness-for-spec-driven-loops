@@ -125,7 +125,7 @@ if [[ "${SPECKIT_SKIP_MIRROR_PARITY:-0}" != "1" ]] && command -v node >/dev/null
     .codex/prompts .codex/agents .codex/hooks .codex/hooks.json
     .claude/agents .claude/commands .claude/hooks .claude/settings.json
     .cursor/agents .cursor/commands .cursor/hooks .cursor/hooks.json
-    .devin/agents .devin/hooks .devin/hooks.v1.json
+    .removed-cli/agents .removed-cli/hooks .removed-cli/hooks.v1.json
     .pi/agents .pi/extensions
     .opencode/commands/README.txt
   )

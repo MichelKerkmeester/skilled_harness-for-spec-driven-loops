@@ -263,7 +263,7 @@ Date:   Tue Nov 17 23:43:50 2026 +0100
 
  .claude/agents/deep-review.md                      |  4 +
  .codex/agents/deep-review.toml                     |  4 +
- .dsh/agents/deep-review.patch.yml                  |  4 +
+ .removed-cli/agents/deep-review.patch.yml                  |  4 +
  .pi/agents/deep-review.md                          |  4 +
  .skilled/agents/deep-review.md                     |  4 +
  .../assets/compiled/deep-review.contract.markdown  | 14 ++--
@@ -904,9 +904,9 @@ exit=0
 2788:        lines.push(`- ${registry.searchDebt.length} search-debt obligation(s) remain deferred or blocked. Verdict is CONDITIONAL until they are covered or ruled out.`);
 3037:          searchDebtCount: Array.isArray(result.registry.searchDebt) ? result.registry.searchDebt.length : 0,
 > build · deepseek-v4.1-flash
-[0m$ [0mcd /Users/michelkerkmeester/worktrees/public/455-expansive-depth-integration && ls -d .codex/agents .vibe/agents .dsh/agents .opencode/agent 2>/dev/null; rg -l "frontier_proposal" --glob '!**/node_modules/**' --glob '!specs/**' . | head -20
+[0m$ [0mcd /Users/michelkerkmeester/worktrees/public/455-expansive-depth-integration && ls -d .codex/agents .vibe/agents .removed-cli/agents .opencode/agent 2>/dev/null; rg -l "frontier_proposal" --glob '!**/node_modules/**' --glob '!specs/**' . | head -20
 .codex/agents
-.dsh/agents
+.removed-cli/agents
 .vibe/agents
 ./.skilled/commands/deep/assets/deep-review.yaml
 ./.skilled/commands/deep/assets/deep-research.yaml

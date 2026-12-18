@@ -1,6 +1,6 @@
 The prepared file is in place. `cmp` and `node --check` both exited 0. The bound packet’s strict validator returned `RESULT: FAILED`, so I can confirm the scoped file checks, but not packet completion.
 
-**File changed:** [prompt-advisor.mjs](/Users/michelkerkmeester/worktrees/public/474-advisor-pasted-context-and-crash-fallback/.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:21)
+**File changed:** [prompt-advisor.mjs](/Users/michelkerkmeester/worktrees/public/474-advisor-pasted-context-and-crash-fallback/.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:21)
 
 **Final text of changed blocks:**
 
@@ -25,13 +25,13 @@ async function rotateSessionClock(ctx, core, sessionId) {
 
 ```js
 /**
- * Rotate the shared lifecycle clock for one session at a DSH boundary, so advisor
+ * Rotate the shared lifecycle clock for one session at a removed-cli boundary, so advisor
  * state stamped with that clock expires with the context it described.
  *
  * Without a session id nothing rotates, because the shared call would then
  * advance the store generation and reset every session.
  *
- * @param {string|undefined} sessionId - The DSH session id.
+ * @param {string|undefined} sessionId - The removed-cli session id.
  * @param {Function} [load] - Loads the lifecycle module, injectable for tests.
  * @returns {Promise<boolean>} Whether a session clock was rotated.
  */

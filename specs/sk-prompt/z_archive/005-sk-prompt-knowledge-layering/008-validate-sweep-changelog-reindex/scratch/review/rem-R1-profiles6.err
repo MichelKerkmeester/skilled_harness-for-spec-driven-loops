@@ -17,7 +17,7 @@
 [91m[1mError: [0mapply_patch verification failed: Error: Failed to find expected lines in /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.opencode/skills/sk-prompt-models/references/models/swe-1.6.md:
 Framework choices mirror `recommended_frameworks` exactly: RCAF primary, STAR fallback,
 medium pre-planning, empty registry `avoid` list. BUILD and the strict-bundle wording
-caution are profile-level cli-devin guidance, not registry data.
+caution are profile-level removed-cli guidance, not registry data.
 [0m% [0mPatch 5 files
 [0m% [0mPatch 1 file
 [0m✱ [0mGrep "outperforms|irrelevant|80 ?%|80 %|Role \+ Action|RACE\) score|15\+|Tertiary|no measured gain|fallback to plain"[90m in .opencode/skills/sk-prompt-models/references/models · 2 matches[0m
@@ -25,11 +25,11 @@ caution are profile-level cli-devin guidance, not registry data.
 [0m% [0mPatch 2 files
 [0m✱ [0mGrep "outperforms|irrelevant|80 ?%|80 %|Role \+ Action|RACE\) score|15\+|Tertiary|no measured gain|fallback to plain"[90m in .opencode/skills/sk-prompt-models/references/models · 1 match[0m
 [0m✱ [0mGrep "^# |^## "[90m in .opencode/skills/sk-prompt-models/references/models · 65 matches[0m
-[0m✱ [0mGrep "opencode run|devin --prompt-file|gtimeout -k|--message"[90m in .opencode/skills/sk-prompt-models/references/models · 3 matches[0m
+[0m✱ [0mGrep "opencode run|removed-cli --prompt-file|gtimeout -k|--message"[90m in .opencode/skills/sk-prompt-models/references/models · 3 matches[0m
 [0m✱ [0mGrep "BUILD|avoid|fallback|benchmark|null|score|fixture"[90m in .opencode/skills/sk-prompt-models/references/models/swe-1.6.md · 23 matches[0m
 [0m% [0mPatch 3 files
 [0m✱ [0mGrep "outperforms|irrelevant|80 ?% general|80 % general|Role \+ Action|RACE\) score|15\+|Tertiary|no measured gain|fallback to plain"[90m in .opencode/skills/sk-prompt-models/references/models · 0 matches[0m
-[0m✱ [0mGrep "opencode run|devin --prompt-file|gtimeout -k|--message"[90m in .opencode/skills/sk-prompt-models/references/models · 0 matches[0m
+[0m✱ [0mGrep "opencode run|removed-cli --prompt-file|gtimeout -k|--message"[90m in .opencode/skills/sk-prompt-models/references/models · 0 matches[0m
 [0m✱ [0mGrep "^## [1-6]\. "[90m in .opencode/skills/sk-prompt-models/references/models · 36 matches[0m
 [0m
 [0m$ [0mgit diff -- .opencode/skills/sk-prompt-models/references/models/deepseek-v4-pro.md .opencode/skills/sk-prompt-models/references/models/kimi-k2.6.md .opencode/skills/sk-prompt-models/references/models/qwen3.6.md .opencode/skills/sk-prompt-models/references/models/glm-5.1.md .opencode/skills/sk-prompt-models/references/models/minimax-2.7.md .opencode/skills/sk-prompt-models/references/models/swe-1.6.md
@@ -43,9 +43,9 @@ M .claude/settings.local.json
  M .opencode/skills/cli-codex/assets/prompt_quality_card.md
  M .opencode/skills/cli-codex/manual_testing_playbook/07--prompt-templates/023-clear-scoring-quality-card.md
  M .opencode/skills/cli-codex/manual_testing_playbook/manual_testing_playbook.md
- M .opencode/skills/cli-devin/SKILL.md
- M .opencode/skills/cli-devin/assets/prompt_quality_card.md
- M .opencode/skills/cli-devin/assets/prompt_templates.md
+ M .opencode/skills/removed-cli/SKILL.md
+ M .opencode/skills/removed-cli/assets/prompt_quality_card.md
+ M .opencode/skills/removed-cli/assets/prompt_templates.md
  M .opencode/skills/cli-gemini/SKILL.md
  M .opencode/skills/cli-gemini/assets/prompt_quality_card.md
  M .opencode/skills/cli-opencode/SKILL.md
@@ -139,7 +139,7 @@ M .claude/settings.local.json
  M .opencode/specs/system-spec-kit/028-peck-teachings-adoption/description.json
 ?? .opencode/skills/cli-claude-code/changelog/v1.1.8.0.md
 ?? .opencode/skills/cli-codex/changelog/v1.4.5.0.md
-?? .opencode/skills/cli-devin/changelog/v1.0.7.0.md
+?? .opencode/skills/removed-cli/changelog/v1.0.7.0.md
 ?? .opencode/skills/cli-gemini/changelog/v1.2.8.0.md
 ?? .opencode/skills/cli-opencode/changelog/v1.3.7.0.md
 ?? .opencode/skills/deep-ai-council/assets/prompt_pack_round.md
@@ -198,7 +198,7 @@ index 0000000000..9b5a7ad5b0
 +
 +# DeepSeek-v4-Pro Prompt-Craft Profile
 +
-+Single source of truth for how to prompt DeepSeek-v4-pro in the small-model rotation. Framework choices mirror `recommended_frameworks` in [`model-profiles.json`](../../../sk-prompt/assets/model-profiles.json) (the DATA source of truth). Executor MECHANICS (binary flags, invocation wrappers, non-TTY rules) live in [`cli-devin`](../../../cli-devin/SKILL.md) and [`cli-opencode`](../../../cli-opencode/SKILL.md) — not here.
++Single source of truth for how to prompt DeepSeek-v4-pro in the small-model rotation. Framework choices mirror `recommended_frameworks` in [`model-profiles.json`](../../../sk-prompt/assets/model-profiles.json) (the DATA source of truth). Executor MECHANICS (binary flags, invocation wrappers, non-TTY rules) live in [`removed-cli`](../../../removed-cli/SKILL.md) and [`cli-opencode`](../../../cli-opencode/SKILL.md) — not here.
 +
 +---
 +
@@ -209,7 +209,7 @@ index 0000000000..9b5a7ad5b0
 +| **Model slug** | `deepseek-v4-pro` (Cognition) / `deepseek-chat` or `deepseek-v3` on Direct API |
 +| **Context window** | 64,000 tokens |
 +| **Primary quota pool** | `cognition-pro` (shared with kimi-k2.6, glm-5.1) |
-+| **Executor paths** | `cli-devin` → provider `cognition`, pool `cognition-pro` |
++| **Executor paths** | `removed-cli` → provider `cognition`, pool `cognition-pro` |
 +| | `cli-opencode` → provider `deepseek-api` (requires `DEEPSEEK_API_KEY`; `--pure` flag mandatory), pool `deepseek-api` |
 +| | `cli-opencode` → provider `opencode-go`, pool `opencode-go` |
 +| **Avg iteration wall-clock** | ~18 min |
@@ -262,7 +262,7 @@ index 0000000000..9b5a7ad5b0
 +
 +Primary framework: **RCAF**. For the generic RCAF definition and CLEAR scoring methodology, see [`../../../sk-prompt/references/patterns_evaluation.md`](../../../sk-prompt/references/patterns_evaluation.md).
 +
-+The scaffold below is filled for deepseek-v4-pro's escalation use-cases (complex review, RCA, architecture analysis). Copy-paste-ready; executor-agnostic (no opencode/devin wrapper here — add those from the executor SKILL.md).
++The scaffold below is filled for deepseek-v4-pro's escalation use-cases (complex review, RCA, architecture analysis). Copy-paste-ready; executor-agnostic (no opencode/removed-cli wrapper here — add those from the executor SKILL.md).
 +
 +```
 +## Role
@@ -313,18 +313,18 @@ index 0000000000..9b5a7ad5b0
 +
 +## 5. Dispatch Gotchas
 +
-+Source of truth for model-specific capability fields and flags: [`model-profiles.json`](../../../sk-prompt/assets/model-profiles.json) → entry `"id": "deepseek-v4-pro"`. Full invocation wrappers stay in [`cli-devin`](../../../cli-devin/SKILL.md) and [`cli-opencode`](../../../cli-opencode/SKILL.md); this section only records facts needed to choose the wrapper.
++Source of truth for model-specific capability fields and flags: [`model-profiles.json`](../../../sk-prompt/assets/model-profiles.json) → entry `"id": "deepseek-v4-pro"`. Full invocation wrappers stay in [`removed-cli`](../../../removed-cli/SKILL.md) and [`cli-opencode`](../../../cli-opencode/SKILL.md); this section only records facts needed to choose the wrapper.
 +
 +| Field | Value | Notes |
 +| --- | --- | --- |
 +| `primary_quota_pool` | `cognition-pro` | Shared with kimi-k2.6 and glm-5.1 — monitor pool exhaustion |
-+| `executor paths` | `cli-devin` (cognition-pro), `cli-opencode` (deepseek-api, opencode-go) | Three paths; direct API requires `DEEPSEEK_API_KEY` |
++| `executor paths` | `removed-cli` (cognition-pro), `cli-opencode` (deepseek-api, opencode-go) | Three paths; direct API requires `DEEPSEEK_API_KEY` |
 +| `variant_flag` | not present | No `--variant` flag for this model; the field is absent in the registry entry |
 +| `agent_policy` | not specified in registry | No `capability.agent_policy` field — follow the executor's default `--agent` behavior; verify before dispatch |
 +| `format_mode` | not specified in registry | No `capability.format_mode` field — executor default applies; `--format json` is not mandated but safe to add |
 +| `quota_pool` | `cognition-pro` (primary), `deepseek-api` (direct), `opencode-go` (go provider) | Three distinct pools; fallback routes to a different pool if primary is exhausted |
 +| **`--pure` flag** | **Required** on `cli-opencode` + `deepseek-api` provider | DeepSeek API rejects tool names containing `:` — `--pure` strips them. Omitting it causes silent tool-call failures |
-+| **Non-TTY rule** | Append `</dev/null` in any automation script | Applies to all cli-devin and cli-opencode invocations; missing redirect is the #1 hang cause in non-TTY environments (see cli-opencode SKILL.md §ALWAYS rule 5) |
++| **Non-TTY rule** | Append `</dev/null` in any automation script | Applies to all removed-cli and cli-opencode invocations; missing redirect is the #1 hang cause in non-TTY environments (see cli-opencode SKILL.md §ALWAYS rule 5) |
 +| **Timeout headroom** | Budget ≥ 25 min (`gtimeout` / `--timeout`) | Avg wall-clock is 18 min; complex RCA fixtures can run long — under-budgeted timeouts kill mid-reasoning |
 +| **Fallback target** | `null` (registry `fallback_target: null`) | No automatic fallback defined; on pool exhaustion, operator must manually route to a different-pool model |
 +| **Context budget** | 64,000 tokens | Smallest window in the cognition-pro tier — keep pre-plans concise; trim context aggressively before dispatch |
@@ -337,7 +337,7 @@ index 0000000000..9b5a7ad5b0
 +- [`../../../sk-prompt/references/patterns_evaluation.md`](../../../sk-prompt/references/patterns_evaluation.md) — Generic RCAF definition, CLEAR scoring, full framework matrix
 +- [`../../SKILL.md`](../../SKILL.md) — sk-prompt-models hub workflow and dispatch matrix
 +- [`../pattern-index.md`](../pattern-index.md) — Executor-owned MECHANICS (context budget, output verification, quota fallback)
-+- [`../../../cli-devin/SKILL.md`](../../../cli-devin/SKILL.md) — Executor card for cognition-pro path; non-TTY rules, timeout flags, `--agent` semantics
++- [`../../../removed-cli/SKILL.md`](../../../removed-cli/SKILL.md) — Executor card for cognition-pro path; non-TTY rules, timeout flags, `--agent` semantics
 +- [`../../../cli-opencode/SKILL.md`](../../../cli-opencode/SKILL.md) — Executor card for deepseek-api + opencode-go paths; `--pure` flag, provider wiring, `DEEPSEEK_API_KEY` setup
 +- **Sibling profiles (same RCAF/medium convention):** [`swe-1.6.md`](./swe-1.6.md), [`kimi-k2.6.md`](./kimi-k2.6.md), [`qwen3.6.md`](./qwen3.6.md), [`glm-5.1.md`](./glm-5.1.md)
 +- **Empirical contrast:** [`mimo-v2.5-pro.md`](./mimo-v2.5-pro.md) (COSTAR + lean — opposite of RCAF/medium) and [`minimax-2.7.md`](./minimax-2.7.md) (TIDD-EC + dense — benchmark 120/003)

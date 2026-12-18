@@ -593,8 +593,8 @@ CommitDate: Tue May 26 11:55:15 2026 +0200
 .opencode/skills/cli-claude-code/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-codex/README.md
 .opencode/skills/cli-codex/manual_testing_playbook/manual_testing_playbook.md
-.opencode/skills/cli-devin/README.md
-.opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md
+.opencode/skills/removed-cli/README.md
+.opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-gemini/README.md
 .opencode/skills/cli-gemini/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-opencode/README.md
@@ -806,7 +806,7 @@ CommitDate: Tue May 26 11:55:15 2026 +0200
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/003-gemini-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/004-codex-hook-and-wrapper.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/005-opencode-plugin-bridge.md
-.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-devin-user-prompt-submit.md
+.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-removed-cli-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/001-python-shim-stdin.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/002-force-local-force-native.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/003-global-disable-flag.md
@@ -1020,7 +1020,7 @@ CommitDate: Tue May 26 11:55:15 2026 +0200
 .opencode/skills/system-spec-kit/mcp_server/hooks/claude/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/codex/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/codex/lib/README.md
-.opencode/skills/system-spec-kit/mcp_server/hooks/devin/README.md
+.opencode/skills/system-spec-kit/mcp_server/hooks/removed-cli/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/gemini/README.md
 .opencode/skills/system-spec-kit/mcp_server/lib/MODULE_MAP.md
 .opencode/skills/system-spec-kit/mcp_server/lib/README.md
@@ -5125,7 +5125,7 @@ exec
 .opencode/skills/system-spec-kit/templates/manifest/README.md:124:<!-- /ANCHOR:validation -->
 .opencode/skills/system-spec-kit/templates/manifest/README.md:128:<!-- ANCHOR:related -->
 .opencode/skills/system-spec-kit/templates/manifest/README.md:136:<!-- /ANCHOR:related -->
-.opencode/skills/sk-prompt-models/changelog/v0.1.0.0.md:13:The sentinel ships as a thin routing anchor: `SKILL.md` (≤ 200 LOC), `references/pattern-index.md` (≤ 100 LOC), `description.json` + `graph-metadata.json` with `enhances` edges (weight 0.5) to both `cli-devin` and `cli-opencode`, and a sk-doc-aligned `README.md`. No runtime logic, no scripts, no agent-config recipes — every pattern body lives in the owning executor skill. Operators reach the canonical pattern files through one Read of `references/pattern-index.md`.
+.opencode/skills/sk-prompt-models/changelog/v0.1.0.0.md:13:The sentinel ships as a thin routing anchor: `SKILL.md` (≤ 200 LOC), `references/pattern-index.md` (≤ 100 LOC), `description.json` + `graph-metadata.json` with `enhances` edges (weight 0.5) to both `removed-cli` and `cli-opencode`, and a sk-doc-aligned `README.md`. No runtime logic, no scripts, no agent-config recipes — every pattern body lives in the owning executor skill. Operators reach the canonical pattern files through one Read of `references/pattern-index.md`.
 .opencode/skills/system-spec-kit/templates/manifest/plan.md.tmpl:37:<!-- ANCHOR:summary -->
 .opencode/skills/system-spec-kit/templates/manifest/plan.md.tmpl:51:<!-- /ANCHOR:summary -->
 .opencode/skills/system-spec-kit/templates/manifest/plan.md.tmpl:55:<!-- ANCHOR:quality-gates -->
@@ -5670,7 +5670,7 @@ exec
 .opencode/skills/system-spec-kit/mcp_server/tests/short-critical-quality-gate.vitest.ts:229:      anchor: 'D4-001',
 .opencode/skills/system-spec-kit/mcp_server/tests/short-critical-quality-gate.vitest.ts:317:      anchor: 'D4-DECISION-001',
 .opencode/skills/system-spec-kit/mcp_server/tests/short-critical-quality-gate.vitest.ts:331:      anchor: 'D4-001',     // 2 signals: specFolder + anchor
-.opencode/skills/cli-devin/changelog/v1.0.0.0.md:29:People needed templates and validation scenarios they could reuse. The release ships a SKILL.md mirroring the cli-* family's 8-section contract, a README with the family's 9-section TOC, five references (cli_reference, integration_patterns, agent_delegation, devin_tools, cloud_handoff), two assets (prompt_quality_card, prompt_templates with 6 copy-paste templates), and a 25-scenario manual testing playbook across 9 categories.
+.opencode/skills/removed-cli/changelog/v1.0.0.0.md:29:People needed templates and validation scenarios they could reuse. The release ships a SKILL.md mirroring the cli-* family's 8-section contract, a README with the family's 9-section TOC, five references (cli_reference, integration_patterns, agent_delegation, devin_tools, cloud_handoff), two assets (prompt_quality_card, prompt_templates with 6 copy-paste templates), and a 25-scenario manual testing playbook across 9 categories.
 .opencode/skills/system-spec-kit/mcp_server/lib/chunking/anchor-chunker.ts:74: * Returns sections between <!-- ANCHOR:id --> and <!-- /ANCHOR:id --> pairs,
 .opencode/skills/system-spec-kit/changelog/v1.0.7.0.md:1:This release emoji heading removal + validation alignment - Removed H2/TOC emoji heading usage and aligned documentation with validation rules. It focuses on making the instructions and release notes easier for non-developers to follow. The goal is to make the workflow easier to follow and easier to trust.
 .opencode/skills/system-spec-kit/changelog/v1.0.7.0.md:9:People needed clearer guidance about Removed emoji markers from H2 and. Removed emoji markers from H2 and TOC headings to keep heading text ASCII-safe. This matters because the release notes and instructions are easier to read and trust.

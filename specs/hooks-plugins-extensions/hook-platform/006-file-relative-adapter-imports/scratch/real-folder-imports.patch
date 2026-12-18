@@ -2,7 +2,7 @@ diff --git a/.pi/extensions/README.md b/.pi/extensions/README.md
 index a93530f4af..b27a040b0c 100644
 --- a/.pi/extensions/README.md
 +++ b/.pi/extensions/README.md
-@@ -103,7 +103,7 @@ Two devin/cursor hooks have no Pi equivalent because Pi's own architecture does
+@@ -103,7 +103,7 @@ Two removed-cli/removed-cli have no Pi equivalent because Pi's own architecture does
  
  | Boundary | Rule |
  |---|---|
@@ -82,8 +82,8 @@ index 11a7b4b2f3..7e661a1941 100644
    const cases = [
      [
 @@ -2051,6 +2087,12 @@ test('round trip: registering the advisory as README section 3 shows turns ai-to
-     // DSH registers through a link and the bundle entry rather than one file's content.
-     if (tool === 'dsh') {
+     // removed-cli registers through a link and the bundle entry rather than one file's content.
+     if (tool === 'removed-cli') {
        plantDshBundle(f.repo);
 +    } else if (tool === 'pi') {
 +      // Pi registers through a relative link into the hook library too, and the
@@ -100,10 +100,10 @@ index 922922acbc..5819329679 100644
 +++ b/.skilled/hooks/README.md
 @@ -217,7 +217,7 @@ hooks/
  
- **Skill-owned concerns are indexed here too**: the tree above shows only the concerns whose *real code* lives in this hub. Every skill-owned concern is additionally present as per-runtime symlinks under `<concern>/<runtime>/` (real code stays in the owning skill, as "Full index + kill-switches" above describes): `skill-advisor/`, `spec-gate/`, `session-lifecycle/`, `completion/`, `directive-lifecycle/`, `git-preflight/`, `git-message-gate/`, `dist-freshness/`, `codex-watchdog/`, and `permission-policy/`. The same pattern covers the bin-backed concerns: `git-live-follow/` and `git-primary-reconcile/` hold one symlink per runtime into `.skilled/bin/` and are indexed in the additional-hooks table below. DSH's skill-owned adapters follow it too: `skill-advisor/dsh/`, `spec-gate/dsh/`, `session-lifecycle/dsh/`, `completion/dsh/`, `git-preflight/dsh/` and `git-message-gate/dsh/` hold index links to the real files in `system-skill-advisor/hooks/dsh/`, `system-spec-kit/runtime/hooks/dsh/` and `sk-git/scripts/hooks/dsh/`.
+ **Skill-owned concerns are indexed here too**: the tree above shows only the concerns whose *real code* lives in this hub. Every skill-owned concern is additionally present as per-runtime symlinks under `<concern>/<runtime>/` (real code stays in the owning skill, as "Full index + kill-switches" above describes): `skill-advisor/`, `spec-gate/`, `session-lifecycle/`, `completion/`, `directive-lifecycle/`, `git-preflight/`, `git-message-gate/`, `dist-freshness/`, `codex-watchdog/`, and `permission-policy/`. The same pattern covers the bin-backed concerns: `git-live-follow/` and `git-primary-reconcile/` hold one symlink per runtime into `.skilled/bin/` and are indexed in the additional-hooks table below. removed-cli's skill-owned adapters follow it too: `skill-advisor/removed-cli/`, `spec-gate/removed-cli/`, `session-lifecycle/removed-cli/`, `completion/removed-cli/`, `git-preflight/removed-cli/` and `git-message-gate/removed-cli/` hold index links to the real files in `system-skill-advisor/hooks/removed-cli/`, `system-spec-kit/runtime/hooks/removed-cli/` and `sk-git/scripts/hooks/removed-cli/`.
  
  
- DSH follows Pi's layout. Each real adapter lives in a per-concern `dsh/` subfolder, or in its owning skill's `hooks/dsh/` folder with an index link here, and `.dsh/plugins/repo-guards/adapters/` holds one relative link per adapter aimed at the real file. The bundle entry `.dsh/plugins/repo-guards/index.mjs`, which the guards patch loads, imports every adapter through those links. Node is not Pi's loader: it resolves a link to its real path before it resolves the adapter's own imports, so each DSH adapter's imports are written for its real folder, and the adapters that find the checkout from their own file (`dispatch-audit`, `dispatch-preflight-lint`, `git-preflight-advisory`, `mcp-route-guard`, `session-start-advisories`) count up from there. `sync-runtime-mirrors.cjs --check`, which `/doctor:runtime-mirrors` runs, derives one expected link per `.mjs` file in a `dsh/` folder here and reports a missing link, a stale one or a real file in its place.
+ removed-cli follows Pi's layout. Each real adapter lives in a per-concern `removed-cli/` subfolder, or in its owning skill's `hooks/removed-cli/` folder with an index link here, and `.removed-cli/plugins/repo-guards/adapters/` holds one relative link per adapter aimed at the real file. The bundle entry `.removed-cli/plugins/repo-guards/index.mjs`, which the guards patch loads, imports every adapter through those links. Node is not Pi's loader: it resolves a link to its real path before it resolves the adapter's own imports, so each removed-cli adapter's imports are written for its real folder, and the adapters that find the checkout from their own file (`dispatch-audit`, `dispatch-preflight-lint`, `git-preflight-advisory`, `mcp-route-guard`, `session-start-advisories`) count up from there. `sync-runtime-mirrors.cjs --check`, which `/doctor:runtime-mirrors` runs, derives one expected link per `.mjs` file in a `removed-cli/` folder here and reports a missing link, a stale one or a real file in its place.
  
 @@ -268,7 +268,7 @@ node --test .skilled/hooks/shared/hook-adapter-shared.test.cjs .skilled/hooks/sh
  # dispatch-audit is a vitest suite and cannot run under node --test
@@ -315,8 +315,8 @@ index 666fbfd8ae..ac00fcaafb 100644
  
  The Cursor registration carries no fallback chain. Cursor blocks on exit 2, and a `|| { fallback }` chain would run on that exit, append an allow envelope and exit 0, so the refusal would never reach Cursor.
  
--Pi loads through `.pi/extensions/overlay-guard.ts`, a relative symlink back to `pi/overlay-guard.ts`. Pi resolves the extension's imports against the symlink path, so they are written for the `.pi/extensions/` base. DSH loads through the repo-guards bundle, whose `adapters/overlay-guard.mjs` links back to `dsh/overlay-guard.mjs`. OpenCode loads its plugin from `.opencode/plugins/overlay-guard.js`, and `opencode/overlay-guard.js` is a relative symlink back to it. Nothing loads through that link, because the OpenCode loader globs only `.opencode/plugins/*.js`.
-+Pi loads through `.pi/extensions/overlay-guard.ts`, a relative symlink back to `pi/overlay-guard.ts`. Pi loads it from this folder through the relative symlink, so its imports are relative to this folder. DSH loads through the repo-guards bundle, whose `adapters/overlay-guard.mjs` links back to `dsh/overlay-guard.mjs`. OpenCode loads its plugin from `.opencode/plugins/overlay-guard.js`, and `opencode/overlay-guard.js` is a relative symlink back to it. Nothing loads through that link, because the OpenCode loader globs only `.opencode/plugins/*.js`.
+-Pi loads through `.pi/extensions/overlay-guard.ts`, a relative symlink back to `pi/overlay-guard.ts`. Pi resolves the extension's imports against the symlink path, so they are written for the `.pi/extensions/` base. removed-cli loads through the repo-guards bundle, whose `adapters/overlay-guard.mjs` links back to `removed-cli/overlay-guard.mjs`. OpenCode loads its plugin from `.opencode/plugins/overlay-guard.js`, and `opencode/overlay-guard.js` is a relative symlink back to it. Nothing loads through that link, because the OpenCode loader globs only `.opencode/plugins/*.js`.
++Pi loads through `.pi/extensions/overlay-guard.ts`, a relative symlink back to `pi/overlay-guard.ts`. Pi loads it from this folder through the relative symlink, so its imports are relative to this folder. removed-cli loads through the repo-guards bundle, whose `adapters/overlay-guard.mjs` links back to `removed-cli/overlay-guard.mjs`. OpenCode loads its plugin from `.opencode/plugins/overlay-guard.js`, and `opencode/overlay-guard.js` is a relative symlink back to it. Nothing loads through that link, because the OpenCode loader globs only `.opencode/plugins/*.js`.
  
  ---
  
@@ -418,8 +418,8 @@ index 2d3a5637f5..24ef4b9211 100644
  
  ## 1. OVERVIEW
  
--`pi/` holds the real Pi extensions for the session lifecycle. Pi discovers each one through a relative symlink in `.pi/extensions/`, and the extension imports are written for that link base. The start and stop extensions bridge to the compiled Claude hooks through `runClaudeHookAdapter`. The compaction extension is a native port of Devin's post-compaction chain, and the advisory extension runs the same warn-only startup guards the other runtimes use.
-+`pi/` holds the real Pi extensions for the session lifecycle. Pi discovers each one through a relative symlink in `.pi/extensions/` and loads the real file, so the imports are relative to that file's own folder. The start and stop extensions bridge to the compiled Claude hooks through `runClaudeHookAdapter`. The compaction extension is a native port of Devin's post-compaction chain, and the advisory extension runs the same warn-only startup guards the other runtimes use.
+-`pi/` holds the real Pi extensions for the session lifecycle. Pi discovers each one through a relative symlink in `.pi/extensions/`, and the extension imports are written for that link base. The start and stop extensions bridge to the compiled Claude hooks through `runClaudeHookAdapter`. The compaction extension is a native port of removed-cli's post-compaction chain, and the advisory extension runs the same warn-only startup guards the other runtimes use.
++`pi/` holds the real Pi extensions for the session lifecycle. Pi discovers each one through a relative symlink in `.pi/extensions/` and loads the real file, so the imports are relative to that file's own folder. The start and stop extensions bridge to the compiled Claude hooks through `runClaudeHookAdapter`. The compaction extension is a native port of removed-cli's post-compaction chain, and the advisory extension runs the same warn-only startup guards the other runtimes use.
  
  ---
  
@@ -602,7 +602,7 @@ index 74b4acb01a..cfb3f6a7fa 100644
 @@ -79,7 +79,7 @@ runtime/hooks/
  |---|---|
  | `claude/` | Claude Code lifecycle hooks (session prime, compact inject, session stop, transcript parsing) plus the Gate-3 pair. The other runtimes delegate their lifecycle semantics here. |
- | `codex/`, `cursor/`, `devin/` | Per-runtime adapters that normalize each CLI's payload onto the Claude implementations, plus that runtime's spec-gate pair. Envelope shapes differ: Codex and Devin use `hookSpecificOutput`, and Cursor uses `{permission, user_message, agent_message}`. |
+ | `codex/`, `cursor/`, `removed-cli/` | Per-runtime adapters that normalize each CLI's payload onto the Claude implementations, plus that runtime's spec-gate pair. Envelope shapes differ: Codex and removed-cli use `hookSpecificOutput`, and Cursor uses `{permission, user_message, agent_message}`. |
 -| `pi/` | Pi extension factories, discovered through relative symlinks at `.pi/extensions/`. Pi resolves their imports against the symlink path, so every import in those files is written for the `.pi/extensions/` base. |
 +| `pi/` | Pi extension factories, discovered through relative symlinks at `.pi/extensions/`. Pi loads each file from this folder through its symlink, so every import in those files is relative to this folder. |
  | `opencode/` | Browsability-only symlink to `.opencode/plugins/system-spec-gate.js`. OpenCode discovers plugins solely from `.opencode/plugins/`, so the real file stays there and nothing loads through this symlink. |

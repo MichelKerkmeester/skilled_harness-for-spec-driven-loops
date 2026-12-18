@@ -34,7 +34,7 @@ RETURN exactly one line: the last RESULT line validate.sh printed.
 TXT
 echo "brief=$(wc -l < "$OUT/brief.txt") lines"
 OUT="$(cat specs/system-speckit/054-weak-model-spec-authoring/007-playbook-catalog-readme-alignment/scratch/verify/scenario-483-out.txt)"
-AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 devin -p --model swe-2-max --permission-mode dangerous -- "$(cat "$OUT/brief.txt")" </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
+AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 removed-cli -p --model swe-2-max --permission-mode dangerous -- "$(cat "$OUT/brief.txt")" </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
 echo "devin_exit=$?"
 tail -n 1 "$OUT/reply.txt"
 OUT="$(cat specs/system-speckit/054-weak-model-spec-authoring/007-playbook-catalog-readme-alignment/scratch/verify/scenario-483-out.txt)"

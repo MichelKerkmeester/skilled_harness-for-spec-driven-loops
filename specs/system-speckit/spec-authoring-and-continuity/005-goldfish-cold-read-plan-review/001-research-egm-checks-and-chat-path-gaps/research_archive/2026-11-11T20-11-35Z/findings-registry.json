@@ -162,7 +162,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "**Q2** — per-mechanism cost, breakage and cross-runtime / child-dispatch behaviour for all five mechanisms. Closer but not closed. This iteration supplies the cost axis for all five (finding 2), the child-dispatch rule that any `AGENTS.md` addition must state (finding 7), and one concrete cross-runtime gap (finding 5: six adapters against seven runtime directories). Still unevidenced: whether the `.dsh` and `.devin` runtimes deliver `AGENTS.md` as a prefix at all, and what each of the six hook adapters does with an injected step that contradicts card text already in context.",
+      "text": "**Q2** — per-mechanism cost, breakage and cross-runtime / child-dispatch behaviour for all five mechanisms. Closer but not closed. This iteration supplies the cost axis for all five (finding 2), the child-dispatch rule that any `AGENTS.md` addition must state (finding 7), and one concrete cross-runtime gap (finding 5: six adapters against seven runtime directories). Still unevidenced: whether the `.removed-cli` and `.removed-cli` runtimes deliver `AGENTS.md` as a prefix at all, and what each of the six hook adapters does with an injected step that contradicts card text already in context.",
       "addedAtIteration": 3,
       "source": "iteration-markdown"
     },
@@ -172,7 +172,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Open verification thread carried forward: whether the recommended edit's target line is inside the first 16,384 bytes on the Devin carrier it is written into. That is a property of the edit, not a research question, and it is cheap to check at implementation time.",
+      "text": "Open verification thread carried forward: whether the recommended edit's target line is inside the first 16,384 bytes on the removed-cli carrier it is written into. That is a property of the edit, not a research question, and it is cheap to check at implementation time.",
       "addedAtIteration": 4,
       "source": "iteration-markdown"
     },
@@ -232,7 +232,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "**New, unowned:** `AGENTS.md` is already truncated at `:184` on the Devin carrier, so `:186`'s \"Plan before acting\" does not arrive there. This edit set does not fix it and no candidate mechanism priced it.",
+      "text": "**New, unowned:** `AGENTS.md` is already truncated at `:184` on the removed-cli carrier, so `:186`'s \"Plan before acting\" does not arrive there. This edit set does not fix it and no candidate mechanism priced it.",
       "addedAtIteration": 9,
       "source": "iteration-markdown"
     },
@@ -777,7 +777,7 @@
     },
     {
       "id": "finding-3-5-the-hook-s-per-turn-price-is-small-and-bounded-but-its-coverage-is-6-runtimes-of",
-      "text": "**The hook's per-turn price is small and bounded, but its coverage is 6 runtimes of 7.** The brief is capped at 2,048 characters by default (`SYSTEM_SKILL_ADVISOR_MAX_BRIEF_CHARS`), the live brief in this dispatch measured ~91 characters, and per-session dedup suppresses re-delivery of an identical directive within its cadence — so the realistic cost is tens of tokens on the prompts where it fires and zero elsewhere. Its ceiling on reach: the maintained adapters are Claude, Codex, Cursor, Devin, Pi and the OpenCode plugin, six, while `AGENTS.md` §9 names seven runtime agent directories including `.dsh`. No `.dsh` advisor adapter is listed, so a hook-carried step does not reach that runtime at all; `AGENTS.md` reaches every runtime that reads an `AGENTS.md`. [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:123]",
+      "text": "**The hook's per-turn price is small and bounded, but its coverage is 6 runtimes of 7.** The brief is capped at 2,048 characters by default (`SYSTEM_SKILL_ADVISOR_MAX_BRIEF_CHARS`), the live brief in this dispatch measured ~91 characters, and per-session dedup suppresses re-delivery of an identical directive within its cadence — so the realistic cost is tens of tokens on the prompts where it fires and zero elsewhere. Its ceiling on reach: the maintained adapters are Claude, Codex, Cursor, removed-cli, Pi and the OpenCode plugin, six, while `AGENTS.md` §9 names seven runtime agent directories including `.removed-cli`. No `.removed-cli` advisor adapter is listed, so a hook-carried step does not reach that runtime at all; `AGENTS.md` reaches every runtime that reads an `AGENTS.md`. [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:123]",
       "addedAtIteration": 3,
       "sources": [
         "`AGENTS.md` (1 whole file, 20-29 PLAN-WORKFLOW LOCK, 47 Gate 1, 72-85 Gate 3 + child exemption at 84, 91-100 Gate 5, 138-144 completion verification, 186 \"Plan before acting\", 281 runtime agent directories)",
@@ -840,91 +840,91 @@
       ]
     },
     {
-      "id": "finding-4-1-devin-cuts-every-rule-file-at-16-384-bytes-and-agents-md-is-27-372-bytes-so-10-9",
-      "text": "**Devin cuts every rule file at 16,384 bytes, and `AGENTS.md` is 27,372 bytes — so 10,988 bytes, and every line from 184 down, never reach a Devin session.** Measured this iteration: `AGENTS.md` is 300 lines / 27,372 bytes; byte 16,384 falls inside line 184, so line 183 is the last fully delivered line and line 184 is severed mid-sentence. The repo's own runtime doc states the limit and a second, worse failure it has already seen: with Devin's Claude import on, the repo's `AGENTS.md` \"arrived only as a path ('could not be injected due to token limits')\", and the file is \"still cut at 16,384 bytes, which is Devin's fixed per-file limit, so hard rules must stay in the first 16 KB\". [SOURCE: .devin/SYNC.md:93] [SOURCE: AGENTS.md:1]",
+      "id": "finding-4-1-removed-cli-cuts-every-rule-file-at-16-384-bytes-and-agents-md-is-27-372-bytes-so-10-9",
+      "text": "**removed-cli cuts every rule file at 16,384 bytes, and `AGENTS.md` is 27,372 bytes — so 10,988 bytes, and every line from 184 down, never reach a removed-cli session.** Measured this iteration: `AGENTS.md` is 300 lines / 27,372 bytes; byte 16,384 falls inside line 184, so line 183 is the last fully delivered line and line 184 is severed mid-sentence. The repo's own runtime doc states the limit and a second, worse failure it has already seen: with removed-cli's Claude import on, the repo's `AGENTS.md` \"arrived only as a path ('could not be injected due to token limits')\", and the file is \"still cut at 16,384 bytes, which is removed-cli's fixed per-file limit, so hard rules must stay in the first 16 KB\". [SOURCE: .removed-cli/SYNC.md:93] [SOURCE: AGENTS.md:1]",
       "addedAtIteration": 4,
       "sources": [
-        "`.devin/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
-        "`.devin/README.md:39` (Instructions row), `.devin/README.md:43` (Commands row)",
-        "`.devin/hooks.v1.json:1` (hook wiring is the rendered registry, not `.devin/hooks/`)",
+        "`.removed-cli/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
+        "`.removed-cli/README.md:39` (Instructions row), `.removed-cli/README.md:43` (Commands row)",
+        "`.removed-cli/hooks.v1.json:1` (hook wiring is the rendered registry, not `.removed-cli/hooks/`)",
         "`AGENTS.md:1` (300 lines / 27,372 bytes), `AGENTS.md:184-186` (the cut boundary and the \"Plan before acting\" line)",
-        "`.dsh/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
-        "`.dsh/README.md:131` (only `AGENTS.md` mention), `.dsh/agents/code.patch.yml:51`, `.dsh/agents/orchestrate.patch.yml:484`",
-        "`.dsh/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
+        "`.removed-cli/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
+        "`.removed-cli/README.md:131` (only `AGENTS.md` mention), `.removed-cli/agents/code.patch.yml:51`, `.removed-cli/agents/orchestrate.patch.yml:484`",
+        "`.removed-cli/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
         "`.skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:3`, `:21`, `:133`",
-        "`.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:49`",
+        "`.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:49`",
         "`.skilled/hooks/injection-contract.md:46-90` (visibility legend, per-runtime advisor channel table)",
         "`iteration-003.md` findings 1–13 (cost axis inherited, not re-measured)"
       ]
     },
     {
-      "id": "finding-4-6-dsh-has-no-command-loader-so-mechanisms-2-and-5-are-unavailable-there-devin-is-t",
-      "text": "**DSH has no command loader, so mechanisms 2 and 5 are unavailable there; Devin is the same shape for commands.** \"dsh has no agent-file loader and no command loader. A persona reaches a run as `--patch .dsh/agents/<name>.patch.yml`, and a dispatcher composes a prompt stub into the task text.\" [SOURCE: .dsh/SYNC.md:49] Mechanism 5 (session invokes the command itself) has no command to invoke on DSH, and mechanism 2 (a shared step reference both paths read) has no command path to be reachable from — a reference linked only from a command is unreachable on a harness with no command loader. Devin matches: \"No command folder. Devin carries no mirrored command surface.\" [SOURCE: .devin/README.md:43]",
+      "id": "finding-4-6-removed-cli-has-no-command-loader-so-mechanisms-2-and-5-are-unavailable-there-removed-cli-is-t",
+      "text": "**removed-cli has no command loader, so mechanisms 2 and 5 are unavailable there; removed-cli is the same shape for commands.** \"removed-cli has no agent-file loader and no command loader. A persona reaches a run as `--patch .removed-cli/agents/<name>.patch.yml`, and a dispatcher composes a prompt stub into the task text.\" [SOURCE: .removed-cli/SYNC.md:49] Mechanism 5 (session invokes the command itself) has no command to invoke on removed-cli, and mechanism 2 (a shared step reference both paths read) has no command path to be reachable from — a reference linked only from a command is unreachable on a harness with no command loader. removed-cli matches: \"No command folder. removed-cli carries no mirrored command surface.\" [SOURCE: .removed-cli/README.md:43]",
       "addedAtIteration": 4,
       "sources": [
-        "`.devin/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
-        "`.devin/README.md:39` (Instructions row), `.devin/README.md:43` (Commands row)",
-        "`.devin/hooks.v1.json:1` (hook wiring is the rendered registry, not `.devin/hooks/`)",
+        "`.removed-cli/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
+        "`.removed-cli/README.md:39` (Instructions row), `.removed-cli/README.md:43` (Commands row)",
+        "`.removed-cli/hooks.v1.json:1` (hook wiring is the rendered registry, not `.removed-cli/hooks/`)",
         "`AGENTS.md:1` (300 lines / 27,372 bytes), `AGENTS.md:184-186` (the cut boundary and the \"Plan before acting\" line)",
-        "`.dsh/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
-        "`.dsh/README.md:131` (only `AGENTS.md` mention), `.dsh/agents/code.patch.yml:51`, `.dsh/agents/orchestrate.patch.yml:484`",
-        "`.dsh/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
+        "`.removed-cli/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
+        "`.removed-cli/README.md:131` (only `AGENTS.md` mention), `.removed-cli/agents/code.patch.yml:51`, `.removed-cli/agents/orchestrate.patch.yml:484`",
+        "`.removed-cli/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
         "`.skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:3`, `:21`, `:133`",
-        "`.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:49`",
+        "`.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:49`",
         "`.skilled/hooks/injection-contract.md:46-90` (visibility legend, per-runtime advisor channel table)",
         "`iteration-003.md` findings 1–13 (cost axis inherited, not re-measured)"
       ]
     },
     {
-      "id": "finding-4-3-dsh-receives-no-agents-md-at-all-the-only-system-prompt-row-any-repo-artifact-ge",
-      "text": "**DSH receives no `AGENTS.md` at all.** The only `system-prompt` row any repo artifact generates for a DSH run is the agent persona patch, whose `personaPrefix` is the agent body and nothing else. [SOURCE: .dsh/SYNC.md:33] No other `.dsh/` file delivers the root file: the sole `README.md` mention is a \"related\" link calling it \"the shared instruction file\" [SOURCE: .dsh/README.md:131], and every other reference is a persona *citing* a section number rather than carrying its text — `code.patch.yml` cites \"`AGENTS.md` §1 Law 2, SCOPE LOCK\" and \"§2 Confidence Thresholds\" while restating neither. [SOURCE: .dsh/agents/code.patch.yml:51] Personas compensate by quoting: `orchestrate.patch.yml` reproduces `AGENTS.md` GATE 4 \"verbatim\" before relying on it, which is what a runtime does when the source is not resident. [SOURCE: .dsh/agents/orchestrate.patch.yml:484] Boundary: whether the DSH harness itself has a default instruction loader is not evidenced anywhere in this repo; the claim is repo-side delivery only.",
+      "id": "finding-4-3-removed-cli-receives-no-agents-md-at-all-the-only-system-prompt-row-any-repo-artifact-ge",
+      "text": "**removed-cli receives no `AGENTS.md` at all.** The only `system-prompt` row any repo artifact generates for a removed-cli run is the agent persona patch, whose `personaPrefix` is the agent body and nothing else. [SOURCE: .removed-cli/SYNC.md:33] No other `.removed-cli/` file delivers the root file: the sole `README.md` mention is a \"related\" link calling it \"the shared instruction file\" [SOURCE: .removed-cli/README.md:131], and every other reference is a persona *citing* a section number rather than carrying its text — `code.patch.yml` cites \"`AGENTS.md` §1 Law 2, SCOPE LOCK\" and \"§2 Confidence Thresholds\" while restating neither. [SOURCE: .removed-cli/agents/code.patch.yml:51] Personas compensate by quoting: `orchestrate.patch.yml` reproduces `AGENTS.md` GATE 4 \"verbatim\" before relying on it, which is what a runtime does when the source is not resident. [SOURCE: .removed-cli/agents/orchestrate.patch.yml:484] Boundary: whether the removed-cli harness itself has a default instruction loader is not evidenced anywhere in this repo; the claim is repo-side delivery only.",
       "addedAtIteration": 4,
       "sources": [
-        "`.devin/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
-        "`.devin/README.md:39` (Instructions row), `.devin/README.md:43` (Commands row)",
-        "`.devin/hooks.v1.json:1` (hook wiring is the rendered registry, not `.devin/hooks/`)",
+        "`.removed-cli/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
+        "`.removed-cli/README.md:39` (Instructions row), `.removed-cli/README.md:43` (Commands row)",
+        "`.removed-cli/hooks.v1.json:1` (hook wiring is the rendered registry, not `.removed-cli/hooks/`)",
         "`AGENTS.md:1` (300 lines / 27,372 bytes), `AGENTS.md:184-186` (the cut boundary and the \"Plan before acting\" line)",
-        "`.dsh/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
-        "`.dsh/README.md:131` (only `AGENTS.md` mention), `.dsh/agents/code.patch.yml:51`, `.dsh/agents/orchestrate.patch.yml:484`",
-        "`.dsh/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
+        "`.removed-cli/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
+        "`.removed-cli/README.md:131` (only `AGENTS.md` mention), `.removed-cli/agents/code.patch.yml:51`, `.removed-cli/agents/orchestrate.patch.yml:484`",
+        "`.removed-cli/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
         "`.skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:3`, `:21`, `:133`",
-        "`.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:49`",
+        "`.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:49`",
         "`.skilled/hooks/injection-contract.md:46-90` (visibility legend, per-runtime advisor channel table)",
         "`iteration-003.md` findings 1–13 (cost axis inherited, not re-measured)"
       ]
     },
     {
       "id": "finding-4-2-mechanism-1-s-cheapest-carrier-is-already-invisible-on-one-runtime-iteration-3-p",
-      "text": "**Mechanism 1's cheapest carrier is already invisible on one runtime.** Iteration 3 priced a minimal edit to the `AGENTS.md:186` \"Plan before acting\" bullet at 119 characters / ~30 tokens, which is what made an `AGENTS.md` gate the cheap option. Line 186 begins past byte 16,384, so that line does not exist in a Devin session's prompt at all. The cheapest edit and the cheapest *delivered* edit are therefore different edits, and the gap is exactly the runtime that has no command surface to fall back on. [SOURCE: AGENTS.md:186] [SOURCE: .devin/SYNC.md:93] [INFERENCE: from finding 1's byte boundary and iteration 3's 119-character measurement of the same line]",
+      "text": "**Mechanism 1's cheapest carrier is already invisible on one runtime.** Iteration 3 priced a minimal edit to the `AGENTS.md:186` \"Plan before acting\" bullet at 119 characters / ~30 tokens, which is what made an `AGENTS.md` gate the cheap option. Line 186 begins past byte 16,384, so that line does not exist in a removed-cli session's prompt at all. The cheapest edit and the cheapest *delivered* edit are therefore different edits, and the gap is exactly the runtime that has no command surface to fall back on. [SOURCE: AGENTS.md:186] [SOURCE: .removed-cli/SYNC.md:93] [INFERENCE: from finding 1's byte boundary and iteration 3's 119-character measurement of the same line]",
       "addedAtIteration": 4,
       "sources": [
-        "`.devin/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
-        "`.devin/README.md:39` (Instructions row), `.devin/README.md:43` (Commands row)",
-        "`.devin/hooks.v1.json:1` (hook wiring is the rendered registry, not `.devin/hooks/`)",
+        "`.removed-cli/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
+        "`.removed-cli/README.md:39` (Instructions row), `.removed-cli/README.md:43` (Commands row)",
+        "`.removed-cli/hooks.v1.json:1` (hook wiring is the rendered registry, not `.removed-cli/hooks/`)",
         "`AGENTS.md:1` (300 lines / 27,372 bytes), `AGENTS.md:184-186` (the cut boundary and the \"Plan before acting\" line)",
-        "`.dsh/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
-        "`.dsh/README.md:131` (only `AGENTS.md` mention), `.dsh/agents/code.patch.yml:51`, `.dsh/agents/orchestrate.patch.yml:484`",
-        "`.dsh/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
+        "`.removed-cli/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
+        "`.removed-cli/README.md:131` (only `AGENTS.md` mention), `.removed-cli/agents/code.patch.yml:51`, `.removed-cli/agents/orchestrate.patch.yml:484`",
+        "`.removed-cli/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
         "`.skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:3`, `:21`, `:133`",
-        "`.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:49`",
+        "`.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:49`",
         "`.skilled/hooks/injection-contract.md:46-90` (visibility legend, per-runtime advisor channel table)",
         "`iteration-003.md` findings 1–13 (cost axis inherited, not re-measured)"
       ]
     },
     {
-      "id": "finding-4-5-on-dsh-the-prompt-time-injection-is-provably-absent-in-a-dispatched-child-twice-",
-      "text": "**On DSH the prompt-time injection is provably absent in a dispatched child, twice over.** `prompt-advisor` sits in the \"Interactive only\" adapter group and is \"off by the lineage marker\" that a fan-out leaf carries [SOURCE: .dsh/SYNC.md:47], and even in an interactive session the adapter treats only a message with `message.source?.kind === 'user'` as the prompt [SOURCE: .skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:49]. A dispatcher composes a prompt stub into the task text [SOURCE: .dsh/SYNC.md:49], which by that predicate is not an operator prompt. So mechanism 3's child-dispatch behaviour is not \"delivered but ignored\" on DSH; it is \"not delivered\".",
+      "id": "finding-4-5-on-removed-cli-the-prompt-time-injection-is-provably-absent-in-a-dispatched-child-twice-",
+      "text": "**On removed-cli the prompt-time injection is provably absent in a dispatched child, twice over.** `prompt-advisor` sits in the \"Interactive only\" adapter group and is \"off by the lineage marker\" that a fan-out leaf carries [SOURCE: .removed-cli/SYNC.md:47], and even in an interactive session the adapter treats only a message with `message.source?.kind === 'user'` as the prompt [SOURCE: .skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:49]. A dispatcher composes a prompt stub into the task text [SOURCE: .removed-cli/SYNC.md:49], which by that predicate is not an operator prompt. So mechanism 3's child-dispatch behaviour is not \"delivered but ignored\" on removed-cli; it is \"not delivered\".",
       "addedAtIteration": 4,
       "sources": [
-        "`.devin/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
-        "`.devin/README.md:39` (Instructions row), `.devin/README.md:43` (Commands row)",
-        "`.devin/hooks.v1.json:1` (hook wiring is the rendered registry, not `.devin/hooks/`)",
+        "`.removed-cli/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
+        "`.removed-cli/README.md:39` (Instructions row), `.removed-cli/README.md:43` (Commands row)",
+        "`.removed-cli/hooks.v1.json:1` (hook wiring is the rendered registry, not `.removed-cli/hooks/`)",
         "`AGENTS.md:1` (300 lines / 27,372 bytes), `AGENTS.md:184-186` (the cut boundary and the \"Plan before acting\" line)",
-        "`.dsh/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
-        "`.dsh/README.md:131` (only `AGENTS.md` mention), `.dsh/agents/code.patch.yml:51`, `.dsh/agents/orchestrate.patch.yml:484`",
-        "`.dsh/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
+        "`.removed-cli/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
+        "`.removed-cli/README.md:131` (only `AGENTS.md` mention), `.removed-cli/agents/code.patch.yml:51`, `.removed-cli/agents/orchestrate.patch.yml:484`",
+        "`.removed-cli/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
         "`.skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:3`, `:21`, `:133`",
-        "`.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:49`",
+        "`.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:49`",
         "`.skilled/hooks/injection-contract.md:46-90` (visibility legend, per-runtime advisor channel table)",
         "`iteration-003.md` findings 1–13 (cost axis inherited, not re-measured)"
       ]
@@ -934,33 +934,33 @@
       "text": "**Q2's four-axis matrix, assembled from iteration 3's cost measurements and findings 1–7.** Cross-runtime counts are stated as \"reaches N of 7\" on the specific carrier, and the child column states what the carrier does with no operator present.",
       "addedAtIteration": 4,
       "sources": [
-        "`.devin/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
-        "`.devin/README.md:39` (Instructions row), `.devin/README.md:43` (Commands row)",
-        "`.devin/hooks.v1.json:1` (hook wiring is the rendered registry, not `.devin/hooks/`)",
+        "`.removed-cli/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
+        "`.removed-cli/README.md:39` (Instructions row), `.removed-cli/README.md:43` (Commands row)",
+        "`.removed-cli/hooks.v1.json:1` (hook wiring is the rendered registry, not `.removed-cli/hooks/`)",
         "`AGENTS.md:1` (300 lines / 27,372 bytes), `AGENTS.md:184-186` (the cut boundary and the \"Plan before acting\" line)",
-        "`.dsh/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
-        "`.dsh/README.md:131` (only `AGENTS.md` mention), `.dsh/agents/code.patch.yml:51`, `.dsh/agents/orchestrate.patch.yml:484`",
-        "`.dsh/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
+        "`.removed-cli/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
+        "`.removed-cli/README.md:131` (only `AGENTS.md` mention), `.removed-cli/agents/code.patch.yml:51`, `.removed-cli/agents/orchestrate.patch.yml:484`",
+        "`.removed-cli/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
         "`.skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:3`, `:21`, `:133`",
-        "`.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:49`",
+        "`.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:49`",
         "`.skilled/hooks/injection-contract.md:46-90` (visibility legend, per-runtime advisor channel table)",
         "`iteration-003.md` findings 1–13 (cost axis inherited, not re-measured)"
       ]
     },
     {
-      "id": "finding-4-7-the-adapter-roster-is-six-by-contract-and-seven-by-directory-and-dsh-is-the-one-",
-      "text": "**The adapter roster is six by contract and seven by directory, and DSH is the one outside the contract.** `skill-advisor-hook.md` opens by naming its scope: \"Operator contract for the maintained Skill Advisor adapters across Claude, Codex, Cursor, Devin, Pi, and the OpenCode plugin.\" [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:3] DSH's adapter exists and is documented only in `injection-contract.md` §2, which is also the only place the \"interactive only\" qualifier appears. Any prompt-time mechanism written into the advisor contract therefore reaches six runtimes with a seventh live but uncontracted — a documentation/config gap, not a behaviour gap, but the one that would silently exclude DSH from a new hook concern.",
+      "id": "finding-4-7-the-adapter-roster-is-six-by-contract-and-seven-by-directory-and-removed-cli-is-the-one-",
+      "text": "**The adapter roster is six by contract and seven by directory, and removed-cli is the one outside the contract.** `skill-advisor-hook.md` opens by naming its scope: \"Operator contract for the maintained Skill Advisor adapters across Claude, Codex, Cursor, removed-cli, Pi, and the OpenCode plugin.\" [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:3] removed-cli's adapter exists and is documented only in `injection-contract.md` §2, which is also the only place the \"interactive only\" qualifier appears. Any prompt-time mechanism written into the advisor contract therefore reaches six runtimes with a seventh live but uncontracted — a documentation/config gap, not a behaviour gap, but the one that would silently exclude removed-cli from a new hook concern.",
       "addedAtIteration": 4,
       "sources": [
-        "`.devin/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
-        "`.devin/README.md:39` (Instructions row), `.devin/README.md:43` (Commands row)",
-        "`.devin/hooks.v1.json:1` (hook wiring is the rendered registry, not `.devin/hooks/`)",
+        "`.removed-cli/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
+        "`.removed-cli/README.md:39` (Instructions row), `.removed-cli/README.md:43` (Commands row)",
+        "`.removed-cli/hooks.v1.json:1` (hook wiring is the rendered registry, not `.removed-cli/hooks/`)",
         "`AGENTS.md:1` (300 lines / 27,372 bytes), `AGENTS.md:184-186` (the cut boundary and the \"Plan before acting\" line)",
-        "`.dsh/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
-        "`.dsh/README.md:131` (only `AGENTS.md` mention), `.dsh/agents/code.patch.yml:51`, `.dsh/agents/orchestrate.patch.yml:484`",
-        "`.dsh/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
+        "`.removed-cli/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
+        "`.removed-cli/README.md:131` (only `AGENTS.md` mention), `.removed-cli/agents/code.patch.yml:51`, `.removed-cli/agents/orchestrate.patch.yml:484`",
+        "`.removed-cli/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
         "`.skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:3`, `:21`, `:133`",
-        "`.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:49`",
+        "`.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:49`",
         "`.skilled/hooks/injection-contract.md:46-90` (visibility legend, per-runtime advisor channel table)",
         "`iteration-003.md` findings 1–13 (cost axis inherited, not re-measured)"
       ]
@@ -970,26 +970,26 @@
       "text": "**The hook's own contract pre-answers the contradiction question against mechanism 3, so the six adapters never arbitrate.** No adapter compares an injected step against card text already in context, because the contract assigns the injected text a *lower* precedence by construction: the brief \"is advisory: it never replaces explicit skill loading, never persists raw prompt text, and never blocks the prompt on an advisor failure\" [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:21], restated as a table row: \"Advisory only | Hooks surface prompt-safe routing context. They do not replace explicit skill loading, persist raw prompt text, or block the user prompt on advisor failures.\" [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:133] A mechanism that wants an injected step *obeyed* must overturn its carrier's contract, not add text to the carrier — the contradiction is resolved against the injection before any adapter runs.",
       "addedAtIteration": 4,
       "sources": [
-        "`.devin/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
-        "`.devin/README.md:39` (Instructions row), `.devin/README.md:43` (Commands row)",
-        "`.devin/hooks.v1.json:1` (hook wiring is the rendered registry, not `.devin/hooks/`)",
+        "`.removed-cli/SYNC.md:93` (16,384-byte per-file cut; the \"only as a path\" observed failure)",
+        "`.removed-cli/README.md:39` (Instructions row), `.removed-cli/README.md:43` (Commands row)",
+        "`.removed-cli/hooks.v1.json:1` (hook wiring is the rendered registry, not `.removed-cli/hooks/`)",
         "`AGENTS.md:1` (300 lines / 27,372 bytes), `AGENTS.md:184-186` (the cut boundary and the \"Plan before acting\" line)",
-        "`.dsh/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
-        "`.dsh/README.md:131` (only `AGENTS.md` mention), `.dsh/agents/code.patch.yml:51`, `.dsh/agents/orchestrate.patch.yml:484`",
-        "`.dsh/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
+        "`.removed-cli/SYNC.md:33` (persona patch is the only generated `system-prompt` row), `:47` (Interactive only group), `:49` (no agent-file loader, no command loader, prompt stub composition)",
+        "`.removed-cli/README.md:131` (only `AGENTS.md` mention), `.removed-cli/agents/code.patch.yml:51`, `.removed-cli/agents/orchestrate.patch.yml:484`",
+        "`.removed-cli/plugins/repo-guards/README.md` §1–§2 (bundle composition, adapter link layout)",
         "`.skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:3`, `:21`, `:133`",
-        "`.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:49`",
+        "`.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:49`",
         "`.skilled/hooks/injection-contract.md:46-90` (visibility legend, per-runtime advisor channel table)",
         "`iteration-003.md` findings 1–13 (cost axis inherited, not re-measured)"
       ]
     },
     {
-      "id": "finding-5-4-a-second-always-injected-carrier-exists-and-is-ruled-unnecessary-cursor-rules-sk",
-      "text": "**A second always-injected carrier exists and is ruled unnecessary.** `.cursor/rules/skill-routing.md` is 2,257 bytes and Devin inherits the repo's Cursor rules (\"Devin inherits the repo's Cursor rules plus root `AGENTS.md`\"), so it is delivered on both Cursor and Devin at no prompt size risk. It is rejected as a third file because line 176 already serves every runtime that receives `AGENTS.md`, so the only runtime it would add is DSH — which reads neither `AGENTS.md` nor Cursor rules. A third file therefore buys nothing that survives the check, and it spends the frozen preference order's last resort. [SOURCE: .cursor/rules/skill-routing.md:1] [SOURCE: .devin/SYNC.md:89]",
+      "id": "finding-5-4-a-second-always-injected-carrier-exists-and-is-ruled-unnecessary-removed-cli-sk",
+      "text": "**A second always-injected carrier exists and is ruled unnecessary.** `.cursor/rules/skill-routing.md` is 2,257 bytes and removed-cli inherits the repo's removed-cli (\"removed-cli inherits the repo's removed-cli plus root `AGENTS.md`\"), so it is delivered on both Cursor and removed-cli at no prompt size risk. It is rejected as a third file because line 176 already serves every runtime that receives `AGENTS.md`, so the only runtime it would add is removed-cli — which reads neither `AGENTS.md` nor removed-cli. A third file therefore buys nothing that survives the check, and it spends the frozen preference order's last resort. [SOURCE: .cursor/rules/skill-routing.md:1] [SOURCE: .removed-cli/SYNC.md:89]",
       "addedAtIteration": 5,
       "sources": [
         "`AGENTS.md:1` (27,372 bytes / 300 lines), `:176-177`, `:183-189`, `:22`, `:26-27`, `:89`, `:134`, `:184` (per-line absolute byte offsets)",
-        "`.devin/SYNC.md:83-93` (rules list, Cursor-rule inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
+        "`.removed-cli/SYNC.md:83-93` (rules list, removed-cli inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
         "`.skilled/skills/system-spec-kit/SKILL.md:1` (28,185 bytes), `.skilled/skills/system-spec-kit/ROUTER.md:1` (26,012 bytes)",
         "`.skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md:1` (9,699 bytes), `:105-132` (section 6, acceptance/verify pair, the unanchored worked example)",
         "`.cursor/rules/skill-routing.md:1` (2,257 bytes)",
@@ -1002,7 +1002,7 @@
       "addedAtIteration": 5,
       "sources": [
         "`AGENTS.md:1` (27,372 bytes / 300 lines), `:176-177`, `:183-189`, `:22`, `:26-27`, `:89`, `:134`, `:184` (per-line absolute byte offsets)",
-        "`.devin/SYNC.md:83-93` (rules list, Cursor-rule inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
+        "`.removed-cli/SYNC.md:83-93` (rules list, removed-cli inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
         "`.skilled/skills/system-spec-kit/SKILL.md:1` (28,185 bytes), `.skilled/skills/system-spec-kit/ROUTER.md:1` (26,012 bytes)",
         "`.skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md:1` (9,699 bytes), `:105-132` (section 6, acceptance/verify pair, the unanchored worked example)",
         "`.cursor/rules/skill-routing.md:1` (2,257 bytes)",
@@ -1011,11 +1011,11 @@
     },
     {
       "id": "finding-5-5-re-ranked-recommendation-m1-carried-by-an-existing-line-with-the-anchor-correcte",
-      "text": "**Re-ranked recommendation: M1, carried by an existing line, with the anchor corrected — plus M4 as the decidable backstop, because M1 cannot reach DSH and M4 is the only 7-of-7 carrier.** Ordered on the three axes the evidence now supports — marginal prompt cost per turn, position relative to the first implementation edit, and how many runtimes actually receive the carrier:",
+      "text": "**Re-ranked recommendation: M1, carried by an existing line, with the anchor corrected — plus M4 as the decidable backstop, because M1 cannot reach removed-cli and M4 is the only 7-of-7 carrier.** Ordered on the three axes the evidence now supports — marginal prompt cost per turn, position relative to the first implementation edit, and how many runtimes actually receive the carrier:",
       "addedAtIteration": 5,
       "sources": [
         "`AGENTS.md:1` (27,372 bytes / 300 lines), `:176-177`, `:183-189`, `:22`, `:26-27`, `:89`, `:134`, `:184` (per-line absolute byte offsets)",
-        "`.devin/SYNC.md:83-93` (rules list, Cursor-rule inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
+        "`.removed-cli/SYNC.md:83-93` (rules list, removed-cli inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
         "`.skilled/skills/system-spec-kit/SKILL.md:1` (28,185 bytes), `.skilled/skills/system-spec-kit/ROUTER.md:1` (26,012 bytes)",
         "`.skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md:1` (9,699 bytes), `:105-132` (section 6, acceptance/verify pair, the unanchored worked example)",
         "`.cursor/rules/skill-routing.md:1` (2,257 bytes)",
@@ -1024,11 +1024,11 @@
     },
     {
       "id": "finding-5-3-the-16-384-cut-binds-injected-rule-files-not-documents-opened-by-a-tool-read-so-",
-      "text": "**The 16,384 cut binds injected rule files, not documents opened by a tool read — so the defect is scoped to one carrier and three mechanisms do not inherit it.** All three large chat-path documents exceed the budget (`AGENTS.md` 27,372 bytes, `SKILL.md` 28,185, `ROUTER.md` 26,012), but only `AGENTS.md` is *injected*: `devin rules list` reports `AGENTS [Standard]` alongside the inherited Cursor rule, while `SKILL.md` and `ROUTER.md` reach the model through a read the session performs. The runtime note's wording is \"each rule file is still cut at 16,384 bytes\", and the budget concern it names is rule-budget exhaustion, not tool output. Consequence for the ranking: M2 (shared reference) and M4 (validator/templates) do not inherit the truncation, and the card at 9,699 bytes is below the budget even if the limit were applied to it. [SOURCE: .skilled/skills/system-spec-kit/SKILL.md:1] [SOURCE: .skilled/skills/system-spec-kit/ROUTER.md:1] [SOURCE: .devin/SYNC.md:93] [SOURCE: .skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md:1]",
+      "text": "**The 16,384 cut binds injected rule files, not documents opened by a tool read — so the defect is scoped to one carrier and three mechanisms do not inherit it.** All three large chat-path documents exceed the budget (`AGENTS.md` 27,372 bytes, `SKILL.md` 28,185, `ROUTER.md` 26,012), but only `AGENTS.md` is *injected*: `removed-cli rules list` reports `AGENTS [Standard]` alongside the inherited removed-cli, while `SKILL.md` and `ROUTER.md` reach the model through a read the session performs. The runtime note's wording is \"each rule file is still cut at 16,384 bytes\", and the budget concern it names is rule-budget exhaustion, not tool output. Consequence for the ranking: M2 (shared reference) and M4 (validator/templates) do not inherit the truncation, and the card at 9,699 bytes is below the budget even if the limit were applied to it. [SOURCE: .skilled/skills/system-spec-kit/SKILL.md:1] [SOURCE: .skilled/skills/system-spec-kit/ROUTER.md:1] [SOURCE: .removed-cli/SYNC.md:93] [SOURCE: .skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md:1]",
       "addedAtIteration": 5,
       "sources": [
         "`AGENTS.md:1` (27,372 bytes / 300 lines), `:176-177`, `:183-189`, `:22`, `:26-27`, `:89`, `:134`, `:184` (per-line absolute byte offsets)",
-        "`.devin/SYNC.md:83-93` (rules list, Cursor-rule inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
+        "`.removed-cli/SYNC.md:83-93` (rules list, removed-cli inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
         "`.skilled/skills/system-spec-kit/SKILL.md:1` (28,185 bytes), `.skilled/skills/system-spec-kit/ROUTER.md:1` (26,012 bytes)",
         "`.skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md:1` (9,699 bytes), `:105-132` (section 6, acceptance/verify pair, the unanchored worked example)",
         "`.cursor/rules/skill-routing.md:1` (2,257 bytes)",
@@ -1037,11 +1037,11 @@
     },
     {
       "id": "finding-5-10-the-anchor-move-has-a-measurable-budget-consequence-not-just-a-semantic-one-the-",
-      "text": "**The anchor move has a measurable budget consequence, not just a semantic one.** The one-clause amendment adds roughly 110 characters (~28 tokens) on the 6 runtimes that carry `AGENTS.md`, in the same bracket iteration 3 measured for the 186 edit, and it reduces the line's remaining margin to the cut from 926 to roughly 816 bytes. That margin is now the binding constraint on the wording: a replacement clause longer than ~900 bytes re-creates the defect it is written to fix. [SOURCE: AGENTS.md:176] [SOURCE: .devin/SYNC.md:93] [INFERENCE: from finding 1's 15,458 end offset and 16,384 limit]",
+      "text": "**The anchor move has a measurable budget consequence, not just a semantic one.** The one-clause amendment adds roughly 110 characters (~28 tokens) on the 6 runtimes that carry `AGENTS.md`, in the same bracket iteration 3 measured for the 186 edit, and it reduces the line's remaining margin to the cut from 926 to roughly 816 bytes. That margin is now the binding constraint on the wording: a replacement clause longer than ~900 bytes re-creates the defect it is written to fix. [SOURCE: AGENTS.md:176] [SOURCE: .removed-cli/SYNC.md:93] [INFERENCE: from finding 1's 15,458 end offset and 16,384 limit]",
       "addedAtIteration": 5,
       "sources": [
         "`AGENTS.md:1` (27,372 bytes / 300 lines), `:176-177`, `:183-189`, `:22`, `:26-27`, `:89`, `:134`, `:184` (per-line absolute byte offsets)",
-        "`.devin/SYNC.md:83-93` (rules list, Cursor-rule inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
+        "`.removed-cli/SYNC.md:83-93` (rules list, removed-cli inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
         "`.skilled/skills/system-spec-kit/SKILL.md:1` (28,185 bytes), `.skilled/skills/system-spec-kit/ROUTER.md:1` (26,012 bytes)",
         "`.skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md:1` (9,699 bytes), `:105-132` (section 6, acceptance/verify pair, the unanchored worked example)",
         "`.cursor/rules/skill-routing.md:1` (2,257 bytes)",
@@ -1054,7 +1054,7 @@
       "addedAtIteration": 5,
       "sources": [
         "`AGENTS.md:1` (27,372 bytes / 300 lines), `:176-177`, `:183-189`, `:22`, `:26-27`, `:89`, `:134`, `:184` (per-line absolute byte offsets)",
-        "`.devin/SYNC.md:83-93` (rules list, Cursor-rule inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
+        "`.removed-cli/SYNC.md:83-93` (rules list, removed-cli inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
         "`.skilled/skills/system-spec-kit/SKILL.md:1` (28,185 bytes), `.skilled/skills/system-spec-kit/ROUTER.md:1` (26,012 bytes)",
         "`.skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md:1` (9,699 bytes), `:105-132` (section 6, acceptance/verify pair, the unanchored worked example)",
         "`.cursor/rules/skill-routing.md:1` (2,257 bytes)",
@@ -1063,11 +1063,11 @@
     },
     {
       "id": "finding-5-1-the-recommendation-s-carrier-line-must-move-from-agents-md-186-to-agents-md-176-",
-      "text": "**The recommendation's carrier line must move from `AGENTS.md:186` to `AGENTS.md:176`, or it deletes itself on one runtime.** Measured with a whole-file accumulator: line 183 ends at byte 16,357 and is the last fully delivered line; line 184 starts at 16,358 and is severed at 16,384 after 26 of its 145 bytes; line 186 — the recommended target — starts at byte 16,889 and is **wholly absent** from a Devin session's prompt. Line 176 occupies bytes 15,324–15,458 and is fully delivered with 926 bytes of margin, and it is the same kind of line: it opens on non-trivial work and states an obligation that precedes the first edit. [SOURCE: AGENTS.md:176] [SOURCE: .devin/SYNC.md:93] [SOURCE: AGENTS.md:184]",
+      "text": "**The recommendation's carrier line must move from `AGENTS.md:186` to `AGENTS.md:176`, or it deletes itself on one runtime.** Measured with a whole-file accumulator: line 183 ends at byte 16,357 and is the last fully delivered line; line 184 starts at 16,358 and is severed at 16,384 after 26 of its 145 bytes; line 186 — the recommended target — starts at byte 16,889 and is **wholly absent** from a removed-cli session's prompt. Line 176 occupies bytes 15,324–15,458 and is fully delivered with 926 bytes of margin, and it is the same kind of line: it opens on non-trivial work and states an obligation that precedes the first edit. [SOURCE: AGENTS.md:176] [SOURCE: .removed-cli/SYNC.md:93] [SOURCE: AGENTS.md:184]",
       "addedAtIteration": 5,
       "sources": [
         "`AGENTS.md:1` (27,372 bytes / 300 lines), `:176-177`, `:183-189`, `:22`, `:26-27`, `:89`, `:134`, `:184` (per-line absolute byte offsets)",
-        "`.devin/SYNC.md:83-93` (rules list, Cursor-rule inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
+        "`.removed-cli/SYNC.md:83-93` (rules list, removed-cli inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
         "`.skilled/skills/system-spec-kit/SKILL.md:1` (28,185 bytes), `.skilled/skills/system-spec-kit/ROUTER.md:1` (26,012 bytes)",
         "`.skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md:1` (9,699 bytes), `:105-132` (section 6, acceptance/verify pair, the unanchored worked example)",
         "`.cursor/rules/skill-routing.md:1` (2,257 bytes)",
@@ -1080,7 +1080,7 @@
       "addedAtIteration": 5,
       "sources": [
         "`AGENTS.md:1` (27,372 bytes / 300 lines), `:176-177`, `:183-189`, `:22`, `:26-27`, `:89`, `:134`, `:184` (per-line absolute byte offsets)",
-        "`.devin/SYNC.md:83-93` (rules list, Cursor-rule inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
+        "`.removed-cli/SYNC.md:83-93` (rules list, removed-cli inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
         "`.skilled/skills/system-spec-kit/SKILL.md:1` (28,185 bytes), `.skilled/skills/system-spec-kit/ROUTER.md:1` (26,012 bytes)",
         "`.skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md:1` (9,699 bytes), `:105-132` (section 6, acceptance/verify pair, the unanchored worked example)",
         "`.cursor/rules/skill-routing.md:1` (2,257 bytes)",
@@ -1093,7 +1093,7 @@
       "addedAtIteration": 5,
       "sources": [
         "`AGENTS.md:1` (27,372 bytes / 300 lines), `:176-177`, `:183-189`, `:22`, `:26-27`, `:89`, `:134`, `:184` (per-line absolute byte offsets)",
-        "`.devin/SYNC.md:83-93` (rules list, Cursor-rule inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
+        "`.removed-cli/SYNC.md:83-93` (rules list, removed-cli inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
         "`.skilled/skills/system-spec-kit/SKILL.md:1` (28,185 bytes), `.skilled/skills/system-spec-kit/ROUTER.md:1` (26,012 bytes)",
         "`.skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md:1` (9,699 bytes), `:105-132` (section 6, acceptance/verify pair, the unanchored worked example)",
         "`.cursor/rules/skill-routing.md:1` (2,257 bytes)",
@@ -1106,7 +1106,7 @@
       "addedAtIteration": 5,
       "sources": [
         "`AGENTS.md:1` (27,372 bytes / 300 lines), `:176-177`, `:183-189`, `:22`, `:26-27`, `:89`, `:134`, `:184` (per-line absolute byte offsets)",
-        "`.devin/SYNC.md:83-93` (rules list, Cursor-rule inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
+        "`.removed-cli/SYNC.md:83-93` (rules list, removed-cli inheritance, 16,384-byte cut, \"only as a path\" observed failure)",
         "`.skilled/skills/system-spec-kit/SKILL.md:1` (28,185 bytes), `.skilled/skills/system-spec-kit/ROUTER.md:1` (26,012 bytes)",
         "`.skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md:1` (9,699 bytes), `:105-132` (section 6, acceptance/verify pair, the unanchored worked example)",
         "`.cursor/rules/skill-routing.md:1` (2,257 bytes)",
@@ -1130,7 +1130,7 @@
     },
     {
       "id": "finding-6-2-iteration-5-s-carrier-arithmetic-reproduces-the-delivered-absent-status-is-uncha",
-      "text": "**Iteration 5's carrier arithmetic reproduces; the delivered/absent status is unchanged and one end-offset differs by a byte.** An independent accumulator over the whole file puts line 176 at bytes 15,324–15,457 and line 186 at 18,688, against the 16,384-byte rule-file cut, and `wc -c` matches the accumulator's total (27,372). Iteration 5 recorded line 176 ending at 15,458 and line 183 at 16,357, which is the same window read with an inclusive end offset. The margin claim survives: ~926 bytes of headroom remain after line 176 on the six runtimes that receive `AGENTS.md`. [SOURCE: AGENTS.md:176] [SOURCE: .devin/SYNC.md:93] [INFERENCE: from the accumulator's per-line offsets and the 16,384-byte limit recorded in `.devin/SYNC.md:93`]",
+      "text": "**Iteration 5's carrier arithmetic reproduces; the delivered/absent status is unchanged and one end-offset differs by a byte.** An independent accumulator over the whole file puts line 176 at bytes 15,324–15,457 and line 186 at 18,688, against the 16,384-byte rule-file cut, and `wc -c` matches the accumulator's total (27,372). Iteration 5 recorded line 176 ending at 15,458 and line 183 at 16,357, which is the same window read with an inclusive end offset. The margin claim survives: ~926 bytes of headroom remain after line 176 on the six runtimes that receive `AGENTS.md`. [SOURCE: AGENTS.md:176] [SOURCE: .removed-cli/SYNC.md:93] [INFERENCE: from the accumulator's per-line offsets and the 16,384-byte limit recorded in `.removed-cli/SYNC.md:93`]",
       "addedAtIteration": 6,
       "sources": [
         "`AGENTS.md:168-192` (line 176 and its section context), `:174-190` (per-line byte offsets, whole-file accumulator checked against `wc -c`)",
@@ -1400,7 +1400,7 @@
     },
     {
       "id": "finding-9-2-new-and-it-is-a-pre-existing-delivery-defect-the-topic-did-not-know-about-the-de",
-      "text": "**New, and it is a pre-existing delivery defect the topic did not know about: the Devin carrier truncates `AGENTS.md` inside Execution Behavior today.** With the window at 16,384 B: `:181`, `:182` and `:183` are delivered whole; `:184` is delivered as its first 27 bytes and then cut mid-sentence; `:185` through `:189` are not delivered at all. The clipped set includes \"Settled stays settled\" (`:185`), **\"Plan before acting\" (`:186`)** and \"Do not stop early\" (`:187`). So on that carrier a writing session is already missing the bullet that tells it to plan before acting, which is the nearest existing carrier to the object of this whole research question. This is a second, independently located instance of iteration 4's doc-recorded \"could not be injected due to token limits\", now with a line range instead of a symptom. [SOURCE: AGENTS.md:184] [SOURCE: AGENTS.md:186] [SOURCE: AGENTS.md:189] [INFERENCE: byte offsets 16,357-16,501 for `:184` against the 16,384 B limit]",
+      "text": "**New, and it is a pre-existing delivery defect the topic did not know about: the removed-cli carrier truncates `AGENTS.md` inside Execution Behavior today.** With the window at 16,384 B: `:181`, `:182` and `:183` are delivered whole; `:184` is delivered as its first 27 bytes and then cut mid-sentence; `:185` through `:189` are not delivered at all. The clipped set includes \"Settled stays settled\" (`:185`), **\"Plan before acting\" (`:186`)** and \"Do not stop early\" (`:187`). So on that carrier a writing session is already missing the bullet that tells it to plan before acting, which is the nearest existing carrier to the object of this whole research question. This is a second, independently located instance of iteration 4's doc-recorded \"could not be injected due to token limits\", now with a line range instead of a symptom. [SOURCE: AGENTS.md:184] [SOURCE: AGENTS.md:186] [SOURCE: AGENTS.md:189] [INFERENCE: byte offsets 16,357-16,501 for `:184` against the 16,384 B limit]",
       "addedAtIteration": 9,
       "sources": [
         "`.skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md:110-125` — rule (`:113`), example (`:117-121`), acceptance (`:123`), verify (`:124`)",
@@ -1502,8 +1502,8 @@
       "addedAtIteration": 10,
       "sources": [
         "`AGENTS.md:176-189` (byte offset table, eviction model, `:186` placement, 27,372 B total)",
-        "`.devin/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
-        "`.devin/README.md:92` (\"Devin reads each rule file up to 16,384 bytes\")",
+        "`.removed-cli/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
+        "`.removed-cli/README.md:92` (\"removed-cli reads each rule file up to 16,384 bytes\")",
         "`.skilled/skills/system-spec-kit/ROUTER.md:37,39` (PLAN and IMPLEMENT resource maps name the card)",
         "`.skilled/agents/orchestrate.md:465` (Template Bypass: a spec-folder write without a prior card Read is rejected)",
         "`.skilled/commands/speckit/implement.md:92` (the writing session follows the card)",
@@ -1518,8 +1518,8 @@
       "addedAtIteration": 10,
       "sources": [
         "`AGENTS.md:176-189` (byte offset table, eviction model, `:186` placement, 27,372 B total)",
-        "`.devin/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
-        "`.devin/README.md:92` (\"Devin reads each rule file up to 16,384 bytes\")",
+        "`.removed-cli/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
+        "`.removed-cli/README.md:92` (\"removed-cli reads each rule file up to 16,384 bytes\")",
         "`.skilled/skills/system-spec-kit/ROUTER.md:37,39` (PLAN and IMPLEMENT resource maps name the card)",
         "`.skilled/agents/orchestrate.md:465` (Template Bypass: a spec-folder write without a prior card Read is rejected)",
         "`.skilled/commands/speckit/implement.md:92` (the writing session follows the card)",
@@ -1534,8 +1534,8 @@
       "addedAtIteration": 10,
       "sources": [
         "`AGENTS.md:176-189` (byte offset table, eviction model, `:186` placement, 27,372 B total)",
-        "`.devin/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
-        "`.devin/README.md:92` (\"Devin reads each rule file up to 16,384 bytes\")",
+        "`.removed-cli/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
+        "`.removed-cli/README.md:92` (\"removed-cli reads each rule file up to 16,384 bytes\")",
         "`.skilled/skills/system-spec-kit/ROUTER.md:37,39` (PLAN and IMPLEMENT resource maps name the card)",
         "`.skilled/agents/orchestrate.md:465` (Template Bypass: a spec-folder write without a prior card Read is rejected)",
         "`.skilled/commands/speckit/implement.md:92` (the writing session follows the card)",
@@ -1550,8 +1550,8 @@
       "addedAtIteration": 10,
       "sources": [
         "`AGENTS.md:176-189` (byte offset table, eviction model, `:186` placement, 27,372 B total)",
-        "`.devin/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
-        "`.devin/README.md:92` (\"Devin reads each rule file up to 16,384 bytes\")",
+        "`.removed-cli/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
+        "`.removed-cli/README.md:92` (\"removed-cli reads each rule file up to 16,384 bytes\")",
         "`.skilled/skills/system-spec-kit/ROUTER.md:37,39` (PLAN and IMPLEMENT resource maps name the card)",
         "`.skilled/agents/orchestrate.md:465` (Template Bypass: a spec-folder write without a prior card Read is rejected)",
         "`.skilled/commands/speckit/implement.md:92` (the writing session follows the card)",
@@ -1566,8 +1566,8 @@
       "addedAtIteration": 10,
       "sources": [
         "`AGENTS.md:176-189` (byte offset table, eviction model, `:186` placement, 27,372 B total)",
-        "`.devin/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
-        "`.devin/README.md:92` (\"Devin reads each rule file up to 16,384 bytes\")",
+        "`.removed-cli/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
+        "`.removed-cli/README.md:92` (\"removed-cli reads each rule file up to 16,384 bytes\")",
         "`.skilled/skills/system-spec-kit/ROUTER.md:37,39` (PLAN and IMPLEMENT resource maps name the card)",
         "`.skilled/agents/orchestrate.md:465` (Template Bypass: a spec-folder write without a prior card Read is rejected)",
         "`.skilled/commands/speckit/implement.md:92` (the writing session follows the card)",
@@ -1582,8 +1582,8 @@
       "addedAtIteration": 10,
       "sources": [
         "`AGENTS.md:176-189` (byte offset table, eviction model, `:186` placement, 27,372 B total)",
-        "`.devin/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
-        "`.devin/README.md:92` (\"Devin reads each rule file up to 16,384 bytes\")",
+        "`.removed-cli/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
+        "`.removed-cli/README.md:92` (\"removed-cli reads each rule file up to 16,384 bytes\")",
         "`.skilled/skills/system-spec-kit/ROUTER.md:37,39` (PLAN and IMPLEMENT resource maps name the card)",
         "`.skilled/agents/orchestrate.md:465` (Template Bypass: a spec-folder write without a prior card Read is rejected)",
         "`.skilled/commands/speckit/implement.md:92` (the writing session follows the card)",
@@ -1598,8 +1598,8 @@
       "addedAtIteration": 10,
       "sources": [
         "`AGENTS.md:176-189` (byte offset table, eviction model, `:186` placement, 27,372 B total)",
-        "`.devin/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
-        "`.devin/README.md:92` (\"Devin reads each rule file up to 16,384 bytes\")",
+        "`.removed-cli/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
+        "`.removed-cli/README.md:92` (\"removed-cli reads each rule file up to 16,384 bytes\")",
         "`.skilled/skills/system-spec-kit/ROUTER.md:37,39` (PLAN and IMPLEMENT resource maps name the card)",
         "`.skilled/agents/orchestrate.md:465` (Template Bypass: a spec-folder write without a prior card Read is rejected)",
         "`.skilled/commands/speckit/implement.md:92` (the writing session follows the card)",
@@ -1614,8 +1614,8 @@
       "addedAtIteration": 10,
       "sources": [
         "`AGENTS.md:176-189` (byte offset table, eviction model, `:186` placement, 27,372 B total)",
-        "`.devin/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
-        "`.devin/README.md:92` (\"Devin reads each rule file up to 16,384 bytes\")",
+        "`.removed-cli/SYNC.md:93` (16,384-byte fixed per-file rule limit; \"could not be injected due to token limits\")",
+        "`.removed-cli/README.md:92` (\"removed-cli reads each rule file up to 16,384 bytes\")",
         "`.skilled/skills/system-spec-kit/ROUTER.md:37,39` (PLAN and IMPLEMENT resource maps name the card)",
         "`.skilled/agents/orchestrate.md:465` (Template Bypass: a spec-folder write without a prior card Read is rejected)",
         "`.skilled/commands/speckit/implement.md:92` (the writing session follows the card)",
@@ -1700,7 +1700,7 @@
     },
     {
       "id": "ruled-out-43d7d47d79c6",
-      "text": "**Reading `.dsh/patches/*.patch.yml` in full to find an instruction loader.** A grep for `AGENTS` across all of `.dsh/` answered it: no patch references the file, and the only `system-prompt` row shape the repo generates is the persona patch.",
+      "text": "**Reading `.removed-cli/patches/*.patch.yml` in full to find an instruction loader.** A grep for `AGENTS` across all of `.removed-cli/` answered it: no patch references the file, and the only `system-prompt` row shape the repo generates is the persona patch.",
       "contentHash": "43d7d47d79c6",
       "addedAtIteration": 4
     },
@@ -1712,19 +1712,19 @@
     },
     {
       "id": "ruled-out-dac0c9070551",
-      "text": "**Testing the 16,384-byte cut empirically by running Devin.** The repo's own runtime doc records the limit *and* an observed instance of the worse variant (\"could not be injected due to token limits\"); an empirical re-run would be a stronger source but is not available in this session, and the bound is the conservative reading either way.",
+      "text": "**Testing the 16,384-byte cut empirically by running removed-cli.** The repo's own runtime doc records the limit *and* an observed instance of the worse variant (\"could not be injected due to token limits\"); an empirical re-run would be a stronger source but is not available in this session, and the bound is the conservative reading either way.",
       "contentHash": "dac0c9070551",
       "addedAtIteration": 4
     },
     {
       "id": "ruled-out-9942c07baa8b",
-      "text": "**Treating `.devin/hooks/` as a hook implementation surface.** It holds a single `README.md`; the real Devin hook wiring is `.devin/hooks.v1.json`, rendered from the shared registry. The directory name is not the adapter.",
+      "text": "**Treating `.removed-cli/hooks/` as a hook implementation surface.** It holds a single `README.md`; the real removed-cli hook wiring is `.removed-cli/hooks.v1.json`, rendered from the shared registry. The directory name is not the adapter.",
       "contentHash": "9942c07baa8b",
       "addedAtIteration": 4
     },
     {
       "id": "ruled-out-7978d91f8f64",
-      "text": "**Anchoring the requirement on `.cursor/rules/skill-routing.md` instead of `AGENTS.md`.** It is inside any size budget at 2,257 bytes and is injected on Cursor and Devin, but it is absent on the other five runtimes, so it would be an additional file serving a subset of the runtimes the existing line already serves. Measured, then rejected (finding 4).",
+      "text": "**Anchoring the requirement on `.cursor/rules/skill-routing.md` instead of `AGENTS.md`.** It is inside any size budget at 2,257 bytes and is injected on Cursor and removed-cli, but it is absent on the other five runtimes, so it would be an additional file serving a subset of the runtimes the existing line already serves. Measured, then rejected (finding 4).",
       "contentHash": "7978d91f8f64",
       "addedAtIteration": 5
     },

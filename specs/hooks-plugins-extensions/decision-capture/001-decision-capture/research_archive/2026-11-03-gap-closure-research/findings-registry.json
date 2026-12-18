@@ -169,7 +169,7 @@
         ".skilled/hooks/decision-capture/bin/sweep-codex.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-pi.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-transcript.mjs",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/commands/speckit/save.md",
         ".skilled/hooks/README.md",
         ".skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md",
@@ -186,18 +186,18 @@
     },
     {
       "id": "finding-1-1-the-live-capture-surface-is-four-producers-not-five-a-claude-posttooluse-adapter",
-      "text": "The live capture surface is **four** producers, not five: a Claude PostToolUse adapter, a Devin PostToolUse adapter, a Pi `tool_result` extension, and the OpenCode `tool.execute.after` plugin. There is no Cursor and no Hermes adapter folder in the tree. [SOURCE: .skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs:51] [SOURCE: .skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs:1] [SOURCE: .skilled/hooks/decision-capture/pi/decision-capture.ts:46] [SOURCE: .opencode/plugins/decision-capture.js:70]",
+      "text": "The live capture surface is **four** producers, not five: a Claude PostToolUse adapter, a removed-cli PostToolUse adapter, a Pi `tool_result` extension, and the OpenCode `tool.execute.after` plugin. There is no Cursor and no Hermes adapter folder in the tree. [SOURCE: .skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs:51] [SOURCE: .skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs:1] [SOURCE: .skilled/hooks/decision-capture/pi/decision-capture.ts:46] [SOURCE: .opencode/plugins/decision-capture.js:70]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/hooks/decision-capture/lib/capture-core.mjs`",
         "`.skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs`",
-        "`.skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs`",
+        "`.skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs`",
         "`.skilled/hooks/decision-capture/pi/decision-capture.ts`",
         "`.opencode/plugins/decision-capture.js`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts`",
         "`.skilled/hooks/README.md`",
         "`.skilled/hooks/coverage-rationale.md`",
-        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,devin,codex,pi}.mjs`",
+        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,removed-cli,codex,pi}.mjs`",
         "`.skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md`",
         "`.claude/settings.json` (Stop and PostToolUse wiring)"
       ],
@@ -212,13 +212,13 @@
       "sources": [
         "`.skilled/hooks/decision-capture/lib/capture-core.mjs`",
         "`.skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs`",
-        "`.skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs`",
+        "`.skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs`",
         "`.skilled/hooks/decision-capture/pi/decision-capture.ts`",
         "`.opencode/plugins/decision-capture.js`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts`",
         "`.skilled/hooks/README.md`",
         "`.skilled/hooks/coverage-rationale.md`",
-        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,devin,codex,pi}.mjs`",
+        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,removed-cli,codex,pi}.mjs`",
         "`.skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md`",
         "`.claude/settings.json` (Stop and PostToolUse wiring)"
       ],
@@ -233,13 +233,13 @@
       "sources": [
         "`.skilled/hooks/decision-capture/lib/capture-core.mjs`",
         "`.skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs`",
-        "`.skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs`",
+        "`.skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs`",
         "`.skilled/hooks/decision-capture/pi/decision-capture.ts`",
         "`.opencode/plugins/decision-capture.js`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts`",
         "`.skilled/hooks/README.md`",
         "`.skilled/hooks/coverage-rationale.md`",
-        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,devin,codex,pi}.mjs`",
+        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,removed-cli,codex,pi}.mjs`",
         "`.skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md`",
         "`.claude/settings.json` (Stop and PostToolUse wiring)"
       ],
@@ -249,7 +249,7 @@
     },
     {
       "id": "finding-1-2-the-pending-nudge-is-delivered-by-claude-stop-and-the-opencode-plugin-while-devi",
-      "text": "The pending nudge is delivered by Claude Stop and the OpenCode plugin, while Devin and Pi have capture adapters without that nudge surface. The 006 record also confirms that Claude's async Stop message can be dropped when a session restarts before the next prompt, although the answer remains queued and a later Stop recounts it. Closing this is worthwhile. Reuse the existing pending-count helper at the next user-visible lifecycle point instead of adding another queue. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:101] [SOURCE: .opencode/plugins/decision-capture.js:105] [SOURCE: .skilled/hooks/decision-capture/lib/capture-core.mjs:361] [SOURCE: specs/hooks-plugins-extensions/decision-capture/001-decision-capture/006-live-conversation-test/decision-record.md:148]",
+      "text": "The pending nudge is delivered by Claude Stop and the OpenCode plugin, while removed-cli and Pi have capture adapters without that nudge surface. The 006 record also confirms that Claude's async Stop message can be dropped when a session restarts before the next prompt, although the answer remains queued and a later Stop recounts it. Closing this is worthwhile. Reuse the existing pending-count helper at the next user-visible lifecycle point instead of adding another queue. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:101] [SOURCE: .opencode/plugins/decision-capture.js:105] [SOURCE: .skilled/hooks/decision-capture/lib/capture-core.mjs:361] [SOURCE: specs/hooks-plugins-extensions/decision-capture/001-decision-capture/006-live-conversation-test/decision-record.md:148]",
       "addedAtIteration": 1,
       "sources": [
         ".skilled/hooks/decision-capture/lib/capture-core.mjs",
@@ -257,7 +257,7 @@
         ".skilled/hooks/decision-capture/bin/sweep-codex.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-pi.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-transcript.mjs",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/commands/speckit/save.md",
         ".skilled/hooks/README.md",
         ".skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md",
@@ -282,7 +282,7 @@
         ".skilled/hooks/decision-capture/bin/sweep-codex.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-pi.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-transcript.mjs",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/commands/speckit/save.md",
         ".skilled/hooks/README.md",
         ".skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md",
@@ -299,18 +299,18 @@
     },
     {
       "id": "finding-1-3-the-pending-answer-nudge-exists-on-two-of-six-runtimes-claude-emits-it-from-the-",
-      "text": "The pending-answer nudge exists on **two of six** runtimes. Claude emits it from the Stop hook, OpenCode from `experimental.chat.system.transform`; Devin and Pi capture answers but never report a pending count, Codex has no live producer at all, and Cursor/Hermes have no column or no adapter. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:96] [SOURCE: .opencode/plugins/decision-capture.js:104]",
+      "text": "The pending-answer nudge exists on **two of six** runtimes. Claude emits it from the Stop hook, OpenCode from `experimental.chat.system.transform`; removed-cli and Pi capture answers but never report a pending count, Codex has no live producer at all, and Cursor/Hermes have no column or no adapter. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:96] [SOURCE: .opencode/plugins/decision-capture.js:104]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/hooks/decision-capture/lib/capture-core.mjs`",
         "`.skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs`",
-        "`.skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs`",
+        "`.skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs`",
         "`.skilled/hooks/decision-capture/pi/decision-capture.ts`",
         "`.opencode/plugins/decision-capture.js`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts`",
         "`.skilled/hooks/README.md`",
         "`.skilled/hooks/coverage-rationale.md`",
-        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,devin,codex,pi}.mjs`",
+        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,removed-cli,codex,pi}.mjs`",
         "`.skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md`",
         "`.claude/settings.json` (Stop and PostToolUse wiring)"
       ],
@@ -328,7 +328,7 @@
         ".skilled/hooks/decision-capture/bin/sweep-codex.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-pi.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-transcript.mjs",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/commands/speckit/save.md",
         ".skilled/hooks/README.md",
         ".skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md",
@@ -350,13 +350,13 @@
       "sources": [
         "`.skilled/hooks/decision-capture/lib/capture-core.mjs`",
         "`.skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs`",
-        "`.skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs`",
+        "`.skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs`",
         "`.skilled/hooks/decision-capture/pi/decision-capture.ts`",
         "`.opencode/plugins/decision-capture.js`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts`",
         "`.skilled/hooks/README.md`",
         "`.skilled/hooks/coverage-rationale.md`",
-        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,devin,codex,pi}.mjs`",
+        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,removed-cli,codex,pi}.mjs`",
         "`.skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md`",
         "`.claude/settings.json` (Stop and PostToolUse wiring)"
       ],
@@ -366,7 +366,7 @@
     },
     {
       "id": "finding-1-5-codex-and-pi-treat-an-unreadable-transcript-like-an-empty-result-each-catches-a-",
-      "text": "Codex and Pi treat an unreadable transcript like an empty result: each catches a read error as null and then exits 0 without output. Claude and Devin emit an error and exit nonzero. This is worth fixing because a save can look successful while missing answers. Reuse the existing error-result convention in the two sweeps and keep empty, readable sessions quiet. [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.mjs:276] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.mjs:323] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-pi.mjs:198] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-pi.mjs:265] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-transcript.mjs:284] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-devin.mjs:285]",
+      "text": "Codex and Pi treat an unreadable transcript like an empty result: each catches a read error as null and then exits 0 without output. Claude and removed-cli emit an error and exit nonzero. This is worth fixing because a save can look successful while missing answers. Reuse the existing error-result convention in the two sweeps and keep empty, readable sessions quiet. [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.mjs:276] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.mjs:323] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-pi.mjs:198] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-pi.mjs:265] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-transcript.mjs:284] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs:285]",
       "addedAtIteration": 1,
       "sources": [
         ".skilled/hooks/decision-capture/lib/capture-core.mjs",
@@ -374,7 +374,7 @@
         ".skilled/hooks/decision-capture/bin/sweep-codex.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-pi.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-transcript.mjs",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/commands/speckit/save.md",
         ".skilled/hooks/README.md",
         ".skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md",
@@ -396,13 +396,13 @@
       "sources": [
         "`.skilled/hooks/decision-capture/lib/capture-core.mjs`",
         "`.skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs`",
-        "`.skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs`",
+        "`.skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs`",
         "`.skilled/hooks/decision-capture/pi/decision-capture.ts`",
         "`.opencode/plugins/decision-capture.js`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts`",
         "`.skilled/hooks/README.md`",
         "`.skilled/hooks/coverage-rationale.md`",
-        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,devin,codex,pi}.mjs`",
+        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,removed-cli,codex,pi}.mjs`",
         "`.skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md`",
         "`.claude/settings.json` (Stop and PostToolUse wiring)"
       ],
@@ -411,19 +411,19 @@
       ]
     },
     {
-      "id": "finding-1-6-the-coverage-matrix-has-six-runtime-columns-claude-codex-cursor-devin-opencode-p",
-      "text": "The coverage matrix has six runtime columns (Claude, Codex, Cursor, Devin, OpenCode, Pi): Hermes is absent, and the Cursor cell reads \"unverified: no answered question tool call was found to probe\" — an absence of evidence, recorded as a permanent state. [SOURCE: .skilled/hooks/README.md:271] [SOURCE: .skilled/hooks/README.md:275]",
+      "id": "finding-1-6-the-coverage-matrix-has-six-runtime-columns-claude-codex-cursor-removed-cli-opencode-p",
+      "text": "The coverage matrix has six runtime columns (Claude, Codex, Cursor, removed-cli, OpenCode, Pi): Hermes is absent, and the Cursor cell reads \"unverified: no answered question tool call was found to probe\" — an absence of evidence, recorded as a permanent state. [SOURCE: .skilled/hooks/README.md:271] [SOURCE: .skilled/hooks/README.md:275]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/hooks/decision-capture/lib/capture-core.mjs`",
         "`.skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs`",
-        "`.skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs`",
+        "`.skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs`",
         "`.skilled/hooks/decision-capture/pi/decision-capture.ts`",
         "`.opencode/plugins/decision-capture.js`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts`",
         "`.skilled/hooks/README.md`",
         "`.skilled/hooks/coverage-rationale.md`",
-        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,devin,codex,pi}.mjs`",
+        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,removed-cli,codex,pi}.mjs`",
         "`.skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md`",
         "`.claude/settings.json` (Stop and PostToolUse wiring)"
       ],
@@ -432,8 +432,8 @@
       ]
     },
     {
-      "id": "finding-1-6-the-handover-says-the-codex-pi-opencode-devin-chat-detection-and-live-run-work-h",
-      "text": "The handover says the Codex/Pi, OpenCode/Devin, chat-detection, and live-run work had not started, while the 006 implementation summary and current results record all five runtime runs as passing. This is a documentation conflict, not a missing implementation. Use the current run artifacts as evidence and refresh the stale handover through its normal owner later; do not repeat completed runtime work. [SOURCE: specs/hooks-plugins-extensions/decision-capture/001-decision-capture/handover.md:22] [SOURCE: specs/hooks-plugins-extensions/decision-capture/001-decision-capture/006-live-conversation-test/implementation-summary.md:43] [SOURCE: .skilled/skills/system-spec-kit/benchmark/reports/2026-11-02--manual-testing-playbook--decision-capture-live-conversation/results.csv:7]",
+      "id": "finding-1-6-the-handover-says-the-codex-pi-opencode-removed-cli-chat-detection-and-live-run-work-h",
+      "text": "The handover says the Codex/Pi, OpenCode/removed-cli, chat-detection, and live-run work had not started, while the 006 implementation summary and current results record all five runtime runs as passing. This is a documentation conflict, not a missing implementation. Use the current run artifacts as evidence and refresh the stale handover through its normal owner later; do not repeat completed runtime work. [SOURCE: specs/hooks-plugins-extensions/decision-capture/001-decision-capture/handover.md:22] [SOURCE: specs/hooks-plugins-extensions/decision-capture/001-decision-capture/006-live-conversation-test/implementation-summary.md:43] [SOURCE: .skilled/skills/system-spec-kit/benchmark/reports/2026-11-02--manual-testing-playbook--decision-capture-live-conversation/results.csv:7]",
       "addedAtIteration": 1,
       "sources": [
         ".skilled/hooks/decision-capture/lib/capture-core.mjs",
@@ -441,7 +441,7 @@
         ".skilled/hooks/decision-capture/bin/sweep-codex.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-pi.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-transcript.mjs",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/commands/speckit/save.md",
         ".skilled/hooks/README.md",
         ".skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md",
@@ -463,13 +463,13 @@
       "sources": [
         "`.skilled/hooks/decision-capture/lib/capture-core.mjs`",
         "`.skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs`",
-        "`.skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs`",
+        "`.skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs`",
         "`.skilled/hooks/decision-capture/pi/decision-capture.ts`",
         "`.opencode/plugins/decision-capture.js`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts`",
         "`.skilled/hooks/README.md`",
         "`.skilled/hooks/coverage-rationale.md`",
-        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,devin,codex,pi}.mjs`",
+        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,removed-cli,codex,pi}.mjs`",
         "`.skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md`",
         "`.claude/settings.json` (Stop and PostToolUse wiring)"
       ],
@@ -484,13 +484,13 @@
       "sources": [
         "`.skilled/hooks/decision-capture/lib/capture-core.mjs`",
         "`.skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs`",
-        "`.skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs`",
+        "`.skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs`",
         "`.skilled/hooks/decision-capture/pi/decision-capture.ts`",
         "`.opencode/plugins/decision-capture.js`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts`",
         "`.skilled/hooks/README.md`",
         "`.skilled/hooks/coverage-rationale.md`",
-        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,devin,codex,pi}.mjs`",
+        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,removed-cli,codex,pi}.mjs`",
         "`.skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md`",
         "`.claude/settings.json` (Stop and PostToolUse wiring)"
       ],
@@ -500,18 +500,18 @@
     },
     {
       "id": "finding-1-9-gap-8-is-a-two-shape-main-split-not-five-independent-behaviours-sweep-transcript",
-      "text": "Gap 8 is a two-shape `main()` split, not five independent behaviours: `sweep-transcript`, `sweep-opencode` and `sweep-devin` wrap the sweep in try/catch and return 1 with an `{error}` row, while `sweep-codex` and `sweep-pi` return `null` from an unreadable transcript, which prints nothing and leaves the process at exit 0. [SOURCE: .skilled/hooks/decision-capture/bin/sweep-transcript.mjs:284] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-devin.mjs:285] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.mjs:283] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-pi.mjs:200]",
+      "text": "Gap 8 is a two-shape `main()` split, not five independent behaviours: `sweep-transcript`, `sweep-opencode` and `sweep-removed-cli` wrap the sweep in try/catch and return 1 with an `{error}` row, while `sweep-codex` and `sweep-pi` return `null` from an unreadable transcript, which prints nothing and leaves the process at exit 0. [SOURCE: .skilled/hooks/decision-capture/bin/sweep-transcript.mjs:284] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs:285] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.mjs:283] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-pi.mjs:200]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/hooks/decision-capture/lib/capture-core.mjs`",
         "`.skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs`",
-        "`.skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs`",
+        "`.skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs`",
         "`.skilled/hooks/decision-capture/pi/decision-capture.ts`",
         "`.opencode/plugins/decision-capture.js`",
         "`.skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts`",
         "`.skilled/hooks/README.md`",
         "`.skilled/hooks/coverage-rationale.md`",
-        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,devin,codex,pi}.mjs`",
+        "`.skilled/hooks/decision-capture/bin/sweep-{transcript,opencode,removed-cli,codex,pi}.mjs`",
         "`.skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md`",
         "`.claude/settings.json` (Stop and PostToolUse wiring)"
       ],
@@ -550,7 +550,7 @@
         ".skilled/hooks/decision-capture/bin/sweep-codex.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-pi.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-transcript.mjs",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-opencode.mjs",
         ".skilled/hooks/decision-capture/pi/decision-capture.ts",
         ".opencode/plugins/decision-capture.js",
@@ -620,7 +620,7 @@
         ".skilled/hooks/decision-capture/bin/sweep-codex.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-pi.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-transcript.mjs",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-opencode.mjs",
         ".skilled/hooks/decision-capture/pi/decision-capture.ts",
         ".opencode/plugins/decision-capture.js",
@@ -690,7 +690,7 @@
         ".skilled/hooks/decision-capture/bin/sweep-codex.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-pi.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-transcript.mjs",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-opencode.mjs",
         ".skilled/hooks/decision-capture/pi/decision-capture.ts",
         ".opencode/plugins/decision-capture.js",
@@ -711,7 +711,7 @@
     },
     {
       "id": "finding-2-4-fixing-the-silent-unreadable-transcript-path-is-worthwhile-codex-and-pi-should-r",
-      "text": "Fixing the silent unreadable-transcript path is worthwhile. Codex and Pi should reuse the visible error and nonzero-exit convention in Claude and Devin, while readable empty transcripts remain quiet. Remove only the current null-to-success behavior; two aligned branches do not justify a new generic error framework. [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.mjs:276] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.mjs:323] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-pi.mjs:198] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-pi.mjs:265] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-transcript.mjs:284] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-devin.mjs:285]",
+      "text": "Fixing the silent unreadable-transcript path is worthwhile. Codex and Pi should reuse the visible error and nonzero-exit convention in Claude and removed-cli, while readable empty transcripts remain quiet. Remove only the current null-to-success behavior; two aligned branches do not justify a new generic error framework. [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.mjs:276] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.mjs:323] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-pi.mjs:198] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-pi.mjs:265] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-transcript.mjs:284] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs:285]",
       "addedAtIteration": 2,
       "sources": [
         "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/research/lineages/luna/steer.md (checked; absent)",
@@ -720,7 +720,7 @@
         ".skilled/hooks/decision-capture/bin/sweep-codex.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-pi.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-transcript.mjs",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-opencode.mjs",
         ".skilled/hooks/decision-capture/pi/decision-capture.ts",
         ".opencode/plugins/decision-capture.js",
@@ -761,7 +761,7 @@
     },
     {
       "id": "finding-2-5-consolidating-runtime-storage-readers-is-not-worthwhile-opencode-sqlite-codex-ro",
-      "text": "Consolidating runtime storage readers is not worthwhile: OpenCode SQLite, Codex rollouts, Devin sessions, Pi sessions, and Claude transcripts have distinct host-owned formats. The shared normalization, append queue, and chat detector already form the common boundary, and Pi live capture already imports the save reader's recoveredRecords. Keep the decision writer as the sole record upsert, the matcher library as the sole table parser/scorer, and the CLI as queue and consumed-key orchestration. Merge only duplicated policy/error behavior; add no cross-runtime parser or parallel writer/matcher. [SOURCE: .skilled/hooks/decision-capture/lib/capture-core.mjs:129] [SOURCE: .skilled/hooks/decision-capture/lib/capture-core.mjs:305] [SOURCE: .skilled/hooks/decision-capture/lib/chat-questions.mjs:81] [SOURCE: .skilled/hooks/decision-capture/pi/decision-capture.ts:5] [SOURCE: .skilled/hooks/decision-capture/pi/decision-capture.ts:85] [SOURCE: .skilled/skills/system-spec-kit/runtime/lib/continuity/decision-record-writer.ts:667] [SOURCE: .skilled/skills/system-spec-kit/runtime/lib/continuity/decision-table-matcher.ts:78] [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/continuity/match-decision-table.ts:283] [SOURCE: .skilled/skills/system-spec-kit/runtime/api/index.ts:124]",
+      "text": "Consolidating runtime storage readers is not worthwhile: OpenCode SQLite, Codex rollouts, removed-cli sessions, Pi sessions, and Claude transcripts have distinct host-owned formats. The shared normalization, append queue, and chat detector already form the common boundary, and Pi live capture already imports the save reader's recoveredRecords. Keep the decision writer as the sole record upsert, the matcher library as the sole table parser/scorer, and the CLI as queue and consumed-key orchestration. Merge only duplicated policy/error behavior; add no cross-runtime parser or parallel writer/matcher. [SOURCE: .skilled/hooks/decision-capture/lib/capture-core.mjs:129] [SOURCE: .skilled/hooks/decision-capture/lib/capture-core.mjs:305] [SOURCE: .skilled/hooks/decision-capture/lib/chat-questions.mjs:81] [SOURCE: .skilled/hooks/decision-capture/pi/decision-capture.ts:5] [SOURCE: .skilled/hooks/decision-capture/pi/decision-capture.ts:85] [SOURCE: .skilled/skills/system-spec-kit/runtime/lib/continuity/decision-record-writer.ts:667] [SOURCE: .skilled/skills/system-spec-kit/runtime/lib/continuity/decision-table-matcher.ts:78] [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/continuity/match-decision-table.ts:283] [SOURCE: .skilled/skills/system-spec-kit/runtime/api/index.ts:124]",
       "addedAtIteration": 2,
       "sources": [
         "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/research/lineages/luna/steer.md (checked; absent)",
@@ -770,7 +770,7 @@
         ".skilled/hooks/decision-capture/bin/sweep-codex.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-pi.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-transcript.mjs",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-opencode.mjs",
         ".skilled/hooks/decision-capture/pi/decision-capture.ts",
         ".opencode/plugins/decision-capture.js",
@@ -791,7 +791,7 @@
     },
     {
       "id": "finding-2-5-the-parse-surface-is-five-store-readers-each-owning-a-store-specific-sessionidof",
-      "text": "The parse surface is five store readers, each owning a store-specific `sessionIdOf` and `chatTurnsOf` plus its own record mapping: `sweep-transcript`, `sweep-opencode`, `sweep-devin`, `sweep-codex`, `sweep-pi`. Codex and Pi hold four identically named functions (`parseTranscriptLines`, `sessionIdOf`, `recoveredRecords`, `chatTurnsOf`) with different bodies, which is the clearest merge candidate. [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.mjs:60] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-pi.mjs:39]",
+      "text": "The parse surface is five store readers, each owning a store-specific `sessionIdOf` and `chatTurnsOf` plus its own record mapping: `sweep-transcript`, `sweep-opencode`, `sweep-removed-cli`, `sweep-codex`, `sweep-pi`. Codex and Pi hold four identically named functions (`parseTranscriptLines`, `sessionIdOf`, `recoveredRecords`, `chatTurnsOf`) with different bodies, which is the clearest merge candidate. [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.mjs:60] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-pi.mjs:39]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/commands/speckit/save.md`",
@@ -890,11 +890,11 @@
       ]
     },
     {
-      "id": "finding-3-1-the-probe-folder-holds-four-probes-codex-devin-opencode-pi-and-no-claude-and-no-",
-      "text": "The probe folder holds four probes — codex, devin, opencode, pi — and no Claude and no Cursor probe. The value of \"unverified\" for Cursor is therefore literal: the documented probe method was run for four runtimes and simply not run for Cursor, so the cell records an unscheduled experiment rather than an observed absence. [SOURCE: .skilled/skills/.state/decision-capture/probe/codex.json:4] [SOURCE: .skilled/skills/.state/decision-capture/probe/pi.json:4] [SOURCE: .skilled/hooks/README.md:275]",
+      "id": "finding-3-1-the-probe-folder-holds-four-probes-codex-removed-cli-opencode-pi-and-no-claude-and-no-",
+      "text": "The probe folder holds four probes — codex, removed-cli, opencode, pi — and no Claude and no Cursor probe. The value of \"unverified\" for Cursor is therefore literal: the documented probe method was run for four runtimes and simply not run for Cursor, so the cell records an unscheduled experiment rather than an observed absence. [SOURCE: .skilled/skills/.state/decision-capture/probe/codex.json:4] [SOURCE: .skilled/skills/.state/decision-capture/probe/pi.json:4] [SOURCE: .skilled/hooks/README.md:275]",
       "addedAtIteration": 3,
       "sources": [
-        "`.skilled/skills/.state/decision-capture/probe/{codex,devin,opencode,pi}.json`",
+        "`.skilled/skills/.state/decision-capture/probe/{codex,removed-cli,opencode,pi}.json`",
         "`.skilled/skills/.state/decision-capture/README.md`",
         "`.codex/hooks.json`",
         "`.skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs`",
@@ -911,7 +911,7 @@
       "text": "Every sweep resolves its own store location as well as its own shape, so the \"five readers\" are five store locators + five turn extractors + five record mappers, not five parsers of one format; the shared seams (`capture-core` for identity/append, `chat-questions` for pairing) already exist and are used by all five. [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.mjs:122] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-opencode.mjs:288]",
       "addedAtIteration": 3,
       "sources": [
-        "`.skilled/skills/.state/decision-capture/probe/{codex,devin,opencode,pi}.json`",
+        "`.skilled/skills/.state/decision-capture/probe/{codex,removed-cli,opencode,pi}.json`",
         "`.skilled/skills/.state/decision-capture/README.md`",
         "`.codex/hooks.json`",
         "`.skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs`",
@@ -928,7 +928,7 @@
       "text": "The Codex probe contradicts the matrix's reason for the Codex cell: it records `status: \"observed: hook and rollout both tie the answer to its call\"` and then attributes the missing hook to per-user trust, so the capability was demonstrated and not shipped. [SOURCE: .skilled/skills/.state/decision-capture/probe/codex.json:8] [SOURCE: .skilled/skills/.state/decision-capture/probe/codex.json:9]",
       "addedAtIteration": 3,
       "sources": [
-        "`.skilled/skills/.state/decision-capture/probe/{codex,devin,opencode,pi}.json`",
+        "`.skilled/skills/.state/decision-capture/probe/{codex,removed-cli,opencode,pi}.json`",
         "`.skilled/skills/.state/decision-capture/README.md`",
         "`.codex/hooks.json`",
         "`.skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs`",
@@ -945,7 +945,7 @@
       "text": "The trust objection does not separate decision capture from hooks the repo already ships: `.codex/hooks.json` registers three `PostToolUse` commands and four `Stop` commands today, so a Codex user already trusts this repository's hooks before any decision-capture entry could be added. [SOURCE: .codex/hooks.json:1] (event inventory: SessionStart 6, UserPromptSubmit 3, PreToolUse 5, PostToolUse 3, Stop 4, PreCompact 1)",
       "addedAtIteration": 3,
       "sources": [
-        "`.skilled/skills/.state/decision-capture/probe/{codex,devin,opencode,pi}.json`",
+        "`.skilled/skills/.state/decision-capture/probe/{codex,removed-cli,opencode,pi}.json`",
         "`.skilled/skills/.state/decision-capture/README.md`",
         "`.codex/hooks.json`",
         "`.skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs`",
@@ -962,7 +962,7 @@
       "text": "The probe already carries the exact Codex payload shape the hook would see (`request_user_input` with `tool_response` as a JSON string whose `answers` are keyed by question id), so a Codex live adapter needs no new schema discovery — only the mapping the sweep already performs. [SOURCE: .skilled/skills/.state/decision-capture/probe/codex.json:6]",
       "addedAtIteration": 3,
       "sources": [
-        "`.skilled/skills/.state/decision-capture/probe/{codex,devin,opencode,pi}.json`",
+        "`.skilled/skills/.state/decision-capture/probe/{codex,removed-cli,opencode,pi}.json`",
         "`.skilled/skills/.state/decision-capture/README.md`",
         "`.codex/hooks.json`",
         "`.skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs`",
@@ -976,10 +976,10 @@
     },
     {
       "id": "finding-3-5-the-matrix-is-test-pinned-to-exactly-six-runtimes-runtime-refusal-test-mjs-hard-",
-      "text": "The matrix is test-pinned to exactly six runtimes: `runtime-refusal.test.mjs` hard-codes `RUNTIMES = ['Claude','Codex','Cursor','Devin','OpenCode','Pi']` and asserts the row has six cells, so adding a Hermes column is a test edit, not a documentation edit. [SOURCE: .skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs:10]",
+      "text": "The matrix is test-pinned to exactly six runtimes: `runtime-refusal.test.mjs` hard-codes `RUNTIMES = ['Claude','Codex','Cursor','removed-cli','OpenCode','Pi']` and asserts the row has six cells, so adding a Hermes column is a test edit, not a documentation edit. [SOURCE: .skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs:10]",
       "addedAtIteration": 3,
       "sources": [
-        "`.skilled/skills/.state/decision-capture/probe/{codex,devin,opencode,pi}.json`",
+        "`.skilled/skills/.state/decision-capture/probe/{codex,removed-cli,opencode,pi}.json`",
         "`.skilled/skills/.state/decision-capture/README.md`",
         "`.codex/hooks.json`",
         "`.skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs`",
@@ -996,7 +996,7 @@
       "text": "That test also accepts `unverified:` as a valid, reason-bearing terminal state, which is why an unverified cell can persist indefinitely: the guard checks form, never resolution. [SOURCE: .skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs:14]",
       "addedAtIteration": 3,
       "sources": [
-        "`.skilled/skills/.state/decision-capture/probe/{codex,devin,opencode,pi}.json`",
+        "`.skilled/skills/.state/decision-capture/probe/{codex,removed-cli,opencode,pi}.json`",
         "`.skilled/skills/.state/decision-capture/README.md`",
         "`.codex/hooks.json`",
         "`.skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs`",
@@ -1013,7 +1013,7 @@
       "text": "The documented state contract already names the probe folder as part of the queue's shape, so recording a Cursor probe result needs no new file kind and no new documentation page. [SOURCE: .skilled/skills/.state/decision-capture/README.md:36]",
       "addedAtIteration": 3,
       "sources": [
-        "`.skilled/skills/.state/decision-capture/probe/{codex,devin,opencode,pi}.json`",
+        "`.skilled/skills/.state/decision-capture/probe/{codex,removed-cli,opencode,pi}.json`",
         "`.skilled/skills/.state/decision-capture/README.md`",
         "`.codex/hooks.json`",
         "`.skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs`",
@@ -1027,10 +1027,10 @@
     },
     {
       "id": "finding-3-8-the-test-surface-is-now-larger-than-the-implementation-it-guards-4-868-test-line",
-      "text": "The test surface is now larger than the implementation it guards: 4,868 test lines over roughly 3,000 implementation lines, with 64 tests spread across the five sweep suites (23 transcript, 12 codex, 11 pi, 10 opencode, 8 devin), each suite re-asserting `chat_candidates` and queue behaviour for its own store. [SOURCE: .skilled/hooks/decision-capture/bin/sweep-transcript.test.mjs:1] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.test.mjs:1]",
+      "text": "The test surface is now larger than the implementation it guards: 4,868 test lines over roughly 3,000 implementation lines, with 64 tests spread across the five sweep suites (23 transcript, 12 codex, 11 pi, 10 opencode, 8 removed-cli), each suite re-asserting `chat_candidates` and queue behaviour for its own store. [SOURCE: .skilled/hooks/decision-capture/bin/sweep-transcript.test.mjs:1] [SOURCE: .skilled/hooks/decision-capture/bin/sweep-codex.test.mjs:1]",
       "addedAtIteration": 3,
       "sources": [
-        "`.skilled/skills/.state/decision-capture/probe/{codex,devin,opencode,pi}.json`",
+        "`.skilled/skills/.state/decision-capture/probe/{codex,removed-cli,opencode,pi}.json`",
         "`.skilled/skills/.state/decision-capture/README.md`",
         "`.codex/hooks.json`",
         "`.skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs`",
@@ -1047,7 +1047,7 @@
       "text": "The process-question rule now exists in three places: the executable filter, the save instruction's prose, and the runtime-state README's prose description. Only the first can be tested, and the other two are the copies that drift. [SOURCE: .skilled/hooks/decision-capture/lib/capture-core.mjs:99] [SOURCE: .skilled/commands/speckit/save.md:72] [SOURCE: .skilled/skills/.state/decision-capture/README.md:23]",
       "addedAtIteration": 3,
       "sources": [
-        "`.skilled/skills/.state/decision-capture/probe/{codex,devin,opencode,pi}.json`",
+        "`.skilled/skills/.state/decision-capture/probe/{codex,removed-cli,opencode,pi}.json`",
         "`.skilled/skills/.state/decision-capture/README.md`",
         "`.codex/hooks.json`",
         "`.skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs`",

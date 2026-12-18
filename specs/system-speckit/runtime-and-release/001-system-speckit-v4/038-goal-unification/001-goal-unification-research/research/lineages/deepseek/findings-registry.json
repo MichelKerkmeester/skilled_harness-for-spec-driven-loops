@@ -51,7 +51,7 @@
     { "iteration": 4, "approach": "mtime resend predicate", "reason": "Log edits and git operations are non-triggers", "evidence": ".opencode/skills/system-spec-kit/references/workflows/goal-set-string-playbook.md:79" },
     { "iteration": 4, "approach": "In-file continuity fingerprint as predicate", "reason": "Only implementation-summary.md is stamped", "evidence": ".opencode/skills/system-spec-kit/runtime/cli/validation/continuity-freshness.ts:56" },
     { "iteration": 4, "approach": "Turn-cadence resend timer", "reason": "Fires without change, misses changes between ticks", "evidence": ".opencode/skills/system-spec-kit/references/workflows/goal-set-string-playbook.md:74" },
-    { "iteration": 5, "approach": "Ship a devin goal surface here", "reason": "No command surface in the repo", "evidence": ".devin/hooks.v1.json:1" },
+    { "iteration": 5, "approach": "Ship a removed-cli goal surface here", "reason": "No command surface in the repo", "evidence": ".removed-cli/hooks.v1.json:1" },
     { "iteration": 5, "approach": "Reach Claude/Codex goal stores from a repo hook", "reason": "Both stores are host-private", "evidence": ".opencode/hooks/goal/README.md:102" },
     { "iteration": 6, "approach": "Per-session copies of the directive", "reason": "Re-creates drift", "evidence": "specs/hooks/009-goal-isolation/decision-record.md:47" },
     { "iteration": 6, "approach": "Inference binding as an automatic path", "reason": "ADR-001: selection never guesses", "evidence": "specs/hooks/009-goal-isolation/decision-record.md:41" },

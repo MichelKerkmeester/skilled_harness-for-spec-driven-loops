@@ -1,6 +1,6 @@
 {
   "iteration": 2,
-  "executor": "cli-devin",
+  "executor": "removed-cli",
   "model": "swe-1.6",
   "prompt_framework": "RCAF",
   "started_at": "2026-05-23T17:20:14Z",

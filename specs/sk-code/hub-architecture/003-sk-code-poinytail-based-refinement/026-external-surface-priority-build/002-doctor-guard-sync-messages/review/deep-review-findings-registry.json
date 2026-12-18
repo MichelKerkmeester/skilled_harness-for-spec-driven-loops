@@ -776,7 +776,7 @@
         ".codex/agents",
         ".pi/agents",
         ".cursor/agents",
-        ".devin/agents",
+        ".removed-cli/agents",
         ".hermes/agents"
       ],
       "bugClass": "cross_runtime_drift",
@@ -1141,7 +1141,7 @@
         ".codex/agents",
         ".pi/agents",
         ".cursor/agents",
-        ".devin/agents",
+        ".removed-cli/agents",
         ".hermes/agents"
       ],
       "bugClass": "cross_runtime_drift",

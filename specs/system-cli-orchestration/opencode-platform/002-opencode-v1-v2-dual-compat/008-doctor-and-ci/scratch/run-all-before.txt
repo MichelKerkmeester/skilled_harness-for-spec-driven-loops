@@ -6,7 +6,7 @@
 ✔ a real file where a symlink belongs is drift (34.449167ms)
 ✔ a missing canonical directory is a checker error, exit 2 (35.478166ms)
 ✔ an unknown argument is a checker error with usage (29.135459ms)
-✔ a broken symlink directly under the devin tree is reported, not a crash (33.842917ms)
+✔ a broken symlink directly under the removed-cli tree is reported, not a crash (33.842917ms)
 ✔ a README beside the authored agents is not an orphan (32.067333ms)
 ✔ an unexpected throw is a checker error with exit 2 and a STATUS line (34.145208ms)
 ✔ a tree whose catalog and metadata cover every command passes (45.515708ms)
@@ -369,7 +369,7 @@
 
 test at .skilled/commands/doctor/scripts/tests/git-setup-check.test.cjs:1204:1
 ✖ opencode and pi pass only when the adapter registers its event and imports git-rule-checks.mjs (1004.5275ms)
-  AssertionError [ERR_ASSERTION]: opencode: claude: not set up (.claude/settings.json) | codex: not set up (.codex/hooks.json) | devin: not set up (.devin/hooks.v1.json) | cursor: not set up (.cursor/hooks.json) | opencode (active): .opencode/plugins/sk-git-preflight-advisory.js does not register tool.execute.before with git-rule-checks.mjs | pi: not set up (.pi/extensions/git-preflight-advisory.ts) | hermes: not set up (.hermes/plugins/repo-guards/__init__.py)
+  AssertionError [ERR_ASSERTION]: opencode: claude: not set up (.claude/settings.json) | codex: not set up (.codex/hooks.json) | removed-cli: not set up (.removed-cli/hooks.v1.json) | cursor: not set up (.cursor/hooks.json) | opencode (active): .opencode/plugins/sk-git-preflight-advisory.js does not register tool.execute.before with git-rule-checks.mjs | pi: not set up (.pi/extensions/git-preflight-advisory.ts) | hermes: not set up (.hermes/plugins/repo-guards/__init__.py)
   
   'FAIL' !== 'PASS'
   
@@ -390,7 +390,7 @@ test at .skilled/commands/doctor/scripts/tests/git-setup-check.test.cjs:1204:1
 
 test at .skilled/commands/doctor/scripts/tests/git-setup-check.test.cjs:1461:1
 ✖ opencode and pi fail an adapter whose git-rule-checks.mjs import does not exist (519.445333ms)
-  AssertionError [ERR_ASSERTION]: opencode: claude: not set up (.claude/settings.json) | codex: not set up (.codex/hooks.json) | devin: not set up (.devin/hooks.v1.json) | cursor: not set up (.cursor/hooks.json) | opencode (active): .opencode/plugins/sk-git-preflight-advisory.js does not register tool.execute.before with git-rule-checks.mjs | pi: not set up (.pi/extensions/git-preflight-advisory.ts) | hermes: not set up (.hermes/plugins/repo-guards/__init__.py)
+  AssertionError [ERR_ASSERTION]: opencode: claude: not set up (.claude/settings.json) | codex: not set up (.codex/hooks.json) | removed-cli: not set up (.removed-cli/hooks.v1.json) | cursor: not set up (.cursor/hooks.json) | opencode (active): .opencode/plugins/sk-git-preflight-advisory.js does not register tool.execute.before with git-rule-checks.mjs | pi: not set up (.pi/extensions/git-preflight-advisory.ts) | hermes: not set up (.hermes/plugins/repo-guards/__init__.py)
       at TestContext.<anonymous> (/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/143-opencode-dual-compat-build/.skilled/commands/doctor/scripts/tests/git-setup-check.test.cjs:1472:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
@@ -408,7 +408,7 @@ test at .skilled/commands/doctor/scripts/tests/git-setup-check.test.cjs:1461:1
 
 test at .skilled/commands/doctor/scripts/tests/git-setup-check.test.cjs:1822:1
 ✖ round trip: registering the advisory as README section 3 shows turns ai-tool-hooks PASS for every runtime (5048.268083ms)
-  AssertionError [ERR_ASSERTION]: opencode: claude: not set up (.claude/settings.json) | codex: not set up (.codex/hooks.json) | devin: not set up (.devin/hooks.v1.json) | cursor: not set up (.cursor/hooks.json) | opencode (active): .opencode/plugins/sk-git-preflight-advisory.js does not register tool.execute.before with git-rule-checks.mjs | pi: not set up (.pi/extensions/git-preflight-advisory.ts) | hermes: not set up (.hermes/plugins/repo-guards/__init__.py)
+  AssertionError [ERR_ASSERTION]: opencode: claude: not set up (.claude/settings.json) | codex: not set up (.codex/hooks.json) | removed-cli: not set up (.removed-cli/hooks.v1.json) | cursor: not set up (.cursor/hooks.json) | opencode (active): .opencode/plugins/sk-git-preflight-advisory.js does not register tool.execute.before with git-rule-checks.mjs | pi: not set up (.pi/extensions/git-preflight-advisory.ts) | hermes: not set up (.hermes/plugins/repo-guards/__init__.py)
   
   'FAIL' !== 'PASS'
   

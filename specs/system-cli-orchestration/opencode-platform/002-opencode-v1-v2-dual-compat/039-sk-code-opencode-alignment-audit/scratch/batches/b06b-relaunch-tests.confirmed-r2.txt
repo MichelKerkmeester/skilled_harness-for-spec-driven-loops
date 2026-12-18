@@ -39,8 +39,8 @@
   fix: Move the options object to a multi-line argument list.
 
 [b06b-relaunch-tests-012] P2 .skilled/hooks/session-relaunch/tests/skilled-loop.test.cjs:564 | EXPECTED-FIXED
-  finding: The test says it covers each supported runtime, but the loop lists only Claude, Pi, OpenCode, Codex, Cursor and Hermes. `core.RUNTIMES` also contains `devin`, and the separate Devin test checks dispatch rather than this identity loop, so the name overstates the coverage and a future runtime is not picked up.
-  fix: Iterate `core.RUNTIMES` or add `devin` to this loop.
+  finding: The test says it covers each supported runtime, but the loop lists only Claude, Pi, OpenCode, Codex, Cursor and Hermes. `core.RUNTIMES` also contains `removed-cli`, and the separate removed-cli test checks dispatch rather than this identity loop, so the name overstates the coverage and a future runtime is not picked up.
+  fix: Iterate `core.RUNTIMES` or add `removed-cli` to this loop.
 
 [b06b-relaunch-tests-013] P2 .skilled/hooks/session-relaunch/tests/skilled-loop.test.cjs:1463 | EXPECTED-FIXED
   finding: The test says the wrapper "warns and consumes" an empty-handoff record, but the assertions at lines 1479-1480 require empty stderr and only check the decline log; no warning is expected or produced.

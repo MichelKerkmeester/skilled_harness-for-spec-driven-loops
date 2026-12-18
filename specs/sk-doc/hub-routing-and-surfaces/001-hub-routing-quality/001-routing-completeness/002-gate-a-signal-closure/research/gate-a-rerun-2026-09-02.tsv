@@ -288,16 +288,16 @@ system-cli-orchestration	codex exec	RESOLVED	system-cli-orchestration	0.725832	c
 system-cli-orchestration	delegate to codex	RESOLVED	system-cli-orchestration	0.73334	cli-codex
 system-cli-orchestration	openai cli second opinion	RESOLVED	system-cli-orchestration	0.819165	cli-codex
 system-cli-orchestration	cli-codex	RESOLVED	system-cli-orchestration	0.734629	cli-codex
-system-cli-orchestration	cursor cli	RESOLVED	system-cli-orchestration	0.725832	cli-cursor
-system-cli-orchestration	cursor agent	RESOLVED	system-cli-orchestration	0.632499	cli-cursor
-system-cli-orchestration	delegate to cursor	RESOLVED	system-cli-orchestration	0.73334	cli-cursor
-system-cli-orchestration	composer	RESOLVED	system-cli-orchestration	0.632499	cli-cursor
-system-cli-orchestration	cli-cursor	RESOLVED	system-cli-orchestration	0.725832	cli-cursor
-system-cli-orchestration	devin cli	RESOLVED	system-cli-orchestration	0.725832	cli-devin
-system-cli-orchestration	delegate to devin	RESOLVED	system-cli-orchestration	0.73334	cli-devin
-system-cli-orchestration	cognition cli second opinion	RESOLVED	system-cli-orchestration	0.819165	cli-devin
-system-cli-orchestration	devin handoff	RESOLVED	system-cli-orchestration	0.665422	cli-devin
-system-cli-orchestration	cli-devin	RESOLVED	system-cli-orchestration	0.725832	cli-devin
+system-cli-orchestration	removed-cli	RESOLVED	system-cli-orchestration	0.725832	removed-cli
+system-cli-orchestration	removed-cli	RESOLVED	system-cli-orchestration	0.632499	removed-cli
+system-cli-orchestration	delegate to cursor	RESOLVED	system-cli-orchestration	0.73334	removed-cli
+system-cli-orchestration	composer	RESOLVED	system-cli-orchestration	0.632499	removed-cli
+system-cli-orchestration	removed-cli	RESOLVED	system-cli-orchestration	0.725832	removed-cli
+system-cli-orchestration	removed-cli cli	RESOLVED	system-cli-orchestration	0.725832	removed-cli
+system-cli-orchestration	delegate to removed-cli	RESOLVED	system-cli-orchestration	0.73334	removed-cli
+system-cli-orchestration	cognition cli second opinion	RESOLVED	system-cli-orchestration	0.819165	removed-cli
+system-cli-orchestration	removed-cli handoff	RESOLVED	system-cli-orchestration	0.665422	removed-cli
+system-cli-orchestration	removed-cli	RESOLVED	system-cli-orchestration	0.725832	removed-cli
 system-cli-orchestration	pi cli	RESOLVED	system-cli-orchestration	0.632499	cli-pi
 system-cli-orchestration	pi agent	RESOLVED	system-cli-orchestration	0.539165	cli-pi
 system-cli-orchestration	delegate to pi	RESOLVED	system-cli-orchestration	0.622131	cli-pi
@@ -331,18 +331,18 @@ system-cli-orchestration	codex web search	RESOLVED	system-cli-orchestration	0.36
 system-cli-orchestration	codex diff review	WRONG_HUB	sk-code	0.794079	sk-code-review
 system-cli-orchestration	codex sandbox	RESOLVED	system-cli-orchestration	0.212498	cli-codex
 system-cli-orchestration	gpt codex dispatch	RESOLVED	system-cli-orchestration	0.305832	cli-codex
-system-cli-orchestration	cli cursor	RESOLVED	system-cli-orchestration	0.725832	cli-cursor
-system-cli-orchestration	cursor composer	RESOLVED	system-cli-orchestration	0.725832	cli-cursor
-system-cli-orchestration	cursor plan mode	RESOLVED	system-cli-orchestration	0.325002	cli-cursor
-system-cli-orchestration	cursor ask mode	RESOLVED	system-cli-orchestration	0.305832	cli-cursor
-system-cli-orchestration	cursor worktree	RESOLVED	system-cli-orchestration	0.212498	cli-cursor
-system-cli-orchestration	cursor cloud worker	RESOLVED	system-cli-orchestration	0.212498	cli-cursor
-system-cli-orchestration	cli devin	RESOLVED	system-cli-orchestration	0.725832	cli-devin
-system-cli-orchestration	devin-handoff	RESOLVED	system-cli-orchestration	0.295822	cli-devin
-system-cli-orchestration	cognition-cli	RESOLVED	system-cli-orchestration	0.305832	cli-devin
-system-cli-orchestration	delegate-to-devin	RESOLVED	system-cli-orchestration	0.313339	cli-devin
-system-cli-orchestration	devin subagent	RESOLVED	system-cli-orchestration	0.212498	cli-devin
-system-cli-orchestration	devin cloud handoff	RESOLVED	system-cli-orchestration	0.305832	cli-devin
+system-cli-orchestration	cli cursor	RESOLVED	system-cli-orchestration	0.725832	removed-cli
+system-cli-orchestration	cursor composer	RESOLVED	system-cli-orchestration	0.725832	removed-cli
+system-cli-orchestration	cursor plan mode	RESOLVED	system-cli-orchestration	0.325002	removed-cli
+system-cli-orchestration	cursor ask mode	RESOLVED	system-cli-orchestration	0.305832	removed-cli
+system-cli-orchestration	cursor worktree	RESOLVED	system-cli-orchestration	0.212498	removed-cli
+system-cli-orchestration	cursor cloud worker	RESOLVED	system-cli-orchestration	0.212498	removed-cli
+system-cli-orchestration	cli removed-cli	RESOLVED	system-cli-orchestration	0.725832	removed-cli
+system-cli-orchestration	removed-cli-handoff	RESOLVED	system-cli-orchestration	0.295822	removed-cli
+system-cli-orchestration	cognition-cli	RESOLVED	system-cli-orchestration	0.305832	removed-cli
+system-cli-orchestration	delegate-to-removed-cli	RESOLVED	system-cli-orchestration	0.313339	removed-cli
+system-cli-orchestration	removed-cli subagent	RESOLVED	system-cli-orchestration	0.212498	removed-cli
+system-cli-orchestration	removed-cli cloud handoff	RESOLVED	system-cli-orchestration	0.305832	removed-cli
 system-cli-orchestration	swe-1.7 dispatch	NO_RECOMMENDATION			
 system-cli-orchestration	pi json event stream	RESOLVED	system-cli-orchestration	0.230698	cli-pi
 system-cli-orchestration	pi rpc integration	RESOLVED	system-cli-orchestration	0.119165	cli-pi

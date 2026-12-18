@@ -1,5 +1,5 @@
 ORCHESTRATOR SPOT-VERIFICATION — deep-loop-runtime / 01--executor (DLR-001..003)
-Date: 2026-05-27 | Executor: cli-devin SWE-1.6 | Raw dispatch log: scratch/logs/dlr-01-executor.log
+Date: 2026-05-27 | Executor: removed-cli SWE-1.6 | Raw dispatch log: scratch/logs/dlr-01-executor.log
 Method: anti-fabrication per dispatch-runbook §6. Executor reached PASS via source inspection
 (could not run vitest under --permission-mode auto). Orchestrator independently re-confirmed every
 cited anchor against CURRENT source (rg/sed), and confirmed matching test files exist with real assertions.

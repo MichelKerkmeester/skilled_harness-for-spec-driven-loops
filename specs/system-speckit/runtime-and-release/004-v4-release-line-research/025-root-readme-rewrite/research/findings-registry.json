@@ -21,7 +21,7 @@
     {
       "id": "question-2-q2-current-inventory-verified-against-files-on-disk-skills-and-their-modes-and-h",
       "inboxId": null,
-      "text": "Q2 Current inventory verified against files on disk: skills and their modes and hubs (.skilled/skills/*/SKILL.md, mode-registry.json), commands (.skilled/commands/), agents (.skilled/agents/ or .claude/agents/), supported runtimes and CLI executors (Claude Code, Codex, OpenCode, Pi, Devin, DeepSeek Harness/DSH, Mistral Vibe, Cursor, Hermes), doctor commands, MCP and Code Mode.",
+      "text": "Q2 Current inventory verified against files on disk: skills and their modes and hubs (.skilled/skills/*/SKILL.md, mode-registry.json), commands (.skilled/commands/), agents (.skilled/agents/ or .claude/agents/), supported runtimes and CLI executors (Claude Code, Codex, OpenCode, Pi, removed-cli, removed-cli/removed-cli, Mistral Vibe, Cursor, Hermes), doctor commands, MCP and Code Mode.",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -33,7 +33,7 @@
     {
       "id": "question-3-q3-every-dedicated-hook-plugin-and-extension-per-runtime-claude-hooks-codex-hook",
       "inboxId": null,
-      "text": "Q3 Every dedicated hook, plugin and extension per runtime (.claude/hooks, .codex/hooks, .opencode/plugins, .pi/extensions, .devin, .dsh/plugins, .vibe, shared .skilled hook cores): name, runtime(s), what it does in one or two sentences, source path. Complete and verified, one README subsection each.",
+      "text": "Q3 Every dedicated hook, plugin and extension per runtime (.claude/hooks, .codex/hooks, .opencode/plugins, .pi/extensions, .removed-cli, .removed-cli/plugins, .vibe, shared .skilled hook cores): name, runtime(s), what it does in one or two sentences, source path. Complete and verified, one README subsection each.",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -83,7 +83,7 @@
     {
       "id": "question-2-q2-current-inventory-verified-against-files-on-disk-skills-and-their-modes-and-h",
       "inboxId": null,
-      "text": "Q2 Current inventory verified against files on disk: skills and their modes and hubs (.skilled/skills/*/SKILL.md, mode-registry.json), commands (.skilled/commands/), agents (.skilled/agents/ or .claude/agents/), supported runtimes and CLI executors (Claude Code, Codex, OpenCode, Pi, Devin, DeepSeek Harness/DSH, Mistral Vibe, Cursor, Hermes), doctor commands, MCP and Code Mode.",
+      "text": "Q2 Current inventory verified against files on disk: skills and their modes and hubs (.skilled/skills/*/SKILL.md, mode-registry.json), commands (.skilled/commands/), agents (.skilled/agents/ or .claude/agents/), supported runtimes and CLI executors (Claude Code, Codex, OpenCode, Pi, removed-cli, removed-cli/removed-cli, Mistral Vibe, Cursor, Hermes), doctor commands, MCP and Code Mode.",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -94,7 +94,7 @@
     {
       "id": "question-3-q3-every-dedicated-hook-plugin-and-extension-per-runtime-claude-hooks-codex-hook",
       "inboxId": null,
-      "text": "Q3 Every dedicated hook, plugin and extension per runtime (.claude/hooks, .codex/hooks, .opencode/plugins, .pi/extensions, .devin, .dsh/plugins, .vibe, shared .skilled hook cores): name, runtime(s), what it does in one or two sentences, source path. Complete and verified, one README subsection each.",
+      "text": "Q3 Every dedicated hook, plugin and extension per runtime (.claude/hooks, .codex/hooks, .opencode/plugins, .pi/extensions, .removed-cli, .removed-cli/plugins, .vibe, shared .skilled hook cores): name, runtime(s), what it does in one or two sentences, source path. Complete and verified, one README subsection each.",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -212,7 +212,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Publish eight runtimes — Claude Code, Codex, Cursor, Devin, OpenCode, Pi, DeepSeek Harness (DSH), Mistral Vibe — and do not list Hermes. Reuse the `README.md:184` / `INSTALL-SKILLED.md:57` sentence and retire the six-name line at `README.md:16`.",
+      "text": "Publish eight runtimes — Claude Code, Codex, Cursor, removed-cli, OpenCode, Pi, removed-cli (removed-cli), Mistral Vibe — and do not list Hermes. Reuse the `README.md:184` / `INSTALL-SKILLED.md:57` sentence and retire the six-name line at `README.md:16`.",
       "addedAtIteration": 20,
       "source": "iteration-markdown"
     }
@@ -237,7 +237,7 @@
     },
     {
       "id": "finding-1-8-v4-0-2-1-adds-an-env-secret-guard-hook-that-refuses-env-reads-and-writes-on-all-",
-      "text": "**`v4.0.2.1` adds an `env-secret-guard` hook that refuses `.env` reads and writes on all eight runtimes, and the notes name those runtimes explicitly: Claude Code, Codex, Cursor, Devin, OpenCode, Pi, DSH and Mistral Vibe.** That is the authoritative runtime list the README's support matrix should use, and it is eight, not the six or seven earlier docs assumed. [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:80]",
+      "text": "**`v4.0.2.1` adds an `env-secret-guard` hook that refuses `.env` reads and writes on all eight runtimes, and the notes name those runtimes explicitly: Claude Code, Codex, Cursor, removed-cli, OpenCode, Pi, removed-cli and Mistral Vibe.** That is the authoritative runtime list the README's support matrix should use, and it is eight, not the six or seven earlier docs assumed. [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:80]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/changelog/skilled/v4.0.2.1.md:1-166` (of 516 lines)",
@@ -285,7 +285,7 @@
     },
     {
       "id": "finding-1-9-session-handover-was-renamed-and-inverted-in-v4-0-2-1-the-hook-folder-is-skilled",
-      "text": "**Session handover was renamed and inverted in `v4.0.2.1`: the hook folder is `.skilled/hooks/session-handover/`, the switch is `SYSTEM_SESSION_HANDOVER_ENABLED`, and Claude Code now ships ON by default while Codex, Pi, OpenCode, Cursor, Devin and Vibe stay off.** Three breaking consequences for README prose: old `SYSTEM_SESSION_RELAUNCH_*` switches are no longer read, the state folder moved to `.skilled/skills/.state/session-handover/`, and an installed project must re-render its hooks or its registrations still name the old folder. [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:135] [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:139] [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:141] [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:149]",
+      "text": "**Session handover was renamed and inverted in `v4.0.2.1`: the hook folder is `.skilled/hooks/session-handover/`, the switch is `SYSTEM_SESSION_HANDOVER_ENABLED`, and Claude Code now ships ON by default while Codex, Pi, OpenCode, Cursor, removed-cli and Vibe stay off.** Three breaking consequences for README prose: old `SYSTEM_SESSION_RELAUNCH_*` switches are no longer read, the state folder moved to `.skilled/skills/.state/session-handover/`, and an installed project must re-render its hooks or its registrations still name the old folder. [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:135] [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:139] [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:141] [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:149]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/changelog/skilled/v4.0.2.1.md:1-166` (of 516 lines)",
@@ -459,7 +459,7 @@
     },
     {
       "id": "finding-2-11-runtime-coverage-is-per-feature-not-uniform-so-a-readme-support-matrix-must-say-",
-      "text": "**Runtime coverage is per feature, not uniform, so a README support matrix must say \"up to eight\" and qualify each row.** v4.0.1.0 decision capture names five runtimes (Claude Code, Codex, Pi, OpenCode, Devin); v4.0.2.0 history lookup names six (Claude, Codex, Pi, Devin, DSH, OpenCode) and states Cursor is unsupported; only the v4.0.2.1 `env-secret-guard` names all eight (Claude Code, Codex, Cursor, Devin, OpenCode, Pi, DSH, Mistral Vibe). [SOURCE: .skilled/changelog/skilled/v4.0.1.0.md:114] [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:28] [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:80]",
+      "text": "**Runtime coverage is per feature, not uniform, so a README support matrix must say \"up to eight\" and qualify each row.** v4.0.1.0 decision capture names five runtimes (Claude Code, Codex, Pi, OpenCode, removed-cli); v4.0.2.0 history lookup names six (Claude, Codex, Pi, removed-cli, removed-cli, OpenCode) and states Cursor is unsupported; only the v4.0.2.1 `env-secret-guard` names all eight (Claude Code, Codex, Cursor, removed-cli, OpenCode, Pi, removed-cli, Mistral Vibe). [SOURCE: .skilled/changelog/skilled/v4.0.1.0.md:114] [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:28] [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:80]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/changelog/skilled/v4.0.1.0.md:1-196` (full)",
@@ -501,7 +501,7 @@
     },
     {
       "id": "finding-2-7-the-v4-0-2-0-release-notes-253-lines-title-the-release-skilled-in-your-own-proje",
-      "text": "**The v4.0.2.0 release notes (253 lines) title the release \"Skilled in Your Own Project\" and add the root `INSTALL-SKILLED.md` plus `system-skilled-doctor`, which takes ownership of ten setup commands and adds `/doctor:overlay` (`status`, `apply`, `repin`, `--rollback <run-id>`) for a vendored copy's local edits.** Its closure list names ten packets: `system-skilled-doctor/001-skill-and-overlay-build`, `other/004-context-paging`, `system-cli-orchestration/085-cli-deepseek-harness-creation`, `system-cli-orchestration/086-cli-hermes-deprecation`, `system-speckit/037-symlinked-runtime-root`, `mcp-tooling/026-clickup-doc-divider-spacing`, `hooks-plugins-extensions/027-ask-surface-enforcement`, `sk-doc/055-changelog-system/005-concise-release-format`, `sk-code/019-surface-consistency-research`, `system-speckit/047-v4-release-line-research`. [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:2] [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:22] [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:66] [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:32]",
+      "text": "**The v4.0.2.0 release notes (253 lines) title the release \"Skilled in Your Own Project\" and add the root `INSTALL-SKILLED.md` plus `system-skilled-doctor`, which takes ownership of ten setup commands and adds `/doctor:overlay` (`status`, `apply`, `repin`, `--rollback <run-id>`) for a vendored copy's local edits.** Its closure list names ten packets: `system-skilled-doctor/001-skill-and-overlay-build`, `other/004-context-paging`, `system-cli-orchestration/085-removed-cli-creation`, `system-cli-orchestration/086-cli-hermes-deprecation`, `system-speckit/037-symlinked-runtime-root`, `mcp-tooling/026-clickup-doc-divider-spacing`, `hooks-plugins-extensions/027-ask-surface-enforcement`, `sk-doc/055-changelog-system/005-concise-release-format`, `sk-code/019-surface-consistency-research`, `system-speckit/047-v4-release-line-research`. [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:2] [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:22] [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:66] [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:32]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/changelog/skilled/v4.0.1.0.md:1-196` (full)",
@@ -585,7 +585,7 @@
     },
     {
       "id": "finding-2-8-v4-0-2-0-also-adds-host-index-discovery-history-lookup-after-compaction-deepseek",
-      "text": "**v4.0.2.0 also adds host-index discovery, history lookup after compaction, DeepSeek Harness as an experimental CLI, and removes Hermes Agent.** A project keeps its own trigger index in `.speckit-index/` or a folder named by `indexDir` in `.skilled-host.json`; history lookup returns at most 16 KiB per reply on a 30-minute handle and does not support Cursor; `cli-deepseek-harness` dispatches to `dsh`; Hermes is breaking-gone along with `.hermes/`, `cli-hermes` and the `hermes` shell function. [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:86] [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:102] [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:116] [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:167]",
+      "text": "**v4.0.2.0 also adds host-index discovery, history lookup after compaction, removed-cli as an experimental CLI, and removes Hermes Agent.** A project keeps its own trigger index in `.speckit-index/` or a folder named by `indexDir` in `.skilled-host.json`; history lookup returns at most 16 KiB per reply on a 30-minute handle and does not support Cursor; `removed-cli` dispatches to `removed-cli`; Hermes is breaking-gone along with `.hermes/`, `cli-hermes` and the `hermes` shell function. [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:86] [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:102] [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:116] [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:167]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/changelog/skilled/v4.0.1.0.md:1-196` (full)",
@@ -635,7 +635,7 @@
     },
     {
       "id": "finding-3-10-exactly-eight-runtime-folders-exist-at-the-repository-root-claude-codex-cursor-d",
-      "text": "**Exactly eight runtime folders exist at the repository root — `.claude`, `.codex`, `.cursor`, `.devin`, `.dsh`, `.opencode`, `.pi`, `.vibe` — beside the shared `.skilled/`, and `.hermes` is absent.** This confirms v4.0.2.0's Hermes removal against the tree rather than against its release notes, and it makes the eight-runtime list in the `env-secret-guard` notes the correct support matrix for the README. [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:80] [INFERENCE: `ls -d` over the runtime roots plus `.hermes`, Actions Taken 9]",
+      "text": "**Exactly eight runtime folders exist at the repository root — `.claude`, `.codex`, `.cursor`, `.removed-cli`, `.removed-cli`, `.opencode`, `.pi`, `.vibe` — beside the shared `.skilled/`, and `.hermes` is absent.** This confirms v4.0.2.0's Hermes removal against the tree rather than against its release notes, and it makes the eight-runtime list in the `env-secret-guard` notes the correct support matrix for the README. [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:80] [INFERENCE: `ls -d` over the runtime roots plus `.hermes`, Actions Taken 9]",
       "addedAtIteration": 3,
       "sources": [
         "`README.md:1`, `:537`, `:1080`, `:1163`",
@@ -829,7 +829,7 @@
     },
     {
       "id": "finding-4-1-the-cli-executor-surface-is-eight-named-workflow-executors-and-none-of-them-is-a",
-      "text": "**The CLI executor surface is eight named workflow executors, and none of them is a slash command.** `.skilled/skills/system-cli-orchestration/mode-registry.json` declares `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-cursor`, `cli-devin`, `cli-pi`, `cli-deepseek-harness` and `cli-mistral-vibe`, every one `packetKind: workflow` and `backendKind: cli-dispatch`, with `command: null` throughout because \"None of the eight modes has a dedicated command\". A README that lists these as `/cli-opencode`-style commands would invent a surface that does not exist; they are advisor-routed by hub membership. [SOURCE: .skilled/skills/system-cli-orchestration/mode-registry.json:8] [SOURCE: .skilled/skills/system-cli-orchestration/mode-registry.json:15]",
+      "text": "**The CLI executor surface is eight named workflow executors, and none of them is a slash command.** `.skilled/skills/system-cli-orchestration/mode-registry.json` declares `cli-opencode`, `cli-claude-code`, `cli-codex`, `removed-cli`, `removed-cli`, `cli-pi`, `removed-cli` and `cli-mistral-vibe`, every one `packetKind: workflow` and `backendKind: cli-dispatch`, with `command: null` throughout because \"None of the eight modes has a dedicated command\". A README that lists these as `/cli-opencode`-style commands would invent a surface that does not exist; they are advisor-routed by hub membership. [SOURCE: .skilled/skills/system-cli-orchestration/mode-registry.json:8] [SOURCE: .skilled/skills/system-cli-orchestration/mode-registry.json:15]",
       "addedAtIteration": 4,
       "sources": [
         "`.skilled/skills/system-cli-orchestration/mode-registry.json:8`, `:15`, `:17`",
@@ -863,7 +863,7 @@
     },
     {
       "id": "finding-4-9-the-eight-cli-executors-correspond-by-name-to-the-eight-runtime-adapter-folders-",
-      "text": "**The eight CLI executors correspond by name to the eight runtime adapter folders — a clean one-to-one story the README can tell, with one caveat.** `cli-claude-code`↔`.claude`, `cli-codex`↔`.codex`, `cli-cursor`↔`.cursor`, `cli-devin`↔`.devin`, `cli-deepseek-harness`↔`.dsh`, `cli-opencode`↔`.opencode`, `cli-pi`↔`.pi`, `cli-mistral-vibe`↔`.vibe`. The caveat: no registry field declares this mapping, so it is a name correspondence, not a configured link. [INFERENCE: the eight `workflowMode` names in the CLI registry compared against the eight runtime folders verified in iteration 3]",
+      "text": "**The eight CLI executors correspond by name to the eight runtime adapter folders — a clean one-to-one story the README can tell, with one caveat.** `cli-claude-code`↔`.claude`, `cli-codex`↔`.codex`, `removed-cli`↔`.cursor`, `removed-cli`↔`.removed-cli`, `removed-cli`↔`.removed-cli`, `cli-opencode`↔`.opencode`, `cli-pi`↔`.pi`, `cli-mistral-vibe`↔`.vibe`. The caveat: no registry field declares this mapping, so it is a name correspondence, not a configured link. [INFERENCE: the eight `workflowMode` names in the CLI registry compared against the eight runtime folders verified in iteration 3]",
       "addedAtIteration": 4,
       "sources": [
         "`.skilled/skills/system-cli-orchestration/mode-registry.json:8`, `:15`, `:17`",
@@ -1026,7 +1026,7 @@
     },
     {
       "id": "finding-5-9-runtime-support-is-stated-twice-with-two-different-answers-and-never-as-a-table-",
-      "text": "Runtime support is stated twice with two different answers and never as a table. §1 SUMMARY names six (\"Claude Code, Codex, OpenCode, Pi Agent, Devin and Cursor CLI\"); §4 names eight, adding DeepSeek Harness and Mistral Vibe. There is no runtime matrix section anywhere in the root README, so a reader choosing a runtime has to reconcile two lists. [SOURCE: README.md:15] [SOURCE: README.md:184]",
+      "text": "Runtime support is stated twice with two different answers and never as a table. §1 SUMMARY names six (\"Claude Code, Codex, OpenCode, Pi Agent, removed-cli and removed-cli\"); §4 names eight, adding removed-cli and Mistral Vibe. There is no runtime matrix section anywhere in the root README, so a reader choosing a runtime has to reconcile two lists. [SOURCE: README.md:15] [SOURCE: README.md:184]",
       "addedAtIteration": 5,
       "sources": [
         "`README.md:1` (front matter), `README.md:11`, `README.md:15`, `README.md:90`, `README.md:160`, `README.md:184`, `README.md:249`, `README.md:260`, `README.md:799`, `README.md:1023`, `README.md:1168`, `README.md:1172`, `README.md:1314`, `README.md:1751`",
@@ -1097,8 +1097,8 @@
         "`.skilled/skills/system-spec-kit/package.json` (`engines.node`)",
         "`.skilled/skills/system-skill-advisor/runtime/package.json` (`engines.node`)",
         "`.skilled/skills/system-cli-orchestration/cli-pi/SKILL.md:11`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/hard-rules.json`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/SKILL.md:75`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/hard-rules.json`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:75`",
         "`.skilled/skills/sk-doc/mode-registry.json`, `.skilled/skills/mcp-tooling/mode-registry.json`",
         "`.skilled/commands/prompt/improve.md`, `.opencode/commands/goal-opencode.md`",
         "`git ls-files` over `.skilled/skills/local-webflow`, `.skilled/commands/local-*.md`",
@@ -1114,8 +1114,8 @@
         "`.skilled/skills/system-spec-kit/package.json` (`engines.node`)",
         "`.skilled/skills/system-skill-advisor/runtime/package.json` (`engines.node`)",
         "`.skilled/skills/system-cli-orchestration/cli-pi/SKILL.md:11`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/hard-rules.json`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/SKILL.md:75`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/hard-rules.json`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:75`",
         "`.skilled/skills/sk-doc/mode-registry.json`, `.skilled/skills/mcp-tooling/mode-registry.json`",
         "`.skilled/commands/prompt/improve.md`, `.opencode/commands/goal-opencode.md`",
         "`git ls-files` over `.skilled/skills/local-webflow`, `.skilled/commands/local-*.md`",
@@ -1123,16 +1123,16 @@
       ]
     },
     {
-      "id": "finding-6-4-dsh-is-absent-from-both-runtime-folder-enumerations-readme-md-871-links-six-runt",
-      "text": "**`.dsh/` is absent from both runtime-folder enumerations.** `README.md:871` links six runtime READMEs and `README.md:1618` lists six runtime folders plus `.vibe/` as a separate run surface. Neither names `.dsh/`, even though DeepSeek Harness is one of the eight supported runtimes and the directory exists. A reader following the configuration table cannot find the dsh surface at all. [SOURCE: README.md:871] [SOURCE: README.md:1618]",
+      "id": "finding-6-4-removed-cli-is-absent-from-both-runtime-folder-enumerations-readme-md-871-links-six-runt",
+      "text": "**`.removed-cli/` is absent from both runtime-folder enumerations.** `README.md:871` links six runtime READMEs and `README.md:1618` lists six runtime folders plus `.vibe/` as a separate run surface. Neither names `.removed-cli/`, even though removed-cli is one of the eight supported runtimes and the directory exists. A reader following the configuration table cannot find the removed-cli surface at all. [SOURCE: README.md:871] [SOURCE: README.md:1618]",
       "addedAtIteration": 6,
       "sources": [
         "`README.md:16`, `:25`, `:69`, `:73`, `:86`, `:131`, `:164`, `:184`, `:226`, `:234`, `:236`, `:310`, `:403`, `:452`, `:642`, `:678`, `:801`, `:817`, `:871`, `:873`, `:899`, `:913`, `:929`, `:1166`, `:1174`, `:1316`, `:1487`, `:1556`, `:1562`, `:1588`, `:1618`",
         "`.skilled/skills/system-spec-kit/package.json` (`engines.node`)",
         "`.skilled/skills/system-skill-advisor/runtime/package.json` (`engines.node`)",
         "`.skilled/skills/system-cli-orchestration/cli-pi/SKILL.md:11`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/hard-rules.json`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/SKILL.md:75`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/hard-rules.json`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:75`",
         "`.skilled/skills/sk-doc/mode-registry.json`, `.skilled/skills/mcp-tooling/mode-registry.json`",
         "`.skilled/commands/prompt/improve.md`, `.opencode/commands/goal-opencode.md`",
         "`git ls-files` over `.skilled/skills/local-webflow`, `.skilled/commands/local-*.md`",
@@ -1148,8 +1148,8 @@
         "`.skilled/skills/system-spec-kit/package.json` (`engines.node`)",
         "`.skilled/skills/system-skill-advisor/runtime/package.json` (`engines.node`)",
         "`.skilled/skills/system-cli-orchestration/cli-pi/SKILL.md:11`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/hard-rules.json`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/SKILL.md:75`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/hard-rules.json`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:75`",
         "`.skilled/skills/sk-doc/mode-registry.json`, `.skilled/skills/mcp-tooling/mode-registry.json`",
         "`.skilled/commands/prompt/improve.md`, `.opencode/commands/goal-opencode.md`",
         "`git ls-files` over `.skilled/skills/local-webflow`, `.skilled/commands/local-*.md`",
@@ -1158,15 +1158,15 @@
     },
     {
       "id": "finding-6-9-every-other-numeric-claim-this-pass-checked-reconciles-fifteen-templates-ship-un",
-      "text": "**Every other numeric claim this pass checked reconciles.** Fifteen templates ship under `templates/` (`README.md:310`) — 15 `.tmpl` files. The gate system loads 10 rule files (`README.md:452`) — 10 files in `.skilled/repo-rules/`. The 27 hook cores named at `README.md:1166` are 12 + 6 + 8 + `shared` = 27, matching 27 directories under `.skilled/hooks/`. Doctor commands are 17 (`README.md:1316`), split 11 (`README.md:817`) + 6 (`README.md:1316`). `sk-doc` has 15 modes (`README.md:929`), `mcp-tooling` has 8 (`README.md:899`), there are 8 bridges and the dsh bridge carries 13 hard rules (`README.md:877`). Code Mode registers 14 manuals, 7 of them described in the table (`README.md:1487`). The advisor's nine commands are 4 `advisor_*` + 5 `skill_graph_*` (`README.md:678`). [SOURCE: README.md:310] [SOURCE: README.md:452] [SOURCE: README.md:1166] [SOURCE: .skilled/skills/sk-doc/mode-registry.json]",
+      "text": "**Every other numeric claim this pass checked reconciles.** Fifteen templates ship under `templates/` (`README.md:310`) — 15 `.tmpl` files. The gate system loads 10 rule files (`README.md:452`) — 10 files in `.skilled/repo-rules/`. The 27 hook cores named at `README.md:1166` are 12 + 6 + 8 + `shared` = 27, matching 27 directories under `.skilled/hooks/`. Doctor commands are 17 (`README.md:1316`), split 11 (`README.md:817`) + 6 (`README.md:1316`). `sk-doc` has 15 modes (`README.md:929`), `mcp-tooling` has 8 (`README.md:899`), there are 8 bridges and the removed-cli bridge carries 13 hard rules (`README.md:877`). Code Mode registers 14 manuals, 7 of them described in the table (`README.md:1487`). The advisor's nine commands are 4 `advisor_*` + 5 `skill_graph_*` (`README.md:678`). [SOURCE: README.md:310] [SOURCE: README.md:452] [SOURCE: README.md:1166] [SOURCE: .skilled/skills/sk-doc/mode-registry.json]",
       "addedAtIteration": 6,
       "sources": [
         "`README.md:16`, `:25`, `:69`, `:73`, `:86`, `:131`, `:164`, `:184`, `:226`, `:234`, `:236`, `:310`, `:403`, `:452`, `:642`, `:678`, `:801`, `:817`, `:871`, `:873`, `:899`, `:913`, `:929`, `:1166`, `:1174`, `:1316`, `:1487`, `:1556`, `:1562`, `:1588`, `:1618`",
         "`.skilled/skills/system-spec-kit/package.json` (`engines.node`)",
         "`.skilled/skills/system-skill-advisor/runtime/package.json` (`engines.node`)",
         "`.skilled/skills/system-cli-orchestration/cli-pi/SKILL.md:11`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/hard-rules.json`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/SKILL.md:75`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/hard-rules.json`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:75`",
         "`.skilled/skills/sk-doc/mode-registry.json`, `.skilled/skills/mcp-tooling/mode-registry.json`",
         "`.skilled/commands/prompt/improve.md`, `.opencode/commands/goal-opencode.md`",
         "`git ls-files` over `.skilled/skills/local-webflow`, `.skilled/commands/local-*.md`",
@@ -1182,8 +1182,8 @@
         "`.skilled/skills/system-spec-kit/package.json` (`engines.node`)",
         "`.skilled/skills/system-skill-advisor/runtime/package.json` (`engines.node`)",
         "`.skilled/skills/system-cli-orchestration/cli-pi/SKILL.md:11`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/hard-rules.json`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/SKILL.md:75`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/hard-rules.json`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:75`",
         "`.skilled/skills/sk-doc/mode-registry.json`, `.skilled/skills/mcp-tooling/mode-registry.json`",
         "`.skilled/commands/prompt/improve.md`, `.opencode/commands/goal-opencode.md`",
         "`git ls-files` over `.skilled/skills/local-webflow`, `.skilled/commands/local-*.md`",
@@ -1199,8 +1199,8 @@
         "`.skilled/skills/system-spec-kit/package.json` (`engines.node`)",
         "`.skilled/skills/system-skill-advisor/runtime/package.json` (`engines.node`)",
         "`.skilled/skills/system-cli-orchestration/cli-pi/SKILL.md:11`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/hard-rules.json`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/SKILL.md:75`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/hard-rules.json`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:75`",
         "`.skilled/skills/sk-doc/mode-registry.json`, `.skilled/skills/mcp-tooling/mode-registry.json`",
         "`.skilled/commands/prompt/improve.md`, `.opencode/commands/goal-opencode.md`",
         "`git ls-files` over `.skilled/skills/local-webflow`, `.skilled/commands/local-*.md`",
@@ -1209,15 +1209,15 @@
     },
     {
       "id": "finding-6-2-the-bridge-self-dispatch-rule-is-stated-two-incompatible-ways-and-the-later-stat",
-      "text": "**The bridge self-dispatch rule is stated two incompatible ways, and the later statement is the wrong one.** `README.md:73` says \"Six bridges refuse to dispatch the runtime they run in. `cli-pi` and `cli-deepseek-harness` do not.\" `README.md:873` says \"Every bridge but `cli-pi` refuses to dispatch the runtime it runs in\". `cli-pi`'s own skill states the exemption explicitly — \"being inside Pi is not a reason to refuse\" — which both lines agree on. For dsh, the bridge's 13 `hard-rules.json` entries contain no self-dispatch refusal (they cover headless profile, stdin, route patch, closed roster and approval policy), and the only \"refuse\" in its `SKILL.md` is a version-pin check. So two independent sources put dsh in the exempt set: `README.md:73` is correct and `README.md:873` overstates by one bridge. [SOURCE: README.md:73] [SOURCE: README.md:873] [SOURCE: .skilled/skills/system-cli-orchestration/cli-pi/SKILL.md:11] [SOURCE: .skilled/skills/system-cli-orchestration/cli-deepseek-harness/hard-rules.json]",
+      "text": "**The bridge self-dispatch rule is stated two incompatible ways, and the later statement is the wrong one.** `README.md:73` says \"Six bridges refuse to dispatch the runtime they run in. `cli-pi` and `removed-cli` do not.\" `README.md:873` says \"Every bridge but `cli-pi` refuses to dispatch the runtime it runs in\". `cli-pi`'s own skill states the exemption explicitly — \"being inside Pi is not a reason to refuse\" — which both lines agree on. For removed-cli, the bridge's 13 `hard-rules.json` entries contain no self-dispatch refusal (they cover headless profile, stdin, route patch, closed roster and approval policy), and the only \"refuse\" in its `SKILL.md` is a version-pin check. So two independent sources put removed-cli in the exempt set: `README.md:73` is correct and `README.md:873` overstates by one bridge. [SOURCE: README.md:73] [SOURCE: README.md:873] [SOURCE: .skilled/skills/system-cli-orchestration/cli-pi/SKILL.md:11] [SOURCE: .skilled/skills/system-cli-orchestration/removed-cli/hard-rules.json]",
       "addedAtIteration": 6,
       "sources": [
         "`README.md:16`, `:25`, `:69`, `:73`, `:86`, `:131`, `:164`, `:184`, `:226`, `:234`, `:236`, `:310`, `:403`, `:452`, `:642`, `:678`, `:801`, `:817`, `:871`, `:873`, `:899`, `:913`, `:929`, `:1166`, `:1174`, `:1316`, `:1487`, `:1556`, `:1562`, `:1588`, `:1618`",
         "`.skilled/skills/system-spec-kit/package.json` (`engines.node`)",
         "`.skilled/skills/system-skill-advisor/runtime/package.json` (`engines.node`)",
         "`.skilled/skills/system-cli-orchestration/cli-pi/SKILL.md:11`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/hard-rules.json`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/SKILL.md:75`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/hard-rules.json`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:75`",
         "`.skilled/skills/sk-doc/mode-registry.json`, `.skilled/skills/mcp-tooling/mode-registry.json`",
         "`.skilled/commands/prompt/improve.md`, `.opencode/commands/goal-opencode.md`",
         "`git ls-files` over `.skilled/skills/local-webflow`, `.skilled/commands/local-*.md`",
@@ -1233,8 +1233,8 @@
         "`.skilled/skills/system-spec-kit/package.json` (`engines.node`)",
         "`.skilled/skills/system-skill-advisor/runtime/package.json` (`engines.node`)",
         "`.skilled/skills/system-cli-orchestration/cli-pi/SKILL.md:11`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/hard-rules.json`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/SKILL.md:75`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/hard-rules.json`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:75`",
         "`.skilled/skills/sk-doc/mode-registry.json`, `.skilled/skills/mcp-tooling/mode-registry.json`",
         "`.skilled/commands/prompt/improve.md`, `.opencode/commands/goal-opencode.md`",
         "`git ls-files` over `.skilled/skills/local-webflow`, `.skilled/commands/local-*.md`",
@@ -1243,15 +1243,15 @@
     },
     {
       "id": "finding-6-1-the-runtime-enumeration-is-split-6-versus-8-and-the-six-name-line-is-the-stale-o",
-      "text": "**The runtime enumeration is split 6-versus-8, and the six-name line is the stale one.** `README.md:16` says \"Built for Claude Code, Codex, OpenCode, Pi Agent, Devin and Cursor CLI\" while `README.md:184` says \"any of the eight runtimes: OpenCode, Claude Code, Codex, Cursor, Devin, Pi, DeepSeek Harness (DSH) or Mistral Vibe\". Disk carries eight runtime directories: `.claude`, `.codex`, `.cursor`, `.devin`, `.dsh`, `.opencode`, `.pi`, `.vibe`. The eight-name claim is correct; the six-name claim is missing DeepSeek Harness and Mistral Vibe. `README.md:69` (\"Eight CLI bridges\") and `README.md:642` already name the same eight, so `README.md:16` is the only holdout. [SOURCE: README.md:16] [SOURCE: README.md:184]",
+      "text": "**The runtime enumeration is split 6-versus-8, and the six-name line is the stale one.** `README.md:16` says \"Built for Claude Code, Codex, OpenCode, Pi Agent, removed-cli and removed-cli\" while `README.md:184` says \"any of the eight runtimes: OpenCode, Claude Code, Codex, Cursor, removed-cli, Pi, removed-cli (removed-cli) or Mistral Vibe\". Disk carries eight runtime directories: `.claude`, `.codex`, `.cursor`, `.removed-cli`, `.removed-cli`, `.opencode`, `.pi`, `.vibe`. The eight-name claim is correct; the six-name claim is missing removed-cli and Mistral Vibe. `README.md:69` (\"Eight CLI bridges\") and `README.md:642` already name the same eight, so `README.md:16` is the only holdout. [SOURCE: README.md:16] [SOURCE: README.md:184]",
       "addedAtIteration": 6,
       "sources": [
         "`README.md:16`, `:25`, `:69`, `:73`, `:86`, `:131`, `:164`, `:184`, `:226`, `:234`, `:236`, `:310`, `:403`, `:452`, `:642`, `:678`, `:801`, `:817`, `:871`, `:873`, `:899`, `:913`, `:929`, `:1166`, `:1174`, `:1316`, `:1487`, `:1556`, `:1562`, `:1588`, `:1618`",
         "`.skilled/skills/system-spec-kit/package.json` (`engines.node`)",
         "`.skilled/skills/system-skill-advisor/runtime/package.json` (`engines.node`)",
         "`.skilled/skills/system-cli-orchestration/cli-pi/SKILL.md:11`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/hard-rules.json`",
-        "`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/SKILL.md:75`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/hard-rules.json`",
+        "`.skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:75`",
         "`.skilled/skills/sk-doc/mode-registry.json`, `.skilled/skills/mcp-tooling/mode-registry.json`",
         "`.skilled/commands/prompt/improve.md`, `.opencode/commands/goal-opencode.md`",
         "`git ls-files` over `.skilled/skills/local-webflow`, `.skilled/commands/local-*.md`",
@@ -1268,16 +1268,16 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-006.md`",
         "`.skilled/hooks/README.md` and the 27 `.skilled/hooks/*/README.md` frontmatter descriptions",
-        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.devin/hooks/README.md:11`",
+        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.removed-cli/hooks/README.md:11`",
         "`.opencode/plugins/README.md:18`, `.pi/extensions/README.md:16`, `.pi/extensions/README.md:36`",
-        "`.dsh/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.dsh/plugins/repo-guards/index.mjs:5`",
+        "`.removed-cli/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.removed-cli/plugins/repo-guards/index.mjs:5`",
         "`.vibe/plugins/README.md:18`, `:24`, `:25`, `:26`; `.vibe/hooks.toml`",
-        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.devin/hooks`, `.opencode/plugins`, `.pi/extensions`, `.dsh/plugins/repo-guards/adapters`, `.skilled/hooks`"
+        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.removed-cli/hooks`, `.opencode/plugins`, `.pi/extensions`, `.removed-cli/plugins/repo-guards/adapters`, `.skilled/hooks`"
       ]
     },
     {
-      "id": "finding-7-7-dsh-registers-22-adapters-from-a-24-file-adapters-directory-the-bundle-s-index-m",
-      "text": "**DSH registers 22 adapters from a 24-file `adapters/` directory.** The bundle's `index.mjs` imports 22 `register*` functions; the two remaining `.mjs` files, `dsh-llm.mjs` and `session-role.mjs`, are helpers with no event registration. The adapters are relative links into `.skilled/hooks/<concern>/dsh/` or an owning skill's `hooks/dsh/`, and `sync-runtime-mirrors.cjs --check` enforces one link per real adapter. A fan-out lineage leaf runs the same bundle with four state-writing adapters switched off, so \"DSH runs 22 hooks\" needs that qualifier. [SOURCE: .dsh/plugins/repo-guards/index.mjs:5] [SOURCE: .dsh/plugins/repo-guards/README.md:9] [SOURCE: .dsh/plugins/repo-guards/README.md:45]",
+      "id": "finding-7-7-removed-cli-registers-22-adapters-from-a-24-file-adapters-directory-the-bundle-s-index-m",
+      "text": "**removed-cli registers 22 adapters from a 24-file `adapters/` directory.** The bundle's `index.mjs` imports 22 `register*` functions; the two remaining `.mjs` files, `removed-cli-llm.mjs` and `session-role.mjs`, are helpers with no event registration. The adapters are relative links into `.skilled/hooks/<concern>/removed-cli/` or an owning skill's `hooks/removed-cli/`, and `sync-runtime-mirrors.cjs --check` enforces one link per real adapter. A fan-out lineage leaf runs the same bundle with four state-writing adapters switched off, so \"removed-cli runs 22 hooks\" needs that qualifier. [SOURCE: .removed-cli/plugins/repo-guards/index.mjs:5] [SOURCE: .removed-cli/plugins/repo-guards/README.md:9] [SOURCE: .removed-cli/plugins/repo-guards/README.md:45]",
       "addedAtIteration": 7,
       "sources": [
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-config.json`",
@@ -1285,11 +1285,11 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-006.md`",
         "`.skilled/hooks/README.md` and the 27 `.skilled/hooks/*/README.md` frontmatter descriptions",
-        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.devin/hooks/README.md:11`",
+        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.removed-cli/hooks/README.md:11`",
         "`.opencode/plugins/README.md:18`, `.pi/extensions/README.md:16`, `.pi/extensions/README.md:36`",
-        "`.dsh/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.dsh/plugins/repo-guards/index.mjs:5`",
+        "`.removed-cli/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.removed-cli/plugins/repo-guards/index.mjs:5`",
         "`.vibe/plugins/README.md:18`, `:24`, `:25`, `:26`; `.vibe/hooks.toml`",
-        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.devin/hooks`, `.opencode/plugins`, `.pi/extensions`, `.dsh/plugins/repo-guards/adapters`, `.skilled/hooks`"
+        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.removed-cli/hooks`, `.opencode/plugins`, `.pi/extensions`, `.removed-cli/plugins/repo-guards/adapters`, `.skilled/hooks`"
       ]
     },
     {
@@ -1302,16 +1302,16 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-006.md`",
         "`.skilled/hooks/README.md` and the 27 `.skilled/hooks/*/README.md` frontmatter descriptions",
-        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.devin/hooks/README.md:11`",
+        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.removed-cli/hooks/README.md:11`",
         "`.opencode/plugins/README.md:18`, `.pi/extensions/README.md:16`, `.pi/extensions/README.md:36`",
-        "`.dsh/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.dsh/plugins/repo-guards/index.mjs:5`",
+        "`.removed-cli/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.removed-cli/plugins/repo-guards/index.mjs:5`",
         "`.vibe/plugins/README.md:18`, `:24`, `:25`, `:26`; `.vibe/hooks.toml`",
-        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.devin/hooks`, `.opencode/plugins`, `.pi/extensions`, `.dsh/plugins/repo-guards/adapters`, `.skilled/hooks`"
+        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.removed-cli/hooks`, `.opencode/plugins`, `.pi/extensions`, `.removed-cli/plugins/repo-guards/adapters`, `.skilled/hooks`"
       ]
     },
     {
       "id": "finding-7-8-opencode-is-the-only-runtime-where-the-goal-state-machine-lives-in-the-plugin-no",
-      "text": "**OpenCode is the only runtime where the goal state machine lives in the plugin, not a shared core.** `opencode-goal.js` implements the goal state machine, supervisor, continuation and tool surface itself and shares only selected helpers; Pi, DSH, Vibe, Cursor and Devin inject from `.skilled/hooks/goal/`. Presenting the goal surface as uniform across runtimes would misdescribe where its logic is maintained. [SOURCE: .skilled/hooks/goal/README.md] [SOURCE: .opencode/plugins/README.md:18]",
+      "text": "**OpenCode is the only runtime where the goal state machine lives in the plugin, not a shared core.** `opencode-goal.js` implements the goal state machine, supervisor, continuation and tool surface itself and shares only selected helpers; Pi, removed-cli, Vibe, Cursor and removed-cli inject from `.skilled/hooks/goal/`. Presenting the goal surface as uniform across runtimes would misdescribe where its logic is maintained. [SOURCE: .skilled/hooks/goal/README.md] [SOURCE: .opencode/plugins/README.md:18]",
       "addedAtIteration": 7,
       "sources": [
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-config.json`",
@@ -1319,11 +1319,11 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-006.md`",
         "`.skilled/hooks/README.md` and the 27 `.skilled/hooks/*/README.md` frontmatter descriptions",
-        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.devin/hooks/README.md:11`",
+        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.removed-cli/hooks/README.md:11`",
         "`.opencode/plugins/README.md:18`, `.pi/extensions/README.md:16`, `.pi/extensions/README.md:36`",
-        "`.dsh/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.dsh/plugins/repo-guards/index.mjs:5`",
+        "`.removed-cli/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.removed-cli/plugins/repo-guards/index.mjs:5`",
         "`.vibe/plugins/README.md:18`, `:24`, `:25`, `:26`; `.vibe/hooks.toml`",
-        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.devin/hooks`, `.opencode/plugins`, `.pi/extensions`, `.dsh/plugins/repo-guards/adapters`, `.skilled/hooks`"
+        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.removed-cli/hooks`, `.opencode/plugins`, `.pi/extensions`, `.removed-cli/plugins/repo-guards/adapters`, `.skilled/hooks`"
       ]
     },
     {
@@ -1336,16 +1336,16 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-006.md`",
         "`.skilled/hooks/README.md` and the 27 `.skilled/hooks/*/README.md` frontmatter descriptions",
-        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.devin/hooks/README.md:11`",
+        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.removed-cli/hooks/README.md:11`",
         "`.opencode/plugins/README.md:18`, `.pi/extensions/README.md:16`, `.pi/extensions/README.md:36`",
-        "`.dsh/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.dsh/plugins/repo-guards/index.mjs:5`",
+        "`.removed-cli/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.removed-cli/plugins/repo-guards/index.mjs:5`",
         "`.vibe/plugins/README.md:18`, `:24`, `:25`, `:26`; `.vibe/hooks.toml`",
-        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.devin/hooks`, `.opencode/plugins`, `.pi/extensions`, `.dsh/plugins/repo-guards/adapters`, `.skilled/hooks`"
+        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.removed-cli/hooks`, `.opencode/plugins`, `.pi/extensions`, `.removed-cli/plugins/repo-guards/adapters`, `.skilled/hooks`"
       ]
     },
     {
       "id": "finding-7-2-the-codex-mirror-inventory-is-off-by-one-against-its-own-directory-codex-hooks-r",
-      "text": "**The Codex mirror inventory is off by one against its own directory.** `.codex/hooks/README.md:11` says the folder \"contains 26 symlinks\" and lists 11 targets under `.skilled/hooks/`; disk holds 27 links and 12 hook-core targets. The unnamed link is `handover-compact-pointer.mjs` → `.skilled/hooks/session-handover/codex/handover-compact-pointer.mjs`. The arithmetic confirms the reading: 12 hook-core + 10 skill + 5 `.skilled/bin`/`.skilled/scripts` = 27. Every other mirror's stated count reconciles exactly (Claude 32 = 16 + 10 + 6, Cursor 25 = 7 + 12 + 6, Devin 29 = 12 + 11 + 6). A README that quotes per-runtime hook counts must use the disk number for Codex. [SOURCE: .codex/hooks/README.md:11] [SOURCE: .claude/hooks/README.md:11] [SOURCE: .cursor/hooks/README.md:11] [SOURCE: .devin/hooks/README.md:11]",
+      "text": "**The Codex mirror inventory is off by one against its own directory.** `.codex/hooks/README.md:11` says the folder \"contains 26 symlinks\" and lists 11 targets under `.skilled/hooks/`; disk holds 27 links and 12 hook-core targets. The unnamed link is `handover-compact-pointer.mjs` → `.skilled/hooks/session-handover/codex/handover-compact-pointer.mjs`. The arithmetic confirms the reading: 12 hook-core + 10 skill + 5 `.skilled/bin`/`.skilled/scripts` = 27. Every other mirror's stated count reconciles exactly (Claude 32 = 16 + 10 + 6, Cursor 25 = 7 + 12 + 6, removed-cli 29 = 12 + 11 + 6). A README that quotes per-runtime hook counts must use the disk number for Codex. [SOURCE: .codex/hooks/README.md:11] [SOURCE: .claude/hooks/README.md:11] [SOURCE: .cursor/hooks/README.md:11] [SOURCE: .removed-cli/hooks/README.md:11]",
       "addedAtIteration": 7,
       "sources": [
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-config.json`",
@@ -1353,11 +1353,11 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-006.md`",
         "`.skilled/hooks/README.md` and the 27 `.skilled/hooks/*/README.md` frontmatter descriptions",
-        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.devin/hooks/README.md:11`",
+        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.removed-cli/hooks/README.md:11`",
         "`.opencode/plugins/README.md:18`, `.pi/extensions/README.md:16`, `.pi/extensions/README.md:36`",
-        "`.dsh/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.dsh/plugins/repo-guards/index.mjs:5`",
+        "`.removed-cli/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.removed-cli/plugins/repo-guards/index.mjs:5`",
         "`.vibe/plugins/README.md:18`, `:24`, `:25`, `:26`; `.vibe/hooks.toml`",
-        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.devin/hooks`, `.opencode/plugins`, `.pi/extensions`, `.dsh/plugins/repo-guards/adapters`, `.skilled/hooks`"
+        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.removed-cli/hooks`, `.opencode/plugins`, `.pi/extensions`, `.removed-cli/plugins/repo-guards/adapters`, `.skilled/hooks`"
       ]
     },
     {
@@ -1370,16 +1370,16 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-006.md`",
         "`.skilled/hooks/README.md` and the 27 `.skilled/hooks/*/README.md` frontmatter descriptions",
-        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.devin/hooks/README.md:11`",
+        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.removed-cli/hooks/README.md:11`",
         "`.opencode/plugins/README.md:18`, `.pi/extensions/README.md:16`, `.pi/extensions/README.md:36`",
-        "`.dsh/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.dsh/plugins/repo-guards/index.mjs:5`",
+        "`.removed-cli/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.removed-cli/plugins/repo-guards/index.mjs:5`",
         "`.vibe/plugins/README.md:18`, `:24`, `:25`, `:26`; `.vibe/hooks.toml`",
-        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.devin/hooks`, `.opencode/plugins`, `.pi/extensions`, `.dsh/plugins/repo-guards/adapters`, `.skilled/hooks`"
+        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.removed-cli/hooks`, `.opencode/plugins`, `.pi/extensions`, `.removed-cli/plugins/repo-guards/adapters`, `.skilled/hooks`"
       ]
     },
     {
       "id": "finding-7-4-the-four-mirrors-are-not-the-same-set-so-the-same-hooks-on-every-runtime-is-fals",
-      "text": "**The four mirrors are not the same set, so \"the same hooks on every runtime\" is false.** Each carries runtime-only entries. Claude has `fable-subagent-guard.mjs` (its Fable-model subagent policy), `session-prime.js` and `install-codex-hooks.mjs`. Codex has `handover-prompt-seed.mjs` and `session-start.js`, neither of which Claude links. Devin has `permission-request-policy.mjs` and `post-compaction.cjs`; the permission policy core is described as Devin-only. Cursor has `spec-gate-prebind.mjs` and `precompact.js`. The correct README statement is \"the same policy cores, with runtime-specific adapters\", never a claim of identical inventories. [SOURCE: .skilled/hooks/permission-policy/README.md] [SOURCE: .claude/hooks/] [SOURCE: .codex/hooks/] [SOURCE: .cursor/hooks/] [SOURCE: .devin/hooks/]",
+      "text": "**The four mirrors are not the same set, so \"the same hooks on every runtime\" is false.** Each carries runtime-only entries. Claude has `fable-subagent-guard.mjs` (its Fable-model subagent policy), `session-prime.js` and `install-codex-hooks.mjs`. Codex has `handover-prompt-seed.mjs` and `session-start.js`, neither of which Claude links. removed-cli has `permission-request-policy.mjs` and `post-compaction.cjs`; the permission policy core is described as removed-cli-only. Cursor has `spec-gate-prebind.mjs` and `precompact.js`. The correct README statement is \"the same policy cores, with runtime-specific adapters\", never a claim of identical inventories. [SOURCE: .skilled/hooks/permission-policy/README.md] [SOURCE: .claude/hooks/] [SOURCE: .codex/hooks/] [SOURCE: .cursor/hooks/] [SOURCE: .removed-cli/hooks/]",
       "addedAtIteration": 7,
       "sources": [
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-config.json`",
@@ -1387,16 +1387,16 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-006.md`",
         "`.skilled/hooks/README.md` and the 27 `.skilled/hooks/*/README.md` frontmatter descriptions",
-        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.devin/hooks/README.md:11`",
+        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.removed-cli/hooks/README.md:11`",
         "`.opencode/plugins/README.md:18`, `.pi/extensions/README.md:16`, `.pi/extensions/README.md:36`",
-        "`.dsh/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.dsh/plugins/repo-guards/index.mjs:5`",
+        "`.removed-cli/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.removed-cli/plugins/repo-guards/index.mjs:5`",
         "`.vibe/plugins/README.md:18`, `:24`, `:25`, `:26`; `.vibe/hooks.toml`",
-        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.devin/hooks`, `.opencode/plugins`, `.pi/extensions`, `.dsh/plugins/repo-guards/adapters`, `.skilled/hooks`"
+        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.removed-cli/hooks`, `.opencode/plugins`, `.pi/extensions`, `.removed-cli/plugins/repo-guards/adapters`, `.skilled/hooks`"
       ]
     },
     {
       "id": "finding-7-1-the-hook-layer-is-one-policy-tree-plus-three-adapter-forms-not-eight-parallel-ho",
-      "text": "**The hook layer is one policy tree plus three adapter forms, not eight parallel hook libraries.** `.skilled/hooks/` holds 27 directories: 26 concern cores plus `shared`. Four runtimes consume it through symlink discovery mirrors — Claude (32 links), Codex (27), Cursor (25), Devin (29) — whose real wiring lives in `.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json` and `.devin/hooks.v1.json` and points at real `.skilled` paths. Three consume it through native modules: OpenCode's 20 dual-export `.js` plugins, Pi's 22 one-line `.ts` re-export entries, and DSH's single `repo-guards` bundle registering 22 adapters. Vibe loads no JavaScript plugin at all: 18 `[[hooks]]` entries in `.vibe/hooks.toml` map the same cores onto its event model. A README subsection per runtime should say which form that runtime uses, because the maintenance story differs completely between a symlink and an adapter. [SOURCE: .skilled/hooks/README.md] [SOURCE: .claude/hooks/README.md:11] [SOURCE: .codex/hooks/README.md:11] [SOURCE: .cursor/hooks/README.md:11] [SOURCE: .devin/hooks/README.md:11] [SOURCE: .opencode/plugins/README.md:18] [SOURCE: .pi/extensions/README.md:16] [SOURCE: .dsh/plugins/repo-guards/README.md:45] [SOURCE: .vibe/plugins/README.md:18]",
+      "text": "**The hook layer is one policy tree plus three adapter forms, not eight parallel hook libraries.** `.skilled/hooks/` holds 27 directories: 26 concern cores plus `shared`. Four runtimes consume it through symlink discovery mirrors — Claude (32 links), Codex (27), Cursor (25), removed-cli (29) — whose real wiring lives in `.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json` and `.removed-cli/hooks.v1.json` and points at real `.skilled` paths. Three consume it through native modules: OpenCode's 20 dual-export `.js` plugins, Pi's 22 one-line `.ts` re-export entries, and removed-cli's single `repo-guards` bundle registering 22 adapters. Vibe loads no JavaScript plugin at all: 18 `[[hooks]]` entries in `.vibe/hooks.toml` map the same cores onto its event model. A README subsection per runtime should say which form that runtime uses, because the maintenance story differs completely between a symlink and an adapter. [SOURCE: .skilled/hooks/README.md] [SOURCE: .claude/hooks/README.md:11] [SOURCE: .codex/hooks/README.md:11] [SOURCE: .cursor/hooks/README.md:11] [SOURCE: .removed-cli/hooks/README.md:11] [SOURCE: .opencode/plugins/README.md:18] [SOURCE: .pi/extensions/README.md:16] [SOURCE: .removed-cli/plugins/repo-guards/README.md:45] [SOURCE: .vibe/plugins/README.md:18]",
       "addedAtIteration": 7,
       "sources": [
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-config.json`",
@@ -1404,16 +1404,16 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-006.md`",
         "`.skilled/hooks/README.md` and the 27 `.skilled/hooks/*/README.md` frontmatter descriptions",
-        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.devin/hooks/README.md:11`",
+        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.removed-cli/hooks/README.md:11`",
         "`.opencode/plugins/README.md:18`, `.pi/extensions/README.md:16`, `.pi/extensions/README.md:36`",
-        "`.dsh/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.dsh/plugins/repo-guards/index.mjs:5`",
+        "`.removed-cli/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.removed-cli/plugins/repo-guards/index.mjs:5`",
         "`.vibe/plugins/README.md:18`, `:24`, `:25`, `:26`; `.vibe/hooks.toml`",
-        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.devin/hooks`, `.opencode/plugins`, `.pi/extensions`, `.dsh/plugins/repo-guards/adapters`, `.skilled/hooks`"
+        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.removed-cli/hooks`, `.opencode/plugins`, `.pi/extensions`, `.removed-cli/plugins/repo-guards/adapters`, `.skilled/hooks`"
       ]
     },
     {
       "id": "finding-7-3-the-verified-per-runtime-adapter-counts-are-the-numbers-a-readme-table-needs-cla",
-      "text": "**The verified per-runtime adapter counts are the numbers a README table needs.** Claude 32 symlinks, Codex 27, Cursor 25, Devin 29, OpenCode 20 plugin files, Pi 22 extension entries, DSH 22 registered adapters, Vibe 18 hook entries. Each count is a directory listing, not a README claim, except where noted in finding 2. [SOURCE: .claude/hooks/] [SOURCE: .codex/hooks/] [SOURCE: .cursor/hooks/] [SOURCE: .devin/hooks/] [SOURCE: .opencode/plugins/] [SOURCE: .pi/extensions/] [SOURCE: .dsh/plugins/repo-guards/adapters/] [SOURCE: .vibe/hooks.toml]",
+      "text": "**The verified per-runtime adapter counts are the numbers a README table needs.** Claude 32 symlinks, Codex 27, Cursor 25, removed-cli 29, OpenCode 20 plugin files, Pi 22 extension entries, removed-cli 22 registered adapters, Vibe 18 hook entries. Each count is a directory listing, not a README claim, except where noted in finding 2. [SOURCE: .claude/hooks/] [SOURCE: .codex/hooks/] [SOURCE: .cursor/hooks/] [SOURCE: .removed-cli/hooks/] [SOURCE: .opencode/plugins/] [SOURCE: .pi/extensions/] [SOURCE: .removed-cli/plugins/repo-guards/adapters/] [SOURCE: .vibe/hooks.toml]",
       "addedAtIteration": 7,
       "sources": [
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-config.json`",
@@ -1421,11 +1421,11 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-006.md`",
         "`.skilled/hooks/README.md` and the 27 `.skilled/hooks/*/README.md` frontmatter descriptions",
-        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.devin/hooks/README.md:11`",
+        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.removed-cli/hooks/README.md:11`",
         "`.opencode/plugins/README.md:18`, `.pi/extensions/README.md:16`, `.pi/extensions/README.md:36`",
-        "`.dsh/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.dsh/plugins/repo-guards/index.mjs:5`",
+        "`.removed-cli/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.removed-cli/plugins/repo-guards/index.mjs:5`",
         "`.vibe/plugins/README.md:18`, `:24`, `:25`, `:26`; `.vibe/hooks.toml`",
-        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.devin/hooks`, `.opencode/plugins`, `.pi/extensions`, `.dsh/plugins/repo-guards/adapters`, `.skilled/hooks`"
+        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.removed-cli/hooks`, `.opencode/plugins`, `.pi/extensions`, `.removed-cli/plugins/repo-guards/adapters`, `.skilled/hooks`"
       ]
     },
     {
@@ -1438,11 +1438,11 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-006.md`",
         "`.skilled/hooks/README.md` and the 27 `.skilled/hooks/*/README.md` frontmatter descriptions",
-        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.devin/hooks/README.md:11`",
+        "`.claude/hooks/README.md:11`, `.codex/hooks/README.md:11`, `.cursor/hooks/README.md:11`, `.removed-cli/hooks/README.md:11`",
         "`.opencode/plugins/README.md:18`, `.pi/extensions/README.md:16`, `.pi/extensions/README.md:36`",
-        "`.dsh/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.dsh/plugins/repo-guards/index.mjs:5`",
+        "`.removed-cli/plugins/repo-guards/README.md:7`, `:9`, `:45`; `.removed-cli/plugins/repo-guards/index.mjs:5`",
         "`.vibe/plugins/README.md:18`, `:24`, `:25`, `:26`; `.vibe/hooks.toml`",
-        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.devin/hooks`, `.opencode/plugins`, `.pi/extensions`, `.dsh/plugins/repo-guards/adapters`, `.skilled/hooks`"
+        "Directory listings and resolved symlink targets for `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, `.removed-cli/hooks`, `.opencode/plugins`, `.pi/extensions`, `.removed-cli/plugins/repo-guards/adapters`, `.skilled/hooks`"
       ]
     },
     {
@@ -1562,7 +1562,7 @@
     },
     {
       "id": "finding-10-1-readme-md-208-under-counts-the-hyphen-spelling-runtimes-five-not-three-the-sente",
-      "text": "**`README.md:208` under-counts the hyphen-spelling runtimes: five, not three.** The sentence names \"Codex, Cursor and Pi\" as hyphen spellers, but `.dsh/prompts/` and `.vibe/prompts/` each hold the same flat set of 46 hyphen-named files, including `speckit-complete.md`. `.codex/README.md:42` documents the transformation explicitly — \"A command such as `create/agent` becomes `create-agent`\" — and names `sync-prompts.cjs` as the writer. The rewrite must either list all five or say \"runtimes with a flat command surface\". [SOURCE: README.md:208] [SOURCE: .codex/README.md:42] [SOURCE: .dsh/prompts/speckit-complete.md] [SOURCE: .vibe/prompts/speckit-complete.md] [SOURCE: .pi/prompts/speckit-complete.md] [SOURCE: .cursor/commands/speckit-complete.md]",
+      "text": "**`README.md:208` under-counts the hyphen-spelling runtimes: five, not three.** The sentence names \"Codex, Cursor and Pi\" as hyphen spellers, but `.removed-cli/prompts/` and `.vibe/prompts/` each hold the same flat set of 46 hyphen-named files, including `speckit-complete.md`. `.codex/README.md:42` documents the transformation explicitly — \"A command such as `create/agent` becomes `create-agent`\" — and names `sync-prompts.cjs` as the writer. The rewrite must either list all five or say \"runtimes with a flat command surface\". [SOURCE: README.md:208] [SOURCE: .codex/README.md:42] [SOURCE: .removed-cli/prompts/speckit-complete.md] [SOURCE: .vibe/prompts/speckit-complete.md] [SOURCE: .pi/prompts/speckit-complete.md] [SOURCE: .cursor/commands/speckit-complete.md]",
       "addedAtIteration": 10,
       "sources": [
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-config.json`",
@@ -1571,9 +1571,9 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-009.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/research.md`",
         "`README.md:178-222` (the eight-runtime sentence and the spelling sentence)",
-        "`.codex/README.md:42`, `:64`; `.dsh/README.md:44`, `:81`; `.pi/README.md:42`, `:65`; `.devin/README.md:23`, `:41`, `:55`",
+        "`.codex/README.md:42`, `:64`; `.removed-cli/README.md:44`, `:81`; `.pi/README.md:42`, `:65`; `.removed-cli/README.md:23`, `:41`, `:55`",
         "`.gitignore:246`, `:256`",
-        "Directory listings and link resolution for `.claude/commands`, `.codex/prompts`, `.cursor/commands`, `.devin`, `.dsh/prompts`, `.opencode/commands`, `.pi/prompts`, `.vibe/prompts`"
+        "Directory listings and link resolution for `.claude/commands`, `.codex/prompts`, `.cursor/commands`, `.removed-cli`, `.removed-cli/prompts`, `.opencode/commands`, `.pi/prompts`, `.vibe/prompts`"
       ]
     },
     {
@@ -1587,14 +1587,14 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-009.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/research.md`",
         "`README.md:178-222` (the eight-runtime sentence and the spelling sentence)",
-        "`.codex/README.md:42`, `:64`; `.dsh/README.md:44`, `:81`; `.pi/README.md:42`, `:65`; `.devin/README.md:23`, `:41`, `:55`",
+        "`.codex/README.md:42`, `:64`; `.removed-cli/README.md:44`, `:81`; `.pi/README.md:42`, `:65`; `.removed-cli/README.md:23`, `:41`, `:55`",
         "`.gitignore:246`, `:256`",
-        "Directory listings and link resolution for `.claude/commands`, `.codex/prompts`, `.cursor/commands`, `.devin`, `.dsh/prompts`, `.opencode/commands`, `.pi/prompts`, `.vibe/prompts`"
+        "Directory listings and link resolution for `.claude/commands`, `.codex/prompts`, `.cursor/commands`, `.removed-cli`, `.removed-cli/prompts`, `.opencode/commands`, `.pi/prompts`, `.vibe/prompts`"
       ]
     },
     {
-      "id": "finding-10-3-devin-has-no-command-surface-at-all-its-commands-are-skills-devin-holds-no-comma",
-      "text": "**Devin has no command surface at all; its commands are skills.** `.devin/` holds no `commands/` or `prompts/` directory. `.devin/skills` is a symlink to `../.skilled/skills`, and `.devin/README.md:23` states that each skill appears as a slash command such as `/sk-doc`. `README.md:208`'s Devin clause (\"reaches the same workflow through its `/system-spec-kit` skill\") is accurate and should be kept. [SOURCE: .devin/README.md:23] [SOURCE: .devin/README.md:41] [SOURCE: .devin/README.md:55]",
+      "id": "finding-10-3-removed-cli-has-no-command-surface-at-all-its-commands-are-skills-removed-cli-holds-no-comma",
+      "text": "**removed-cli has no command surface at all; its commands are skills.** `.removed-cli/` holds no `commands/` or `prompts/` directory. `.removed-cli/skills` is a symlink to `../.skilled/skills`, and `.removed-cli/README.md:23` states that each skill appears as a slash command such as `/sk-doc`. `README.md:208`'s removed-cli clause (\"reaches the same workflow through its `/system-spec-kit` skill\") is accurate and should be kept. [SOURCE: .removed-cli/README.md:23] [SOURCE: .removed-cli/README.md:41] [SOURCE: .removed-cli/README.md:55]",
       "addedAtIteration": 10,
       "sources": [
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-config.json`",
@@ -1603,9 +1603,9 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-009.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/research.md`",
         "`README.md:178-222` (the eight-runtime sentence and the spelling sentence)",
-        "`.codex/README.md:42`, `:64`; `.dsh/README.md:44`, `:81`; `.pi/README.md:42`, `:65`; `.devin/README.md:23`, `:41`, `:55`",
+        "`.codex/README.md:42`, `:64`; `.removed-cli/README.md:44`, `:81`; `.pi/README.md:42`, `:65`; `.removed-cli/README.md:23`, `:41`, `:55`",
         "`.gitignore:246`, `:256`",
-        "Directory listings and link resolution for `.claude/commands`, `.codex/prompts`, `.cursor/commands`, `.devin`, `.dsh/prompts`, `.opencode/commands`, `.pi/prompts`, `.vibe/prompts`"
+        "Directory listings and link resolution for `.claude/commands`, `.codex/prompts`, `.cursor/commands`, `.removed-cli`, `.removed-cli/prompts`, `.opencode/commands`, `.pi/prompts`, `.vibe/prompts`"
       ]
     },
     {
@@ -1619,9 +1619,9 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-009.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/research.md`",
         "`README.md:178-222` (the eight-runtime sentence and the spelling sentence)",
-        "`.codex/README.md:42`, `:64`; `.dsh/README.md:44`, `:81`; `.pi/README.md:42`, `:65`; `.devin/README.md:23`, `:41`, `:55`",
+        "`.codex/README.md:42`, `:64`; `.removed-cli/README.md:44`, `:81`; `.pi/README.md:42`, `:65`; `.removed-cli/README.md:23`, `:41`, `:55`",
         "`.gitignore:246`, `:256`",
-        "Directory listings and link resolution for `.claude/commands`, `.codex/prompts`, `.cursor/commands`, `.devin`, `.dsh/prompts`, `.opencode/commands`, `.pi/prompts`, `.vibe/prompts`"
+        "Directory listings and link resolution for `.claude/commands`, `.codex/prompts`, `.cursor/commands`, `.removed-cli`, `.removed-cli/prompts`, `.opencode/commands`, `.pi/prompts`, `.vibe/prompts`"
       ]
     },
     {
@@ -1635,9 +1635,9 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-009.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/research.md`",
         "`README.md:178-222` (the eight-runtime sentence and the spelling sentence)",
-        "`.codex/README.md:42`, `:64`; `.dsh/README.md:44`, `:81`; `.pi/README.md:42`, `:65`; `.devin/README.md:23`, `:41`, `:55`",
+        "`.codex/README.md:42`, `:64`; `.removed-cli/README.md:44`, `:81`; `.pi/README.md:42`, `:65`; `.removed-cli/README.md:23`, `:41`, `:55`",
         "`.gitignore:246`, `:256`",
-        "Directory listings and link resolution for `.claude/commands`, `.codex/prompts`, `.cursor/commands`, `.devin`, `.dsh/prompts`, `.opencode/commands`, `.pi/prompts`, `.vibe/prompts`"
+        "Directory listings and link resolution for `.claude/commands`, `.codex/prompts`, `.cursor/commands`, `.removed-cli`, `.removed-cli/prompts`, `.opencode/commands`, `.pi/prompts`, `.vibe/prompts`"
       ]
     },
     {
@@ -1651,14 +1651,14 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-009.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/research.md`",
         "`README.md:178-222` (the eight-runtime sentence and the spelling sentence)",
-        "`.codex/README.md:42`, `:64`; `.dsh/README.md:44`, `:81`; `.pi/README.md:42`, `:65`; `.devin/README.md:23`, `:41`, `:55`",
+        "`.codex/README.md:42`, `:64`; `.removed-cli/README.md:44`, `:81`; `.pi/README.md:42`, `:65`; `.removed-cli/README.md:23`, `:41`, `:55`",
         "`.gitignore:246`, `:256`",
-        "Directory listings and link resolution for `.claude/commands`, `.codex/prompts`, `.cursor/commands`, `.devin`, `.dsh/prompts`, `.opencode/commands`, `.pi/prompts`, `.vibe/prompts`"
+        "Directory listings and link resolution for `.claude/commands`, `.codex/prompts`, `.cursor/commands`, `.removed-cli`, `.removed-cli/prompts`, `.opencode/commands`, `.pi/prompts`, `.vibe/prompts`"
       ]
     },
     {
       "id": "finding-10-5-there-are-four-command-mirror-forms-not-one-and-each-has-a-different-maintenance",
-      "text": "**There are four command-mirror forms, not one, and each has a different maintenance story.** Claude Code: real category directories holding per-file symlinks. OpenCode: directory-level symlinks. Cursor: flat files, where the operator-local entries are symlinks into `.skilled/commands` (`local-doc-alignment.md` resolves to `../../.skilled/commands/local-doc-alignment.md`). Codex, DSH, Pi and Vibe: generated flat stubs, each with a named writer in its README (`sync-prompts.cjs`, `sync-prompts-dsh.cjs`, `sync-prompts-pi.cjs`; the grepped Vibe README lines state no generator). A README that says \"commands are mirrored to every runtime\" hides the distinction between a link and a generated copy. [SOURCE: .cursor/commands/local-doc-alignment.md] [SOURCE: .codex/README.md:64] [SOURCE: .dsh/README.md:81] [SOURCE: .pi/README.md:65]",
+      "text": "**There are four command-mirror forms, not one, and each has a different maintenance story.** Claude Code: real category directories holding per-file symlinks. OpenCode: directory-level symlinks. Cursor: flat files, where the operator-local entries are symlinks into `.skilled/commands` (`local-doc-alignment.md` resolves to `../../.skilled/commands/local-doc-alignment.md`). Codex, removed-cli, Pi and Vibe: generated flat stubs, each with a named writer in its README (`sync-prompts.cjs`, `sync-prompts-removed-cli.cjs`, `sync-prompts-pi.cjs`; the grepped Vibe README lines state no generator). A README that says \"commands are mirrored to every runtime\" hides the distinction between a link and a generated copy. [SOURCE: .cursor/commands/local-doc-alignment.md] [SOURCE: .codex/README.md:64] [SOURCE: .removed-cli/README.md:81] [SOURCE: .pi/README.md:65]",
       "addedAtIteration": 10,
       "sources": [
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-config.json`",
@@ -1667,9 +1667,9 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-009.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/research.md`",
         "`README.md:178-222` (the eight-runtime sentence and the spelling sentence)",
-        "`.codex/README.md:42`, `:64`; `.dsh/README.md:44`, `:81`; `.pi/README.md:42`, `:65`; `.devin/README.md:23`, `:41`, `:55`",
+        "`.codex/README.md:42`, `:64`; `.removed-cli/README.md:44`, `:81`; `.pi/README.md:42`, `:65`; `.removed-cli/README.md:23`, `:41`, `:55`",
         "`.gitignore:246`, `:256`",
-        "Directory listings and link resolution for `.claude/commands`, `.codex/prompts`, `.cursor/commands`, `.devin`, `.dsh/prompts`, `.opencode/commands`, `.pi/prompts`, `.vibe/prompts`"
+        "Directory listings and link resolution for `.claude/commands`, `.codex/prompts`, `.cursor/commands`, `.removed-cli`, `.removed-cli/prompts`, `.opencode/commands`, `.pi/prompts`, `.vibe/prompts`"
       ]
     },
     {
@@ -1681,8 +1681,8 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/findings-registry.json`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-010.md`",
-        "`.claude/mcp.json`, `.mcp.json` (symlink target), `.cursor/mcp.json`, `.devin/mcp_config.json`, `.pi/mcp.json`, `opencode.json`, `.codex/config.toml`, `.vibe/config.toml`",
-        "`.dsh/patches/mcp-code-mode.patch.yml`, `.dsh/SYNC.md:28`, `:55`, `.dsh/README.md:46`, `:121`",
+        "`.claude/mcp.json`, `.mcp.json` (symlink target), `.cursor/mcp.json`, `.removed-cli/mcp_config.json`, `.pi/mcp.json`, `opencode.json`, `.codex/config.toml`, `.vibe/config.toml`",
+        "`.removed-cli/patches/mcp-code-mode.patch.yml`, `.removed-cli/SYNC.md:28`, `:55`, `.removed-cli/README.md:46`, `:121`",
         "`.utcp_config.json` (template count, names, `${VAR}` lines 113, 132, 205, 224-226, 263)",
         "`.skilled/commands/doctor/mcp.md:61`",
         "`.skilled/bin/mcp-code-mode-launcher.cjs:51-53`",
@@ -1691,15 +1691,15 @@
     },
     {
       "id": "finding-11-1-readme-md-1408-s-seven-project-runtime-configs-is-a-file-count-not-a-doctor-mana",
-      "text": "**`README.md:1408`'s \"seven project runtime configs\" is a file count, not a doctor-managed count.** `/doctor:mcp install` accepts `--runtime` from six names only — `opencode`, `claude`, `codex`, `cursor`, `pi`, `devin` — and the command doc contains no `dsh` or `vibe` reference at all. The seventh registration on disk is DSH's hand-authored opt-in patch. A rewrite that keeps \"seven\" without naming the writer sends a reader looking for a `--runtime dsh` flag that does not exist. The accurate sentence is \"six runtimes by `/doctor:mcp install`, plus a hand-authored opt-in DSH patch\". [SOURCE: .skilled/commands/doctor/mcp.md:61] [SOURCE: .dsh/patches/mcp-code-mode.patch.yml:1]",
+      "text": "**`README.md:1408`'s \"seven project runtime configs\" is a file count, not a doctor-managed count.** `/doctor:mcp install` accepts `--runtime` from six names only — `opencode`, `claude`, `codex`, `cursor`, `pi`, `removed-cli` — and the command doc contains no `removed-cli` or `vibe` reference at all. The seventh registration on disk is removed-cli's hand-authored opt-in patch. A rewrite that keeps \"seven\" without naming the writer sends a reader looking for a `--runtime removed-cli` flag that does not exist. The accurate sentence is \"six runtimes by `/doctor:mcp install`, plus a hand-authored opt-in removed-cli patch\". [SOURCE: .skilled/commands/doctor/mcp.md:61] [SOURCE: .removed-cli/patches/mcp-code-mode.patch.yml:1]",
       "addedAtIteration": 11,
       "sources": [
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-config.json`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/findings-registry.json`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-010.md`",
-        "`.claude/mcp.json`, `.mcp.json` (symlink target), `.cursor/mcp.json`, `.devin/mcp_config.json`, `.pi/mcp.json`, `opencode.json`, `.codex/config.toml`, `.vibe/config.toml`",
-        "`.dsh/patches/mcp-code-mode.patch.yml`, `.dsh/SYNC.md:28`, `:55`, `.dsh/README.md:46`, `:121`",
+        "`.claude/mcp.json`, `.mcp.json` (symlink target), `.cursor/mcp.json`, `.removed-cli/mcp_config.json`, `.pi/mcp.json`, `opencode.json`, `.codex/config.toml`, `.vibe/config.toml`",
+        "`.removed-cli/patches/mcp-code-mode.patch.yml`, `.removed-cli/SYNC.md:28`, `:55`, `.removed-cli/README.md:46`, `:121`",
         "`.utcp_config.json` (template count, names, `${VAR}` lines 113, 132, 205, 224-226, 263)",
         "`.skilled/commands/doctor/mcp.md:61`",
         "`.skilled/bin/mcp-code-mode-launcher.cjs:51-53`",
@@ -1708,15 +1708,15 @@
     },
     {
       "id": "finding-11-3-all-seven-registrations-mount-the-same-server-through-the-same-launcher-and-the-",
-      "text": "**All seven registrations mount the same server through the same launcher and the same UTCP file, in four different config dialects.** Claude Code, Cursor and Devin use JSON `mcpServers`; Pi uses JSON `mcpServers` plus `transport` and `lifecycle`; OpenCode uses JSON `mcp` with `type: local`, an array `command` and `environment`; Codex uses TOML `[mcp_servers.code_mode]`; DSH uses a YAML insert patch. Every one of them launches `node .skilled/bin/mcp-code-mode-launcher.cjs` with `UTCP_CONFIG_FILE=.utcp_config.json`. That is the load-bearing fact for the rewrite's MCP section: one server, seven registrations, four spellings — and the root `.mcp.json` is a symlink to `.claude/mcp.json`, not an eighth registration. [SOURCE: .claude/mcp.json:2-9] [SOURCE: .cursor/mcp.json:2-6] [SOURCE: .devin/mcp_config.json:2-6] [SOURCE: .pi/mcp.json:2-7] [SOURCE: opencode.json:21-28] [SOURCE: .codex/config.toml:12-17]",
+      "text": "**All seven registrations mount the same server through the same launcher and the same UTCP file, in four different config dialects.** Claude Code, Cursor and removed-cli use JSON `mcpServers`; Pi uses JSON `mcpServers` plus `transport` and `lifecycle`; OpenCode uses JSON `mcp` with `type: local`, an array `command` and `environment`; Codex uses TOML `[mcp_servers.code_mode]`; removed-cli uses a YAML insert patch. Every one of them launches `node .skilled/bin/mcp-code-mode-launcher.cjs` with `UTCP_CONFIG_FILE=.utcp_config.json`. That is the load-bearing fact for the rewrite's MCP section: one server, seven registrations, four spellings — and the root `.mcp.json` is a symlink to `.claude/mcp.json`, not an eighth registration. [SOURCE: .claude/mcp.json:2-9] [SOURCE: .cursor/mcp.json:2-6] [SOURCE: .removed-cli/mcp_config.json:2-6] [SOURCE: .pi/mcp.json:2-7] [SOURCE: opencode.json:21-28] [SOURCE: .codex/config.toml:12-17]",
       "addedAtIteration": 11,
       "sources": [
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-config.json`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/findings-registry.json`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-010.md`",
-        "`.claude/mcp.json`, `.mcp.json` (symlink target), `.cursor/mcp.json`, `.devin/mcp_config.json`, `.pi/mcp.json`, `opencode.json`, `.codex/config.toml`, `.vibe/config.toml`",
-        "`.dsh/patches/mcp-code-mode.patch.yml`, `.dsh/SYNC.md:28`, `:55`, `.dsh/README.md:46`, `:121`",
+        "`.claude/mcp.json`, `.mcp.json` (symlink target), `.cursor/mcp.json`, `.removed-cli/mcp_config.json`, `.pi/mcp.json`, `opencode.json`, `.codex/config.toml`, `.vibe/config.toml`",
+        "`.removed-cli/patches/mcp-code-mode.patch.yml`, `.removed-cli/SYNC.md:28`, `:55`, `.removed-cli/README.md:46`, `:121`",
         "`.utcp_config.json` (template count, names, `${VAR}` lines 113, 132, 205, 224-226, 263)",
         "`.skilled/commands/doctor/mcp.md:61`",
         "`.skilled/bin/mcp-code-mode-launcher.cjs:51-53`",
@@ -1724,16 +1724,16 @@
       ]
     },
     {
-      "id": "finding-11-5-dsh-s-patch-is-the-one-registration-whose-checkout-root-is-not-the-cwd-and-its-s",
-      "text": "**DSH's patch is the one registration whose checkout root is not the cwd, and its startup is bounded.** The patch resolves the root from its own `--patch` argument (falling back to a cwd walk), caps startup at 60 s, and `.dsh/SYNC.md` records that dsh strips ambient variables whose names hold `KEY`, `PASSWORD`, `SECRET` or `TOKEN`, and picks its Node 24 interpreter through `NVM_DIR` or `$HOME/.nvm`. The README's install section does not need this detail, but the runtime note for DSH should say MCP is opt-in and never part of a default dispatch. [SOURCE: .dsh/patches/mcp-code-mode.patch.yml:12-30] [SOURCE: .dsh/SYNC.md:55] [SOURCE: .dsh/README.md:121]",
+      "id": "finding-11-5-removed-cli-s-patch-is-the-one-registration-whose-checkout-root-is-not-the-cwd-and-its-s",
+      "text": "**removed-cli's patch is the one registration whose checkout root is not the cwd, and its startup is bounded.** The patch resolves the root from its own `--patch` argument (falling back to a cwd walk), caps startup at 60 s, and `.removed-cli/SYNC.md` records that removed-cli strips ambient variables whose names hold `KEY`, `PASSWORD`, `SECRET` or `TOKEN`, and picks its Node 24 interpreter through `NVM_DIR` or `$HOME/.nvm`. The README's install section does not need this detail, but the runtime note for removed-cli should say MCP is opt-in and never part of a default dispatch. [SOURCE: .removed-cli/patches/mcp-code-mode.patch.yml:12-30] [SOURCE: .removed-cli/SYNC.md:55] [SOURCE: .removed-cli/README.md:121]",
       "addedAtIteration": 11,
       "sources": [
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-config.json`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/findings-registry.json`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-010.md`",
-        "`.claude/mcp.json`, `.mcp.json` (symlink target), `.cursor/mcp.json`, `.devin/mcp_config.json`, `.pi/mcp.json`, `opencode.json`, `.codex/config.toml`, `.vibe/config.toml`",
-        "`.dsh/patches/mcp-code-mode.patch.yml`, `.dsh/SYNC.md:28`, `:55`, `.dsh/README.md:46`, `:121`",
+        "`.claude/mcp.json`, `.mcp.json` (symlink target), `.cursor/mcp.json`, `.removed-cli/mcp_config.json`, `.pi/mcp.json`, `opencode.json`, `.codex/config.toml`, `.vibe/config.toml`",
+        "`.removed-cli/patches/mcp-code-mode.patch.yml`, `.removed-cli/SYNC.md:28`, `:55`, `.removed-cli/README.md:46`, `:121`",
         "`.utcp_config.json` (template count, names, `${VAR}` lines 113, 132, 205, 224-226, 263)",
         "`.skilled/commands/doctor/mcp.md:61`",
         "`.skilled/bin/mcp-code-mode-launcher.cjs:51-53`",
@@ -1749,8 +1749,8 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/findings-registry.json`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-010.md`",
-        "`.claude/mcp.json`, `.mcp.json` (symlink target), `.cursor/mcp.json`, `.devin/mcp_config.json`, `.pi/mcp.json`, `opencode.json`, `.codex/config.toml`, `.vibe/config.toml`",
-        "`.dsh/patches/mcp-code-mode.patch.yml`, `.dsh/SYNC.md:28`, `:55`, `.dsh/README.md:46`, `:121`",
+        "`.claude/mcp.json`, `.mcp.json` (symlink target), `.cursor/mcp.json`, `.removed-cli/mcp_config.json`, `.pi/mcp.json`, `opencode.json`, `.codex/config.toml`, `.vibe/config.toml`",
+        "`.removed-cli/patches/mcp-code-mode.patch.yml`, `.removed-cli/SYNC.md:28`, `:55`, `.removed-cli/README.md:46`, `:121`",
         "`.utcp_config.json` (template count, names, `${VAR}` lines 113, 132, 205, 224-226, 263)",
         "`.skilled/commands/doctor/mcp.md:61`",
         "`.skilled/bin/mcp-code-mode-launcher.cjs:51-53`",
@@ -1766,8 +1766,8 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/findings-registry.json`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-010.md`",
-        "`.claude/mcp.json`, `.mcp.json` (symlink target), `.cursor/mcp.json`, `.devin/mcp_config.json`, `.pi/mcp.json`, `opencode.json`, `.codex/config.toml`, `.vibe/config.toml`",
-        "`.dsh/patches/mcp-code-mode.patch.yml`, `.dsh/SYNC.md:28`, `:55`, `.dsh/README.md:46`, `:121`",
+        "`.claude/mcp.json`, `.mcp.json` (symlink target), `.cursor/mcp.json`, `.removed-cli/mcp_config.json`, `.pi/mcp.json`, `opencode.json`, `.codex/config.toml`, `.vibe/config.toml`",
+        "`.removed-cli/patches/mcp-code-mode.patch.yml`, `.removed-cli/SYNC.md:28`, `:55`, `.removed-cli/README.md:46`, `:121`",
         "`.utcp_config.json` (template count, names, `${VAR}` lines 113, 132, 205, 224-226, 263)",
         "`.skilled/commands/doctor/mcp.md:61`",
         "`.skilled/bin/mcp-code-mode-launcher.cjs:51-53`",
@@ -1783,8 +1783,8 @@
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/findings-registry.json`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-010.md`",
-        "`.claude/mcp.json`, `.mcp.json` (symlink target), `.cursor/mcp.json`, `.devin/mcp_config.json`, `.pi/mcp.json`, `opencode.json`, `.codex/config.toml`, `.vibe/config.toml`",
-        "`.dsh/patches/mcp-code-mode.patch.yml`, `.dsh/SYNC.md:28`, `:55`, `.dsh/README.md:46`, `:121`",
+        "`.claude/mcp.json`, `.mcp.json` (symlink target), `.cursor/mcp.json`, `.removed-cli/mcp_config.json`, `.pi/mcp.json`, `opencode.json`, `.codex/config.toml`, `.vibe/config.toml`",
+        "`.removed-cli/patches/mcp-code-mode.patch.yml`, `.removed-cli/SYNC.md:28`, `:55`, `.removed-cli/README.md:46`, `:121`",
         "`.utcp_config.json` (template count, names, `${VAR}` lines 113, 132, 205, 224-226, 263)",
         "`.skilled/commands/doctor/mcp.md:61`",
         "`.skilled/bin/mcp-code-mode-launcher.cjs:51-53`",
@@ -2023,14 +2023,14 @@
         "`.skilled/skills/*/SKILL.md` — frontmatter `description` for all 15 on-disk directories",
         "`.skilled/skills/local-webflow/SKILL.md:1` (symlink target outside the repo)",
         "`git ls-tree --name-only HEAD .skilled/skills/` and the same command against `v4.0.2.1`",
-        "`git ls-files` for `.devin/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.dsh/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
+        "`git ls-files` for `.removed-cli/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.removed-cli/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
         "`ls -ld` on all six skill-mirror parents plus one entry inside each",
-        "`comm` set difference between `.dsh/skills` entries and tracked skill names"
+        "`comm` set difference between `.removed-cli/skills` entries and tracked skill names"
       ]
     },
     {
-      "id": "finding-15-10-doctor-runtime-mirrors-checks-skill-mirrors-only-for-dsh-and-vibe-and-the-link-f",
-      "text": "**`/doctor:runtime-mirrors` checks skill mirrors only for DSH and Vibe, and the link form is the reason.** Its workflow runs \"runtime command and agent links, the Codex and Pi prompt and agent mirrors, the DSH and Vibe skill, prompt and agent mirrors, the agent roster, the command catalog, and the Codex hook install\" [SOURCE: .skilled/commands/doctor/runtime-mirrors.md:59]. The two runtimes whose skill mirrors it inspects are exactly the two that hold per-entry links and can therefore drift one entry at a time; the four directory-link runtimes cannot partially drift, because a single link either resolves or does not. The README describes the command as checking \"the agent, command, prompt and hook mirrors\" at `README.md:237` and `README.md:1378`, omitting skills. The README is understated rather than wrong, and the accurate rewrite sentence is \"checks every mirror that can drift\" — link form, not surface list, is what decides checkability. [SOURCE: README.md:237] [SOURCE: README.md:1378]",
+      "id": "finding-15-10-doctor-runtime-mirrors-checks-skill-mirrors-only-for-removed-cli-and-vibe-and-the-link-f",
+      "text": "**`/doctor:runtime-mirrors` checks skill mirrors only for removed-cli and Vibe, and the link form is the reason.** Its workflow runs \"runtime command and agent links, the Codex and Pi prompt and agent mirrors, the removed-cli and Vibe skill, prompt and agent mirrors, the agent roster, the command catalog, and the Codex hook install\" [SOURCE: .skilled/commands/doctor/runtime-mirrors.md:59]. The two runtimes whose skill mirrors it inspects are exactly the two that hold per-entry links and can therefore drift one entry at a time; the four directory-link runtimes cannot partially drift, because a single link either resolves or does not. The README describes the command as checking \"the agent, command, prompt and hook mirrors\" at `README.md:237` and `README.md:1378`, omitting skills. The README is understated rather than wrong, and the accurate rewrite sentence is \"checks every mirror that can drift\" — link form, not surface list, is what decides checkability. [SOURCE: README.md:237] [SOURCE: README.md:1378]",
       "addedAtIteration": 15,
       "sources": [
         "`README.md:226`, `README.md:237`, `README.md:799`, `README.md:801`, `README.md:835`, `README.md:857`, `README.md:871`, `README.md:951`, `README.md:1378`, `README.md:1689`",
@@ -2038,14 +2038,14 @@
         "`.skilled/skills/*/SKILL.md` — frontmatter `description` for all 15 on-disk directories",
         "`.skilled/skills/local-webflow/SKILL.md:1` (symlink target outside the repo)",
         "`git ls-tree --name-only HEAD .skilled/skills/` and the same command against `v4.0.2.1`",
-        "`git ls-files` for `.devin/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.dsh/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
+        "`git ls-files` for `.removed-cli/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.removed-cli/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
         "`ls -ld` on all six skill-mirror parents plus one entry inside each",
-        "`comm` set difference between `.dsh/skills` entries and tracked skill names"
+        "`comm` set difference between `.removed-cli/skills` entries and tracked skill names"
       ]
     },
     {
-      "id": "finding-15-6-directory-link-4-runtimes-claude-skills-devin-skills-opencode-skills-and-pi-skil",
-      "text": "**Directory link (4 runtimes):** `.claude/skills`, `.devin/skills`, `.opencode/skills` and `.pi/skills` are each a single tracked symlink to `../.skilled/skills`, one path in the index apiece. All 15 on-disk entries appear through the link, which is why `local-webflow` shows up in all four.",
+      "id": "finding-15-6-directory-link-4-runtimes-claude-skills-removed-cli-skills-opencode-skills-and-pi-skil",
+      "text": "**Directory link (4 runtimes):** `.claude/skills`, `.removed-cli/skills`, `.opencode/skills` and `.pi/skills` are each a single tracked symlink to `../.skilled/skills`, one path in the index apiece. All 15 on-disk entries appear through the link, which is why `local-webflow` shows up in all four.",
       "addedAtIteration": 15,
       "sources": [
         "`README.md:226`, `README.md:237`, `README.md:799`, `README.md:801`, `README.md:835`, `README.md:857`, `README.md:871`, `README.md:951`, `README.md:1378`, `README.md:1689`",
@@ -2053,9 +2053,9 @@
         "`.skilled/skills/*/SKILL.md` — frontmatter `description` for all 15 on-disk directories",
         "`.skilled/skills/local-webflow/SKILL.md:1` (symlink target outside the repo)",
         "`git ls-tree --name-only HEAD .skilled/skills/` and the same command against `v4.0.2.1`",
-        "`git ls-files` for `.devin/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.dsh/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
+        "`git ls-files` for `.removed-cli/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.removed-cli/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
         "`ls -ld` on all six skill-mirror parents plus one entry inside each",
-        "`comm` set difference between `.dsh/skills` entries and tracked skill names"
+        "`comm` set difference between `.removed-cli/skills` entries and tracked skill names"
       ]
     },
     {
@@ -2068,14 +2068,14 @@
         "`.skilled/skills/*/SKILL.md` — frontmatter `description` for all 15 on-disk directories",
         "`.skilled/skills/local-webflow/SKILL.md:1` (symlink target outside the repo)",
         "`git ls-tree --name-only HEAD .skilled/skills/` and the same command against `v4.0.2.1`",
-        "`git ls-files` for `.devin/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.dsh/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
+        "`git ls-files` for `.removed-cli/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.removed-cli/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
         "`ls -ld` on all six skill-mirror parents plus one entry inside each",
-        "`comm` set difference between `.dsh/skills` entries and tracked skill names"
+        "`comm` set difference between `.removed-cli/skills` entries and tracked skill names"
       ]
     },
     {
-      "id": "finding-15-7-flattened-per-entry-links-2-runtimes-dsh-skills-and-vibe-skills-are-real-directo",
-      "text": "**Flattened per-entry links (2 runtimes):** `.dsh/skills` and `.vibe/skills` are real directories holding 55 tracked symlinks each, pointing at `../../.skilled/skills/<name>`. Because they enumerate entries rather than link a directory, the operator `local-webflow` is absent from both.",
+      "id": "finding-15-7-flattened-per-entry-links-2-runtimes-removed-cli-skills-and-vibe-skills-are-real-directo",
+      "text": "**Flattened per-entry links (2 runtimes):** `.removed-cli/skills` and `.vibe/skills` are real directories holding 55 tracked symlinks each, pointing at `../../.skilled/skills/<name>`. Because they enumerate entries rather than link a directory, the operator `local-webflow` is absent from both.",
       "addedAtIteration": 15,
       "sources": [
         "`README.md:226`, `README.md:237`, `README.md:799`, `README.md:801`, `README.md:835`, `README.md:857`, `README.md:871`, `README.md:951`, `README.md:1378`, `README.md:1689`",
@@ -2083,9 +2083,9 @@
         "`.skilled/skills/*/SKILL.md` — frontmatter `description` for all 15 on-disk directories",
         "`.skilled/skills/local-webflow/SKILL.md:1` (symlink target outside the repo)",
         "`git ls-tree --name-only HEAD .skilled/skills/` and the same command against `v4.0.2.1`",
-        "`git ls-files` for `.devin/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.dsh/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
+        "`git ls-files` for `.removed-cli/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.removed-cli/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
         "`ls -ld` on all six skill-mirror parents plus one entry inside each",
-        "`comm` set difference between `.dsh/skills` entries and tracked skill names"
+        "`comm` set difference between `.removed-cli/skills` entries and tracked skill names"
       ]
     },
     {
@@ -2098,9 +2098,9 @@
         "`.skilled/skills/*/SKILL.md` — frontmatter `description` for all 15 on-disk directories",
         "`.skilled/skills/local-webflow/SKILL.md:1` (symlink target outside the repo)",
         "`git ls-tree --name-only HEAD .skilled/skills/` and the same command against `v4.0.2.1`",
-        "`git ls-files` for `.devin/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.dsh/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
+        "`git ls-files` for `.removed-cli/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.removed-cli/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
         "`ls -ld` on all six skill-mirror parents plus one entry inside each",
-        "`comm` set difference between `.dsh/skills` entries and tracked skill names"
+        "`comm` set difference between `.removed-cli/skills` entries and tracked skill names"
       ]
     },
     {
@@ -2113,9 +2113,9 @@
         "`.skilled/skills/*/SKILL.md` — frontmatter `description` for all 15 on-disk directories",
         "`.skilled/skills/local-webflow/SKILL.md:1` (symlink target outside the repo)",
         "`git ls-tree --name-only HEAD .skilled/skills/` and the same command against `v4.0.2.1`",
-        "`git ls-files` for `.devin/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.dsh/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
+        "`git ls-files` for `.removed-cli/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.removed-cli/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
         "`ls -ld` on all six skill-mirror parents plus one entry inside each",
-        "`comm` set difference between `.dsh/skills` entries and tracked skill names"
+        "`comm` set difference between `.removed-cli/skills` entries and tracked skill names"
       ]
     },
     {
@@ -2128,9 +2128,9 @@
         "`.skilled/skills/*/SKILL.md` — frontmatter `description` for all 15 on-disk directories",
         "`.skilled/skills/local-webflow/SKILL.md:1` (symlink target outside the repo)",
         "`git ls-tree --name-only HEAD .skilled/skills/` and the same command against `v4.0.2.1`",
-        "`git ls-files` for `.devin/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.dsh/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
+        "`git ls-files` for `.removed-cli/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.removed-cli/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
         "`ls -ld` on all six skill-mirror parents plus one entry inside each",
-        "`comm` set difference between `.dsh/skills` entries and tracked skill names"
+        "`comm` set difference between `.removed-cli/skills` entries and tracked skill names"
       ]
     },
     {
@@ -2143,9 +2143,9 @@
         "`.skilled/skills/*/SKILL.md` — frontmatter `description` for all 15 on-disk directories",
         "`.skilled/skills/local-webflow/SKILL.md:1` (symlink target outside the repo)",
         "`git ls-tree --name-only HEAD .skilled/skills/` and the same command against `v4.0.2.1`",
-        "`git ls-files` for `.devin/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.dsh/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
+        "`git ls-files` for `.removed-cli/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.removed-cli/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
         "`ls -ld` on all six skill-mirror parents plus one entry inside each",
-        "`comm` set difference between `.dsh/skills` entries and tracked skill names"
+        "`comm` set difference between `.removed-cli/skills` entries and tracked skill names"
       ]
     },
     {
@@ -2158,9 +2158,9 @@
         "`.skilled/skills/*/SKILL.md` — frontmatter `description` for all 15 on-disk directories",
         "`.skilled/skills/local-webflow/SKILL.md:1` (symlink target outside the repo)",
         "`git ls-tree --name-only HEAD .skilled/skills/` and the same command against `v4.0.2.1`",
-        "`git ls-files` for `.devin/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.dsh/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
+        "`git ls-files` for `.removed-cli/skills`, `.claude/skills`, `.opencode/skills`, `.pi/skills`, `.removed-cli/skills`, `.vibe/skills`, `.codex/prompts`, `.cursor/commands`",
         "`ls -ld` on all six skill-mirror parents plus one entry inside each",
-        "`comm` set difference between `.dsh/skills` entries and tracked skill names"
+        "`comm` set difference between `.removed-cli/skills` entries and tracked skill names"
       ]
     },
     {
@@ -2174,7 +2174,7 @@
         "`.skilled/changelog/skilled/v4.0.0.0.md:189`, `:191`",
         "`.skilled/skills/system-cli-orchestration/changelog/v2.0.0.0.md:3`",
         "`.skilled/skills/system-skilled-doctor/references/overlays.md:182`, `:193`",
-        "`.claude`, `.codex`, `.cursor`, `.devin`, `.dsh`, `.opencode`, `.pi`, `.vibe` (git-index tracked-file counts)",
+        "`.claude`, `.codex`, `.cursor`, `.removed-cli`, `.removed-cli`, `.opencode`, `.pi`, `.vibe` (git-index tracked-file counts)",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md:35`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/findings-registry.json` (zero open questions)",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-019.md`"
@@ -2182,7 +2182,7 @@
     },
     {
       "id": "finding-20-3-release-prose-v4-0-2-1-states-the-env-secret-guard-runs-on-claude-code-codex-cur",
-      "text": "Release prose: `v4.0.2.1` states the `env-secret-guard` \"runs on Claude Code, Codex, Cursor, Devin, OpenCode, Pi, DSH and Mistral Vibe\" and that the roster check \"checks all eight folders\". [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:80] [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:355]",
+      "text": "Release prose: `v4.0.2.1` states the `env-secret-guard` \"runs on Claude Code, Codex, Cursor, removed-cli, OpenCode, Pi, removed-cli and Mistral Vibe\" and that the roster check \"checks all eight folders\". [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:80] [SOURCE: .skilled/changelog/skilled/v4.0.2.1.md:355]",
       "addedAtIteration": 20,
       "sources": [
         "`README.md:16`, `:184`",
@@ -2191,7 +2191,7 @@
         "`.skilled/changelog/skilled/v4.0.0.0.md:189`, `:191`",
         "`.skilled/skills/system-cli-orchestration/changelog/v2.0.0.0.md:3`",
         "`.skilled/skills/system-skilled-doctor/references/overlays.md:182`, `:193`",
-        "`.claude`, `.codex`, `.cursor`, `.devin`, `.dsh`, `.opencode`, `.pi`, `.vibe` (git-index tracked-file counts)",
+        "`.claude`, `.codex`, `.cursor`, `.removed-cli`, `.removed-cli`, `.opencode`, `.pi`, `.vibe` (git-index tracked-file counts)",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md:35`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/findings-registry.json` (zero open questions)",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-019.md`"
@@ -2199,7 +2199,7 @@
     },
     {
       "id": "finding-20-4-the-doctor-s-machine-readable-manifest-enumerates-the-same-eight-runtimefolders-",
-      "text": "The doctor's machine-readable manifest enumerates the same eight: `\"runtimeFolders\": [\".claude\", \".codex\", \".cursor\", \".devin\", \".dsh\", \".opencode\", \".pi\", \".vibe\"]`. [SOURCE: .skilled/skills/system-skilled-doctor/references/overlays.md:193]",
+      "text": "The doctor's machine-readable manifest enumerates the same eight: `\"runtimeFolders\": [\".claude\", \".codex\", \".cursor\", \".removed-cli\", \".removed-cli\", \".opencode\", \".pi\", \".vibe\"]`. [SOURCE: .skilled/skills/system-skilled-doctor/references/overlays.md:193]",
       "addedAtIteration": 20,
       "sources": [
         "`README.md:16`, `:184`",
@@ -2208,7 +2208,7 @@
         "`.skilled/changelog/skilled/v4.0.0.0.md:189`, `:191`",
         "`.skilled/skills/system-cli-orchestration/changelog/v2.0.0.0.md:3`",
         "`.skilled/skills/system-skilled-doctor/references/overlays.md:182`, `:193`",
-        "`.claude`, `.codex`, `.cursor`, `.devin`, `.dsh`, `.opencode`, `.pi`, `.vibe` (git-index tracked-file counts)",
+        "`.claude`, `.codex`, `.cursor`, `.removed-cli`, `.removed-cli`, `.opencode`, `.pi`, `.vibe` (git-index tracked-file counts)",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md:35`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/findings-registry.json` (zero open questions)",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-019.md`"
@@ -2216,7 +2216,7 @@
     },
     {
       "id": "finding-20-1-the-tree-eight-tracked-runtime-folders-exist-each-carrying-a-substantial-shipped",
-      "text": "The tree: eight tracked runtime folders exist, each carrying a substantial shipped adapter set — `.claude` 99 tracked files, `.codex` 89, `.cursor` 90, `.devin` 49, `.dsh` 148, `.opencode` 89, `.pi` 183, `.vibe` 203. [SOURCE: .claude] [SOURCE: .codex] [SOURCE: .cursor] [SOURCE: .devin] [SOURCE: .dsh] [SOURCE: .opencode] [SOURCE: .pi] [SOURCE: .vibe]",
+      "text": "The tree: eight tracked runtime folders exist, each carrying a substantial shipped adapter set — `.claude` 99 tracked files, `.codex` 89, `.cursor` 90, `.removed-cli` 49, `.removed-cli` 148, `.opencode` 89, `.pi` 183, `.vibe` 203. [SOURCE: .claude] [SOURCE: .codex] [SOURCE: .cursor] [SOURCE: .removed-cli] [SOURCE: .removed-cli] [SOURCE: .opencode] [SOURCE: .pi] [SOURCE: .vibe]",
       "addedAtIteration": 20,
       "sources": [
         "`README.md:16`, `:184`",
@@ -2225,7 +2225,7 @@
         "`.skilled/changelog/skilled/v4.0.0.0.md:189`, `:191`",
         "`.skilled/skills/system-cli-orchestration/changelog/v2.0.0.0.md:3`",
         "`.skilled/skills/system-skilled-doctor/references/overlays.md:182`, `:193`",
-        "`.claude`, `.codex`, `.cursor`, `.devin`, `.dsh`, `.opencode`, `.pi`, `.vibe` (git-index tracked-file counts)",
+        "`.claude`, `.codex`, `.cursor`, `.removed-cli`, `.removed-cli`, `.opencode`, `.pi`, `.vibe` (git-index tracked-file counts)",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/deep-research-strategy.md:35`",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/findings-registry.json` (zero open questions)",
         "`specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/research/iterations/iteration-019.md`"
@@ -2325,7 +2325,7 @@
     },
     {
       "id": "ruled-out-2cac0a279d5c",
-      "text": "**Re-deriving the six-versus-eight runtime question from the release notes.** The disk directory listing settles it in one call and is the authoritative source; the release narrative only explains when dsh and Vibe were added, which the rewrite does not need.",
+      "text": "**Re-deriving the six-versus-eight runtime question from the release notes.** The disk directory listing settles it in one call and is the authoritative source; the release narrative only explains when removed-cli and Vibe were added, which the rewrite does not need.",
       "contentHash": "2cac0a279d5c",
       "addedAtIteration": 6
     },
@@ -2337,7 +2337,7 @@
     },
     {
       "id": "ruled-out-fc435297bb75",
-      "text": "**Deriving the runtime mapping from the release notes.** The release narrative explains when DSH and Vibe were added; the adapter directories are the authoritative inventory and were listed directly.",
+      "text": "**Deriving the runtime mapping from the release notes.** The release narrative explains when removed-cli and Vibe were added; the adapter directories are the authoritative inventory and were listed directly.",
       "contentHash": "fc435297bb75",
       "addedAtIteration": 7
     },
@@ -2505,7 +2505,7 @@
     },
     {
       "id": "ruled-out-447cfb774cb6",
-      "text": "**A per-mirror `git ls-files` count as the ownership signal for the flat mirrors.** It returns `1` for `.claude/skills`, `.devin/skills`, `.opencode/skills` and `.pi/skills` — not because one file is tracked, but because the tracked path is the *directory symlink itself*. The count was right and its interpretation was wrong; `ls -ld` on the parents is what corrected it. Candidate for reducer promotion: a link-form question needs `ls -ld`, never a file count.",
+      "text": "**A per-mirror `git ls-files` count as the ownership signal for the flat mirrors.** It returns `1` for `.claude/skills`, `.removed-cli/skills`, `.opencode/skills` and `.pi/skills` — not because one file is tracked, but because the tracked path is the *directory symlink itself*. The count was right and its interpretation was wrong; `ls -ld` on the parents is what corrected it. Candidate for reducer promotion: a link-form question needs `ls -ld`, never a file count.",
       "contentHash": "447cfb774cb6",
       "addedAtIteration": 15
     },
@@ -2685,13 +2685,13 @@
     },
     {
       "id": "ruled-out-0eefc31e64ce",
-      "text": "**Treating `README.md:16`'s six-name list as the current roster.** It omits DSH and Mistral Vibe, both shipped and tracked (148 and 203 files).",
+      "text": "**Treating `README.md:16`'s six-name list as the current roster.** It omits removed-cli and Mistral Vibe, both shipped and tracked (148 and 203 files).",
       "contentHash": "0eefc31e64ce",
       "addedAtIteration": 20
     },
     {
       "id": "ruled-out-d2bc7b82eed1",
-      "text": "**Using top-level directory entry counts as a support measure.** `.dsh` has 8 entries and 148 tracked files, `.vibe` 8 entries and 203 tracked files; entry count measures layout, not support.",
+      "text": "**Using top-level directory entry counts as a support measure.** `.removed-cli` has 8 entries and 148 tracked files, `.vibe` 8 entries and 203 tracked files; entry count measures layout, not support.",
       "contentHash": "d2bc7b82eed1",
       "addedAtIteration": 20
     }

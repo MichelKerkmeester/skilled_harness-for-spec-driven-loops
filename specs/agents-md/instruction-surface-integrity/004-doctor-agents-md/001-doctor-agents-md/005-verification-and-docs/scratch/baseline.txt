@@ -153,7 +153,7 @@ $ bash .skilled/commands/doctor/scripts/tests/run-all.sh
 ✔ a real file where a symlink belongs is drift (35.147ms)
 ✔ a missing canonical directory is a checker error, exit 2 (34.657625ms)
 ✔ an unknown argument is a checker error with usage (33.616583ms)
-✔ a broken symlink directly under the devin tree is reported, not a crash (42.846292ms)
+✔ a broken symlink directly under the removed-cli tree is reported, not a crash (42.846292ms)
 ✔ a README beside the authored agents is not an orphan (39.691208ms)
 ✔ an unexpected throw is a checker error with exit 2 and a STATUS line (42.841292ms)
 [agents-md-check] ERROR: the manifest is missing at /var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/agents-md-check-pure-U72uIO/pure/missing.json

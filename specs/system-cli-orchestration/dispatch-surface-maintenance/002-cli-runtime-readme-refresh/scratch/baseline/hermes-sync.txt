@@ -1,5 +1,5 @@
 DRIFT system-cli-orchestration
-DRIFT cli-devin
+DRIFT removed-cli
 DRIFT cli-orca
 DRIFT mcp-tooling
 DRIFT agent-orchestrate

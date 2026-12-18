@@ -283,7 +283,7 @@ session-start-advisories.ts, session-start-context.ts, session-stop-context.ts, 
    Hmm, but that means the guard demands the literal cli- spelling while executorSkill treats aliases... Let me double-check by reading the test at line 500 area, and also look for a test with bare   
    'codex' as the only mention where expected is false (allowed).                                                                                                                                       
                                                                                                                                                                                                         
-   Actually line 432: ['devin -p "task"', 'Use cli-devin. Never use codex.', false] — allowed. That's devin.                                                                                            
+   Actually line 432: ['removed-cli -p "task"', 'Use removed-cli. Never use codex.', false] — allowed. That's removed-cli.                                                                                            
                                                                                                                                                                                                         
    Let me look at more of the test file for the main "authorization" describe block, to see e.g. ['codex exec task', 'codex']. Let me grep for 'Use codex or ^.*'codex',.                               
                                                                                                                                                                                                         

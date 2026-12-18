@@ -13,5 +13,5 @@ CHANGE: <files touched, what changed>
 EVIDENCE: <command proving the change is correct>
 RISK: <what this could break and how you checked>
 
-FINDING devin-04-F7
+FINDING removed-cli-04-F7
 TASK: karabiner.json at the repository ROOT is personal Karabiner-Elements keyboard configuration (macOS shortcut definitions running osascript clipboard commands). It is tracked by git, 5737 bytes, and NOTHING in the repository references it. It does not belong in a shared repository. Do NOT hard-delete it: the operator may still use it locally. Instead: (1) untrack it with `git rm --cached karabiner.json` — this is the ONE permitted git mutation, do not commit; (2) add `karabiner.json` to .gitignore so it cannot return. Leave the file on disk untouched. Verify with `git check-ignore -q karabiner.json` (exit 0 = ignored) and confirm the file still exists on disk.

@@ -45,7 +45,7 @@ INPUTS
 - P/goal.md section 1 (decisions D1 to D7) and section 4 log, P/decision-record.md: the operator decisions in force.
   In particular: "No more behaviour arms" (2026-11-13, relaxed only for one Codex-only arm), research rank 12
   declined (degraded brief stays typed-only, Q026), the Gate 2 clause for a skill-only brief declined, write
-  discipline on Devin and OpenCode belongs to a separate packet, AGENTS.md wording is the operator's to approve,
+  discipline on removed-cli and OpenCode belongs to a separate packet, AGENTS.md wording is the operator's to approve,
   holdout prompt text is never read.
 
 CHECK EACH OF THESE AND REPORT PASS OR FAIL WITH EVIDENCE

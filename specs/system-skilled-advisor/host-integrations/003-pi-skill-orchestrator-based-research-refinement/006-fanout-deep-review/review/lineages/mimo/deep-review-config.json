@@ -15,7 +15,7 @@
     ".skilled/skills/system-spec-kit/runtime/hooks/claude/user-prompt-submit.ts",
     ".skilled/skills/system-spec-kit/runtime/hooks/codex/shared.ts",
     ".skilled/skills/system-spec-kit/runtime/hooks/cursor/shared.ts",
-    ".skilled/skills/system-spec-kit/runtime/hooks/devin/shared.ts",
+    ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/shared.ts",
     ".skilled/skills/system-skill-advisor/runtime/lib/advisor-runtime-values.ts",
     ".skilled/skills/system-skill-advisor/runtime/lib/metrics.ts",
     ".skilled/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts",

@@ -26,8 +26,8 @@
     },
     "executor": {
       "type": "string",
-      "enum": ["cli-devin", "cli-codex", "native-claude"],
-      "description": "CLI binary (or native) that ran this iteration. ADR-001 primary executor is cli-devin."
+      "enum": ["removed-cli", "cli-codex", "native-claude"],
+      "description": "CLI binary (or native) that ran this iteration. ADR-001 primary executor is removed-cli."
     },
     "model": {
       "type": "string",
@@ -41,7 +41,7 @@
     "prompt_framework": {
       "type": "string",
       "enum": ["RCAF", "STAR", "BUILD", "free-form"],
-      "description": "Framework used to compose the dispatch prompt (RCAF default for SWE-1.6 per cli-devin/SKILL.md)"
+      "description": "Framework used to compose the dispatch prompt (RCAF default for SWE-1.6 per removed-cli/SKILL.md)"
     },
     "started_at": {
       "type": "string",
@@ -121,7 +121,7 @@
   "examples": [
     {
       "iteration": 1,
-      "executor": "cli-devin",
+      "executor": "removed-cli",
       "model": "swe-1.6",
       "iter_role": "breadth",
       "prompt_framework": "RCAF",
@@ -156,7 +156,7 @@
     },
     {
       "iteration": 7,
-      "executor": "cli-devin",
+      "executor": "removed-cli",
       "model": "swe-1.6",
       "iter_role": "adjudication",
       "prompt_framework": "RCAF",

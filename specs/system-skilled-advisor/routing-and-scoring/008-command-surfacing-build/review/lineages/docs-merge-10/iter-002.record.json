@@ -60,9 +60,9 @@
         "evidence": [
           ".skilled/skills/system-skill-advisor/hooks/vibe/prompt-advisor.mjs:1-40",
           ".skilled/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:1-30",
-          ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:1-30"
+          ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:1-30"
         ],
-        "summary": "Vibe, Pi and DSH adapters all resolve the shared advisor handler; the coverage defect is documentation only."
+        "summary": "Vibe, Pi and removed-cli adapters all resolve the shared advisor handler; the coverage defect is documentation only."
       },
       {
         "protocolId": "skill_agent",

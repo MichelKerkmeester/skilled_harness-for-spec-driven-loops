@@ -21,7 +21,7 @@
   "ruledOut": [
     "File the checklist severity assignments as conflicting with the core - checklists assign rules, the core defines tiers",
     "File the .claude fork as drift - dialect and path constants only",
-    "Chase .devin/agents/review.md - runtime-mirror coverage is phase 007's operator decision"
+    "Chase .removed-cli/agents/review.md - runtime-mirror coverage is phase 007's operator decision"
   ],
   "toolsUsed": ["read", "rg", "bash", "diff"],
   "sourcesQueried": [

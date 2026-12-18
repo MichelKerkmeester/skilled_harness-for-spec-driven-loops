@@ -3,7 +3,7 @@ Phase 006 verification evidence, run 2026-11-13 from the worktree root.
 T024 manifest: `agents-md-manifest.cjs --write` exit 0, `--check` printed
   PASS: 44 sections, 31 pins, derived matches AGENTS.md
   Budget: 16092 / 16384 bytes to the last anchor, 27575 / 32768 bytes total, 21 history bodies
-T025 Cursor rule: sync exit 0, `--check` exit 0 ("PASS: 1 instruction files carry the root Gate 1 and Gate 2 pointers"),
+T025 removed-cli: sync exit 0, `--check` exit 0 ("PASS: 1 instruction files carry the root Gate 1 and Gate 2 pointers"),
   "Command in the brief" count 1, "skill-advisor.cjs advisor_recommend" count 1 in .cursor/rules/skill-routing.md
 T027 agents-md check (scratch/after-check.txt): STATUS=OK rows=12 findings=0 unknown=0, A4 44 current, A5 31/31 pins hold,
   A6 16092 of 16384, A10 6/6 copies as expected
@@ -35,5 +35,5 @@ T034 scope and hygiene: the added-line scan for REQ-0, T0nn, specs/ and ADR- in 
   2. tests/command-brief-golden.vitest.ts and tests/command-offer.vitest.ts belong to phase 005 (re-pin task) and
      phase 010, not to this phase.
 Floors after the change: scorer [159,50,20,5], policy rollup {"ask":17,"run":7,"start":20}.
-Earlier amendments already in tasks.md: T005 (DSH on unless the flag is false), T014 (mutating class in COMMAND_ROWS),
+Earlier amendments already in tasks.md: T005 (removed-cli on unless the flag is false), T014 (mutating class in COMMAND_ROWS),
 create.sh numbering fix 6 to 7 for the goal lines.

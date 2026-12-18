@@ -18,5 +18,5 @@ CHANGE: <files touched, what changed>
 EVIDENCE: <command proving the change is correct>
 RISK: <what this could break and how you checked>
 
-FINDING devin-04-F13
+FINDING removed-cli-04-F13
 TASK: Remove exactly the 4 duplicate lines in .gitignore. Each of these paths appears twice: .opencode/specs/barter, .claude/specs/barter, .codex/specs/barter, .agents/specs/barter. Keep the FIRST occurrence of each, delete the SECOND. Change nothing else in .gitignore. Verify with: for p in .opencode/specs/barter .claude/specs/barter .codex/specs/barter .agents/specs/barter; do grep -c "^${p}$" .gitignore; done  -> each must print 1.

@@ -473,8 +473,8 @@ const SPECKIT_STATE_ENV_BY_KIND = {
   'cli-codex': 'SPECKIT_CODEX_STATE_DIR',
   'cli-claude-code': 'SPECKIT_CLAUDE_CODE_STATE_DIR',
   'cli-opencode': 'SPECKIT_OPENCODE_STATE_DIR',
-  'cli-cursor': 'SPECKIT_CURSOR_STATE_DIR',
-  'cli-devin': 'SPECKIT_DEVIN_STATE_DIR',
+  'removed-cli': 'SPECKIT_CURSOR_STATE_DIR',
+  'removed-cli': 'SPECKIT_DEVIN_STATE_DIR',
   'cli-pi': 'SPECKIT_PI_STATE_DIR',
   'cli-hermes': 'SPECKIT_HERMES_STATE_DIR',
 };
@@ -1434,7 +1434,7 @@ function buildLoopPrompt(loopType, specFolder, lineageDir, sessionId, lineage, r
         `Perform each iteration yourself in THIS session — read the sources, then write the iteration`,
         `file, its delta, the state record, and the synthesis directly into the lineage directory below.`,
         `NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no`,
-        `'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.`,
+        `'opencode run', no 'removed-cli', no 'removed-cli', no 'pi', no 'claude', no Task/agent dispatch.`,
         `The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this`,
         `process: treat them as done and run the iteration inline. A nested dispatch is a failure of`,
         `this lineage, not a way to run it.`,
@@ -2187,7 +2187,7 @@ function buildNativeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPer
 // reach here — and no xhigh on the first two. Its xhigh ceiling is real but Cline-only, and the
 // Cline route is direct-dispatch with its own tier map, so it never arrives here.
 //
-// Gemini 3.7 Flash tops at `high` (no `max`) and is intentionally not matched; the devin
+// Gemini 3.7 Flash tops at `high` (no `max`) and is intentionally not matched; the removed-cli
 // `-max` uid bakes the tier into the id and is not matched. Duplicated as a plain function
 // so the pin lands inside the synchronous command builders below.
 function isFlashMaxPinnedModel(model) {
@@ -2254,7 +2254,7 @@ function buildOpencodeLineageCommand(lineage, prompt, resolvedSandbox, resolvedP
 // Sorted alphabetically, not grouped by family. Grok 4.6 joined alongside
 // Grok 4.5 (2026-08-12) — both versions are live and dispatchable on Cursor.
 // GPT-5.6 Luna Max (gpt-5.6-luna-max, gpt-5.6-luna-max-fast) joined 2026-08-14,
-// list-verified via `cursor-agent --list-models` (not dispatch-tested).
+// list-verified via `removed-cli --list-models` (not dispatch-tested).
 // Gemini 3.8 Flash High (gemini-3.8-flash-high) replaced the 3.7 tier on 2026-09-04; the first
 // Gemini id in the curated Cursor scope — list-verified and dispatch-tested.
 const CURSOR_ALLOWED_MODELS = new Set([
@@ -2321,26 +2321,26 @@ const PI_DEFAULT_MODEL = 'deepseek-v4.1-flash';
 
 function buildCursorLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermission, options) {
   if (!isCursorBinaryAvailable(options.env || process.env)) {
-    throw inputError('cli-cursor executor unavailable: command -v cursor-agent failed');
+    throw inputError('removed-cli executor unavailable: command -v removed-cli failed');
   }
   const webSearch = effectiveWebSearchPolicy(lineage);
   const model = lineage.model || CURSOR_DEFAULT_MODEL;
   if (!CURSOR_ALLOWED_MODELS.has(model)) {
     throw inputError(
-      `cli-cursor model '${model}' is not in the enforced allowlist: ${[...CURSOR_ALLOWED_MODELS].join(', ')}`,
+      `removed-cli model '${model}' is not in the enforced allowlist: ${[...CURSOR_ALLOWED_MODELS].join(', ')}`,
     );
   }
   // Cursor has no --reasoning-effort flag and rejects the parameterized
   // model[effort=...] bracket outright ("Cannot use this model", live-verified
-  // 2026-07-24 against cursor-agent 2026.07.23-e383d2b) — effort tiers are baked
+  // 2026-07-24 against removed-cli 2026.07.23-e383d2b) — effort tiers are baked
   // into the model id itself (e.g. gpt-5.2-high), so reasoningEffort is never
   // forwarded here (also unsupported at the executor-config.ts flag-support
   // layer). The sandbox->flag mapping below is grounded in the installed
-  // cursor-agent's live headless behavior and is kept independent of
+  // removed-cli's live headless behavior and is kept independent of
   // resolveCursorApprovalMode() in executor-config.ts (matching how the
   // codex/opencode adapters above derive their own kind-specific flags from
   // resolvedSandbox rather than calling a shared resolver). In -p
-  // (non-interactive) mode cursor-agent can use every tool (write + shell) and,
+  // (non-interactive) mode removed-cli can use every tool (write + shell) and,
   // in an untrusted directory, refuses to run any tool unless a trust flag is
   // passed. read-only uses --mode plan (Cursor's read-only/planning mode: file
   // reads allowed, edits and shell writes blocked) plus --trust to clear that
@@ -2382,7 +2382,7 @@ function buildCursorLineageCommand(lineage, prompt, resolvedSandbox, resolvedPer
       || (currentUid !== null && neutralStat.uid !== currentUid)
       || fs.existsSync(path.join(neutralWorkspace, '.cursor'))
     ) {
-      throw inputError(`cli-cursor neutral workspace '${neutralWorkspace}' is not a safe owner-owned empty directory`);
+      throw inputError(`removed-cli neutral workspace '${neutralWorkspace}' is not a safe owner-owned empty directory`);
     }
     const repoRoot = (options && options.readRoot) || (options && options.cwd) || process.cwd();
     args.push('--mode', 'plan', '--trust', '--workspace', neutralWorkspace, '--add-dir', repoRoot);
@@ -2391,12 +2391,12 @@ function buildCursorLineageCommand(lineage, prompt, resolvedSandbox, resolvedPer
   }
   return finalizeLineageCommand({
     kind: lineage.kind,
-    command: 'cursor-agent',
+    command: 'removed-cli',
     args,
     input: undefined,
     prompt,
     promptArgIndexes: [1],
-    executableVersion: resolveExecutableVersion('cursor-agent', options),
+    executableVersion: resolveExecutableVersion('removed-cli', options),
     model,
     reasoningEffort: null,
     serviceTier: null,
@@ -2410,12 +2410,12 @@ function buildCursorLineageCommand(lineage, prompt, resolvedSandbox, resolvedPer
 // literal for the same reason CURSOR_ALLOWED_MODELS is: buildDevinLineageCommand
 // stays synchronous and directly unit-testable.
 // Sorted alphabetically, not grouped by family. Grok 4.6 joined alongside
-// Grok 4.5 (2026-08-12) — both versions are live and dispatchable on Devin.
+// Grok 4.5 (2026-08-12) — both versions are live and dispatchable on removed-cli.
 // DeepSeek max tiers (deepseek-v4-flash-max, deepseek-v4-pro-max) and the first
 // GPT-5.6 persona uids (gpt-5-6-luna-max, gpt-5-6-luna-max-priority; -priority
-// is Devin's Fast variant) joined 2026-08-14, list-verified via `devin models
+// is removed-cli's Fast variant) joined 2026-08-14, list-verified via `removed-cli models
 // list` (not dispatch-tested). Gemini 3.8 Flash High was retired from this
-// scope on 2026-09-06: Devin bills it at twice the 3.7 rate and one research
+// scope on 2026-09-06: removed-cli bills it at twice the 3.7 rate and one research
 // pass exhausted the daily quota; it remains reachable through cursor only.
 // The three SWE-2 effort ids joined 2026-09-12. Cognition had already repointed
 // the bare `swe` alias to that family, so the default was reaching SWE-2 before
@@ -2447,23 +2447,23 @@ const DEVIN_DEFAULT_MODEL = 'swe-2-max';
 
 function buildDevinLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermission, options) {
   if (!isDevinBinaryAvailable(options.env || process.env)) {
-    throw inputError('cli-devin executor unavailable: command -v devin failed');
+    throw inputError('removed-cli executor unavailable: command -v removed-cli failed');
   }
   const webSearch = effectiveWebSearchPolicy(lineage);
   const model = lineage.model || DEVIN_DEFAULT_MODEL;
   if (!DEVIN_ALLOWED_MODELS.has(model)) {
     throw inputError(
-      `cli-devin model '${model}' is not in the enforced allowlist: ${[...DEVIN_ALLOWED_MODELS].join(', ')}`,
+      `removed-cli model '${model}' is not in the enforced allowlist: ${[...DEVIN_ALLOWED_MODELS].join(', ')}`,
     );
   }
-  // Devin has no --reasoning-effort and no service-tier flag: both the thinking
+  // removed-cli has no --reasoning-effort and no service-tier flag: both the thinking
   // tier and priority routing are encoded in the model uid itself (`glm-5-2` vs
   // `glm-5-2-max`, `gpt-5-6-sol-high` vs `gpt-5-6-sol-high-priority`), so
   // reasoningEffort/serviceTier are never forwarded here — matching the
   // flag-support declaration in executor-config.ts.
   //
   // Permission mapping, grounded in the live headless behavior of the installed
-  // devin CLI. Its --sandbox flag forces an "autonomous" permission mode that
+  // removed-cli CLI. Its --sandbox flag forces an "autonomous" permission mode that
   // IGNORES --permission-mode dangerous and, in non-interactive print mode, rejects
   // every write tool call (there is no one to confirm with). A leaf that must write
   // therefore cannot be given --sandbox. Confinement for write-lineages comes from
@@ -2472,7 +2472,7 @@ function buildDevinLineageCommand(lineage, prompt, resolvedSandbox, resolvedPerm
   // it leaves the bytes in place unless the run opts into restoring, because a path it
   // cannot attribute may belong to a concurrent writer. So the confinement here is
   // after the fact and reported, never prevented. So:
-  //   - read-only uses "auto" WITHOUT --sandbox: non-interactive devin auto-approves
+  //   - read-only uses "auto" WITHOUT --sandbox: non-interactive removed-cli auto-approves
   //     native file reads while rejecting shell/exec and write tools, giving genuine
   //     read-only. --sandbox must NOT be added here.
   //   - workspace-write uses "dangerous" WITHOUT --sandbox: writes must be
@@ -2484,21 +2484,21 @@ function buildDevinLineageCommand(lineage, prompt, resolvedSandbox, resolvedPerm
     args.push('--permission-mode', 'auto');
   } else {
     // workspace-write and danger-full-access both need auto-approved writes, which
-    // the current devin CLI only grants without --sandbox.
+    // the current removed-cli CLI only grants without --sandbox.
     args.push('--permission-mode', 'dangerous');
   }
   // Non-interactive print mode cannot answer the workspace-trust prompt the current
-  // devin CLI shows in untrusted dirs, so fresh dispatch directories otherwise fail
+  // removed-cli CLI shows in untrusted dirs, so fresh dispatch directories otherwise fail
   // closed (the leaf explores then exits without producing its artifact).
   args.push('--respect-workspace-trust', 'false');
   return finalizeLineageCommand({
     kind: lineage.kind,
-    command: 'devin',
+    command: 'removed-cli',
     args,
     input: undefined,
     prompt,
     promptArgIndexes: [1],
-    executableVersion: resolveExecutableVersion('devin', options),
+    executableVersion: resolveExecutableVersion('removed-cli', options),
     model,
     reasoningEffort: null,
     serviceTier: null,
@@ -2763,8 +2763,8 @@ const LINEAGE_COMMAND_ADAPTERS = Object.freeze({
   'cli-codex': buildCodexLineageCommand,
   'cli-claude-code': buildClaudeLineageCommand,
   'cli-opencode': buildOpencodeLineageCommand,
-  'cli-cursor': buildCursorLineageCommand,
-  'cli-devin': buildDevinLineageCommand,
+  'removed-cli': buildCursorLineageCommand,
+  'removed-cli': buildDevinLineageCommand,
   'cli-pi': buildPiLineageCommand,
   'cli-hermes': buildHermesLineageCommand,
 });
@@ -2808,23 +2808,23 @@ function isOpencodeBinaryAvailable(env = process.env) {
   return result.status === 0;
 }
 
-// `cursor-agent -p` exits 0 even on an auth failure, so this PATH preflight is
+// `removed-cli -p` exits 0 even on an auth failure, so this PATH preflight is
 // the only availability signal buildCursorLineageCommand may use — never the
 // dispatch exit code.
 function isCursorBinaryAvailable(env = process.env) {
-  const result = spawnSync('/bin/sh', ['-c', 'command -v cursor-agent >/dev/null 2>&1'], {
+  const result = spawnSync('/bin/sh', ['-c', 'command -v removed-cli >/dev/null 2>&1'], {
     env,
     stdio: 'ignore',
   });
   return result.status === 0;
 }
 
-// PATH preflight only. Devin auth lives in a credentials file rather than the
+// PATH preflight only. removed-cli auth lives in a credentials file rather than the
 // environment, so an authenticated shell and an unauthenticated one look
-// identical here — `devin auth status` is the operator-facing check, not
+// identical here — `removed-cli auth status` is the operator-facing check, not
 // something this builder can meaningfully gate on.
 function isDevinBinaryAvailable(env = process.env) {
-  const result = spawnSync('/bin/sh', ['-c', 'command -v devin >/dev/null 2>&1'], {
+  const result = spawnSync('/bin/sh', ['-c', 'command -v removed-cli >/dev/null 2>&1'], {
     env,
     stdio: 'ignore',
   });

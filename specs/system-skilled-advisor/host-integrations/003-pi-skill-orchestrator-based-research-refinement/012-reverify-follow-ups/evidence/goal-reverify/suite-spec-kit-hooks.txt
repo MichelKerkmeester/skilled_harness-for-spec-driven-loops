@@ -7,7 +7,7 @@
      ✓ claude fails open on malformed and timed-out advisor children  2595ms
      ✓ codex fails open on malformed and timed-out advisor children  2660ms
      ✓ cursor fails open on malformed and timed-out advisor children  2663ms
-     ✓ devin fails open on malformed and timed-out advisor children  2667ms
+     ✓ removed-cli fails open on malformed and timed-out advisor children  2667ms
  ✓ runtime/tests/user-prompt-submit-shim.vitest.ts (8 tests) 5390ms
      ✓ lets a slow child finish within the shim timeout  2288ms
      ✓ clamps an operator budget to the kill deadline  2370ms

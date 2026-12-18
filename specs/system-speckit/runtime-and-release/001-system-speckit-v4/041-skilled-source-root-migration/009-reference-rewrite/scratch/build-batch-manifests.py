@@ -124,7 +124,7 @@ def group_of(path):
         return f'{kind}:{parts[1]}'
     if parts[0] == '.claude' and len(parts) > 1 and parts[1] == 'agents':
         return 'agents'
-    if parts[0] in ('.claude', '.codex', '.cursor', '.devin', '.hermes', '.pi'):
+    if parts[0] in ('.claude', '.codex', '.cursor', '.removed-cli', '.hermes', '.pi'):
         return 'runtime-files'
     return f'{kind}:root'
 

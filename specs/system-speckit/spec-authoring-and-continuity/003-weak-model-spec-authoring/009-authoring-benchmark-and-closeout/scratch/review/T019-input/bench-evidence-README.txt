@@ -1,4 +1,4 @@
-final-run-N/{spec,plan,tasks}.txt: copies of the three final run packets (cli-devin swe-2-max, phase 009), renamed from .md so no doc validator or index treats them as packet docs. Line numbers are unchanged.
+final-run-N/{spec,plan,tasks}.txt: copies of the three final run packets (removed-cli swe-2-max, phase 009), renamed from .md so no doc validator or index treats them as packet docs. Line numbers are unchanged.
 baseline-run-N/tasks.txt: copy of tasks.md from each of the three baseline run packets (phase 001 baseline-swe-l3).
 Checked before copying: grep for /Users/, /home/, /private/tmp, key, token, secret and password found only the template checklist wording 'No hardcoded secrets' (CHK-030); no credential and no absolute path.
 sha256:

@@ -1,9 +1,9 @@
-# child: cli-devin
+# child: removed-cli
 # command: pi -p --offline --model llmgateway/glm-5.3-flash --thinking max <prompt>
 # model: glm-5.3-flash  effort: high  sandbox: workspace-write
 # invocationFingerprint: inv:2cbde621ad331f22c44db503c43b41dbb3d225af5a35c8c0d9980f9b4aefd4bf
 # executableVersion: sha256:a7c29b72044cb7e03b026424b59a177133ae95dbbd7d12f9421be811e8e2eeac
-# promptPath: specs/system-cli-orchestration/075-cli-runtime-readme-refresh/scratch/prompts/devin.md
+# promptPath: specs/system-cli-orchestration/075-cli-runtime-readme-refresh/scratch/prompts/removed-cli.md
 # timeoutMs: 1500000  durationMs: 271996  timedOut: false
 # exitStatus: 0  signal: null
 # stdoutBytes: 2445  stderrBytes: 0
@@ -17,12 +17,12 @@ All three verification gates pass:
 
 ```text
 BINDING: command=/create:readme
-BINDING: target=.skilled/skills/system-cli-orchestration/cli-devin/README.md
-BINDING: output=.skilled/skills/system-cli-orchestration/cli-devin/README.md
+BINDING: target=.skilled/skills/system-cli-orchestration/removed-cli/README.md
+BINDING: output=.skilled/skills/system-cli-orchestration/removed-cli/README.md
 BINDING: template=.skilled/skills/sk-doc/sk-create-readme/assets/readme-template.md
 BINDING: mode=AUTONOMOUS
 BINDING: specFolder=specs/system-cli-orchestration/075-cli-runtime-readme-refresh
-STATUS=OK PATH=.skilled/skills/system-cli-orchestration/cli-devin/README.md
+STATUS=OK PATH=.skilled/skills/system-cli-orchestration/removed-cli/README.md
 DQI=95
 TEMPLATE=.skilled/skills/sk-doc/sk-create-readme/assets/readme-template.md
 CHECKS=validate_document.py(VALID, 0 issues, exit 0), grep '^## '(1..10 sequential, no gaps), git diff --stat + full diff read(41+/5-, deletions are the five renumbered H2s only), all required file names spelled exactly and present in tree and table
@@ -31,7 +31,7 @@ SECTIONS=1. AT A GLANCE, 2. OVERVIEW, 3. QUICK START, 4. HOW IT WORKS, 5. STRUCT
 LINES=41 added / 5 removed
 ```
 
-One file written: `.skilled/skills/system-cli-orchestration/cli-devin/README.md` (dirty, uncommitted). The operator's next step, if any: commit it.
+One file written: `.skilled/skills/system-cli-orchestration/removed-cli/README.md` (dirty, uncommitted). The operator's next step, if any: commit it.
 
 
 ────── STDERR ──────

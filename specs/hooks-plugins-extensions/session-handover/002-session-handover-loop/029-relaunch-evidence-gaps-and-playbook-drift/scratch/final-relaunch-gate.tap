@@ -3065,8 +3065,8 @@ ok 511 - resolveGoalPacket reads the pi goal record
   duration_ms: 3.163958
   type: 'test'
   ...
-# Subtest: resolveGoalPacket reads the devin goal record
-ok 512 - resolveGoalPacket reads the devin goal record
+# Subtest: resolveGoalPacket reads the removed-cli goal record
+ok 512 - resolveGoalPacket reads the removed-cli goal record
   ---
   duration_ms: 2.795666
   type: 'test'
@@ -3695,8 +3695,8 @@ ok 616 - prepare records the pi sender's goal packet in the note
   duration_ms: 36.683875
   type: 'test'
   ...
-# Subtest: prepare records the devin sender's goal packet in the note
-ok 617 - prepare records the devin sender's goal packet in the note
+# Subtest: prepare records the removed-cli sender's goal packet in the note
+ok 617 - prepare records the removed-cli sender's goal packet in the note
   ---
   duration_ms: 39.843041
   type: 'test'
@@ -3785,8 +3785,8 @@ ok 631 - keep records the pi sender's goal packet in the note
   duration_ms: 36.568458
   type: 'test'
   ...
-# Subtest: keep records the devin sender's goal packet in the note
-ok 632 - keep records the devin sender's goal packet in the note
+# Subtest: keep records the removed-cli sender's goal packet in the note
+ok 632 - keep records the removed-cli sender's goal packet in the note
   ---
   duration_ms: 37.637875
   type: 'test'
@@ -4007,8 +4007,8 @@ ok 668 - second invocation uses only the seed and name, recorded cwd, and the sa
   duration_ms: 784.755334
   type: 'test'
   ...
-# Subtest: devin runtime dispatch does not fall through to claude
-ok 669 - devin runtime dispatch does not fall through to claude
+# Subtest: removed-cli runtime dispatch does not fall through to claude
+ok 669 - removed-cli runtime dispatch does not fall through to claude
   ---
   duration_ms: 212.777375
   type: 'test'
@@ -4331,8 +4331,8 @@ ok 722 - declined relaunch prints the hermes manual claim command
   duration_ms: 188.828458
   type: 'test'
   ...
-# Subtest: declined relaunch prints the devin manual claim command
-ok 723 - declined relaunch prints the devin manual claim command
+# Subtest: declined relaunch prints the removed-cli manual claim command
+ok 723 - declined relaunch prints the removed-cli manual claim command
   ---
   duration_ms: 185.698833
   type: 'test'
@@ -4565,8 +4565,8 @@ ok 761 - hermes carries model and seed without resume options
   duration_ms: 5008.08225
   type: 'test'
   ...
-# Subtest: devin carries model and seed without resume options
-ok 762 - devin carries model and seed without resume options
+# Subtest: removed-cli carries model and seed without resume options
+ok 762 - removed-cli carries model and seed without resume options
   ---
   duration_ms: 1663.818875
   type: 'test'
@@ -4631,20 +4631,20 @@ ok 772 - cursor manual command reruns the runtime with the relaunch seed form
   duration_ms: 340.575958
   type: 'test'
   ...
-# Subtest: devin command-only launch relaunches the bare seed from the recorded cwd
-ok 773 - devin command-only launch relaunches the bare seed from the recorded cwd
+# Subtest: removed-cli command-only launch relaunches the bare seed from the recorded cwd
+ok 773 - removed-cli command-only launch relaunches the bare seed from the recorded cwd
   ---
   duration_ms: 1700.396416
   type: 'test'
   ...
-# Subtest: devin command-only declines print the manual command and never relaunch
-ok 774 - devin command-only declines print the manual command and never relaunch
+# Subtest: removed-cli command-only declines print the manual command and never relaunch
+ok 774 - removed-cli command-only declines print the manual command and never relaunch
   ---
   duration_ms: 906.130125
   type: 'test'
   ...
-# Subtest: devin manual command reruns the runtime with the relaunch seed form
-ok 775 - devin manual command reruns the runtime with the relaunch seed form
+# Subtest: removed-cli manual command reruns the runtime with the relaunch seed form
+ok 775 - removed-cli manual command reruns the runtime with the relaunch seed form
   ---
   duration_ms: 323.179167
   type: 'test'

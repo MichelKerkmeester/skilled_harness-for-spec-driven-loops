@@ -1,6 +1,6 @@
 {
   "iteration": 1,
-  "executor": "cli-devin",
+  "executor": "removed-cli",
   "model": "swe-1.6",
   "prompt_framework": "RCAF",
   "started_at": "2026-05-23T17:17:45Z",
@@ -127,5 +127,5 @@
     "p2_count": 2,
     "duplicates_with_prior_iters": 0
   },
-  "notes": "First iteration of phase-5 deep-research loop. RQ scoped to documentation-code drift in scripts/reduce-state.cjs. Surfaced 8 substantive drift gaps, all novel against spec.md and audit-findings.jsonl. cli-devin SWE-1.6 wall-clock 93 seconds. Recipe strip-down (verification_enabled / bayesian_scoring_enabled / fallback_chain removed \u2014 devin binary v2026.5.6 rejects custom contract fields; sequential_thinking enforced via user-scope MCP + system_instructions mandate)."
+  "notes": "First iteration of phase-5 deep-research loop. RQ scoped to documentation-code drift in scripts/reduce-state.cjs. Surfaced 8 substantive drift gaps, all novel against spec.md and audit-findings.jsonl. removed-cli SWE-1.6 wall-clock 93 seconds. Recipe strip-down (verification_enabled / bayesian_scoring_enabled / fallback_chain removed \u2014 removed-cli binary v2026.5.6 rejects custom contract fields; sequential_thinking enforced via user-scope MCP + system_instructions mandate)."
 }

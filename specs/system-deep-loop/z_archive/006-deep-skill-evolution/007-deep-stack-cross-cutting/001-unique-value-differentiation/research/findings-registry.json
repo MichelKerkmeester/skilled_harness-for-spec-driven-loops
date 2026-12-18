@@ -34,7 +34,7 @@
       "fingerprint": "contract-surface:deep-review:executor-kinds-6",
       "severity": "info",
       "title": "Input shape supports 6 executor kinds with optional model/reasoning/service-tier configuration",
-      "evidence": "The Consolidated Setup Prompt at lines 197-204 and the Default Resolution Table at lines 107-111 document 6 executor kinds: native, cli-codex, cli-gemini, cli-claude-code, cli-opencode, and cli-devin. Optional configuration includes executor_model, executor_reasoning, executor_service_tier, and executor_timeout. The executor config is stored under config.executor.* in deep-review-config.json.",
+      "evidence": "The Consolidated Setup Prompt at lines 197-204 and the Default Resolution Table at lines 107-111 document 6 executor kinds: native, cli-codex, cli-gemini, cli-claude-code, cli-opencode, and removed-cli. Optional configuration includes executor_model, executor_reasoning, executor_service_tier, and executor_timeout. The executor config is stored under config.executor.* in deep-review-config.json.",
       "source": ".opencode/commands/deep/start-review-loop.md:107-111, 197-204"
     },
     {
@@ -178,7 +178,7 @@
       "fingerprint": "contract-surface:deep-research:executor-kinds-6",
       "severity": "info",
       "title": "Input shape supports 6 executor kinds with optional model/reasoning/service-tier configuration",
-      "evidence": "The Default Resolution Table at lines 98-102 and the consolidated setup prompt at lines 173-179 document 6 executor kinds: native, cli-codex, cli-gemini, cli-claude-code, cli-opencode, and cli-devin. Optional configuration includes executor_model, executor_reasoning, executor_service_tier, and executor_timeout. This matches deep-review's executor configuration.",
+      "evidence": "The Default Resolution Table at lines 98-102 and the consolidated setup prompt at lines 173-179 document 6 executor kinds: native, cli-codex, cli-gemini, cli-claude-code, cli-opencode, and removed-cli. Optional configuration includes executor_model, executor_reasoning, executor_service_tier, and executor_timeout. This matches deep-review's executor configuration.",
       "source": ".opencode/commands/deep/start-research-loop.md:98-102, 173-179"
     },
     {
@@ -322,7 +322,7 @@
       "fingerprint": "contract-surface:deep-council:executor-kinds-6",
       "severity": "info",
       "title": "Input shape supports 6 executor kinds (PROPOSED, inferred from current sk-ai-council)",
-      "evidence": "Current sk-ai-council SKILL.md lines 18-25 document in-CLI and external-CLI dispatch modes, with external-CLI dispatch invoked via cli-* skill family (cli-claude-code, cli-codex, cli-opencode). Packet 129 spec.md line 89 proposes keeping the one-CLI-per-round invariant in deep mode. This implies deep-council would support the same 6 executor kinds as deep-review and deep-research (native, cli-codex, cli-gemini, cli-claude-code, cli-opencode, cli-devin) but with the constraint that all seats within one round must use the same CLI.",
+      "evidence": "Current sk-ai-council SKILL.md lines 18-25 document in-CLI and external-CLI dispatch modes, with external-CLI dispatch invoked via cli-* skill family (cli-claude-code, cli-codex, cli-opencode). Packet 129 spec.md line 89 proposes keeping the one-CLI-per-round invariant in deep mode. This implies deep-council would support the same 6 executor kinds as deep-review and deep-research (native, cli-codex, cli-gemini, cli-claude-code, cli-opencode, removed-cli) but with the constraint that all seats within one round must use the same CLI.",
       "source": ".opencode/skills/sk-ai-council/SKILL.md:18-25; .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/spec.md:89"
     },
     {
@@ -511,7 +511,7 @@
       "fingerprint": "use-case-overlap:executor-config:flag-set-overlap",
       "severity": "helpful",
       "title": "Executor-config flag set overlap",
-      "evidence": "All three skills accept the same executor configuration flags: --executor, --model, --reasoning-effort, --service-tier, --executor-timeout. All three support the same 6 executor kinds: native, cli-codex, cli-gemini, cli-claude-code, cli-opencode, cli-devin. This overlap is HELPFUL because it provides a consistent executor configuration surface across the deep-* family, reducing operator cognitive load. The overlap is not confusing because the executor contract is shared via deep-loop-runtime's executor-config.ts.",
+      "evidence": "All three skills accept the same executor configuration flags: --executor, --model, --reasoning-effort, --service-tier, --executor-timeout. All three support the same 6 executor kinds: native, cli-codex, cli-gemini, cli-claude-code, cli-opencode, removed-cli. This overlap is HELPFUL because it provides a consistent executor configuration surface across the deep-* family, reducing operator cognitive load. The overlap is not confusing because the executor contract is shared via deep-loop-runtime's executor-config.ts.",
       "source": ".opencode/commands/deep/start-review-loop.md:137-142; .opencode/commands/deep/start-research-loop.md:124-129; iter-001 F4; iter-002 F20; iter-003 F36"
     },
     {
@@ -824,7 +824,7 @@
       "fingerprint": "cost-latency:executor-cost:swe-1.6-free-vs-paid",
       "severity": "info",
       "title": "SWE-1.6 is free tier; other executors burn paid quota pools",
-      "evidence": "Model profiles show swe-1.6 uses 'cognition-free' quota pool with free_tier=true. All other active models (deepseek-v4-pro, kimi-k2.6, glm-5.1, qwen3.6) use paid quota pools: deepseek-v4-pro uses 'cognition-pro', kimi-k2.6 uses 'cognition-pro', glm-5.1 uses 'cognition-pro', qwen3.6 uses 'opencode-go'. This means deep-* skills dispatched via cli-devin with --model swe-1.6 incur zero API cost, while the same skills with --model deepseek-v4-pro burn Cognition Pro quota.",
+      "evidence": "Model profiles show swe-1.6 uses 'cognition-free' quota pool with free_tier=true. All other active models (deepseek-v4-pro, kimi-k2.6, glm-5.1, qwen3.6) use paid quota pools: deepseek-v4-pro uses 'cognition-pro', kimi-k2.6 uses 'cognition-pro', glm-5.1 uses 'cognition-pro', qwen3.6 uses 'opencode-go'. This means deep-* skills dispatched via removed-cli with --model swe-1.6 incur zero API cost, while the same skills with --model deepseek-v4-pro burn Cognition Pro quota.",
       "source": ".opencode/skills/sk-prompt/assets/model-profiles.json:14,21,45,90,128,159"
     },
     {
@@ -842,7 +842,7 @@
       "fingerprint": "cost-latency:historical:deep-research-iteration-patterns",
       "severity": "info",
       "title": "Historical deep-research packets show 10-15 iteration patterns with mixed executors",
-      "evidence": "Packet 020 executed 10 iterations with 5 Claude Code (Opus-route) and 5 Codex (GPT-5.5 xhigh fast) iterations. Packet 024 executed 15 iterations with 5 Claude Code and 10 Codex iterations. Both used sequential dispatch to avoid process-spam pressure. The current packet uses cli-devin with swe-1.6 for all 6 iterations, totaling ~30 minutes for 6 iterations. Historical packets using paid executors likely incurred significant API cost.",
+      "evidence": "Packet 020 executed 10 iterations with 5 Claude Code (Opus-route) and 5 Codex (GPT-5.5 xhigh fast) iterations. Packet 024 executed 15 iterations with 5 Claude Code and 10 Codex iterations. Both used sequential dispatch to avoid process-spam pressure. The current packet uses removed-cli with swe-1.6 for all 6 iterations, totaling ~30 minutes for 6 iterations. Historical packets using paid executors likely incurred significant API cost.",
       "source": "020 implementation-summary.md:63; 024 implementation-summary.md:76; deep-research-state.jsonl"
     },
     {
@@ -851,8 +851,8 @@
       "fingerprint": "cost-latency:executor-timeout:model-specific-requirements",
       "severity": "info",
       "title": "Executor timeout requirements vary by model reasoning depth",
-      "evidence": "cli-devin SKILL.md notes that '--model deepseek-v4 is reasoning-bound and frequently exceeds 15 minutes on non-trivial fixtures. Long-running harnesses should set ≥ 25-minute per-dispatch timeouts when using this preset.' By contrast, '--model swe-1.6 is the fastest preset; default per-dispatch timeouts (10–15 minutes) are typically sufficient.' Model profiles confirm variance: swe-1.6 avg=7 min, deepseek-v4-pro avg=18 min, kimi-k2.6 avg=22 min.",
-      "source": ".opencode/skills/cli-devin/SKILL.md:268-269; .opencode/skills/sk-prompt/assets/model-profiles.json:33,78,116"
+      "evidence": "removed-cli SKILL.md notes that '--model deepseek-v4 is reasoning-bound and frequently exceeds 15 minutes on non-trivial fixtures. Long-running harnesses should set ≥ 25-minute per-dispatch timeouts when using this preset.' By contrast, '--model swe-1.6 is the fastest preset; default per-dispatch timeouts (10–15 minutes) are typically sufficient.' Model profiles confirm variance: swe-1.6 avg=7 min, deepseek-v4-pro avg=18 min, kimi-k2.6 avg=22 min.",
+      "source": ".opencode/skills/removed-cli/SKILL.md:268-269; .opencode/skills/sk-prompt/assets/model-profiles.json:33,78,116"
     },
     {
       "id": "F76",
@@ -860,7 +860,7 @@
       "fingerprint": "cost-latency:failure-tail:hang-and-empty-output-risks",
       "severity": "CONFUSING",
       "title": "Failure-tail behaviors include hang rates and empty-output risks",
-      "evidence": "Model profiles note that kimi-k2.6 'can hang on complex fixtures' with '~5–10% hang rate documented in cli-devin SKILL.md §3'. cli-opencode SKILL.md documents a critical stdin-handling bug where automation hangs forever without explicit closed stdin. Historical packet 024 noted 'Codex sandbox limits and Homebrew ccc collision prevented a clean successful-search RSS slope measurement'. Deep-council's multi-seat structure increases failure surface.",
+      "evidence": "Model profiles note that kimi-k2.6 'can hang on complex fixtures' with '~5–10% hang rate documented in removed-cli SKILL.md §3'. cli-opencode SKILL.md documents a critical stdin-handling bug where automation hangs forever without explicit closed stdin. Historical packet 024 noted 'Codex sandbox limits and Homebrew ccc collision prevented a clean successful-search RSS slope measurement'. Deep-council's multi-seat structure increases failure surface.",
       "source": ".opencode/skills/sk-prompt/assets/model-profiles.json:113-114; .opencode/skills/cli-opencode/SKILL.md:287; 024 implementation-summary.md:111"
     },
     {

@@ -2,8 +2,8 @@
 .skilled/hooks/cli-dispatch/claude/README.md
 .skilled/hooks/cli-dispatch/codex/README.md
 .skilled/hooks/cli-dispatch/cursor/README.md
-.skilled/hooks/cli-dispatch/devin/README.md
-.skilled/hooks/cli-dispatch/dsh/README.md
+.skilled/hooks/cli-dispatch/removed-cli/README.md
+.skilled/hooks/cli-dispatch/removed-cli/README.md
 .skilled/hooks/cli-dispatch/lib/README.md
 .skilled/hooks/cli-dispatch/pi/README.md
 .skilled/hooks/cli-dispatch/README.md
@@ -13,8 +13,8 @@
 .skilled/hooks/completion-evidence/tests/README.md
 .skilled/hooks/decision-capture/bin/README.md
 .skilled/hooks/decision-capture/claude/README.md
-.skilled/hooks/decision-capture/devin/README.md
-.skilled/hooks/decision-capture/dsh/README.md
+.skilled/hooks/decision-capture/removed-cli/README.md
+.skilled/hooks/decision-capture/removed-cli/README.md
 .skilled/hooks/decision-capture/lib/README.md
 .skilled/hooks/decision-capture/pi/README.md
 .skilled/hooks/decision-capture/README.md
@@ -33,8 +33,8 @@
 .skilled/hooks/git-worktree-guard/README.md
 .skilled/hooks/goal/bin/README.md
 .skilled/hooks/goal/cursor/README.md
-.skilled/hooks/goal/devin/README.md
-.skilled/hooks/goal/dsh/README.md
+.skilled/hooks/goal/removed-cli/README.md
+.skilled/hooks/goal/removed-cli/README.md
 .skilled/hooks/goal/lib/README.md
 .skilled/hooks/goal/pi/README.md
 .skilled/hooks/goal/README.md
@@ -43,8 +43,8 @@
 .skilled/hooks/mcp-route-guard/claude/README.md
 .skilled/hooks/mcp-route-guard/codex/README.md
 .skilled/hooks/mcp-route-guard/cursor/README.md
-.skilled/hooks/mcp-route-guard/devin/README.md
-.skilled/hooks/mcp-route-guard/dsh/README.md
+.skilled/hooks/mcp-route-guard/removed-cli/README.md
+.skilled/hooks/mcp-route-guard/removed-cli/README.md
 .skilled/hooks/mcp-route-guard/lib/README.md
 .skilled/hooks/mcp-route-guard/pi/README.md
 .skilled/hooks/mcp-route-guard/README.md
@@ -52,8 +52,8 @@
 .skilled/hooks/overlay-guard/claude/README.md
 .skilled/hooks/overlay-guard/codex/README.md
 .skilled/hooks/overlay-guard/cursor/README.md
-.skilled/hooks/overlay-guard/devin/README.md
-.skilled/hooks/overlay-guard/dsh/README.md
+.skilled/hooks/overlay-guard/removed-cli/README.md
+.skilled/hooks/overlay-guard/removed-cli/README.md
 .skilled/hooks/overlay-guard/lib/README.md
 .skilled/hooks/overlay-guard/pi/README.md
 .skilled/hooks/overlay-guard/README.md
@@ -61,8 +61,8 @@
 .skilled/hooks/permission-policy/README.md
 .skilled/hooks/post-edit-quality/claude/README.md
 .skilled/hooks/post-edit-quality/codex/README.md
-.skilled/hooks/post-edit-quality/devin/README.md
-.skilled/hooks/post-edit-quality/dsh/README.md
+.skilled/hooks/post-edit-quality/removed-cli/README.md
+.skilled/hooks/post-edit-quality/removed-cli/README.md
 .skilled/hooks/post-edit-quality/lib/README.md
 .skilled/hooks/post-edit-quality/pi/README.md
 .skilled/hooks/post-edit-quality/README.md
@@ -80,7 +80,7 @@
 .skilled/hooks/session-lifecycle/README.md
 .skilled/hooks/session-lifecycle/tests/README.md
 .skilled/hooks/session-lifecycle/vibe/README.md
-.skilled/hooks/shared/dsh/README.md
+.skilled/hooks/shared/removed-cli/README.md
 .skilled/hooks/shared/README.md
 .skilled/hooks/shared/session-readers/README.md
 .skilled/hooks/shared/tests/README.md
@@ -89,8 +89,8 @@
 .skilled/hooks/spec-gate/tests/README.md
 .skilled/hooks/subagent-dispatch-guard/claude/README.md
 .skilled/hooks/subagent-dispatch-guard/cursor/README.md
-.skilled/hooks/subagent-dispatch-guard/devin/README.md
-.skilled/hooks/subagent-dispatch-guard/dsh/README.md
+.skilled/hooks/subagent-dispatch-guard/removed-cli/README.md
+.skilled/hooks/subagent-dispatch-guard/removed-cli/README.md
 .skilled/hooks/subagent-dispatch-guard/lib/README.md
 .skilled/hooks/subagent-dispatch-guard/pi/README.md
 .skilled/hooks/subagent-dispatch-guard/README.md

@@ -1,5 +1,5 @@
 {
-  "topic": "Root-cause and propose durable fixes for the five sk-vision host-adapter findings: (1) Cursor one-time MCP approval; (2) Devin -p rejecting MCP tools unless --permission-mode dangerous; (3) default moondream2 truncating OCR/VQA text to ~1 token while true OCR needs moondream3 (which shows a token-doubling artifact); (4) Cursor reading .mcp.json via the .cursor/mcp.json symlink rather than .claude/mcp.json for per-server env; (5) sk-vision image base64 param failing 'Incorrect padding' while path works, and sk_vision_inspect not forwarding a settings object.",
+  "topic": "Root-cause and propose durable fixes for the five sk-vision host-adapter findings: (1) Cursor one-time MCP approval; (2) removed-cli -p rejecting MCP tools unless --permission-mode dangerous; (3) default moondream2 truncating OCR/VQA text to ~1 token while true OCR needs moondream3 (which shows a token-doubling artifact); (4) Cursor reading .mcp.json via the .cursor/mcp.json symlink rather than .claude/mcp.json for per-server env; (5) sk-vision image base64 param failing 'Incorrect padding' while path works, and sk_vision_inspect not forwarding a settings object.",
   "maxIterations": 10,
   "convergenceThreshold": 0.05,
   "antiConvergence": {

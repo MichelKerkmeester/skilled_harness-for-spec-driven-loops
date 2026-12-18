@@ -36,7 +36,7 @@ A  specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/
 A  specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w3-save-wiring/prompt.txt
 A  specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w4-sweep/prompt.txt
 A  specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w5-stop-nudge/prompt.txt
-A  specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w6-devin-sweep/prompt.txt
+A  specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w6-removed-cli-sweep/prompt.txt
 A  specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/runs/w7-opencode-sweep/prompt.txt
 A  specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/t001-probe/T001-result.md
 A  specs/system-speckit/043-decision-capture/001-decision-capture-build/scratch/t001-probe/posttooluse-hook.json

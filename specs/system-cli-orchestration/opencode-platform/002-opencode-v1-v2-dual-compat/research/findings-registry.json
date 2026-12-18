@@ -1117,7 +1117,7 @@
     },
     {
       "id": "finding-10-12-the-tree-itself-is-a-cross-runtime-adapter-layout-not-an-opencode-one-opencode-h",
-      "text": "The tree itself is a **cross-runtime adapter layout**, not an OpenCode one: `.opencode/hooks/goal/` ships `opencode`, `pi`, `cursor`, `devin` adapter directories and deliberately no `claude`, which only makes sense for a repo-owned dispatcher. [SOURCE: .skilled/skills/system-cli-orchestration/cli-claude-code/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/skill-benchmark-report.md:51]",
+      "text": "The tree itself is a **cross-runtime adapter layout**, not an OpenCode one: `.opencode/hooks/goal/` ships `opencode`, `pi`, `cursor`, `removed-cli` adapter directories and deliberately no `claude`, which only makes sense for a repo-owned dispatcher. [SOURCE: .skilled/skills/system-cli-orchestration/cli-claude-code/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/skill-benchmark-report.md:51]",
       "addedAtIteration": 10,
       "sources": []
     },

@@ -29,21 +29,21 @@
 [0m✱ [0mGrep "Prompt-Composition Precedence|Tier 1|Tier 2|Tier 3|sk-prompt-models|cli_prompt_quality_card|prompt_quality_card|No per-model overrides|unverified stub|MiniMax|MiMo|Haiku|Gemini Flash"[90m in .opencode/skills/cli-claude-code · 61 matches[0m
 [0m✱ [0mGrep "Prompt-Composition Precedence|Tier 1|Tier 2|Tier 3|sk-prompt-models|cli_prompt_quality_card|prompt_quality_card|No per-model overrides|unverified stub|MiniMax|MiMo|Haiku|Gemini Flash"[90m in .opencode/skills/cli-codex · 39 matches[0m
 [0m✱ [0mGrep "Prompt-Composition Precedence|Tier 1|Tier 2|Tier 3|sk-prompt-models|cli_prompt_quality_card|prompt_quality_card|No per-model overrides|unverified stub|MiniMax|MiMo|Haiku|Gemini Flash"[90m in .opencode/skills/cli-gemini · 31 matches[0m
-[0m✱ [0mGrep "Prompt-Composition Precedence|Tier 1|Tier 2|Tier 3|sk-prompt-models|cli_prompt_quality_card|prompt_quality_card|No per-model overrides|unverified stub|MiniMax|MiMo|Haiku|Gemini Flash"[90m in .opencode/skills/cli-devin · 91 matches[0m
+[0m✱ [0mGrep "Prompt-Composition Precedence|Tier 1|Tier 2|Tier 3|sk-prompt-models|cli_prompt_quality_card|prompt_quality_card|No per-model overrides|unverified stub|MiniMax|MiMo|Haiku|Gemini Flash"[90m in .opencode/skills/removed-cli · 91 matches[0m
 [0m✱ [0mGrep "Prompt-Composition Precedence|Tier 1|Tier 2|Tier 3|sk-prompt-models|cli_prompt_quality_card|prompt_quality_card|No per-model overrides|unverified stub|MiniMax|MiMo|Haiku|Gemini Flash"[90m in .opencode/skills/cli-opencode · 156 matches[0m
-[0m→ [0mRead .opencode/skills/cli-devin/assets/prompt_quality_card.md[90m [offset=1, limit=80][0m
+[0m→ [0mRead .opencode/skills/removed-cli/assets/prompt_quality_card.md[90m [offset=1, limit=80][0m
 [0m→ [0mRead .opencode/skills/cli-opencode/assets/prompt_quality_card.md[90m [offset=1, limit=80][0m
 [0m→ [0mRead .opencode/skills/cli-claude-code/assets/prompt_quality_card.md[90m [offset=1, limit=80][0m
 [0m→ [0mRead .opencode/skills/cli-codex/assets/prompt_quality_card.md[90m [offset=1, limit=80][0m
 [0m→ [0mRead .opencode/skills/cli-gemini/assets/prompt_quality_card.md[90m [offset=1, limit=80][0m
 [0m→ [0mRead .opencode/skills/cli-claude-code/SKILL.md[90m [offset=340, limit=18][0m
 [0m→ [0mRead .opencode/skills/cli-codex/SKILL.md[90m [offset=350, limit=14][0m
-[0m→ [0mRead .opencode/skills/cli-devin/SKILL.md[90m [offset=360, limit=16][0m
+[0m→ [0mRead .opencode/skills/removed-cli/SKILL.md[90m [offset=360, limit=16][0m
 [0m→ [0mRead .opencode/skills/cli-gemini/SKILL.md[90m [offset=303, limit=14][0m
 [0m→ [0mRead .opencode/skills/cli-opencode/SKILL.md[90m [offset=308, limit=14][0m
 [0m→ [0mRead .opencode/skills/cli-claude-code/SKILL.md[90m [offset=252, limit=12][0m
 [0m
-[0m$ [0mrg -n "TODO|TBD|placeholder|PLACEHOLDER|stub|Stub|not-yet|roadmap|Haiku|Gemini Flash|gemini-flash|haiku" ".opencode/skills/sk-prompt/assets/model-profiles.json" ".opencode/skills/sk-prompt/assets/cli_prompt_quality_card.md" ".opencode/skills/sk-prompt-models/SKILL.md" ".opencode/skills/sk-prompt-models/references/models" ".opencode/skills/sk-prompt-models/references/pattern-index.md" ".opencode/skills/cli-claude-code/SKILL.md" ".opencode/skills/cli-claude-code/assets/prompt_quality_card.md" ".opencode/skills/cli-codex/SKILL.md" ".opencode/skills/cli-codex/assets/prompt_quality_card.md" ".opencode/skills/cli-devin/SKILL.md" ".opencode/skills/cli-devin/assets/prompt_quality_card.md" ".opencode/skills/cli-gemini/SKILL.md" ".opencode/skills/cli-gemini/assets/prompt_quality_card.md" ".opencode/skills/cli-opencode/SKILL.md" ".opencode/skills/cli-opencode/assets/prompt_quality_card.md"
+[0m$ [0mrg -n "TODO|TBD|placeholder|PLACEHOLDER|stub|Stub|not-yet|roadmap|Haiku|Gemini Flash|gemini-flash|haiku" ".opencode/skills/sk-prompt/assets/model-profiles.json" ".opencode/skills/sk-prompt/assets/cli_prompt_quality_card.md" ".opencode/skills/sk-prompt-models/SKILL.md" ".opencode/skills/sk-prompt-models/references/models" ".opencode/skills/sk-prompt-models/references/pattern-index.md" ".opencode/skills/cli-claude-code/SKILL.md" ".opencode/skills/cli-claude-code/assets/prompt_quality_card.md" ".opencode/skills/cli-codex/SKILL.md" ".opencode/skills/cli-codex/assets/prompt_quality_card.md" ".opencode/skills/removed-cli/SKILL.md" ".opencode/skills/removed-cli/assets/prompt_quality_card.md" ".opencode/skills/cli-gemini/SKILL.md" ".opencode/skills/cli-gemini/assets/prompt_quality_card.md" ".opencode/skills/cli-opencode/SKILL.md" ".opencode/skills/cli-opencode/assets/prompt_quality_card.md"
 .opencode/skills/sk-prompt/assets/cli_prompt_quality_card.md:72:| Reusability | `>= 3/5` | Could this prompt be reused by swapping placeholders instead of rewriting it from scratch? |
 .opencode/skills/sk-prompt-models/SKILL.md:8:<!-- Keywords: small-model, swe-1.6, deepseek-v4, kimi-k2.6, qwen3.6, glm-5.1, minimax-m3, minimax-2.7, minimax-coding-plan, minimax-token-plan, minimax-api, haiku, gemini-flash, opencode-go, deepseek-api, context-budget, output-verification, model-profiles, structured-permissions, quota-fallback -->
 .opencode/skills/sk-prompt-models/SKILL.md:26:- Optional future targets: Claude Haiku, Gemini Flash
@@ -54,7 +54,7 @@
 .opencode/skills/sk-prompt-models/SKILL.md:132:### Adopting a New Provider (Haiku, Gemini Flash, others)
 .opencode/skills/sk-prompt-models/SKILL.md:134:Profile-plus-metadata adoption keeps the entry surface thin: (1) populate the registry stub in `sk-prompt/assets/model-profiles.json` (set `quota_pool`, `context_length`, `recommended_frameworks`); (2) add a `references/models/<id>.md` profile mirroring + citing that entry; (3) add one row to `references/models/_index.md`; (4) optionally set `fallback_target` and add `graph-metadata.json` trigger phrases; (5) re-index the advisor (`skill_advisor.py --force-refresh`). No executor-MECHANICS or code edits are needed when the quota pool is already represented.
 .opencode/skills/sk-prompt-models/SKILL.md:146:5. **Honor the in-scope model set** — SWE-1.6, DeepSeek-v4-pro, Kimi-k2.6, Qwen3.6, GLM-5.1, MiniMax-M3/M2.7, MiMo-V2.5-Pro active; Haiku, Gemini Flash optional. Frontier models (Opus, Sonnet, gpt-5.5) are explicitly out of scope.
-.opencode/skills/sk-prompt/assets/model-profiles.json:3:  "description": "Shared small-model profile registry for cli-devin and cli-opencode dispatch. Each model declares one or more executor paths with their provider + quota_pool, so the fallback engine can route across pools when one is exhausted. Active small-model rotation: SWE-1.6, DeepSeek-v4-pro, Kimi-k2.6, Qwen3.6, GLM-5.1, MiniMax (default via the MiniMax Token Plan provider `minimax-coding-plan` — MiniMax-M3-highspeed default, MiniMax-M2.7-highspeed fallback; pay-per-token Direct API via provider `minimax` retained as a selectable alternative), MiMo-V2.5-Pro (via the Xiaomi Token Plan Europe provider xiaomi-token-plan-ams; free opencode/mimo-v2.5-free sibling). Optional unverified separate-pool stubs: Claude Haiku, Gemini Flash.",
+.opencode/skills/sk-prompt/assets/model-profiles.json:3:  "description": "Shared small-model profile registry for removed-cli and cli-opencode dispatch. Each model declares one or more executor paths with their provider + quota_pool, so the fallback engine can route across pools when one is exhausted. Active small-model rotation: SWE-1.6, DeepSeek-v4-pro, Kimi-k2.6, Qwen3.6, GLM-5.1, MiniMax (default via the MiniMax Token Plan provider `minimax-coding-plan` — MiniMax-M3-highspeed default, MiniMax-M2.7-highspeed fallback; pay-per-token Direct API via provider `minimax` retained as a selectable alternative), MiMo-V2.5-Pro (via the Xiaomi Token Plan Europe provider xiaomi-token-plan-ams; free opencode/mimo-v2.5-free sibling). Optional unverified separate-pool stubs: Claude Haiku, Gemini Flash.",
 .opencode/skills/sk-prompt/assets/model-profiles.json:440:      "id": "haiku",
 .opencode/skills/sk-prompt/assets/model-profiles.json:470:      "id": "gemini-flash",
 .opencode/skills/cli-gemini/assets/prompt_quality_card.md:19:No per-model overrides today — Gemini Flash is an unverified stub (see the hub at `../../sk-prompt-models/references/models/` if a profile is added).
@@ -62,12 +62,12 @@
 .opencode/skills/cli-claude-code/SKILL.md:258:| **Haiku** | `claude-haiku-4-5-20251001` | Fast, lightweight tasks (classification, formatting, simple queries) |
 .opencode/skills/cli-claude-code/SKILL.md:260:**Selection guidance**: Default to Sonnet unless the task specifically needs deep reasoning (Opus + `--effort high`) or is trivially simple (Haiku for batch ops where speed > depth).
 .opencode/skills/cli-claude-code/SKILL.md:345:5. Specify `--model` explicitly: default `claude-sonnet-4-6` unless task needs Opus (deep reasoning) or Haiku (fast/cheap).
-.opencode/skills/cli-devin/SKILL.md:59:# Layer 3: state lock-file probe (TODO verify — Devin's exact session-state layout is not publicly documented at v0.x)
-.opencode/skills/cli-devin/SKILL.md:80:    # TODO verify: confirm path against an actual Devin install
+.opencode/skills/removed-cli/SKILL.md:59:# Layer 3: state lock-file probe (TODO verify — removed-cli's exact session-state layout is not publicly documented at v0.x)
+.opencode/skills/removed-cli/SKILL.md:80:    # TODO verify: confirm path against an actual removed-cli install
 .opencode/skills/cli-claude-code/assets/prompt_quality_card.md:18:No per-model overrides today — Haiku is an unverified stub.
 .opencode/skills/cli-claude-code/assets/prompt_quality_card.md:26:| "Fast / cheap" | `--model claude-haiku-4-5-20251001` — unverified stub; use only when explicitly requested |
 .opencode/skills/sk-prompt-models/references/pattern-index.md:27:The index is the contract; executor skills own the patterns. If a path here is missing on disk, the linked phase has not shipped — that is a roadmap pointer, not a bug.
-.opencode/skills/sk-prompt-models/references/pattern-index.md:38:| Per-model budget defaults (4 required + 2 optional stubs) | `cli-devin` | [`../../cli-devin/assets/per-model-budgets.json`](../../cli-devin/assets/per-model-budgets.json) | Phase 004 |
+.opencode/skills/sk-prompt-models/references/pattern-index.md:38:| Per-model budget defaults (4 required + 2 optional stubs) | `removed-cli` | [`../../removed-cli/assets/per-model-budgets.json`](../../removed-cli/assets/per-model-budgets.json) | Phase 004 |
 .opencode/skills/sk-prompt-models/references/pattern-index.md:70:When adopting Claude Haiku, Gemini Flash, or any future small-model provider, follow this checklist in order:
 .opencode/skills/sk-prompt-models/references/pattern-index.md:72:1. **Populate the registry stub** at `sk-prompt/assets/model-profiles.json` — set `quota_pool`, `context_length`, `tool_calling`, `provider`, and any other required fields.
 .opencode/skills/sk-prompt-models/references/pattern-index.md:74:3. **Add trigger phrases** in `sk-prompt-models/graph-metadata.json` if the new provider has a distinct dispatch keyword (e.g. `haiku dispatch`).
@@ -75,10 +75,10 @@
 .opencode/skills/sk-prompt-models/references/models/_index.md:10:> A profile path that is missing on disk is a roadmap pointer (profile not yet authored), not a broken link — same convention as `pattern-index.md`.
 .opencode/skills/sk-prompt-models/references/models/_index.md:32:Optional, not-yet-adopted (no active profile): Claude Haiku, Gemini Flash. Frontier models (Opus, Sonnet, gpt-5.5) are out of scope.
 [0m
-[0m→ [0mRead .opencode/skills/cli-devin/SKILL.md[90m [offset=50, limit=36][0m
-[0m✱ [0mGlob ".opencode/skills/cli-devin/assets/per-model-budgets.json"[90m in . · 1 match[0m
-[0m✱ [0mGlob ".opencode/skills/cli-devin/references/{context-budget.md,output-verification.md,quota-fallback.md}"[90m in . · 3 matches[0m
-[0m✱ [0mGlob ".opencode/skills/{cli-devin/assets/confidence-scoring-rubric.md,cli-opencode/assets/permissions-matrix.schema.json,cli-opencode/references/{permissions-matrix.md,context-budget.md},system-spec-kit/mcp_server/lib/deep-loop/{bayesian-scorer.ts,fallback-router.ts,permissions-gate.ts}}"[90m in . · 4 matches[0m
+[0m→ [0mRead .opencode/skills/removed-cli/SKILL.md[90m [offset=50, limit=36][0m
+[0m✱ [0mGlob ".opencode/skills/removed-cli/assets/per-model-budgets.json"[90m in . · 1 match[0m
+[0m✱ [0mGlob ".opencode/skills/removed-cli/references/{context-budget.md,output-verification.md,quota-fallback.md}"[90m in . · 3 matches[0m
+[0m✱ [0mGlob ".opencode/skills/{removed-cli/assets/confidence-scoring-rubric.md,cli-opencode/assets/permissions-matrix.schema.json,cli-opencode/references/{permissions-matrix.md,context-budget.md},system-spec-kit/mcp_server/lib/deep-loop/{bayesian-scorer.ts,fallback-router.ts,permissions-gate.ts}}"[90m in . · 4 matches[0m
 [0m✱ [0mGlob ".opencode/skills/sk-prompt-models/references/models/{minimax-m3.md,mimo-v2.5-pro.md,minimax-2.7.md,swe-1.6.md,deepseek-v4-pro.md,kimi-k2.6.md,qwen3.6.md,glm-5.1.md}"[90m in . · 8 matches[0m
 [0m✱ [0mGlob ".opencode/skills/system-spec-kit/mcp_server/lib/deep-loop/fallback-router.ts"[90m in . · 0 matches[0m
 [0m✱ [0mGlob ".opencode/skills/system-spec-kit/mcp_server/lib/deep-loop/permissions-gate.ts"[90m in . · 0 matches[0m
@@ -90,6 +90,6 @@
 [0m✱ [0mGlob "**/permissions-gate.ts"[90m in . · 1 match[0m
 [0m✱ [0mGlob ".opencode/skills/sk-prompt-models/references/models/deepseek-v4.md"[90m in . · 0 matches[0m
 [0m✱ [0mGrep "deepseek-v4(?!-pro)|deepseek-v4-pro"[90m in .opencode/skills/sk-prompt-models · 0 matches[0m
-[0m✱ [0mGrep "deepseek-v4(?!-pro)|deepseek-v4-pro"[90m in .opencode/skills/cli-devin · 0 matches[0m
+[0m✱ [0mGrep "deepseek-v4(?!-pro)|deepseek-v4-pro"[90m in .opencode/skills/removed-cli · 0 matches[0m
 [0m✱ [0mGrep "deepseek-v4"[90m in .opencode/skills/sk-prompt-models · 20 matches[0m
-[0m✱ [0mGrep "deepseek-v4"[90m in .opencode/skills/cli-devin · 11 matches[0m
+[0m✱ [0mGrep "deepseek-v4"[90m in .opencode/skills/removed-cli · 11 matches[0m

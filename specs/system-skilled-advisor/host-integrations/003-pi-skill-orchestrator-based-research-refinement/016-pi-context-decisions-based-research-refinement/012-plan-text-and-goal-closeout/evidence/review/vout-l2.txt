@@ -28,7 +28,7 @@ FILES READ:
 - `.skilled/skills/system-skill-advisor/hooks/lib/directive-lifecycle-file-store.ts`
 - `.skilled/skills/system-skill-advisor/hooks/lib/skill-advisor-cli-fallback.ts`
 - `.skilled/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts`
-- `.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs`
+- `.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs`
 - `.skilled/skills/system-skill-advisor/hooks/vibe/prompt-advisor.mjs`
 - `.skilled/skills/system-skill-advisor/runtime/lib/render.ts`
 - `.skilled/skills/system-skill-advisor/runtime/lib/compat/contract.ts`

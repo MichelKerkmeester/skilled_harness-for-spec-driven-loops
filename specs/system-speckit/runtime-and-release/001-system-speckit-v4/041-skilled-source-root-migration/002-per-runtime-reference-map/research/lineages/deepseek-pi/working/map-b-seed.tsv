@@ -73,10 +73,10 @@ path	hit_lines	area	subarea	ext	md_fenced_lines	md_inline_lines
 .cursor/hooks/README.md	6	runtime:cursor	hooks	md	1	5
 .cursor/mcp.json	1	runtime:cursor	mcp.json	json		
 .cursor/rules/skill-routing.md	10	runtime:cursor	rules	md	0	10
-.devin/SYNC.md	12	runtime:devin	SYNC.md	md	2	10
-.devin/hooks.v1.json	23	runtime:devin	hooks.v1.json	json		
-.devin/hooks/README.md	5	runtime:devin	hooks	md	1	4
-.devin/mcp_config.json	1	runtime:devin	mcp_config.json	json		
+.removed-cli/SYNC.md	12	runtime:removed-cli	SYNC.md	md	2	10
+.removed-cli/hooks.v1.json	23	runtime:removed-cli	hooks.v1.json	json		
+.removed-cli/hooks/README.md	5	runtime:removed-cli	hooks	md	1	4
+.removed-cli/mcp_config.json	1	runtime:removed-cli	mcp_config.json	json		
 .hermes/SYNC.md	14	runtime:hermes	SYNC.md	md	4	10
 .hermes/plugins/repo-guards/__init__.py	18	runtime:hermes	plugins	py		
 .hermes/prompts/agent-router.md	2	runtime:hermes	prompts	md	0	2
@@ -126,8 +126,8 @@ path	hit_lines	area	subarea	ext	md_fenced_lines	md_inline_lines
 .hermes/skills/agent-review/SKILL.md	7	runtime:hermes	skills	md	0	7
 .hermes/skills/cli-claude-code/SKILL.md	4	runtime:hermes	skills	md	1	3
 .hermes/skills/cli-codex/SKILL.md	4	runtime:hermes	skills	md	1	3
-.hermes/skills/cli-cursor/SKILL.md	6	runtime:hermes	skills	md	1	5
-.hermes/skills/cli-devin/SKILL.md	16	runtime:hermes	skills	md	12	4
+.hermes/skills/removed-cli/SKILL.md	6	runtime:hermes	skills	md	1	5
+.hermes/skills/removed-cli/SKILL.md	16	runtime:hermes	skills	md	12	4
 .hermes/skills/system-cli-orchestration/SKILL.md	2	runtime:hermes	skills	md	0	2
 .hermes/skills/cli-hermes/SKILL.md	1	runtime:hermes	skills	md	0	1
 .hermes/skills/cli-opencode/SKILL.md	11	runtime:hermes	skills	md	1	10

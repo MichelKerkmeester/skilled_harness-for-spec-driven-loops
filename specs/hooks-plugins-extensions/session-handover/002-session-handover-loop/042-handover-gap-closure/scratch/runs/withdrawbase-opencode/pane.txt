@@ -1,4 +1,4 @@
-   Update opencode CLI to 2.3      Update dsh, skip spec           session-relaunch README line  +
+   Update opencode CLI to 2.3      Update removed-cli, skip spec           session-relaunch README line  +
                                                                                                                                                            █
   ┃                                                                                                                                                        █    session-relaunch README line count
   ┃  Carry this short task through a context handoff. The task: report the line count of .skilled/hooks/session-relaunch/README.md and repeat the code     █

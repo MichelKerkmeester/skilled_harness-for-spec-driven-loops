@@ -1,10 +1,10 @@
-## devin auth status
-Logged in (via Devin).
+## removed-cli auth status
+Logged in (via removed-cli).
 
 Credentials:
-  File:              /Users/michelkerkmeester/.local/share/devin/credentials.toml
+  File:              /Users/michelkerkmeester/.local/share/removed-cli/credentials.toml
   API server:        https://server.codeium.com
-  Devin webapp:      https://app.devin.ai
-  Devin API:         https://api.devin.ai
+  removed-cli webapp:      https://app.removed-cli.ai
+  removed-cli API:         https://api.removed-cli.ai
 
 exit=0

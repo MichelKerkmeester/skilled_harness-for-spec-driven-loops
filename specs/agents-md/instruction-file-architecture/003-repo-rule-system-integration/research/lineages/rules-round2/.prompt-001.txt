@@ -10,7 +10,7 @@ P1. A TEST-RESTRAINT RULE. The operator wants a rule that stops agents adding un
 
 P2. A CONTEXT-GATHERING DELEGATION RULE. The operator wants context gathering and similar cheap, high-volume reading work to prefer lighter and cheaper models, reserving expensive reasoning for judgement. It must connect to `repo-rules/delegation-and-orchestration.md`.
    **Hard requirement: the rule must be runtime-agnostic and model-agnostic.** It must never name a model or a roster, because rosters change. Find the language that expresses "prefer the cheapest model that can do this class of work" without naming one. Check whether any existing document already solves this naming problem and copy its approach.
-   Every runtime here ships a context agent: `.claude/agents/context.md`, `.opencode/agents/context.md`, `.codex/agents/context.toml`, `.cursor/agents/context.md`, `.pi/agents/context.md`, `.devin/agents/context`. Read at least two and report what they already bind, so the rule does not restate them.
+   Every runtime here ships a context agent: `.claude/agents/context.md`, `.opencode/agents/context.md`, `.codex/agents/context.toml`, `.cursor/agents/context.md`, `.pi/agents/context.md`, `.removed-cli/agents/context`. Read at least two and report what they already bind, so the rule does not restate them.
 
 P3. A DESIGN-LOADING RULE. The operator wants a concise rule ensuring any agent doing UI or visual design work loads the design fundamentals first. Every runtime also ships a design agent at the same paths as above with `design` instead of `context`. Read at least two design agents and the `sk-design` skill router. Report what already binds this, whether a rule adds anything, and how a rule would interact with the agents rather than duplicate them.
 

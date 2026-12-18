@@ -1,5 +1,5 @@
 {
-  "topic": "Residual limits lane, segment four: what still limits the reader's experience of the brief on claude, codex, opencode, pi, devin and dsh, hook latency and brief size, and usefulness across the CLIs, measured on the built state after phases 014 and 015",
+  "topic": "Residual limits lane, segment four: what still limits the reader's experience of the brief on claude, codex, opencode, pi, removed-cli and removed-cli, hook latency and brief size, and usefulness across the CLIs, measured on the built state after phases 014 and 015",
   "maxIterations": 8,
   "minIterations": 3,
   "convergenceThreshold": 0.05,

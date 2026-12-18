@@ -16,7 +16,7 @@ EXECUTION MODE (read this first): THIS process is the executor for EVERY iterati
 Perform each iteration yourself in THIS session — read the sources, then write the iteration
 file, its delta, the state record, and the synthesis directly into the lineage directory below.
 NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no
-'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.
+'opencode run', no 'removed-cli', no 'removed-cli', no 'pi', no 'claude', no Task/agent dispatch.
 The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this
 process: treat them as done and run the iteration inline. A nested dispatch is a failure of
 this lineage, not a way to run it.
@@ -28,7 +28,7 @@ Read .opencode/skills/system-deep-loop/deep-research/SKILL.md and execute the re
   executor: cli-codex model=gpt-5.6-luna
   loop_type: research
   config.stopPolicy: max-iterations
-  research_topic: Review-angle research over the memory-database decommission programme in this repository: what did it miss? Start by reading, in order, specs/system-speckit/052-memory-decommission-landing/goal.md (decisions D1-D9 and the full LOG), specs/system-speckit/053-spec-kit-runtime-rename/implementation-summary.md, specs/system-speckit/054-decommission-debt-fixes/spec.md and tasks.md, and the review reports under specs/system-speckit/053-spec-kit-runtime-rename/review/lineages/*/review-report.md. Then hunt for residue, drift and debt the loops did not catch. Angles to rotate across iterations: (1) live code or config that still serves or describes a retired surface (memory database, memory MCP tools, spec-memory launcher, zvec lane, system-plugins, mcp-server identity of .opencode/skills/system-spec-kit/runtime); (2) registrations, symlinks, hook configs, CI workflows and doctor assets that were dropped or left dangling by the sweeps, like the eleven session-lifecycle registrations restored at commit 273767431d; (3) dependencies without an importer and importers without a dependency across the system-spec-kit workspace (shared, scripts, runtime); (4) tests that pass only because they test a surface that no longer exists, or that were weakened rather than fixed; (5) documentation that claims a behavior the code no longer has, across .opencode/skills/system-spec-kit/**, .opencode/install-guides/**, README.md, AGENTS.md and the runtime mirrors .claude .codex .cursor .devin .pi; (6) the trigger index, ripgrep retrieval lane and continuity writer as the successors: gaps in what they cover versus what the retired memory surface covered; (7) gates that can pass while lying (freshness stamps, generated metadata, routing guard, validate.sh) after these changes. Reading budget: read files directly, never expand a directory with a wildcard, never read node_modules, dist, benchmark, changelog, z_archive, manual-testing-playbook, feature-catalog, package-lock.json or any trigger-index.json; prefer rg over broad reads and cite file:line for every finding. Record each finding with severity P0/P1/P2, evidence, and the smallest fix; distinguish confirmed from inferred.
+  research_topic: Review-angle research over the memory-database decommission programme in this repository: what did it miss? Start by reading, in order, specs/system-speckit/052-memory-decommission-landing/goal.md (decisions D1-D9 and the full LOG), specs/system-speckit/053-spec-kit-runtime-rename/implementation-summary.md, specs/system-speckit/054-decommission-debt-fixes/spec.md and tasks.md, and the review reports under specs/system-speckit/053-spec-kit-runtime-rename/review/lineages/*/review-report.md. Then hunt for residue, drift and debt the loops did not catch. Angles to rotate across iterations: (1) live code or config that still serves or describes a retired surface (memory database, memory MCP tools, spec-memory launcher, zvec lane, system-plugins, mcp-server identity of .opencode/skills/system-spec-kit/runtime); (2) registrations, symlinks, hook configs, CI workflows and doctor assets that were dropped or left dangling by the sweeps, like the eleven session-lifecycle registrations restored at commit 273767431d; (3) dependencies without an importer and importers without a dependency across the system-spec-kit workspace (shared, scripts, runtime); (4) tests that pass only because they test a surface that no longer exists, or that were weakened rather than fixed; (5) documentation that claims a behavior the code no longer has, across .opencode/skills/system-spec-kit/**, .opencode/install-guides/**, README.md, AGENTS.md and the runtime mirrors .claude .codex .cursor .removed-cli .pi; (6) the trigger index, ripgrep retrieval lane and continuity writer as the successors: gaps in what they cover versus what the retired memory surface covered; (7) gates that can pass while lying (freshness stamps, generated metadata, routing guard, validate.sh) after these changes. Reading budget: read files directly, never expand a directory with a wildcard, never read node_modules, dist, benchmark, changelog, z_archive, manual-testing-playbook, feature-catalog, package-lock.json or any trigger-index.json; prefer rg over broad reads and cite file:line for every finding. Record each finding with severity P0/P1/P2, evidence, and the smallest fix; distinguish confirmed from inferred.
   config.maxIterations: 20
   config.convergenceThreshold: 3
 The step_resolve_artifact_root step will bind artifact_dir to .opencode/specs/system-speckit/054-decommission-debt-fixes/research/lineages/luna-max-research via the
@@ -261,7 +261,7 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-cursor/references/integration-patterns.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/references/integration-patterns.md",
       "phrases": [
         "cursor generate review fix cycle"
       ],
@@ -269,17 +269,17 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-devin/assets/prompt-templates.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/assets/prompt-templates.md",
       "phrases": [
-        "devin review prompt template"
+        "removed-cli review prompt template"
       ],
       "score": 0
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-devin/references/integration-patterns.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/references/integration-patterns.md",
       "phrases": [
-        "devin generate review fix cycle"
+        "removed-cli generate review fix cycle"
       ],
       "score": 0
     },
@@ -645,7 +645,7 @@ This skill is invoked exclusively through `/deep:research:auto` or `/deep:resear
 
 ### Executor Selection Contract
 
-The YAML workflow owns executor selection (native `@deep-research` by default, or a routed CLI executor -- never ad hoc shell loops). Cross-CLI delegation inside an executor sandbox is possible but discouraged: do not invoke the same CLI from within itself, and do not assume auth propagates to child CLIs. The seven executor kinds are owned by `runtime/lib/deep-loop/executor-config.ts`; the inline research YAML currently carries branches for `native`, `cli-claude-code`, `cli-opencode`, and `cli-codex`, while `cli-cursor`, `cli-devin`, and `cli-pi` are handled by the shared fan-out adapters. Flag compatibility remains in [loop-protocol.md §3](references/protocol/loop-protocol.md).
+The YAML workflow owns executor selection (native `@deep-research` by default, or a routed CLI executor -- never ad hoc shell loops). Cross-CLI delegation inside an executor sandbox is possible but discouraged: do not invoke the same CLI from within itself, and do not assume auth propagates to child CLIs. The seven executor kinds are owned by `runtime/lib/deep-loop/executor-config.ts`; the inline research YAML currently carries branches for `native`, `cli-claude-code`, `cli-opencode`, and `cli-codex`, while `removed-cli`, `removed-cli`, and `cli-pi` are handled by the shared fan-out adapters. Flag compatibility remains in [loop-protocol.md §3](references/protocol/loop-protocol.md).
 
 Executor invariants:
 
@@ -4025,7 +4025,7 @@ and findings belong here.
 | DR-001 the symlink guard added for attempt 1's finding called `statSync` on the link, so a dangling `scripts/runtime` (fresh checkout, runtime not built) turned the scripts freshness check into an error | P1 | `c2898fbad8`: a link whose target is missing is skipped like a directory link; walker unit tests cover a regular tree, a directory link and a dangling link |
 | DR-004 the runtime manifest kept `chokidar` on the strength of an advisor fallback candidate that the advisor's own installed copy always shadows | P1 | `c2898fbad8`: dropped from the manifest, the tsconfig path mapping and the lockfile (29 lockfile lines); the advisor's candidate list is preserved-set and untouched, its second entry now never resolves; `ad541ce059` records the reversed decision in the 053 summary |
 | DR-002 the shim override accepts any absolute regular file; asked for it to be documented as trusted input and tested for a dangling link | P2 | `ad541ce059` documents it as a trusted operator or test input, not a hardening boundary; `c2898fbad8` adds the dangling-link test (5 shim tests) |
-| DR-003 the fixture READMEs, the root README's doctor lock path and the Devin fallback text still named `mcp_server` or `mcp-server` | P2 | `ad541ce059` and `c2898fbad8`: runtime wording; the lock path now names the advisor package that actually owns it |
+| DR-003 the fixture READMEs, the root README's doctor lock path and the removed-cli fallback text still named `mcp_server` or `mcp-server` | P2 | `ad541ce059` and `c2898fbad8`: runtime wording; the lock path now names the advisor package that actually owns it |
 
 ### DONE WHEN
 
@@ -4138,7 +4138,7 @@ nowhere to hide in it.
 
 Every reference moved in the same change. 379 files were rewritten in place and 84
 symlinks repointed, covering the five runtime hook registrations, the `.claude`,
-`.codex`, `.cursor`, `.devin` and `.pi` discovery mirrors, the dist-freshness package
+`.codex`, `.cursor`, `.removed-cli` and `.pi` discovery mirrors, the dist-freshness package
 table, `validate.sh`, the scripts package's imports and tsconfig paths, the workspace
 manifest, doctor assets, plugins, install guides and the skill's own references.
 
@@ -4181,7 +4181,7 @@ the preserved set and keeps the entry, which now simply never resolves.
 | `scripts/package.json`, `scripts/tsconfig.json`, `tsconfig.json`, `vitest.config.ts` | Modified | Project references, path mappings and the vitest root |
 | `scripts/lib/dist-freshness.cjs` | Modified | Package id, name, root and rebuild command; dropped a watched path that never existed |
 | `scripts/mcp-server` -> `scripts/runtime` | Moved | The link that lets compiled `scripts/dist` reach the engine's `dist` |
-| `.claude`, `.codex`, `.cursor`, `.devin`, `.pi` hook registrations and mirrors | Modified | 84 symlinks and five runtime configs |
+| `.claude`, `.codex`, `.cursor`, `.removed-cli`, `.pi` hook registrations and mirrors | Modified | 84 symlinks and five runtime configs |
 | `.opencode/bin/hf-model-server.cjs` | Modified | Its database directory is built from string segments, so no path grep reached it |
 | `system-skill-advisor/mcp-server/advisor-server.ts` | Modified | One resolution candidate, so its chokidar fallback still lands |
 | 370 further docs, assets, plugins and tests | Modified | Path and name text |

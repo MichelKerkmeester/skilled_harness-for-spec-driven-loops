@@ -16,5 +16,5 @@ $ REACH
 {"rt":"claude","lines":80,"loaded":80,"failed":0,"only":0,"rows":[]}
 {"rt":"opencode","lines":80,"loaded":80,"failed":0,"only":2,"rows":["fresh-decline-refusal-02/off1","fresh-fit-14/on1"]}
 {"rt":"pi","lines":80,"loaded":80,"failed":0,"only":1,"rows":["fresh-fit-14/off1"]}
-{"rt":"devin","lines":81,"loaded":81,"failed":0,"only":3,"rows":["fresh-fit-14/off1","fresh-decline-app-problem-02/on1","fresh-fit-14/on1"]}
-{"rt":"dsh","lines":80,"loaded":80,"failed":0,"only":6,"rows":["fresh-decline-refusal-02/off1","fresh-fit-14/off1","fresh-skill-07/off1","fresh-decline-refusal-02/on1","fresh-fit-14/on1","fresh-skill-07/on1"]}
+{"rt":"removed-cli","lines":81,"loaded":81,"failed":0,"only":3,"rows":["fresh-fit-14/off1","fresh-decline-app-problem-02/on1","fresh-fit-14/on1"]}
+{"rt":"removed-cli","lines":80,"loaded":80,"failed":0,"only":6,"rows":["fresh-decline-refusal-02/off1","fresh-fit-14/off1","fresh-skill-07/off1","fresh-decline-refusal-02/on1","fresh-fit-14/on1","fresh-skill-07/on1"]}

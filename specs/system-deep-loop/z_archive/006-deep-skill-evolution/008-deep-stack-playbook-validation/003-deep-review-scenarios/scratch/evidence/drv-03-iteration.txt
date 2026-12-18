@@ -1,5 +1,5 @@
 ORCHESTRATOR SPOT-VERIFICATION — deep-review / 03 iteration (DRV-008..015)
-Date 2026-05-27 | Executor cli-devin SWE-1.6 | Raw log scratch/logs/drv-03-iteration.log
+Date 2026-05-27 | Executor removed-cli SWE-1.6 | Raw log scratch/logs/drv-03-iteration.log
 Corroboration: review-depth vitest (review-depth-validator/graph/convergence) ran => 3 files, 13/13 PASSED
   (scratch/evidence/review-depth-tests.log). Anchors re-confirmed via rg.
 

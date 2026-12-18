@@ -9,7 +9,7 @@ BINDING: execution_mode=AUTONOMOUS
 BINDING: lineage_mode=auto
 BINDING: artifact_dir=.opencode/specs/sk-doc/019-skill-routing-refactor/030-mode-sk-prefix-rename/review/lineages/composer-2-5-r2
 BINDING: session_id=fanout-composer-2-5-r2-1785218484113-fxt4vn
-BINDING: executor=cli-cursor model=composer-2.5
+BINDING: executor=removed-cli model=composer-2.5
 BINDING: stopPolicy=max-iterations
 BINDING: maxIterations=10
 ```

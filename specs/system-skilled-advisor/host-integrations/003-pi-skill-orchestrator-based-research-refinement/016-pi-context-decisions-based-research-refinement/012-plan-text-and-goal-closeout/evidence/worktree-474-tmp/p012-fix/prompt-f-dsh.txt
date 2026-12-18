@@ -1,8 +1,8 @@
-TASK (1 file: .skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs)
+TASK (1 file: .skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs)
 Replace this file's whole content with the prepared file by running exactly:
-cp tmp/p012-fix/dsh.v2.mjs .skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs
+cp tmp/p012-fix/removed-cli.v2.mjs .skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs
 The prepared file logs a clock rotation that returned false for a named session. Read the resulting diff and report in HANDBACK anything in it that does not match that description. Do not edit the file in any other way.
-ACCEPT: `cmp tmp/p012-fix/dsh.v2.mjs .skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs` exits 0.
+ACCEPT: `cmp tmp/p012-fix/removed-cli.v2.mjs .skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs` exits 0.
 
 RUN CONTEXT
 You are a code leaf. Repository root: the current directory. Work only on the file(s) named in TASK.

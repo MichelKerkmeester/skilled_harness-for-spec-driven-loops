@@ -19,9 +19,9 @@
       "resolved": true
     },
     {
-      "id": "question-2-deepseek-harness-v4-0-2-0-does-skilled-skills-system-cli-orchestration-cli-dee",
+      "id": "question-2-removed-cli-v4-0-2-0-does-skilled-skills-system-cli-orchestration-cli-dee",
       "inboxId": null,
-      "text": "DeepSeek Harness (v4.0.2.0): does .skilled/skills/system-cli-orchestration/cli-deepseek-harness/** match its release-note claims (thirteen dispatch rules, three patches, pinned dsh release, two-id model roster) and the cli-deepseek-harness builder in .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs?",
+      "text": "removed-cli (v4.0.2.0): does .skilled/skills/system-cli-orchestration/removed-cli/** match its release-note claims (thirteen dispatch rules, three patches, pinned removed-cli release, two-id model roster) and the removed-cli builder in .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -230,9 +230,9 @@
       "resolvedAtIteration": 1
     },
     {
-      "id": "question-2-deepseek-harness-v4-0-2-0-does-skilled-skills-system-cli-orchestration-cli-dee",
+      "id": "question-2-removed-cli-v4-0-2-0-does-skilled-skills-system-cli-orchestration-cli-dee",
       "inboxId": null,
-      "text": "DeepSeek Harness (v4.0.2.0): does .skilled/skills/system-cli-orchestration/cli-deepseek-harness/** match its release-note claims (thirteen dispatch rules, three patches, pinned dsh release, two-id model roster) and the cli-deepseek-harness builder in .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs?",
+      "text": "removed-cli (v4.0.2.0): does .skilled/skills/system-cli-orchestration/removed-cli/** match its release-note claims (thirteen dispatch rules, three patches, pinned removed-cli release, two-id model roster) and the removed-cli builder in .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -253,7 +253,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Are there live Hermes references outside the three focus directories, e.g. in `.skilled/hooks/**`, runtime mirrors, root commands or generated `.dsh/` adapters?",
+      "text": "Are there live Hermes references outside the three focus directories, e.g. in `.skilled/hooks/**`, runtime mirrors, root commands or generated `.removed-cli/` adapters?",
       "addedAtIteration": 1,
       "source": "iteration-markdown"
     },
@@ -283,7 +283,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Is the `options.repoRoot` override on the DSH builder reachable from a production caller, or is it a test seam only?",
+      "text": "Is the `options.repoRoot` override on the removed-cli builder reachable from a production caller, or is it a test seam only?",
       "addedAtIteration": 2,
       "source": "iteration-markdown"
     },
@@ -360,7 +360,7 @@
     },
     {
       "id": "finding-1-11-the-builder-checks-the-route-patch-and-the-lineage-patch-in-one-condition-and-th",
-      "text": "The builder checks the route patch and the lineage patch in one condition and throws `cli-deepseek-harness route or lineage patch is missing` [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:3011] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:3012]. A missing route patch and a missing lineage patch are indistinguishable, so the operator must inspect both paths.",
+      "text": "The builder checks the route patch and the lineage patch in one condition and throws `removed-cli route or lineage patch is missing` [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:3011] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:3012]. A missing route patch and a missing lineage patch are indistinguishable, so the operator must inspect both paths.",
       "addedAtIteration": 1,
       "sources": []
     },
@@ -378,13 +378,13 @@
     },
     {
       "id": "finding-1-4-the-packet-documents-a-narrower-rule-and-an-explicit-fan-out-exception-a-single-",
-      "text": "The packet documents a narrower rule and an explicit fan-out exception: a single dispatch uses a scratch cwd outside the checkout, but deep-loop fan-out \"runs with `cwd` set to its lineage directory and a disposable `DSH_HOME` under the OS temp directory\" [SOURCE: .skilled/skills/system-cli-orchestration/cli-deepseek-harness/SKILL.md:105]. The packet's NEVER list forbids only the repository root as cwd [SOURCE: .skilled/skills/system-cli-orchestration/cli-deepseek-harness/SKILL.md:116].",
+      "text": "The packet documents a narrower rule and an explicit fan-out exception: a single dispatch uses a scratch cwd outside the checkout, but deep-loop fan-out \"runs with `cwd` set to its lineage directory and a disposable `DSH_HOME` under the OS temp directory\" [SOURCE: .skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:105]. The packet's NEVER list forbids only the repository root as cwd [SOURCE: .skilled/skills/system-cli-orchestration/removed-cli/SKILL.md:116].",
       "addedAtIteration": 1,
       "sources": []
     },
     {
-      "id": "finding-1-3-the-release-note-says-every-dsh-command-must-use-a-throwaway-home-folder-and-sta",
-      "text": "The release note says every `dsh` command \"must use a throwaway home folder and start outside the repository\" [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:114].",
+      "id": "finding-1-3-the-release-note-says-every-removed-cli-command-must-use-a-throwaway-home-folder-and-sta",
+      "text": "The release note says every `removed-cli` command \"must use a throwaway home folder and start outside the repository\" [SOURCE: .skilled/changelog/skilled/v4.0.2.0.md:114].",
       "addedAtIteration": 1,
       "sources": []
     },
@@ -414,7 +414,7 @@
     },
     {
       "id": "finding-1-8-verify-rg-n-start-outside-the-repository-skilled-changelog-skilled-v4-0-2-0-md-r",
-      "text": "Verify: `rg -n \"start outside the repository\" .skilled/changelog/skilled/v4.0.2.0.md`; `rg -n \"cwd: path.resolve\\\\(options.lineageDir\\\\)\" .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`; `rg -n \"Never start dsh with the repository root\" .skilled/skills/system-cli-orchestration/cli-deepseek-harness/SKILL.md`.",
+      "text": "Verify: `rg -n \"start outside the repository\" .skilled/changelog/skilled/v4.0.2.0.md`; `rg -n \"cwd: path.resolve\\\\(options.lineageDir\\\\)\" .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`; `rg -n \"Never start removed-cli with the repository root\" .skilled/skills/system-cli-orchestration/removed-cli/SKILL.md`.",
       "addedAtIteration": 1,
       "sources": []
     },
@@ -431,14 +431,14 @@
       "sources": []
     },
     {
-      "id": "finding-2-11-executor-config-ts-exports-dsh-supported-models-with-exactly-two-ids-and-dsh-def",
-      "text": "`executor-config.ts` exports `DSH_SUPPORTED_MODELS` with exactly two ids and `DSH_DEFAULT_MODEL` [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:264] [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:270], plus `isDshModelAllowed` [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:272]. It exports no `DSH_VERSION`; the pin lives only in the runner [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2948] and the packet [SOURCE: .skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/cli-reference.md:53].",
+      "id": "finding-2-11-executor-config-ts-exports-removed-cli-supported-models-with-exactly-two-ids-and-removed-cli-def",
+      "text": "`executor-config.ts` exports `DSH_SUPPORTED_MODELS` with exactly two ids and `DSH_DEFAULT_MODEL` [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:264] [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:270], plus `isDshModelAllowed` [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:272]. It exports no `DSH_VERSION`; the pin lives only in the runner [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2948] and the packet [SOURCE: .skilled/skills/system-cli-orchestration/removed-cli/references/cli-reference.md:53].",
       "addedAtIteration": 2,
       "sources": []
     },
     {
       "id": "finding-2-3-hard-rules-json-contains-exactly-13-entries-source-skilled-skills-cli-external-o",
-      "text": "`hard-rules.json` contains exactly 13 entries [SOURCE: .skilled/skills/system-cli-orchestration/cli-deepseek-harness/hard-rules.json:1], and the packet calls them \"the thirteen rules this shape satisfies\" [SOURCE: .skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/cli-reference.md:201].",
+      "text": "`hard-rules.json` contains exactly 13 entries [SOURCE: .skilled/skills/system-cli-orchestration/removed-cli/hard-rules.json:1], and the packet calls them \"the thirteen rules this shape satisfies\" [SOURCE: .skilled/skills/system-cli-orchestration/removed-cli/references/cli-reference.md:201].",
       "addedAtIteration": 2,
       "sources": []
     },
@@ -497,7 +497,7 @@
       "sources": []
     },
     {
-      "id": "finding-2-12-the-builder-duplicates-the-roster-in-dsh-allowed-models-and-does-not-call-the-re",
+      "id": "finding-2-12-the-builder-duplicates-the-roster-in-removed-cli-allowed-models-and-does-not-call-the-re",
       "text": "The builder duplicates the roster in `DSH_ALLOWED_MODELS` and does not call the registry predicate [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2943]. `isDshModelAllowed` is exercised only by unit tests [SOURCE: .skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts:1058]; a test does assert that the two rosters and defaults are equal [SOURCE: .skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts:1870].",
       "addedAtIteration": 2,
       "sources": []
@@ -522,13 +522,13 @@
     },
     {
       "id": "finding-2-13-the-three-sources-agree-today-packet-roster-deepseek-v4-1-flash-1017-and-deepsee",
-      "text": "The three sources agree today: packet roster `deepseek-v4.1-flash-1017` and `deepseek-v4.1-flash` [SOURCE: .skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/providers-and-models.md:45], registry roster and default [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:264], runner roster and default [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2943]. The installed binary reports `0.2.2-rc.1`, matching the pin.",
+      "text": "The three sources agree today: packet roster `deepseek-v4.1-flash-1017` and `deepseek-v4.1-flash` [SOURCE: .skilled/skills/system-cli-orchestration/removed-cli/references/providers-and-models.md:45], registry roster and default [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:264], runner roster and default [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2943]. The installed binary reports `0.2.2-rc.1`, matching the pin.",
       "addedAtIteration": 2,
       "sources": []
     },
     {
       "id": "finding-2-5-the-unenforced-rule-is-the-same-cwd-gap-iteration-1-recorded-as-f1-this-iteratio",
-      "text": "The unenforced rule is the same cwd gap iteration 1 recorded as F1. This iteration ties it to the rule inventory: `no-repo-root-dotenv` [SOURCE: .skilled/skills/system-cli-orchestration/cli-deepseek-harness/hard-rules.json:69] has no corresponding check in the builder.",
+      "text": "The unenforced rule is the same cwd gap iteration 1 recorded as F1. This iteration ties it to the rule inventory: `no-repo-root-dotenv` [SOURCE: .skilled/skills/system-cli-orchestration/removed-cli/hard-rules.json:69] has no corresponding check in the builder.",
       "addedAtIteration": 2,
       "sources": []
     },
@@ -552,12 +552,12 @@
     },
     {
       "id": "finding-2-8-verify-node-e-console-log-require-skilled-skills-system-cli-orchestration-cli-",
-      "text": "Verify: `node -e \"console.log(require('./.skilled/skills/system-cli-orchestration/cli-deepseek-harness/hard-rules.json').length)\"` prints 13; `rg -n \"cwd: path.resolve\\\\(options.lineageDir\\\\)\" .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`.",
+      "text": "Verify: `node -e \"console.log(require('./.skilled/skills/system-cli-orchestration/removed-cli/hard-rules.json').length)\"` prints 13; `rg -n \"cwd: path.resolve\\\\(options.lineageDir\\\\)\" .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`.",
       "addedAtIteration": 2,
       "sources": []
     },
     {
-      "id": "finding-2-16-verify-rg-n-dsh-version-skilled-skills-system-deep-loop-runtime-lib-deep-loop-ex",
+      "id": "finding-2-16-verify-rg-n-removed-cli-version-skilled-skills-system-deep-loop-runtime-lib-deep-loop-ex",
       "text": "Verify: `rg -n \"DSH_VERSION\" .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` returns no match; `rg -n \"DSH_ALLOWED_MODELS|DSH_VERSION\" .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`.",
       "addedAtIteration": 2,
       "sources": []

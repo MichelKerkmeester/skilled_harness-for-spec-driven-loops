@@ -10,9 +10,9 @@ Fix:
 2. Use it in the four callers, keeping each one's own project-root and skills-root logic, its tool-name checks and its output format:
    - `.skilled/hooks/dispatch/claude/dispatch-preflight-lint.mjs`
    - `.skilled/hooks/dispatch/codex/dispatch-preflight-lint.mjs`
-   - `.skilled/hooks/dispatch/devin/dispatch-preflight-lint.mjs`
+   - `.skilled/hooks/dispatch/removed-cli/dispatch-preflight-lint.mjs`
    - `.opencode/plugins/cli-dispatch-audit.js` (the `tool.execute.before` hook only; it uses only blocking violations)
-   Build the deny reason as one `Dispatch blocked by ${skill} hard-rule(s):` block per packet that has a blocking violation, joined by a newline, and the advisory as one `⚠ ${skill} dispatch hard-rule advisory:` block per packet that has warnings (the Claude, Codex and Devin adapters keep their existing advisory prefix). With one packet the output must be byte-for-byte what it is today. Remove imports that become unused.
+   Build the deny reason as one `Dispatch blocked by ${skill} hard-rule(s):` block per packet that has a blocking violation, joined by a newline, and the advisory as one `⚠ ${skill} dispatch hard-rule advisory:` block per packet that has warnings (the Claude, Codex and removed-cli adapters keep their existing advisory prefix). With one packet the output must be byte-for-byte what it is today. Remove imports that become unused.
 
 Tests:
 - In `.skilled/hooks/dispatch/lib/dispatch-rule-checks.test.mjs`, one `test(...)`: with `skillsRoot` the repository's `.skilled/skills` (resolve it from the test file's location the way the file already locates SKILL.md files), `evaluateDispatch('opencode run -m p/m "a" </dev/null && pi -p "b" </dev/null', skillsRoot)` returns an item for `cli-pi` whose violations include `pi-offline-required`; `evaluateDispatch('git status', skillsRoot)` returns `[]`.
@@ -29,6 +29,6 @@ node --test .skilled/hooks/dispatch/lib/dispatch-rule-checks.test.mjs
 node --test .opencode/plugins/tests/*.test.cjs
 
 BANNED OPERATIONS: editing any other file; git commit, push, stash, checkout, reset, restore, branch; installs; network access; starting OpenCode or any server.
-ALLOWED WRITE PATHS: .skilled/hooks/dispatch/lib/dispatch-rule-checks.mjs, .skilled/hooks/dispatch/claude/dispatch-preflight-lint.mjs, .skilled/hooks/dispatch/codex/dispatch-preflight-lint.mjs, .skilled/hooks/dispatch/devin/dispatch-preflight-lint.mjs, .opencode/plugins/cli-dispatch-audit.js, .skilled/hooks/dispatch/lib/dispatch-rule-checks.test.mjs, .skilled/hooks/dispatch/codex/codex-shell-tool.test.mjs
+ALLOWED WRITE PATHS: .skilled/hooks/dispatch/lib/dispatch-rule-checks.mjs, .skilled/hooks/dispatch/claude/dispatch-preflight-lint.mjs, .skilled/hooks/dispatch/codex/dispatch-preflight-lint.mjs, .skilled/hooks/dispatch/removed-cli/dispatch-preflight-lint.mjs, .opencode/plugins/cli-dispatch-audit.js, .skilled/hooks/dispatch/lib/dispatch-rule-checks.test.mjs, .skilled/hooks/dispatch/codex/codex-shell-tool.test.mjs
 
 Return report: what you changed (file and line), then each verification command with its pass and fail counts.

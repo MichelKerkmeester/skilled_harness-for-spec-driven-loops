@@ -1,18 +1,18 @@
 {
   "mergedFrom": [
-    "devin-1",
-    "devin-2",
+    "removed-cli-1",
+    "removed-cli-2",
     "vibe-1",
     "vibe-2"
   ],
   "lineageExecutors": {
-    "devin-1": {
-      "kind": "cli-devin",
+    "removed-cli-1": {
+      "kind": "removed-cli",
       "model": "deepseek-v4-1-flash-max",
       "reasoningEffort": null
     },
-    "devin-2": {
-      "kind": "cli-devin",
+    "removed-cli-2": {
+      "kind": "removed-cli",
       "model": "deepseek-v4-1-flash-max",
       "reasoningEffort": null
     },
@@ -41,7 +41,7 @@
       "resolvedAtIteration": 1,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -56,7 +56,7 @@
       "resolvedAtIteration": 1,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -101,7 +101,7 @@
       "resolvedAtIteration": 2,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -116,7 +116,7 @@
       "resolvedAtIteration": 2,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -161,7 +161,7 @@
       "resolvedAtIteration": 3,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -191,7 +191,7 @@
       "resolvedAtIteration": 3,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -221,7 +221,7 @@
       "resolvedAtIteration": 4,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -266,7 +266,7 @@
       "resolvedAtIteration": 4,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -281,7 +281,7 @@
       "resolvedAtIteration": 5,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -341,7 +341,7 @@
       "resolvedAtIteration": 6,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -356,7 +356,7 @@
       "resolvedAtIteration": 5,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -371,7 +371,7 @@
       "resolvedAtIteration": 6,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -410,7 +410,7 @@
         ".skilled/bin/bots.cjs"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -476,7 +476,7 @@
         ".skilled/bin/bots.cjs:23-41"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -542,7 +542,7 @@
         ".skilled/bin/bots.cjs:23-41"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -587,7 +587,7 @@
         ".skilled/bin/bots.cjs:23-41"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -609,7 +609,7 @@
         ".skilled/bin/bots.cjs"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -675,7 +675,7 @@
         ".skilled/bin/bots.cjs:23-41"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -697,7 +697,7 @@
         ".skilled/bin/bots.cjs"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -774,7 +774,7 @@
         ".skilled/bin/bots.cjs"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -802,7 +802,7 @@
         ".skilled/bin/bots.cjs:23-41"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -845,7 +845,7 @@
         ".skilled/bin/bots.cjs"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -873,7 +873,7 @@
         ".skilled/bin/bots.cjs:23-41"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -939,7 +939,7 @@
         ".skilled/bin/bots.cjs:23-41"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -999,7 +999,7 @@
         ".skilled/bin/bots.cjs"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -1027,7 +1027,7 @@
         ".skilled/bin/bots.cjs:23-41"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -1087,7 +1087,7 @@
         ".skilled/bin/bots.cjs"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -1132,7 +1132,7 @@
         ".skilled/bin/bots.cjs:23-41"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -1154,7 +1154,7 @@
         ".skilled/bin/bots.cjs"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -1203,7 +1203,7 @@
         ".skilled/bin/bots.cjs:23-41"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -1246,7 +1246,7 @@
         ".skilled/bin/bots.cjs"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -1296,7 +1296,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/adapters/src/index.ts:1"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -1313,7 +1313,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -1360,7 +1360,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/adapters/src/index.ts:1"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -1391,7 +1391,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -1528,7 +1528,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -1546,7 +1546,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/adapters/src/index.ts:1"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -1592,7 +1592,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -1610,7 +1610,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/adapters/src/index.ts:1"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -1656,7 +1656,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -1688,7 +1688,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/adapters/src/index.ts:1"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -1720,7 +1720,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -1753,7 +1753,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/adapters/src/index.ts:1"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -1799,7 +1799,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -1831,7 +1831,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/adapters/src/index.ts:1"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -1878,7 +1878,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/adapters/src/index.ts:1"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -1895,7 +1895,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -1927,7 +1927,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -1959,7 +1959,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/adapters/src/index.ts:1"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -1976,7 +1976,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2023,7 +2023,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/adapters/src/index.ts:1"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -2039,7 +2039,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2059,7 +2059,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSING.md:1-12"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -2110,7 +2110,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSING.md:1-12"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -2144,7 +2144,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2173,7 +2173,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2225,7 +2225,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2241,7 +2241,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2293,7 +2293,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2381,7 +2381,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2419,7 +2419,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSING.md:1-12"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -2479,7 +2479,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2499,7 +2499,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSING.md:1-12"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -2519,7 +2519,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSING.md:1-12"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -2566,7 +2566,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2600,7 +2600,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2633,7 +2633,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSING.md:1-12"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -2653,7 +2653,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSING.md:1-12"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -2669,7 +2669,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2747,7 +2747,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2767,7 +2767,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSING.md:1-12"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -2801,7 +2801,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2834,7 +2834,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSING.md:1-12"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -2850,7 +2850,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2883,7 +2883,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSING.md:1-12"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -2927,7 +2927,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -2945,7 +2945,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:1-14"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -3012,7 +3012,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -3183,7 +3183,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:1-14"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -3209,7 +3209,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -3285,7 +3285,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:1-14"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -3311,7 +3311,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -3378,7 +3378,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -3420,7 +3420,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:1-14"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -3463,7 +3463,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -3505,7 +3505,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:1-14"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -3564,7 +3564,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:1-14"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -3590,7 +3590,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -3608,7 +3608,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:1-14"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -3651,7 +3651,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -3701,7 +3701,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -3743,7 +3743,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:1-14"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -3786,7 +3786,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -3825,7 +3825,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -3889,7 +3889,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -4005,7 +4005,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -4089,7 +4089,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -4153,7 +4153,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -4237,7 +4237,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -4341,7 +4341,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -4443,7 +4443,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -4527,7 +4527,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -4561,7 +4561,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -4625,7 +4625,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -4679,7 +4679,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -4743,7 +4743,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -4839,7 +4839,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -4861,7 +4861,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -4935,7 +4935,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -4999,7 +4999,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -5075,7 +5075,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -5097,7 +5097,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -5151,7 +5151,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -5215,7 +5215,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -5269,7 +5269,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -5353,7 +5353,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -5409,7 +5409,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -5448,7 +5448,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/core/output_guard_judge.py:1-30"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -5504,7 +5504,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/core/output_guard_judge.py:1-30"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -5524,7 +5524,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -5580,7 +5580,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -5617,7 +5617,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -5688,7 +5688,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -5727,7 +5727,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/core/output_guard_judge.py:1-30"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -5785,7 +5785,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/core/output_guard_judge.py:1-30"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -5822,7 +5822,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -5899,7 +5899,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/core/output_guard_judge.py:1-30"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -5919,7 +5919,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -5956,7 +5956,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -6014,7 +6014,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/core/output_guard_judge.py:1-30"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -6051,7 +6051,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -6109,7 +6109,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/core/output_guard_judge.py:1-30"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -6182,7 +6182,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/core/output_guard_judge.py:1-30"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -6202,7 +6202,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -6277,7 +6277,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/core/output_guard_judge.py:1-30"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -6297,7 +6297,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -6336,7 +6336,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -6392,7 +6392,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/core/output_guard_judge.py:1-30"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -6465,7 +6465,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -6486,7 +6486,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:76-92"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -6540,7 +6540,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -6561,7 +6561,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -6690,7 +6690,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -6711,7 +6711,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:76-92"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -6765,7 +6765,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -6801,7 +6801,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:76-92"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -6855,7 +6855,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:76-92"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -6876,7 +6876,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -6912,7 +6912,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -6933,7 +6933,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:76-92"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7005,7 +7005,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:76-92"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7026,7 +7026,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7065,7 +7065,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7101,7 +7101,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:76-92"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7155,7 +7155,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7176,7 +7176,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:76-92"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7230,7 +7230,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7249,7 +7249,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7291,7 +7291,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/routines/schedule.test.ts:74-96"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7359,7 +7359,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7476,7 +7476,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7532,7 +7532,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/routines/schedule.test.ts:74-96"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7551,7 +7551,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7593,7 +7593,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/routines/schedule.test.ts:74-96"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7642,7 +7642,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/routines/schedule.test.ts:74-96"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7682,7 +7682,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7703,7 +7703,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/routines/schedule.test.ts:74-96"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7736,7 +7736,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7811,7 +7811,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7832,7 +7832,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/routines/schedule.test.ts:74-96"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7851,7 +7851,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7872,7 +7872,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/routines/schedule.test.ts:74-96"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7928,7 +7928,7 @@
         "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/routines/schedule.test.ts:74-96"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7961,7 +7961,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8001,7 +8001,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8099,7 +8099,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:107-145"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8116,7 +8116,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8133,7 +8133,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8255,7 +8255,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8297,7 +8297,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:107-145"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8335,7 +8335,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8398,7 +8398,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:107-145"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8415,7 +8415,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8436,7 +8436,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:107-145"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8495,7 +8495,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8537,7 +8537,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:107-145"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8579,7 +8579,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:107-145"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8638,7 +8638,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8655,7 +8655,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8697,7 +8697,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:107-145"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8739,7 +8739,7 @@
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:107-145"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8756,7 +8756,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8815,7 +8815,7 @@
         "specs/system-skilled-bots/context/repositories/OpenMausBot-main/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8891,7 +8891,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:130-141"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8908,7 +8908,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8944,7 +8944,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9012,7 +9012,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:130-141"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9029,7 +9029,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9095,7 +9095,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9114,7 +9114,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:130-141"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9165,7 +9165,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9203,7 +9203,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:130-141"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9235,7 +9235,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9254,7 +9254,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:130-141"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9324,7 +9324,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9343,7 +9343,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:130-141"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9360,7 +9360,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9394,7 +9394,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:130-141"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9432,7 +9432,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:130-141"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9483,7 +9483,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9519,7 +9519,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/README.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9551,7 +9551,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9574,7 +9574,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/rules.js:1-10"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9628,7 +9628,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9796,7 +9796,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/rules.js:1-10"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9832,7 +9832,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9867,7 +9867,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9908,7 +9908,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/rules.js:1-10"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9962,7 +9962,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9985,7 +9985,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/rules.js:1-10"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -10027,7 +10027,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/rules.js:1-10"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -10044,7 +10044,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -10098,7 +10098,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -10121,7 +10121,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/rules.js:1-10"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -10175,7 +10175,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -10235,7 +10235,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/rules.js:1-10"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -10270,7 +10270,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -10312,7 +10312,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/rules.js:1-10"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -10366,7 +10366,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -10380,10 +10380,10 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
-        ".devin/skills/mcp-code-mode/SKILL.md"
+        ".removed-cli/skills/mcp-code-mode/SKILL.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -10402,7 +10402,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -10486,15 +10486,15 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
-        ".devin/skills/mcp-code-mode/SKILL.md"
+        ".removed-cli/skills/mcp-code-mode/SKILL.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
       "id": "finding-8-11-code-mode-is-the-house-path-for-external-mcp-tools-typescript-execution-with-on-",
-      "text": "Code Mode is the house path for external MCP tools: TypeScript execution with on-demand tool loading, used for every external MCP call rather than native tool calls. [SOURCE: .devin/skills/mcp-code-mode/SKILL.md:1-20]",
+      "text": "Code Mode is the house path for external MCP tools: TypeScript execution with on-demand tool loading, used for every external MCP call rather than native tool calls. [SOURCE: .removed-cli/skills/mcp-code-mode/SKILL.md:1-20]",
       "addedAtIteration": 8,
       "sources": [
         "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md",
@@ -10503,10 +10503,10 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
-        ".devin/skills/mcp-code-mode/SKILL.md"
+        ".removed-cli/skills/mcp-code-mode/SKILL.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -10555,10 +10555,10 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
-        ".devin/skills/mcp-code-mode/SKILL.md"
+        ".removed-cli/skills/mcp-code-mode/SKILL.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -10672,7 +10672,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -10686,10 +10686,10 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
-        ".devin/skills/mcp-code-mode/SKILL.md"
+        ".removed-cli/skills/mcp-code-mode/SKILL.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -10738,10 +10738,10 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
-        ".devin/skills/mcp-code-mode/SKILL.md"
+        ".removed-cli/skills/mcp-code-mode/SKILL.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -10760,7 +10760,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -10849,7 +10849,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -10863,10 +10863,10 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
-        ".devin/skills/mcp-code-mode/SKILL.md"
+        ".removed-cli/skills/mcp-code-mode/SKILL.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -10880,10 +10880,10 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
-        ".devin/skills/mcp-code-mode/SKILL.md"
+        ".removed-cli/skills/mcp-code-mode/SKILL.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -10907,7 +10907,7 @@
     },
     {
       "id": "finding-8-5-the-sandbox-is-not-a-container-executor-preventive-sandbox-capability-is-true-fo",
-      "text": "The sandbox is **not a container**: `EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY` is true for only `cli-codex`, `cli-cursor` and `cli-deepseek-harness`. Every other kind's \"sandbox\" is a tool gate or an approval mode. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:299]",
+      "text": "The sandbox is **not a container**: `EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY` is true for only `cli-codex`, `removed-cli` and `removed-cli`. Every other kind's \"sandbox\" is a tool gate or an approval mode. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:299]",
       "addedAtIteration": 8,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:355-440",
@@ -10937,7 +10937,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -10951,10 +10951,10 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
-        ".devin/skills/mcp-code-mode/SKILL.md"
+        ".removed-cli/skills/mcp-code-mode/SKILL.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -10992,7 +10992,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -11012,8 +11012,8 @@
       ]
     },
     {
-      "id": "finding-8-7-cli-devin-never-passes-sandbox-at-all-confinement-is-the-fan-out-s-post-hoc-writ",
-      "text": "`cli-devin` **never passes `--sandbox` at all**: \"confinement is the fan-out's post-hoc write-containment guard, not an OS boundary\". [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:313]",
+      "id": "finding-8-7-removed-cli-never-passes-sandbox-at-all-confinement-is-the-fan-out-s-post-hoc-writ",
+      "text": "`removed-cli` **never passes `--sandbox` at all**: \"confinement is the fan-out's post-hoc write-containment guard, not an OS boundary\". [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:313]",
       "addedAtIteration": 8,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:355-440",
@@ -11038,10 +11038,10 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
-        ".devin/skills/mcp-code-mode/SKILL.md"
+        ".removed-cli/skills/mcp-code-mode/SKILL.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -11079,7 +11079,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -11098,7 +11098,7 @@
         "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -11147,10 +11147,10 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
-        ".devin/skills/mcp-code-mode/SKILL.md"
+        ".removed-cli/skills/mcp-code-mode/SKILL.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -11199,10 +11199,10 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
-        ".devin/skills/mcp-code-mode/SKILL.md"
+        ".removed-cli/skills/mcp-code-mode/SKILL.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -11220,7 +11220,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -11256,7 +11256,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:1-20"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -11323,7 +11323,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -11438,7 +11438,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:1-20"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -11456,7 +11456,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -11508,7 +11508,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:1-20"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -11526,7 +11526,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -11577,7 +11577,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -11629,7 +11629,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:1-20"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -11647,7 +11647,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -11666,7 +11666,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:1-20"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -11717,7 +11717,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -11769,7 +11769,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:1-20"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -11805,7 +11805,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:1-20"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -11839,7 +11839,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -11857,7 +11857,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -11909,7 +11909,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:1-20"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -11927,7 +11927,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -11979,7 +11979,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:1-20"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     }
   ],
@@ -11990,7 +11990,7 @@
       "contentHash": "2572e417c95c",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -11999,7 +11999,7 @@
       "contentHash": "53c68bcbdbe5",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12008,7 +12008,7 @@
       "contentHash": "6a589811241c",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12044,7 +12044,7 @@
       "contentHash": "aa712d3cca0c",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12062,7 +12062,7 @@
       "contentHash": "c3eb68213ec5",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12080,7 +12080,7 @@
       "contentHash": "d3ce85d3de14",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12089,7 +12089,7 @@
       "contentHash": "d84f0eb27312",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12098,7 +12098,7 @@
       "contentHash": "eb7758a88a96",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12107,7 +12107,7 @@
       "contentHash": "f9fa09d4ded5",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12125,7 +12125,7 @@
       "contentHash": "1c37a4d97d51",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12188,7 +12188,7 @@
       "contentHash": "916653683243",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12197,7 +12197,7 @@
       "contentHash": "92b53e1f2188",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12215,7 +12215,7 @@
       "contentHash": "a5024bb8624e",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12233,7 +12233,7 @@
       "contentHash": "c53a3d2e7af7",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12242,7 +12242,7 @@
       "contentHash": "cfb421d280f9",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12251,7 +12251,7 @@
       "contentHash": "d692c65ca7b3",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12260,7 +12260,7 @@
       "contentHash": "e1ea25110aa1",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12269,7 +12269,7 @@
       "contentHash": "efd8ebce6aa2",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12278,7 +12278,7 @@
       "contentHash": "fbe84aec49ac",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12314,7 +12314,7 @@
       "contentHash": "2f65d8077665",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12332,7 +12332,7 @@
       "contentHash": "6bbb778c209e",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12341,7 +12341,7 @@
       "contentHash": "70b58cb22458",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12359,7 +12359,7 @@
       "contentHash": "71d8e7278b71",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12368,7 +12368,7 @@
       "contentHash": "7569f3ea0358",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12386,7 +12386,7 @@
       "contentHash": "8cc7e64027cb",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12395,7 +12395,7 @@
       "contentHash": "b9f5d3eed6be",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12404,7 +12404,7 @@
       "contentHash": "d35e0f1e8bb1",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12431,7 +12431,7 @@
       "contentHash": "ee876e50705a",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12440,7 +12440,7 @@
       "contentHash": "f1d1cfe0a5ed",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12467,7 +12467,7 @@
       "contentHash": "0896e0d58e96",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12485,7 +12485,7 @@
       "contentHash": "1104af5d7b5a",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12503,7 +12503,7 @@
       "contentHash": "2e55a6f16f69",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12521,7 +12521,7 @@
       "contentHash": "3903068f7ee7",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12539,7 +12539,7 @@
       "contentHash": "4fb450fef5ea",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12566,7 +12566,7 @@
       "contentHash": "5daa952083a7",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12584,7 +12584,7 @@
       "contentHash": "9064d9c6f0c3",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12593,7 +12593,7 @@
       "contentHash": "9a131117e620",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12602,7 +12602,7 @@
       "contentHash": "a0656647aeed",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12611,7 +12611,7 @@
       "contentHash": "afc662392f61",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12683,7 +12683,7 @@
       "contentHash": "534c41368ff9",
       "addedAtIteration": 13,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12692,7 +12692,7 @@
       "contentHash": "5416a680ae8f",
       "addedAtIteration": 13,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12719,7 +12719,7 @@
       "contentHash": "5cabb0f42b4c",
       "addedAtIteration": 13,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12728,7 +12728,7 @@
       "contentHash": "630ccb2cbea5",
       "addedAtIteration": 13,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12746,7 +12746,7 @@
       "contentHash": "93baa4f247f7",
       "addedAtIteration": 13,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12755,7 +12755,7 @@
       "contentHash": "9d2b822e92a8",
       "addedAtIteration": 13,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12773,7 +12773,7 @@
       "contentHash": "bc0c70f5c111",
       "addedAtIteration": 13,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12782,7 +12782,7 @@
       "contentHash": "cba22953e984",
       "addedAtIteration": 13,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12791,7 +12791,7 @@
       "contentHash": "e8806d3808ce",
       "addedAtIteration": 13,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12800,7 +12800,7 @@
       "contentHash": "f0892fe8ecda",
       "addedAtIteration": 13,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12809,7 +12809,7 @@
       "contentHash": "23bb1df1dd35",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12827,7 +12827,7 @@
       "contentHash": "39eaf316786c",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12836,7 +12836,7 @@
       "contentHash": "474d7ede1a3e",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12854,7 +12854,7 @@
       "contentHash": "7a374d26f196",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12863,7 +12863,7 @@
       "contentHash": "7ce66634cee3",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12872,7 +12872,7 @@
       "contentHash": "7ec2ad4e705f",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12881,7 +12881,7 @@
       "contentHash": "89ef8ae942fc",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12899,7 +12899,7 @@
       "contentHash": "bce088212411",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12908,7 +12908,7 @@
       "contentHash": "c3938384943c",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12926,7 +12926,7 @@
       "contentHash": "e068019d0775",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12953,7 +12953,7 @@
       "contentHash": "0fbce895c3ea",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12962,7 +12962,7 @@
       "contentHash": "18d815282b05",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -12989,7 +12989,7 @@
       "contentHash": "358b4826c9a8",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -12998,7 +12998,7 @@
       "contentHash": "3b512680092a",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13007,7 +13007,7 @@
       "contentHash": "43596b01c0c1",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13016,7 +13016,7 @@
       "contentHash": "751d61b1c545",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13025,7 +13025,7 @@
       "contentHash": "8260e8090a1c",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13052,7 +13052,7 @@
       "contentHash": "c1a1a69f5a05",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13070,7 +13070,7 @@
       "contentHash": "d78fb5812ec8",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13088,7 +13088,7 @@
       "contentHash": "f412f1440ca7",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13097,7 +13097,7 @@
       "contentHash": "0489ef455998",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13115,7 +13115,7 @@
       "contentHash": "3283f42a6221",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13124,7 +13124,7 @@
       "contentHash": "35ddf61ff443",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13133,7 +13133,7 @@
       "contentHash": "3d2961870f12",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13160,7 +13160,7 @@
       "contentHash": "5c28f6f4e350",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13187,7 +13187,7 @@
       "contentHash": "8da8b07b3e6f",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13196,7 +13196,7 @@
       "contentHash": "a257d72227d1",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13214,7 +13214,7 @@
       "contentHash": "b141befd7617",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13223,7 +13223,7 @@
       "contentHash": "c079881bd74b",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13232,7 +13232,7 @@
       "contentHash": "eced650554fc",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13259,7 +13259,7 @@
       "contentHash": "20cd355d1fb2",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13268,7 +13268,7 @@
       "contentHash": "27f2b15baf7e",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13295,7 +13295,7 @@
       "contentHash": "44ffa2aa269b",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13304,7 +13304,7 @@
       "contentHash": "49715f4436a9",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13313,7 +13313,7 @@
       "contentHash": "4c6f835dacd5",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13322,7 +13322,7 @@
       "contentHash": "565833641bfc",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13340,7 +13340,7 @@
       "contentHash": "98ebabb66146",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13376,7 +13376,7 @@
       "contentHash": "b95ed8822bca",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13385,7 +13385,7 @@
       "contentHash": "e0567a38b35c",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13394,7 +13394,7 @@
       "contentHash": "e9507c7cf93a",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13412,7 +13412,7 @@
       "contentHash": "12d93c450116",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13439,7 +13439,7 @@
       "contentHash": "32fe9498595b",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13448,7 +13448,7 @@
       "contentHash": "37749a77e152",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13466,7 +13466,7 @@
       "contentHash": "4fd33e63011f",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13475,7 +13475,7 @@
       "contentHash": "64b6d9a80b2d",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13484,7 +13484,7 @@
       "contentHash": "7097dbafc4d6",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13493,7 +13493,7 @@
       "contentHash": "837f266c4063",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13529,7 +13529,7 @@
       "contentHash": "b3c85476eb25",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13547,7 +13547,7 @@
       "contentHash": "e399cc4c8907",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13556,7 +13556,7 @@
       "contentHash": "efbe652024c7",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13601,7 +13601,7 @@
       "contentHash": "37173b5e4ca7",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13619,7 +13619,7 @@
       "contentHash": "5c20800a27de",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13637,7 +13637,7 @@
       "contentHash": "68cb78ccd8e7",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13646,7 +13646,7 @@
       "contentHash": "81b4930a3fc1",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13655,7 +13655,7 @@
       "contentHash": "85383daa2595",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13664,7 +13664,7 @@
       "contentHash": "8eab566c5c2c",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13673,7 +13673,7 @@
       "contentHash": "94fbfcad7071",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13682,7 +13682,7 @@
       "contentHash": "a9e9202d6fca",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13718,7 +13718,7 @@
       "contentHash": "f6b607f0c113",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13727,7 +13727,7 @@
       "contentHash": "fe2dfbf2e888",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13736,7 +13736,7 @@
       "contentHash": "2b819784e934",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13754,7 +13754,7 @@
       "contentHash": "3042eb093348",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13763,7 +13763,7 @@
       "contentHash": "30f96eb8858a",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13790,7 +13790,7 @@
       "contentHash": "5303b11dacf4",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13799,7 +13799,7 @@
       "contentHash": "5c2f3244db68",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13808,7 +13808,7 @@
       "contentHash": "8ce592733c54",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13817,7 +13817,7 @@
       "contentHash": "90d9f2c5f260",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13826,7 +13826,7 @@
       "contentHash": "92d3577687c8",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13862,7 +13862,7 @@
       "contentHash": "c8fede67044b",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13889,7 +13889,7 @@
       "contentHash": "ee41ecc4c802",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13907,7 +13907,7 @@
       "contentHash": "1665579b927e",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -13916,7 +13916,7 @@
       "contentHash": "2a57ccc8c6f4",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13943,7 +13943,7 @@
       "contentHash": "3c9210666544",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13970,7 +13970,7 @@
       "contentHash": "41207acc6737",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -13988,7 +13988,7 @@
       "contentHash": "66e60d24a442",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -14006,7 +14006,7 @@
       "contentHash": "74088afee504",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -14015,7 +14015,7 @@
       "contentHash": "782c6e20b82e",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -14024,7 +14024,7 @@
       "contentHash": "82d74318889a",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -14051,7 +14051,7 @@
       "contentHash": "f2739df0b8ea",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -14069,7 +14069,7 @@
       "contentHash": "fcf06b731d1b",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     }
   ],
@@ -14086,7 +14086,7 @@
   "frontier": {
     "nodes": [
       {
-        "nodeId": "devin-1:F-1-001",
+        "nodeId": "removed-cli-1:F-1-001",
         "parentId": "root",
         "depth": 1,
         "scope": "OpenBot-main/app, OpenBot-main/desktop, OpenMausBot-main, rakazo-main, openhuman-main, turnstone-main, .skilled/bin/bots.cjs",
@@ -14095,10 +14095,10 @@
         "reason": null,
         "iteration": 1,
         "lineageNodeId": "F-1-001",
-        "lineage": "devin-1"
+        "lineage": "removed-cli-1"
       },
       {
-        "nodeId": "devin-1:F-1-005",
+        "nodeId": "removed-cli-1:F-1-005",
         "parentId": "root",
         "depth": 1,
         "scope": "OpenBot-main/docs/approvals.md, OpenBot-main/docs/coworkers.md, OpenBot-main/docs/personal-edition.md, .skilled/skills/system-skilled-bots/runtime/lib",
@@ -14107,11 +14107,11 @@
         "reason": null,
         "iteration": 2,
         "lineageNodeId": "F-1-005",
-        "lineage": "devin-1"
+        "lineage": "removed-cli-1"
       },
       {
-        "nodeId": "devin-1:F-2-006",
-        "parentId": "devin-1:F-1-001",
+        "nodeId": "removed-cli-1:F-2-006",
+        "parentId": "removed-cli-1:F-1-001",
         "depth": 2,
         "scope": "openhuman-main/crates/openhuman-tui, OpenBot-main/app/src/components/channels, OpenBot-main/app/src/components/approvals",
         "question": "How does a terminal or TUI present a conversation with a bot together with its approvals, activity and routine list, and which repo's terminal frontend is worth copying?",
@@ -14119,11 +14119,11 @@
         "reason": null,
         "iteration": 3,
         "lineageNodeId": "F-2-006",
-        "lineage": "devin-1"
+        "lineage": "removed-cli-1"
       },
       {
-        "nodeId": "devin-1:F-2-007",
-        "parentId": "devin-1:F-1-001",
+        "nodeId": "removed-cli-1:F-2-007",
+        "parentId": "removed-cli-1:F-1-001",
         "depth": 2,
         "scope": "OpenBot-main/app/src/lib/groups, OpenBot-main/app/src/lib/bot-lifecycle, .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
         "question": "How are conversations persisted and fanned out so several bots can share one thread, and what is the smallest activity record that can be shown after the fact?",
@@ -14131,11 +14131,11 @@
         "reason": null,
         "iteration": 4,
         "lineageNodeId": "F-2-007",
-        "lineage": "devin-1"
+        "lineage": "removed-cli-1"
       },
       {
-        "nodeId": "devin-1:F-2-008",
-        "parentId": "devin-1:F-1-005",
+        "nodeId": "removed-cli-1:F-2-008",
+        "parentId": "removed-cli-1:F-1-005",
         "depth": 2,
         "scope": "OpenBot-main/app/src/lib/auth, OpenBot-main/docs/architecture.md, turnstone-main/docs/governance.md, .skilled/skills/system-skilled-bots/runtime/lib/identity.ts",
         "question": "What is the smallest sign-in and role model for a few people sharing one machine or host, and which parts of OpenBot's owner/admin/member split and turnstone's RBAC can be dropped?",
@@ -14143,11 +14143,11 @@
         "reason": null,
         "iteration": 5,
         "lineageNodeId": "F-2-008",
-        "lineage": "devin-1"
+        "lineage": "removed-cli-1"
       },
       {
-        "nodeId": "devin-1:F-2-009",
-        "parentId": "devin-1:F-1-005",
+        "nodeId": "removed-cli-1:F-2-009",
+        "parentId": "removed-cli-1:F-1-005",
         "depth": 2,
         "scope": "OpenBot-main/app/src/components/memory, OpenBot-main/docs, .skilled/skills/system-skilled-bots",
         "question": "How should shared versus per-person memory be scoped when a few people use the same bots, and what does OpenBot's memory model do that skilled bots' per-bot files do not?",
@@ -14155,10 +14155,10 @@
         "reason": null,
         "iteration": 6,
         "lineageNodeId": "F-2-009",
-        "lineage": "devin-1"
+        "lineage": "removed-cli-1"
       },
       {
-        "nodeId": "devin-2:F-1-002",
+        "nodeId": "removed-cli-2:F-1-002",
         "parentId": "root",
         "depth": 1,
         "scope": "OpenBot-main/docs/routines.md, hermes-muse-main, buzz-main, .skilled/skills/system-skilled-bots/runtime/lib",
@@ -14167,10 +14167,10 @@
         "reason": null,
         "iteration": 1,
         "lineageNodeId": "F-1-002",
-        "lineage": "devin-2"
+        "lineage": "removed-cli-2"
       },
       {
-        "nodeId": "devin-2:F-1-006",
+        "nodeId": "removed-cli-2:F-1-006",
         "parentId": "root",
         "depth": 1,
         "scope": "OpenBot-main/docs/deployment.md, OpenBot-main/docs/kubernetes-upgrades.md, every repo's LICENSE",
@@ -14179,11 +14179,11 @@
         "reason": null,
         "iteration": 2,
         "lineageNodeId": "F-1-006",
-        "lineage": "devin-2"
+        "lineage": "removed-cli-2"
       },
       {
-        "nodeId": "devin-2:F-2-007",
-        "parentId": "devin-2:F-1-002",
+        "nodeId": "removed-cli-2:F-2-007",
+        "parentId": "removed-cli-2:F-1-002",
         "depth": 2,
         "scope": ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts, runner.ts",
         "question": "How should a routine's until outcome be evaluated after each run from an existing BOT.md precheck or stop expression, without adding a scheduler?",
@@ -14191,11 +14191,11 @@
         "reason": null,
         "iteration": 3,
         "lineageNodeId": "F-2-007",
-        "lineage": "devin-2"
+        "lineage": "removed-cli-2"
       },
       {
-        "nodeId": "devin-2:F-2-008",
-        "parentId": "devin-2:F-1-002",
+        "nodeId": "removed-cli-2:F-2-008",
+        "parentId": "removed-cli-2:F-1-002",
         "depth": 2,
         "scope": ".skilled/skills/system-skilled-bots/runtime/lib/cron-translator.ts, definition.ts",
         "question": "What is the smallest deterministic sentence-to-trigger planner that maps routine text onto cron, queue and git-hook kinds?",
@@ -14203,11 +14203,11 @@
         "reason": null,
         "iteration": 4,
         "lineageNodeId": "F-2-008",
-        "lineage": "devin-2"
+        "lineage": "removed-cli-2"
       },
       {
-        "nodeId": "devin-2:F-2-009",
-        "parentId": "devin-2:F-1-002",
+        "nodeId": "removed-cli-2:F-2-009",
+        "parentId": "removed-cli-2:F-1-002",
         "depth": 2,
         "scope": ".skilled/skills/system-skilled-bots/runtime/lib/cron-translator.ts, request-queue.ts, slot-accounting.ts",
         "question": "How should missed routine windows and a 15-minute floor map onto launchd calendar entries and the queue drain's retry bound?",
@@ -14215,11 +14215,11 @@
         "reason": null,
         "iteration": 5,
         "lineageNodeId": "F-2-009",
-        "lineage": "devin-2"
+        "lineage": "removed-cli-2"
       },
       {
-        "nodeId": "devin-2:F-2-010",
-        "parentId": "devin-2:F-1-002",
+        "nodeId": "removed-cli-2:F-2-010",
+        "parentId": "removed-cli-2:F-1-002",
         "depth": 2,
         "scope": ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts, status-index.ts, switches.ts",
         "question": "Which OpenBot routine guardrails, the 20-enabled cap and failure-streak auto-off, belong in run records and the status index for a small team?",
@@ -14227,7 +14227,7 @@
         "reason": null,
         "iteration": 6,
         "lineageNodeId": "F-2-010",
-        "lineage": "devin-2"
+        "lineage": "removed-cli-2"
       },
       {
         "nodeId": "vibe-1:F-1-003",

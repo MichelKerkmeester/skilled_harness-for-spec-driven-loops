@@ -10,7 +10,7 @@
     "Which ranked cross-runtime reductions preserve guardrail effectiveness, and what are their measured before/after costs?"
   ],
   "openQuestions": [
-    "Pinned host acceptance and post-compaction retention across Claude, Codex, Devin, Pi, and OpenCode.",
+    "Pinned host acceptance and post-compaction retention across Claude, Codex, removed-cli, Pi, and OpenCode.",
     "Current pinned Cursor beforeSubmitPrompt and preCompact delivery.",
     "OpenCode transform count, stable message identity, independent-transform order, and whole-prompt telemetry.",
     "Behavioral negative controls for directive drift/failure and Gate advisory visibility.",
@@ -46,7 +46,7 @@
   "sourceCoverage": {
     "repositoryPrimary": ["runtime registries", "canonical renderers and adapters", "Gate classifier/core and tests", "SessionStart lifecycle", "OpenCode plugins", "Pi extensions"],
     "officialExternal": ["OpenAI prompt caching", "Anthropic prompt caching and prompting", "Gemini caching", "Amazon Bedrock prompt caching", "Claude hooks", "OpenCode plugins", "Pi extension lifecycle"],
-    "runtimeCoverage": {"claude":"configured/source-proven","codex":"configured/source-proven","cursor":"configured plus observed non-delivery","devin":"configured with partial live receipt","opencode":"source-proven; cadence/order unobserved","pi":"source-proven; combined receipt unobserved"}
+    "runtimeCoverage": {"claude":"configured/source-proven","codex":"configured/source-proven","cursor":"configured plus observed non-delivery","removed-cli":"configured with partial live receipt","opencode":"source-proven; cadence/order unobserved","pi":"source-proven; combined receipt unobserved"}
   },
   "metrics": {
     "iterationsCompleted": 15,

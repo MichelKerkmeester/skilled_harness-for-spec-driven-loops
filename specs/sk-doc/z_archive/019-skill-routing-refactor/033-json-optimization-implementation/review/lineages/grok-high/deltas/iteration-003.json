@@ -16,6 +16,6 @@
   "traceabilityChecks": {"core": {"spec_code": "partial", "checklist_evidence": "partial"}, "overlay": {"feature_catalog_code": "pass", "playbook_capability": "notApplicable"}},
   "newInfoRatio": 0.22,
   "verdict": "CONDITIONAL",
-  "executorAudit": {"kind": "cli-cursor", "model": "cursor-grok-4.5-high", "dispatchedAt": "2026-07-30T04:06:00Z"},
+  "executorAudit": {"kind": "removed-cli", "model": "cursor-grok-4.5-high", "dispatchedAt": "2026-07-30T04:06:00Z"},
   "at": "2026-07-30T04:08:00Z"
 }

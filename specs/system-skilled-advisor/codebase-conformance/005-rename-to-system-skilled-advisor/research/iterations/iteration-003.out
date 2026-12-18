@@ -4,7 +4,7 @@
 
 **Findings:** 4 findings: 2 new and 2 partially new. `newInfoRatio: 0.75`.
 
-- DSH and Vibe have direct links to the old skill folder. The changelog alias and hook README alias also target paths under it. Retarget these while keeping the short `skill-advisor` alias and changelog contents intact.
+- removed-cli and Vibe have direct links to the old skill folder. The changelog alias and hook README alias also target paths under it. Retarget these while keeping the short `skill-advisor` alias and changelog contents intact.
 - Claude, OpenCode and Pi link the whole skills directory, so they need no per-skill link change. The queried `.cursor/skills` and `.codex/skills` paths are absent.
 - `~/.claude/CLAUDE.md` resolves to `AGENTS.md`. Update the single old path in `AGENTS.md:64`.
 - The linked-project symlink manifest uses generic directory entries. `/doctor:install` still prints two old-root npm commands that will fail loudly after the rename. Overlay and update paths remain unverified.

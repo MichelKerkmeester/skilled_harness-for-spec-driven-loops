@@ -54,7 +54,7 @@
         "file:.opencode/specs/system-spec-kit/027-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/002-code-index-cli/003-runtime-integration/spec.md:107",
         "file:.claude/settings.local.json:56",
         "file:.codex/settings.json:3",
-        "file:.devin/hooks.v1.json:14"
+        "file:.removed-cli/hooks.v1.json:14"
       ]
     },
     {
@@ -67,7 +67,7 @@
         "file:.opencode/specs/system-spec-kit/027-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/002-code-index-cli/003-runtime-integration/spec.md:119",
         "file:.claude/settings.local.json:61",
         "file:.codex/settings.json:7",
-        "file:.devin/hooks.v1.json:19"
+        "file:.removed-cli/hooks.v1.json:19"
       ]
     },
     {
