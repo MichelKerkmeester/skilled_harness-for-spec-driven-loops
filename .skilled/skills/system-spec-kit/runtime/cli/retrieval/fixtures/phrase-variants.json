@@ -1,5 +1,5 @@
 {
-  "manifestHash": "0af2d9c1e92afd23a0a41c8774a8f45456edcdc4d6ecf28f49f34baf47940ac5",
+  "manifestHash": "5043f1f47000f0eae2c773bd3d74e01d364935498b424cf1ea6b94b58bf50b81",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -88252,6 +88252,9 @@
     "phase 29 review verdict script": [
       "phase 29 review verdict script"
     ],
+    "phase 29 test suite slimming pass 2": [
+      "phase 29 test suite slimming pass 2"
+    ],
     "phase 29 unrun tests ci coverage": [
       "phase 29 unrun tests ci coverage"
     ],
@@ -136247,6 +136250,21 @@
     ],
     "test suite slimming implementation summary": [
       "test suite slimming implementation summary"
+    ],
+    "test suite slimming pass 2": [
+      "test suite slimming pass 2"
+    ],
+    "test suite slimming pass 2 acceptance criteria": [
+      "test suite slimming pass 2 acceptance criteria"
+    ],
+    "test suite slimming pass 2 implementation summary": [
+      "test suite slimming pass 2 implementation summary"
+    ],
+    "test suite slimming pass 2 plan": [
+      "test suite slimming pass 2 plan"
+    ],
+    "test suite slimming pass 2 tasks": [
+      "test suite slimming pass 2 tasks"
     ],
     "test suite slimming plan": [
       "test suite slimming plan"

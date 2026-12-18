@@ -1,5 +1,5 @@
 {
-  "corpusHash": "09d7890415aca79012fd702361d1ebef62fc9a4106808630ca0eb8785494fd70",
+  "corpusHash": "033c1d2b558a6dc1f9992637f0e57cdd1a160fbf61e6e2f2dd1cbc4f6bc983a1",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31064,
+  "includedPathCount": 31069,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22007,6 +22007,11 @@
     "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming/plan.md",
     "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/plan.md",
@@ -31088,7 +31093,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "0af2d9c1e92afd23a0a41c8774a8f45456edcdc4d6ecf28f49f34baf47940ac5",
+  "manifestHash": "5043f1f47000f0eae2c773bd3d74e01d364935498b424cf1ea6b94b58bf50b81",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -41248,6 +41253,10 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/scratch",
       "reason": "excluded directory"
     },
     {
