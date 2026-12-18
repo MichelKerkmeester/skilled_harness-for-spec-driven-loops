@@ -7,10 +7,10 @@
   "manual": {
     "depends_on": [
       {
-        "packet_id": "sk-doc/019-skill-routing-refactor/015-router-unification-program/004-compiler-n1-shadow",
+        "packet_id": "sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/004-compiler-n1-shadow",
         "reason": "Reuses the generic compiler, projection, parity, and activation modules.",
         "source": "authored",
-        "spec_folder": "sk-doc/019-skill-routing-refactor/015-router-unification-program/004-compiler-n1-shadow"
+        "spec_folder": "sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/004-compiler-n1-shadow"
       }
     ],
     "supersedes": [],

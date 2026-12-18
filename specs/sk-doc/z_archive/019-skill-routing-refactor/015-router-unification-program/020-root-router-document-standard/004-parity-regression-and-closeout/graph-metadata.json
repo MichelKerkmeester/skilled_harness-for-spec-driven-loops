@@ -7,7 +7,7 @@
   "manual": {
     "depends_on": [
       {
-        "packet_id": "sk-doc/019-skill-routing-refactor/015-router-unification-program/020-root-router-document-standard/003-seven-hub-root-adoption",
+        "packet_id": "sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/020-root-router-document-standard/003-seven-hub-root-adoption",
         "reason": "Parity and promotion close the seven-hub adoption after every live router is final.",
         "source": "manual"
       }

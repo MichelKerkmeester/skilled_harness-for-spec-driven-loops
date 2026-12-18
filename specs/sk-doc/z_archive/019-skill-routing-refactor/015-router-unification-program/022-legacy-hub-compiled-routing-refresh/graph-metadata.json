@@ -7,7 +7,7 @@
   "manual": {
     "depends_on": [
       {
-        "packet_id": "sk-doc/019-skill-routing-refactor/015-router-unification-program/021-recursive-validation-remediation",
+        "packet_id": "sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/021-recursive-validation-remediation",
         "reason": "Plan follows the predecessor phase-chain closeout and its strict validation proof",
         "source": "manual"
       }

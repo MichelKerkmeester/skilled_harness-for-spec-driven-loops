@@ -1,5 +1,5 @@
 {
-  "manifestHash": "da9c52ccf1379a79292153fcc7f1b6a5b73b002f35e7c732b9a035312ad4ca4f",
+  "manifestHash": "94779a1b1f6b7b48fab9e97e3237210eda2f7e2204c89b268385b43ebb1b1fca",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -136244,6 +136244,9 @@
     ],
     "test suite slimming": [
       "test suite slimming"
+    ],
+    "test suite slimming implementation summary": [
+      "test suite slimming implementation summary"
     ],
     "test suite slimming plan": [
       "test suite slimming plan"

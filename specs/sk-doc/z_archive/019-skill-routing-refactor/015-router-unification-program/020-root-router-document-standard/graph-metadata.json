@@ -12,7 +12,7 @@
   "manual": {
     "depends_on": [
       {
-        "packet_id": "sk-doc/019-skill-routing-refactor/015-router-unification-program/019-routing-coverage-activation-verification",
+        "packet_id": "sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/019-routing-coverage-activation-verification",
         "reason": "Fleet-wide root-router promotion builds on the graduated compiled-routing activation program.",
         "source": "manual"
       }
@@ -20,7 +20,7 @@
     "supersedes": [],
     "related_to": [
       {
-        "packet_id": "sk-doc/019-skill-routing-refactor/015-router-unification-program/017-create-skill-alignment",
+        "packet_id": "sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/017-create-skill-alignment",
         "reason": "The root-router standard extends parent-skill creation and validation alignment.",
         "source": "manual"
       }
@@ -108,7 +108,7 @@
     "source_doc_hashes": {
       "spec.md": "8a2a5a5b32232998699c869fdee8c4fffd84b8fc7195d9fe496adc69eb175fc6"
     },
-    "last_active_child_id": "sk-doc/019-skill-routing-refactor/015-router-unification-program/020-root-router-document-standard/004-parity-regression-and-closeout",
+    "last_active_child_id": "sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/020-root-router-document-standard/004-parity-regression-and-closeout",
     "last_active_at": "2026-08-16T08:57:06.360Z"
   }
 }

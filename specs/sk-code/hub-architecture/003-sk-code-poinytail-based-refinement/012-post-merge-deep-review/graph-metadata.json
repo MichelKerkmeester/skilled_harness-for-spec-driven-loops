@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The 092 epic shipped 37 commits, then a merge brought in 45 upstream commits and resolved eight conflicts by hand",
     "created_at": "2026-10-10T18:38:32Z",
-    "last_save_at": "2026-12-18T12:23:06.282Z",
+    "last_save_at": "2026-12-18T15:01:30.191Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -222,7 +222,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:721705e0ddcd8d8a7157c9bda44e59871963e70266718a745c4dc091d4728042",
+    "source_fingerprint": "sha256:11cacbb74033b02cd86a0f6f7a878140e01e5e726ff47ebe22e734ab88f15df8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "6fe3c7acce0a76461f492ac634b57154878fc59e096abf1855675d201e3bfac7",

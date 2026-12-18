@@ -7,7 +7,7 @@
   "manual": {
     "depends_on": [
       {
-        "packet_id": "sk-doc/019-skill-routing-refactor/015-router-unification-program/020-root-router-document-standard/001-contract-and-fleet-audit",
+        "packet_id": "sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/020-root-router-document-standard/001-contract-and-fleet-audit",
         "reason": "The toolchain implements the ratified root-router contract and fleet decisions.",
         "source": "manual"
       }

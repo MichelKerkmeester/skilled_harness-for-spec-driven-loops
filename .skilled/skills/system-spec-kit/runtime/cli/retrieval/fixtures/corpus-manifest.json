@@ -1,5 +1,5 @@
 {
-  "corpusHash": "4dc0a571226f1799c83dbea50b4cb1b5612c2b65641439449ac918c920b77802",
+  "corpusHash": "c1c821ca0685cb2832a64b4db0b88e56329713f507c222dca309a2ad806f64a2",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31063,
+  "includedPathCount": 31064,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22003,6 +22003,7 @@
     "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/review/astra-test-architecture.md",
     "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming/plan.md",
     "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming/tasks.md",
@@ -31087,7 +31088,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "da9c52ccf1379a79292153fcc7f1b6a5b73b002f35e7c732b9a035312ad4ca4f",
+  "manifestHash": "94779a1b1f6b7b48fab9e97e3237210eda2f7e2204c89b268385b43ebb1b1fca",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

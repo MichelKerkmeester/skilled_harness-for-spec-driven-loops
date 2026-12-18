@@ -7,7 +7,7 @@
   "manual": {
     "depends_on": [
       {
-        "packet_id": "sk-doc/019-skill-routing-refactor/015-router-unification-program/020-root-router-document-standard",
+        "packet_id": "sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/020-root-router-document-standard",
         "reason": "Remediation follows the completed root-router packet and its recursive strict-validation failure",
         "source": "manual"
       }

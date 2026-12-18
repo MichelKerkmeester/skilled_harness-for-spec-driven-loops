@@ -44,7 +44,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | `/deep:review:auto`, 10 iterations, max-iterations stop policy, cli-pi `deepseek-v4.1-flash` at `max` on DevPass, cline only if DevPass fails |
+| D1 | `/deep:review:auto --max-iterations=10 --stop-policy=max-iterations`, cli-pi `deepseek-v4.1-flash` at `max` on DevPass, cline if DevPass fails |
 | D2 | The review changes no product file; fixes land only in the phase children, on disjoint files |
 | D5 | The orchestrator plans each phase and checks each builder report; DeepSeek V4.1 Flash at `max` builds it via cli-pi, one change per brief |
 | D6 | P2 4 is the master orchestrator's at merge; P2 11 and P2 12 are build nothing |
