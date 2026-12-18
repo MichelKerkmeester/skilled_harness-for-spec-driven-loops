@@ -43,8 +43,9 @@ describe('run lease heartbeat', () => {
     const world = botWorld();
     approveBots(world);
     const leases = identityStatePaths(world.stateRoot, IDENTITY).leases;
+    const stop = join(world.home, 'heartbeat-stop');
     const running = runBot({
-      ...world.input('slow', { buildCommand: () => ({ command: '/bin/sh', args: ['-c', 'sleep 3'] }) }),
+      ...world.input('slow', { buildCommand: () => ({ command: '/bin/sh', args: ['-c', `while [ ! -f '${stop}' ]; do sleep 0.05; done`] }) }),
       leaseHeartbeatMs: 200,
     });
     const seen = new Set<string>();
@@ -52,7 +53,8 @@ describe('run lease heartbeat', () => {
     void running.finally(() => {
       settled = true;
     });
-    while (!settled) {
+    const deadline = Date.now() + 20_000;
+    while (!settled && Date.now() < deadline) {
       const lock = leaseLock(leases);
       if (lock !== null) {
         try {
@@ -62,7 +64,13 @@ describe('run lease heartbeat', () => {
           // Read between a move and a write; the next poll reads it.
         }
       }
+      if (seen.size >= 3) break;
       await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    writeFileSync(stop, '');
+    if (seen.size < 3) {
+      await running;
+      throw new Error(`saw ${seen.size} heartbeats before the deadline`);
     }
     await running;
     expect(seen.size).toBeGreaterThanOrEqual(3);
@@ -74,6 +82,7 @@ describe('a run whose lease refresh fails', () => {
     const world = botWorld();
     approveBots(world);
     const leases = identityStatePaths(world.stateRoot, IDENTITY).leases;
+    const stop = join(world.home, 'heartbeat-stop');
     const written: string[] = [];
     const spy = vi.spyOn(process.stderr, 'write').mockImplementation((chunk: string | Uint8Array) => {
       written.push(String(chunk));
@@ -81,7 +90,7 @@ describe('a run whose lease refresh fails', () => {
     });
     try {
       const running = runBot({
-        ...world.input('slow', { buildCommand: () => ({ command: '/bin/sh', args: ['-c', 'sleep 3'] }) }),
+        ...world.input('slow', { buildCommand: () => ({ command: '/bin/sh', args: ['-c', `while [ ! -f '${stop}' ]; do sleep 0.05; done`] }) }),
         leaseHeartbeatMs: 200,
       });
       await waitFor(() => leaseLock(leases) !== null);
@@ -89,8 +98,14 @@ describe('a run whose lease refresh fails', () => {
       // Another owner's record now sits at the lease, so this run's refresh no longer matches.
       const held = JSON.parse(readFileSync(lock, 'utf8')) as Record<string, unknown>;
       writeFileSync(lock, `${JSON.stringify({ ...held, acquire_nonce: 'another-owner' }, null, 2)}\n`);
+      try {
+        await waitFor(() => written.some((line) => line.includes('lost its lease')), 20_000);
+      } finally {
+        writeFileSync(stop, '');
+      }
       await running;
     } finally {
+      writeFileSync(stop, '');
       spy.mockRestore();
     }
     const lost = written.filter((line) => line.includes('lost its lease'));

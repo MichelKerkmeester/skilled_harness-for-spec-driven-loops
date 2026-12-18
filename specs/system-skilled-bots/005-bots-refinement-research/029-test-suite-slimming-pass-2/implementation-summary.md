@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2"
-    last_updated_at: "2026-12-18T15:27:11Z"
+    last_updated_at: "2026-12-18T15:35:43Z"
     last_updated_by: "generate-context"
-    recent_action: "Planned phase 29: spec, plan, tasks and acceptance criteria written"
-    next_safe_action: "Run /speckit:implement on this packet after the operator approves"
+    recent_action: "Created worktree 784 and committed the phase 29 plan there"
+    next_safe_action: "Run T001 baselines in worktree 784, then dispatch T003 to OpenCode Go"
     packet_purpose: "Purpose: Cut more default wall time and make each remaining test prove one named thing, keeping a change only when a before-and-after measurement shows a saving or a check shows the test still fails on the fault it guards."
     blockers: []
     key_files:
@@ -24,11 +24,11 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "720d2170-8a0c-458f-b619-2e45d5b541c7"
-      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-18T15:27:11Z"
+      workspace: "/Users/michelkerkmeester/worktrees/public/784-bots-test-suite-slimming-pass-2"
+      savedAt: "2026-12-18T15:35:43Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 20
+    completion_pct: 25
     open_questions: []
     answered_questions: []
 ---
