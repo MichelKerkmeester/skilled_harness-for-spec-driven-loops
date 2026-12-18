@@ -7,15 +7,19 @@
 // any moment, so the refresh must never leave the lease looking free: a
 // second run that wins it there runs one bot twice. The holder refreshes in
 // a tight loop in its own process and this process tries to acquire the
-// lease the way a run does, many times over.
+// lease the way a run does, a fixed number of times. The holder starts
+// refreshing before the first attempt and stops only after the last, so every
+// attempt meets a refresh in flight without either side running on a timer.
 
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
+
+import { repetitions } from './stress-support.js';
 
 import { acquireLoopLock, releaseLoopLock } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
 
@@ -25,11 +29,15 @@ const runtimeRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const runnerUrl = pathToFileURL(join(runtimeRoot, 'lib', 'runner.ts')).href;
 const loopLockUrl = pathToFileURL(resolve(runtimeRoot, '..', '..', 'system-deep-loop', 'runtime', 'lib', 'deep-loop', 'loop-lock.ts')).href;
 
-/** How long the holder refreshes and this process tries to take the lease. */
-const CONTEST_MS = 4_000;
+/** How many times this process tries to take the lease while the holder refreshes it. */
+const ATTEMPTS = repetitions(300, 5_000);
+
+/** A deadline that only catches a hang; the contest itself runs on counts. */
+const HANG_MS = 20_000;
 
 const HOLDER_SCRIPT = `
-const [runnerUrl, loopLockUrl, lease, contestMs, ageMs] = process.argv.slice(2);
+import { existsSync } from 'node:fs';
+const [runnerUrl, loopLockUrl, lease, ageMs, startFile, stopFile] = process.argv.slice(2);
 const runner = await import(runnerUrl);
 const lock = await import(loopLockUrl);
 const now = new Date().toISOString();
@@ -40,10 +48,13 @@ const acquired = lock.acquireLoopLock(lease, {
 });
 if (!acquired.acquired) { console.log(JSON.stringify({ ready: false })); process.exit(1); }
 console.log(JSON.stringify({ ready: true }));
-const end = Date.now() + Number(contestMs) + 500;
+const deadline = Date.now() + ${HANG_MS};
+while (!existsSync(startFile)) {
+  if (Date.now() > deadline) { console.log(JSON.stringify({ started: false })); process.exit(1); }
+}
 let refreshes = 0;
 let failures = 0;
-while (Date.now() < end) {
+while (!existsSync(stopFile) && Date.now() < deadline) {
   // A positive age keeps every refreshed record that old, the way a run that slept through its
   // heartbeats meets its lease on wake.
   if (runner.refreshRunLease(lease, acquired.lock.acquireNonce ?? null, new Date(Date.now() - Number(ageMs)))) refreshes += 1;
@@ -70,9 +81,11 @@ async function contest(ageMs: number): Promise<void> {
   const dir = mkdtempSync(join(tmpdir(), 'bots-lease-refresh-'));
   const lease = join(dir, 'lease.lock');
   const scriptPath = join(dir, 'holder.mjs');
+  const startFile = join(dir, 'start');
+  const stopFile = join(dir, 'stop');
   writeFileSync(scriptPath, HOLDER_SCRIPT);
   try {
-    const child = spawn(process.execPath, ['--import', 'tsx', scriptPath, runnerUrl, loopLockUrl, lease, String(CONTEST_MS), String(ageMs)], {
+    const child = spawn(process.execPath, ['--import', 'tsx', scriptPath, runnerUrl, loopLockUrl, lease, String(ageMs), startFile, stopFile], {
       cwd: runtimeRoot,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -92,23 +105,22 @@ async function contest(ageMs: number): Promise<void> {
     const exited = new Promise<void>((resolveExit) => child.on('exit', () => resolveExit()));
     await ready;
 
+    writeFileSync(startFile, 'go');
     let wins = 0;
-    let attempts = 0;
-    const end = Date.now() + CONTEST_MS;
-    while (Date.now() < end) {
-      attempts += 1;
+    for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
       const result = acquireLoopLock(lease, contender());
       if (result.acquired) {
         wins += 1;
         releaseLoopLock(lease, process.pid, result.lock.acquireNonce);
       }
     }
+    writeFileSync(stopFile, 'stop');
     await exited;
 
     const summary = JSON.parse(stdout.trim().split('\n').pop() ?? '{}') as { refreshes?: number; failures?: number };
     expect({ wins, refreshFailures: summary.failures }).toEqual({ wins: 0, refreshFailures: 0 });
-    expect(attempts).toBeGreaterThan(100);
-    expect(summary.refreshes ?? 0).toBeGreaterThan(10);
+    // The holder refreshed between the first attempt and the last, so the attempts met live refreshes.
+    expect(summary.refreshes ?? 0).toBeGreaterThan(0);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
