@@ -1,5 +1,5 @@
 {
-  "manifestHash": "0c5808b78bfcbd6266a6080975b0f9e35d2700e973f11ce0c5f9475446676e6b",
+  "manifestHash": "6dcc5de298d558e8017f45474655dc5bfcd07fcd2245a03f5bc5233665e778ef",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -6041,6 +6041,9 @@
     ],
     "026 coverage matrix": [
       "026 coverage matrix"
+    ],
+    "026 decision record": [
+      "026 decision record"
     ],
     "026 defect and hardening fixes number map": [
       "026-defect-and-hardening-fixes number map"
@@ -62103,6 +62106,9 @@
     ],
     "hapimatic r4 chat search": [
       "hapimatic r4 chat search"
+    ],
+    "hapimatic recs build decisions": [
+      "hapimatic recs build decisions"
     ],
     "hapimatic recs build phase parent spec": [
       "hapimatic recs build phase parent spec"

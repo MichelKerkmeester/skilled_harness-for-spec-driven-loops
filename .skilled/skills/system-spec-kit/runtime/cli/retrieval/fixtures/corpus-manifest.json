@@ -1,5 +1,5 @@
 {
-  "corpusHash": "2dcb7c8a9b891da3baa6f93e9acdeeb6ab820ae11d3b414b9d5958960b26e37a",
+  "corpusHash": "cf38a404898122408ccc44353f883959741788a08ebfd727980fe30a8a720a49",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31453,
+  "includedPathCount": 31454,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22368,6 +22368,7 @@
     "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/plan.md",
     "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/goal.md",
     "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/decision-record.md",
@@ -31477,7 +31478,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "0c5808b78bfcbd6266a6080975b0f9e35d2700e973f11ce0c5f9475446676e6b",
+  "manifestHash": "6dcc5de298d558e8017f45474655dc5bfcd07fcd2245a03f5bc5233665e778ef",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
