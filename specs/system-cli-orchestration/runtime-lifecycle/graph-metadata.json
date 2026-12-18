@@ -5,10 +5,8 @@
   "parent_id": "system-cli-orchestration",
   "children_ids": [
     "system-cli-orchestration/runtime-lifecycle/001-cli-hermes-creation",
-    "system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation",
     "system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation",
-    "system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation",
-    "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation"
+    "system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation"
   ],
   "manual": {
     "depends_on": [],
