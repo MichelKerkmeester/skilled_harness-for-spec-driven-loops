@@ -17,6 +17,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { claimRequest, enqueueFromCheckout, orphanedClaimDetail, readQuarantineReasons } from '../lib/request-queue.js';
 import { approveBots, botWorld, deadPid, stubRunCount, waitFor } from './runner-support.js';
 import { drain, entries, plantDispatchEvidence, queueOf, records } from './queue-support.js';
+import { repetitions } from './stress-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 import type { DrainLine, DrainReport } from '../lib/request-drain.js';
@@ -45,11 +46,14 @@ vi.mock('node:fs', async (importOriginal) => {
   };
 });
 
-// Removing fifty rounds of bot checkouts outlasts the default ten-second hook
-// limit on a busy machine, and a cleanup timeout says nothing about the race.
+// Removing fifty stress rounds of bot checkouts outlasts the default ten-second
+// hook limit on a busy machine, and a cleanup timeout says nothing about the race.
 afterEach(cleanupTemp, 120_000);
 
-const ROUNDS = 50;
+// The barrier makes the loser report a lost claim in nearly every round, so a
+// few rounds already exercise the rename race. The stress run keeps fifty for
+// the rare interleaving.
+const ROUNDS = repetitions(5, 50);
 const RUNTIME = resolve(import.meta.dirname, '..');
 const DRIVER = resolve(import.meta.dirname, 'fixtures', 'drain-race-driver.cjs');
 
