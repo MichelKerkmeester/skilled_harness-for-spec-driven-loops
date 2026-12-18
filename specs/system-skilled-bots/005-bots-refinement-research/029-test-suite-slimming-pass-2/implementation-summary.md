@@ -8,24 +8,24 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2"
-    last_updated_at: "2026-12-18T15:35:43Z"
+    last_updated_at: "2026-12-18T16:02:52Z"
     last_updated_by: "generate-context"
-    recent_action: "Created worktree 784 and committed the phase 29 plan there"
-    next_safe_action: "Run T001 baselines in worktree 784, then dispatch T003 to OpenCode Go"
+    recent_action: "T003-T006 committed; T007 edit unverified"
+    next_safe_action: "Verify and commit T007, then dispatch t008"
     packet_purpose: "Purpose: Cut more default wall time and make each remaining test prove one named thing, keeping a change only when a before-and-after measurement shows a saving or a check shows the test still fails on the fault it guards."
     blockers: []
     key_files:
-      - "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/spec.md"
-      - "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/tasks.md"
+      - ".skilled/skills/system-skilled-bots/runtime/tests/seatbelt.vitest.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/tests/support.ts"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-029-test-suite-slimming-pass-2"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "720d2170-8a0c-458f-b619-2e45d5b541c7"
+      sessionId: "ba56c7ac-203c-4d7a-802c-d542986e6b01"
       workspace: "/Users/michelkerkmeester/worktrees/public/784-bots-test-suite-slimming-pass-2"
-      savedAt: "2026-12-18T15:35:43Z"
+      savedAt: "2026-12-18T16:02:52Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 25
