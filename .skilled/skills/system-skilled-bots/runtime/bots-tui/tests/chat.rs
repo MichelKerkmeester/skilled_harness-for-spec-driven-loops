@@ -4442,6 +4442,44 @@ fn tx_16_a_phrase_split_by_a_soft_wrap_is_found_at_two_widths() {
     );
 }
 
+/// One space in the search text matches a run of spaces in the message, whether the run sits
+/// inside one row or a soft wrap falls in it, so wrapped and unwrapped text find the same phrase.
+#[test]
+fn tx_16_a_single_space_matches_a_run_of_spaces_wrapped_or_not() {
+    let transcript = Transcript {
+        version: 1,
+        conversation_id: support::HELLO.to_string(),
+        messages: vec![message(Role::Human, "ship the release  date", "ada")],
+    };
+    let mut narrow = chat_at_rest(26, 24, transcript.clone());
+    let narrow_rows = message_text_rows(&narrow, 0);
+    assert_eq!(
+        narrow_rows.len(),
+        2,
+        "the narrow width does not wrap the message"
+    );
+    let mut wide = chat_at_rest(80, 24, transcript);
+    let wide_rows = message_text_rows(&wide, 0);
+    assert_eq!(wide_rows.len(), 1, "the wide width wraps the message");
+
+    for query in ["release date", "Release  Date"] {
+        assert_eq!(
+            search_hits_for(&mut narrow, query),
+            vec![narrow_rows[0].0],
+            "{query:?} at the narrow width"
+        );
+        assert_eq!(
+            search_hits_for(&mut wide, query),
+            vec![wide_rows[0].0],
+            "{query:?} at the wide width"
+        );
+    }
+    assert!(
+        search_hits_for(&mut wide, "releasedate").is_empty(),
+        "a run of spaces still separates two words"
+    );
+}
+
 /// A phrase cannot cross a message boundary or a hard line break, while a soft wrap in one
 /// message still finds it.
 #[test]

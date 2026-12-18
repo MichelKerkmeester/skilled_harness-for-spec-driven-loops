@@ -49,7 +49,7 @@ The event loop stays free while the child works, which is the reason for the asy
 
 Two failures stay with the caller rather than ending its process. A child that exits without reading its whole prompt closes the stdin pipe under the write, and the EPIPE that follows is dropped, because the child's exit status already records the outcome. An error thrown while the run is wrapped up, such as a sink that throws or a stdout file that cannot be read, rejects the returned promise, so the caller can close its record.
 
-A provider outage row carries an optional `resetAt` epoch-ms value beside `executorUnavailable` and `matchedMarker` when the executor states a reset time, read from a structured `resetsAt` or `resets_at` field on a JSON error or result event or a strict same-day prose `try again at` or `resets at` time. Missing, past or unparseable times leave the field off the row.
+A provider outage row carries an optional `resetAt` epoch-ms value beside `executorUnavailable` and `matchedMarker` when the executor states a reset time, read from a structured `resetsAt` or `resets_at` field on a JSON error or result event or a strict same-day prose `try again at` or `resets at` time. When the prose names more than one time, the first one still ahead is used. Missing, past or unparseable times leave the field off the row.
 
 The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
 

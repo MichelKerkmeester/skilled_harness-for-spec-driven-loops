@@ -1556,7 +1556,7 @@ function proseResetMs(text: string, nowMs: number): number | null {
     /\btry again at\s+(\d{1,2}):(\d{2})\s*([ap]m)\b/gi,
     /\bresets at\s+(\d{1,2})(?::(\d{2}))?\s*([ap]m)\b/gi,
   ];
-  let best: { index: number; hour: number; minute: number; meridiem: string } | null = null;
+  const found: Array<{ index: number; hour: number; minute: number; meridiem: string }> = [];
   for (const regex of patterns) {
     for (const match of text.matchAll(regex)) {
       const hour = Number(match[1]);
@@ -1564,17 +1564,20 @@ function proseResetMs(text: string, nowMs: number): number | null {
       const minute = minuteText === undefined ? 0 : Number(minuteText);
       const meridiem = (match[3] ?? '').toLowerCase();
       if (hour < 1 || hour > 12 || minute < 0 || minute > 59) continue;
-      if (best === null || (match.index ?? 0) < best.index) {
-        best = { index: match.index ?? 0, hour, minute, meridiem };
-      }
+      found.push({ index: match.index ?? 0, hour, minute, meridiem });
     }
   }
-  if (best === null) return null;
+  // Output can name an already-past time before the real one, so the earliest
+  // mention that still lies ahead wins rather than the earliest mention outright.
+  found.sort((a, b) => a.index - b.index);
   const now = new Date(nowMs);
-  let hour24 = best.hour % 12;
-  if (best.meridiem === 'pm') hour24 += 12;
-  const candidate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour24, best.minute, 0, 0).getTime();
-  return candidate > nowMs ? candidate : null;
+  for (const entry of found) {
+    let hour24 = entry.hour % 12;
+    if (entry.meridiem === 'pm') hour24 += 12;
+    const candidate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour24, entry.minute, 0, 0).getTime();
+    if (candidate > nowMs) return candidate;
+  }
+  return null;
 }
 
 /**

@@ -110,6 +110,7 @@ Close the four gaps that still hold on the integration branch, each as a small i
 | 2 | 002-provider-reset-delay/ | A provider-unavailable defer waits until a checked reset time the provider stated (R2) | Complete |
 | 3 | 003-chat-search-wrapped-rows/ | Terminal chat search finds a phrase that wrapping split across rows (R4) | Complete |
 | 4 | 004-cost-pricing-model/ | A token-priced cost records the model whose rate priced it (R5) | Complete |
+| 5 | 005-open-ends/ | The open ends phases 1 to 4 left: a test type fix, the two review P2s and the budget record | Complete |
 
 ### Phase Transition Rules
 
@@ -127,6 +128,7 @@ The four phases share no behavior, so each can be built and merged on its own. 0
 | 001-chain-step-loss-notice | 002-provider-reset-delay | 001 merged and the whole bots suite passes on the integration branch | `npx vitest run --no-coverage` in the bots runtime prints 0 failed |
 | 002-provider-reset-delay | 003-chat-search-wrapped-rows | None: independent | `validate.sh --strict` on 003 |
 | 003-chat-search-wrapped-rows | 004-cost-pricing-model | None: independent | `validate.sh --strict` on 004 |
+| 004-cost-pricing-model | 005-open-ends | Phases 1 to 4 merged into main | `validate.sh --strict` on 005 |
 <!-- /ANCHOR:phase-map -->
 
 ---
