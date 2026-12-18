@@ -24,15 +24,18 @@ const {
   linkPiAgentDir,
   resolveQuotaPoolsSource,
 } = require('./lib/quota-pool-registry.cjs');
+const { copyBackIfNewer, pooledVibeEnv, seedVibeHome, vibeExportErrorText } = require('./lib/vibe-account-home.cjs');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-const USAGE = 'usage: quota-failover-run.cjs <opencode|pi> [cli args...]';
+const USAGE = 'usage: quota-failover-run.cjs <opencode|pi|vibe> [cli args...]';
+const VIBE_KIND = 'cli-mistral-vibe';
 const EXECUTORS = Object.freeze({
   opencode: Object.freeze({ binary: 'opencode', kind: 'cli-opencode' }),
   pi: Object.freeze({ binary: 'pi', kind: 'cli-pi' }),
+  vibe: Object.freeze({ binary: 'vibe', kind: VIBE_KIND }),
 });
 // Only the tail of each stream is kept for the limit check; the full output still
 // streams through to the caller.
@@ -42,6 +45,28 @@ const LOG_PREFIX = '[quota-failover]';
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. HELPERS
 // ─────────────────────────────────────────────────────────────────────────────
+
+function flagValue(args, flag) {
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === flag && i + 1 < args.length) return args[i + 1];
+    if (args[i].startsWith(`${flag}=`)) return args[i].slice(flag.length + 1);
+  }
+  return null;
+}
+
+// The export record Vibe wrote for this attempt, or null. A record older than the attempt
+// belongs to an earlier run in the same output folder and says nothing about this one.
+function readVibeExport(args, sinceMs) {
+  const outputDir = flagValue(args, '--output-dir');
+  if (!outputDir) return null;
+  const exportPath = path.join(outputDir, 'export.json');
+  try {
+    if (fs.statSync(exportPath).mtimeMs < sinceMs) return null;
+    return JSON.parse(fs.readFileSync(exportPath, 'utf8'));
+  } catch {
+    return null;
+  }
+}
 
 function modelOf(args) {
   for (let i = 0; i < args.length; i += 1) {
@@ -74,6 +99,12 @@ function appendTail(tail, chunk) {
 // The env and args one attempt runs with: the pool's account and nothing that could
 // carry the call to another one.
 function attemptFor(executor, pool, args, env) {
+  if (executor.kind === VIBE_KIND) {
+    // The caller's own disposable home keeps its config, trust and hooks; only the
+    // account's sign-in is copied in.
+    seedVibeHome(pool.vibeHome, env.VIBE_HOME);
+    return { args, env: pooledVibeEnv(env, env.VIBE_HOME) };
+  }
   const childEnv = { ...env };
   if (executor.kind === 'cli-pi') {
     const agentDir = path.join(pool.dataHome, 'pi-agent');
@@ -141,14 +172,14 @@ function orderCandidates(candidates, registry, state) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Run one OpenCode or pi call on the first OpenCode Go account with quota left, moving to
- * the next declared account when one reports its usage limit.
+ * Run one OpenCode, pi or Vibe call on the first declared account with quota left, moving
+ * to the next declared account when one reports its usage limit.
  *
  * A model no pool declares runs unchanged. Output streams through as it arrives, so a
  * call that fails on its limit part-way has already printed what it printed before the
  * retry.
  *
- * @param {string[]} argv - `<opencode|pi>` then the CLI's own args.
+ * @param {string[]} argv - `<opencode|pi|vibe>` then the CLI's own args.
  * @param {Object} [env] - Environment for pools, state and the child.
  * @returns {Promise<number>} The exit code to leave with.
  */
@@ -176,11 +207,25 @@ async function main(argv, env = process.env) {
     return plain.code;
   }
 
+  // A pooled Vibe run seeds the caller's home, so a missing home would seed nothing the run
+  // reads and a home that is the pool's own would hand the run the stored sign-in itself.
+  if (executor.kind === VIBE_KIND) {
+    const home = env.VIBE_HOME ? path.resolve(env.VIBE_HOME) : '';
+    if (!home || candidates.some((pool) => pool.vibeHome === home)) {
+      process.stderr.write(`${LOG_PREFIX} a pooled vibe run needs its own disposable VIBE_HOME, not unset and not a pool home\n`);
+      return 2;
+    }
+  }
+
   const ordered = orderCandidates(candidates, registry, state);
   let last = null;
   for (const [position, pool] of ordered.entries()) {
     const attempt = attemptFor(executor, pool, args, env);
+    const startedMs = Date.now();
     last = await runAttempt(executor.binary, attempt.args, attempt.env, stdinBuffer);
+    // A refreshed sign-in carries a new refresh token, so the pool keeps the newest one
+    // whatever the attempt's outcome.
+    if (executor.kind === VIBE_KIND) copyBackIfNewer(env.VIBE_HOME, pool.vibeHome);
     if (last.spawnError) {
       process.stderr.write(`${LOG_PREFIX} cannot run ${executor.binary}: ${last.spawnError.message}\n`);
       return last.code;
@@ -188,13 +233,16 @@ async function main(argv, env = process.env) {
     // Pi's exit code is no availability signal, so a clean pi exit still has its stderr
     // read. A clean OpenCode exit is trusted: its answer text may quote a limit message.
     if (last.code === 0 && executor.kind !== 'cli-pi') return 0;
-    const exhaustion = detectQuotaExhaustion(last.stderr, last.code === 0 ? '' : last.stdout);
+    // Vibe names how a headless run ended in its export record, so its error joins stderr.
+    const vibeText = executor.kind === VIBE_KIND ? vibeExportErrorText(readVibeExport(args, startedMs)) : '';
+    const refusalStderr = vibeText ? `${last.stderr}\n${vibeText}` : last.stderr;
+    const exhaustion = detectQuotaExhaustion(refusalStderr, last.code === 0 ? '' : last.stdout);
     if (last.code === 0 && (!exhaustion || exhaustion.kind !== 'quota')) return 0;
     if (!exhaustion || exhaustion.kind !== 'quota') return last.code;
     const nowMs = Date.now();
     const untilMs = exhaustedUntilMs({
-      resetAtMs: parseQuotaResetAt(last.stderr, last.stdout, nowMs),
-      text: `${last.stderr}\n${last.stdout}`,
+      resetAtMs: parseQuotaResetAt(refusalStderr, last.stdout, nowMs),
+      text: `${refusalStderr}\n${last.stdout}`,
       nowMs,
     });
     registry.markPoolExhausted(pool, untilMs);

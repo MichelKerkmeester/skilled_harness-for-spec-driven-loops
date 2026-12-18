@@ -135,3 +135,127 @@ describe('quota-failover-run', { timeout: 30_000 }, () => {
     expect(calls().map((line) => line.split(' ')[0])).toEqual(['spent', 'fresh']);
   });
 });
+
+// A fake vibe that answers from the account whose sign-in sits in its home. It refuses a
+// shell provider key or a keychain fallback, writes an export record like Vibe's, and on
+// success refreshes its sign-in the way a real refresh does, with a later expiry.
+const FAKE_VIBE = `#!/usr/bin/env node
+const fs = require('fs');
+const path = require('path');
+const args = process.argv.slice(2);
+const outDir = args[args.indexOf('--output-dir') + 1];
+const home = process.env.VIBE_HOME;
+const tokenPath = path.join(home, 'oidc_tokens.json');
+const outer = JSON.parse(fs.readFileSync(tokenPath, 'utf8'));
+const inner = JSON.parse(outer.entries['cli-oidc:v1:tokens']);
+fs.appendFileSync(process.env.FAKE_CALLS, inner.subject + '\\n');
+fs.mkdirSync(outDir, { recursive: true });
+const write = (record) => fs.writeFileSync(path.join(outDir, 'export.json'), JSON.stringify(record));
+if (process.env.MISTRAL_API_KEY) { process.stderr.write('shell key leaked\\n'); process.exit(5); }
+if (process.env.VIBE_TOKEN_STORE !== 'file' || process.env.VIBE_TEST_DISABLE_KEYRING !== '1') {
+  process.stderr.write('keychain fallback open\\n'); process.exit(6);
+}
+if (inner.subject === 'spent') {
+  write({ exit_code: 2, outcome: 'infrastructure_failure', error: {
+    code: process.env.FAKE_VIBE_CODE || 'usage_limit',
+    message: process.env.FAKE_VIBE_MESSAGE || 'no credit left',
+  } });
+  process.exit(2);
+}
+inner.expires_at += 3600;
+outer.entries['cli-oidc:v1:tokens'] = JSON.stringify(inner);
+fs.writeFileSync(tokenPath, JSON.stringify(outer));
+write({ exit_code: 0, outcome: 'finished' });
+process.stdout.write('ok from ' + inner.subject + '\\n');
+`;
+
+function tokenFile(subject: string, expiresAt: number) {
+  return JSON.stringify({ version: 1, entries: { 'cli-oidc:v1:tokens': JSON.stringify({ subject, expires_at: expiresAt }) } });
+}
+
+function setupVibe(accounts: string[]) {
+  const root = mkdtempSync(join(tmpdir(), 'quota-failover-vibe-'));
+  tempDirs.push(root);
+  const bin = join(root, 'bin');
+  mkdirSync(bin);
+  writeFileSync(join(bin, 'vibe'), FAKE_VIBE);
+  chmodSync(join(bin, 'vibe'), 0o755);
+  const pools = accounts.map((account, index) => {
+    const vibeHome = join(root, 'pools', account);
+    mkdirSync(vibeHome, { recursive: true });
+    writeFileSync(join(vibeHome, 'oidc_tokens.json'), tokenFile(account, 1000));
+    writeFileSync(join(vibeHome, 'auth_mechanism.json'), '{"mechanism":"oidc","ignore_shell_api_key":true}');
+    return { id: `${account}-vibe`, model: 'deepseek-flash', vibeHome, ...(index === 0 && accounts[1] ? { fallback: `${accounts[1]}-vibe` } : {}) };
+  });
+  const poolsFile = join(root, 'quota-pools.json');
+  writeFileSync(poolsFile, JSON.stringify({ quotaPools: pools }));
+  const runHome = join(root, 'run-home');
+  mkdirSync(runHome);
+  writeFileSync(join(runHome, 'config.toml'), 'active_model = "deepseek-flash"\n');
+  const env = {
+    PATH: `${bin}:${process.env.PATH}`,
+    HOME: root,
+    MISTRAL_API_KEY: 'sk-shell-key',
+    VIBE_HOME: runHome,
+    DEEP_LOOP_QUOTA_POOLS_FILE: poolsFile,
+    DEEP_LOOP_QUOTA_STATE_FILE: join(root, 'exhausted.json'),
+    FAKE_CALLS: join(root, 'calls.log'),
+  };
+  const run = (extraEnv: Record<string, string> = {}) => spawnSync(
+    'node',
+    [SCRIPT, 'vibe', '-p', 'say ok', '--model', 'deepseek-flash', '--output-dir', join(root, 'out')],
+    { env: { ...env, ...extraEnv }, input: '', encoding: 'utf8' },
+  );
+  const calls = () => readFileSync(env.FAKE_CALLS, 'utf8').trim().split('\n');
+  return { root, runHome, run, calls };
+}
+
+describe('quota-failover-run vibe accounts', { timeout: 30_000 }, () => {
+  it('moves a vibe call to the next signed-in account on a usage-limit export and keeps the refreshed sign-in', () => {
+    const { root, runHome, run, calls } = setupVibe(['spent', 'fresh']);
+
+    const result = run();
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe('ok from fresh\n');
+    expect(calls()).toEqual(['spent', 'fresh']);
+    expect(Object.keys(JSON.parse(readFileSync(join(root, 'exhausted.json'), 'utf8')).accounts))
+      .toEqual([`vibe-home:${join(root, 'pools', 'spent')}`]);
+    // The run's refresh reached the pool, and the run home kept its own config.
+    const stored = JSON.parse(JSON.parse(readFileSync(join(root, 'pools', 'fresh', 'oidc_tokens.json'), 'utf8')).entries['cli-oidc:v1:tokens']);
+    expect(stored.expires_at).toBe(4600);
+    expect(readFileSync(join(runHome, 'config.toml'), 'utf8')).toMatch(/deepseek-flash/);
+
+    // The spent account is skipped on the next call.
+    expect(run().status).toBe(0);
+    expect(calls()).toEqual(['spent', 'fresh', 'fresh']);
+  });
+
+  it('reads a spent budget from the 402 body Vibe reports as a backend error', () => {
+    const { run, calls } = setupVibe(['spent', 'fresh']);
+
+    // The message shape a spent Mistral budget produced in a real run.
+    const result = run({
+      FAKE_VIBE_CODE: 'backend_error',
+      FAKE_VIBE_MESSAGE: 'API error occurred: Status 402. Body: {"object":"error","message":"Plan exhausted.","type":"billing_plan_exhausted","code":"2303","raw_status_code":402}',
+    });
+    expect(result.status).toBe(0);
+    expect(calls()).toEqual(['spent', 'fresh']);
+  });
+
+  it('does not move a vibe call on a failure that is not a usage limit', () => {
+    const { run, calls } = setupVibe(['spent', 'fresh']);
+
+    const result = run({ FAKE_VIBE_CODE: 'backend_error', FAKE_VIBE_MESSAGE: 'API error occurred: Status 500.' });
+    expect(result.status).toBe(2);
+    expect(calls()).toEqual(['spent']);
+  });
+
+  it('refuses a pooled vibe call without its own home', () => {
+    const { root, run } = setupVibe(['fresh']);
+
+    expect(run({ VIBE_HOME: '' }).status).toBe(2);
+    const onPoolHome = run({ VIBE_HOME: join(root, 'pools', 'fresh') });
+    expect(onPoolHome.status).toBe(2);
+    expect(onPoolHome.stderr).toMatch(/disposable VIBE_HOME/);
+  });
+});

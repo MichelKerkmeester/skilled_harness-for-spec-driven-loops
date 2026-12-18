@@ -6357,6 +6357,133 @@ describe('fanout-run.cjs — quota pool reroute', () => {
       .map((line) => JSON.parse(line) as Record<string, unknown>);
     expect(rows.find((row) => row.event === 'quota_reroute')).toMatchObject({ from_pool: 'go-a', to_pool: 'go-b' });
   });
+
+  it('moves a Vibe lineage whose account hit its usage limit to the second signed-in account', async () => {
+    // Each pool home holds one account's sign-in, marked so the fake can tell them apart.
+    const tokenFile = (account: string, expiresAt: number) => JSON.stringify({
+      entries: { 'cli-oidc:v1:tokens': JSON.stringify({ account, expires_at: expiresAt }) },
+    });
+    const homeA = makeTempDir('fanout-run-vibe-pool-a-');
+    const homeB = makeTempDir('fanout-run-vibe-pool-b-');
+    writeFileSync(join(homeA, 'oidc_tokens.json'), tokenFile('acct-a', 1000), { mode: 0o600 });
+    writeFileSync(join(homeB, 'oidc_tokens.json'), tokenFile('acct-b', 1000), { mode: 0o600 });
+    const refreshedB = tokenFile('acct-b', 2000).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    const binDir = makeTempDir('fanout-run-vibe-pool-bin-');
+    writeFileSync(join(binDir, 'vibe'), [
+      '#!/bin/sh',
+      'if [ "$1" = "--version" ]; then printf "vibe 3.2.4\\n"; exit 0; fi',
+      'lineage_dir=$(dirname "$VIBE_HOME")',
+      'output_dir=""',
+      'while [ $# -gt 0 ]; do',
+      '  case "$1" in',
+      '    --output-dir) output_dir="$2"; shift 2 ;;',
+      '    *) shift ;;',
+      '  esac',
+      'done',
+      'mkdir -p "$output_dir"',
+      'echo "SEES_MISTRAL_API_KEY=$([ -n "$MISTRAL_API_KEY" ] && echo yes || echo no)"',
+      'echo "TOKEN_STORE=${VIBE_TOKEN_STORE:-none}"',
+      'if grep -q acct-a "$VIBE_HOME/oidc_tokens.json"; then',
+      '  echo "ACCOUNT=acct-a"',
+      '  printf \'{"exit_code":2,"outcome":"infrastructure_failure","error":{"code":"usage_limit","message":"plan spent"}}\\n\' > "$output_dir/export.json"',
+      '  exit 2',
+      'fi',
+      'echo "ACCOUNT=acct-b"',
+      // A run that refreshed its sign-in leaves a later expiry in its own home.
+      `printf "%s" "${refreshedB}" > "$VIBE_HOME/oidc_tokens.json"`,
+      'printf "ok\\n" > "$lineage_dir/research.md"',
+      completedLineageStateShell,
+      'printf \'{"exit_code":0,"outcome":"finished"}\\n\' > "$output_dir/export.json"',
+      'exit 0',
+      '',
+    ].join('\n'), { mode: 0o755 });
+    const baseDir = makeTempDir('fanout-run-vibe-pool-base-');
+    const fanoutConfig = JSON.stringify({
+      executors: [{ label: 'vibe-seat', kind: 'cli-mistral-vibe', model: 'deepseek-flash', iterations: 1 }],
+      concurrency: 1,
+      quotaPools: [
+        { id: 'vibe-a', model: 'deepseek-flash', vibeHome: homeA, fallback: 'vibe-b' },
+        { id: 'vibe-b', model: 'deepseek-flash', vibeHome: homeB },
+      ],
+    });
+    const { result } = await spawnFanout('vibe-pool-reroute', [
+      '--spec-folder', 'specs/test-fanout-vibe-pool',
+      '--loop-type', 'research',
+      '--fanout-config-json', fanoutConfig,
+      '--base-artifact-dir', baseDir,
+    ], { env: { PATH: `${binDir}:${process.env.PATH ?? ''}`, MISTRAL_API_KEY: 'planted-mistral-key-value' } });
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const ledger = readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8');
+    const rows = ledger.trim().split('\n').map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(rows.find((row) => row.event === 'quota_reroute')).toMatchObject({
+      label: 'vibe-seat',
+      from_pool: 'vibe-a',
+      to_pool: 'vibe-b',
+      grant_id: 'vibe-home:vibe-b',
+    });
+    const seatLog = readFileSync(join(baseDir, 'lineages', 'vibe-seat', 'logs', 'fanout-lineage.out'), 'utf8');
+    expect(seatLog).toContain('ACCOUNT=acct-b');
+    expect(seatLog).toContain('TOKEN_STORE=file');
+    expect(seatLog).not.toContain('SEES_MISTRAL_API_KEY=yes');
+    expect(ledger).not.toContain('planted-');
+    // The second account's refreshed sign-in reaches its pool; the spent account's stays as it was.
+    const poolB = JSON.parse(readFileSync(join(homeB, 'oidc_tokens.json'), 'utf8')) as { entries: Record<string, string> };
+    expect(JSON.parse(poolB.entries['cli-oidc:v1:tokens'])).toMatchObject({ account: 'acct-b', expires_at: 2000 });
+    expect(readFileSync(join(homeA, 'oidc_tokens.json'), 'utf8')).toBe(tokenFile('acct-a', 1000));
+  });
+
+  it('never reads the first attempt\'s usage-limit record as the rerouted attempt\'s refusal', async () => {
+    const homeA = makeTempDir('fanout-run-vibe-stale-a-');
+    const homeB = makeTempDir('fanout-run-vibe-stale-b-');
+    writeFileSync(join(homeA, 'oidc_tokens.json'), '{"entries":{"cli-oidc:v1:tokens":"{\\"account\\":\\"acct-a\\"}"}}');
+    writeFileSync(join(homeB, 'oidc_tokens.json'), '{"entries":{"cli-oidc:v1:tokens":"{\\"account\\":\\"acct-b\\"}"}}');
+    const binDir = makeTempDir('fanout-run-vibe-stale-bin-');
+    // The second account crashes before Vibe writes any record, so the folder still holds
+    // the first attempt's usage-limit export.
+    writeFileSync(join(binDir, 'vibe'), [
+      '#!/bin/sh',
+      'if [ "$1" = "--version" ]; then printf "vibe 3.2.4\\n"; exit 0; fi',
+      'output_dir=""',
+      'while [ $# -gt 0 ]; do',
+      '  case "$1" in',
+      '    --output-dir) output_dir="$2"; shift 2 ;;',
+      '    *) shift ;;',
+      '  esac',
+      'done',
+      'mkdir -p "$output_dir"',
+      'if grep -q acct-a "$VIBE_HOME/oidc_tokens.json"; then',
+      '  printf \'{"exit_code":2,"error":{"code":"usage_limit","message":"plan spent"}}\\n\' > "$output_dir/export.json"',
+      '  exit 2',
+      'fi',
+      'echo "segfault in renderer" >&2',
+      'exit 1',
+      '',
+    ].join('\n'), { mode: 0o755 });
+    const baseDir = makeTempDir('fanout-run-vibe-stale-base-');
+    const { result } = await spawnFanout('vibe-pool-stale-export', [
+      '--spec-folder', 'specs/test-fanout-vibe-stale',
+      '--loop-type', 'research',
+      '--fanout-config-json', JSON.stringify({
+        executors: [{ label: 'vibe-seat', kind: 'cli-mistral-vibe', model: 'deepseek-flash', iterations: 1 }],
+        concurrency: 1,
+        maxRetries: 0,
+        quotaPools: [
+          { id: 'vibe-a', model: 'deepseek-flash', vibeHome: homeA, fallback: 'vibe-b' },
+          { id: 'vibe-b', model: 'deepseek-flash', vibeHome: homeB },
+        ],
+      }),
+      '--base-artifact-dir', baseDir,
+    ], { env: { PATH: `${binDir}:${process.env.PATH ?? ''}` } });
+
+    expect(result.exitCode).toBe(3);
+    const rows = readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8').trim().split('\n')
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(rows.find((row) => row.event === 'quota_reroute')).toMatchObject({ from_pool: 'vibe-a', to_pool: 'vibe-b' });
+    expect(rows.some((row) => row.event === 'quota_account_exhausted' && row.pool === 'vibe-b')).toBe(false);
+    const terminal = rows.find((row) => row.event === 'failed' && row.terminal === true);
+    expect((terminal?.error as Record<string, unknown> | undefined)?.failure_class).not.toBe('quota');
+  });
 });
 
 describe('fanout-run.cjs — sandbox widening policy', () => {

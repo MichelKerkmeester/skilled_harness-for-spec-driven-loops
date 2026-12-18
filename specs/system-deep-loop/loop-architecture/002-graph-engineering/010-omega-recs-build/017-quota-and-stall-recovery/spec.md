@@ -119,6 +119,7 @@ Audit trail only. Each child's `plan.md` holds the detail.
 | 3 | 003-quota-pool-registry-and-account-switch/ | Quota-pool registry, first runtime caller for `resolveFallback`, one OpenCode data home per Go account with a one-source grant | Complete |
 | 4 | 004-stall-watchdog-evidence-check/ | Read-only check of recorded `stall_detected` warnings. Result: No-go on kill-and-requeue, 160 of 264 warned lineages later completed | Complete |
 | 5 | 005-account-failover-dispatch/ | Shared exhausted-account marks and a single-dispatch failover helper, so opencode, pi and fan-out calls move to the next OpenCode Go account with quota left | Complete |
+| 6 | 006-vibe-account-pools/ | Vibe accounts in the quota pools: each pool home holds one file-mode sign-in, seeded into a run's own home per attempt, so fan-out and single Vibe calls move to the next signed-in account on a usage limit | Complete |
 
 ### Phase Transition Rules
 
@@ -136,6 +137,7 @@ Audit trail only. Each child's `plan.md` holds the detail.
 | 002-recovery-decider-and-retry-ladder | 003-quota-pool-registry-and-account-switch | `decideQuotaAction` returns a `reroute` verdict the pool can act on, and the pool delays retries by the verdict | The 002 decision-table tests and `fanout-pool.vitest.ts` pass |
 | 003-quota-pool-registry-and-account-switch | 004-stall-watchdog-evidence-check | None. Phase 004 reads ledgers only and does not need 003 | Not applicable |
 | 004-stall-watchdog-evidence-check | 005-account-failover-dispatch | None. Phase 005 builds on 003's registry, not on 004 | Not applicable |
+| 005-account-failover-dispatch | 006-vibe-account-pools | The shared marks and `quota-failover-run.cjs` take a third executor | The 005 quota suites still pass beside the new Vibe cases |
 <!-- /ANCHOR:phase-map -->
 
 ---

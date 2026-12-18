@@ -12,6 +12,7 @@ const os = require('os');
 const path = require('path');
 
 const { createQuotaAccountState } = require('./quota-account-state.cjs');
+const { VIBE_POOL_ENV, VIBE_TOKEN_FILE, vibeHomeHasLogin } = require('./vibe-account-home.cjs');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -36,6 +37,9 @@ const OPENCODE_KIND = 'cli-opencode';
 const PI_KIND = 'cli-pi';
 const PI_AGENT_SUBDIR = 'pi-agent';
 const PI_AUTH_FILE = 'auth.json';
+// A Vibe account is a signed-in Vibe home. Only a Vibe client can use that sign-in, and a
+// Vibe lineage can use no other kind of account, so the two never cross.
+const VIBE_KIND = 'cli-mistral-vibe';
 // A run whose config names no quotaPools reads this file, so the operator declares the
 // accounts once for every run. The env override names another file, and an empty value
 // turns the default off.
@@ -86,6 +90,8 @@ function dataHomeHasLogin(resolvedHome) {
 }
 
 function servesKind(pool, kind) {
+  if (pool.vibeHome) return kind === VIBE_KIND;
+  if (kind === VIBE_KIND) return false;
   if (kind === undefined || kind === null || kind === OPENCODE_KIND) return true;
   if (kind !== PI_KIND || !pool.dataHome) return false;
   return fs.existsSync(path.join(pool.dataHome, PI_AGENT_SUBDIR, PI_AUTH_FILE));
@@ -94,7 +100,15 @@ function servesKind(pool, kind) {
 // One account can serve several pools, one per model, and a monthly limit spends them
 // all, so exhaustion is recorded against the account and not the pool.
 function accountKeyOf(pool) {
+  if (pool.vibeHome) return `vibe-home:${pool.vibeHome}`;
   return pool.dataHome ? `data-home:${pool.dataHome}` : `env:${pool.credentialEnv}`;
+}
+
+// $HOME and not ~: zsh does not expand ~ after `env`, and the launcher then makes a
+// literal ./~ folder.
+function vibeSignInCommand(home) {
+  return `env -u MISTRAL_API_KEY ${Object.entries(VIBE_POOL_ENV).map(([key, value]) => `${key}=${value}`).join(' ')} `
+    + `VIBE_HOME=${home} vibe`;
 }
 
 /**
@@ -130,7 +144,7 @@ function normalizePool(raw, index, options) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw poolError(index, null, 'must be an object');
   }
-  const { id, model, credentialEnv, dataHome, fallback } = raw;
+  const { id, model, credentialEnv, dataHome, vibeHome, fallback } = raw;
   if (typeof id !== 'string' || !POOL_ID_PATTERN.test(id)) {
     throw poolError(index, id, 'id must match /^[a-z0-9][a-z0-9-]*$/');
   }
@@ -139,9 +153,10 @@ function normalizePool(raw, index, options) {
   }
   const hasEnv = credentialEnv !== undefined && credentialEnv !== null;
   const hasHome = dataHome !== undefined && dataHome !== null;
+  const hasVibeHome = vibeHome !== undefined && vibeHome !== null;
   // One pool is one account, so it names exactly one credential source.
-  if (hasEnv === hasHome) {
-    throw poolError(index, id, 'name exactly one of credentialEnv or dataHome');
+  if ([hasEnv, hasHome, hasVibeHome].filter(Boolean).length !== 1) {
+    throw poolError(index, id, 'name exactly one of credentialEnv, dataHome or vibeHome');
   }
   if (hasEnv && (typeof credentialEnv !== 'string' || !CREDENTIAL_ENV_PATTERN.test(credentialEnv))) {
     throw poolError(index, id, 'credentialEnv must be an upper-case environment variable name');
@@ -164,6 +179,20 @@ function normalizePool(raw, index, options) {
       );
     }
   }
+  let resolvedVibeHome = null;
+  if (hasVibeHome) {
+    if (typeof vibeHome !== 'string' || vibeHome.trim() === '') {
+      throw poolError(index, id, 'vibeHome must be a non-empty path');
+    }
+    resolvedVibeHome = expandHome(vibeHome.trim());
+    if (options.checkDataHome && !vibeHomeHasLogin(resolvedVibeHome)) {
+      throw poolError(
+        index,
+        id,
+        `vibeHome has no Vibe sign-in (no ${VIBE_TOKEN_FILE}); sign in once with: ${vibeSignInCommand(resolvedVibeHome)}`,
+      );
+    }
+  }
   if (fallback !== undefined && fallback !== null && (typeof fallback !== 'string' || !POOL_ID_PATTERN.test(fallback))) {
     throw poolError(index, id, 'fallback must be a pool id or null');
   }
@@ -172,6 +201,7 @@ function normalizePool(raw, index, options) {
     model: model.trim(),
     credentialEnv: hasEnv ? credentialEnv : null,
     dataHome: resolvedHome,
+    vibeHome: resolvedVibeHome,
     fallback: typeof fallback === 'string' ? fallback : null,
   });
 }
@@ -183,13 +213,14 @@ function normalizePool(raw, index, options) {
 /**
  * Build the fallback router's registry from a fan-out config's `quotaPools` list.
  *
- * Each pool is one account: `{ id, model, credentialEnv | dataHome, fallback }`. The
+ * Each pool is one account: `{ id, model, credentialEnv | dataHome | vibeHome, fallback }`. The
  * registry is validated by the router's own graph check, so a cycle, a chain longer
  * than one hop or a fallback to an unknown pool fails here, before any dispatch.
  *
  * @param {Array<Object>|undefined|null} rawPools - The config's `quotaPools` value.
  * @param {{checkDataHome?:boolean,accountState?:Object}} [options] - `checkDataHome`
- *   (default true) refuses a data home that holds no OpenCode login. `accountState` is a
+ *   (default true) refuses a data home that holds no OpenCode login and a Vibe home that
+ *   holds no sign-in. `accountState` is a
  *   `createQuotaAccountState()` store; without one, exhaustion is remembered in memory.
  *   `piSourceDir` names the operator's pi agent folder that account folders link to.
  * @returns {Object} The registry plus the lookups the runner needs.
@@ -263,7 +294,7 @@ function buildQuotaPoolRegistry(rawPools, options = {}) {
   // and reroutes as before.
   function poolForLineage(lineage) {
     if (!lineage) return null;
-    if (typeof lineage.kind === 'string' && lineage.kind !== OPENCODE_KIND && lineage.kind !== PI_KIND) return null;
+    if (typeof lineage.kind === 'string' && ![OPENCODE_KIND, PI_KIND, VIBE_KIND].includes(lineage.kind)) return null;
     if (typeof lineage.quotaPool === 'string' && poolsById.has(lineage.quotaPool)) {
       const pinned = poolsById.get(lineage.quotaPool);
       return servesKind(pinned, lineage.kind) ? pinned : null;
@@ -287,10 +318,11 @@ function buildQuotaPoolRegistry(rawPools, options = {}) {
 
   /**
    * What a lineage's child may hold: the pool's single credential key, or no credential
-   * key plus the pool's data home. Null when the lineage sits in no pool.
+   * key plus the pool's data home. A Vibe pool also names the home its sign-in is seeded
+   * from. Null when the lineage sits in no pool.
    *
    * @param {Object} lineage - A fan-out lineage.
-   * @returns {{poolId:string,grantId:string,envGrant:string[],extraEnv:Object}|null}
+   * @returns {{poolId:string,grantId:string,envGrant:string[],extraEnv:Object,vibeHome?:string}|null}
    */
   function grantFor(lineage) {
     const pool = poolForLineage(lineage);
@@ -298,6 +330,17 @@ function buildQuotaPoolRegistry(rawPools, options = {}) {
     // The lineage keeps the pool it was dispatched on, so marking that account exhausted
     // after a failure does not make a later lookup place the lineage on another account.
     lineage.quotaPool = pool.id;
+    if (lineage.kind === VIBE_KIND) {
+      // No credential key at all: the Vibe sign-in key the kind filter would hand the child
+      // overrides the sign-in, and so would bill another account.
+      return {
+        poolId: pool.id,
+        grantId: `vibe-home:${pool.id}`,
+        envGrant: [],
+        extraEnv: { ...VIBE_POOL_ENV },
+        vibeHome: pool.vibeHome,
+      };
+    }
     if (lineage.kind === PI_KIND) {
       linkPiAgentDir(path.join(pool.dataHome, PI_AGENT_SUBDIR), options.piSourceDir);
       return {
@@ -325,7 +368,7 @@ function buildQuotaPoolRegistry(rawPools, options = {}) {
   function grantKeysFor(lineage) {
     const pool = poolForLineage(lineage);
     if (!pool) return [];
-    if (lineage.kind === PI_KIND) return [];
+    if (lineage.kind === PI_KIND || lineage.kind === VIBE_KIND) return [];
     const reachable = [pool, pool.fallback === null ? null : poolsById.get(pool.fallback)];
     return reachable.filter((entry) => entry && entry.credentialEnv).map((entry) => entry.credentialEnv);
   }

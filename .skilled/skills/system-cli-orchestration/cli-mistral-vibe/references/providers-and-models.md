@@ -10,7 +10,7 @@ trigger_phrases:
   - "vibe mistral-5-flash alias"
 importance_tier: important
 contextType: implementation
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # Mistral Vibe - Providers and Models
@@ -156,7 +156,65 @@ A `MISTRAL_API_KEY` in the environment overrides the keychain, so the dispatch s
 
 ---
 
-## 8. RELATED
+## 8. ACCOUNT POOLS
+
+Two signed-in Vibe accounts can back one dispatch, so a run moves to the second account when the first reports its usage limit. This is an option only on a machine where the pools are set up. Check before naming it: the option exists when `~/.local/share/opencode-pools/quota-pools.json` holds an entry with a `vibeHome` and that home holds `oidc_tokens.json`. Otherwise dispatch as section 7 describes.
+
+### How an Account Is Kept
+
+On macOS Vibe keeps its sign-in in one keychain slot for the whole user, so a second `VIBE_HOME` alone cannot hold a second account. In file mode the sign-in lives in the home's own `oidc_tokens.json` instead. A pool home is one account's file-mode home, signed in once by the operator. The runner copies that token file into the run's own home before each attempt, and copies it back after the attempt when the run refreshed it, because every refresh hands out a new refresh token.
+
+A pooled run always carries these switches and never an exported `MISTRAL_API_KEY`:
+
+| Switch | Why |
+|---|---|
+| `VIBE_TOKEN_STORE=file` | Reads the sign-in from the home's token file |
+| `VIBE_TEST_DISABLE_KEYRING=1` | Stops a home with no token file from falling back to the keychain account |
+| `VIBE_CLI_OIDC_ENABLED=1` | Uses the sign-in in place of every API-key source |
+
+### Setting Up the Pools
+
+A person runs step 3 in their own terminal, since it opens a browser. An AI can run every other step, and should check each result before going on.
+
+1. Create one home per account: `mkdir -p "$HOME/.local/share/vibe-pools/vibe-a" "$HOME/.local/share/vibe-pools/vibe-b"`, then `chmod 700` each.
+2. Write `auth_mechanism.json` into each home with this content: `{"version": 1, "mechanism": "oidc", "source": "explicit", "ignore_shell_api_key": true}`.
+3. Sign in once per home, each with its own account:
+
+   ```bash
+   env -u MISTRAL_API_KEY VIBE_TOKEN_STORE=file VIBE_TEST_DISABLE_KEYRING=1      VIBE_CLI_OIDC_ENABLED=1 VIBE_HOME="$HOME/.local/share/vibe-pools/vibe-a" vibe
+   ```
+
+   Spell the home with `$HOME`, never `~`. Inside a quoted value `~` stays a literal folder name, so the sign-in lands in a folder named `~` below the current directory. Remove such a folder only by its quoted relative path, `rm -r "./~"`.
+4. Confirm each home holds `oidc_tokens.json`, and confirm the two accounts differ by comparing a hash of each token file's `subject` field. Never print a token value.
+5. Declare the pools, one pair per model alias, in `~/.local/share/opencode-pools/quota-pools.json`. Back the file up first. The first account names the second as its fallback:
+
+   ```json
+   { "id": "vibe-a-flash", "model": "deepseek-flash", "vibeHome": "~/.local/share/vibe-pools/vibe-a", "fallback": "vibe-b-flash" },
+   { "id": "vibe-b-flash", "model": "deepseek-flash", "vibeHome": "~/.local/share/vibe-pools/vibe-b" }
+   ```
+
+   The `model` is the roster alias the dispatch passes to `--model`. An entry names exactly one of `credentialEnv`, `dataHome` or `vibeHome`. A runner from before `vibeHome` existed refuses the whole file, OpenCode pools included, so add Vibe entries only once every checkout that reads the file carries it.
+6. Check the file: the fan-out refuses to start, and prints the step-3 sign-in command, when a declared home holds no token file.
+
+### Running Through the Pools
+
+A single dispatch goes through the deep-loop failover helper. The caller's own `VIBE_HOME` holds the run's config and trust, and the helper refuses a pool home in that place:
+
+```bash
+VIBE_HOME="$RUN_DIR/vibe-home"   node .skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs vibe   -p "<prompt>" --model deepseek-flash --output-dir "$RUN_DIR/vibe-output" --trust </dev/null
+```
+
+The helper seeds the first account that is not marked exhausted, runs Vibe without `MISTRAL_API_KEY` and reads the attempt's `export.json`. A refusal whose code is `usage_limit` or `billing_denied`, or whose message carries a 402 status or a `billing_*_exhausted` type, marks that account and retries on the next one. Any other failure stays final. A model no pool declares runs unchanged. The deep-loop fan-out applies the same pools to its `cli-mistral-vibe` lineages and records a `quota_reroute` row with the grant id `vibe-home:<pool id>`.
+
+### Known Limits
+
+- The single-executor path of `/deep:review` and `/deep:research` (`dispatch-iteration.cjs`) does not read the pools for any executor kind, so a Vibe run there uses whatever sign-in its own home holds.
+- The wording Vibe uses when a plan, rather than the API budget, runs out was not seen live. The codes and patterns above cover the shapes the source and the recorded 402 export show.
+- `VIBE_TEST_DISABLE_KEYRING` carries a test name in Vibe's source. It was checked on `vibe 3.2.4`, the version the runner pins.
+
+---
+
+## 9. RELATED
 
 - [cli-reference.md](./cli-reference.md) - the flag set, `--model` resolution, the four budgets and the exit taxonomy.
 - [runtime-folder-and-sync.md](./runtime-folder-and-sync.md) - the `.vibe/` config that carries this row and the close.
