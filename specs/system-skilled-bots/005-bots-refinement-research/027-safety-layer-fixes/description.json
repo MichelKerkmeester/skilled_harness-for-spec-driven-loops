@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes",
+  "description": "Phase 27: safety-layer-fixes",
+  "keywords": [
+    "phase",
+    "safety-layer-fixes"
+  ],
+  "lastUpdated": "2026-12-18T06:34:55.571Z",
+  "specId": "027",
+  "folderSlug": "safety-layer-fixes",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
