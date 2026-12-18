@@ -47,6 +47,8 @@ function workingRows(world: BotWorld) {
 describe('bots stop and the stall watchdog', () => {
   it('says there is no live run to stop for an idle bot', () => {
     const world = botWorld();
+    // A runner world's environment carries the test marker, so a bots child it spawns is refused real Messages access.
+    expect(world.env['SKILLED_BOTS_TEST']).toBe('1');
     expect(requestStop({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'manual-ok', by: 'ada' })).toMatchObject({ ok: false, reason: 'no-live-run' });
   });
 
