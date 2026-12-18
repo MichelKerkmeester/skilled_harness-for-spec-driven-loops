@@ -1,0 +1,22 @@
+{
+  "specFolder": "system-cli-orchestration/model-rosters/014-mistral-5-flash-vibe-roster",
+  "description": "Add Mistral 5 Flash to the cli-mistral-vibe roster at max thinking",
+  "keywords": [
+    "mistral",
+    "flash",
+    "cli-mistral-vibe",
+    "roster",
+    "max",
+    "thinking"
+  ],
+  "lastUpdated": "2026-12-18T06:29:05.661Z",
+  "specId": "014",
+  "folderSlug": "mistral-5-flash-vibe-roster",
+  "parentChain": [
+    "system-cli-orchestration",
+    "model-rosters"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

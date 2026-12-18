@@ -353,7 +353,7 @@ function renderHomeArguments(words) {
 const VIBE_SKILL = 'cli-mistral-vibe';
 const VIBE_BINARIES = new Set(['vibe', 'vibe-rs', 'vibe-acp']);
 // Mirrors the alias row in the cli-mistral-vibe providers reference.
-export const VIBE_ROSTER_ALIASES = new Set(['deepseek-flash']);
+export const VIBE_ROSTER_ALIASES = new Set(['deepseek-flash', 'mistral-5-flash']);
 
 /** Read one flag's value in either `--flag value` or `--flag=value` form. */
 function vibeFlagValue(args, index, inlineValue) {

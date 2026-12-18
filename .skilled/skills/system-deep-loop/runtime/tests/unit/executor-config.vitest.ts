@@ -91,10 +91,11 @@ describe('executor-config', () => {
 
   it('rejects an off-roster model for cli-mistral-vibe', () => {
     expect(() => parseExecutorConfig({ kind: 'cli-mistral-vibe', model: 'mistral-medium-3.5' }))
-      .toThrowError(/cli-mistral-vibe model 'mistral-medium-3\.5' is not in the enforced allowlist: deepseek-flash$/);
+      .toThrowError(/cli-mistral-vibe model 'mistral-medium-3\.5' is not in the enforced allowlist: deepseek-flash, mistral-5-flash$/);
     const retiredAlias = ['deepseek-flash', '1214'].join('-');
     expect(() => parseExecutorConfig({ kind: 'cli-mistral-vibe', model: retiredAlias }))
-      .toThrowError(/not in the enforced allowlist: deepseek-flash$/);
+      .toThrowError(/not in the enforced allowlist: deepseek-flash, mistral-5-flash$/);
+    expect(parseExecutorConfig({ kind: 'cli-mistral-vibe', model: 'mistral-5-flash' }).model).toBe('mistral-5-flash');
     expect(parseExecutorConfig({ kind: 'cli-mistral-vibe', model: null }).model).toBeNull();
   });
 
@@ -1085,8 +1086,8 @@ describe('PI_SUPPORTED_MODELS / isPiModelAllowed', () => {
 });
 
 describe('VIBE_SUPPORTED_MODELS / isVibeSupportedModel', () => {
-  it('restricts Vibe to its one roster alias', () => {
-    expect([...VIBE_SUPPORTED_MODELS]).toEqual(['deepseek-flash']);
+  it('restricts Vibe to its roster aliases', () => {
+    expect([...VIBE_SUPPORTED_MODELS]).toEqual(['deepseek-flash', 'mistral-5-flash']);
     for (const model of VIBE_SUPPORTED_MODELS) expect(isVibeSupportedModel(model)).toBe(true);
   });
 
@@ -1095,6 +1096,7 @@ describe('VIBE_SUPPORTED_MODELS / isVibeSupportedModel', () => {
     expect(isVibeSupportedModel('deepseek-v4-1-flash-1017')).toBe(false);
     expect(isVibeSupportedModel(['deepseek-v4-1-flash', '1214'].join('-'))).toBe(false);
     expect(isVibeSupportedModel(['deepseek-flash', '1214'].join('-'))).toBe(false);
+    expect(isVibeSupportedModel('mistral-5-0-flash')).toBe(false);
   });
 });
 

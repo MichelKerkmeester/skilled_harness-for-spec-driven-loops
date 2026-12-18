@@ -344,12 +344,13 @@ export function isPiModelAllowed(model: string): model is PiSupportedModel {
 
 /**
  * Vibe selects a model by the alias on its roster row, not by the provider's own model
- * name: the roster maps `deepseek-flash` onto the `deepseek-v4-1-flash-1017` row. A row
+ * name: the roster maps `deepseek-flash` onto the `deepseek-v4-1-flash-1017` row, and
+ * `mistral-5-flash` onto the row of the same name. A row
  * without a max thinking pin is off-roster. Vibe 3.2.1 has `--thinking LEVEL`, but
  * dispatches omit it and the closed-roster rule refuses any level except max, so
  * parseExecutorConfig rejects reasoningEffort and a lineage cannot pass another level.
  */
-export const VIBE_SUPPORTED_MODELS = ['deepseek-flash'] as const;
+export const VIBE_SUPPORTED_MODELS = ['deepseek-flash', 'mistral-5-flash'] as const;
 export type VibeSupportedModel = typeof VIBE_SUPPORTED_MODELS[number];
 
 /** True when `model` is in the enforced cli-mistral-vibe allowlist. */

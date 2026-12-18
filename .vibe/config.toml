@@ -4,7 +4,7 @@
 
 # allowed_models matches each row's `name`, not its alias. An alias list only
 # warns and leaves every configured model selectable, mistral-medium-3.5 included.
-allowed_models = ["deepseek-v4-1-flash-1017"]
+allowed_models = ["deepseek-v4-1-flash-1017", "mistral-5-flash"]
 
 [[providers]]
 name = "mistral"
@@ -18,4 +18,11 @@ backend = "mistral"
 name = "deepseek-v4-1-flash-1017"
 provider = "mistral"
 alias = "deepseek-flash"
+thinking = "max"
+
+# Mistral serves this model at low, high and max only. The alias equals the model name.
+[[models]]
+name = "mistral-5-flash"
+provider = "mistral"
+alias = "mistral-5-flash"
 thinking = "max"
