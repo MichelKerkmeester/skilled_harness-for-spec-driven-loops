@@ -14,7 +14,8 @@
       "test suite slimming",
       "phase 28 test suite slimming",
       "test suite slimming plan",
-      "test suite slimming tasks"
+      "test suite slimming tasks",
+      "test suite slimming implementation summary"
     ],
     "key_topics": [
       "test",
@@ -23,25 +24,32 @@
       "phase",
       "plan",
       "tasks",
+      "implementation",
+      "summary",
       "default",
       "bots",
       "run",
-      "takes",
-      "close",
-      "eight"
+      "takes"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
+      "implementation-summary.md",
+      "runtime/package.json",
+      "runtime/vitest.config.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/stress-support.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/race.vitest.ts",
-      ".skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts",
-      ".skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts",
-      ".skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/package.json",
       ".skilled/skills/system-skilled-bots/runtime/vitest.config.ts",
-      "runtime/vitest.config.ts"
+      ".skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/spend-window-timing.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/lease-refresh-window.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts"
     ],
     "entities": [
       {
@@ -63,15 +71,57 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "package.json",
+        "kind": "config",
+        "path": "runtime/package.json",
+        "source": "derived"
+      },
+      {
+        "name": "vitest.config.ts",
+        "kind": "code",
+        "path": "runtime/vitest.config.ts",
+        "source": "derived"
+      },
+      {
+        "name": "stress-support.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/stress-support.ts",
+        "source": "derived"
+      },
+      {
         "name": "race.vitest.ts",
         "kind": "test",
         "path": ".skilled/skills/system-skilled-bots/runtime/tests/race.vitest.ts",
         "source": "derived"
       },
       {
+        "name": "runner.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "spend-window-timing.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/spend-window-timing.vitest.ts",
+        "source": "derived"
+      },
+      {
         "name": "shared-lease.vitest.ts",
         "kind": "test",
         "path": ".skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "lease-refresh-window.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/lease-refresh-window.vitest.ts",
         "source": "derived"
       },
       {
@@ -84,12 +134,6 @@
         "name": "sandbox.vitest.ts",
         "kind": "test",
         "path": ".skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts",
-        "source": "derived"
-      },
-      {
-        "name": "vitest.config.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/vitest.config.ts",
         "source": "derived"
       },
       {
@@ -151,60 +195,26 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Functional Vitest",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Watch Set",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The default bots test run takes close to eight minutes, measured below",
     "created_at": "2026-12-18T11:28:08Z",
-    "last_save_at": "2026-12-18T11:29:21.901Z",
+    "last_save_at": "2026-12-18T14:30:27.801Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
-      "tasks.md"
+      "tasks.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9e660b0d409f84233ccff017c38c6db28dc6909dfb0035090f2868387faf1bae",
+    "source_fingerprint": "sha256:9bf0150dcebd182df7defaf42a9cc4be479ad4346b5dd95cb28e020b92c8cc03",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4a3954d56f997fa3713bc1f2e403c6bcac166515a4f7172cc86d480c9087188f",
+      "spec.md": "d825652ff8f67626d338fff5390a09e1534fc18cdff45a5ee39cc9cae15a96d3",
       "plan.md": "c89b7d13a7ad4c1b18043c28b12407cfc981d9d6bebc947e68342e5ec1d84800",
-      "tasks.md": "293aebd161e79086acc7465175de56f719e90af32a1670eb4ac4b950bd795d4a"
+      "tasks.md": "707087b398e3d0b9871c46a02a0d587293474001a163ec4a854e26b08221810b",
+      "implementation-summary.md": "dc747c7fd48526895d040be8270e5f370d8e41f6213a5751e2fff8e34841c24d"
     },
     "last_active_at": null
   }
