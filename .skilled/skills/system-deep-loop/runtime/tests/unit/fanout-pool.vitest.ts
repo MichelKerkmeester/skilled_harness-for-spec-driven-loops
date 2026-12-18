@@ -12,7 +12,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // The pool hands each worker the item it queued, unchanged, so the item shape is part of
 // the worker contract rather than an opaque value the test has to re-narrow.
-type PoolItem = { label: string };
+// A quota-recovery item may also carry the pool its model draws from, which a reroute rewrites.
+type PoolItem = { label: string; pool?: string };
 type PoolWorkerContext = {
   index: number;
   signal?: AbortSignal;
@@ -1699,11 +1700,11 @@ describe('runCappedPool — quota recovery', () => {
           { id: 'm@a', quota_pool: 'a', fallback_target: 'm@b' },
           { id: 'm@b', quota_pool: 'b', fallback_target: null },
         ] },
-        modelIdOf: (item) => `m@${(item as { pool: string }).pool}`,
-        onQuotaExhausted: ({ item }) => seen.push(`exhausted:${(item as { pool: string }).pool}`),
+        modelIdOf: (item) => `m@${item.pool}`,
+        onQuotaExhausted: ({ item }) => seen.push(`exhausted:${item.pool}`),
         reroute: ({ item }) => {
           seen.push('reroute');
-          (item as { pool: string }).pool = 'b';
+          item.pool = 'b';
           return true;
         },
       },

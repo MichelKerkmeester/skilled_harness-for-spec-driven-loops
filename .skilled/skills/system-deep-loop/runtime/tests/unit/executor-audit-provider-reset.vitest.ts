@@ -130,6 +130,13 @@ describe('extractProviderResetAt', () => {
     expect(extract('', 'usage limit reached, try again at 13:00 PM', now)).toBeNull();
   });
 
+  it('skips a prose reset time already past and takes a later future one', () => {
+    const now = localTime(2026, 11, 17, 9);
+    expect(extract('', 'usage limit reached, try again at 8:00 AM, resets at 5pm', now)).toBe(localTime(2026, 11, 17, 17));
+    expect(extract('', 'resets at 5pm\nusage limit reached, try again at 8:00 AM', now)).toBe(localTime(2026, 11, 17, 17));
+    expect(extract('', 'try again at 8:00 AM, then try again at 8:30 AM', now)).toBeNull();
+  });
+
   it('ignores reset text in a tool result and ordinary report prose', () => {
     const now = localTime(2026, 11, 17, 9);
     const toolResult = JSON.stringify({
