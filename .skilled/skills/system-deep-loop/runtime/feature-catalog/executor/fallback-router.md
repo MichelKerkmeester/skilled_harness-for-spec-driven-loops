@@ -7,7 +7,7 @@ trigger_phrases:
   - "route fallback"
   - "quota pool fallback"
   - "fail-fast model routing"
-version: 1.4.3.0
+version: 1.4.4.0
 ---
 
 # Fallback router
@@ -30,9 +30,9 @@ One runtime caller uses it today: the fan-out runner, when a lineage stops on a 
 
 A config that names no `quotaPools` key takes the operator's default pools file, `$HOME/.local/share/opencode-pools/quota-pools.json`, and the runner names that file on stderr when it loads pools from it. `DEEP_LOOP_QUOTA_POOLS_FILE` names another file, and an empty value turns the default off. A config's own `quotaPools`, an empty list included, always wins over the file. Pools cover `cli-opencode` lineages only, because a data home switches only an OpenCode client's account and other kinds reach the same model ids with their own keys. A data home counts as logged in when its `opencode/opencode.db` holds a credential row, which is where OpenCode 2 keeps a login, or when it holds an older `opencode/auth.json`. A pool also covers `cli-pi` lineages when its data home holds a `pi-agent/auth.json` with that account's key, because pi reads its provider keys from its agent folder and ignores an env key. A pi child on that account runs with `PI_CODING_AGENT_DIR` set to that folder, whose other entries link to the operator's `~/.pi/agent`.
 
-Exhaustion is remembered per account. A `quota` failure marks the lineage's account in `$HOME/.local/share/opencode-pools/exhausted.json` until the reset the provider stated, else for six hours, and writes a `quota_account_exhausted` ledger row. A new lineage then starts on the first pool whose account is not marked, and a reroute never targets a marked account. `DEEP_LOOP_QUOTA_STATE_FILE` names another file, and an empty value keeps the marks in memory.
+Exhaustion is remembered per account. A `quota` failure marks the lineage's account in `$HOME/.local/share/opencode-pools/exhausted.json` until the reset the provider stated, else for six hours, and writes a `quota_account_exhausted` ledger row. A new lineage then starts on the first pool whose account is not marked, or on the first pool when every account is marked, and a reroute never targets a marked account. `DEEP_LOOP_QUOTA_STATE_FILE` names another file, and an empty value keeps the marks in memory.
 
-A single dispatch reaches the same pools through `scripts/quota-failover-run.cjs`. It takes `opencode` or `pi` and then the CLI's own arguments. It runs the call on the first pool for the named model whose account is not marked, and on a usage-limit failure it marks that account and retries on the next pool. It strips `OPENCODE_API_KEY` and adds `--standalone` for an OpenCode data-home pool. A model no pool declares runs unchanged. It does not call the router, and no other failure class reroutes.
+A single dispatch reaches the same pools through `scripts/quota-failover-run.cjs`. It takes `opencode` or `pi` and then the CLI's own arguments. It runs the call on the first pool for the named model whose account is not marked. When every account is marked, the one whose hold ends first gets a single try, because a mark can be stale. On a usage-limit failure it marks that account and retries on the next pool. It strips `OPENCODE_API_KEY` and adds `--standalone` for an OpenCode data-home pool. A model no pool declares runs unchanged. It does not call the router, and no other failure class reroutes.
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "runtime/: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review protocol, execution expectations, and per-feature validation files for the runtime/ skill."
-version: 1.4.18.0
+version: 1.4.19.0
 ---
 
 # runtime/: Manual Testing Playbook
@@ -36,7 +36,7 @@ Canonical package artifacts:
 
 ## 1. OVERVIEW
 
-This playbook provides 59 deterministic scenarios across 12 categories validating the current `runtime/` skill surface. Each scenario maps to one feature catalog entry and one dedicated scenario file with objective, prompt, execution steps, source anchors, and verdict criteria. DLR-060 to DLR-065 map to catalog entries that carry no F-number, and DLR-066 and DLR-067 map to F025.
+This playbook provides 60 deterministic scenarios across 12 categories validating the current `runtime/` skill surface. Each scenario maps to one feature catalog entry and one dedicated scenario file with objective, prompt, execution steps, source anchors, and verdict criteria. DLR-060 to DLR-065 map to catalog entries that carry no F-number, and DLR-066 and DLR-067 map to F025.
 
 ### REALISTIC TEST MODEL
 
@@ -103,7 +103,7 @@ Scenario verdict — three outcomes only:
 - `FAIL`: expected behavior is missing, output contradicts the contract, a critical check failed, or the core behavior worked but the required evidence or metadata is incomplete. An outcome another operator cannot reproduce from the captured evidence is a `FAIL`, not a partial pass.
 - `SKIP`: a concrete sandbox blocker — an unavailable native module, a missing runtime dependency, or an unavailable external CLI credential — prevented execution, and the run record names it
 
-Release is cleared only when all 59 scenarios are `PASS` or documented `SKIP` with no critical-path script, state-safety, or schema blocker.
+Release is cleared only when all 60 scenarios are `PASS` or documented `SKIP` with no critical-path script, state-safety, or schema blocker.
 
 ---
 
@@ -562,7 +562,7 @@ Expected signals: The stored class is `repo-test` for the test path, the leaf-su
 
 ## 12. SCRIPT ENTRY POINTS
 
-This category covers 6 scenarios while the linked feature files remain the canonical execution contract.
+This category covers 7 scenarios while the linked feature files remain the canonical execution contract.
 
 ### DLR-014 | convergence.cjs
 
@@ -641,6 +641,19 @@ Expected signals: `seed` prints `[frontier-admit] budget after seed 10 iteration
 
 #### Test Execution
 > **Feature File:** [DLR-065](../manual-testing-playbook/script-entry-points/frontier-admit-script.md)
+
+### DLR-068 | phased-folder.cjs
+
+#### Description
+Places every deep-loop run in a child phase of a phase parent, refuses a plain packet and appends the follow-up phases a run's conclusion calls for.
+
+#### Scenario Contract
+Prompt: `Validate phased-folder.cjs: resolve a track root, a plain packet and no folder at all, then try a follow-up on a plain packet. Return a PASS or FAIL verdict with the reason.`
+
+Expected signals: a track root answers `create-parent` and exits 0; a plain packet answers `refuse` naming its track and exits 2; no candidate answers `needs-folder` and exits 2; `followups` on a plain packet exits 64; nothing is created without `--apply`.
+
+#### Test Execution
+> **Feature File:** [DLR-068](../manual-testing-playbook/script-entry-points/phased-folder-script.md)
 
 ---
 

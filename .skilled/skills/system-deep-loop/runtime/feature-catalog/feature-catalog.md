@@ -5,7 +5,7 @@ trigger_phrases:
   - "runtime/ feature catalog"
   - "deep-loop runtime inventory"
 importance_tier: "important"
-version: 1.4.25.0
+version: 1.4.26.0
 ---
 
 # runtime/: Feature Catalog
@@ -16,7 +16,7 @@ This document combines the current feature inventory for the `runtime/` skill in
 
 ## 1. OVERVIEW
 
-Use this catalog as the canonical inventory for the live `runtime/` feature surface. The 60 entries below cover runtime libraries and direct `.cjs` scripts consumed by deep-* loop consumers (deep-review, deep-research, `/doctor:deep-loop`, and adjacent validation docs) per the Runtime Boundary Decision (ADR-001).
+Use this catalog as the canonical inventory for the live `runtime/` feature surface. The 61 entries below cover runtime libraries and direct `.cjs` scripts consumed by deep-* loop consumers (deep-review, deep-research, `/doctor:deep-loop`, and adjacent validation docs) per the Runtime Boundary Decision (ADR-001).
 
 | Category | Coverage | Primary Surfaces |
 |---|---:|---|
@@ -26,7 +26,7 @@ Use this catalog as the canonical inventory for the live `runtime/` feature surf
 | [state-safety](../feature-catalog/state-safety) | 13 features | `lib/deep-loop/atomic-state.ts`, `lib/deep-loop/jsonl-repair.ts`, `lib/deep-loop/loop-lock.ts`, `lib/deep-loop/permissions-gate.ts` |
 | [scoring](scoring/) | 2 features | `lib/deep-loop/bayesian-scorer.ts` |
 | [coverage-graph](../feature-catalog/coverage-graph) | 7 features | `lib/coverage-graph/coverage-graph-db.ts`, `lib/coverage-graph/coverage-graph-query.ts`, `lib/coverage-graph/coverage-graph-signals.ts` |
-| [script-entry-points](../feature-catalog/script-entry-points) | 7 features | `scripts/convergence.cjs`, `scripts/upsert.cjs`, `scripts/query.cjs`, `scripts/status.cjs`, `scripts/frontier-admit.cjs`, `scripts/sandbox-conformance.cjs` |
+| [script-entry-points](../feature-catalog/script-entry-points) | 8 features | `scripts/convergence.cjs`, `scripts/upsert.cjs`, `scripts/query.cjs`, `scripts/status.cjs`, `scripts/frontier-admit.cjs`, `scripts/sandbox-conformance.cjs`, `scripts/phased-folder.cjs` |
 | [council](council/) | 2 features | `lib/council/multi-seat-dispatch.cjs` |
 | [fanout](fanout/) | 10 features | `scripts/fanout-pool.cjs`, `scripts/fanout-run.cjs`, `scripts/fanout-salvage.cjs`, `scripts/fanout-merge.cjs`, config schema in `lib/deep-loop/executor-config.ts` |
 | [lifecycle](lifecycle/) | 2 features | `lib/deep-loop/sleep.ts`, `lib/deep-loop/lifecycle-taxonomy.cjs` |
@@ -718,6 +718,22 @@ Measures the sandbox claim each executor kind makes at read-only and at workspac
 #### Source Files
 
 Implementation: `scripts/sandbox-conformance.cjs`. Validation: `tests/unit/sandbox-conformance-judge.vitest.ts` covers every verdict and the cleanup guard without spawning a CLI, and `tests/integration/sandbox-conformance.vitest.ts` runs the live probe under `DEEP_LOOP_SANDBOX_PROBE=1` and skips otherwise. No per-feature file exists for this entry yet, so the anchors are named here.
+
+---
+
+### phased-folder.cjs
+
+#### Description
+
+Places every deep-loop run in a child phase of a phase parent and appends the follow-up phases a run's conclusion calls for.
+
+#### How It Works
+
+`resolve` turns the folder the operator named into a run child: a track gets a new phase parent, a phase parent gets its next child, a run child is kept and a plain packet is refused rather than converted. `followups` appends one to four follow-up phases when the run completes. `/deep:research`, `/deep:review` and `/deep:loop` call it in setup, re-check the bound folder at their first step and call `followups` at completion.
+
+#### Source Files
+
+See [`script-entry-points/phased-folder-script.md`](../feature-catalog/script-entry-points/phased-folder-script.md) for full implementation and validation file listings.
 
 ---
 
