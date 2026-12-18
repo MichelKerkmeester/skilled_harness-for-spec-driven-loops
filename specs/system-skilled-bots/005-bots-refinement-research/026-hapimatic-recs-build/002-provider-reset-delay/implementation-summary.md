@@ -107,7 +107,7 @@ Changes were made only in the files named by `spec.md` section 3 plus the packet
 ## Known Limitations
 
 1. **Whole-suite and cargo verification open** The whole bots vitest suite, whole-suite baseline and bots-tui `cargo test`/`cargo clippy` were not run per operator instruction, so tasks T001, T015, T018 and checklist items CHK-003, CHK-021 and CHK-024 remain unticked.
-2. **Pre-existing `typecheck:tests` failure** `npm run -s typecheck:tests` in the deep-loop runtime exits 2 on the out-of-scope, untouched `tests/unit/fanout-pool.vitest.ts` `pool` type errors, so task T016 remains unticked even though both runtime `typecheck` commands pass.
+2. **Pre-existing `typecheck:tests` failure** `npm run -s typecheck:tests` in the deep-loop runtime exits 2 on the out-of-scope, untouched `tests/unit/fanout-pool.vitest.ts` `pool` type errors, so task T016 stayed unticked at closeout. Closed 2026-12-18 in `../005-open-ends`, which fixed those type errors, so `typecheck:tests` exits 0 and T016 is ticked.
 3. **First deferral only** A provider reset up to seven days away is honored on the first provider deferral; the existing six-hour `WAIT_AGE_BOUND_MS` still applies to a later deferral, as designed in the spec.
 <!-- /ANCHOR:limitations -->
 

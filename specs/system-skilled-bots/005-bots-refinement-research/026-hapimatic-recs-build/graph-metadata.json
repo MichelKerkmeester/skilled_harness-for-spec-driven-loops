@@ -7,7 +7,8 @@
     "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice",
     "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay",
     "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows",
-    "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model"
+    "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model",
+    "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/005-open-ends"
   ],
   "manual": {
     "depends_on": [],
@@ -41,7 +42,7 @@
       "provider"
     ],
     "importance_tier": "normal",
-    "status": "complete",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -204,7 +205,7 @@
     ],
     "causal_summary": "The hapimatic-core research (`../025-hapimatic-core-research/research/research.md` section 2) ranked five gaps in Skilled bots, each found by comparing how hapimatic-core handles the same case",
     "created_at": "2026-12-17T06:14:04Z",
-    "last_save_at": "2026-12-17T23:47:04.361Z",
+    "last_save_at": "2026-12-18T05:52:27.555Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,11 +213,11 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:269802575ce5fbdde858fa99bbd896b437c0fc8dee1a06157d85fb68412e78a6",
+    "source_fingerprint": "sha256:b4a0da0712648d2b62a89484a9493d706eea74aae4fbcef89ed29708866cc7f8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "43b8ac3f303bdd72a736179b404a2793b7a51424e9160ef4ebe0c37ede71b8d5",
-      "decision-record.md": "702c6f46c84e413f2af924638c4e000fd7233e9fea55670fbc873d0b30d076d8"
+      "spec.md": "bf62423e19f8ddac4a3288b718b27ab4df4e003bbf63ee7d9da5d50f988069ff",
+      "decision-record.md": "9f1118e9b44a62f0bda95544e470e44150d7520b6b88d2f40cd61ee00d31f988"
     },
     "last_active_at": null
   }

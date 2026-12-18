@@ -139,7 +139,7 @@ The hand-over note ordered 004 after 002 because both change `runner.ts`. The pa
 
 | Field | Value |
 |-------|-------|
-| **Status** | Accepted |
+| **Status** | Superseded: `005-open-ends` fixed the `fanout-pool.vitest.ts` type errors on 2026-12-18 |
 | **Date** | 2026-12-18 |
 | **Deciders** | Orchestrating session, under the operator's overnight grant |
 
@@ -232,7 +232,7 @@ The hand-over note ordered 004 after 002 because both change `runner.ts`. The pa
 
 | Field | Value |
 |-------|-------|
-| **Status** | Accepted |
+| **Status** | Superseded: on 2026-12-18 the operator chose to fix the P2, and `005-open-ends` folds whitespace runs in both the text and the query |
 | **Date** | 2026-12-18 |
 | **Deciders** | Orchestrating session, under the operator's overnight grant |
 
