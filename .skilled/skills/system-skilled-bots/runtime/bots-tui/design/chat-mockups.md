@@ -945,18 +945,18 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │        No messages yet. The last read failed.
-      Failed · error · … │
+    ✗ nightly-report 4m… │                 Could not load hello
+      Failed · error · … │   bots: chat --transcript --json exited 1: conver…
+                         │            r Retry · d Technical details
+   ▸ Done 1              │
                          │              Tab            bots panel
-   ▸ Done 1              │              ?              every key
+                         │              ?              every key
                          │              / Ctrl+P       commands
                          │
                          │
                          │
                          │
                          │
-                         │
-                         │   ✗ bots: chat --transcript --json exi… · r retry
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -982,7 +982,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │
-                              │                         No messages yet. The last read failed.
+                              │                                  Could not load hello
+                              │          bots: chat --transcript --json exited 1: conversation file unreadable
+                              │                              r Retry · d Technical details
                               │
                               │                                Tab            bots panel
                               │                                ?              every key
@@ -1000,8 +1002,6 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │
-                              │
-                              │   ✗ bots: chat --transcript --json exited 1: conversation file unreadable · r retry
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

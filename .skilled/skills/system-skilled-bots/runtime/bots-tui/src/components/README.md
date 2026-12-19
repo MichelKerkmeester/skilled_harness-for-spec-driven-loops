@@ -120,7 +120,7 @@ src/components/
 | `highlight.rs` | `token_style`, `code_spans` | `token_style` is the one place a kind of code meets its role, and a rendered reply's block runs reach it through `md_spans`. `code_spans` tokenizes one standalone line by its tag. No screen calls it: the gallery and this file's tests draw with it. |
 | `health_page.rs` | `row_line`, `draw_health` | The sheet the health page, the settings and one run's detail share, titled `Health`, `Settings` or `Run <run-id>`, its rows in their roles and its draw: a bot's heading in the panel's bold, a listener that is down in the failure role, the calm line in the hint role, and a window of rows under the kept title. |
 | `status_mark.rs` | `marker`, `state_color` | The one place a `RunState` becomes a character and the one place it becomes a style, so a state reads the same in every list. |
-| `empty_state.rs` | `note_line`, `chat_empty_lines`, `CHAT_ERROR_NOTE`, `CHAT_NO_BOTS`, `CHAT_NO_BOT`, `CHAT_EMPTY_NOTE` | The fixed words the page draws when it holds nothing, so one state reads the same wherever it shows. |
+| `empty_state.rs` | `note_line`, `chat_empty_lines`, `CHAT_NO_BOTS`, `CHAT_NO_BOT`, `CHAT_EMPTY_NOTE` | The fixed words the page draws when it holds nothing, so one state reads the same wherever it shows. |
 | `first_run.rs` | `first_run_body` | The page drawn while the repository holds no bot, naming the setup command and the one gap the reader can close. |
 | `footer_keys.rs` | `labels`, `bar_line`, `draw` | The labels the status bar draws, in table order and by priority, so a narrow bar keeps the keys that matter and drops whole labels only, and the bar end's words at its right. |
 

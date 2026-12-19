@@ -397,7 +397,9 @@ fn welcome_entries() -> Vec<Entry> {
         ("loading", Form::Loading("hello".to_string()), 10),
         (
             "refused",
-            Form::Refused(vec!["No messages yet. The last read failed.".to_string()]),
+            Form::Refused(vec![
+                "Pick another bot in the bots list, or run /bots:create.".to_string(),
+            ]),
             10,
         ),
         ("no bot", Form::NoBots, 10),

@@ -1541,6 +1541,56 @@ fn chat_composer_draws_held_on_a_refusal_typing_cannot_fix() {
     }
 }
 
+/// A failed read draws the failure state in place of the empty conversation: the bot it could not
+/// load, the cause the read came back with, and the keys that act on it, with no send offered.
+#[test]
+fn chat_a_failed_read_draws_the_failure_state() {
+    for (cols, rows) in [(80u16, 24u16), (141, 40)] {
+        let mut state = chat_in("loading", cols, rows);
+        support::fail_chat(&mut state, support::UNREADABLE);
+        let (drawn, _) = frame_and_cursor(&state, cols, rows);
+        let all = drawn.join("\n");
+        assert!(
+            all.contains("Could not load hello"),
+            "{cols}x{rows}:\n{all}"
+        );
+        assert!(
+            all.contains("bots: chat --transcript --json exited 1"),
+            "{cols}x{rows}:\n{all}"
+        );
+        assert!(
+            all.contains("r Retry \u{b7} d Technical details"),
+            "{cols}x{rows}:\n{all}"
+        );
+        assert!(!all.contains("No messages yet"), "{cols}x{rows}:\n{all}");
+        assert!(!all.contains("send to hello"), "{cols}x{rows}:\n{all}");
+    }
+}
+
+/// A send typed on a page whose read failed writes no message: the draft stays in the composer and
+/// the notice row names the failed read, with the key that reads it again on the same row.
+#[test]
+fn chat_a_send_on_a_failed_read_writes_no_message() {
+    let mut state = chat_in("loading", 120, 40);
+    support::fail_chat(&mut state, support::UNREADABLE);
+    update(&mut state, Msg::Key(Key::Enter));
+    for c in "hi".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
+    let effects = update(&mut state, Msg::Key(Key::Enter));
+    assert!(
+        effects.is_empty(),
+        "a failed read sent a message: {effects:?}"
+    );
+    assert_eq!(state.chat_view.draft, "hi", "the draft is kept");
+    assert_eq!(state.chat_view.mode, ChatMode::Typing);
+    assert!(state.chat_view.sending.is_none(), "no send is out");
+    let (drawn, _) = frame_and_cursor(&state, 120, 40);
+    let all = drawn.join("\n");
+    assert!(all.contains("Not sent: the last read failed"), "{all}");
+    assert!(all.contains("r retry"), "{all}");
+}
+
 /// A draft whose last row fills the composer's width moves the caret to a new row, so the cursor
 /// stays drawn inside the body at a narrow width.
 #[test]

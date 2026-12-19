@@ -161,7 +161,18 @@ pub fn chat_notice_row(state: &State) -> bool {
     };
     let told = chat_failed_turn(state)
         .is_some_and(|failed| line.source == Source::ChatSend && failed.reason == line.text);
-    !told
+    // An empty page whose read failed states the cause in its own failure block, so the row does
+    // not say the same words again. A held page gives its step there instead, so the row keeps the
+    // cause, and a different line, such as a refused send, still draws.
+    let held_step =
+        crate::state::chat_held(state).is_some() && chat_held_step_words(state).is_some();
+    let told_by_page = line.source == Source::Read(Surface::Chat)
+        && state.chat.rows.messages.is_empty()
+        && !held_step
+        && state.chat.error.as_deref().is_some_and(|error| {
+            crate::state::read_failure_text(error.lines().next().unwrap_or_default()) == line.text
+        });
+    !told && !told_by_page
 }
 
 /// The chat failure the Chat pane draws on its notice row, directly above the composer's top rule,

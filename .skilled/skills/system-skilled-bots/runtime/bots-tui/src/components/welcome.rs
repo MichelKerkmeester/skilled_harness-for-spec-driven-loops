@@ -38,6 +38,8 @@ pub enum Form {
     Loading(String),
     /// The last transcript read failed, with the lines that say why and what to do.
     Refused(Vec<String>),
+    /// The last transcript read failed: the bot it could not load and the cause it came back with.
+    ReadFailed { bot: String, cause: String },
     /// The transcript landed and holds no turn.
     Ready(String),
 }
@@ -230,6 +232,17 @@ fn heading(state: &State, look: &Look, form: &Form) -> Vec<Vec<(String, Kind)>> 
             }
             out
         }
+        Form::ReadFailed { bot, cause } => vec![
+            vec![(
+                format!("Could not load {}", printable(&bot_name(state, bot))),
+                Kind::Strong,
+            )],
+            vec![(printable(cause), Kind::Quiet)],
+            vec![(
+                format!("r Retry {separator} d Technical details"),
+                Kind::Quiet,
+            )],
+        ],
         Form::Ready(bot) => vec![
             vec![
                 (printable(&bot_name(state, bot)), Kind::Strong),

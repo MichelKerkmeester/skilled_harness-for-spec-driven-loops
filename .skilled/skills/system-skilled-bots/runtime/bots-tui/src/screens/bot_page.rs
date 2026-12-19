@@ -13,7 +13,7 @@ use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 
 use crate::components::composer::{chat_composer_block, draft_start};
-use crate::components::empty_state::{note_line, CHAT_ERROR_NOTE};
+use crate::components::empty_state::note_line;
 use crate::components::pane_frame::{list_rect, row_at, Body, Composer};
 use crate::components::question_card::{card_line, receipt_line};
 use crate::components::schedule_line::{schedule_line, unread_line};
@@ -284,31 +284,16 @@ fn welcome_form(state: &State) -> Option<Form> {
         return None;
     }
     // A held composer takes no line, so an empty conversation gives the refusal's step instead of
-    // the send line.
+    // the send line. A held refusal with no step of its own reads as the failed read below.
     if chat_held(state).is_some() && state.chat.rows.messages.is_empty() {
-        let step = chat_held_step_words(state).unwrap_or(CHAT_ERROR_NOTE);
-        return Some(Form::Refused(vec![step.to_string()]));
+        if let Some(step) = chat_held_step_words(state) {
+            return Some(Form::Refused(vec![step.to_string()]));
+        }
+        return Some(read_failed_form(state, bot));
     }
     match state.chat.pane_state() {
         PaneState::Loading => Some(Form::Loading(bot.0.clone())),
-        PaneState::Error => {
-            let first = state
-                .chat
-                .error
-                .as_deref()
-                .and_then(|line| line.lines().next())
-                .unwrap_or_default();
-            // The failure itself is said once, on the notice row or the status row, so the block
-            // gives the next step in its place.
-            let lines = match refusal_of(first) {
-                Some((reason, detail)) => vec![refusal_words(&reason, &detail)
-                    .1
-                    .unwrap_or(CHAT_ERROR_NOTE)
-                    .to_string()],
-                None => vec![CHAT_ERROR_NOTE.to_string()],
-            };
-            Some(Form::Refused(lines))
-        }
+        PaneState::Error => Some(read_failed_form(state, bot)),
         // A page with runs or questions draws them, so the block stands only on a page with nothing
         // to tell yet.
         _ if state.chat.rows.messages.is_empty()
@@ -318,6 +303,26 @@ fn welcome_form(state: &State) -> Option<Form> {
             Some(Form::Ready(bot.0.clone()))
         }
         _ => None,
+    }
+}
+
+/// The failure state a failed read draws: the bot it could not load and the cause the read came
+/// back with. A known refusal reads as its sentence, the words the notice row gives it; any other
+/// failure reads as the first line the read came back with.
+fn read_failed_form(state: &State, bot: &BotId) -> Form {
+    let first = state
+        .chat
+        .error
+        .as_deref()
+        .and_then(|line| line.lines().next())
+        .unwrap_or_default();
+    let cause = match refusal_of(first) {
+        Some((reason, detail)) => refusal_words(&reason, &detail).0,
+        None => first.to_string(),
+    };
+    Form::ReadFailed {
+        bot: bot.0.clone(),
+        cause,
     }
 }
 

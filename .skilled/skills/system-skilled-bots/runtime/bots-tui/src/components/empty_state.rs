@@ -17,9 +17,6 @@ use crate::text::{clip, printable};
 // 2. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
 
-/// The line the chat pane draws under a failed read, so the reader knows why the list is empty.
-pub const CHAT_ERROR_NOTE: &str = "  No messages yet. The last read failed.";
-
 /// The line the chat pane draws when the status read lists no bot.
 pub const CHAT_NO_BOTS: &str = "  No bots installed.";
 

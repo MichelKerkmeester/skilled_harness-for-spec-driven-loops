@@ -687,6 +687,16 @@ pub(super) fn chat_action(state: &mut State, action: Action) -> Vec<Effect> {
                 Vec::new()
             }
             Action::SendText => {
+                // A conversation whose last read failed takes no send: the line would go to a
+                // conversation the screen cannot read back, so the draft stays untouched and the
+                // notice names the failed read, with the key that reads it again on its row.
+                if state.chat.error.is_some() && !state.chat_view.draft.trim().is_empty() {
+                    state.last_error = Some(StatusLine {
+                        source: Source::Read(Surface::Chat),
+                        text: "Not sent: the last read failed".to_string(),
+                    });
+                    return Vec::new();
+                }
                 let (text, removed) = draft_for_send(state);
                 let Some(bot) = state.chat_view.bot.clone() else {
                     return Vec::new();

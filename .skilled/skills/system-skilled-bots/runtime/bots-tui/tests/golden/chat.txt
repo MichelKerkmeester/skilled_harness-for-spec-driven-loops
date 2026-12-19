@@ -7024,18 +7024,18 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │        No messages yet. The last read failed.
-      Failed · error · … │
+    ✗ nightly-report 4m… │                 Could not load hello
+      Failed · error · … │   bots: chat --transcript --json exited 1: conver…
+                         │            r Retry · d Technical details
+   ▸ Done 1              │
                          │              Tab            bots panel
-   ▸ Done 1              │              ?              every key
+                         │              ?              every key
                          │              / Ctrl+P       commands
                          │
                          │
                          │
                          │
                          │
-                         │
-                         │   ✗ bots: chat --transcript --json exi… · r retry
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -7060,26 +7060,26 @@ style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:4-4 fg=Red bg=Reset mod=NONE
 style 8:20-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:34-71 fg=DarkGray bg=Reset mod=NONE
+style 8:43-62 fg=Reset bg=Reset mod=BOLD
 style 9:6-11 fg=Red bg=Reset mod=NONE
 style 9:12-23 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
+style 9:29-76 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
-style 10:55-64 fg=DarkGray bg=Reset mod=NONE
+style 10:38-66 fg=DarkGray bg=Reset mod=NONE
 style 11:9-10 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:55-63 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:55-62 fg=DarkGray bg=Reset mod=NONE
+style 12:55-64 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
+style 13:55-63 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
+style 14:55-62 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
-style 19:29-65 fg=Red bg=Reset mod=NONE
-style 19:66-68 fg=DarkGray bg=Reset mod=NONE
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM
 style 21:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7119,7 +7119,9 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │
                               │
                               │
-                              │                         No messages yet. The last read failed.
+                              │                                  Could not load hello
+                              │          bots: chat --transcript --json exited 1: conversation file unreadable
+                              │                              r Retry · d Technical details
                               │
                               │                                Tab            bots panel
                               │                                ?              every key
@@ -7137,8 +7139,6 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │
                               │
                               │
-                              │
-                              │   ✗ bots: chat --transcript --json exited 1: conversation file unreadable · r retry
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -7174,16 +7174,18 @@ style 13:30-30 fg=DarkGray bg=Reset mod=DIM
 style 14:30-30 fg=DarkGray bg=Reset mod=DIM
 style 15:30-30 fg=DarkGray bg=Reset mod=DIM
 style 16:30-30 fg=DarkGray bg=Reset mod=DIM
-style 16:56-93 fg=DarkGray bg=Reset mod=NONE
+style 16:65-84 fg=Reset bg=Reset mod=BOLD
 style 17:30-30 fg=DarkGray bg=Reset mod=DIM
+style 17:41-109 fg=DarkGray bg=Reset mod=NONE
 style 18:30-30 fg=DarkGray bg=Reset mod=DIM
-style 18:78-87 fg=DarkGray bg=Reset mod=NONE
+style 18:61-89 fg=DarkGray bg=Reset mod=NONE
 style 19:30-30 fg=DarkGray bg=Reset mod=DIM
-style 19:78-86 fg=DarkGray bg=Reset mod=NONE
 style 20:30-30 fg=DarkGray bg=Reset mod=DIM
-style 20:78-85 fg=DarkGray bg=Reset mod=NONE
+style 20:78-87 fg=DarkGray bg=Reset mod=NONE
 style 21:30-30 fg=DarkGray bg=Reset mod=DIM
+style 21:78-86 fg=DarkGray bg=Reset mod=NONE
 style 22:30-30 fg=DarkGray bg=Reset mod=DIM
+style 22:78-85 fg=DarkGray bg=Reset mod=NONE
 style 23:30-30 fg=DarkGray bg=Reset mod=DIM
 style 24:30-30 fg=DarkGray bg=Reset mod=DIM
 style 25:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -7197,8 +7199,6 @@ style 32:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
 style 35:30-30 fg=DarkGray bg=Reset mod=DIM
-style 35:34-104 fg=Red bg=Reset mod=NONE
-style 35:105-107 fg=DarkGray bg=Reset mod=NONE
 style 36:30-30 fg=DarkGray bg=Reset mod=DIM
 style 36:34-116 fg=DarkGray bg=Reset mod=DIM
 style 37:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -7249,18 +7249,18 @@ style 7:1-1 fg=Red bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │        No messages yet. The last read failed.
-      Failed · error · … │
+    ✗ nightly-report 4m… │                 Could not load hello
+      Failed · error · … │   bots: chat --transcript --json exited 1: conver…
+                         │            r Retry · d Technical details
+   ▸ Done 1              │
                          │              Tab            bots panel
-   ▸ Done 1              │              ?              every key
+                         │              ?              every key
                          │              / Ctrl+P       commands
                          │
                          │
                          │
                          │
                          │
-                         │
-                         │   ✗ bots: chat --transcript --json exi… · r retry
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -7278,6 +7278,7 @@ style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
 style 7:25-25 fg=Reset bg=Reset mod=DIM
 style 8:25-25 fg=Reset bg=Reset mod=DIM
+style 8:43-62 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 10:25-25 fg=Reset bg=Reset mod=DIM
 style 11:25-25 fg=Reset bg=Reset mod=DIM
@@ -7312,18 +7313,18 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
       Needs you - Whi... |
                          |
    Failed 1              |
-    x nightly-report ... |        No messages yet. The last read failed.
-      Failed - error ... |
+    x nightly-report ... |                 Could not load hello
+      Failed - error ... |   bots: chat --transcript --json exited 1: conv...
+                         |            r Retry - d Technical details
+   + Done 1              |
                          |              Tab            bots panel
-   + Done 1              |              ?              every key
+                         |              ?              every key
                          |              / Ctrl+P       commands
                          |
                          |
                          |
                          |
                          |
-                         |
-                         |   x bots: chat --transcript --json e... - r retry
                          |   ------------------------------------------------
                          |     > Enter to type
 --------------------------------------------------------------------------------
@@ -7348,26 +7349,26 @@ style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:4-4 fg=Red bg=Reset mod=NONE
 style 8:20-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:34-71 fg=DarkGray bg=Reset mod=NONE
+style 8:43-62 fg=Reset bg=Reset mod=BOLD
 style 9:6-11 fg=Red bg=Reset mod=NONE
 style 9:12-23 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
+style 9:29-76 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
-style 10:55-64 fg=DarkGray bg=Reset mod=NONE
+style 10:38-66 fg=DarkGray bg=Reset mod=NONE
 style 11:9-10 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:55-63 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:55-62 fg=DarkGray bg=Reset mod=NONE
+style 12:55-64 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
+style 13:55-63 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
+style 14:55-62 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
-style 19:29-65 fg=Red bg=Reset mod=NONE
-style 19:66-68 fg=DarkGray bg=Reset mod=NONE
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM
 style 21:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7407,7 +7408,9 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │
                               │
                               │
-                              │                         No messages yet. The last read failed.
+                              │                                  Could not load hello
+                              │          bots: chat --transcript --json exited 1: conversation file unreadable
+                              │                              r Retry · d Technical details
                               │
                               │                                Tab            bots panel
                               │                                ?              every key
@@ -7425,8 +7428,6 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │
                               │
                               │
-                              │
-                              │   ✗ bots: chat --transcript --json exited 1: conversation file unreadable · r retry
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -7452,6 +7453,7 @@ style 13:30-30 fg=Reset bg=Reset mod=DIM
 style 14:30-30 fg=Reset bg=Reset mod=DIM
 style 15:30-30 fg=Reset bg=Reset mod=DIM
 style 16:30-30 fg=Reset bg=Reset mod=DIM
+style 16:65-84 fg=Reset bg=Reset mod=BOLD
 style 17:30-30 fg=Reset bg=Reset mod=DIM
 style 18:30-30 fg=Reset bg=Reset mod=DIM
 style 19:30-30 fg=Reset bg=Reset mod=DIM
@@ -7503,7 +7505,9 @@ style 39:84-89 fg=Reset bg=Reset mod=DIM
                               |
                               |
                               |
-                              |                         No messages yet. The last read failed.
+                              |                                  Could not load hello
+                              |          bots: chat --transcript --json exited 1: conversation file unreadable
+                              |                              r Retry - d Technical details
                               |
                               |                                Tab            bots panel
                               |                                ?              every key
@@ -7521,8 +7525,6 @@ style 39:84-89 fg=Reset bg=Reset mod=DIM
                               |
                               |
                               |
-                              |
-                              |   x bots: chat --transcript --json exited 1: conversation file unreadable - r retry
                               |   -----------------------------------------------------------------------------------
                               |     > Enter to type
 ------------------------------------------------------------------------------------------------------------------------
@@ -7558,16 +7560,18 @@ style 13:30-30 fg=DarkGray bg=Reset mod=DIM
 style 14:30-30 fg=DarkGray bg=Reset mod=DIM
 style 15:30-30 fg=DarkGray bg=Reset mod=DIM
 style 16:30-30 fg=DarkGray bg=Reset mod=DIM
-style 16:56-93 fg=DarkGray bg=Reset mod=NONE
+style 16:65-84 fg=Reset bg=Reset mod=BOLD
 style 17:30-30 fg=DarkGray bg=Reset mod=DIM
+style 17:41-109 fg=DarkGray bg=Reset mod=NONE
 style 18:30-30 fg=DarkGray bg=Reset mod=DIM
-style 18:78-87 fg=DarkGray bg=Reset mod=NONE
+style 18:61-89 fg=DarkGray bg=Reset mod=NONE
 style 19:30-30 fg=DarkGray bg=Reset mod=DIM
-style 19:78-86 fg=DarkGray bg=Reset mod=NONE
 style 20:30-30 fg=DarkGray bg=Reset mod=DIM
-style 20:78-85 fg=DarkGray bg=Reset mod=NONE
+style 20:78-87 fg=DarkGray bg=Reset mod=NONE
 style 21:30-30 fg=DarkGray bg=Reset mod=DIM
+style 21:78-86 fg=DarkGray bg=Reset mod=NONE
 style 22:30-30 fg=DarkGray bg=Reset mod=DIM
+style 22:78-85 fg=DarkGray bg=Reset mod=NONE
 style 23:30-30 fg=DarkGray bg=Reset mod=DIM
 style 24:30-30 fg=DarkGray bg=Reset mod=DIM
 style 25:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -7581,8 +7585,6 @@ style 32:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
 style 35:30-30 fg=DarkGray bg=Reset mod=DIM
-style 35:34-104 fg=Red bg=Reset mod=NONE
-style 35:105-107 fg=DarkGray bg=Reset mod=NONE
 style 36:30-30 fg=DarkGray bg=Reset mod=DIM
 style 36:34-116 fg=DarkGray bg=Reset mod=DIM
 style 37:30-30 fg=DarkGray bg=Reset mod=DIM

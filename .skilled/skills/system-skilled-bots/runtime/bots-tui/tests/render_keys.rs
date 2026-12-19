@@ -3075,7 +3075,7 @@ fn tx_26_the_welcome_block_draws_each_form() {
         refused.chat.error = Some("bots-ui: index locked".to_string());
         let text = draw(&refused, cols, rows).join("\n");
         if tall {
-            assert!(text.contains("The last read failed."), "{cols}:\n{text}");
+            assert!(text.contains("Could not load hello"), "{cols}:\n{text}");
             assert!(
                 !text.contains("send to hello"),
                 "{cols}: a refused read offers a send"
