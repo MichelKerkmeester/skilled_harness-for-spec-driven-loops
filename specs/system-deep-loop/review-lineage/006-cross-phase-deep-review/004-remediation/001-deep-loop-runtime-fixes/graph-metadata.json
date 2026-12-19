@@ -17,6 +17,10 @@
       "deep loop runtime fixes plan",
       "deep loop runtime fixes tasks",
       "deep loop runtime fixes acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
       "001-deep-loop-runtime-fixes operator decisions",
       "deep loop runtime fixes implementation summary"
     ],
@@ -41,6 +45,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "decision-record.md",
       "implementation-summary.md",
       ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
@@ -74,6 +79,12 @@
         "name": "acceptance-criteria.md",
         "kind": "doc",
         "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
         "source": "derived"
       },
       {
@@ -189,17 +200,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A pooled Vibe fan-out lineage copies the pool's access and refresh token into `<lineage>/vibe-home/` and never removes it, so a live sign-in stays inside the cloud-synced checkout after the run",
     "created_at": "2026-12-19T04:29:17Z",
-    "last_save_at": "2026-12-19T06:50:17.665Z",
+    "last_save_at": "2026-12-19T07:47:49.589Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -207,10 +212,11 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e2359720491d2174c84b01c467255dcd7fefb109a1d12d5b8aa9179f8568bd24",
+    "source_fingerprint": "sha256:25e07261144c1e87eeb6fcc8be0abd3b8c3c2bf9fcf632e86f6f02f2a3d30999",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "df011ef838f9c8017337078afc10453e37d3b7fd6d7d2819bfbd449ae27c9b2d",

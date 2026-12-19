@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "scaffold/004-remediation"
+    packet_pointer: "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation"
     last_updated_at: "2026-04-11T00:00:00Z"
     last_updated_by: "template-author"
     recent_action: "Phase parent created, child phases own continuity"
@@ -45,11 +45,11 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-19 |
 | **Branch** | `main` |
 | **Parent Spec** | `../spec.md` |
-| **Parent Packet** | scaffold/004-remediation |
+| **Parent Packet** | system-deep-loop/review-lineage/006-cross-phase-deep-review |
 | **Predecessor** | 003-review-wave-3-uncovered-phases |
 | **Successor** | None |
 | **Handoff Criteria** | All four children Complete and `validate.sh --strict --recursive` on this folder prints `RESULT: PASSED` |
@@ -103,9 +103,9 @@ Every confirmed finding in the synthesis is fixed and verified locally, so a lat
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
 | 1 | 001-deep-loop-runtime-fixes/ | Deep-loop runtime: P1-1, P1-2, P2-1 to P2-5 | Complete |
-| 2 | 002-bots-runtime-fixes/ | Bots runtime: P1-3, P1-4, P2-8 to P2-13 | Pending |
-| 3 | 003-spec-kit-validator-fixes/ | Spec-kit validator: P1-5, P2-6, P2-7 | Pending |
-| 4 | 004-handover-and-doc-drift-fixes/ | Handover and doc drift: P1-6, P2-14 to P2-19 | Pending |
+| 2 | 002-bots-runtime-fixes/ | Bots runtime: P1-3, P1-4, P2-8 to P2-13 | Complete |
+| 3 | 003-spec-kit-validator-fixes/ | Spec-kit validator: P1-5, P2-6, P2-7 | Complete |
+| 4 | 004-handover-and-doc-drift-fixes/ | Handover and doc drift: P1-6, P2-14 to P2-19 | Complete |
 
 ### Phase Transition Rules
 

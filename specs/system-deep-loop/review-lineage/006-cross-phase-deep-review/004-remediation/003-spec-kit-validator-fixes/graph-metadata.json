@@ -18,6 +18,10 @@
       "spec kit validator fixes plan",
       "spec kit validator fixes tasks",
       "spec kit validator fixes acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
       "spec kit validator fixes implementation summary"
     ],
     "key_topics": [
@@ -41,6 +45,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md",
       ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
       ".skilled/skills/system-spec-kit/runtime/tests/env-reference-drift.vitest.ts",
@@ -78,6 +83,12 @@
         "name": "acceptance-criteria.md",
         "kind": "doc",
         "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
         "source": "derived"
       },
       {
@@ -193,17 +204,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`SPECKITEVIDENCESTATEFINGERPRINT` is read by `cli/validation/evidence-state-fingerprint.ts` but has no row in `ENV-REFERENCE.md`, so the drift guard fails on HEAD",
     "created_at": "2026-12-19T04:29:19Z",
-    "last_save_at": "2026-12-19T06:50:25.786Z",
+    "last_save_at": "2026-12-19T07:47:53.486Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,9 +216,10 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6026d02e17fcbea3e0e37b6b4e74161a29f85acff2de290dcecb021d0fb9178f",
+    "source_fingerprint": "sha256:68b850c989f97337574e501bcd4241ef63c47d24860c406dd87e6c109387a6fa",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8843bc1583e4ca2b2dbd987416fae0ace52e6d6bce98dbb52ff99dcb02337c3b",

@@ -17,6 +17,10 @@
       "bots runtime fixes plan",
       "bots runtime fixes tasks",
       "bots runtime fixes acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
       "bots runtime fixes implementation summary"
     ],
     "key_topics": [
@@ -31,7 +35,7 @@
       "tasks",
       "acceptance",
       "criteria",
-      "implementation"
+      "packet"
     ],
     "importance_tier": "important",
     "status": "complete",
@@ -40,6 +44,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/gateway.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/spend-window.ts",
@@ -73,6 +78,12 @@
         "name": "acceptance-criteria.md",
         "kind": "doc",
         "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
         "source": "derived"
       },
       {
@@ -188,17 +199,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The bridge starts every claimed ready run as a fresh run, so the gateway keys its spend ledger by a new run id on the host that runs it",
     "created_at": "2026-12-19T04:29:18Z",
-    "last_save_at": "2026-12-19T06:50:21.747Z",
+    "last_save_at": "2026-12-19T07:47:51.627Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,9 +211,10 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9124e70f8bf39c81b421543f143f257617722f7fb16f895476ba993beee66bc8",
+    "source_fingerprint": "sha256:5947f7f4bce1e86e567897a7b7aadafa8535b30ec0df060f2f765775024023af",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "0694ed4b324fe8d298d857a5bc1943321c55885b58a2801300adf16c730d1561",
