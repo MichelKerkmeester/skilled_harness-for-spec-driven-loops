@@ -206,7 +206,7 @@
     ],
     "causal_summary": "`resolveOperatorInstruction` in `.skilled/hooks/session-handover/lib/relaunch-core.cjs` swaps a captured first turn for the claimed note's instruction only when that turn starts with the claim seed",
     "created_at": "2026-12-19T04:29:20Z",
-    "last_save_at": "2026-12-19T07:45:49.415Z",
+    "last_save_at": "2026-12-19T07:46:55.638Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,12 +217,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b555826e1f840628b4a264d28d8dc6125fd5b0b42d49295c6b73e44c0ca1797c",
+    "source_fingerprint": "sha256:924672eaa2881f8b44c230a6f53345788c8daa766ded8b2a090ffe6e67b8e4de",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "41976abe80863bc490363491c14cb1c0b5a8737b6e0edcb4924495453652c9ed",
       "plan.md": "7de20c645cc511cd8fcf670be761ecc45c28d15a176f8fa456b0ac5bde2a7bb6",
-      "tasks.md": "9f7bb2a08a69a49476fb50f60f7f7848211568a945d411369097c986e13b5939",
+      "tasks.md": "0f46ea5287f2f4b41b06e5f7d1c48d4e278d2acde3ab2bb2ad1163641ebd97b3",
       "implementation-summary.md": "70fcafd529b85f5a890f8a9940948813a1e35e2d946188ba117db17c7fb40145"
     },
     "last_active_child_id": null,
