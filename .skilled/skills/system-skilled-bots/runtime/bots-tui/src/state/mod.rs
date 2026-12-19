@@ -57,8 +57,9 @@ use crate::style::metrics::{
 pub use attention::{
     answered_items, baseline_seen, bot_working, bots_at_work, bots_by_attention, failed_draft,
     failed_runs, group_counts, group_of, next_card, next_needs_you, note_seen, panel_bots,
-    passes_filter, quiet_for, run_failed, shown_bot, step_bot, step_order, unseen, unseen_count,
-    waiting_items, waiting_walk, working_row, Group, PanelFilter, QUIET_MS,
+    passes_filter, preview, quiet_for, run_failed, shown_bot, step_bot, step_order, unseen,
+    unseen_count, waiting_items, waiting_walk, working_row, Group, Outcome as PreviewOutcome,
+    PanelFilter, Preview, Step, QUIET_MS,
 };
 pub use chat::{
     chat_bots, chat_held, chat_held_step_words, chat_queued_line, chat_unanswered,
