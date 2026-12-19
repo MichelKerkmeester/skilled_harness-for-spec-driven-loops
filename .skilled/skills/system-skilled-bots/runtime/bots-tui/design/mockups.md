@@ -75,7 +75,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ✓ archive ×
+   BOTS  4               │    archive ×
  ────────────────────────┼   ↻ no schedule · runs when you ask
    NEEDS YOU  2          │
     ? hello         2m   │
@@ -104,7 +104,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │    ✓ archive ×
+   BOTS  4                    │    archive ×
  ─────────────────────────────┼   ↻ no schedule · runs when you ask                                  e edit · p pause
    NEEDS YOU  2               │
     ? hello              2m   │
@@ -531,7 +531,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   1 need you
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ✓ hello ×
+   BOTS  4               │    hello ×
  ────────────────────────┼
    NEEDS YOU  1          │
     ? digest        9m   │
@@ -683,7 +683,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ? hello ×   ? digest ×
+   BOTS  4               │   ? hello ×    ? digest ×
  ────────────────────────┼
    NEEDS YOU  2          │
     ? hello         2m   │
@@ -712,7 +712,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │    ? hello ×   ? digest ×
+   BOTS  4                    │   ? hello ×    ? digest ×
  ─────────────────────────────┼
    NEEDS YOU  2               │
     ? hello              2m   │
@@ -849,7 +849,7 @@ Too small · Ctrl+D exit
 ```text
  BOTS    Alt+N Next question   1 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ✓ hello ×
+   BOTS  4               │    hello ×
  ────────────────────────┼   ↻ no schedule · runs when you ask
    NEEDS YOU  1          │
     ? digest        9m   │
@@ -878,7 +878,7 @@ Too small · Ctrl+D exit
 ```text
  BOTS    Alt+N Next question   1 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │    ✓ hello ×
+   BOTS  4                    │    hello ×
  ─────────────────────────────┼   ↻ no schedule · runs when you ask                                  e edit · p pause
    NEEDS YOU  1               │
     ? digest             9m   │

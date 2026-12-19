@@ -1286,7 +1286,7 @@ mod tests {
         state.inbox.rows.clear();
         let body = pane(&state, &look(), area);
         let drawn = rows(&body);
-        assert_eq!(words(&body.title), " ○ hello \u{d7} ");
+        assert_eq!(words(&body.title), " hello \u{d7} ");
         assert_eq!(drawn[0], "");
         assert_eq!(drawn[2], "", "the block is centred, not at the top");
         let heading = drawn

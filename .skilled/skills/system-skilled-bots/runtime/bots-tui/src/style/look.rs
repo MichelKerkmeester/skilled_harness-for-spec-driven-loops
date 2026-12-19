@@ -1008,6 +1008,16 @@ impl Look {
         Style::new().bg(Color::Reset)
     }
 
+    /// Keep terminal reverse video in mono and supply both colours on colour terminals.
+    pub(crate) fn open_tab(&self) -> Style {
+        let style = self.role(|roles| roles.pane_title_focus.reversed());
+        if self.mono {
+            style
+        } else {
+            style.bg(self.tier.of(super::sheet::TAB_INK))
+        }
+    }
+
     /// The style for one role.
     ///
     /// The picker names the field, `|roles| roles.row`, so no lookup by string exists and a

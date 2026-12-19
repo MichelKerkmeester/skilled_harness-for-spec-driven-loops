@@ -18,7 +18,8 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::components::sidebar::group_mark;
 use crate::ids::BotId;
-use crate::state::{bot_name, group_of, tab_order, State};
+use crate::model::RunState;
+use crate::state::{bot_name, group_of, tab_order, Group, State};
 use crate::style::look::Look;
 use crate::text::{clip, printable};
 
@@ -31,9 +32,9 @@ use crate::text::{clip, printable};
 pub struct Slot {
     /// The bot the tab shows.
     pub bot: BotId,
-    /// The tab's first cell, its leading blank.
+    /// The tab's first cell, including any padding.
     pub start: usize,
-    /// The cells the tab takes, both blanks included.
+    /// The cells the tab takes, including any padding.
     pub width: usize,
     /// The cell its close mark stands on.
     pub close: usize,
@@ -65,28 +66,32 @@ pub enum TabHit {
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// The glyph a tab opens on: the mark of the bot's group, as the panel draws it, with its ink.
-fn mark(state: &State, look: &Look, bot: &BotId) -> (&'static str, ratatui::style::Style) {
-    let row = state
+const GAP: &str = "   ";
+
+/// A completion stays visible only while the status line announces it.
+fn mark(state: &State, look: &Look, bot: &BotId) -> Option<(&'static str, ratatui::style::Style)> {
+    let group = state
         .status
         .rows
         .rows
         .iter()
-        .find(|row| row.kind == "bot" && row.bot_id == bot.0);
-    match row {
-        Some(row) => group_mark(look, group_of(state, row)),
-        None => (
-            look.glyph(|glyphs| glyphs.idle),
-            look.role(|roles| roles.row_meta),
-        ),
-    }
-}
-
-/// The cells one tab takes with its name drawn whole: a blank, the glyph, a blank, the name, a
-/// blank, the close mark and a blank.
-fn tab_width(look: &Look, glyph: &str, name: &str) -> usize {
-    let close = look.glyph(|glyphs| glyphs.tab_close);
-    4 + UnicodeWidthStr::width(glyph) + UnicodeWidthStr::width(name) + UnicodeWidthStr::width(close)
+        .find(|row| row.kind == "bot" && row.bot_id == bot.0)
+        .map(|row| group_of(state, row));
+    let group = match group {
+        Some(group @ (Group::NeedsYou | Group::Failed)) => group,
+        _ => {
+            let finished = state
+                .finished
+                .as_ref()
+                .filter(|run| run.bot == bot.0 && state.now < run.until)?;
+            match finished.state {
+                RunState::Done => Group::Done,
+                RunState::Failed => Group::Failed,
+                _ => return None,
+            }
+        }
+    };
+    Some(group_mark(look, group))
 }
 
 /// The count drawn at the strip's left end for the tabs hidden there, empty with none hidden.
@@ -118,10 +123,15 @@ pub fn layout(state: &State, look: &Look, width: usize) -> Strip {
         .iter()
         .map(|bot| printable(&bot_name(state, &bot.0)))
         .collect();
+    let padding = |bot: &BotId| usize::from(state.chat_view.bot.as_ref() == Some(bot));
+    let close = look.glyph(|glyphs| glyphs.tab_close);
     let widths: Vec<usize> = order
         .iter()
         .zip(&names)
-        .map(|(bot, name)| tab_width(look, mark(state, look, bot).0, name))
+        .map(|(bot, name)| {
+            let prefix = mark(state, look, bot).map_or(0, |(glyph, _)| glyph.width() + 1);
+            2 * padding(bot) + prefix + name.width() + 1 + close.width()
+        })
         .collect();
     let active = state
         .chat_view
@@ -129,10 +139,10 @@ pub fn layout(state: &State, look: &Look, width: usize) -> Strip {
         .as_ref()
         .and_then(|shown| order.iter().position(|bot| bot == shown))
         .unwrap_or(0);
-    // The cells a window from `lo` to `hi` takes: its tabs, a blank between two, and the counts
+    // The cells a window from `lo` to `hi` takes: its tabs, the gaps, and the counts
     // of the tabs it hides.
     let span = |lo: usize, hi: usize| -> usize {
-        let tabs: usize = widths[lo..=hi].iter().sum::<usize>() + (hi - lo);
+        let tabs: usize = widths[lo..=hi].iter().sum::<usize>() + GAP.len() * (hi - lo);
         let before = UnicodeWidthStr::width(before_mark(look, lo).as_str());
         let after = UnicodeWidthStr::width(after_mark(look, order.len() - 1 - hi).as_str());
         tabs + before + after
@@ -150,7 +160,6 @@ pub fn layout(state: &State, look: &Look, width: usize) -> Strip {
     let before = lo;
     let after = order.len() - 1 - hi;
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let close = look.glyph(|glyphs| glyphs.tab_close);
     let mut at = UnicodeWidthStr::width(before_mark(look, before).as_str());
     let mut slots = Vec::new();
     for index in lo..=hi {
@@ -165,7 +174,7 @@ pub fn layout(state: &State, look: &Look, width: usize) -> Strip {
             name = clip(&name, room.saturating_sub(fixed), ellipsis);
             tab = fixed + UnicodeWidthStr::width(name.as_str());
         }
-        let close_at = at + tab - 1 - UnicodeWidthStr::width(close);
+        let close_at = at + tab - padding(&order[index]) - close.width();
         slots.push(Slot {
             bot: order[index].clone(),
             start: at,
@@ -173,7 +182,7 @@ pub fn layout(state: &State, look: &Look, width: usize) -> Strip {
             close: close_at,
             name,
         });
-        at += tab + 1;
+        at += tab + GAP.len();
     }
     Strip {
         slots,
@@ -188,9 +197,7 @@ pub fn layout(state: &State, look: &Look, width: usize) -> Strip {
 pub fn line(state: &State, look: &Look, width: usize) -> Line<'static> {
     let strip = layout(state, look, width);
     let quiet = look.role(|roles| roles.hint);
-    let active = look
-        .role(|roles| roles.pane_title_focus)
-        .patch(look.role(|roles| roles.selection));
+    let active = look.open_tab();
     let close = look.glyph(|glyphs| glyphs.tab_close);
     let mut spans: Vec<Span<'static>> = Vec::new();
     let before = before_mark(look, strip.before);
@@ -199,18 +206,20 @@ pub fn line(state: &State, look: &Look, width: usize) -> Line<'static> {
     }
     for (index, slot) in strip.slots.iter().enumerate() {
         if index > 0 {
-            spans.push(Span::raw(" "));
+            spans.push(Span::raw(GAP));
         }
-        let (glyph, ink) = mark(state, look, &slot.bot);
+        let mark = mark(state, look, &slot.bot);
         if state.chat_view.bot.as_ref() == Some(&slot.bot) {
+            let prefix = mark.map_or_else(String::new, |(glyph, _)| format!("{glyph} "));
             spans.push(Span::styled(
-                format!(" {glyph} {} {close} ", slot.name),
+                format!(" {prefix}{} {close} ", slot.name),
                 active,
             ));
         } else {
-            spans.push(Span::raw(" "));
-            spans.push(Span::styled(glyph.to_string(), ink));
-            spans.push(Span::styled(format!(" {} {close} ", slot.name), quiet));
+            if let Some((glyph, ink)) = mark {
+                spans.push(Span::styled(format!("{glyph} "), ink));
+            }
+            spans.push(Span::styled(format!("{} {close}", slot.name), quiet));
         }
     }
     let after = after_mark(look, strip.after);
@@ -289,16 +298,13 @@ mod tests {
             .collect()
     }
 
-    /// Each tab draws a glyph, the name and the close mark, and only the shown one is reversed.
+    /// Idle tabs omit the glyph, and only the shown tab is reversed.
     #[test]
     fn tab_strip_draws_glyph_name_close_and_reverses_the_shown_tab() {
         let state = three("hello");
         let look = look();
         let line = line(&state, &look, 80);
-        assert_eq!(
-            text(&line),
-            " ○ digest \u{d7}   ○ hello \u{d7}   ○ nightly-report \u{d7} "
-        );
+        assert_eq!(text(&line), "digest ×    hello ×    nightly-report ×");
         let reversed: Vec<String> = line
             .spans
             .iter()
@@ -309,7 +315,37 @@ mod tests {
             })
             .map(|span| span.content.to_string())
             .collect();
-        assert_eq!(reversed, vec![" ○ hello \u{d7} ".to_string()]);
+        assert_eq!(reversed, vec![" hello \u{d7} ".to_string()]);
+    }
+
+    #[test]
+    fn archive_completion_and_inactive_tabs_at_100_columns() {
+        use ratatui::style::{Color, Modifier};
+
+        let mut state = three("archive");
+        state.tabs.open.swap(0, 2);
+        state.tabs.open[0] = BotId("archive".into());
+        state.status.rows.rows[2].bot_id = "archive".into();
+        state.finished = Some(crate::state::Finished {
+            bot: "archive".into(),
+            state: RunState::Done,
+            more: 0,
+            until: state.now + 1,
+        });
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let row = line(&state, &look, 100);
+        assert_eq!(text(&row), " ✓ archive ×    hello ×   digest ×");
+        let archive = &row.spans[0];
+        assert_eq!(archive.content, " ✓ archive × ");
+        assert!(archive.style.add_modifier.contains(Modifier::REVERSED));
+        assert_eq!(archive.style.fg, Some(Color::Rgb(240, 240, 240)));
+        assert_eq!(archive.style.bg, Some(Color::Rgb(31, 31, 31)));
+        let hello = &row.spans[2];
+        assert_eq!(hello.content, "hello ×");
+        assert_eq!(hello.style.fg, Some(Color::Rgb(172, 172, 172)));
+        assert!(!hello.style.add_modifier.contains(Modifier::REVERSED));
+        state.now += 1;
+        assert!(text(&line(&state, &look, 100)).starts_with(" archive × "));
     }
 
     /// A strip too narrow for every tab draws whole tabs only, keeps the shown one and counts the

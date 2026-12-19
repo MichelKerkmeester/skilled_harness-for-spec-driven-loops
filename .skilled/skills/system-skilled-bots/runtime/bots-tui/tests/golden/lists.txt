@@ -4707,7 +4707,7 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
 === keys: the chat tab with a bot 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ○ hello ×
+   BOTS  4               │    hello ×
  ────────────────────────┼
    ▸ IDLE  4             │
                          │
@@ -4734,7 +4734,7 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
-style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:29-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
@@ -4770,7 +4770,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 === keys: the chat footer in typing 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ○ hello ×
+   BOTS  4               │    hello ×
  ────────────────────────┼
    ▸ IDLE  4             │
                          │
@@ -4797,7 +4797,7 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
-style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:29-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
@@ -4835,7 +4835,7 @@ cursor 33,21
 === keys: the chat footer with a send in flight 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ○ hello ×
+   BOTS  4               │    hello ×
  ────────────────────────┼
    ▸ IDLE  4             │
                          │
@@ -4862,7 +4862,7 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
-style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:29-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
@@ -4899,7 +4899,7 @@ cursor 33,21
 === keys: the prompt with no choice 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ○ hello ×
+   BOTS  4               │    hello ×
  ────────────────────────┼
    ▸ IDLE  4             │
                          │
@@ -4926,7 +4926,7 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
-style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:29-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
@@ -4982,7 +4982,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === keys: the prompt with choices 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ○ hello ×
+   BOTS  4               │    hello ×
  ────────────────────────┼
    ▸ IDLE  4             │
                          │
@@ -5009,7 +5009,7 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
-style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:29-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
@@ -5068,7 +5068,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === keys: the prompt typing an answer 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ○ hello ×
+   BOTS  4               │    hello ×
  ────────────────────────┼
    ▸ IDLE  4             │
                          │
@@ -5095,7 +5095,7 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
-style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:29-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
@@ -5153,7 +5153,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === keys: the prompt typing over choices 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ○ hello ×
+   BOTS  4               │    hello ×
  ────────────────────────┼
    ▸ IDLE  4             │
                          │
@@ -5180,7 +5180,7 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
-style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:29-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE

@@ -11,6 +11,9 @@ use super::look::*;
 /// The panel title rule meets the vertical divider here.
 pub const PANEL_JUNCTION: Glyph = glyph("┼", "+");
 
+/// Reverse video turns this background into the open tab's lettering.
+pub const TAB_INK: Colour = tiers(DEFAULT, idx(234), hex("#1f1f1f"));
+
 pub const SHEET: Sheet = Sheet {
     // Inks: the named colours every role draws in.
     // The dark page keeps its chrome neutral and spends colour on state alone, as the Orca agent

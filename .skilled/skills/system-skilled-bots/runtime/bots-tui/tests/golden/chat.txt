@@ -8211,7 +8211,7 @@ cursor 35,21
 === chat: the menu lists conversations 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  2               │    ○ hello ×
+   BOTS  2               │    hello ×
  ────────────────────────┼
    ▾ IDLE  2             │
     ○ digest             │
@@ -8238,7 +8238,7 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
-style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:29-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
@@ -9770,7 +9770,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === bot page: the receipt 120x36 color
  BOTS    Alt+N Next question   1 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │    ✓ hello ×
+   BOTS  4                    │    hello ×
  ─────────────────────────────┼   ↻ every day at 09:00 · next run in 11h                             e edit · p pause
    NEEDS YOU  1               │
     ? digest             9m   │
@@ -9812,7 +9812,7 @@ style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:30-30 fg=DarkGray bg=Reset mod=DIM
-style 2:34-44 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:34-42 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-30 fg=DarkGray bg=Reset mod=DIM
 style 3:34-34 fg=DarkGray bg=Reset mod=NONE
 style 3:101-101 fg=Reset bg=Reset mod=DIM
@@ -9891,7 +9891,7 @@ style 35:10-14 fg=Reset bg=Reset mod=BOLD
 === bot page: the receipt 80x24 color
  BOTS    Alt+N Next question   1 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ✓ hello ×
+   BOTS  4               │    hello ×
  ────────────────────────┼   ↻ every day at 09:00 · next run in 11h
    NEEDS YOU  1          │
     ? digest        9m   │   × run failed · git push rejected · r retry · a …
@@ -9921,7 +9921,7 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
-style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:29-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 3:29-29 fg=DarkGray bg=Reset mod=NONE
 style 4:3-11 fg=Red bg=Reset mod=BOLD
@@ -9983,7 +9983,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 === bot page: the receipt 80x24 ascii
  BOTS    Alt+N Next question   1 need you                    Updated 0s ago
 --------------------------------------------------------------------------------
-   BOTS  4               |    + hello x
+   BOTS  4               |    hello x
  ------------------------+   r every day at 09:00 - next run in 11h
    NEEDS YOU  1          |
     ! digest        9m   |   x run failed - git push rejected - r retry - ...
@@ -10013,7 +10013,7 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
-style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:29-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 3:29-29 fg=DarkGray bg=Reset mod=NONE
 style 4:3-11 fg=Red bg=Reset mod=BOLD
@@ -10074,7 +10074,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 === bot page: the receipt 80x24 mono
  BOTS    Alt+N Next question   1 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ✓ hello ×
+   BOTS  4               │    hello ×
  ────────────────────────┼   ↻ every day at 09:00 · next run in 11h
    NEEDS YOU  1          │
     ? digest        9m   │   × run failed · git push rejected · r retry · a …
@@ -10102,7 +10102,7 @@ style 0:31-40 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
-style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:29-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-25 fg=Reset bg=Reset mod=DIM
 style 4:3-11 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM

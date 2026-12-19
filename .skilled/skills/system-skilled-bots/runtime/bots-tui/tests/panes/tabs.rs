@@ -487,7 +487,7 @@ fn click_tab_on_titled_frame_matches_the_drawn_strip() {
         let mut probe = world(cols, rows);
         let pane_width =
             bots_tui::layout::pane::geometry(bots_tui::layout::frame::body_rect(&probe)).width;
-        let room = pane_width.saturating_sub(13);
+        let room = pane_width.saturating_sub(9);
         let first = "a".repeat(room / 2);
         let second = "b".repeat(room - room / 2);
         add_bot(&mut probe, &first);

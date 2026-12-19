@@ -316,7 +316,7 @@ fn frame_loader_reads_frame_1() {
     // The bots panel's first heading stands beside the page's tab strip on the row under the rule
     // beneath the header line, and the strip names archive as the shown tab.
     assert!(
-        frame[4].contains("NEEDS YOU  2") && frame[2].contains("\u{2713} archive \u{d7}"),
+        frame[4].contains("NEEDS YOU  2") && frame[2].contains("│    archive \u{d7}"),
         "{frame:#?}"
     );
     assert!(frame[2].contains("BOTS  4"), "{frame:#?}");
