@@ -125,7 +125,8 @@ fn reversed_words(buffer: &Buffer, cols: u16, rows: u16) -> Vec<String> {
     runs
 }
 
-/// At sixteen colours and in mono both the picked name and the active tab stay reversed.
+/// At sixteen colours and in mono both the picked name and the active tab stay reversed, and the
+/// footer's mode chip takes reverse video where no band can draw.
 #[test]
 fn one_reverse_video_name_at_low_colour() {
     // With no conversation yet the page draws the bot's welcome heading, and with one its turns.
@@ -162,19 +163,21 @@ fn one_reverse_video_name_at_low_colour() {
             let words = reversed_words(&draw(&state), cols, rows);
             assert_eq!(
                 words.len(),
-                2,
-                "{cols}x{rows} {tier:?} mono {mono}: the panel's pick and the shown tab: {words:?}"
+                3,
+                "{cols}x{rows} {tier:?} mono {mono}: the panel's pick, the shown tab and the chip: {words:?}"
             );
             assert!(words.iter().any(|word| word.contains(&shown)), "{words:?}");
+            assert!(words.iter().any(|word| word == "BOTS"), "{words:?}");
 
             state.zone = Zone::Pane;
             let words = reversed_words(&draw(&state), cols, rows);
             assert_eq!(
                 words.len(),
-                2,
-                "{cols}x{rows} {tier:?} mono {mono}: the panel pick and active tab reverse: {words:?}"
+                3,
+                "{cols}x{rows} {tier:?} mono {mono}: the panel pick, the active tab and the chip reverse: {words:?}"
             );
             assert!(words[0].contains(&shown), "{words:?}");
+            assert!(words.iter().any(|word| word == "WRITE"), "{words:?}");
         }
     }
 }

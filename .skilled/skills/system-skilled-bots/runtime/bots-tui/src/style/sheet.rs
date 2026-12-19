@@ -75,6 +75,16 @@ pub const SHEET: Sheet = Sheet {
         pane_rule_focus: role(Rule).dim16(),
         pane_title_focus: role(Text).bold(),
         footer_key: role(Dim).dim16(),
+        // The mode chip opens the footer on the band the operator's own turns stand on, and on the
+        // question band while a card holds the keys. Where no band can draw, at sixteen colours,
+        // under mono and in an ASCII frame, the chip takes reverse video instead.
+        footer_mode: role(Text).bold().on(Band),
+        footer_mode_review: role(Text).bold().on(QuestionBand),
+        footer_mode_flat: role(Text).bold().reversed(),
+        // The mode's first key leads in bold primary ink, and every other key and label stays in
+        // the secondary ink, so the eye meets the key that acts first.
+        footer_key_primary: role(Text).bold(),
+        footer_key_secondary: role(Dim),
         pane_title: role(Dim),
         divider: role(Rule).dim16(),
         // A group heading is secondary and regular, so the names under it lead.
@@ -306,7 +316,7 @@ mod tests {
     }
 
     /// Every role line of the sheet with its name, so a sweep cannot miss one.
-    fn every_role() -> [(&'static str, Role); 55] {
+    fn every_role() -> [(&'static str, Role); 60] {
         let Roles {
             app_title,
             flag_failed,
@@ -315,6 +325,11 @@ mod tests {
             pane_rule_focus,
             pane_title_focus,
             footer_key,
+            footer_mode,
+            footer_mode_review,
+            footer_mode_flat,
+            footer_key_primary,
+            footer_key_secondary,
             pane_title,
             divider,
             group_heading,
@@ -372,6 +387,11 @@ mod tests {
             ("pane_rule_focus", pane_rule_focus),
             ("pane_title_focus", pane_title_focus),
             ("footer_key", footer_key),
+            ("footer_mode", footer_mode),
+            ("footer_mode_review", footer_mode_review),
+            ("footer_mode_flat", footer_mode_flat),
+            ("footer_key_primary", footer_key_primary),
+            ("footer_key_secondary", footer_key_secondary),
             ("pane_title", pane_title),
             ("divider", divider),
             ("group_heading", group_heading),

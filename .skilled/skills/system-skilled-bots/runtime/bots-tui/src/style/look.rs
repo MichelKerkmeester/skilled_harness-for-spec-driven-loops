@@ -272,6 +272,16 @@ pub struct Roles {
     pub pane_title_focus: Role,
     /// A key on the status bar, ahead of its quiet label.
     pub footer_key: Role,
+    /// The mode chip the footer opens with, on the band the operator's own turns stand on.
+    pub footer_mode: Role,
+    /// The mode chip while a question card holds the keys, on the question band.
+    pub footer_mode_review: Role,
+    /// The mode chip where no band can draw, which takes reverse video instead.
+    pub footer_mode_flat: Role,
+    /// The footer's primary key, the first key the mode draws, in bold primary ink.
+    pub footer_key_primary: Role,
+    /// The footer's other keys and every key's label, in secondary ink.
+    pub footer_key_secondary: Role,
     /// The title of a pane.
     pub pane_title: Role,
     /// The column between two panes.

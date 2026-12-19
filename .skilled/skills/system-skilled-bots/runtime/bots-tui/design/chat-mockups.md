@@ -124,7 +124,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
@@ -169,7 +169,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, empty
@@ -200,7 +200,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
@@ -245,7 +245,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, loaded
@@ -276,7 +276,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
@@ -321,7 +321,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, composing
@@ -352,7 +352,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ────────────────────────────────────────────────
                          │     ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────
- Enter send   Ctrl+J new line   Esc leave   Tab bots   Ctrl+D exit
+ WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 ```
 
 **120x40**
@@ -397,7 +397,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter send   Ctrl+J new line   Esc leave   Tab bots   Ctrl+D exit
+ WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
 ```
 
 ### Chat, sending
@@ -428,7 +428,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ────────────────────────────────────────────────
                          │     ❯
 ────────────────────────────────────────────────────────────────────────────────
- Enter queue  Ctrl+J new line  Esc stop  ? every key  Tab bots  Ctrl+D exit
+ WRITE    Enter Queue    Ctrl+J New line    Esc Stop    Tab Bots
 ```
 
 **120x40**
@@ -473,7 +473,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter queue   Ctrl+J new line   Esc stop   ? every key   Tab bots   Ctrl+D exit
+ WRITE    Enter Queue    Ctrl+J New line    Esc Stop    Tab Bots    Alt+N Next question
 ```
 
 ### Chat, reply arrived
@@ -504,7 +504,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
@@ -549,7 +549,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, parked with its item id
@@ -580,7 +580,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
@@ -625,7 +625,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, failed with its reason
@@ -656,7 +656,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
@@ -701,7 +701,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, redacted reply
@@ -732,7 +732,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
@@ -777,7 +777,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, unanswered message
@@ -808,7 +808,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
@@ -853,7 +853,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, stale with the rows kept
@@ -884,7 +884,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
@@ -929,7 +929,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, load error with no rows
@@ -960,7 +960,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
@@ -1005,7 +1005,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ---

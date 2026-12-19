@@ -745,6 +745,33 @@ fn item_withdrawn(state: &State, overlay: &Overlay) -> bool {
             .is_some_and(|item| item.state == ItemState::Withdrawn)
 }
 
+/// The answer and the action shared by the card and its footer.
+pub(crate) fn card_answer(state: &State, overlay: &Overlay) -> (String, String) {
+    let rows = crate::state::list_rows(overlay);
+    let bot = printable(&crate::state::bot_name(state, &overlay.item.bot_id));
+    let selected = if overlay.phase == Phase::Typing {
+        Some(ListRow::Type)
+    } else {
+        state
+            .overlay_view
+            .cursor
+            .and_then(|index| rows.get(index))
+            .copied()
+    };
+    let answer = match selected {
+        Some(ListRow::Type) | None if overlay.buffer.is_empty() => "your answer".to_string(),
+        Some(ListRow::Type) | None => printable(&overlay.buffer),
+        Some(row) => crate::state::row_label(overlay, row, &bot, state.now, state.local_offset),
+    };
+    let action = match selected {
+        Some(ListRow::Approve) => "Send approval once".to_string(),
+        Some(ListRow::Deny) => "Send denial".to_string(),
+        Some(ListRow::Grant) => "Confirm grant".to_string(),
+        _ => format!("Send {answer}"),
+    };
+    (answer, action)
+}
+
 /// The card's status line and its ink: what the next `Enter` does, what is armed, or why the card
 /// takes no answer.
 fn card_status(state: &State, overlay: &Overlay, width: usize) -> Vec<ContentLine> {
@@ -773,34 +800,14 @@ fn card_status(state: &State, overlay: &Overlay, width: usize) -> Vec<ContentLin
         );
     }
     let armed = state.overlay_view.armed.as_ref() == Some(&overlay.item_id);
-    let rows = crate::state::list_rows(overlay);
     let bot = printable(&crate::state::bot_name(state, &overlay.item.bot_id));
-    let selected = if overlay.phase == Phase::Typing {
-        Some(ListRow::Type)
-    } else {
-        state
-            .overlay_view
-            .cursor
-            .and_then(|index| rows.get(index))
-            .copied()
-    };
-    let answer = match selected {
-        Some(ListRow::Type) | None if overlay.buffer.is_empty() => "your answer".to_string(),
-        Some(ListRow::Type) | None => printable(&overlay.buffer),
-        Some(row) => crate::state::row_label(overlay, row, &bot, state.now, state.local_offset),
-    };
+    let (answer, action) = card_answer(state, overlay);
     match &overlay.phase {
         Phase::Sending => vec![ContentLine::one(
             format!("Sending {answer} to {bot}…"),
             Ink::Muted,
         )],
         Phase::Idle | Phase::Refused(_) | Phase::Typing if armed => {
-            let action = match selected {
-                Some(ListRow::Approve) => "Send approval once".to_string(),
-                Some(ListRow::Deny) => "Send denial".to_string(),
-                Some(ListRow::Grant) => "Confirm grant".to_string(),
-                _ => format!("Send {answer}"),
-            };
             let run = |text: &str, ink| Run {
                 text: text.to_string(),
                 ink,
@@ -836,7 +843,7 @@ fn card_status(state: &State, overlay: &Overlay, width: usize) -> Vec<ContentLin
         }
         Phase::Typing => notice("Enter    Review answer".to_string(), Ink::Quiet),
         Phase::Idle => vec![ContentLine::one(
-            format!("1-{} picks a reply", rows.len()),
+            format!("1-{} picks a reply", crate::state::list_rows(overlay).len()),
             Ink::Muted,
         )],
         Phase::Refused(line) => notice(printable(line.lines().next().unwrap_or("")), Ink::Failed),

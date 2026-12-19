@@ -3810,7 +3810,7 @@ fn tx_06_enter_during_a_send_queues_the_draft_and_sends_it_when_the_send_returns
     let mut state = hello_sent();
     let drawn = draw_frame(&state, 80, 24).join("\n");
     assert!(
-        drawn.contains("Enter queue"),
+        drawn.contains("Enter Queue"),
         "the footer offers the queue:\n{drawn}"
     );
     type_text(&mut state, "next one");
@@ -3831,7 +3831,7 @@ fn tx_06_enter_during_a_send_queues_the_draft_and_sends_it_when_the_send_returns
         frame.join("\n")
     );
     assert!(
-        !frame.join("\n").contains("Enter queue"),
+        !frame.join("\n").contains("Enter Queue"),
         "one line at a time"
     );
     let look = Look::new(&SHEET, Tier::C256, true, false);
@@ -5210,16 +5210,16 @@ fn tx_28_a_file_past_the_first_200_is_found_by_its_name() {
 }
 
 /// While the file list holds the keys the footer offers none it takes for itself, so no `Enter
-/// send` or `Esc leave` stands under a list where `Enter` inserts and `Esc` closes.
+/// Send` or `Esc Leave` stands under a list where `Enter` inserts and `Esc` closes.
 #[test]
 fn tx_28_the_footer_offers_no_key_the_open_list_takes() {
     let mut state = typing_text("");
     let drawn = draw_frame(&state, 80, 24).join("\n");
-    assert!(drawn.contains("Enter send"), "{drawn}");
+    assert!(drawn.contains("Enter Send"), "{drawn}");
     update(&mut state, Msg::Key(Key::Char('@')));
     land_files(&mut state, &["a.rs"]);
     let drawn = draw_frame(&state, 80, 24).join("\n");
-    for label in ["Enter send", "Esc leave", "Ctrl+J new line"] {
+    for label in ["Enter Send", "Esc Leave", "Ctrl+J New line"] {
         assert!(!drawn.contains(label), "{label}:\n{drawn}");
     }
     assert!(drawn.contains("Enter insert"), "{drawn}");

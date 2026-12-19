@@ -2,8 +2,8 @@
 // MODULE: Open Top Bar Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! The header line and the key row stand on the page itself at every width and tier, as the agent
-//! apps this screen follows draw them, so neither row holds a fill.
+//! The header line stands on the page itself at every width and tier, and the key row with it
+//! but the mode chip's own band, which the footer opens with.
 
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
@@ -28,17 +28,23 @@ fn shell(cols: u16, rows: u16, opts: &Options) -> (State, Buffer) {
     (state, buffer)
 }
 
-/// Every column of the header line and of the key row draws no fill at truecolor, at the
-/// 256-colour table and in mono.
+/// Every column of the header line draws no fill at truecolor, at the 256-colour table and in
+/// mono. The key row draws no fill either, but the mode chip's band, one space wider than the
+/// chip's word on each side, and none at all in mono, where the chip takes reverse video.
 #[test]
 fn dl_04_top_bar_and_key_row_draw_no_band() {
     let looks = [
-        ("truecolor", Tier::Rgb, false),
-        ("c256", Tier::C256, false),
-        ("mono", Tier::Rgb, true),
+        (
+            "truecolor",
+            Tier::Rgb,
+            false,
+            Some(Color::Rgb(0x37, 0x37, 0x37)),
+        ),
+        ("c256", Tier::C256, false, Some(Color::Indexed(237))),
+        ("mono", Tier::Rgb, true, None),
     ];
     for (cols, rows) in [(80u16, 24u16), (120, 40), (46, 36), (92, 12), (132, 30)] {
-        for (name, tier, mono) in looks {
+        for (name, tier, mono, band) in looks {
             let opts = Options {
                 tier,
                 mono,
@@ -51,11 +57,37 @@ fn dl_04_top_bar_and_key_row_draw_no_band() {
                     Color::Reset,
                     "{cols}x{rows} {name} top col {x}"
                 );
+            }
+            // The leading run of filled cells is the chip's band; everything after it is bare.
+            let mut run = 0;
+            while run < cols && cells[(run, rows - 1)].bg != Color::Reset {
+                run += 1;
+            }
+            for x in run..cols {
                 assert_eq!(
                     cells[(x, rows - 1)].bg,
                     Color::Reset,
                     "{cols}x{rows} {name} key row col {x}"
                 );
+            }
+            match band {
+                Some(band) => {
+                    assert!(run > 0, "{cols}x{rows} {name}: the chip draws no band");
+                    for x in 0..run {
+                        assert_eq!(
+                            cells[(x, rows - 1)].bg,
+                            band,
+                            "{cols}x{rows} {name} chip col {x}"
+                        );
+                    }
+                    let word: String = (0..run).map(|x| cells[(x, rows - 1)].symbol()).collect();
+                    assert_eq!(
+                        u16::try_from(word.trim().chars().count()).expect("a width") + 2,
+                        run,
+                        "{cols}x{rows} {name}: the band is not one space wider each side: {word:?}"
+                    );
+                }
+                None => assert_eq!(run, 0, "{cols}x{rows} {name}: mono draws a band"),
             }
         }
     }

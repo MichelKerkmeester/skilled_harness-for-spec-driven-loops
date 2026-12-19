@@ -96,7 +96,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   ────────────────────────────────────────────────
                          │     ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────
- Enter send  Ctrl+J new line  Esc leave  ? every key  Tab bots  Ctrl+D exit
+ WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots
 ```
 
 **120x40**
@@ -141,7 +141,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter send   Ctrl+J new line   Esc leave   ? every key   Tab bots   Ctrl+D exit
+ WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
 ```
 
 ### Header, status failed, rows kept
@@ -172,7 +172,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │
                          │
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  ? help  Ctrl+D exit   × bots: status --json exited 1: index locked
+ WRITE    Enter type               × bots: status --json exited 1: index locked
 ```
 
 **120x40**
@@ -217,7 +217,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  / commands  ? help  Ctrl+D exit          × bots: status --json exited 1: index locked
+ WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help      × bots: status --json exited 1: index locked
 ```
 
 ### Decision overlay, idle
@@ -248,7 +248,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   ────────────────────────────────────────────────
                          │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 ```
 
 **120x40**
@@ -293,7 +293,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter arm   ↑↓ move   1-9 pick   t type   n deny   y approve once   Esc close   Tab bots   Ctrl+D exit
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 ```
 
 ### Decision overlay, typing
@@ -324,7 +324,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   ────────────────────────────────────────────────
                          │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  type answer  Esc replies  Tab bots  Ctrl+C close  Ctrl+D exit
+ REVIEW    Enter Review answer    Esc replies    Tab bots
 ```
 
 **120x40**
@@ -369,7 +369,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter arm   type answer   Bksp delete   Esc replies   Tab bots   ←→ Home End move   Ctrl+C close   Ctrl+D exit
+ REVIEW    Enter Review answer    Esc replies    Tab bots
 ```
 
 ### Decision overlay, sending
@@ -400,7 +400,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   ────────────────────────────────────────────────
                          │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- Esc close   Tab bots   Ctrl+D exit
+ REVIEW    Tab bots    Esc close
 ```
 
 **120x40**
@@ -445,7 +445,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Esc close   Tab bots   Ctrl+D exit
+ REVIEW    Tab bots    Esc close
 ```
 
 ### Decision overlay, refused
@@ -476,7 +476,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   ────────────────────────────────────────────────
                          │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  Esc close  Tab bots  Ctrl+D exit        × bots: answer-not-approver
+ REVIEW    Enter arm    ↑↓ move    1-9 pick         × bots: answer-not-approver
 ```
 
 **120x40**
@@ -521,7 +521,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit             × bots: answer-not-approver
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots                           × bots: answer-not-approver
 ```
 
 ### Decision overlay, gone
@@ -552,7 +552,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   ────────────────────────────────────────────────
                          │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- Esc close   Tab bots   Ctrl+D exit
+ REVIEW    Tab bots    Esc close
 ```
 
 **120x40**
@@ -597,7 +597,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Esc close   Tab bots   Ctrl+D exit                                                   × bots: item-answered-differently
+ REVIEW    Tab bots    Esc close                                                      × bots: item-answered-differently
 ```
 
 ### Decision overlay, grant present
@@ -628,7 +628,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   ────────────────────────────────────────────────
                          │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 ```
 
 **120x40**
@@ -673,7 +673,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter arm   ↑↓ move   1-9 pick   t type   n deny   y approve once   Esc close   Tab bots   Ctrl+D exit
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 ```
 
 ### Choice overlay, numbered options
@@ -704,7 +704,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   ────────────────────────────────────────────────
                          │     Close the question to write to digest.
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 ```
 
 **120x40**
@@ -749,7 +749,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     Close the question to write to digest.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter arm   ↑↓ move   1-9 pick   t type   n deny   Esc close   Tab bots   Ctrl+D exit
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 ```
 
 ### Palette and help, filtered
@@ -780,7 +780,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │
                          │  Nothing matches able.
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
+ WRITE    ↑↓ select    type to filter    Bksp delete    Enter select
 ```
 
 **120x40**
@@ -825,7 +825,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │  Nothing matches able.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ↑↓ select   type to filter   Bksp delete   Enter select   Esc close   Ctrl+D exit
+ WRITE    ↑↓ select    type to filter    Bksp delete    Enter select    Esc close
 ```
 
 ### Too-small screen, below 24 columns or 8 rows
@@ -870,7 +870,7 @@ Too small · Ctrl+D exit
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
@@ -915,7 +915,7 @@ Too small · Ctrl+D exit
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ---

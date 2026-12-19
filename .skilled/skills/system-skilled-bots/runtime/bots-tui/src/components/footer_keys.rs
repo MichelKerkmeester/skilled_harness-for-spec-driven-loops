@@ -16,9 +16,8 @@ use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
-use crate::components::clip_spans;
 use crate::components::status_line::without_speaker;
-use crate::keys::{FooterLine, Row};
+use crate::keys::{Action, Context, FooterLine, Row};
 use crate::state::State;
 use crate::style::look::{Look, Tier};
 use crate::style::sheet::SHEET;
@@ -154,84 +153,209 @@ pub fn key_line(state: &State, line: FooterLine, width: usize) -> String {
         .join(gap.as_str())
 }
 
-/// The gap between two keys on the status bar.
-pub(crate) const BAR_GAP: &str = "   ";
+pub(crate) const BAR_GAP: &str = "    ";
 
-/// The narrower gap the bar falls back to when its keys do not all fit with the wide one.
-const BAR_GAP_TIGHT: &str = "  ";
+struct Hint {
+    label: String,
+    row: Option<&'static Row>,
+}
 
-/// Every key the status bar could draw, the first footer line's then the second's, one label per
-/// action, so a second key for the same action never takes the room of a key that does more.
-fn bar_candidates(state: &State) -> Vec<&'static Row> {
+struct Bar {
+    mode: &'static str,
+    hints: Vec<Hint>,
+}
+
+fn bot(state: &State) -> Option<String> {
+    crate::state::shown_bot(state)
+        .map(|id| crate::text::printable(&crate::state::bot_name(state, id)))
+}
+
+/// Pick from the active bindings so a held composer or an off-screen answer never offers send.
+fn bar(state: &State, width: usize) -> Bar {
+    use Action::*;
+    let stack = crate::state::context_stack(state);
+    let context = stack.first().copied();
+    let run =
+        context == Some(Context::Health) && state.health.as_ref().is_some_and(|h| h.run.is_some());
+    let mode = match context {
+        Some(Context::Card | Context::Overlay) => "REVIEW",
+        Some(Context::Panel) => "BOTS",
+        _ if run => "RUN",
+        _ if state.zone == crate::state::Zone::Panel && context != Some(Context::Composer) => {
+            "BOTS"
+        }
+        _ => "WRITE",
+    };
     let mut rows = label_rows(state, FooterLine::One);
-    for row in label_rows(state, FooterLine::Two) {
-        if !rows.iter().any(|kept| kept.label == row.label) {
+    rows.extend(label_rows(state, FooterLine::Two));
+    let mut hints = Vec::new();
+    if run {
+        hints.push(Hint {
+            label: "a Draft a question about this run".into(),
+            row: None,
+        });
+    }
+    let facts = crate::state::cond(state);
+    let actions: &[Action] = match context {
+        _ if state.file_list.is_some() || state.rename.is_some() => &[],
+        Some(Context::Composer) => &[
+            BackslashNewLine,
+            SendText,
+            QueueText,
+            TypeChar('\n'),
+            StopSend,
+            Close,
+            ToggleFocus,
+            NextNeedsYou,
+        ],
+        Some(Context::Panel) => &[
+            PrevBot,
+            ExpandPage,
+            FocusPage,
+            AskFailed,
+            NextNeedsYou,
+            OpenHelp,
+        ],
+        Some(Context::Card) if facts.confirming => &[GrantConfirm, GrantBack, ToggleFocus],
+        Some(Context::Card) if facts.armed => &[SendArmed, Disarm, ToggleFocus],
+        Some(Context::Card) if facts.typing => &[Arm, StopTyping, ToggleFocus],
+        Some(Context::Card) => &[Arm, MoveUp, Pick(0), EnterText, ToggleFocus, Close],
+        _ if run => &[HelpUp, Close],
+        _ => &[],
+    };
+    if actions.contains(&NextNeedsYou) {
+        if let Some(row) = crate::keys::resolving_row(&stack, &crate::keys::Key::Alt('n'), &facts) {
             rows.push(row);
         }
     }
-    let mut unique: Vec<&'static Row> = Vec::new();
+    if !actions.is_empty() {
+        rows = actions
+            .iter()
+            .filter_map(|action| rows.iter().find(|row| row.action == *action).copied())
+            .collect();
+    }
     for row in rows {
-        if !unique.iter().any(|kept| kept.action == row.action) {
-            unique.push(row);
+        if hints.iter().any(|hint| {
+            hint.row
+                .is_some_and(|other| other.action == row.action || other.label == row.label)
+        }) {
+            continue;
+        }
+        let label = match (context, &row.action) {
+            (Some(Context::Composer), SendText) => bot(state).map_or_else(
+                || "Enter Send".into(),
+                |name| format!("Enter Send to {name}"),
+            ),
+            (Some(Context::Composer), QueueText) => "Enter Queue".into(),
+            (Some(Context::Composer), TypeChar('\n')) => "Ctrl+J New line".into(),
+            (Some(Context::Composer), Close) => "Esc Leave".into(),
+            (Some(Context::Composer), StopSend) => "Esc Stop".into(),
+            (Some(Context::Composer), ToggleFocus) => "Tab Bots".into(),
+            (_, NextNeedsYou) => "Alt+N Next question".into(),
+            (Some(Context::Panel), PrevBot) => "Up/Down Move".into(),
+            (Some(Context::Panel), FocusPage) => "Enter Open".into(),
+            (Some(Context::Panel), AskFailed) => "a Draft question".into(),
+            (Some(Context::Panel), OpenHelp) => "? Help".into(),
+            (Some(Context::Card), SendArmed) => {
+                let Some(open) = &state.overlay else { continue };
+                format!(
+                    "Enter {}",
+                    crate::layout::overlay::card_answer(state, open).1
+                )
+            }
+            (Some(Context::Card), Disarm) => "Esc Change answer".into(),
+            (Some(Context::Card), Arm) if facts.typing => "Enter Review answer".into(),
+            (Some(Context::Card), ToggleFocus) if facts.armed => "Tab Back to bots".into(),
+            (_, HelpUp) if run => "Up/Down Scroll".into(),
+            (_, Close) if run => {
+                bot(state).map_or_else(|| "Esc Back".into(), |name| format!("Esc Back to {name}"))
+            }
+            _ => row.label.into(),
+        };
+        hints.push(Hint {
+            label,
+            row: Some(row),
+        });
+        if hints.len() == 5 {
+            break;
         }
     }
-    unique
-}
-
-/// The gap the bar draws its keys with at a width: the wide one while every key fits with it.
-fn bar_gap(state: &State, width: usize) -> &'static str {
-    let rows = bar_candidates(state);
-    let all: Vec<&'static str> = rows.iter().map(|row| row.label).collect();
-    if drawn_width(&rows, &all, BAR_GAP) <= width {
-        BAR_GAP
-    } else {
-        BAR_GAP_TIGHT
-    }
-}
-
-/// The rows the status bar draws, each kept by its priority while the bar's width holds them.
-fn bar_rows(state: &State, width: usize) -> Vec<&'static Row> {
-    let rows = bar_candidates(state);
-    let gap = bar_gap(state, width);
-    let mut kept: Vec<&'static str> = Vec::new();
-    for priority in 1..=crate::keys::LOWEST_PRIORITY {
-        for row in &rows {
-            if crate::keys::label_priority(row) != priority {
-                continue;
-            }
-            let mut candidate = kept.clone();
-            candidate.push(row.label);
-            if drawn_width(&rows, &candidate, gap) <= width {
-                kept = candidate;
-            }
-        }
-    }
-    rows.into_iter()
-        .filter(|row| kept.contains(&row.label))
-        .collect()
-}
-
-/// The status bar's keys as one plain line at a width, the keys a reader sees from the left.
-pub fn bar_line(state: &State, width: usize) -> String {
-    bar_rows(state, width)
+    let mut used = mode.len();
+    let count = hints
         .iter()
-        .map(|row| row.label)
-        .collect::<Vec<&'static str>>()
-        .join(bar_gap(state, width))
+        .take_while(|hint| {
+            used += BAR_GAP.len() + hint.label.width();
+            used <= width
+        })
+        .count();
+    hints.truncate(count);
+    Bar { mode, hints }
 }
 
-/// The columns each key on the status bar spans, with the row it stands for, so a click on a key
-/// can act as the key.
-pub fn hint_spans(state: &State, area: Rect, width: usize) -> Vec<(u16, u16, &'static Row)> {
-    let gap = UnicodeWidthStr::width(bar_gap(state, width));
-    let mut at = usize::from(area.x).saturating_add(1);
+/// Plain footer text inside the margins.
+pub fn bar_line(state: &State, width: usize) -> String {
+    let bar = bar(state, width);
+    std::iter::once(bar.mode)
+        .chain(bar.hints.iter().map(|hint| hint.label.as_str()))
+        .collect::<Vec<_>>()
+        .join(BAR_GAP)
+}
+
+/// The columns the chip and its keys take, counted from the row's left edge.
+fn keys_end(bar: &Bar) -> usize {
+    let mut end = bar.mode.len() + 2;
+    for (index, hint) in bar.hints.iter().enumerate() {
+        end += hint.label.width()
+            + if index == 0 {
+                BAR_GAP.len() - 1
+            } else {
+                BAR_GAP.len()
+            };
+    }
+    end
+}
+
+/// The status line one row draws at its right end, with the column it starts at, counted from the
+/// row's left edge; None when the row drops the status before any key.
+type StatusAt = Option<(usize, Vec<(String, Style)>)>;
+
+/// The bar and the status line one row width holds. The status line keeps the right end the
+/// footer has always given it, so its room is reserved first and the keys take what it leaves; a
+/// status too wide to stand beside the chip is dropped before any key, and the keys take the
+/// whole row. A status that draws comes back with the column it starts at, counted from the row's
+/// left edge.
+fn fit(state: &State, width: usize, status: &[(String, Style)]) -> (Bar, StatusAt) {
+    let room = width.saturating_sub(2);
+    // The row keeps the cause of a line it has to narrow, so the speaker goes before the words do.
+    let status = without_speaker(status.to_vec(), room);
+    let size: usize = status.iter().map(|(text, _)| text.width()).sum();
+    if size == 0 {
+        return (bar(state, room), None);
+    }
+    let budget = room.saturating_sub(size + BAR_GAP.len());
+    let fitted = bar(state, budget);
+    let shown = size.min(room);
+    let at = width.saturating_sub(1 + shown);
+    if at < keys_end(&fitted) {
+        return (bar(state, room), None);
+    }
+    (fitted, Some((at, status)))
+}
+
+/// Click targets use the displayed text, including the bot name or armed answer.
+fn hint_spans(area: Rect, bar: &Bar) -> Vec<(u16, u16, &'static Row)> {
+    let mut at = usize::from(area.x) + 1 + bar.mode.len();
     let mut spans = Vec::new();
-    for row in bar_rows(state, width) {
-        let wide = UnicodeWidthStr::width(row.label);
-        let start = u16::try_from(at).unwrap_or(u16::MAX);
-        let end = u16::try_from(at.saturating_add(wide)).unwrap_or(u16::MAX);
-        spans.push((start, end, row));
-        at = at.saturating_add(wide).saturating_add(gap);
+    for hint in &bar.hints {
+        let start = at + BAR_GAP.len();
+        at = start + hint.label.width();
+        if let Some(row) = hint.row {
+            spans.push((
+                u16::try_from(start).unwrap_or(u16::MAX),
+                u16::try_from(at).unwrap_or(u16::MAX),
+                row,
+            ));
+        }
     }
     spans
 }
@@ -247,8 +371,8 @@ pub fn key_at(state: &State, column: u16, row: u16) -> Option<crate::keys::Key> 
     let look = plain_look();
     let status =
         crate::components::status_line::bar_parts(state, &look, usize::from(band.width), None);
-    let width = keys_width(band, &status);
-    let (_, _, hit) = hint_spans(state, band, width)
+    let (bar, _) = fit(state, usize::from(band.width), &status);
+    let (_, _, hit) = hint_spans(band, &bar)
         .into_iter()
         .find(|(start, end, _)| column >= *start && column < *end)?;
     let same = label_rows_all(state, hit.label);
@@ -271,83 +395,51 @@ fn label_rows_all(state: &State, label: &str) -> Vec<&'static Row> {
         .collect()
 }
 
-/// The columns the keys may take: the bar less its margin cells and, while a status line stands at
-/// its right end, that line and a gap before it.
-fn keys_width(area: Rect, status: &[(String, Style)]) -> usize {
-    let status_width: usize = status
-        .iter()
-        .map(|(text, _)| UnicodeWidthStr::width(text.as_str()))
-        .sum();
-    let reserved = match status_width {
-        0 => 0,
-        wide => wide + BAR_GAP.len(),
-    };
-    usize::from(area.width)
-        .saturating_sub(2)
-        .saturating_sub(reserved)
-}
-
-/// Splits a label into the key and the words after it at its first blank, so each part takes its
-/// own sheet role, and the sheet draws both grey.
-fn split_label(label: &str) -> (&str, &str) {
-    match label.find(' ') {
-        Some(at) => (&label[..at], &label[at..]),
-        None => (label, ""),
-    }
-}
-
-/// Draws the status bar on the page itself, with no band behind it: the keys from its left edge and
-/// the status line at its right end.
+/// Draws the status bar: the mode chip, then the mode's keys, then the status line at the right
+/// end while it still fits beside them.
 pub fn draw(frame: &mut Frame, area: Rect, state: &State, look: &Look, status: &[(String, Style)]) {
     if area.height == 0 {
         return;
     }
-    let bar = Rect::new(area.x, area.y, area.width, 1);
-    let width = keys_width(bar, status);
-    let gap = bar_gap(state, width);
-    let mut spans: Vec<Span<'static>> = vec![Span::raw(" ")];
-    for (index, row) in bar_rows(state, width).into_iter().enumerate() {
-        if index > 0 {
-            spans.push(Span::raw(gap));
+    let (bar, status) = fit(state, usize::from(area.width), status);
+    let review = bar.mode == "REVIEW";
+    let banded = look.banded(|roles| {
+        if review {
+            roles.footer_mode_review
+        } else {
+            roles.footer_mode
         }
-        let (key, words) = split_label(row.label);
-        spans.push(Span::styled(
-            key.to_string(),
-            look.role(|roles| roles.footer_key),
-        ));
-        spans.push(Span::styled(
-            words.to_string(),
-            look.role(|roles| roles.footer),
-        ));
+    });
+    let chip = if banded {
+        look.role(|roles| {
+            if review {
+                roles.footer_mode_review
+            } else {
+                roles.footer_mode
+            }
+        })
+    } else {
+        look.role(|roles| roles.footer_mode_flat)
+    };
+    let primary = look.role(|roles| roles.footer_key_primary);
+    let secondary = look.role(|roles| roles.footer_key_secondary);
+    let mut spans = vec![Span::styled(format!(" {} ", bar.mode), chip)];
+    for (index, hint) in bar.hints.iter().enumerate() {
+        spans.push(Span::raw(if index == 0 { &BAR_GAP[1..] } else { BAR_GAP }));
+        let split = hint.label.find(' ').unwrap_or(hint.label.len());
+        let (key, words) = hint.label.split_at(split);
+        let key_style = if index == 0 { primary } else { secondary };
+        spans.push(Span::styled(key, key_style));
+        spans.push(Span::styled(words, secondary));
     }
-    frame.render_widget(Paragraph::new(Line::from(spans)), bar);
-    let room = usize::from(bar.width).saturating_sub(2);
-    // The row keeps the cause of a line it has to clip, so the speaker goes before the words do.
-    let status = without_speaker(status.to_vec(), room);
-    let status_width: usize = status
-        .iter()
-        .map(|(text, _)| UnicodeWidthStr::width(text.as_str()))
-        .sum();
-    if status_width == 0 {
-        return;
+    let mut line = Line::from(spans);
+    if let Some((at, parts)) = status {
+        line.push_span(Span::raw(" ".repeat(at.saturating_sub(line.width()))));
+        for (text, style) in parts {
+            line.push_span(Span::styled(text, style));
+        }
     }
-    let shown = status_width.min(room);
-    let x = bar
-        .right()
-        .saturating_sub(1)
-        .saturating_sub(u16::try_from(shown).unwrap_or(u16::MAX));
-    let line = clip_spans(
-        status
-            .iter()
-            .map(|(text, style)| Span::styled(text.clone(), *style))
-            .collect(),
-        room,
-        look.glyph(|glyphs| glyphs.ellipsis),
-    );
-    frame.render_widget(
-        Paragraph::new(line),
-        Rect::new(x, bar.y, u16::try_from(shown).unwrap_or(u16::MAX), 1),
-    );
+    frame.render_widget(Paragraph::new(line), area);
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -425,9 +517,9 @@ mod tests {
     }
 
     /// The status bar draws one key per action, so the command menu's `Ctrl+C close` gives its
-    /// room to the keys that do something else, and it narrows its gap before it drops a key.
+    /// room to the keys that do something else, and a narrow line drops the last key whole.
     #[test]
-    fn the_bar_draws_one_key_per_action_and_narrows_its_gap() {
+    fn the_bar_draws_one_key_per_action_and_drops_whole_keys() {
         let palette = State {
             palette: Some(Palette::default()),
             ..state_on(Zone::Pane)
@@ -438,11 +530,10 @@ mod tests {
         assert!(wide.contains(BAR_GAP), "{wide}");
         let all = UnicodeWidthStr::width(wide.as_str());
         let tight = bar_line(&palette, all - 2);
-        assert!(!tight.contains(BAR_GAP), "{tight}");
+        assert_eq!(tight, wide.rsplit_once(BAR_GAP).unwrap().0);
         assert_eq!(
-            tight.split(BAR_GAP_TIGHT).count(),
-            wide.split(BAR_GAP).count(),
-            "{tight}"
+            tight.split(BAR_GAP).count(),
+            wide.split(BAR_GAP).count() - 1
         );
     }
 
@@ -491,10 +582,10 @@ mod tests {
             }),
             ..state_on(Zone::Pane)
         };
-        let wide = drawn_status(&state, 100);
+        let wide = drawn_status(&state, 160);
         assert!(wide.contains("bots-ui:"), "{wide}");
 
-        let narrow = drawn_status(&state, 40);
+        let narrow = drawn_status(&state, 56);
         assert!(narrow.contains("answer timed out"), "{narrow}");
         assert!(!narrow.contains("bots-ui:"), "{narrow}");
     }

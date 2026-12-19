@@ -247,21 +247,15 @@ fn keys_typing_lines() {
     assert_labels_drawn(&state, &one, &two);
 }
 
-/// At a narrow width Chat keeps the help label ahead of the lower-priority leave key.
+/// At a narrow width the footer keeps its chip and the keys that fit whole, dropping the rest
+/// from the right.
 #[test]
-fn help_stays_ahead_of_leave_at_narrow_width() {
+fn narrow_footer_drops_keys_from_the_right_whole() {
     let mut state = chat_state(60, 20);
     state.chat_view.mode = ChatMode::Typing;
     let drawn = draw_frame(&state, 60, 20);
     let footer = drawn[19].trim_end();
-    assert!(
-        footer.contains("Esc leave"),
-        "the footer drops leave: {footer}"
-    );
-    assert!(
-        footer.contains("? every key"),
-        "the footer drops help: {footer}"
-    );
+    assert_eq!(footer, " WRITE    Enter Send to hello    Ctrl+J New line");
 }
 
 /// A send in flight trades the send key for the queue key, which holds one line behind the send.

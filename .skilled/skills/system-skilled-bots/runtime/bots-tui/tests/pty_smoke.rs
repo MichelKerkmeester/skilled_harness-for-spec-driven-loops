@@ -538,7 +538,7 @@ fn leave_chat_start(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, 
         rows,
         "the Chat composer the screen opens on",
         Duration::from_secs(15),
-        |drawn| drawn.iter().any(|row| row.contains("Enter send")),
+        |drawn| drawn.iter().any(|row| row.contains("Enter Send")),
     );
     press(keys, b"\x1b");
     wait_screen_from(
@@ -548,7 +548,7 @@ fn leave_chat_start(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, 
         rows,
         "the page after Esc",
         Duration::from_secs(15),
-        |drawn| !drawn.iter().any(|row| row.contains("Enter send")),
+        |drawn| !drawn.iter().any(|row| row.contains("Enter Send")),
     );
 }
 
@@ -567,9 +567,9 @@ fn show_hello(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: 
         rows,
         "the message box, focused or at rest",
         limit,
-        |drawn| shows("Enter send")(drawn) || shows("Enter to type")(drawn),
+        |drawn| shows("Enter Send")(drawn) || shows("Enter to type")(drawn),
     );
-    if shows("Enter send")(&drawn) {
+    if shows("Enter Send")(&drawn) {
         press(keys, b"\x1b");
         wait_screen_from(
             output,
@@ -1365,7 +1365,7 @@ fn answers_one_item_in_a_pseudo_terminal() {
     wait_screen(&output, "Ship the release?", Duration::from_secs(10));
     wait_screen(&output, "Enter arm", Duration::from_secs(10));
     press(&mut keys, b"y");
-    wait_screen(&output, "Enter send armed", Duration::from_secs(10));
+    wait_screen(&output, "Enter Send approval once", Duration::from_secs(10));
     press(&mut keys, b"\r");
     wait_screen(&output, "Approved once", Duration::from_secs(15));
 
@@ -1456,7 +1456,7 @@ fn tabs_terminal_keys_and_close_click_reach_the_page() {
         ROWS,
         "the panel holding the keys",
         limit,
-        |rows| row_holds(rows, ROWS - 1, "Enter open"),
+        |rows| row_holds(rows, ROWS - 1, "Enter Open"),
     );
     press(&mut session.keys, b"\x1b[B");
     press(&mut session.keys, b"\r");
@@ -1493,7 +1493,7 @@ fn tabs_terminal_keys_and_close_click_reach_the_page() {
         ROWS,
         "the message box taking a line",
         limit,
-        |rows| row_holds(rows, ROWS - 1, "Enter send"),
+        |rows| row_holds(rows, ROWS - 1, "Enter Send"),
     );
     press(&mut session.keys, b"foo bar");
     wait_screen_from(&output, 0, COLS, ROWS, "the typed draft", limit, |rows| {
@@ -2441,7 +2441,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the status bar the redraw draws again",
         PHONE_LIMIT,
-        |rows| row_holds(rows, BAR_ROW, "exit"),
+        |rows| row_holds(rows, BAR_ROW, "Enter type"),
     );
 
     // The first Ctrl+C draws the exit hint and the second one leaves. The chat draft is kept when the
@@ -3150,7 +3150,7 @@ fn tx_06_a_line_queued_during_a_held_send_goes_out_after_it() {
     wait_screen(&session.output, "first", Duration::from_secs(10));
     std::thread::sleep(Duration::from_millis(300));
     press(&mut session.keys, b"\r");
-    wait_screen(&session.output, "Enter queue", Duration::from_secs(10));
+    wait_screen(&session.output, "Enter Queue", Duration::from_secs(10));
     // The screen draws the queue key once it starts the send, before the fake CLI has logged its
     // own start, so the case waits for that line. Read at one instant, a CLI still starting would
     // count no send at all.
@@ -3438,7 +3438,7 @@ fn dl_03_each_frame_sits_in_a_sync_bracket() {
         ROWS,
         "the bots panel holding the keys",
         Duration::from_secs(10),
-        |rows| row_holds(rows, ROWS - 1, "Enter open"),
+        |rows| row_holds(rows, ROWS - 1, "Enter Open"),
     );
     let bytes = quit_and_read(session);
 

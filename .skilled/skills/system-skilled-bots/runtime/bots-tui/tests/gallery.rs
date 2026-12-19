@@ -278,7 +278,7 @@ fn pick_reaches<T: Copy + Debug + PartialEq, S: Copy>(lines: &[Line<T, S>], shee
 }
 
 /// Every ink line of the sheet, destructured so an ink the sheet gains fails to compile here.
-fn every_ink() -> [Line<Colour, Inks>; 22] {
+fn every_ink() -> [Line<Colour, Inks>; 23] {
     let Inks {
         text,
         dim,
@@ -302,13 +302,13 @@ fn every_ink() -> [Line<Colour, Inks>; 22] {
         faint,
         failed_dot,
         hover,
+        question_band,
         // Fills no role reads yet: no drawn state moves under them, so the reach sweep cannot see
         // them. The change that paints with one adds its line to the array below.
-        question_band: _,
         card_surface: _,
         error_surface: _,
     } = SHEET.colors;
-    let lines: [Line<Colour, Inks>; 22] = [
+    let lines: [Line<Colour, Inks>; 23] = [
         ("text", text, |inks| &mut inks.text),
         ("dim", dim, |inks| &mut inks.dim),
         ("accent", accent, |inks| &mut inks.accent),
@@ -328,6 +328,9 @@ fn every_ink() -> [Line<Colour, Inks>; 22] {
         ("rule", rule, |inks| &mut inks.rule),
         ("dash", dash, |inks| &mut inks.dash),
         ("band", band, |inks| &mut inks.band),
+        ("question_band", question_band, |inks| {
+            &mut inks.question_band
+        }),
         ("faint", faint, |inks| &mut inks.faint),
         ("failed_dot", failed_dot, |inks| &mut inks.failed_dot),
         ("hover", hover, |inks| &mut inks.hover),
@@ -337,7 +340,7 @@ fn every_ink() -> [Line<Colour, Inks>; 22] {
 }
 
 /// Every role line of the sheet, destructured so a role the sheet gains fails to compile here.
-fn every_role() -> [Line<Role, Roles>; 55] {
+fn every_role() -> [Line<Role, Roles>; 60] {
     let Roles {
         app_title,
         flag_failed,
@@ -346,6 +349,11 @@ fn every_role() -> [Line<Role, Roles>; 55] {
         pane_rule_focus,
         pane_title_focus,
         footer_key,
+        footer_mode,
+        footer_mode_review,
+        footer_mode_flat,
+        footer_key_primary,
+        footer_key_secondary,
         pane_title,
         divider,
         group_heading,
@@ -395,7 +403,7 @@ fn every_role() -> [Line<Role, Roles>; 55] {
         panel_dash,
         working_verb,
     } = SHEET.roles;
-    let lines: [Line<Role, Roles>; 55] = [
+    let lines: [Line<Role, Roles>; 60] = [
         ("app_title", app_title, |roles| &mut roles.app_title),
         ("flag_failed", flag_failed, |roles| &mut roles.flag_failed),
         ("flag_stale", flag_stale, |roles| &mut roles.flag_stale),
@@ -407,6 +415,19 @@ fn every_role() -> [Line<Role, Roles>; 55] {
             &mut roles.pane_title_focus
         }),
         ("footer_key", footer_key, |roles| &mut roles.footer_key),
+        ("footer_mode", footer_mode, |roles| &mut roles.footer_mode),
+        ("footer_mode_review", footer_mode_review, |roles| {
+            &mut roles.footer_mode_review
+        }),
+        ("footer_mode_flat", footer_mode_flat, |roles| {
+            &mut roles.footer_mode_flat
+        }),
+        ("footer_key_primary", footer_key_primary, |roles| {
+            &mut roles.footer_key_primary
+        }),
+        ("footer_key_secondary", footer_key_secondary, |roles| {
+            &mut roles.footer_key_secondary
+        }),
         ("pane_title", pane_title, |roles| &mut roles.pane_title),
         ("divider", divider, |roles| &mut roles.divider),
         ("group_heading", group_heading, |roles| {

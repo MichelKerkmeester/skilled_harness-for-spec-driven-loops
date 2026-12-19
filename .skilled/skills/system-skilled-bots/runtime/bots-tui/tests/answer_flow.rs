@@ -559,7 +559,7 @@ fn io_31_the_prompt_offers_the_grant_as_row_two_and_waits_on_a_confirm_line() {
                 .contains("Approve this and stop asking for send from hello until 22:14?"),
             "{drawn:?}"
         );
-        for label in ["Enter confirm", "Esc back", "Ctrl+D exit"] {
+        for label in ["Enter confirm", "Esc back", "Tab bots"] {
             assert!(drawn[23].contains(label), "{label}: {}", drawn[23]);
         }
 
@@ -653,14 +653,7 @@ fn ui_30_the_cursor_or_a_digit_opens_the_confirm_line_and_only_enter_sends() {
         assert_eq!(app.state.overlay_view.cursor, Some(1));
         assert_eq!(phase(app), Some(Phase::Idle));
         let drawn = draw(app);
-        for label in [
-            "Enter arm",
-            "↑↓ move",
-            "1-9 pick",
-            "t type",
-            "n deny",
-            "Esc close",
-        ] {
+        for label in ["Enter arm", "↑↓ move", "1-9 pick", "t type", "Tab bots"] {
             assert!(drawn[23].contains(label), "{label}: {}", drawn[23]);
         }
 

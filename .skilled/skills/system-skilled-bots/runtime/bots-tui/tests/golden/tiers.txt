@@ -23,7 +23,7 @@
                          │
                          │
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  / commands  ? help  t title  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 1:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-11 fg=Indexed(145) bg=Reset mod=NONE
@@ -76,20 +76,13 @@ style 19:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 20:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 21:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 22:0-79 fg=Indexed(238) bg=Reset mod=NONE
-style 23:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 23:6-10 fg=Indexed(245) bg=Reset mod=NONE
-style 23:13-15 fg=Indexed(145) bg=Reset mod=NONE
-style 23:16-20 fg=Indexed(245) bg=Reset mod=NONE
-style 23:23-24 fg=Indexed(145) bg=Reset mod=NONE
-style 23:25-31 fg=Indexed(245) bg=Reset mod=NONE
-style 23:34-34 fg=Indexed(145) bg=Reset mod=NONE
-style 23:35-43 fg=Indexed(245) bg=Reset mod=NONE
-style 23:46-46 fg=Indexed(145) bg=Reset mod=NONE
-style 23:47-51 fg=Indexed(245) bg=Reset mod=NONE
-style 23:54-54 fg=Indexed(145) bg=Reset mod=NONE
-style 23:55-60 fg=Indexed(245) bg=Reset mod=NONE
+style 23:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 23:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 23:15-19 fg=Indexed(145) bg=Reset mod=NONE
+style 23:24-31 fg=Indexed(145) bg=Reset mod=NONE
+style 23:36-44 fg=Indexed(145) bg=Reset mod=NONE
+style 23:49-58 fg=Indexed(145) bg=Reset mod=NONE
 style 23:63-68 fg=Indexed(145) bg=Reset mod=NONE
-style 23:69-73 fg=Indexed(245) bg=Reset mod=NONE
 
 === tiers: the page 120x40 c256
  bots
@@ -131,7 +124,7 @@ style 23:69-73 fg=Indexed(245) bg=Reset mod=NONE
                               │
                               │
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 1:0-119 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-11 fg=Indexed(145) bg=Reset mod=NONE
@@ -200,20 +193,13 @@ style 35:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 36:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 37:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 38:0-119 fg=Indexed(238) bg=Reset mod=NONE
-style 39:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 39:6-10 fg=Indexed(245) bg=Reset mod=NONE
-style 39:14-16 fg=Indexed(145) bg=Reset mod=NONE
-style 39:17-21 fg=Indexed(245) bg=Reset mod=NONE
-style 39:25-26 fg=Indexed(145) bg=Reset mod=NONE
-style 39:27-33 fg=Indexed(245) bg=Reset mod=NONE
-style 39:37-37 fg=Indexed(145) bg=Reset mod=NONE
-style 39:38-46 fg=Indexed(245) bg=Reset mod=NONE
-style 39:50-50 fg=Indexed(145) bg=Reset mod=NONE
-style 39:51-55 fg=Indexed(245) bg=Reset mod=NONE
-style 39:59-59 fg=Indexed(145) bg=Reset mod=NONE
-style 39:60-65 fg=Indexed(245) bg=Reset mod=NONE
-style 39:69-74 fg=Indexed(145) bg=Reset mod=NONE
-style 39:75-79 fg=Indexed(245) bg=Reset mod=NONE
+style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 39:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 39:15-19 fg=Indexed(145) bg=Reset mod=NONE
+style 39:24-31 fg=Indexed(145) bg=Reset mod=NONE
+style 39:36-44 fg=Indexed(145) bg=Reset mod=NONE
+style 39:49-58 fg=Indexed(145) bg=Reset mod=NONE
+style 39:63-68 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: the page 140x40 c256
  bots
@@ -255,7 +241,7 @@ style 39:75-79 fg=Indexed(245) bg=Reset mod=NONE
                                    │
                                    │
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 1:0-139 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-11 fg=Indexed(145) bg=Reset mod=NONE
@@ -324,20 +310,13 @@ style 35:35-35 fg=Indexed(238) bg=Reset mod=NONE
 style 36:35-35 fg=Indexed(238) bg=Reset mod=NONE
 style 37:35-35 fg=Indexed(238) bg=Reset mod=NONE
 style 38:0-139 fg=Indexed(238) bg=Reset mod=NONE
-style 39:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 39:6-10 fg=Indexed(245) bg=Reset mod=NONE
-style 39:14-16 fg=Indexed(145) bg=Reset mod=NONE
-style 39:17-21 fg=Indexed(245) bg=Reset mod=NONE
-style 39:25-26 fg=Indexed(145) bg=Reset mod=NONE
-style 39:27-33 fg=Indexed(245) bg=Reset mod=NONE
-style 39:37-37 fg=Indexed(145) bg=Reset mod=NONE
-style 39:38-46 fg=Indexed(245) bg=Reset mod=NONE
-style 39:50-50 fg=Indexed(145) bg=Reset mod=NONE
-style 39:51-55 fg=Indexed(245) bg=Reset mod=NONE
-style 39:59-59 fg=Indexed(145) bg=Reset mod=NONE
-style 39:60-65 fg=Indexed(245) bg=Reset mod=NONE
-style 39:69-74 fg=Indexed(145) bg=Reset mod=NONE
-style 39:75-79 fg=Indexed(245) bg=Reset mod=NONE
+style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 39:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 39:15-19 fg=Indexed(145) bg=Reset mod=NONE
+style 39:24-31 fg=Indexed(145) bg=Reset mod=NONE
+style 39:36-44 fg=Indexed(145) bg=Reset mod=NONE
+style 39:49-58 fg=Indexed(145) bg=Reset mod=NONE
+style 39:63-68 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: the page 46x36 c256
  bots
@@ -375,7 +354,7 @@ style 39:75-79 fg=Indexed(245) bg=Reset mod=NONE
 
 
 ──────────────────────────────────────────────
- Enter type  Tab bots  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 1:0-45 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-8 fg=Indexed(145) bg=Reset mod=NONE
@@ -410,14 +389,11 @@ style 27:25-33 fg=Indexed(245) bg=Reset mod=NONE
 style 28:10-24 fg=Indexed(255) bg=Reset mod=NONE
 style 28:25-32 fg=Indexed(245) bg=Reset mod=NONE
 style 34:0-45 fg=Indexed(238) bg=Reset mod=NONE
-style 35:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 35:6-10 fg=Indexed(245) bg=Reset mod=NONE
-style 35:13-15 fg=Indexed(145) bg=Reset mod=NONE
-style 35:16-20 fg=Indexed(245) bg=Reset mod=NONE
-style 35:23-23 fg=Indexed(145) bg=Reset mod=NONE
-style 35:24-28 fg=Indexed(245) bg=Reset mod=NONE
-style 35:31-36 fg=Indexed(145) bg=Reset mod=NONE
-style 35:37-41 fg=Indexed(245) bg=Reset mod=NONE
+style 35:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 35:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 35:15-19 fg=Indexed(145) bg=Reset mod=NONE
+style 35:24-31 fg=Indexed(145) bg=Reset mod=NONE
+style 35:36-44 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: the page 92x12 c256
  bots
@@ -431,7 +407,7 @@ style 35:37-41 fg=Indexed(245) bg=Reset mod=NONE
                          │                    / Ctrl+P       commands
     ↓ 2 more             │
 ────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 1:0-91 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-11 fg=Indexed(145) bg=Reset mod=NONE
@@ -464,20 +440,13 @@ style 8:61-68 fg=Indexed(245) bg=Reset mod=NONE
 style 9:3-11 fg=Indexed(245) bg=Reset mod=NONE
 style 9:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 10:0-91 fg=Indexed(238) bg=Reset mod=NONE
-style 11:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 11:6-10 fg=Indexed(245) bg=Reset mod=NONE
-style 11:14-16 fg=Indexed(145) bg=Reset mod=NONE
-style 11:17-21 fg=Indexed(245) bg=Reset mod=NONE
-style 11:25-26 fg=Indexed(145) bg=Reset mod=NONE
-style 11:27-33 fg=Indexed(245) bg=Reset mod=NONE
-style 11:37-37 fg=Indexed(145) bg=Reset mod=NONE
-style 11:38-46 fg=Indexed(245) bg=Reset mod=NONE
-style 11:50-50 fg=Indexed(145) bg=Reset mod=NONE
-style 11:51-55 fg=Indexed(245) bg=Reset mod=NONE
-style 11:59-59 fg=Indexed(145) bg=Reset mod=NONE
-style 11:60-65 fg=Indexed(245) bg=Reset mod=NONE
-style 11:69-74 fg=Indexed(145) bg=Reset mod=NONE
-style 11:75-79 fg=Indexed(245) bg=Reset mod=NONE
+style 11:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 11:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 11:15-19 fg=Indexed(145) bg=Reset mod=NONE
+style 11:24-31 fg=Indexed(145) bg=Reset mod=NONE
+style 11:36-44 fg=Indexed(145) bg=Reset mod=NONE
+style 11:49-58 fg=Indexed(145) bg=Reset mod=NONE
+style 11:63-68 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: the page 24x8 c256
  bots
@@ -487,15 +456,14 @@ style 11:75-79 fg=Indexed(245) bg=Reset mod=NONE
 
 
 ────────────────────────
- ? help  Ctrl+D exit
+ WRITE    Enter type
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 1:0-23 fg=Indexed(238) bg=Reset mod=NONE
 style 3:9-14 fg=Indexed(255) bg=Reset mod=NONE
 style 6:0-23 fg=Indexed(238) bg=Reset mod=NONE
-style 7:1-1 fg=Indexed(145) bg=Reset mod=NONE
-style 7:2-6 fg=Indexed(245) bg=Reset mod=NONE
-style 7:9-14 fg=Indexed(145) bg=Reset mod=NONE
-style 7:15-19 fg=Indexed(245) bg=Reset mod=NONE
+style 7:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 7:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 7:15-19 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: the page 80x24 rgb
  bots
@@ -521,7 +489,7 @@ style 7:15-19 fg=Indexed(245) bg=Reset mod=NONE
                          │
                          │
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  / commands  ? help  t title  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 1:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-11 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
@@ -574,20 +542,13 @@ style 19:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 20:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 21:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 22:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 23:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:6-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:13-15 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:16-20 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:23-24 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:25-31 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:34-34 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:35-43 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:46-46 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:47-51 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:54-54 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:55-60 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 23:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 23:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 23:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:49-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 23:63-68 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:69-73 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 
 === tiers: the page 120x40 rgb
  bots
@@ -629,7 +590,7 @@ style 23:69-73 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                               │
                               │
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 1:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-11 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
@@ -698,20 +659,13 @@ style 35:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 36:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 37:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 38:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 39:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:6-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:14-16 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:17-21 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:25-26 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:27-33 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:37-37 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:38-46 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:50-50 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:51-55 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:59-59 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:60-65 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:69-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:75-79 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 39:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 39:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:49-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:63-68 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: the page 140x40 rgb
  bots
@@ -753,7 +707,7 @@ style 39:75-79 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                                    │
                                    │
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 1:0-139 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-11 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
@@ -822,20 +776,13 @@ style 35:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 36:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 37:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 38:0-139 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 39:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:6-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:14-16 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:17-21 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:25-26 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:27-33 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:37-37 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:38-46 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:50-50 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:51-55 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:59-59 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:60-65 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:69-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:75-79 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 39:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 39:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:49-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:63-68 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: the page 46x36 rgb
  bots
@@ -873,7 +820,7 @@ style 39:75-79 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 
 
 ──────────────────────────────────────────────
- Enter type  Tab bots  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 1:0-45 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
@@ -908,14 +855,11 @@ style 27:25-33 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 28:10-24 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 28:25-32 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 34:0-45 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 35:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 35:6-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 35:13-15 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 35:16-20 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 35:23-23 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 35:24-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 35:31-36 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 35:37-41 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 35:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 35:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 35:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 35:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 35:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: the page 92x12 rgb
  bots
@@ -929,7 +873,7 @@ style 35:37-41 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                          │                    / Ctrl+P       commands
     ↓ 2 more             │
 ────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 1:0-91 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-11 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
@@ -962,20 +906,13 @@ style 8:61-68 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 9:3-11 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 9:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 10:0-91 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 11:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:6-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 11:14-16 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:17-21 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 11:25-26 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:27-33 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 11:37-37 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:38-46 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 11:50-50 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:51-55 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 11:59-59 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:60-65 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 11:69-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:75-79 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 11:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 11:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 11:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:49-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:63-68 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: the page 24x8 rgb
  bots
@@ -985,15 +922,14 @@ style 11:75-79 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 
 
 ────────────────────────
- ? help  Ctrl+D exit
+ WRITE    Enter type
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 1:0-23 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 3:9-14 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 6:0-23 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 7:1-1 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 7:2-6 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 7:9-14 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 7:15-19 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 7:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 7:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 7:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: chat 80x24 c256
  bots                                                               read 0s ago
@@ -1019,7 +955,7 @@ style 7:15-19 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 0:68-78 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-79 fg=Indexed(238) bg=Reset mod=NONE
@@ -1087,20 +1023,13 @@ style 21:29-30 fg=Indexed(238) bg=Reset mod=NONE
 style 21:31-45 fg=Indexed(145) bg=Reset mod=NONE
 style 21:75-76 fg=Indexed(238) bg=Reset mod=NONE
 style 22:0-79 fg=Indexed(238) bg=Reset mod=NONE
-style 23:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 23:6-10 fg=Indexed(245) bg=Reset mod=NONE
-style 23:13-15 fg=Indexed(145) bg=Reset mod=NONE
-style 23:16-20 fg=Indexed(245) bg=Reset mod=NONE
-style 23:23-24 fg=Indexed(145) bg=Reset mod=NONE
-style 23:25-31 fg=Indexed(245) bg=Reset mod=NONE
-style 23:34-39 fg=Indexed(145) bg=Reset mod=NONE
-style 23:40-45 fg=Indexed(245) bg=Reset mod=NONE
-style 23:48-48 fg=Indexed(145) bg=Reset mod=NONE
-style 23:49-57 fg=Indexed(245) bg=Reset mod=NONE
-style 23:60-60 fg=Indexed(145) bg=Reset mod=NONE
-style 23:61-65 fg=Indexed(245) bg=Reset mod=NONE
-style 23:68-73 fg=Indexed(145) bg=Reset mod=NONE
-style 23:74-78 fg=Indexed(245) bg=Reset mod=NONE
+style 23:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 23:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 23:15-19 fg=Indexed(145) bg=Reset mod=NONE
+style 23:24-31 fg=Indexed(145) bg=Reset mod=NONE
+style 23:36-44 fg=Indexed(145) bg=Reset mod=NONE
+style 23:49-60 fg=Indexed(145) bg=Reset mod=NONE
+style 23:65-74 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: chat 120x40 c256
  bots                                                                                                       read 0s ago
@@ -1142,7 +1071,7 @@ style 23:74-78 fg=Indexed(245) bg=Reset mod=NONE
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 0:108-118 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-119 fg=Indexed(238) bg=Reset mod=NONE
@@ -1225,22 +1154,13 @@ style 37:34-35 fg=Indexed(238) bg=Reset mod=NONE
 style 37:36-50 fg=Indexed(145) bg=Reset mod=NONE
 style 37:115-116 fg=Indexed(238) bg=Reset mod=NONE
 style 38:0-119 fg=Indexed(238) bg=Reset mod=NONE
-style 39:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 39:6-10 fg=Indexed(245) bg=Reset mod=NONE
-style 39:14-16 fg=Indexed(145) bg=Reset mod=NONE
-style 39:17-21 fg=Indexed(245) bg=Reset mod=NONE
-style 39:25-26 fg=Indexed(145) bg=Reset mod=NONE
-style 39:27-33 fg=Indexed(245) bg=Reset mod=NONE
-style 39:37-42 fg=Indexed(145) bg=Reset mod=NONE
-style 39:43-48 fg=Indexed(245) bg=Reset mod=NONE
-style 39:52-52 fg=Indexed(145) bg=Reset mod=NONE
-style 39:53-61 fg=Indexed(245) bg=Reset mod=NONE
-style 39:65-65 fg=Indexed(145) bg=Reset mod=NONE
-style 39:66-70 fg=Indexed(245) bg=Reset mod=NONE
-style 39:74-74 fg=Indexed(145) bg=Reset mod=NONE
-style 39:75-80 fg=Indexed(245) bg=Reset mod=NONE
-style 39:84-89 fg=Indexed(145) bg=Reset mod=NONE
-style 39:90-94 fg=Indexed(245) bg=Reset mod=NONE
+style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 39:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 39:15-19 fg=Indexed(145) bg=Reset mod=NONE
+style 39:24-31 fg=Indexed(145) bg=Reset mod=NONE
+style 39:36-44 fg=Indexed(145) bg=Reset mod=NONE
+style 39:49-60 fg=Indexed(145) bg=Reset mod=NONE
+style 39:65-74 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: chat 140x40 c256
  bots                                                                                                                           read 0s ago
@@ -1282,7 +1202,7 @@ style 39:90-94 fg=Indexed(245) bg=Reset mod=NONE
                                    │   ──────────────────────────────────────────────────────────────────────────────────────────────────
                                    │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 0:128-138 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-139 fg=Indexed(238) bg=Reset mod=NONE
@@ -1365,22 +1285,13 @@ style 37:39-40 fg=Indexed(238) bg=Reset mod=NONE
 style 37:41-55 fg=Indexed(145) bg=Reset mod=NONE
 style 37:135-136 fg=Indexed(238) bg=Reset mod=NONE
 style 38:0-139 fg=Indexed(238) bg=Reset mod=NONE
-style 39:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 39:6-10 fg=Indexed(245) bg=Reset mod=NONE
-style 39:14-16 fg=Indexed(145) bg=Reset mod=NONE
-style 39:17-21 fg=Indexed(245) bg=Reset mod=NONE
-style 39:25-26 fg=Indexed(145) bg=Reset mod=NONE
-style 39:27-33 fg=Indexed(245) bg=Reset mod=NONE
-style 39:37-42 fg=Indexed(145) bg=Reset mod=NONE
-style 39:43-48 fg=Indexed(245) bg=Reset mod=NONE
-style 39:52-52 fg=Indexed(145) bg=Reset mod=NONE
-style 39:53-61 fg=Indexed(245) bg=Reset mod=NONE
-style 39:65-65 fg=Indexed(145) bg=Reset mod=NONE
-style 39:66-70 fg=Indexed(245) bg=Reset mod=NONE
-style 39:74-74 fg=Indexed(145) bg=Reset mod=NONE
-style 39:75-80 fg=Indexed(245) bg=Reset mod=NONE
-style 39:84-89 fg=Indexed(145) bg=Reset mod=NONE
-style 39:90-94 fg=Indexed(245) bg=Reset mod=NONE
+style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 39:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 39:15-19 fg=Indexed(145) bg=Reset mod=NONE
+style 39:24-31 fg=Indexed(145) bg=Reset mod=NONE
+style 39:36-44 fg=Indexed(145) bg=Reset mod=NONE
+style 39:49-60 fg=Indexed(145) bg=Reset mod=NONE
+style 39:65-74 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: chat 46x36 c256
  bots                             read 0s ago
@@ -1418,7 +1329,7 @@ style 39:90-94 fg=Indexed(245) bg=Reset mod=NONE
    ────────────────────────────────────────
      ❯ Enter to type
 ──────────────────────────────────────────────
- Enter type  Esc list  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 0:34-44 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-45 fg=Indexed(238) bg=Reset mod=NONE
@@ -1454,14 +1365,11 @@ style 33:3-4 fg=Indexed(238) bg=Reset mod=NONE
 style 33:5-19 fg=Indexed(145) bg=Reset mod=NONE
 style 33:41-42 fg=Indexed(238) bg=Reset mod=NONE
 style 34:0-45 fg=Indexed(238) bg=Reset mod=NONE
-style 35:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 35:6-10 fg=Indexed(245) bg=Reset mod=NONE
-style 35:13-15 fg=Indexed(145) bg=Reset mod=NONE
-style 35:16-20 fg=Indexed(245) bg=Reset mod=NONE
-style 35:23-23 fg=Indexed(145) bg=Reset mod=NONE
-style 35:24-28 fg=Indexed(245) bg=Reset mod=NONE
-style 35:31-36 fg=Indexed(145) bg=Reset mod=NONE
-style 35:37-41 fg=Indexed(245) bg=Reset mod=NONE
+style 35:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 35:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 35:15-19 fg=Indexed(145) bg=Reset mod=NONE
+style 35:24-31 fg=Indexed(145) bg=Reset mod=NONE
+style 35:36-44 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: chat 92x12 c256
  bots                                                                           read 0s ago
@@ -1475,7 +1383,7 @@ style 35:37-41 fg=Indexed(245) bg=Reset mod=NONE
                          │
     ↓ 2 more             │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  t title  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 0:80-90 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-28 fg=Indexed(238) bg=Reset mod=NONE
@@ -1517,22 +1425,13 @@ style 9:3-11 fg=Indexed(245) bg=Reset mod=NONE
 style 9:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 9:29-43 fg=Indexed(145) bg=Reset mod=NONE
 style 10:0-91 fg=Indexed(238) bg=Reset mod=NONE
-style 11:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 11:6-10 fg=Indexed(245) bg=Reset mod=NONE
-style 11:13-15 fg=Indexed(145) bg=Reset mod=NONE
-style 11:16-20 fg=Indexed(245) bg=Reset mod=NONE
-style 11:23-24 fg=Indexed(145) bg=Reset mod=NONE
-style 11:25-31 fg=Indexed(245) bg=Reset mod=NONE
-style 11:34-39 fg=Indexed(145) bg=Reset mod=NONE
-style 11:40-45 fg=Indexed(245) bg=Reset mod=NONE
-style 11:48-48 fg=Indexed(145) bg=Reset mod=NONE
-style 11:49-57 fg=Indexed(245) bg=Reset mod=NONE
-style 11:60-60 fg=Indexed(145) bg=Reset mod=NONE
-style 11:61-65 fg=Indexed(245) bg=Reset mod=NONE
-style 11:68-68 fg=Indexed(145) bg=Reset mod=NONE
-style 11:69-74 fg=Indexed(245) bg=Reset mod=NONE
-style 11:77-82 fg=Indexed(145) bg=Reset mod=NONE
-style 11:83-87 fg=Indexed(245) bg=Reset mod=NONE
+style 11:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 11:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 11:15-19 fg=Indexed(145) bg=Reset mod=NONE
+style 11:24-31 fg=Indexed(145) bg=Reset mod=NONE
+style 11:36-44 fg=Indexed(145) bg=Reset mod=NONE
+style 11:49-60 fg=Indexed(145) bg=Reset mod=NONE
+style 11:65-74 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: chat 24x8 c256
  bots       read 0s ago
@@ -1542,7 +1441,7 @@ style 11:83-87 fg=Indexed(245) bg=Reset mod=NONE
 
    ❯ Enter to type
 ────────────────────────
- ? help  Ctrl+D exit
+ WRITE    Enter type
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 0:12-22 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-2 fg=Indexed(238) bg=Reset mod=NONE
@@ -1552,10 +1451,9 @@ style 2:5-20 fg=Indexed(255) bg=Reset mod=BOLD
 style 3:5-20 fg=Indexed(145) bg=Reset mod=NONE
 style 5:3-17 fg=Indexed(145) bg=Reset mod=NONE
 style 6:0-23 fg=Indexed(238) bg=Reset mod=NONE
-style 7:1-1 fg=Indexed(145) bg=Reset mod=NONE
-style 7:2-6 fg=Indexed(245) bg=Reset mod=NONE
-style 7:9-14 fg=Indexed(145) bg=Reset mod=NONE
-style 7:15-19 fg=Indexed(245) bg=Reset mod=NONE
+style 7:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 7:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 7:15-19 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: chat 80x24 rgb
  bots                                                               read 0s ago
@@ -1581,7 +1479,7 @@ style 7:15-19 fg=Indexed(245) bg=Reset mod=NONE
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 0:68-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -1649,20 +1547,13 @@ style 21:29-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 21:31-45 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 21:75-76 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 22:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 23:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:6-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:13-15 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:16-20 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:23-24 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:25-31 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:34-39 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:40-45 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:48-48 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:49-57 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:60-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:61-65 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:68-73 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:74-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 23:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 23:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 23:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:49-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:65-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: chat 120x40 rgb
  bots                                                                                                       read 0s ago
@@ -1704,7 +1595,7 @@ style 23:74-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 0:108-118 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -1787,22 +1678,13 @@ style 37:34-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 37:36-50 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 37:115-116 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 38:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 39:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:6-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:14-16 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:17-21 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:25-26 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:27-33 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:37-42 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:43-48 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:52-52 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:53-61 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:65-65 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:66-70 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:74-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:75-80 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:84-89 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:90-94 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 39:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 39:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:49-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:65-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: chat 140x40 rgb
  bots                                                                                                                           read 0s ago
@@ -1844,7 +1726,7 @@ style 39:90-94 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                                    │   ──────────────────────────────────────────────────────────────────────────────────────────────────
                                    │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 0:128-138 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-139 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -1927,22 +1809,13 @@ style 37:39-40 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 37:41-55 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 37:135-136 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 38:0-139 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 39:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:6-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:14-16 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:17-21 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:25-26 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:27-33 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:37-42 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:43-48 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:52-52 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:53-61 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:65-65 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:66-70 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:74-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:75-80 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:84-89 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:90-94 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 39:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 39:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:49-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:65-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: chat 46x36 rgb
  bots                             read 0s ago
@@ -1980,7 +1853,7 @@ style 39:90-94 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
    ────────────────────────────────────────
      ❯ Enter to type
 ──────────────────────────────────────────────
- Enter type  Esc list  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 0:34-44 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-45 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -2016,14 +1889,11 @@ style 33:3-4 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 33:5-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 33:41-42 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 34:0-45 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 35:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 35:6-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 35:13-15 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 35:16-20 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 35:23-23 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 35:24-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 35:31-36 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 35:37-41 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 35:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 35:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 35:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 35:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 35:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: chat 92x12 rgb
  bots                                                                           read 0s ago
@@ -2037,7 +1907,7 @@ style 35:37-41 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                          │
     ↓ 2 more             │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  t title  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 0:80-90 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-28 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -2079,22 +1949,13 @@ style 9:3-11 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 9:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 9:29-43 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 10:0-91 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 11:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:6-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 11:13-15 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:16-20 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 11:23-24 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:25-31 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 11:34-39 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:40-45 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 11:48-48 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:49-57 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 11:60-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:61-65 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 11:68-68 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:69-74 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 11:77-82 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:83-87 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 11:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 11:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 11:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:49-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:65-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: chat 24x8 rgb
  bots       read 0s ago
@@ -2104,7 +1965,7 @@ style 11:83-87 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 
    ❯ Enter to type
 ────────────────────────
- ? help  Ctrl+D exit
+ WRITE    Enter type
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 0:12-22 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-2 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -2114,10 +1975,9 @@ style 2:5-20 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 3:5-20 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 5:3-17 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 6:0-23 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 7:1-1 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 7:2-6 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 7:9-14 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 7:15-19 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 7:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 7:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 7:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: chat composing 80x24 c256
  bots                                                               read 0s ago
@@ -2143,7 +2003,7 @@ style 7:15-19 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                          │   ────────────────────────────────────────────────
                          │     ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────
- Enter send   Ctrl+J new line   Esc leave   Tab bots   Ctrl+D exit
+ WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 0:68-78 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-79 fg=Indexed(238) bg=Reset mod=NONE
@@ -2212,16 +2072,12 @@ style 21:31-31 fg=Indexed(255) bg=Reset mod=BOLD
 style 21:32-53 fg=Indexed(255) bg=Reset mod=NONE
 style 21:75-76 fg=Indexed(238) bg=Reset mod=NONE
 style 22:0-79 fg=Indexed(238) bg=Reset mod=NONE
-style 23:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 23:6-10 fg=Indexed(245) bg=Reset mod=NONE
-style 23:14-19 fg=Indexed(145) bg=Reset mod=NONE
-style 23:20-28 fg=Indexed(245) bg=Reset mod=NONE
-style 23:32-34 fg=Indexed(145) bg=Reset mod=NONE
-style 23:35-40 fg=Indexed(245) bg=Reset mod=NONE
-style 23:44-46 fg=Indexed(145) bg=Reset mod=NONE
-style 23:47-51 fg=Indexed(245) bg=Reset mod=NONE
-style 23:55-60 fg=Indexed(145) bg=Reset mod=NONE
-style 23:61-65 fg=Indexed(245) bg=Reset mod=NONE
+style 23:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 23:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 23:15-28 fg=Indexed(145) bg=Reset mod=NONE
+style 23:33-47 fg=Indexed(145) bg=Reset mod=NONE
+style 23:52-60 fg=Indexed(145) bg=Reset mod=NONE
+style 23:65-72 fg=Indexed(145) bg=Reset mod=NONE
 cursor 33,21
 
 === tiers: chat composing 120x40 c256
@@ -2264,7 +2120,7 @@ cursor 33,21
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter send   Ctrl+J new line   Esc leave   Tab bots   Ctrl+D exit
+ WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 0:108-118 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-119 fg=Indexed(238) bg=Reset mod=NONE
@@ -2348,16 +2204,13 @@ style 37:36-36 fg=Indexed(255) bg=Reset mod=BOLD
 style 37:37-58 fg=Indexed(255) bg=Reset mod=NONE
 style 37:115-116 fg=Indexed(238) bg=Reset mod=NONE
 style 38:0-119 fg=Indexed(238) bg=Reset mod=NONE
-style 39:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 39:6-10 fg=Indexed(245) bg=Reset mod=NONE
-style 39:14-19 fg=Indexed(145) bg=Reset mod=NONE
-style 39:20-28 fg=Indexed(245) bg=Reset mod=NONE
-style 39:32-34 fg=Indexed(145) bg=Reset mod=NONE
-style 39:35-40 fg=Indexed(245) bg=Reset mod=NONE
-style 39:44-46 fg=Indexed(145) bg=Reset mod=NONE
-style 39:47-51 fg=Indexed(245) bg=Reset mod=NONE
-style 39:55-60 fg=Indexed(145) bg=Reset mod=NONE
-style 39:61-65 fg=Indexed(245) bg=Reset mod=NONE
+style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 39:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 39:15-28 fg=Indexed(145) bg=Reset mod=NONE
+style 39:33-47 fg=Indexed(145) bg=Reset mod=NONE
+style 39:52-60 fg=Indexed(145) bg=Reset mod=NONE
+style 39:65-72 fg=Indexed(145) bg=Reset mod=NONE
+style 39:77-95 fg=Indexed(145) bg=Reset mod=NONE
 cursor 38,37
 
 === tiers: chat composing 80x24 rgb
@@ -2384,7 +2237,7 @@ cursor 38,37
                          │   ────────────────────────────────────────────────
                          │     ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────
- Enter send   Ctrl+J new line   Esc leave   Tab bots   Ctrl+D exit
+ WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 0:68-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -2453,16 +2306,12 @@ style 21:31-31 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 21:32-53 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 21:75-76 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 22:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 23:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:6-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:14-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:20-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:32-34 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:35-40 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:44-46 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:47-51 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:55-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:61-65 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 23:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 23:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 23:15-28 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:33-47 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:52-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:65-72 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 cursor 33,21
 
 === tiers: chat composing 120x40 rgb
@@ -2505,7 +2354,7 @@ cursor 33,21
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter send   Ctrl+J new line   Esc leave   Tab bots   Ctrl+D exit
+ WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 0:108-118 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -2589,16 +2438,13 @@ style 37:36-36 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 37:37-58 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 37:115-116 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 38:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 39:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:6-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:14-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:20-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:32-34 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:35-40 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:44-46 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:47-51 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:55-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:61-65 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 39:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 39:15-28 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:33-47 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:52-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:65-72 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:77-95 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 cursor 38,37
 
 === tiers: answer panel 80x24 c256
@@ -2625,7 +2471,7 @@ cursor 38,37
    ──────────────────────────────────────────────────────────────────────────
      Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 1:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-13 fg=Indexed(255) bg=Reset mod=BOLD | REVERSED
@@ -2662,22 +2508,13 @@ style 21:3-4 fg=Indexed(238) bg=Reset mod=NONE
 style 21:5-41 fg=Indexed(145) bg=Reset mod=NONE
 style 21:75-76 fg=Indexed(238) bg=Reset mod=NONE
 style 22:0-79 fg=Indexed(238) bg=Reset mod=NONE
-style 23:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 23:6-9 fg=Indexed(245) bg=Reset mod=NONE
-style 23:12-13 fg=Indexed(145) bg=Reset mod=NONE
-style 23:14-18 fg=Indexed(245) bg=Reset mod=NONE
-style 23:21-23 fg=Indexed(145) bg=Reset mod=NONE
-style 23:24-28 fg=Indexed(245) bg=Reset mod=NONE
-style 23:31-31 fg=Indexed(145) bg=Reset mod=NONE
-style 23:32-36 fg=Indexed(245) bg=Reset mod=NONE
-style 23:39-39 fg=Indexed(145) bg=Reset mod=NONE
-style 23:40-44 fg=Indexed(245) bg=Reset mod=NONE
-style 23:47-49 fg=Indexed(145) bg=Reset mod=NONE
-style 23:50-55 fg=Indexed(245) bg=Reset mod=NONE
-style 23:58-60 fg=Indexed(145) bg=Reset mod=NONE
-style 23:61-65 fg=Indexed(245) bg=Reset mod=NONE
-style 23:68-73 fg=Indexed(145) bg=Reset mod=NONE
-style 23:74-78 fg=Indexed(245) bg=Reset mod=NONE
+style 23:0-7 fg=Indexed(255) bg=Indexed(236) mod=BOLD
+style 23:11-15 fg=Indexed(255) bg=Reset mod=BOLD
+style 23:16-19 fg=Indexed(145) bg=Reset mod=NONE
+style 23:24-30 fg=Indexed(145) bg=Reset mod=NONE
+style 23:35-42 fg=Indexed(145) bg=Reset mod=NONE
+style 23:47-52 fg=Indexed(145) bg=Reset mod=NONE
+style 23:57-64 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: answer panel 120x40 c256
  bots
@@ -2719,7 +2556,7 @@ style 23:74-78 fg=Indexed(245) bg=Reset mod=NONE
    ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
      Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter arm   ↑↓ move   1-9 pick   t type   n deny   y approve once   Esc close   Tab bots   Ctrl+D exit
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 1:0-119 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-13 fg=Indexed(255) bg=Reset mod=BOLD | REVERSED
@@ -2756,24 +2593,13 @@ style 37:3-4 fg=Indexed(238) bg=Reset mod=NONE
 style 37:5-41 fg=Indexed(145) bg=Reset mod=NONE
 style 37:115-116 fg=Indexed(238) bg=Reset mod=NONE
 style 38:0-119 fg=Indexed(238) bg=Reset mod=NONE
-style 39:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 39:6-9 fg=Indexed(245) bg=Reset mod=NONE
-style 39:13-14 fg=Indexed(145) bg=Reset mod=NONE
-style 39:15-19 fg=Indexed(245) bg=Reset mod=NONE
-style 39:23-25 fg=Indexed(145) bg=Reset mod=NONE
-style 39:26-30 fg=Indexed(245) bg=Reset mod=NONE
-style 39:34-34 fg=Indexed(145) bg=Reset mod=NONE
-style 39:35-39 fg=Indexed(245) bg=Reset mod=NONE
-style 39:43-43 fg=Indexed(145) bg=Reset mod=NONE
-style 39:44-48 fg=Indexed(245) bg=Reset mod=NONE
-style 39:52-52 fg=Indexed(145) bg=Reset mod=NONE
-style 39:53-65 fg=Indexed(245) bg=Reset mod=NONE
-style 39:69-71 fg=Indexed(145) bg=Reset mod=NONE
-style 39:72-77 fg=Indexed(245) bg=Reset mod=NONE
-style 39:81-83 fg=Indexed(145) bg=Reset mod=NONE
-style 39:84-88 fg=Indexed(245) bg=Reset mod=NONE
-style 39:92-97 fg=Indexed(145) bg=Reset mod=NONE
-style 39:98-102 fg=Indexed(245) bg=Reset mod=NONE
+style 39:0-7 fg=Indexed(255) bg=Indexed(236) mod=BOLD
+style 39:11-15 fg=Indexed(255) bg=Reset mod=BOLD
+style 39:16-19 fg=Indexed(145) bg=Reset mod=NONE
+style 39:24-30 fg=Indexed(145) bg=Reset mod=NONE
+style 39:35-42 fg=Indexed(145) bg=Reset mod=NONE
+style 39:47-52 fg=Indexed(145) bg=Reset mod=NONE
+style 39:57-64 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: answer panel 80x24 rgb
  bots
@@ -2799,7 +2625,7 @@ style 39:98-102 fg=Indexed(245) bg=Reset mod=NONE
    ──────────────────────────────────────────────────────────────────────────
      Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 1:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-13 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD | REVERSED
@@ -2836,22 +2662,13 @@ style 21:3-4 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 21:5-41 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 21:75-76 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 22:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 23:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:6-9 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:12-13 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:14-18 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:21-23 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:24-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:31-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:32-36 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:39-39 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:40-44 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:47-49 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:50-55 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:58-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:61-65 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:68-73 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:74-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 23:0-7 fg=Rgb(240, 240, 240) bg=Rgb(58, 42, 36) mod=BOLD
+style 23:11-15 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 23:16-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:24-30 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:35-42 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:47-52 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:57-64 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: answer panel 120x40 rgb
  bots
@@ -2893,7 +2710,7 @@ style 23:74-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
    ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
      Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter arm   ↑↓ move   1-9 pick   t type   n deny   y approve once   Esc close   Tab bots   Ctrl+D exit
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 1:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-13 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD | REVERSED
@@ -2930,24 +2747,13 @@ style 37:3-4 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 37:5-41 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 37:115-116 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 38:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 39:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:6-9 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:13-14 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:15-19 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:23-25 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:26-30 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:34-34 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:35-39 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:43-43 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:44-48 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:52-52 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:53-65 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:69-71 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:72-77 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:81-83 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:84-88 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:92-97 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:98-102 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 39:0-7 fg=Rgb(240, 240, 240) bg=Rgb(58, 42, 36) mod=BOLD
+style 39:11-15 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 39:16-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:24-30 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:35-42 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:47-52 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:57-64 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: command menu 80x24 c256
  bots
@@ -2973,7 +2779,7 @@ style 39:98-102 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
     Ctrl+Z suspend    Suspend the screen to the shell, fg brings it back
     Ctrl+W close      Close the shown bot's tab
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
+ WRITE    ↑↓ select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 1:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-4 fg=Indexed(238) bg=Reset mod=NONE
@@ -3034,18 +2840,12 @@ style 21:6-6 fg=Indexed(255) bg=Reset mod=BOLD
 style 21:7-21 fg=Indexed(255) bg=Reset mod=NONE
 style 21:22-46 fg=Indexed(245) bg=Reset mod=NONE
 style 22:0-79 fg=Indexed(238) bg=Reset mod=NONE
-style 23:1-2 fg=Indexed(145) bg=Reset mod=NONE
-style 23:3-9 fg=Indexed(245) bg=Reset mod=NONE
-style 23:12-15 fg=Indexed(145) bg=Reset mod=NONE
-style 23:16-25 fg=Indexed(245) bg=Reset mod=NONE
-style 23:28-31 fg=Indexed(145) bg=Reset mod=NONE
-style 23:32-38 fg=Indexed(245) bg=Reset mod=NONE
-style 23:41-45 fg=Indexed(145) bg=Reset mod=NONE
-style 23:46-52 fg=Indexed(245) bg=Reset mod=NONE
-style 23:55-57 fg=Indexed(145) bg=Reset mod=NONE
-style 23:58-63 fg=Indexed(245) bg=Reset mod=NONE
-style 23:66-71 fg=Indexed(145) bg=Reset mod=NONE
-style 23:72-76 fg=Indexed(245) bg=Reset mod=NONE
+style 23:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 23:10-11 fg=Indexed(255) bg=Reset mod=BOLD
+style 23:12-18 fg=Indexed(145) bg=Reset mod=NONE
+style 23:23-36 fg=Indexed(145) bg=Reset mod=NONE
+style 23:41-51 fg=Indexed(145) bg=Reset mod=NONE
+style 23:56-67 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: command menu 120x40 c256
  bots
@@ -3087,7 +2887,7 @@ style 23:72-76 fg=Indexed(245) bg=Reset mod=NONE
     Ctrl+Z suspend    Suspend the screen to the shell, fg brings it back
     Ctrl+W close      Close the shown bot's tab
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ↑↓ select   type to filter   Bksp delete   Enter select   Esc close   Ctrl+D exit
+ WRITE    ↑↓ select    type to filter    Bksp delete    Enter select    Esc close
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 1:0-119 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-14 fg=Indexed(255) bg=Reset mod=BOLD | REVERSED
@@ -3150,18 +2950,13 @@ style 37:6-6 fg=Indexed(255) bg=Reset mod=BOLD
 style 37:7-21 fg=Indexed(255) bg=Reset mod=NONE
 style 37:22-46 fg=Indexed(245) bg=Reset mod=NONE
 style 38:0-119 fg=Indexed(238) bg=Reset mod=NONE
-style 39:1-2 fg=Indexed(145) bg=Reset mod=NONE
-style 39:3-9 fg=Indexed(245) bg=Reset mod=NONE
-style 39:13-16 fg=Indexed(145) bg=Reset mod=NONE
-style 39:17-26 fg=Indexed(245) bg=Reset mod=NONE
-style 39:30-33 fg=Indexed(145) bg=Reset mod=NONE
-style 39:34-40 fg=Indexed(245) bg=Reset mod=NONE
-style 39:44-48 fg=Indexed(145) bg=Reset mod=NONE
-style 39:49-55 fg=Indexed(245) bg=Reset mod=NONE
-style 39:59-61 fg=Indexed(145) bg=Reset mod=NONE
-style 39:62-67 fg=Indexed(245) bg=Reset mod=NONE
-style 39:71-76 fg=Indexed(145) bg=Reset mod=NONE
-style 39:77-81 fg=Indexed(245) bg=Reset mod=NONE
+style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 39:10-11 fg=Indexed(255) bg=Reset mod=BOLD
+style 39:12-18 fg=Indexed(145) bg=Reset mod=NONE
+style 39:23-36 fg=Indexed(145) bg=Reset mod=NONE
+style 39:41-51 fg=Indexed(145) bg=Reset mod=NONE
+style 39:56-67 fg=Indexed(145) bg=Reset mod=NONE
+style 39:72-80 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: command menu 80x24 rgb
  bots
@@ -3187,7 +2982,7 @@ style 39:77-81 fg=Indexed(245) bg=Reset mod=NONE
     Ctrl+Z suspend    Suspend the screen to the shell, fg brings it back
     Ctrl+W close      Close the shown bot's tab
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
+ WRITE    ↑↓ select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 1:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-4 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -3248,18 +3043,12 @@ style 21:6-6 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 21:7-21 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 21:22-46 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 22:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 23:1-2 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:3-9 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:12-15 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:16-25 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:28-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:32-38 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:41-45 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:46-52 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:55-57 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:58-63 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:66-71 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:72-76 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 23:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 23:10-11 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 23:12-18 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:23-36 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:41-51 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:56-67 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: command menu 120x40 rgb
  bots
@@ -3301,7 +3090,7 @@ style 23:72-76 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
     Ctrl+Z suspend    Suspend the screen to the shell, fg brings it back
     Ctrl+W close      Close the shown bot's tab
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ↑↓ select   type to filter   Bksp delete   Enter select   Esc close   Ctrl+D exit
+ WRITE    ↑↓ select    type to filter    Bksp delete    Enter select    Esc close
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 1:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD | REVERSED
@@ -3364,18 +3153,13 @@ style 37:6-6 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 37:7-21 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 37:22-46 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 38:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 39:1-2 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:3-9 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:13-16 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:17-26 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:30-33 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:34-40 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:44-48 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:49-55 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:59-61 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:62-67 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:71-76 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:77-81 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 39:10-11 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 39:12-18 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:23-36 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:41-51 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:56-67 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:72-80 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: help 80x24 c256
  bots
@@ -3401,7 +3185,7 @@ style 39:77-81 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                          │  r refresh               Read the bots and the
                          │                          page again now
                             PgUp/PgDn page          Move up or down one page
- ↑↓ scroll   Esc/? close   Ctrl+D exit
+ WRITE    ↑↓ scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 1:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-8 fg=Indexed(145) bg=Reset mod=NONE
@@ -3447,12 +3231,11 @@ style 20:28-72 fg=Indexed(255) bg=Reset mod=NONE
 style 21:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 21:28-65 fg=Indexed(255) bg=Reset mod=NONE
 style 22:28-75 fg=Indexed(255) bg=Reset mod=NONE
-style 23:1-2 fg=Indexed(145) bg=Reset mod=NONE
-style 23:3-9 fg=Indexed(245) bg=Reset mod=NONE
-style 23:13-17 fg=Indexed(145) bg=Reset mod=NONE
-style 23:18-23 fg=Indexed(245) bg=Reset mod=NONE
-style 23:27-32 fg=Indexed(145) bg=Reset mod=NONE
-style 23:33-37 fg=Indexed(245) bg=Reset mod=NONE
+style 23:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 23:10-11 fg=Indexed(255) bg=Reset mod=BOLD
+style 23:12-18 fg=Indexed(145) bg=Reset mod=NONE
+style 23:23-33 fg=Indexed(145) bg=Reset mod=NONE
+style 23:38-48 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: help 120x40 c256
  bots
@@ -3494,7 +3277,7 @@ style 23:33-37 fg=Indexed(245) bg=Reset mod=NONE
                               │  PgUp/PgDn page          Move up or down one page
                               │  \ Enter new line        A backslash before Enter adds a new line to the draft
                                                          instead of sending
- ↑↓ scroll   Esc/? close   Ctrl+D exit
+ WRITE    ↑↓ scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 1:0-119 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-8 fg=Indexed(145) bg=Reset mod=NONE
@@ -3570,12 +3353,11 @@ style 36:33-80 fg=Indexed(255) bg=Reset mod=NONE
 style 37:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 37:33-109 fg=Indexed(255) bg=Reset mod=NONE
 style 38:33-74 fg=Indexed(255) bg=Reset mod=NONE
-style 39:1-2 fg=Indexed(145) bg=Reset mod=NONE
-style 39:3-9 fg=Indexed(245) bg=Reset mod=NONE
-style 39:13-17 fg=Indexed(145) bg=Reset mod=NONE
-style 39:18-23 fg=Indexed(245) bg=Reset mod=NONE
-style 39:27-32 fg=Indexed(145) bg=Reset mod=NONE
-style 39:33-37 fg=Indexed(245) bg=Reset mod=NONE
+style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 39:10-11 fg=Indexed(255) bg=Reset mod=BOLD
+style 39:12-18 fg=Indexed(145) bg=Reset mod=NONE
+style 39:23-33 fg=Indexed(145) bg=Reset mod=NONE
+style 39:38-48 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: help 80x24 rgb
  bots
@@ -3601,7 +3383,7 @@ style 39:33-37 fg=Indexed(245) bg=Reset mod=NONE
                          │  r refresh               Read the bots and the
                          │                          page again now
                             PgUp/PgDn page          Move up or down one page
- ↑↓ scroll   Esc/? close   Ctrl+D exit
+ WRITE    ↑↓ scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 1:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
@@ -3647,12 +3429,11 @@ style 20:28-72 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 21:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 21:28-65 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 22:28-75 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 23:1-2 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:3-9 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:13-17 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:18-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:27-32 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:33-37 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 23:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 23:10-11 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 23:12-18 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:23-33 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:38-48 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: help 120x40 rgb
  bots
@@ -3694,7 +3475,7 @@ style 23:33-37 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                               │  PgUp/PgDn page          Move up or down one page
                               │  \ Enter new line        A backslash before Enter adds a new line to the draft
                                                          instead of sending
- ↑↓ scroll   Esc/? close   Ctrl+D exit
+ WRITE    ↑↓ scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 1:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
@@ -3770,12 +3551,11 @@ style 36:33-80 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 37:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 37:33-109 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 38:33-74 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 39:1-2 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:3-9 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:13-17 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:18-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:27-32 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:33-37 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 39:10-11 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 39:12-18 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:23-33 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:38-48 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: transcript viewer 80x24 c256
  bots                                                               read 0s ago
@@ -4001,7 +3781,7 @@ style 39:1-61 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                          │   ────────────────────────────────────────────────
                          │     ❯ zq7
 ────────────────────────────────────────────────────────────────────────────────
- Enter send   Ctrl+J new line   Esc leave   Tab bots   Ctrl+D exit
+ WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 0:68-78 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-79 fg=Indexed(238) bg=Reset mod=NONE
@@ -4070,16 +3850,12 @@ style 21:31-31 fg=Indexed(255) bg=Reset mod=BOLD
 style 21:32-35 fg=Indexed(255) bg=Reset mod=NONE
 style 21:75-76 fg=Indexed(238) bg=Reset mod=NONE
 style 22:0-79 fg=Indexed(238) bg=Reset mod=NONE
-style 23:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 23:6-10 fg=Indexed(245) bg=Reset mod=NONE
-style 23:14-19 fg=Indexed(145) bg=Reset mod=NONE
-style 23:20-28 fg=Indexed(245) bg=Reset mod=NONE
-style 23:32-34 fg=Indexed(145) bg=Reset mod=NONE
-style 23:35-40 fg=Indexed(245) bg=Reset mod=NONE
-style 23:44-46 fg=Indexed(145) bg=Reset mod=NONE
-style 23:47-51 fg=Indexed(245) bg=Reset mod=NONE
-style 23:55-60 fg=Indexed(145) bg=Reset mod=NONE
-style 23:61-65 fg=Indexed(245) bg=Reset mod=NONE
+style 23:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 23:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 23:15-28 fg=Indexed(145) bg=Reset mod=NONE
+style 23:33-47 fg=Indexed(145) bg=Reset mod=NONE
+style 23:52-60 fg=Indexed(145) bg=Reset mod=NONE
+style 23:65-72 fg=Indexed(145) bg=Reset mod=NONE
 cursor 33,21
 
 === tiers: composer 120x40 c256
@@ -4122,7 +3898,7 @@ cursor 33,21
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ zq7
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter send   Ctrl+J new line   Esc leave   Tab bots   Ctrl+D exit
+ WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 0:108-118 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-119 fg=Indexed(238) bg=Reset mod=NONE
@@ -4206,16 +3982,13 @@ style 37:36-36 fg=Indexed(255) bg=Reset mod=BOLD
 style 37:37-40 fg=Indexed(255) bg=Reset mod=NONE
 style 37:115-116 fg=Indexed(238) bg=Reset mod=NONE
 style 38:0-119 fg=Indexed(238) bg=Reset mod=NONE
-style 39:1-5 fg=Indexed(145) bg=Reset mod=NONE
-style 39:6-10 fg=Indexed(245) bg=Reset mod=NONE
-style 39:14-19 fg=Indexed(145) bg=Reset mod=NONE
-style 39:20-28 fg=Indexed(245) bg=Reset mod=NONE
-style 39:32-34 fg=Indexed(145) bg=Reset mod=NONE
-style 39:35-40 fg=Indexed(245) bg=Reset mod=NONE
-style 39:44-46 fg=Indexed(145) bg=Reset mod=NONE
-style 39:47-51 fg=Indexed(245) bg=Reset mod=NONE
-style 39:55-60 fg=Indexed(145) bg=Reset mod=NONE
-style 39:61-65 fg=Indexed(245) bg=Reset mod=NONE
+style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
+style 39:10-14 fg=Indexed(255) bg=Reset mod=BOLD
+style 39:15-28 fg=Indexed(145) bg=Reset mod=NONE
+style 39:33-47 fg=Indexed(145) bg=Reset mod=NONE
+style 39:52-60 fg=Indexed(145) bg=Reset mod=NONE
+style 39:65-72 fg=Indexed(145) bg=Reset mod=NONE
+style 39:77-95 fg=Indexed(145) bg=Reset mod=NONE
 cursor 38,37
 
 === tiers: composer 80x24 rgb
@@ -4242,7 +4015,7 @@ cursor 38,37
                          │   ────────────────────────────────────────────────
                          │     ❯ zq7
 ────────────────────────────────────────────────────────────────────────────────
- Enter send   Ctrl+J new line   Esc leave   Tab bots   Ctrl+D exit
+ WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 0:68-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -4311,16 +4084,12 @@ style 21:31-31 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 21:32-35 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 21:75-76 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 22:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 23:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:6-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:14-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:20-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:32-34 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:35-40 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:44-46 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:47-51 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 23:55-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:61-65 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 23:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 23:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 23:15-28 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:33-47 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:52-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:65-72 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 cursor 33,21
 
 === tiers: composer 120x40 rgb
@@ -4363,7 +4132,7 @@ cursor 33,21
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ zq7
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter send   Ctrl+J new line   Esc leave   Tab bots   Ctrl+D exit
+ WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 0:108-118 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -4447,15 +4216,12 @@ style 37:36-36 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 37:37-40 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 37:115-116 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 38:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 39:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:6-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:14-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:20-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:32-34 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:35-40 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:44-46 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:47-51 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 39:55-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:61-65 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
+style 39:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 39:15-28 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:33-47 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:52-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:65-72 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:77-95 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 cursor 38,37
 

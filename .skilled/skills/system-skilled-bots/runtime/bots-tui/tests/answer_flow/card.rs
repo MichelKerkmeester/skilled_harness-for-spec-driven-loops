@@ -125,7 +125,7 @@ fn a_withdrawn_item_never_arms() {
         assert!(text.contains("approval changed"), "{drawn:#?}");
         assert!(text.contains("Esc leaves the card"), "{drawn:#?}");
         let bar = drawn.last().cloned().unwrap_or_default();
-        for label in ["Enter arm", "Enter send", "1-9 pick", "t type", "n deny"] {
+        for label in ["Enter arm", "Enter Send", "1-9 pick", "t type", "n deny"] {
             assert!(
                 !bar.contains(label),
                 "{label} offered on a withdrawn item: {bar:?}"
@@ -510,7 +510,7 @@ fn the_cursor_stays_in_view_on_a_short_card(cols: u16, rows: u16) {
                     "the armed status draws at {cols}x{rows}: {drawn:#?}"
                 );
             }
-            assert!(footer_row.contains("Enter send armed"), "{footer_row:?}");
+            assert!(footer_row.contains("Enter Send denial"), "{footer_row:?}");
 
             // Paged away from the armed reply, the footer stops offering the send, and Enter
             // brings the reply back rather than send what the operator cannot see.
@@ -521,7 +521,7 @@ fn the_cursor_stays_in_view_on_a_short_card(cols: u16, rows: u16) {
                 "the page moved off the armed reply at {cols}x{rows}: {:#?}",
                 draw_at(app, cols, rows)
             );
-            assert!(!footer(app).contains("Enter send"), "{:?}", footer(app));
+            assert!(!footer(app).contains("Enter Send"), "{:?}", footer(app));
             assert_eq!(press(app, Key::Enter), None);
             assert!(answers(fx).is_empty(), "{:?}", answers(fx));
             assert_eq!(armed(app).as_deref(), Some(HELLO));
@@ -530,7 +530,7 @@ fn the_cursor_stays_in_view_on_a_short_card(cols: u16, rows: u16) {
                 "Enter brought the armed reply back at {cols}x{rows}: {:#?}",
                 draw_at(app, cols, rows)
             );
-            assert!(footer(app).contains("Enter send"), "{:?}", footer(app));
+            assert!(footer(app).contains("Enter Send"), "{:?}", footer(app));
 
             assert_eq!(press(app, Key::Enter), None);
             assert!(app.settle(SETTLE), "the answer lands");

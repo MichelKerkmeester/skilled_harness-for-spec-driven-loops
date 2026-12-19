@@ -121,8 +121,7 @@ fn ui_05_enter_twice_sends_nothing_and_a_digit_picks_the_shown_row() {
             "\u{2191}\u{2193} move",
             "1-9 pick",
             "t type",
-            "n deny",
-            "Esc close",
+            "Tab bots",
         ] {
             assert!(drawn[23].contains(label), "{label}: {}", drawn[23]);
         }

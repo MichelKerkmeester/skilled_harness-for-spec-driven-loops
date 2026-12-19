@@ -410,7 +410,7 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
             row_of(&drawn, &head).is_none(),
             "{heading} docks \"{head}\" in a frame too short for a dock"
         );
-        assert_whole_footer(&drawn, rows, "Tab bots", "? help");
+        assert_whole_footer(&drawn, rows, "Tab bots", "/ commands");
     }
 
     // The chat composer takes the body's last text row alone, with no rule above or below it, so
@@ -434,7 +434,7 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
             "the chat draws a rule over its bare composer on row {y}: {row:?}"
         );
     }
-    assert_whole_footer(&drawn, rows, "Tab bots", "? help");
+    assert_whole_footer(&drawn, rows, "Tab bots", "/ commands");
 
     // A card this short still reaches the reader with its question and its first reply.
     let mut approval = base(cols, rows);
@@ -453,7 +453,7 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
         drawn.iter().any(|row| row.contains("1  Approve once")),
         "the card draws no first reply: {drawn:?}"
     );
-    assert_whole_footer(&drawn, rows, "Enter arm", "Esc close");
+    assert_whole_footer(&drawn, rows, "Enter arm", "Tab bots");
 }
 
 /// Draws one state into a terminal the case owns and returns every row's cells, so a case can
