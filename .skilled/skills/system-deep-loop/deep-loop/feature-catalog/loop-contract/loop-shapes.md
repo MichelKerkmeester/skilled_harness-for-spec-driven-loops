@@ -6,7 +6,7 @@ trigger_phrases:
   - "list loop"
   - "rotation loop"
   - "graph loop"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Loop shapes
@@ -15,7 +15,7 @@ version: 1.0.1.0
 
 Matches the work table to a list, rotation or graph plan.
 
-The shape word in the goal row decides how the runner reads the table. Lists and graphs are one-pass shapes. `next` scans items in table order and considers an item ready when its `after` dependencies have verified records. If any ready item mutates, `next` returns only the first ready mutating item. Otherwise, it returns all ready items together in table order. Table order therefore determines selection order among ready items, but does not make a list run one item at a time. A rotation repeats a set of items over declared areas until a round is clean or the cap is reached. The table rules are the same for every shape, and each shape adds one structural requirement.
+The shape word in the goal row decides how the runner reads the table. Lists and graphs are one-pass shapes. `next` scans items in table order and considers an item ready when its `after` dependencies have verified records. If any ready item mutates, `next` returns only the first ready mutating item. Otherwise, it returns all ready items together in table order. Table order therefore determines selection order among ready items, but does not make a list run one item at a time. In a one-pass shape the cap counts attempts per item. Each work row an item records is one attempt, `round` reports the most attempts any item has made, or 1 before any attempt, and an item still not verified after the cap's attempts stops the loop as `capped` with the reason `<item> used <count> attempts without verifying, reaching the round cap of <cap>`. A rotation repeats a set of items over declared areas until a round is clean or the cap is reached. The table rules are the same for every shape, and each shape adds one structural requirement.
 
 ---
 

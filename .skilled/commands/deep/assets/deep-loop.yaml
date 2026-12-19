@@ -200,7 +200,7 @@ workflow:
         on_exit_2: "Stop and report the usage or missing-file error."
       step_report:
         action: "Report stop, reason, open_items and findings exactly as the runner printed them, never derived by the AI."
-        stall_rule: "Read `stalls` from the printed status and show one Stall line per entry, naming its item and failure_signature. A stall is advisory: report the printed stop and reason unchanged, because only the failure cap may end the loop."
+        stall_rule: "Read `stalls` from the printed status and show one Stall line per entry, naming its item and failure_signature. A stall is advisory: report the printed stop and reason unchanged, because only the failure cap, or for a list or graph the round cap, may end the loop."
         final_verify_rule: "When reason is `final verify failed`, or names the final verify failure cap, use the Final Verify Failed display before the failure-cap display."
         failure_labels: "Contract refused means a runner command exited 1 and wrote no row for that command. Item failed means a row exists for an item whose verify did not pass, carrying the exit code the runner observed. A baseline-passed refusal is separate: its baseline row remains, but no verified row was written. Report each under its own display and never merge them."
         failure_cap_rule: "When stop is `no_progress`, reason contains `reaching the failure cap` and it does not name the final verify, use the Failure Cap Stop display regardless of findings or loop shape. The cap counts failed rows only, by item and by item plus area for repeat work. `repaired` rows do not count."

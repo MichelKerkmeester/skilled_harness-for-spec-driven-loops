@@ -6,7 +6,7 @@ trigger_phrases:
   - "loop stop condition"
   - "no_progress stop"
   - "capped loop"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Stop values
@@ -27,23 +27,24 @@ The runner checks a per-unit failure cap first. `loop.md` may set `failure cap: 
 
 If no unit has reached its failure cap, the runner evaluates the other stop conditions in this order.
 
-1. `blocked` when the latest row for a non-repeat item is `failed`, or when the latest row for any area of a repeat item is `failed`.
-2. `done` when every list or graph item is verified, or when the last completed rotation has no P0 or P1 findings and every non-repeat item is verified.
-3. `no_progress` for a completed rotation that fixed nothing while P0 or P1 findings remain.
-4. `capped` when unresolved findings remain and completed rotations reach the goal's rotation cap.
-5. `continue` in every other case.
+1. `capped` for a list or graph when an item that is not verified has as many work rows as the round cap.
+2. `blocked` when the latest row for a non-repeat item is `failed`, or when the latest row for any area of a repeat item is `failed`.
+3. `done` when every list or graph item is verified, or when the last completed rotation has no P0 or P1 findings and every non-repeat item is verified.
+4. `no_progress` for a completed rotation that fixed nothing while P0 or P1 findings remain.
+5. `capped` when unresolved findings remain and completed rotations reach the goal's rotation cap.
+6. `continue` in every other case.
 
 The `no_progress` value therefore covers both a failure-cap stop and the existing rotation no-progress stop. Its `reason` distinguishes them. The failure-cap check precedes `blocked`, so a unit at the cap cannot be recorded again even when its latest row is `failed`.
 
-A clean completed rotation outranks the rotation cap because `done` is checked first. A rotation with a goal cap of zero reports `capped` before any round runs.
+A clean completed rotation outranks the rotation cap because `done` is checked first. A rotation with a goal cap of zero reports `capped` before any round runs. A list or graph counts the cap as attempts per item, so an item that verifies on its last allowed attempt still lets the loop end `done`, and only an item left unverified at the cap stops it. A list or graph with a cap of zero also reports `capped` before any record. When the failure cap and the round cap are both reached, the failure cap is checked first and the stop stays `no_progress`.
 
 A declared `final verify: <command>` gates every `done` branch. The runner applies that gate only where `done` fires today: a list or graph loop with every item verified, and a rotation loop whose last completed round is clean. With no non-superseded final row after the latest work row, the stop becomes `continue` with `the final verify has not passed`. When the latest such final row failed, it becomes `blocked` with `final verify failed`. When the non-superseded failed final rows reach the failure cap, it becomes `no_progress` with `the final verify failed <n> times, reaching the failure cap of <cap>`. A passed final row leaves `done` in place, and a rollback of a passed final row returns the loop to `continue` so the next `next` reruns the command.
 
-A unit that fails twice with the same `verify.failure_signature` appears in `stalls`, but that list changes no stop. Only the failure cap may end a unit, so a repeat failure stays `blocked` until it reaches the cap.
+A unit that fails twice with the same `verify.failure_signature` appears in `stalls`, but that list changes no stop. Only a cap may end a unit, so a repeat failure stays `blocked` until it reaches the failure cap or, in a list or graph, the round cap.
 
 ### Reasons And Ready Work
 
-Each stop carries a reason. A failure-cap reason has the form `<item> failed <count> times, reaching the failure cap of <cap>`. The blocked reason names the failed item. The rotation-done reason states that the last completed round has no open findings. The list and graph done reason states that every item is verified. A rotation no-progress reason states that the last completed round left findings and fixed none. The rotation-capped reason states that the completed round count reached the cap. The continue reason states that work remains. The final-verify reasons state that the command has not passed, that it failed, or that its failed rows reached the cap.
+Each stop carries a reason. A failure-cap reason has the form `<item> failed <count> times, reaching the failure cap of <cap>`. The blocked reason names the failed item. The rotation-done reason states that the last completed round has no open findings. The list and graph done reason states that every item is verified. A rotation no-progress reason states that the last completed round left findings and fixed none. The rotation-capped reason states that the completed round count reached the cap. A list or graph capped reason has the form `<item> used <count> attempts without verifying, reaching the round cap of <cap>`. The continue reason states that work remains. The final-verify reasons state that the command has not passed, that it failed, or that its failed rows reached the cap.
 
 When the stop is not `continue`, `next` returns an empty ready array. The orchestrator does not dispatch after any close value.
 
