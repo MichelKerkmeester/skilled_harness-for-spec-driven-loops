@@ -31,39 +31,39 @@ contextType: "implementation"
 
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
-- [x] T001 Record the six-suite baseline (`U/`). Verify: the six-suite vitest run prints `Tests  318 passed (318)`. Evidence (2026-12-19): 318 is the planning baseline in `spec.md`; the final run of 329 equals 318 plus the 11 new cases, so no existing case was lost.
-- [x] T002 Confirm each finding still sits at its cited line (`S/`). Verify: `rg -n 'copyBackIfNewer|readVibeExport|locateCandidate|parseResetInMs' S` lists the cited sites. Evidence (2026-12-19): each worker and the orchestrator found every cited site before editing (`copyBackIfNewer` in `lib/vibe-account-home.cjs`, the success return in `quota-failover-run.cjs`, `parseResetInMs`, `readLineageLedgerEvents`, `locateCandidate`).
+- [x] T001 Record the six-suite baseline (`U/`). Verify: the six-suite vitest run prints `Tests  318 passed (318)`. Evidence (2026-12-19): 318 is the planning baseline in `spec.md`; the final run of 329 equals 318 plus the 11 new cases, so no existing case was lost. [VERIFIED_AT:ef410499029:9dd097011416]
+- [x] T002 Confirm each finding still sits at its cited line (`S/`). Verify: `rg -n 'copyBackIfNewer|readVibeExport|locateCandidate|parseResetInMs' S` lists the cited sites. Evidence (2026-12-19): each worker and the orchestrator found every cited site before editing (`copyBackIfNewer` in `lib/vibe-account-home.cjs`, the success return in `quota-failover-run.cjs`, `parseResetInMs`, `readLineageLedgerEvents`, `locateCandidate`). [VERIFIED_AT:ef410499029:fd5cc884a249]
 <!-- /ANCHOR:phase-1 -->
 
 ---
 
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
-- [x] T003 Add `clearVibeSignIn` and call it after copy-back in the lineage attempt (`S/lib/vibe-account-home.cjs`, `S/fanout-run.cjs`). Verify: the new REQ-001 case passes and fails with the call removed. Evidence (2026-12-19): `fanout-run.vitest.ts` 256/256 passed with the fix; with the call commented out, 1 failed (`fanout-run.vitest.ts:6438`, lineage vibe-home still held `oidc_tokens.json`), 255 passed; file restored.
-- [x] T004 Read the Vibe export before a success return (`S/quota-failover-run.cjs`). Verify: the new REQ-002 cases in `U/quota-failover-run.vitest.ts` pass. Evidence (2026-12-19): `quota-failover-run.vitest.ts` 12/12 passed; against the HEAD script the two new cases (unfinished export, no export) failed, 10 passed; fix restored.
-- [x] T005 Take a lock around the read, compare and write of `copyBackIfNewer` (`S/lib/vibe-account-home.cjs`). Verify: the new REQ-003 case passes. Evidence (2026-12-19): new `vibe-account-home.vitest.ts` plus `quota-failover-run.vitest.ts` 15/15 passed; with the lock removed the held-lock case failed, 2 passed; `seedVibeHome` copies only the token and auth files, so the lock file never reaches a run home.
-- [x] T006 Guard the copy-back call in the single-dispatch loop (`S/quota-failover-run.cjs`). Verify: the new REQ-004 case passes. Evidence (2026-12-19): `quota-failover-run.vitest.ts` 13/13 passed; with the bare call restored the new read-only-pool case failed, 12 passed.
-- [x] T007 Read `ms` as milliseconds in the reset parser (`S/lib/quota-account-state.cjs`). Verify: the new REQ-005 case passes. Evidence (2026-12-19): the worker's lookahead dropped spelled-out units ("resets in 5 minutes" read null, HEAD read 300000); the orchestrator changed the unit to `ms(?![a-z])|[dhms]` followed by `[a-z]*` and added a spelled-out case. `quota-account-state.vitest.ts` 8/8 passed; against HEAD 2 failed (500ms, spelled-out), 6 passed.
-- [x] T008 Check the hash chain in `readLineageLedgerEvents` (`S/fanout-run.cjs`). Verify: the new REQ-006 case and `U/fanout-record-admission.vitest.ts` pass. Evidence (2026-12-19): `fanout-record-admission.vitest.ts` 8/8 passed; with the chain gate removed both new cases failed, 6 passed. The worker also made the shared fixture `tests/helpers/completed-lineage-state.cjs` write chained frames, needed by `fanout-run.vitest.ts`. Real-writer check: the new reader accepts every frame of all 765 non-quarantine ledgers under `specs/`, the same as the HEAD reader.
-- [x] T009 Accept `.opencode/specs/` in `locateCandidate` (`S/phased-folder.cjs`). Verify: the new REQ-007 case passes. Evidence (2026-12-19): `phased-folder.vitest.ts` 15/15 passed; against HEAD the new case failed, 14 passed; no other `specs` root assumption in the file.
+- [x] T003 Add `clearVibeSignIn` and call it after copy-back in the lineage attempt (`S/lib/vibe-account-home.cjs`, `S/fanout-run.cjs`). Verify: the new REQ-001 case passes and fails with the call removed. Evidence (2026-12-19): `fanout-run.vitest.ts` 256/256 passed with the fix; with the call commented out, 1 failed (`fanout-run.vitest.ts:6438`, lineage vibe-home still held `oidc_tokens.json`), 255 passed; file restored. [VERIFIED_AT:ef410499029:99b4b6c8956d]
+- [x] T004 Read the Vibe export before a success return (`S/quota-failover-run.cjs`). Verify: the new REQ-002 cases in `U/quota-failover-run.vitest.ts` pass. Evidence (2026-12-19): `quota-failover-run.vitest.ts` 12/12 passed; against the HEAD script the two new cases (unfinished export, no export) failed, 10 passed; fix restored. [VERIFIED_AT:ef410499029:1d96463fb886]
+- [x] T005 Take a lock around the read, compare and write of `copyBackIfNewer` (`S/lib/vibe-account-home.cjs`). Verify: the new REQ-003 case passes. Evidence (2026-12-19): new `vibe-account-home.vitest.ts` plus `quota-failover-run.vitest.ts` 15/15 passed; with the lock removed the held-lock case failed, 2 passed; `seedVibeHome` copies only the token and auth files, so the lock file never reaches a run home. [VERIFIED_AT:ef410499029:9ec12a7eb00d]
+- [x] T006 Guard the copy-back call in the single-dispatch loop (`S/quota-failover-run.cjs`). Verify: the new REQ-004 case passes. Evidence (2026-12-19): `quota-failover-run.vitest.ts` 13/13 passed; with the bare call restored the new read-only-pool case failed, 12 passed. [VERIFIED_AT:ef410499029:ded774463b77]
+- [x] T007 Read `ms` as milliseconds in the reset parser (`S/lib/quota-account-state.cjs`). Verify: the new REQ-005 case passes. Evidence (2026-12-19): the worker's lookahead dropped spelled-out units ("resets in 5 minutes" read null, HEAD read 300000); the orchestrator changed the unit to `ms(?![a-z])|[dhms]` followed by `[a-z]*` and added a spelled-out case. `quota-account-state.vitest.ts` 8/8 passed; against HEAD 2 failed (500ms, spelled-out), 6 passed. [VERIFIED_AT:ef410499029:7ede8b01bfd6]
+- [x] T008 Check the hash chain in `readLineageLedgerEvents` (`S/fanout-run.cjs`). Verify: the new REQ-006 case and `U/fanout-record-admission.vitest.ts` pass. Evidence (2026-12-19): `fanout-record-admission.vitest.ts` 8/8 passed; with the chain gate removed both new cases failed, 6 passed. The worker also made the shared fixture `tests/helpers/completed-lineage-state.cjs` write chained frames, needed by `fanout-run.vitest.ts`. Real-writer check: the new reader accepts every frame of all 765 non-quarantine ledgers under `specs/`, the same as the HEAD reader. [VERIFIED_AT:ef410499029:e4eece3bb1cc]
+- [x] T009 Accept `.opencode/specs/` in `locateCandidate` (`S/phased-folder.cjs`). Verify: the new REQ-007 case passes. Evidence (2026-12-19): `phased-folder.vitest.ts` 15/15 passed; against HEAD the new case failed, 14 passed; no other `specs` root assumption in the file. [VERIFIED_AT:ef410499029:8ae2ed417021]
 <!-- /ANCHOR:phase-2 -->
 
 ---
 
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
-- [x] T010 Run the six suites after every fix (`U/`). Verify: no failure and at least 318 passed. Evidence (2026-12-19): the six suites plus the new `vibe-account-home.vitest.ts`: Test Files 7 passed, Tests 329 passed (329), exit 0.
-- [x] T011 Revert each fix once and rerun its case (`S/`). Verify: each new case fails with its fix reverted. Evidence (2026-12-19): each fix was reverted once and its new case failed (recorded on T003 to T009); every fix was restored and the 329-case run passed after.
-- [x] T012 Run the step 11 review on the changed files (`S/`). Verify: the review returns no P0 and no open P1. Evidence (2026-12-19): DeepSeek Flash max review (CODE-REVIEW marker) of the full diff: P0 none, P1 spelled-out milliseconds read as minutes, P2 the lock helper recreated a removed pool home. Both fixed with a new case each; both cases failed on the previous version; full run 331/331.
+- [x] T010 Run the six suites after every fix (`U/`). Verify: no failure and at least 318 passed. Evidence (2026-12-19): the six suites plus the new `vibe-account-home.vitest.ts`: Test Files 7 passed, Tests 329 passed (329), exit 0. [VERIFIED_AT:ef410499029:b20040eb3c4e]
+- [x] T011 Revert each fix once and rerun its case (`S/`). Verify: each new case fails with its fix reverted. Evidence (2026-12-19): each fix was reverted once and its new case failed (recorded on T003 to T009); every fix was restored and the 329-case run passed after. [VERIFIED_AT:ef410499029:52242ded1e25]
+- [x] T012 Run the step 11 review on the changed files (`S/`). Verify: the review returns no P0 and no open P1. Evidence (2026-12-19): DeepSeek Flash max review (CODE-REVIEW marker) of the full diff: P0 none, P1 spelled-out milliseconds read as minutes, P2 the lock helper recreated a removed pool home. Both fixed with a new case each; both cases failed on the previous version; full run 331/331. [VERIFIED_AT:ef410499029:6d3945a7563c]
 <!-- /ANCHOR:phase-3 -->
 
 ---
 
 <!-- ANCHOR:completion -->
 ## Completion Criteria
-- [x] All tasks marked `[x]`
-- [x] No `[B]` blocked tasks remaining
-- [x] Manual verification passed: the revert check of T011 printed a failure for each new case
+- [x] All tasks marked `[x]` [VERIFIED_AT:ef410499029:48f199ca2b41]
+- [x] No `[B]` blocked tasks remaining [VERIFIED_AT:ef410499029:dfdf9422c311]
+- [x] Manual verification passed: the revert check of T011 printed a failure for each new case [VERIFIED_AT:ef410499029:9a571d39ec5b]
 <!-- /ANCHOR:completion -->
 
 ---
