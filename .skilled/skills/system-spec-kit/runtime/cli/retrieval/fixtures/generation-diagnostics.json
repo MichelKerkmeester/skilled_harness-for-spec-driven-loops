@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7400,
-    "ok": 22106,
+    "ok": 22120,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31131,
+  "documentsScanned": 31145,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "c9d32c285395ea7894aa00d09addb58a0b2b386a5e24027dcc849c081462369b",
+  "manifestHash": "87925d3160326628f5ed92ef460c6eeffb1a731bdbbe5a8bac2d88db7836a994",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48237,
+      "ok": 48255,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -61425,6 +61425,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/sk-doc/document-standards/009-readme-user-value-pass/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/sk-doc/document-standards/z_archive",
       "reason": "excluded directory"
     },
@@ -63766,6 +63770,10 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/009-loop-round-cap/scratch",
       "reason": "excluded directory"
     },
     {

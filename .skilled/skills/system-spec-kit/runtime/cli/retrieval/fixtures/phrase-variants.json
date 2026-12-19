@@ -1,5 +1,5 @@
 {
-  "manifestHash": "c9d32c285395ea7894aa00d09addb58a0b2b386a5e24027dcc849c081462369b",
+  "manifestHash": "87925d3160326628f5ed92ef460c6eeffb1a731bdbbe5a8bac2d88db7836a994",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -2786,6 +2786,9 @@
     "009 implementation summary": [
       "009 implementation summary"
     ],
+    "009 loop round cap operator decisions": [
+      "009-loop-round-cap operator decisions"
+    ],
     "009 memory leak arc": [
       "009 memory leak arc"
     ],
@@ -2845,6 +2848,9 @@
     ],
     "009 plan eperm": [
       "009 plan eperm"
+    ],
+    "009 readme user value pass operator decisions": [
+      "009-readme-user-value-pass operator decisions"
     ],
     "009 rename rule and test root fixes operator decisions": [
       "009-rename-rule-and-test-root-fixes operator decisions"
@@ -14868,6 +14874,9 @@
     ],
     "attachments not supported reply": [
       "attachments not supported reply"
+    ],
+    "attempts per unit cap": [
+      "attempts per unit cap"
     ],
     "attestation point implementation summary": [
       "attestation point implementation summary"
@@ -58158,6 +58167,9 @@
     "give every hook plugin and extension feature": [
       "give every hook plugin and extension feature"
     ],
+    "give the hook mode and parent hub readmes": [
+      "give the hook mode and parent hub readmes"
+    ],
     "glance section comment": [
       "glance section comment"
     ],
@@ -60124,6 +60136,9 @@
     ],
     "graph loop": [
       "graph loop"
+    ],
+    "graph loop round cap": [
+      "graph loop round cap"
     ],
     "graph metadata": [
       "graph metadata"
@@ -68589,6 +68604,9 @@
     "list loop": [
       "list loop"
     ],
+    "list loop round cap": [
+      "list loop round cap"
+    ],
     "list my tasks": [
       "list my tasks"
     ],
@@ -69720,6 +69738,24 @@
     ],
     "loop repeat state": [
       "loop repeat state"
+    ],
+    "loop round cap": [
+      "loop round cap"
+    ],
+    "loop round cap acceptance criteria": [
+      "loop round cap acceptance criteria"
+    ],
+    "loop round cap goal": [
+      "loop round cap goal"
+    ],
+    "loop round cap implementation summary": [
+      "loop round cap implementation summary"
+    ],
+    "loop round cap plan": [
+      "loop round cap plan"
+    ],
+    "loop round cap tasks": [
+      "loop round cap tasks"
     ],
     "loop run row cost removed": [
       "loop run row cost removed"
@@ -98144,6 +98180,24 @@
     ],
     "readme types nine section structure": [
       "readme types nine-section structure"
+    ],
+    "readme user value pass": [
+      "readme user value pass"
+    ],
+    "readme user value pass acceptance criteria": [
+      "readme user value pass acceptance criteria"
+    ],
+    "readme user value pass goal": [
+      "readme user value pass goal"
+    ],
+    "readme user value pass implementation summary": [
+      "readme user value pass implementation summary"
+    ],
+    "readme user value pass plan": [
+      "readme user value pass plan"
+    ],
+    "readme user value pass tasks": [
+      "readme user value pass tasks"
     ],
     "readme validation timeline": [
       "readme validation timeline"

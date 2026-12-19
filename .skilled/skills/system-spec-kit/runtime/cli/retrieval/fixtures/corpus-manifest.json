@@ -1,5 +1,5 @@
 {
-  "corpusHash": "63a2c4e54a1053d4f5288f626a82f834cf3ef4dc0c4840b26226b022e5de23f2",
+  "corpusHash": "e65512497151d4ffcbd225080092301536a12d769932eabafa2ac7586150779f",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31131,
+  "includedPathCount": 31145,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -15571,6 +15571,13 @@
     "specs/sk-doc/document-standards/008-root-readme-user-value-rewrite/plan.md",
     "specs/sk-doc/document-standards/008-root-readme-user-value-rewrite/spec.md",
     "specs/sk-doc/document-standards/008-root-readme-user-value-rewrite/tasks.md",
+    "specs/sk-doc/document-standards/009-readme-user-value-pass/acceptance-criteria.md",
+    "specs/sk-doc/document-standards/009-readme-user-value-pass/decision-record.md",
+    "specs/sk-doc/document-standards/009-readme-user-value-pass/goal.md",
+    "specs/sk-doc/document-standards/009-readme-user-value-pass/implementation-summary.md",
+    "specs/sk-doc/document-standards/009-readme-user-value-pass/plan.md",
+    "specs/sk-doc/document-standards/009-readme-user-value-pass/spec.md",
+    "specs/sk-doc/document-standards/009-readme-user-value-pass/tasks.md",
     "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/001-routing-completeness/001-transport-and-baseline/acceptance-criteria.md",
     "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/001-routing-completeness/001-transport-and-baseline/goal.md",
     "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/001-routing-completeness/001-transport-and-baseline/implementation-summary.md",
@@ -19064,6 +19071,13 @@
     "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/plan.md",
     "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/spec.md",
     "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/tasks.md",
+    "specs/system-deep-loop/loop-architecture/009-loop-round-cap/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/009-loop-round-cap/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/009-loop-round-cap/goal.md",
+    "specs/system-deep-loop/loop-architecture/009-loop-round-cap/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/009-loop-round-cap/plan.md",
+    "specs/system-deep-loop/loop-architecture/009-loop-round-cap/spec.md",
+    "specs/system-deep-loop/loop-architecture/009-loop-round-cap/tasks.md",
     "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/001-review-gateway-iteration-record/acceptance-criteria.md",
     "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/001-review-gateway-iteration-record/implementation-summary.md",
     "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/001-review-gateway-iteration-record/plan.md",
@@ -31155,7 +31169,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "c9d32c285395ea7894aa00d09addb58a0b2b386a5e24027dcc849c081462369b",
+  "manifestHash": "87925d3160326628f5ed92ef460c6eeffb1a731bdbbe5a8bac2d88db7836a994",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -36770,6 +36784,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/sk-doc/document-standards/009-readme-user-value-pass/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/sk-doc/document-standards/z_archive",
       "reason": "excluded directory"
     },
@@ -39111,6 +39129,10 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/009-loop-round-cap/scratch",
       "reason": "excluded directory"
     },
     {
