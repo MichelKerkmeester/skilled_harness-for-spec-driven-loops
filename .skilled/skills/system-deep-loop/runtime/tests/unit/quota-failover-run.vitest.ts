@@ -162,6 +162,15 @@ if (inner.subject === 'spent') {
   } });
   process.exit(2);
 }
+if (process.env.FAKE_VIBE_UNFINISHED === '1') {
+  write({ exit_code: 0, outcome: 'interrupted' });
+  process.stdout.write('ok from ' + inner.subject + '\\n');
+  process.exit(0);
+}
+if (process.env.FAKE_VIBE_NO_EXPORT === '1') {
+  process.stdout.write('ok from ' + inner.subject + '\\n');
+  process.exit(0);
+}
 inner.expires_at += 3600;
 outer.entries['cli-oidc:v1:tokens'] = JSON.stringify(inner);
 fs.writeFileSync(tokenPath, JSON.stringify(outer));
@@ -250,6 +259,22 @@ describe('quota-failover-run vibe accounts', { timeout: 30_000 }, () => {
     expect(calls()).toEqual(['spent']);
   });
 
+  it('exits non-zero when vibe exits 0 with an unfinished export', () => {
+    const { run, calls } = setupVibe(['fresh']);
+
+    const result = run({ FAKE_VIBE_UNFINISHED: '1' });
+    expect(result.status).toBe(1);
+    expect(calls()).toEqual(['fresh']);
+  });
+
+  it('exits non-zero when vibe exits 0 without an export file', () => {
+    const { run, calls } = setupVibe(['fresh']);
+
+    const result = run({ FAKE_VIBE_NO_EXPORT: '1' });
+    expect(result.status).toBe(1);
+    expect(calls()).toEqual(['fresh']);
+  });
+
   it('refuses a pooled vibe call without its own home', () => {
     const { root, run } = setupVibe(['fresh']);
 
@@ -257,5 +282,20 @@ describe('quota-failover-run vibe accounts', { timeout: 30_000 }, () => {
     const onPoolHome = run({ VIBE_HOME: join(root, 'pools', 'fresh') });
     expect(onPoolHome.status).toBe(2);
     expect(onPoolHome.stderr).toMatch(/disposable VIBE_HOME/);
+  });
+
+  it('exits with the run status when the refreshed sign-in cannot copy back to its pool', () => {
+    const { root, run } = setupVibe(['fresh']);
+    const poolHome = join(root, 'pools', 'fresh');
+    chmodSync(poolHome, 0o555);
+
+    try {
+      const result = run();
+      expect(result.status).toBe(0);
+      expect(result.stdout).toBe('ok from fresh\n');
+      expect(result.stderr).toMatch(/not copied back/);
+    } finally {
+      chmodSync(poolHome, 0o755);
+    }
   });
 });

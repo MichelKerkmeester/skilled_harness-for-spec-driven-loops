@@ -7,6 +7,7 @@
 // merge, for its part, no longer trusts a lineage the runner never reported on, and drops a
 // delta finding that carries no id of its own instead of inventing one.
 
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -45,10 +46,24 @@ function makeLineageDir(): string {
   return dir;
 }
 
-// One iteration-completed frame, its payload built and digested by the mode's own schema.
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
+  const record = value as Record<string, unknown>;
+  const members = Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`);
+  return `{${members.join(',')}}`;
+}
+
+const previousRecordHashByLineage = new Map<string, string>();
+
+// One iteration-completed frame, its payload built and digested by the mode's own schema,
+// with a record hash chained to the previous frame written for the same lineage.
 function writeIterationFrame(lineageDir: string, sequence: number, iteration: number, options: {
   runId?: string;
   data?: Record<string, unknown>;
+  recordHash?: string;
 } = {}): void {
   const runId = options.runId ?? SESSION;
   const data = {
@@ -68,7 +83,21 @@ function writeIterationFrame(lineageDir: string, sequence: number, iteration: nu
     data as never,
   );
   const event = { event_type: 'deep-research.ledger.iteration-completed', event_version: 1, payload };
-  const frame = { canonical_event_bytes: Buffer.from(JSON.stringify(event), 'utf8').toString('base64') };
+  const canonicalEventBytes = Buffer.from(JSON.stringify(event), 'utf8').toString('base64');
+  const hashInput = {
+    frame_version: 1,
+    ledger_id: 'deep-research-ledger',
+    sequence,
+    prev_record_hash: previousRecordHashByLineage.get(lineageDir) ?? ZERO,
+    canonical_event_hash: createHash('sha256').update(canonicalJson(event), 'utf8').digest('hex'),
+    authorization_ref: {},
+    receipt: {},
+    canonical_event_bytes: canonicalEventBytes,
+  };
+  const recordHash = options.recordHash
+    ?? createHash('sha256').update(canonicalJson(hashInput), 'utf8').digest('hex');
+  previousRecordHashByLineage.set(lineageDir, recordHash);
+  const frame = { ...hashInput, record_hash: recordHash };
   writeFileSync(
     join(lineageDir, 'deep-research-ledger', 'frames', `${String(sequence).padStart(16, '0')}.frame`),
     JSON.stringify(frame),
@@ -138,6 +167,25 @@ describe('fan-out record admission at the runner', () => {
     const failure = admit(foreignFrame, [iterationRow(1)]);
     expect(failure).toMatchObject({ field: 'iteration' });
     expect(failure.detail).toContain('was not written through the append gateway');
+  });
+
+  it('ignores a frame with a tampered record hash and every frame after it', () => {
+    const lineageDir = makeLineageDir();
+    writeIterationFrame(lineageDir, 1, 1);
+    writeIterationFrame(lineageDir, 2, 2, { recordHash: 'f'.repeat(64) });
+    writeIterationFrame(lineageDir, 3, 3);
+
+    const frames = readLineageLedgerEvents('research', lineageDir);
+    expect(frames.map((frame: { event: unknown }) => frame.event === null)).toEqual([false, true, true]);
+  });
+
+  it('ignores a frame whose sequence skips the next number', () => {
+    const lineageDir = makeLineageDir();
+    writeIterationFrame(lineageDir, 1, 1);
+    writeIterationFrame(lineageDir, 3, 2);
+
+    const frames = readLineageLedgerEvents('research', lineageDir);
+    expect(frames.map((frame: { event: unknown }) => frame.event === null)).toEqual([false, true]);
   });
 });
 

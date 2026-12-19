@@ -6,7 +6,8 @@
   "children_ids": [
     "system-deep-loop/review-lineage/006-cross-phase-deep-review/001-review-wave-1-expansive-review",
     "system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow",
-    "system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases"
+    "system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases",
+    "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation"
   ],
   "manual": {
     "depends_on": [],
@@ -91,7 +92,7 @@
     ],
     "causal_summary": "About thirty phases across bots, spec-kit, session handover, the deep-loop runtime, CLI rosters and the skill advisor shipped on `main` between `cd900322f37` and `58f3c34bde9` (2026-12-17 onward)",
     "created_at": "2026-12-18T18:06:59Z",
-    "last_save_at": "2026-12-18T21:41:30.827Z",
+    "last_save_at": "2026-12-19T05:30:33.574Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -102,7 +103,7 @@
     "source_doc_hashes": {
       "spec.md": "8c35a6f931d4b2b003d725ae620d52c34b90c782db253c9521e4b316517e1d66"
     },
-    "last_active_child_id": null,
-    "last_active_at": null
+    "last_active_child_id": "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation",
+    "last_active_at": "2026-12-19T05:30:33.574Z"
   }
 }

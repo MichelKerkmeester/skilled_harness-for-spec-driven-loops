@@ -225,20 +225,50 @@ async function main(argv, env = process.env) {
     last = await runAttempt(executor.binary, attempt.args, attempt.env, stdinBuffer);
     // A refreshed sign-in carries a new refresh token, so the pool keeps the newest one
     // whatever the attempt's outcome.
-    if (executor.kind === VIBE_KIND) copyBackIfNewer(env.VIBE_HOME, pool.vibeHome);
+    if (executor.kind === VIBE_KIND) {
+      try {
+        copyBackIfNewer(env.VIBE_HOME, pool.vibeHome);
+      } catch (error) {
+        process.stderr.write(`${LOG_PREFIX} vibe sign-in not copied back to its pool: ${error.message}\n`);
+      }
+    }
     if (last.spawnError) {
       process.stderr.write(`${LOG_PREFIX} cannot run ${executor.binary}: ${last.spawnError.message}\n`);
       return last.code;
     }
+    // Vibe can exit 0 after a run that did not finish, so only its export record names
+    // the outcome.
+    let vibeExport = null;
+    if (executor.kind === VIBE_KIND) {
+      vibeExport = readVibeExport(args, startedMs);
+      if (last.code === 0) {
+        if (!flagValue(args, '--output-dir')) {
+          process.stderr.write(`${LOG_PREFIX} cannot read the vibe outcome without --output-dir; trusting exit 0\n`);
+          return 0;
+        }
+        const finished = vibeExport
+          && typeof vibeExport === 'object'
+          && Number.isInteger(vibeExport.exit_code)
+          && vibeExport.exit_code === 0
+          && (vibeExport.outcome === undefined || vibeExport.outcome === 'finished');
+        if (finished) return 0;
+      }
+    }
     // Pi's exit code is no availability signal, so a clean pi exit still has its stderr
     // read. A clean OpenCode exit is trusted: its answer text may quote a limit message.
-    if (last.code === 0 && executor.kind !== 'cli-pi') return 0;
+    if (last.code === 0 && executor.kind !== 'cli-pi' && executor.kind !== VIBE_KIND) return 0;
     // Vibe names how a headless run ended in its export record, so its error joins stderr.
-    const vibeText = executor.kind === VIBE_KIND ? vibeExportErrorText(readVibeExport(args, startedMs)) : '';
+    const vibeText = executor.kind === VIBE_KIND ? vibeExportErrorText(vibeExport) : '';
     const refusalStderr = vibeText ? `${last.stderr}\n${vibeText}` : last.stderr;
     const exhaustion = detectQuotaExhaustion(refusalStderr, last.code === 0 ? '' : last.stdout);
-    if (last.code === 0 && (!exhaustion || exhaustion.kind !== 'quota')) return 0;
-    if (!exhaustion || exhaustion.kind !== 'quota') return last.code;
+    if (last.code === 0 && executor.kind !== VIBE_KIND && (!exhaustion || exhaustion.kind !== 'quota')) return 0;
+    if (!exhaustion || exhaustion.kind !== 'quota') {
+      if (executor.kind === VIBE_KIND && last.code === 0) {
+        const exportExit = vibeExport && Number.isInteger(vibeExport.exit_code) ? vibeExport.exit_code : null;
+        return exportExit !== null && exportExit !== 0 ? exportExit : 1;
+      }
+      return last.code;
+    }
     const nowMs = Date.now();
     const untilMs = exhaustedUntilMs({
       resetAtMs: parseQuotaResetAt(refusalStderr, last.stdout, nowMs),
@@ -253,6 +283,7 @@ async function main(argv, env = process.env) {
     );
   }
   process.stderr.write(`${LOG_PREFIX} no account with quota left for ${baseModel(model)}\n`);
+  if (last && executor.kind === VIBE_KIND && last.code === 0) return 1;
   return last ? last.code : 1;
 }
 

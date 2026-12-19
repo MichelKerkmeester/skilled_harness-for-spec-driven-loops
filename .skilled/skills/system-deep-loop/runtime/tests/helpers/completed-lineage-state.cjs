@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -181,6 +182,33 @@ function framedIterations(framesDir, sessionId) {
   return framed;
 }
 
+function canonicalJson(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  const members = Object.keys(value)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`);
+  return `{${members.join(',')}}`;
+}
+
+function chainHead(framesDir) {
+  let sequence = 0;
+  let recordHash = ZERO_DIGEST;
+  const names = fs.readdirSync(framesDir).filter((entry) => entry.endsWith('.frame')).sort();
+  for (const name of names) {
+    try {
+      const frame = JSON.parse(fs.readFileSync(path.join(framesDir, name), 'utf8'));
+      if (Number.isInteger(frame.sequence) && frame.sequence > sequence && typeof frame.record_hash === 'string') {
+        sequence = frame.sequence;
+        recordHash = frame.record_hash;
+      }
+    } catch {
+      // An unreadable frame does not extend the chain.
+    }
+  }
+  return { sequence, recordHash };
+}
+
 function writeIterationFrames(loopType, statePath, framesDir, sessionId) {
   const iterations = new Set();
   for (const line of fs.readFileSync(statePath, 'utf8').split(/\r?\n/)) {
@@ -192,12 +220,26 @@ function writeIterationFrames(loopType, statePath, framesDir, sessionId) {
     }
   }
   const framed = framedIterations(framesDir, sessionId);
-  let sequence = fs.readdirSync(framesDir).filter((entry) => entry.endsWith('.frame')).length;
+  let { sequence, recordHash: prevRecordHash } = chainHead(framesDir);
+  const ledgerId = path.basename(path.dirname(framesDir));
   for (const iteration of [...iterations].filter((value) => !framed.has(value)).sort((a, b) => a - b)) {
     sequence += 1;
     const event = iterationEvent(loopType, iteration, sessionId);
-    const frame = { canonical_event_bytes: Buffer.from(JSON.stringify(event), 'utf8').toString('base64') };
+    const canonicalEventBytes = Buffer.from(JSON.stringify(event), 'utf8').toString('base64');
+    const hashInput = {
+      frame_version: 1,
+      ledger_id: ledgerId,
+      sequence,
+      prev_record_hash: prevRecordHash,
+      canonical_event_hash: createHash('sha256').update(canonicalJson(event), 'utf8').digest('hex'),
+      authorization_ref: {},
+      receipt: {},
+      canonical_event_bytes: canonicalEventBytes,
+    };
+    const recordHash = createHash('sha256').update(canonicalJson(hashInput), 'utf8').digest('hex');
+    const frame = { ...hashInput, record_hash: recordHash };
     fs.writeFileSync(path.join(framesDir, `${String(sequence).padStart(16, '0')}.frame`), JSON.stringify(frame), 'utf8');
+    prevRecordHash = recordHash;
   }
 }
 

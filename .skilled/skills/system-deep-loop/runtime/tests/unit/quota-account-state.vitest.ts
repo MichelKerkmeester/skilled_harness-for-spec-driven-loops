@@ -38,6 +38,24 @@ describe('quota account reset reading', () => {
     expect(parseResetInMs(text, NOW)).toBe(NOW + 16 * 24 * HOUR + 16 * HOUR);
   });
 
+  it('reads milliseconds as milliseconds rather than minutes and keeps longer units intact', () => {
+    expect(parseResetInMs('resets in 500ms', 0)).toBe(500);
+    expect(parseResetInMs('resets in 2h 5m', 0)).toBe(7500000);
+    expect(parseResetInMs('resets in 16d 16h', 0)).toBe(16 * 24 * HOUR + 16 * HOUR);
+  });
+
+  it('still reads spelled-out units', () => {
+    expect(parseResetInMs('resets in 5 minutes', 0)).toBe(5 * 60_000);
+    expect(parseResetInMs('Resets in 2 hours 30 minutes', 0)).toBe(2.5 * HOUR);
+    expect(parseResetInMs('resets in 3 days', 0)).toBe(3 * 24 * HOUR);
+  });
+
+  it('reads spelled-out milliseconds as milliseconds', () => {
+    expect(parseResetInMs('resets in 500 milliseconds', 0)).toBe(500);
+    expect(parseResetInMs('resets in 500 msec', 0)).toBe(500);
+    expect(parseResetInMs('resets in 1 millisecond', 0)).toBe(1);
+  });
+
   it('holds an account for the default time when the limit names no reset', () => {
     expect(exhaustedUntilMs({ text: 'OpenCode Go monthly usage limit reached.', nowMs: NOW })).toBe(NOW + DEFAULT_HOLD_MS);
   });

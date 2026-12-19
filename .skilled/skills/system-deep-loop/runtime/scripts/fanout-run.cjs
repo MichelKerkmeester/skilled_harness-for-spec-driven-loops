@@ -32,6 +32,7 @@ const {
 const { buildQuotaPoolRegistry, resolveQuotaPoolsSource } = require('./lib/quota-pool-registry.cjs');
 const {
   VIBE_SHELL_KEY,
+  clearVibeSignIn,
   copyBackIfNewer,
   seedVibeHome,
   vibeExportErrorText,
@@ -2291,11 +2292,26 @@ const FRAME_IDENTITY_FIELDS = ['runId', 'sessionId'];
 
 const MAX_ADMISSION_VALUE_LENGTH = 120;
 
+const GENESIS_RECORD_HASH = '0'.repeat(64);
+
+function canonicalFrameJson(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalFrameJson).join(',')}]`;
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  const members = Object.keys(value)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalFrameJson(value[key])}`);
+  return `{${members.join(',')}}`;
+}
+
 /**
  * Decode every ledger frame of a lineage into the event it carries.
  *
  * A frame whose file or event bytes cannot be read comes back with `event: null`,
- * so it is never counted as backing a state row.
+ * so it is never counted as backing a state row. A frame counts as backing only
+ * when the writer's chain vouches for it: its sequence continues the previous
+ * frame, its prev_record_hash matches the previous record_hash, and its
+ * record_hash matches the canonical frame bytes. Once a frame breaks the chain,
+ * every later frame is rejected too because the chain can no longer be trusted.
  *
  * @param {string} loopType - The loop type, research or review.
  * @param {string} lineageDir - The lineage directory.
@@ -2311,9 +2327,36 @@ function readLineageLedgerEvents(loopType, lineageDir) {
   } catch {
     return [];
   }
+  let previousSequence = 0;
+  let previousHash = GENESIS_RECORD_HASH;
+  let chainIntact = true;
   return names.map((name) => {
+    let frame;
     try {
-      const frame = JSON.parse(fs.readFileSync(path.join(framesDir, name), 'utf8'));
+      frame = JSON.parse(fs.readFileSync(path.join(framesDir, name), 'utf8'));
+    } catch {
+      chainIntact = false;
+      return { name, event: null };
+    }
+    if (chainIntact) {
+      const hashInput = { ...frame };
+      delete hashInput.record_hash;
+      const recomputedHash = createHash('sha256')
+        .update(canonicalFrameJson(hashInput), 'utf8')
+        .digest('hex');
+      if (
+        frame.sequence !== previousSequence + 1
+        || frame.prev_record_hash !== previousHash
+        || frame.record_hash !== recomputedHash
+      ) {
+        chainIntact = false;
+      } else {
+        previousSequence = frame.sequence;
+        previousHash = frame.record_hash;
+      }
+    }
+    if (!chainIntact) return { name, event: null };
+    try {
       const event = JSON.parse(Buffer.from(frame.canonical_event_bytes, 'base64').toString('utf8'));
       return { name, event: isRecord(event) ? event : null };
     } catch {
@@ -6416,6 +6459,12 @@ async function main() {
             copyBackIfNewer(vibeSeed.runHome, vibeSeed.poolHome);
           } catch (error) {
             process.stderr.write(`[fanout-run] ${lineage.label}: vibe sign-in not copied back to its pool: ${error.message}\n`);
+          }
+          // The run home sits inside the lineage folder, which can be synced off the machine.
+          try {
+            clearVibeSignIn(vibeSeed.runHome);
+          } catch (error) {
+            process.stderr.write(`[fanout-run] ${lineage.label}: vibe sign-in not cleared from its lineage home: ${error.message}\n`);
           }
         }
       }

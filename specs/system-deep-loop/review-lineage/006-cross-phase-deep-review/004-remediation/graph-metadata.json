@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation",
+  "spec_folder": "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation",
+  "parent_id": "system-deep-loop/review-lineage/006-cross-phase-deep-review",
+  "children_ids": [
+    "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/001-deep-loop-runtime-fixes",
+    "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/002-bots-runtime-fixes",
+    "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/003-spec-kit-validator-fixes",
+    "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/004-handover-and-doc-drift-fixes"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "remediation phase parent spec"
+    ],
+    "key_topics": [
+      "remediation",
+      "phase",
+      "parent",
+      "spec",
+      "cross-phase",
+      "deep",
+      "review",
+      "review-synthesis",
+      "confirmed",
+      "six",
+      "nineteen",
+      "defects"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      ".skilled/bin/bots.cjs"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Every",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The cross-phase deep review (`../review-synthesis.md` §3) confirmed six P1 and nineteen P2 defects in work shipped on main since 2026-12-17",
+    "created_at": "2026-12-19T04:29:17Z",
+    "last_save_at": "2026-12-19T05:30:59.125Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md"
+    ],
+    "source_fingerprint": "sha256:c9e5a7d25fda80f944e5e8c47cfb420319ac065c7e6c19b8271e0b65362bc350",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d9342c1833a83509b870cd88a108345ef3195cee5d4fd8b9b4112b8d2544706b"
+    },
+    "last_active_child_id": "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/001-deep-loop-runtime-fixes",
+    "last_active_at": "2026-12-19T05:30:33.574Z"
+  }
+}

@@ -140,6 +140,19 @@ describe('resolve decisions', () => {
     expect(resolver.decide({ mode: 'loop', candidate: '', repoRoot: root }).decision).toBe('needs-folder');
   });
 
+  it('accepts a candidate under the legacy .opencode/specs/ root and refuses docs/ outside both roots', () => {
+    const root = makeRepo();
+    packet(root, '.opencode/specs/track/010-parent');
+    packet(root, '.opencode/specs/track/010-parent/001-build');
+    const accepted = resolver.decide({ mode: 'research', candidate: '.opencode/specs/track/010-parent', topic: 'legacy root', repoRoot: root });
+    expect(accepted.decision).toBe('create-child');
+    expect(accepted.runFolder).toBe('.opencode/specs/track/010-parent/002-research-legacy-root');
+    mkdirSync(join(root, 'docs', 'x'), { recursive: true });
+    const refused = resolver.decide({ mode: 'loop', candidate: 'docs/x', repoRoot: root });
+    expect(refused.decision).toBe('refuse');
+    expect(refused.reason).toContain('under specs/ or .opencode/specs/');
+  });
+
   it('keeps an older run in a plain packet resumable', () => {
     const root = makeRepo();
     packet(root, 'specs/track/004-plain', { 'research/deep-research-config.json': '{}' });

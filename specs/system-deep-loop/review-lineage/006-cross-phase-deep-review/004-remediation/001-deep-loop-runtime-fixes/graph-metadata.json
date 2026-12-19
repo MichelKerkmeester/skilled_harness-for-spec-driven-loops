@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/001-deep-loop-runtime-fixes",
+  "spec_folder": "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/001-deep-loop-runtime-fixes",
+  "parent_id": "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "deep loop runtime fixes",
+      "phase 1 deep loop runtime fixes",
+      "pooled vibe sign-in cleanup",
+      "deep loop runtime fixes plan",
+      "deep loop runtime fixes tasks",
+      "deep loop runtime fixes acceptance criteria",
+      "001-deep-loop-runtime-fixes operator decisions",
+      "deep loop runtime fixes implementation summary"
+    ],
+    "key_topics": [
+      "deep",
+      "loop",
+      "runtime",
+      "phase",
+      "pooled",
+      "vibe",
+      "sign-in",
+      "cleanup",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/vibe-account-home.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-account-state.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/phased-folder.cjs",
+      ".skilled/skills/system-deep-loop/runtime/tests/helpers/completed-lineage-state.cjs",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/vibe-account-home.vitest.ts"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "quota-failover-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "vibe-account-home.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/vibe-account-home.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "quota-account-state.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-account-state.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "phased-folder.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/phased-folder.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "completed-lineage-state.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/helpers/completed-lineage-state.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "vibe-account-home.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/vibe-account-home.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Targeted",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "A pooled Vibe fan-out lineage copies the pool's access and refresh token into `<lineage>/vibe-home/` and never removes it, so a live sign-in stays inside the cloud-synced checkout after the run",
+    "created_at": "2026-12-19T04:29:17Z",
+    "last_save_at": "2026-12-19T05:30:33.549Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3b87fcd282d2d303f83e6220461a7760ad4971d6db8e874a597829659b6daca8",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "32b985dd25152f9d0fba5ec7fbc75d41bb3bf5f886a4bdf09992e85c8de1dc4a",
+      "plan.md": "8d308e2dbd4723abde96f33cc0cf05572838113827f849121b67d4905af2aa7e",
+      "tasks.md": "9a94176238ce3c2483cdb0b9eec87913909d3b49782336865e54be42bba82c6c",
+      "decision-record.md": "d39fa789decb8585a141db24da71438099192b589672792cfd93ca46e6389152",
+      "implementation-summary.md": "1567cd60781434337639c44713f9f51e122bc5826304d793aac84d5a943369f3"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

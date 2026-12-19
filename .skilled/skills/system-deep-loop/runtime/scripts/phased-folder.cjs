@@ -196,11 +196,14 @@ function toRelative(repoRoot, absPath) {
  * @returns {{ abs: string } | { error: string }} Absolute path or the refusal reason
  */
 function locateCandidate(repoRoot, candidate) {
-  const specsRoot = path.join(repoRoot, 'specs');
+  const specsRoots = [path.join(repoRoot, 'specs'), path.join(repoRoot, '.opencode', 'specs')];
   const abs = path.resolve(repoRoot, candidate.replace(/\/+$/, ''));
-  const rel = path.relative(specsRoot, abs);
-  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
-    return { error: `${candidate} is not a folder under specs/; name a track, a phase parent or a phase child there` };
+  const inside = specsRoots.some((root) => {
+    const rel = path.relative(root, abs);
+    return Boolean(rel) && !rel.startsWith('..') && !path.isAbsolute(rel);
+  });
+  if (!inside) {
+    return { error: `${candidate} is not a folder under specs/ or .opencode/specs/; name a track, a phase parent or a phase child there` };
   }
   return { abs };
 }

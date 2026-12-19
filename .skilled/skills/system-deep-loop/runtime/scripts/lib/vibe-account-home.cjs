@@ -9,6 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { acquireWriterLock } = require('./cli-guards.cjs');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -126,10 +127,32 @@ function seedVibeHome(poolHome, runHome) {
 function copyBackIfNewer(runHome, poolHome) {
   const runExpiry = tokenExpiresAt(runHome);
   if (runExpiry === null) return false;
-  const poolExpiry = tokenExpiresAt(poolHome);
-  if (poolExpiry !== null && runExpiry <= poolExpiry) return false;
-  writeFileAtomic(path.join(poolHome, VIBE_TOKEN_FILE), fs.readFileSync(path.join(runHome, VIBE_TOKEN_FILE)), 0o600);
-  return true;
+  // The lock helper creates missing folders, so a pool home removed mid-run would come
+  // back empty and take the sign-in silently; a missing home is an error instead.
+  if (!fs.existsSync(poolHome)) throw new Error(`pool home ${poolHome} no longer exists`);
+  // Parallel lineages share one pool home, and the newest refresh token must win, so
+  // the pool read, compare and write run under one lock.
+  const release = acquireWriterLock(path.join(poolHome, '.copy-back.lock'));
+  try {
+    const poolExpiry = tokenExpiresAt(poolHome);
+    if (poolExpiry !== null && runExpiry <= poolExpiry) return false;
+    writeFileAtomic(path.join(poolHome, VIBE_TOKEN_FILE), fs.readFileSync(path.join(runHome, VIBE_TOKEN_FILE)), 0o600);
+    return true;
+  } finally {
+    release();
+  }
+}
+
+/**
+ * Remove the copied sign-in from a run's Vibe home. The run home sits inside the lineage
+ * folder, which can be synced off the machine, and every attempt seeds the sign-in again,
+ * so nothing later needs it.
+ *
+ * @param {string} runHome - The run's Vibe home.
+ */
+function clearVibeSignIn(runHome) {
+  fs.rmSync(path.join(runHome, VIBE_TOKEN_FILE), { force: true });
+  fs.rmSync(path.join(runHome, VIBE_AUTH_FILE), { force: true });
 }
 
 /**
@@ -155,6 +178,7 @@ module.exports = {
   VIBE_POOL_ENV,
   VIBE_SHELL_KEY,
   VIBE_TOKEN_FILE,
+  clearVibeSignIn,
   copyBackIfNewer,
   pooledVibeEnv,
   seedVibeHome,

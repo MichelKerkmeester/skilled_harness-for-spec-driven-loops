@@ -25,7 +25,7 @@ const DEFAULT_QUOTA_STATE_FILE = path.join('.local', 'share', 'opencode-pools', 
 const DEFAULT_HOLD_MS = 6 * 60 * 60 * 1000;
 // A monthly limit can print a reset weeks out; a longer reading is a misread.
 const MAX_HOLD_MS = 40 * 24 * 60 * 60 * 1000;
-const RESET_IN_UNIT_MS = Object.freeze({ d: 86_400_000, h: 3_600_000, m: 60_000, s: 1000 });
+const RESET_IN_UNIT_MS = Object.freeze({ d: 86_400_000, h: 3_600_000, m: 60_000, s: 1000, ms: 1 });
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. HELPERS
@@ -85,11 +85,16 @@ function resolveQuotaStateFile(env = process.env) {
  *   falls past the 40-day misread cap.
  */
 function parseResetInMs(text, nowMs) {
-  const match = String(text || '').match(/resets?\s+in\s+((?:\d+\s*[dhms]\s*)+)/i);
+  // The millisecond spellings ("ms", "msec", "milliseconds") are tried before the
+  // one-letter units, or their leading "m" would read as minutes. The rest of a
+  // spelled-out word ("5 minutes", "2 hours") is consumed after its first letter.
+  const match = String(text || '').match(/resets?\s+in\s+((?:\d+\s*(?:ms(?![a-z])|msecs?(?![a-z])|millis[a-z]*|[dhms])[a-z]*\s*)+)/i);
   if (!match) return null;
   let totalMs = 0;
-  for (const [, amount, unit] of match[1].matchAll(/(\d+)\s*([dhms])/gi)) {
-    totalMs += Number(amount) * RESET_IN_UNIT_MS[unit.toLowerCase()];
+  for (const [, amount, unit] of match[1].matchAll(/(\d+)\s*(ms(?![a-z])|msecs?(?![a-z])|millis[a-z]*|[dhms])[a-z]*/gi)) {
+    const word = unit.toLowerCase();
+    const key = word.length > 1 ? 'ms' : word;
+    totalMs += Number(amount) * RESET_IN_UNIT_MS[key];
   }
   if (totalMs <= 0 || totalMs > MAX_HOLD_MS) return null;
   return nowMs + totalMs;

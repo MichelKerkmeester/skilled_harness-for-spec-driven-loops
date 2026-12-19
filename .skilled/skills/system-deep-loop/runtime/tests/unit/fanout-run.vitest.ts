@@ -6367,6 +6367,8 @@ describe('fanout-run.cjs — quota pool reroute', () => {
     const homeB = makeTempDir('fanout-run-vibe-pool-b-');
     writeFileSync(join(homeA, 'oidc_tokens.json'), tokenFile('acct-a', 1000), { mode: 0o600 });
     writeFileSync(join(homeB, 'oidc_tokens.json'), tokenFile('acct-b', 1000), { mode: 0o600 });
+    writeFileSync(join(homeA, 'auth_mechanism.json'), '{"mechanism":"oidc","ignore_shell_api_key":true}', { mode: 0o600 });
+    writeFileSync(join(homeB, 'auth_mechanism.json'), '{"mechanism":"oidc","ignore_shell_api_key":true}', { mode: 0o600 });
     const refreshedB = tokenFile('acct-b', 2000).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
     const binDir = makeTempDir('fanout-run-vibe-pool-bin-');
     writeFileSync(join(binDir, 'vibe'), [
@@ -6431,6 +6433,10 @@ describe('fanout-run.cjs — quota pool reroute', () => {
     const poolB = JSON.parse(readFileSync(join(homeB, 'oidc_tokens.json'), 'utf8')) as { entries: Record<string, string> };
     expect(JSON.parse(poolB.entries['cli-oidc:v1:tokens'])).toMatchObject({ account: 'acct-b', expires_at: 2000 });
     expect(readFileSync(join(homeA, 'oidc_tokens.json'), 'utf8')).toBe(tokenFile('acct-a', 1000));
+    // The lineage's own home keeps no copy of the sign-in, which could sync off the machine.
+    const lineageVibeHome = join(baseDir, 'lineages', 'vibe-seat', 'vibe-home');
+    expect(existsSync(join(lineageVibeHome, 'oidc_tokens.json'))).toBe(false);
+    expect(existsSync(join(lineageVibeHome, 'auth_mechanism.json'))).toBe(false);
   });
 
   it('never reads the first attempt\'s usage-limit record as the rerouted attempt\'s refusal', async () => {
