@@ -110,6 +110,22 @@ fn local_seconds(at: EpochMs, offset: fn(EpochMs) -> i64) -> i64 {
     at.div_euclid(1_000).saturating_add(offset(at))
 }
 
+/// The local hour and minute of a timestamp, on the clock the operator lives by, or `??:??` when
+/// it does not parse, so a time column keeps its width whatever the read carried.
+pub fn local_clock(at: &str, offset: fn(EpochMs) -> i64) -> String {
+    match parse_utc(at) {
+        Some(at) => {
+            let second_of_day = local_seconds(at, offset).rem_euclid(86_400);
+            format!(
+                "{:02}:{:02}",
+                second_of_day / 3_600,
+                (second_of_day % 3_600) / 60
+            )
+        }
+        None => "??:??".to_string(),
+    }
+}
+
 /// The year, month and day a count of days since the epoch falls on.
 ///
 /// The calendar repeats every 400 years, so a day count becomes a date by arithmetic alone and no
@@ -158,6 +174,22 @@ pub fn short_date(now: EpochMs, at: EpochMs, offset: fn(EpochMs) -> i64) -> Stri
         format!("{day_of_month} {} {clock}", MONTHS[month - 1])
     } else {
         format!("{day_of_month} {} {year} {clock}", MONTHS[month - 1])
+    }
+}
+
+/// The date a day number in the operator's own zone reads by, with the year where it differs from
+/// now's year.
+///
+/// A day heading names its day as a date rather than a count of days ago, so a page read days
+/// later still says which day its turns belong to. The day number is the one the operator's own
+/// calendar counts, so the date is read straight off it with no clock part that could go stale.
+pub fn day_date(now: EpochMs, day: i64, offset: fn(EpochMs) -> i64) -> String {
+    let (year, month, day_of_month) = civil(day);
+    let (now_year, _, _) = civil(local_seconds(now, offset).div_euclid(86_400));
+    if year == now_year {
+        format!("{day_of_month} {}", MONTHS[month - 1])
+    } else {
+        format!("{day_of_month} {} {year}", MONTHS[month - 1])
     }
 }
 

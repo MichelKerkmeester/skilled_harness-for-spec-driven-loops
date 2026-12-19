@@ -7,7 +7,7 @@
 
 
 
-
+   Today
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -27,6 +27,7 @@
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 7:3-7 fg=Reset bg=Reset mod=BOLD
 style 9:3-76 fg=Red bg=Reset mod=BOLD
 style 10:3-4 fg=Red bg=Reset mod=BOLD
 style 10:5-14 fg=Reset bg=Reset mod=DIM
@@ -84,7 +85,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────────────────────────────────────────────┐
    │ hello asks                                                                                      Expires in 23h │
@@ -104,6 +105,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 23:3-7 fg=Reset bg=Reset mod=BOLD
 style 25:3-116 fg=Red bg=Reset mod=BOLD
 style 26:3-4 fg=Red bg=Reset mod=BOLD
 style 26:5-14 fg=Reset bg=Reset mod=DIM
@@ -140,7 +142,7 @@ style 39:11-15 fg=Reset bg=Reset mod=BOLD
 === panel: the decision prompt 80x12 color
  BOTS
 ──  hello ×  ───────────────────────────────────────────────────────────────────
-
+     ↑ 3 lines above · PgUp
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────┐
    │ Ship the release?                                                      │
@@ -174,7 +176,7 @@ style 11:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -194,6 +196,7 @@ style 11:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 7:3-7 fg=Reset bg=Reset mod=BOLD
 style 9:3-76 fg=Reset bg=Reset mod=BOLD
 style 10:3-4 fg=Reset bg=Reset mod=BOLD
 style 10:5-14 fg=Reset bg=Reset mod=DIM
@@ -231,7 +234,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    +- DECISION  1 of 1 -----------------------------------------------------+
    | hello asks                                              Expires in 23h |
@@ -251,6 +254,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 7:3-7 fg=Reset bg=Reset mod=BOLD
 style 9:3-76 fg=Red bg=Reset mod=BOLD
 style 10:3-4 fg=Red bg=Reset mod=BOLD
 style 10:5-14 fg=Reset bg=Reset mod=DIM
@@ -291,7 +295,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ QUESTION  1 of 1 ─────────────────────────────────────────────────────┐
    │ digest asks                                             Expires in 23h │
@@ -312,6 +316,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-12 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 6:3-7 fg=Reset bg=Reset mod=BOLD
 style 8:3-76 fg=Red bg=Reset mod=BOLD
 style 9:3-4 fg=Red bg=Reset mod=BOLD
 style 9:5-15 fg=Reset bg=Reset mod=DIM
@@ -371,7 +376,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ QUESTION  1 of 1 ─────────────────────────────────────────────────────────────────────────────────────────────┐
    │ digest asks                                                                                     Expires in 23h │
@@ -392,6 +397,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:3-12 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 22:3-7 fg=Reset bg=Reset mod=BOLD
 style 24:3-116 fg=Red bg=Reset mod=BOLD
 style 25:3-4 fg=Red bg=Reset mod=BOLD
 style 25:5-15 fg=Reset bg=Reset mod=DIM
@@ -431,7 +437,7 @@ style 39:11-15 fg=Reset bg=Reset mod=BOLD
 === panel: the choice prompt 80x12 color
  BOTS
 ──  digest ×  ──────────────────────────────────────────────────────────────────
-
+     ↑ 3 lines above · PgUp
 
    ┌─ QUESTION  1 of 1 ─────────────────────────────────────────────────────┐
    │ Which channel?                                                         │
@@ -464,7 +470,7 @@ style 11:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ QUESTION  1 of 1 ─────────────────────────────────────────────────────┐
    │ digest asks                                             Expires in 23h │
@@ -485,6 +491,7 @@ style 11:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:3-12 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 6:3-7 fg=Reset bg=Reset mod=BOLD
 style 8:3-76 fg=Reset bg=Reset mod=BOLD
 style 9:3-4 fg=Reset bg=Reset mod=BOLD
 style 9:5-15 fg=Reset bg=Reset mod=DIM
@@ -524,7 +531,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    +- QUESTION  1 of 1 -----------------------------------------------------+
    | digest asks                                             Expires in 23h |
@@ -545,6 +552,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-12 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 6:3-7 fg=Reset bg=Reset mod=BOLD
 style 8:3-76 fg=Red bg=Reset mod=BOLD
 style 9:3-4 fg=Red bg=Reset mod=BOLD
 style 9:5-15 fg=Reset bg=Reset mod=DIM
@@ -588,7 +596,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -609,6 +617,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 6:3-7 fg=Reset bg=Reset mod=BOLD
 style 8:3-76 fg=Red bg=Reset mod=BOLD
 style 9:3-4 fg=Red bg=Reset mod=BOLD
 style 9:5-14 fg=Reset bg=Reset mod=DIM
@@ -667,7 +676,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────────────────────────────────────────────┐
    │ hello asks                                                                                      Expires in 23h │
@@ -688,6 +697,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 22:3-7 fg=Reset bg=Reset mod=BOLD
 style 24:3-116 fg=Red bg=Reset mod=BOLD
 style 25:3-4 fg=Red bg=Reset mod=BOLD
 style 25:5-14 fg=Reset bg=Reset mod=DIM
@@ -726,7 +736,7 @@ style 39:11-15 fg=Reset bg=Reset mod=BOLD
 === panel: the typed answer 80x12 color
  BOTS
 ──  hello ×  ───────────────────────────────────────────────────────────────────
-   ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────┐
+     ↑ 4 lines above · PgUp
    │ Ship the release?                                                      │
    │   3  Type an answer                                                    │
    │ Enter    Review answer                                                 │
@@ -740,7 +750,6 @@ style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 1:3-11 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:12-79 fg=DarkGray bg=Reset mod=DIM
-style 2:3-76 fg=Red bg=Reset mod=BOLD
 style 3:3-4 fg=Red bg=Reset mod=BOLD
 style 3:5-21 fg=Reset bg=Reset mod=BOLD
 style 3:75-76 fg=Red bg=Reset mod=BOLD
@@ -765,7 +774,7 @@ style 11:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -786,6 +795,7 @@ style 11:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 6:3-7 fg=Reset bg=Reset mod=BOLD
 style 8:3-76 fg=Reset bg=Reset mod=BOLD
 style 9:3-4 fg=Reset bg=Reset mod=BOLD
 style 9:5-14 fg=Reset bg=Reset mod=DIM
@@ -825,7 +835,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    +- DECISION  1 of 1 -----------------------------------------------------+
    | hello asks                                              Expires in 23h |
@@ -846,6 +856,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 6:3-7 fg=Reset bg=Reset mod=BOLD
 style 8:3-76 fg=Red bg=Reset mod=BOLD
 style 9:3-4 fg=Red bg=Reset mod=BOLD
 style 9:5-14 fg=Reset bg=Reset mod=DIM
@@ -889,7 +900,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ DECISION ─────────────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -909,6 +920,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 7:3-7 fg=Reset bg=Reset mod=BOLD
 style 9:3-76 fg=Red bg=Reset mod=BOLD
 style 10:3-4 fg=Red bg=Reset mod=BOLD
 style 10:5-14 fg=Reset bg=Reset mod=DIM
@@ -966,7 +978,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ DECISION ─────────────────────────────────────────────────────────────────────────────────────────────────────┐
    │ hello asks                                                                                      Expires in 23h │
@@ -986,6 +998,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 23:3-7 fg=Reset bg=Reset mod=BOLD
 style 25:3-116 fg=Red bg=Reset mod=BOLD
 style 26:3-4 fg=Red bg=Reset mod=BOLD
 style 26:5-14 fg=Reset bg=Reset mod=DIM
@@ -1022,7 +1035,7 @@ style 39:11-13 fg=Reset bg=Reset mod=BOLD
 === panel: a sending answer 80x12 color
  BOTS
 ──  hello ×  ───────────────────────────────────────────────────────────────────
-
+     ↑ 3 lines above · PgUp
 
    ┌─ DECISION ─────────────────────────────────────────────────────────────┐
    │ Ship the release?                                                      │
@@ -1056,7 +1069,7 @@ style 11:11-13 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ DECISION ─────────────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -1076,6 +1089,7 @@ style 11:11-13 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 7:3-7 fg=Reset bg=Reset mod=BOLD
 style 9:3-76 fg=Reset bg=Reset mod=BOLD
 style 10:3-4 fg=Reset bg=Reset mod=BOLD
 style 10:5-14 fg=Reset bg=Reset mod=DIM
@@ -1113,7 +1127,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    +- DECISION -------------------------------------------------------------+
    | hello asks                                              Expires in 23h |
@@ -1133,6 +1147,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 7:3-7 fg=Reset bg=Reset mod=BOLD
 style 9:3-76 fg=Red bg=Reset mod=BOLD
 style 10:3-4 fg=Red bg=Reset mod=BOLD
 style 10:5-14 fg=Reset bg=Reset mod=DIM
@@ -1174,7 +1189,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -1194,6 +1209,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 7:3-7 fg=Reset bg=Reset mod=BOLD
 style 9:3-76 fg=Red bg=Reset mod=BOLD
 style 10:3-4 fg=Red bg=Reset mod=BOLD
 style 10:5-14 fg=Reset bg=Reset mod=DIM
@@ -1252,7 +1268,7 @@ style 23:52-52 fg=Red bg=Reset mod=NONE
 
 
 
-
+   Today
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────────────────────────────────────────────┐
    │ hello asks                                                                                      Expires in 23h │
@@ -1272,6 +1288,7 @@ style 23:52-52 fg=Red bg=Reset mod=NONE
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 23:3-7 fg=Reset bg=Reset mod=BOLD
 style 25:3-116 fg=Red bg=Reset mod=BOLD
 style 26:3-4 fg=Red bg=Reset mod=BOLD
 style 26:5-14 fg=Reset bg=Reset mod=DIM
@@ -1309,7 +1326,7 @@ style 39:92-92 fg=Red bg=Reset mod=NONE
 === panel: a refused answer 80x12 color
  BOTS
 ──  hello ×  ───────────────────────────────────────────────────────────────────
-
+     ↑ 3 lines above · PgUp
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────┐
    │ Ship the release?                                                      │
@@ -1344,7 +1361,7 @@ style 11:52-52 fg=Red bg=Reset mod=NONE
 
 
 
-
+   Today
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -1364,6 +1381,7 @@ style 11:52-52 fg=Red bg=Reset mod=NONE
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 7:3-7 fg=Reset bg=Reset mod=BOLD
 style 9:3-76 fg=Reset bg=Reset mod=BOLD
 style 10:3-4 fg=Reset bg=Reset mod=BOLD
 style 10:5-14 fg=Reset bg=Reset mod=DIM
@@ -1401,7 +1419,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    +- DECISION  1 of 1 -----------------------------------------------------+
    | hello asks                                              Expires in 23h |
@@ -1421,6 +1439,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 7:3-7 fg=Reset bg=Reset mod=BOLD
 style 9:3-76 fg=Red bg=Reset mod=BOLD
 style 10:3-4 fg=Red bg=Reset mod=BOLD
 style 10:5-14 fg=Reset bg=Reset mod=DIM
@@ -1465,7 +1484,7 @@ style 23:52-52 fg=Red bg=Reset mod=NONE
 
 
 
-
+   Today
 
    ┌─ DECISION ─────────────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -1483,6 +1502,7 @@ style 23:52-52 fg=Red bg=Reset mod=NONE
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 9:3-7 fg=Reset bg=Reset mod=BOLD
 style 11:3-76 fg=Red bg=Reset mod=BOLD
 style 12:3-4 fg=Red bg=Reset mod=BOLD
 style 12:5-14 fg=Reset bg=Reset mod=DIM
@@ -1536,7 +1556,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ DECISION ─────────────────────────────────────────────────────────────────────────────────────────────────────┐
    │ hello asks                                                                                      Expires in 23h │
@@ -1554,6 +1574,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 25:3-7 fg=Reset bg=Reset mod=BOLD
 style 27:3-116 fg=Red bg=Reset mod=BOLD
 style 28:3-4 fg=Red bg=Reset mod=BOLD
 style 28:5-14 fg=Reset bg=Reset mod=DIM
@@ -1584,12 +1605,12 @@ style 39:11-13 fg=Reset bg=Reset mod=BOLD
 === panel: a gone answer 80x12 color
  BOTS
 ──  hello ×  ───────────────────────────────────────────────────────────────────
+     ↑ 3 lines above · PgUp
 
    ┌─ DECISION ─────────────────────────────────────────────────────────────┐
    │ Ship the release?                                                      │
    │ none                                                                   │
-   │ Answered elsewhere · Esc leaves the card                               │
-   └────────────────────────────────────────────────────────────────────────┘
+     ↓ 2 more lines · Ctrl+O read all
 
    Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
@@ -1598,17 +1619,13 @@ style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 1:3-11 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:12-79 fg=DarkGray bg=Reset mod=DIM
-style 3:3-76 fg=Red bg=Reset mod=BOLD
-style 4:3-4 fg=Red bg=Reset mod=BOLD
-style 4:5-21 fg=Reset bg=Reset mod=BOLD
-style 4:75-76 fg=Red bg=Reset mod=BOLD
+style 4:3-76 fg=Red bg=Reset mod=BOLD
 style 5:3-4 fg=Red bg=Reset mod=BOLD
-style 5:5-8 fg=Reset bg=Reset mod=DIM
+style 5:5-21 fg=Reset bg=Reset mod=BOLD
 style 5:75-76 fg=Red bg=Reset mod=BOLD
 style 6:3-4 fg=Red bg=Reset mod=BOLD
-style 6:5-44 fg=Reset bg=Reset mod=DIM
+style 6:5-8 fg=Reset bg=Reset mod=DIM
 style 6:75-76 fg=Red bg=Reset mod=BOLD
-style 7:3-76 fg=Red bg=Reset mod=BOLD
 style 9:3-39 fg=Reset bg=Reset mod=DIM
 style 10:0-79 fg=DarkGray bg=Reset mod=DIM
 style 11:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -1624,7 +1641,7 @@ style 11:11-13 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ DECISION ─────────────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -1642,6 +1659,7 @@ style 11:11-13 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 9:3-7 fg=Reset bg=Reset mod=BOLD
 style 11:3-76 fg=Reset bg=Reset mod=BOLD
 style 12:3-4 fg=Reset bg=Reset mod=BOLD
 style 12:5-14 fg=Reset bg=Reset mod=DIM
@@ -1676,7 +1694,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    +- DECISION -------------------------------------------------------------+
    | hello asks                                              Expires in 23h |
@@ -1694,6 +1712,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 9:3-7 fg=Reset bg=Reset mod=BOLD
 style 11:3-76 fg=Red bg=Reset mod=BOLD
 style 12:3-4 fg=Red bg=Reset mod=BOLD
 style 12:5-14 fg=Reset bg=Reset mod=DIM
@@ -1728,7 +1747,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -1749,6 +1768,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 6:3-7 fg=Reset bg=Reset mod=BOLD
 style 8:3-76 fg=Red bg=Reset mod=BOLD
 style 9:3-4 fg=Red bg=Reset mod=BOLD
 style 9:5-14 fg=Reset bg=Reset mod=DIM
@@ -1808,7 +1828,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────────────────────────────────────────────┐
    │ hello asks                                                                                      Expires in 23h │
@@ -1829,6 +1849,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 22:3-7 fg=Reset bg=Reset mod=BOLD
 style 24:3-116 fg=Red bg=Reset mod=BOLD
 style 25:3-4 fg=Red bg=Reset mod=BOLD
 style 25:5-14 fg=Reset bg=Reset mod=DIM
@@ -1868,7 +1889,7 @@ style 39:11-15 fg=Reset bg=Reset mod=BOLD
 === panel: an item with a grant 80x12 color
  BOTS
 ──  hello ×  ───────────────────────────────────────────────────────────────────
-
+     ↑ 3 lines above · PgUp
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────┐
    │ Ship the release?                                                      │
@@ -1901,7 +1922,7 @@ style 11:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -1922,6 +1943,7 @@ style 11:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 6:3-7 fg=Reset bg=Reset mod=BOLD
 style 8:3-76 fg=Reset bg=Reset mod=BOLD
 style 9:3-4 fg=Reset bg=Reset mod=BOLD
 style 9:5-14 fg=Reset bg=Reset mod=DIM
@@ -1961,7 +1983,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    +- DECISION  1 of 1 -----------------------------------------------------+
    | hello asks                                              Expires in 23h |
@@ -1982,6 +2004,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 6:3-7 fg=Reset bg=Reset mod=BOLD
 style 8:3-76 fg=Red bg=Reset mod=BOLD
 style 9:3-4 fg=Red bg=Reset mod=BOLD
 style 9:5-14 fg=Reset bg=Reset mod=DIM
@@ -2024,7 +2047,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
     hello ×
 
 
-
+   Today
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -2046,6 +2069,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 5:3-7 fg=Reset bg=Reset mod=BOLD
 style 7:3-76 fg=Red bg=Reset mod=BOLD
 style 8:3-4 fg=Red bg=Reset mod=BOLD
 style 8:5-14 fg=Reset bg=Reset mod=DIM
@@ -2106,7 +2130,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────────────────────────────────────────────┐
    │ hello asks                                                                                      Expires in 23h │
@@ -2128,6 +2152,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 21:3-7 fg=Reset bg=Reset mod=BOLD
 style 23:3-116 fg=Red bg=Reset mod=BOLD
 style 24:3-4 fg=Red bg=Reset mod=BOLD
 style 24:5-14 fg=Reset bg=Reset mod=DIM
@@ -2169,7 +2194,7 @@ style 39:11-15 fg=Reset bg=Reset mod=BOLD
 === panel: the grant confirm line 80x12 color
  BOTS
 ──  hello ×  ───────────────────────────────────────────────────────────────────
-
+     ↑ 3 lines above · PgUp
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────┐
    │ Ship the release?                                                      │
@@ -2201,7 +2226,7 @@ style 11:11-15 fg=Reset bg=Reset mod=BOLD
     hello ×
 
 
-
+   Today
 
    ┌─ DECISION  1 of 1 ─────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -2223,6 +2248,7 @@ style 11:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 5:3-7 fg=Reset bg=Reset mod=BOLD
 style 7:3-76 fg=Reset bg=Reset mod=BOLD
 style 8:3-4 fg=Reset bg=Reset mod=BOLD
 style 8:5-14 fg=Reset bg=Reset mod=DIM
@@ -2264,7 +2290,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
     hello x
 
 
-
+   Today
 
    +- DECISION  1 of 1 -----------------------------------------------------+
    | hello asks                                              Expires in 23h |
@@ -2286,6 +2312,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 5:3-7 fg=Reset bg=Reset mod=BOLD
 style 7:3-76 fg=Red bg=Reset mod=BOLD
 style 8:3-4 fg=Red bg=Reset mod=BOLD
 style 8:5-14 fg=Reset bg=Reset mod=DIM
@@ -2328,7 +2355,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
     hello ×
-
+     ↑ 3 lines above · PgUp
 
    ┌─ QUESTION  1 of 1 ─────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -2408,7 +2435,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 
 
-
+   Today
 
    ┌─ QUESTION  1 of 1 ─────────────────────────────────────────────────────────────────────────────────────────────┐
    │ hello asks                                                                                      Expires in 23h │
@@ -2442,6 +2469,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 9:3-7 fg=Reset bg=Reset mod=BOLD
 style 11:3-116 fg=Red bg=Reset mod=BOLD
 style 12:3-4 fg=Red bg=Reset mod=BOLD
 style 12:5-14 fg=Reset bg=Reset mod=DIM
@@ -2520,7 +2548,7 @@ style 39:11-15 fg=Reset bg=Reset mod=BOLD
 === panel: a long question scrolled 80x12 color
  BOTS
 ──  hello ×  ───────────────────────────────────────────────────────────────────
-     ↑ 5 lines above · PgUp
+     ↑ 8 lines above · PgUp
 
    │ word40 word41 word42 word43 word44 word45 word46 word47 word48 word49  │
    │ word50 word51 word52 word53 word54 word55 word56 word57                │
@@ -2549,7 +2577,7 @@ style 11:11-15 fg=Reset bg=Reset mod=BOLD
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
     hello ×
-
+     ↑ 3 lines above · PgUp
 
    ┌─ QUESTION  1 of 1 ─────────────────────────────────────────────────────┐
    │ hello asks                                              Expires in 23h │
@@ -2615,7 +2643,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  BOTS
 --------------------------------------------------------------------------------
     hello x
-
+     ^ 3 lines above - PgUp
 
    +- QUESTION  1 of 1 -----------------------------------------------------+
    | hello asks                                              Expires in 23h |
@@ -2693,7 +2721,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
    ▸ IDLE  4             │
                          │
                          │
-                         │
+                         │   Today
                          │
                          │   ┌─ DECISION  1 of 1 ───────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
@@ -2723,6 +2751,7 @@ style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
+style 7:29-33 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-76 fg=Red bg=Reset mod=BOLD
@@ -2778,7 +2807,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
    ▸ IDLE  4             │
                          │
                          │
-                         │
+                         │   Today
                          │
                          │   ┌─ DECISION  1 of 1 ───────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
@@ -2806,6 +2835,7 @@ style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
 style 7:25-25 fg=Reset bg=Reset mod=DIM
+style 7:29-33 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 9:29-76 fg=Reset bg=Reset mod=BOLD
@@ -2857,7 +2887,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
    + IDLE  4             |
                          |
                          |
-                         |
+                         |   Today
                          |
                          |   +- DECISION  1 of 1 ---------------------------+
                          |   | hello asks                    Expires in 23h |
@@ -2887,6 +2917,7 @@ style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
+style 7:29-33 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-76 fg=Red bg=Reset mod=BOLD
@@ -2941,7 +2972,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  ────────────────────────┼
    ▸ IDLE  4             │
                          │
-                         │
+                         │   Today
                          │
                          │   ┌─ QUESTION  1 of 1 ───────────────────────────┐
                          │   │ digest asks                   Expires in 23h │
@@ -2971,6 +3002,7 @@ style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
+style 6:29-33 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:29-76 fg=Red bg=Reset mod=BOLD
@@ -3029,7 +3061,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  ────────────────────────┼
    ▸ IDLE  4             │
                          │
-                         │
+                         │   Today
                          │
                          │   ┌─ QUESTION  1 of 1 ───────────────────────────┐
                          │   │ digest asks                   Expires in 23h │
@@ -3057,6 +3089,7 @@ style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
+style 6:29-33 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=Reset bg=Reset mod=DIM
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 8:29-76 fg=Reset bg=Reset mod=BOLD
@@ -3111,7 +3144,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  ------------------------+
    + IDLE  4             |
                          |
-                         |
+                         |   Today
                          |
                          |   +- QUESTION  1 of 1 ---------------------------+
                          |   | digest asks                   Expires in 23h |
@@ -3141,6 +3174,7 @@ style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
+style 6:29-33 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:29-76 fg=Red bg=Reset mod=BOLD
@@ -3199,7 +3233,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  ────────────────────────┼
    ▸ IDLE  4             │
                          │
-                         │
+                         │   Today
                          │
                          │   ┌─ DECISION  1 of 1 ───────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
@@ -3229,6 +3263,7 @@ style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
+style 6:29-33 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:29-76 fg=Red bg=Reset mod=BOLD
@@ -3286,7 +3321,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  ────────────────────────┼
    ▸ IDLE  4             │
                          │
-                         │
+                         │   Today
                          │
                          │   ┌─ DECISION  1 of 1 ───────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
@@ -3314,6 +3349,7 @@ style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
+style 6:29-33 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=Reset bg=Reset mod=DIM
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 8:29-76 fg=Reset bg=Reset mod=BOLD
@@ -3368,7 +3404,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  ------------------------+
    + IDLE  4             |
                          |
-                         |
+                         |   Today
                          |
                          |   +- DECISION  1 of 1 ---------------------------+
                          |   | hello asks                    Expires in 23h |
@@ -3398,6 +3434,7 @@ style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
+style 6:29-33 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:29-76 fg=Red bg=Reset mod=BOLD
@@ -3456,7 +3493,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
    ▸ IDLE  4             │
                          │
                          │
-                         │
+                         │   Today
                          │
                          │   ┌─ DECISION ───────────────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
@@ -3486,6 +3523,7 @@ style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
+style 7:29-33 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-76 fg=Red bg=Reset mod=BOLD
@@ -3541,7 +3579,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
    ▸ IDLE  4             │
                          │
                          │
-                         │
+                         │   Today
                          │
                          │   ┌─ DECISION ───────────────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
@@ -3569,6 +3607,7 @@ style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
 style 7:25-25 fg=Reset bg=Reset mod=DIM
+style 7:29-33 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 9:29-76 fg=Reset bg=Reset mod=BOLD
@@ -3620,7 +3659,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
    + IDLE  4             |
                          |
                          |
-                         |
+                         |   Today
                          |
                          |   +- DECISION -----------------------------------+
                          |   | hello asks                    Expires in 23h |
@@ -3650,6 +3689,7 @@ style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
+style 7:29-33 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-76 fg=Red bg=Reset mod=BOLD
@@ -3705,7 +3745,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
    ▸ IDLE  4             │
                          │
                          │
-                         │
+                         │   Today
                          │
                          │   ┌─ DECISION  1 of 1 ───────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
@@ -3735,6 +3775,7 @@ style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
+style 7:29-33 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-76 fg=Red bg=Reset mod=BOLD
@@ -3791,7 +3832,7 @@ style 23:52-52 fg=Red bg=Reset mod=NONE
    ▸ IDLE  4             │
                          │
                          │
-                         │
+                         │   Today
                          │
                          │   ┌─ DECISION  1 of 1 ───────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
@@ -3819,6 +3860,7 @@ style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
 style 7:25-25 fg=Reset bg=Reset mod=DIM
+style 7:29-33 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 9:29-76 fg=Reset bg=Reset mod=BOLD
@@ -3870,7 +3912,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
    + IDLE  4             |
                          |
                          |
-                         |
+                         |   Today
                          |
                          |   +- DECISION  1 of 1 ---------------------------+
                          |   | hello asks                    Expires in 23h |
@@ -3900,6 +3942,7 @@ style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
+style 7:29-33 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-76 fg=Red bg=Reset mod=BOLD
@@ -3958,7 +4001,7 @@ style 23:52-52 fg=Red bg=Reset mod=NONE
                          │
                          │
                          │
-                         │
+                         │   24 Nov
                          │
                          │   ┌─ DECISION ───────────────────────────────────┐
                          │   │ archive asks                         expired │
@@ -3988,6 +4031,7 @@ style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
+style 9:29-34 fg=Reset bg=Reset mod=BOLD
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:29-76 fg=Red bg=Reset mod=BOLD
@@ -4037,7 +4081,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
                          │
                          │
                          │
-                         │
+                         │   24 Nov
                          │
                          │   ┌─ DECISION ───────────────────────────────────┐
                          │   │ archive asks                         expired │
@@ -4065,6 +4109,7 @@ style 6:25-25 fg=Reset bg=Reset mod=DIM
 style 7:25-25 fg=Reset bg=Reset mod=DIM
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
+style 9:29-34 fg=Reset bg=Reset mod=BOLD
 style 10:25-25 fg=Reset bg=Reset mod=DIM
 style 11:25-25 fg=Reset bg=Reset mod=DIM
 style 11:29-76 fg=Reset bg=Reset mod=BOLD
@@ -4111,7 +4156,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
                          |
                          |
                          |
-                         |
+                         |   24 Nov
                          |
                          |   +- DECISION -----------------------------------+
                          |   | archive asks                         expired |
@@ -4141,6 +4186,7 @@ style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
+style 9:29-34 fg=Reset bg=Reset mod=BOLD
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:29-76 fg=Red bg=Reset mod=BOLD
@@ -4186,7 +4232,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
    BOTS  4               │    hello ×
  ────────────────────────┼
    ▸ IDLE  4             │
-                         │
+                         │   Today
                          │
                          │   ┌─ DECISION  1 of 1 ───────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
@@ -4216,6 +4262,7 @@ style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
+style 5:29-33 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:29-76 fg=Red bg=Reset mod=BOLD
@@ -4277,7 +4324,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
    BOTS  4               │    hello ×
  ────────────────────────┼
    ▸ IDLE  4             │
-                         │
+                         │   Today
                          │
                          │   ┌─ DECISION  1 of 1 ───────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
@@ -4305,6 +4352,7 @@ style 3:1-25 fg=Reset bg=Reset mod=DIM
 style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
+style 5:29-33 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=Reset bg=Reset mod=DIM
 style 7:25-25 fg=Reset bg=Reset mod=DIM
 style 7:29-76 fg=Reset bg=Reset mod=BOLD
@@ -4362,7 +4410,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
    BOTS  4               |    hello x
  ------------------------+
    + IDLE  4             |
-                         |
+                         |   Today
                          |
                          |   +- DECISION  1 of 1 ---------------------------+
                          |   | hello asks                    Expires in 23h |
@@ -4392,6 +4440,7 @@ style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
+style 5:29-33 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:29-76 fg=Red bg=Reset mod=BOLD
@@ -4451,8 +4500,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  4               │    hello ×
- ────────────────────────┼
-   ▸ IDLE  4             │   ┌─ DECISION  1 of 1 ───────────────────────────┐
+ ────────────────────────┼     ↑ 3 lines above · PgUp
+   ▸ IDLE  4             │
+                         │   ┌─ DECISION  1 of 1 ───────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
                          │   │ Ship the release?                            │
                          │   │                                              │
@@ -4465,8 +4515,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
                          │   │ hello until 22:14?                           │
                          │   │                                              │
                          │   │ Enter confirms · Esc back · nothing is       │
-                         │   │ written yet                                  │
-                         │   └──────────────────────────────────────────────┘
+                         │     ↓ 2 more lines · Ctrl+O read all
                          │
                          │   ────────────────────────────────────────────────
                          │     Close the question to write to hello.
@@ -4482,41 +4531,39 @@ style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:29-76 fg=Red bg=Reset mod=BOLD
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:29-30 fg=Red bg=Reset mod=BOLD
-style 5:31-40 fg=Reset bg=Reset mod=DIM
-style 5:61-74 fg=DarkGray bg=Reset mod=NONE
-style 5:75-76 fg=Red bg=Reset mod=BOLD
+style 5:29-76 fg=Red bg=Reset mod=BOLD
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:29-30 fg=Red bg=Reset mod=BOLD
-style 6:31-47 fg=Reset bg=Reset mod=BOLD
+style 6:31-40 fg=Reset bg=Reset mod=DIM
+style 6:61-74 fg=DarkGray bg=Reset mod=NONE
 style 6:75-76 fg=Red bg=Reset mod=BOLD
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:29-30 fg=Red bg=Reset mod=BOLD
+style 7:31-47 fg=Reset bg=Reset mod=BOLD
 style 7:75-76 fg=Red bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:29-30 fg=Red bg=Reset mod=BOLD
-style 8:33-47 fg=Reset bg=Reset mod=DIM
 style 8:75-76 fg=Red bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-30 fg=Red bg=Reset mod=BOLD
-style 9:33-72 fg=Reset bg=Reset mod=DIM
+style 9:33-47 fg=Reset bg=Reset mod=DIM
 style 9:75-76 fg=Red bg=Reset mod=BOLD
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:29-30 fg=Red bg=Reset mod=BOLD
-style 10:31-52 fg=Reset bg=Reset mod=DIM
+style 10:33-72 fg=Reset bg=Reset mod=DIM
 style 10:75-76 fg=Red bg=Reset mod=BOLD
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:29-30 fg=Red bg=Reset mod=BOLD
-style 11:33-39 fg=Reset bg=Reset mod=DIM
+style 11:31-52 fg=Reset bg=Reset mod=DIM
 style 11:75-76 fg=Red bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:29-30 fg=Red bg=Reset mod=BOLD
-style 12:33-49 fg=Reset bg=Reset mod=DIM
+style 12:33-39 fg=Reset bg=Reset mod=DIM
 style 12:75-76 fg=Red bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:29-30 fg=Red bg=Reset mod=BOLD
+style 13:33-49 fg=Reset bg=Reset mod=DIM
 style 13:75-76 fg=Red bg=Reset mod=BOLD
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:29-30 fg=Red bg=Reset mod=BOLD
@@ -4526,14 +4573,12 @@ style 15:29-30 fg=Red bg=Reset mod=BOLD
 style 15:75-76 fg=Red bg=Reset mod=BOLD
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:29-30 fg=Red bg=Reset mod=BOLD
-style 16:31-68 fg=Reset bg=Reset mod=DIM
 style 16:75-76 fg=Red bg=Reset mod=BOLD
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:29-30 fg=Red bg=Reset mod=BOLD
-style 17:31-41 fg=Reset bg=Reset mod=DIM
+style 17:31-68 fg=Reset bg=Reset mod=DIM
 style 17:75-76 fg=Red bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
-style 18:29-76 fg=Red bg=Reset mod=BOLD
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM
@@ -4549,8 +4594,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  4               │    hello ×
- ────────────────────────┼
-   ▸ IDLE  4             │   ┌─ DECISION  1 of 1 ───────────────────────────┐
+ ────────────────────────┼     ↑ 3 lines above · PgUp
+   ▸ IDLE  4             │
+                         │   ┌─ DECISION  1 of 1 ───────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
                          │   │ Ship the release?                            │
                          │   │                                              │
@@ -4563,8 +4609,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
                          │   │ hello until 22:14?                           │
                          │   │                                              │
                          │   │ Enter confirms · Esc back · nothing is       │
-                         │   │ written yet                                  │
-                         │   └──────────────────────────────────────────────┘
+                         │     ↓ 2 more lines · Ctrl+O read all
                          │
                          │   ────────────────────────────────────────────────
                          │     Close the question to write to hello.
@@ -4578,39 +4623,37 @@ style 2:29-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-25 fg=Reset bg=Reset mod=DIM
 style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
-style 4:29-76 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
-style 5:29-30 fg=Reset bg=Reset mod=BOLD
-style 5:31-40 fg=Reset bg=Reset mod=DIM
-style 5:75-76 fg=Reset bg=Reset mod=BOLD
+style 5:29-76 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=Reset bg=Reset mod=DIM
-style 6:29-47 fg=Reset bg=Reset mod=BOLD
+style 6:29-30 fg=Reset bg=Reset mod=BOLD
+style 6:31-40 fg=Reset bg=Reset mod=DIM
 style 6:75-76 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=Reset bg=Reset mod=DIM
-style 7:29-30 fg=Reset bg=Reset mod=BOLD
+style 7:29-47 fg=Reset bg=Reset mod=BOLD
 style 7:75-76 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 8:29-30 fg=Reset bg=Reset mod=BOLD
-style 8:33-47 fg=Reset bg=Reset mod=DIM
 style 8:75-76 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 9:29-30 fg=Reset bg=Reset mod=BOLD
-style 9:33-72 fg=Reset bg=Reset mod=DIM
+style 9:33-47 fg=Reset bg=Reset mod=DIM
 style 9:75-76 fg=Reset bg=Reset mod=BOLD
 style 10:25-25 fg=Reset bg=Reset mod=DIM
 style 10:29-30 fg=Reset bg=Reset mod=BOLD
-style 10:31-52 fg=Reset bg=Reset mod=DIM
+style 10:33-72 fg=Reset bg=Reset mod=DIM
 style 10:75-76 fg=Reset bg=Reset mod=BOLD
 style 11:25-25 fg=Reset bg=Reset mod=DIM
 style 11:29-30 fg=Reset bg=Reset mod=BOLD
-style 11:33-39 fg=Reset bg=Reset mod=DIM
+style 11:31-52 fg=Reset bg=Reset mod=DIM
 style 11:75-76 fg=Reset bg=Reset mod=BOLD
 style 12:25-25 fg=Reset bg=Reset mod=DIM
 style 12:29-30 fg=Reset bg=Reset mod=BOLD
-style 12:33-49 fg=Reset bg=Reset mod=DIM
+style 12:33-39 fg=Reset bg=Reset mod=DIM
 style 12:75-76 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=Reset bg=Reset mod=DIM
 style 13:29-30 fg=Reset bg=Reset mod=BOLD
+style 13:33-49 fg=Reset bg=Reset mod=DIM
 style 13:75-76 fg=Reset bg=Reset mod=BOLD
 style 14:25-25 fg=Reset bg=Reset mod=DIM
 style 14:29-30 fg=Reset bg=Reset mod=BOLD
@@ -4620,14 +4663,12 @@ style 15:29-30 fg=Reset bg=Reset mod=BOLD
 style 15:75-76 fg=Reset bg=Reset mod=BOLD
 style 16:25-25 fg=Reset bg=Reset mod=DIM
 style 16:29-30 fg=Reset bg=Reset mod=BOLD
-style 16:31-68 fg=Reset bg=Reset mod=DIM
 style 16:75-76 fg=Reset bg=Reset mod=BOLD
 style 17:25-25 fg=Reset bg=Reset mod=DIM
 style 17:29-30 fg=Reset bg=Reset mod=BOLD
-style 17:31-41 fg=Reset bg=Reset mod=DIM
+style 17:31-68 fg=Reset bg=Reset mod=DIM
 style 17:75-76 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=Reset bg=Reset mod=DIM
-style 18:29-76 fg=Reset bg=Reset mod=BOLD
 style 19:25-25 fg=Reset bg=Reset mod=DIM
 style 20:25-25 fg=Reset bg=Reset mod=DIM
 style 20:29-76 fg=Reset bg=Reset mod=DIM
@@ -4642,8 +4683,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  BOTS
 --------------------------------------------------------------------------------
    BOTS  4               |    hello x
- ------------------------+
-   + IDLE  4             |   +- DECISION  1 of 1 ---------------------------+
+ ------------------------+     ^ 3 lines above - PgUp
+   + IDLE  4             |
+                         |   +- DECISION  1 of 1 ---------------------------+
                          |   | hello asks                    Expires in 23h |
                          |   | Ship the release?                            |
                          |   |                                              |
@@ -4656,8 +4698,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
                          |   | hello until 22:14?                           |
                          |   |                                              |
                          |   | Enter confirms - Esc back - nothing is       |
-                         |   | written yet                                  |
-                         |   +----------------------------------------------+
+                         |     v 2 more lines - Ctrl+O read all
                          |
                          |   ------------------------------------------------
                          |     Close the question to write to hello.
@@ -4673,41 +4714,39 @@ style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:29-76 fg=Red bg=Reset mod=BOLD
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:29-30 fg=Red bg=Reset mod=BOLD
-style 5:31-40 fg=Reset bg=Reset mod=DIM
-style 5:61-74 fg=DarkGray bg=Reset mod=NONE
-style 5:75-76 fg=Red bg=Reset mod=BOLD
+style 5:29-76 fg=Red bg=Reset mod=BOLD
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:29-30 fg=Red bg=Reset mod=BOLD
-style 6:31-47 fg=Reset bg=Reset mod=BOLD
+style 6:31-40 fg=Reset bg=Reset mod=DIM
+style 6:61-74 fg=DarkGray bg=Reset mod=NONE
 style 6:75-76 fg=Red bg=Reset mod=BOLD
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:29-30 fg=Red bg=Reset mod=BOLD
+style 7:31-47 fg=Reset bg=Reset mod=BOLD
 style 7:75-76 fg=Red bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:29-30 fg=Red bg=Reset mod=BOLD
-style 8:33-47 fg=Reset bg=Reset mod=DIM
 style 8:75-76 fg=Red bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-30 fg=Red bg=Reset mod=BOLD
-style 9:33-72 fg=Reset bg=Reset mod=DIM
+style 9:33-47 fg=Reset bg=Reset mod=DIM
 style 9:75-76 fg=Red bg=Reset mod=BOLD
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:29-30 fg=Red bg=Reset mod=BOLD
-style 10:31-52 fg=Reset bg=Reset mod=DIM
+style 10:33-72 fg=Reset bg=Reset mod=DIM
 style 10:75-76 fg=Red bg=Reset mod=BOLD
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:29-30 fg=Red bg=Reset mod=BOLD
-style 11:33-39 fg=Reset bg=Reset mod=DIM
+style 11:31-52 fg=Reset bg=Reset mod=DIM
 style 11:75-76 fg=Red bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:29-30 fg=Red bg=Reset mod=BOLD
-style 12:33-49 fg=Reset bg=Reset mod=DIM
+style 12:33-39 fg=Reset bg=Reset mod=DIM
 style 12:75-76 fg=Red bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:29-30 fg=Red bg=Reset mod=BOLD
+style 13:33-49 fg=Reset bg=Reset mod=DIM
 style 13:75-76 fg=Red bg=Reset mod=BOLD
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:29-30 fg=Red bg=Reset mod=BOLD
@@ -4717,14 +4756,12 @@ style 15:29-30 fg=Red bg=Reset mod=BOLD
 style 15:75-76 fg=Red bg=Reset mod=BOLD
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:29-30 fg=Red bg=Reset mod=BOLD
-style 16:31-68 fg=Reset bg=Reset mod=DIM
 style 16:75-76 fg=Red bg=Reset mod=BOLD
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:29-30 fg=Red bg=Reset mod=BOLD
-style 17:31-41 fg=Reset bg=Reset mod=DIM
+style 17:31-68 fg=Reset bg=Reset mod=DIM
 style 17:75-76 fg=Red bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
-style 18:29-76 fg=Red bg=Reset mod=BOLD
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM

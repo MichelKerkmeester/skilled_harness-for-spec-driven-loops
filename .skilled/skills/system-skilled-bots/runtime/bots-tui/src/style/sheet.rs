@@ -95,6 +95,7 @@ pub const SHEET: Sheet = Sheet {
         divider: role(Rule).dim16(),
         // A group heading is secondary and regular, so the names under it lead.
         group_heading: role(Dim),
+        day_heading: role(Dim).bold(),
         row: role(Text),
         row_meta: role(Faint),
         tile: role(Dim),
@@ -111,6 +112,7 @@ pub const SHEET: Sheet = Sheet {
         mark_recurring: role(Recurring),
         mark_unknown: role(Unknown),
         turn_text: role(Text),
+        turn_head: role(Text).bold(),
         turn_failed: role(Error),
         composer_frame: role(Rule).dim16(),
         // The operator's turn opens on a grey mark, its words white on the band.
@@ -322,7 +324,7 @@ mod tests {
     }
 
     /// Every role line of the sheet with its name, so a sweep cannot miss one.
-    fn every_role() -> [(&'static str, Role); 60] {
+    fn every_role() -> [(&'static str, Role); 62] {
         let Roles {
             app_title,
             flag_failed,
@@ -339,6 +341,7 @@ mod tests {
             pane_title,
             divider,
             group_heading,
+            day_heading,
             row,
             row_meta,
             tile,
@@ -355,6 +358,7 @@ mod tests {
             mark_recurring,
             mark_unknown,
             turn_text,
+            turn_head,
             turn_failed,
             composer_frame,
             turn_bar,
@@ -401,6 +405,7 @@ mod tests {
             ("pane_title", pane_title),
             ("divider", divider),
             ("group_heading", group_heading),
+            ("day_heading", day_heading),
             ("row", row),
             ("row_meta", row_meta),
             ("tile", tile),
@@ -417,6 +422,7 @@ mod tests {
             ("mark_recurring", mark_recurring),
             ("mark_unknown", mark_unknown),
             ("turn_text", turn_text),
+            ("turn_head", turn_head),
             ("turn_failed", turn_failed),
             ("composer_frame", composer_frame),
             ("turn_bar", turn_bar),

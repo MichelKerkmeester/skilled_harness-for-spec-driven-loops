@@ -2230,20 +2230,19 @@ mod on_chat_action {
         assert_eq!(rows, 10);
         let window = chat_window(&state, chat_width(&state), rows);
         // The marker and its blank take two rows and the last eight lines are cut by line, so the
-        // window fills all ten rows and the marker counts the eight lines hidden above it.
+        // window fills all ten rows and the marker counts the thirteen lines hidden above it.
         assert_eq!(window.len(), rows);
-        assert_eq!(window[0], ChatLine::Earlier(3, 8));
+        assert_eq!(window[0], ChatLine::Earlier(3, 13));
         assert_eq!(window[1], ChatLine::Blank);
-        // The cut lands by line, on the conversation's own blank between two turns, and the turn
-        // below it opens on the next row rather than on the window's first line.
-        assert_eq!(window[2], ChatLine::Blank);
+        // The cut lands by line, inside the fourth turn, whose head stands above the window on
+        // the rows the reader scrolled past.
         assert!(
             matches!(
-                &window[3],
+                &window[2],
                 ChatLine::Text(TextLine { index: 3, line, first: true, .. }) if line == "m3"
             ),
             "{:?}",
-            window[3]
+            window[2]
         );
         assert_eq!(window[window.len() - 2], ChatLine::Blank);
         assert_eq!(window[window.len() - 1], ChatLine::Working);

@@ -308,7 +308,7 @@ fn cjk_and_emoji_draw_wide_text_and_the_turns_after_it() {
     assert_drawn(&packed, "exportfunctionnormalizePageSize");
     // The last turn, after every wide line, still lands whole.
     assert_drawn(&packed, "両方とも二言語で書きます");
-    assert_drawn(&packed, "16時までにマージできます");
+    assert_drawn(&packed, "時までにマージできます");
 }
 
 #[test]

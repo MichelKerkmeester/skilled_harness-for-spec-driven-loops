@@ -16,16 +16,55 @@ use crate::components::clip_spans;
 use crate::components::markdown::md_spans;
 use crate::components::status_mark::{marker, state_color};
 use crate::ids::EpochMs;
-use crate::layout::chat::TextLine;
+use crate::layout::chat::{TextLine, SPEAKER_COLUMN};
 use crate::model::{parse_utc, Message, Role, RunState};
 use crate::state::{bot_name, chat_unanswered, State};
 use crate::style::look::Look;
-use crate::text::age::age;
+use crate::text::age::{age, local_clock};
 use crate::text::{clip, printable};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
+
+/// The head of a turn: the time in the muted ink in its own column, two spaces, then the speaker
+/// — `You` for the operator, the bot's name otherwise — in bold primary ink. The operator's head
+/// stands on the turn's band across the whole width, as its body does.
+pub fn head_line(state: &State, look: &Look, index: usize, width: usize) -> Line<'static> {
+    let Some(message) = state.chat.rows.messages.get(index) else {
+        return Line::from("");
+    };
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let time = look.role(|roles| roles.row_meta);
+    let speaker = look.role(|roles| roles.turn_head);
+    let who = match &message.role {
+        Role::Human => "You".to_string(),
+        Role::Bot => printable(&bot_name(state, &message.bot_id)),
+        Role::Unknown(raw) => printable(raw),
+    };
+    let at = local_clock(&message.at, state.local_offset);
+    let mut spans = vec![
+        Span::styled(at, time),
+        Span::styled("  ", time),
+        Span::styled(who, speaker),
+    ];
+    if matches!(message.role, Role::Human) && look.banded(|roles| roles.turn_band) {
+        // The operator's head stands on the band, so its inks take the band's fill and the row is
+        // padded to the whole width, as the body rows are.
+        let band = look.role(|roles| roles.turn_band);
+        for span in &mut spans {
+            span.style = band.patch(span.style);
+        }
+        let mut line = clip_spans(spans, width, ellipsis);
+        let drawn = line.width();
+        if drawn < width {
+            line.spans
+                .push(Span::styled(" ".repeat(width - drawn), band));
+        }
+        return line;
+    }
+    clip_spans(spans, width, ellipsis)
+}
 
 /// One line of a message's text, drawn as its turn draws it.
 ///
@@ -56,14 +95,17 @@ fn turn_age(now: EpochMs, at: &str) -> String {
     }
 }
 
-/// The muted facts under a turn, two columns in: who wrote it, where it went and how long ago.
+/// The muted facts under a turn, in the speaker's column: who wrote it, where it went and how
+/// long ago.
 ///
-/// A turn gives an age and never a clock time or a date, so a message reads the same on any day
-/// and no two turns of one day repeat it. A line too wide for the pane drops its age first, which
-/// keeps the names and the missing reply, because those are what the operator reads it for.
+/// A turn gives an age and never a clock time or a date in its facts, so a message reads the same
+/// on any day and no two turns of one day repeat it. A line too wide for the pane drops its age
+/// first, which keeps the names and the missing reply, because those are what the operator reads
+/// it for.
 pub fn meta_line(state: &State, look: &Look, index: usize, width: usize) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let separator = look.glyph(|glyphs| glyphs.separator);
+    let inset = " ".repeat(SPEAKER_COLUMN);
     let Some(message) = state.chat.rows.messages.get(index) else {
         return Line::from("");
     };
@@ -71,7 +113,7 @@ pub fn meta_line(state: &State, look: &Look, index: usize, width: usize) -> Line
     let text = match &message.role {
         Role::Human => {
             let names = format!(
-                "  {} {} {}",
+                "{inset}{} {} {}",
                 printable(&message.by),
                 look.glyph(|glyphs| glyphs.arrow_to),
                 printable(&bot_name(state, &message.bot_id))
@@ -89,11 +131,11 @@ pub fn meta_line(state: &State, look: &Look, index: usize, width: usize) -> Line
             }
         }
         Role::Bot => format!(
-            "  {} {separator} {age}",
+            "{inset}{} {separator} {age}",
             printable(&bot_name(state, &message.bot_id))
         ),
         Role::Unknown(raw) => format!(
-            "  {} {separator} {} {separator} {age}",
+            "{inset}{} {separator} {} {separator} {age}",
             printable(raw),
             printable(&bot_name(state, &message.bot_id))
         ),
@@ -106,7 +148,8 @@ fn human_line(text: &TextLine, look: &Look, width: usize) -> Line<'static> {
     bar_line(&text.line, look, width)
 }
 
-/// The operator's words stand on a full-width band where the look provides one.
+/// The operator's words stand on a full-width band where the look provides one, indented to the
+/// speaker's column under the head.
 fn bar_line(text: &str, look: &Look, width: usize) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let bar = look.glyph(|glyphs| glyphs.turn_mark);
@@ -120,7 +163,7 @@ fn bar_line(text: &str, look: &Look, width: usize) -> Line<'static> {
     };
     let mut line = clip_spans(
         vec![
-            Span::styled(format!("{bar} "), mark),
+            Span::styled(format!("{bar}{}", " ".repeat(SPEAKER_COLUMN - 1)), mark),
             Span::styled(printable(text), words),
         ],
         width,
@@ -142,9 +185,9 @@ pub fn failed_text_line(text: &str, look: &Look, width: usize) -> Line<'static> 
     bar_line(text, look, width)
 }
 
-/// The line under a refused send, two columns in like a turn's facts: the failed mark and the
-/// reason on the left, where the text is and the key that sends it again on the right, all in the
-/// error role. A narrow row drops where the text is first, then the key, then cuts the reason.
+/// The line under a refused send: the failed mark and the reason on the left, where the text is
+/// and the key that sends it again on the right, all in the error role. A narrow row drops where
+/// the text is first, then the key, then cuts the reason.
 pub fn failed_note_line(reason: &str, look: &Look, width: usize) -> Line<'static> {
     const KEY: &str = "Enter sends it again";
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
@@ -171,7 +214,9 @@ pub fn failed_note_line(reason: &str, look: &Look, width: usize) -> Line<'static
     ])
 }
 
-/// One line of a bot reply, or of a role this build does not know, opening on its own mark.
+/// One line of a bot reply, or of a role this build does not know, opening on its own mark hung
+/// in the gap before the speaker's column, so the text starts in the same column as the
+/// operator's words.
 fn reply_line(
     message: &Message,
     look: &Look,
@@ -181,10 +226,14 @@ fn reply_line(
 ) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let body = look.role(|roles| roles.turn_text);
+    // The mark hangs in the two cells before the text column, so the words start on the speaker's
+    // column whether or not a mark draws.
+    let hang = || Span::styled(" ".repeat(SPEAKER_COLUMN - 2), body);
     // A run the operator stopped says who stopped it, in the muted ink, rather than the reason
     // word its record keeps.
     if text.first && is_stopped(message) {
-        let mut spans = mark_spans(message, look, body);
+        let mut spans = vec![hang()];
+        spans.extend(mark_spans(message, look, body));
         spans.push(Span::styled(
             "stopped by you",
             look.role(|roles| roles.row_meta),
@@ -193,7 +242,8 @@ fn reply_line(
     }
     // A reply with no text says so in the muted ink, so its mark never stands alone on the row.
     if text.first && message.text.trim().is_empty() {
-        let mut spans = mark_spans(message, look, body);
+        let mut spans = vec![hang()];
+        spans.extend(mark_spans(message, look, body));
         spans.push(Span::styled(
             "(empty reply)",
             look.role(|roles| roles.row_meta),
@@ -203,18 +253,28 @@ fn reply_line(
     let Some(md) = &text.md else {
         let line = printable(&text.line);
         if !text.first {
-            return Line::styled(clip(&format!("  {line}"), width, ellipsis), body);
+            return Line::styled(
+                clip(
+                    &format!("{}{line}", " ".repeat(SPEAKER_COLUMN)),
+                    width,
+                    ellipsis,
+                ),
+                body,
+            );
         }
-        let mut spans = mark_spans(message, look, body);
+        let mut spans = vec![hang()];
+        spans.extend(mark_spans(message, look, body));
         spans.push(Span::styled(line, body));
         return clip_spans(spans, width, ellipsis);
     };
     // A rendered line draws each run in its own role, at the same inset or the hang that keeps the
     // reply's column.
     let mut spans = if text.first {
-        mark_spans(message, look, body)
+        let mut spans = vec![hang()];
+        spans.extend(mark_spans(message, look, body));
+        spans
     } else {
-        vec![Span::styled("  ", body)]
+        vec![Span::styled(" ".repeat(SPEAKER_COLUMN), body)]
     };
     spans.extend(md_spans(look, md, highlight));
     clip_spans(spans, width, ellipsis)
@@ -349,7 +409,7 @@ mod tests {
             .iter()
             .map(|span| span.content.as_ref())
             .collect();
-        assert_eq!(words.trim_end(), "  and since when?");
+        assert_eq!(words.trim_end(), "       and since when?");
     }
 
     /// At the 16-colour tier, under mono and in ASCII no band draws on the dark page, so the inset
@@ -372,7 +432,7 @@ mod tests {
                 .collect();
             assert_eq!(
                 words,
-                format!("{mark} what changed?"),
+                format!("{mark}      what changed?"),
                 "{tier:?} mono {mono} ascii {ascii}"
             );
             assert_eq!(
@@ -417,8 +477,9 @@ mod tests {
         ] {
             let state = state(vec![message(role, words, WEEK_AGO)]);
             let line = text_line(&state, &look, &text(&state, 0, 80), 80);
-            // A mark on a chip keeps the chip to its own cell, so its space is the next span.
-            let lead: String = line.spans[..line.spans.len().min(2)]
+            // The mark hangs after the blank cells before the speaker's column; a mark on a chip
+            // keeps the chip to its own cell, so its space is the next span.
+            let lead: String = line.spans[1..line.spans.len().min(3)]
                 .iter()
                 .map(|span| span.content.as_ref())
                 .collect::<String>()
@@ -426,7 +487,7 @@ mod tests {
                 .take(mark.chars().count())
                 .collect();
             assert_eq!(lead, mark, "for {words:?}");
-            assert_eq!(line.spans[0].style, style, "for {words:?}");
+            assert_eq!(line.spans[1].style, style, "for {words:?}");
         }
     }
 
@@ -442,7 +503,7 @@ mod tests {
             .iter()
             .map(|span| span.content.as_ref())
             .collect();
-        assert_eq!(words.trim_end(), "  what changed?");
+        assert_eq!(words.trim_end(), "       what changed?");
         assert_eq!(line.width(), 40, "the band runs the whole width");
         let band = look.role(|roles| roles.turn_band).bg;
         assert!(band.is_some(), "the band holds a fill at truecolor");
@@ -478,16 +539,16 @@ mod tests {
                 .collect();
             assert_eq!(
                 drawn,
-                format!("{} stopped by you", marker(&RunState::Stopped, &look)),
+                format!("     {} stopped by you", marker(&RunState::Stopped, &look)),
                 "{tier:?}"
             );
             assert_eq!(
-                line.spans[0].style,
+                line.spans[1].style,
                 state_color(&look, &RunState::Stopped),
                 "{tier:?}"
             );
             assert_ne!(
-                line.spans[0].style,
+                line.spans[1].style,
                 state_color(&look, &RunState::Failed),
                 "{tier:?}"
             );
@@ -506,21 +567,21 @@ mod tests {
         let filled = Look::new(&SHEET, Tier::Rgb, false, false);
         let line = text_line(&state, &filled, &text(&state, 0, 80), 80);
         assert_eq!(
-            line.spans[0].style,
+            line.spans[1].style,
             state_color(&filled, &RunState::Failed),
             "the failed mark stands on its chip"
         );
         let bare = Look::new(&SHEET, Tier::C16, false, false);
         let line = text_line(&state, &bare, &text(&state, 0, 80), 80);
         assert_eq!(
-            line.spans[0].style,
+            line.spans[1].style,
             state_color(&bare, &RunState::Failed),
             "the 16-colour tier draws no chip"
         );
     }
 
-    /// A reply's second line hangs two columns in with no mark of its own, and a list item or a
-    /// code line keeps the indent it came with inside that column.
+    /// A reply's second line hangs in the speaker's column with no mark of its own, and a list
+    /// item or a code line keeps the indent it came with inside that column.
     #[test]
     fn a_reply_line_hangs_under_its_text() {
         let look = Look::new(&SHEET, Tier::C256, false, false);
@@ -538,7 +599,7 @@ mod tests {
             80,
         );
         assert_eq!(line.spans.len(), 1);
-        assert_eq!(line.spans[0].content.as_ref(), "  - a list item");
+        assert_eq!(line.spans[0].content.as_ref(), "       - a list item");
         assert_eq!(line.style, look.role(|roles| roles.turn_text));
     }
 
@@ -554,7 +615,7 @@ mod tests {
         let line = meta_line(&asked, &look, 0, 80);
         assert_eq!(
             line.spans[0].content.as_ref(),
-            format!("  ada {arrow} hello {separator} 7d ago {separator} no reply yet")
+            format!("       ada {arrow} hello {separator} 7d ago {separator} no reply yet")
         );
         assert_eq!(line.style, look.role(|roles| roles.hint));
 
@@ -564,11 +625,11 @@ mod tests {
         ]);
         assert_eq!(
             meta_line(&answered, &look, 0, 80).spans[0].content.as_ref(),
-            format!("  ada {arrow} hello {separator} 7d ago")
+            format!("       ada {arrow} hello {separator} 7d ago")
         );
         assert_eq!(
             meta_line(&answered, &look, 1, 80).spans[0].content.as_ref(),
-            format!("  hello {separator} 7d ago")
+            format!("       hello {separator} 7d ago")
         );
 
         let unknown = state(vec![message(
@@ -578,7 +639,7 @@ mod tests {
         )]);
         assert_eq!(
             meta_line(&unknown, &look, 0, 80).spans[0].content.as_ref(),
-            format!("  system {separator} hello {separator} 7d ago")
+            format!("       system {separator} hello {separator} 7d ago")
         );
     }
 
@@ -591,10 +652,10 @@ mod tests {
             message(Role::Human, "what changed?", WEEK_AGO),
             message(Role::Bot, "three merges", WEEK_AGO),
         ]);
-        let line = meta_line(&state, &look, 0, 14);
+        let line = meta_line(&state, &look, 0, 20);
         assert_eq!(
             line.spans[0].content.as_ref(),
-            "  ada \u{2192} hello",
+            "       ada \u{2192} hello",
             "the age is the first part to go"
         );
     }
@@ -616,7 +677,7 @@ mod tests {
                 meta_line(&state, &look, index, 80).spans[0]
                     .content
                     .as_ref(),
-                format!("  hello {separator} {age}"),
+                format!("       hello {separator} {age}"),
                 "the age of the turn at {index}"
             );
         }

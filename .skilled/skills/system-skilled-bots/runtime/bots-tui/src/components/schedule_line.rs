@@ -14,40 +14,56 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::components::clip_spans;
 
-use crate::model::ScheduleEntry;
+use crate::model::{parse_utc, ScheduleEntry};
 use crate::state::{State, Unread};
 use crate::style::look::Look;
-use crate::text::age::age;
+use crate::text::age::short_date;
 use crate::text::printable;
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// The words of the schedule line: the start in words and the next fire's distance, or that the
-/// bot runs only when asked.
-pub fn schedule_words(state: &State, schedule: &ScheduleEntry, separator: &str) -> String {
+/// The schedule in words: the summary the read carries, `Scheduled` when only a next fire is
+/// known, and `On demand` for a bot that runs only when asked.
+fn schedule_summary(schedule: &ScheduleEntry) -> String {
     let summary = schedule
         .summary
         .as_deref()
         .map(|summary| printable(summary.trim()))
         .filter(|summary| !summary.is_empty());
-    let next = schedule
-        .next_fire_at
-        .as_deref()
-        .map(|at| format!("next run {}", age(state.now, at)));
-    match (summary, next) {
-        (Some(summary), Some(next)) => format!("{summary} {separator} {next}"),
-        (Some(summary), None) => summary,
-        (None, Some(next)) => format!("scheduled {separator} {next}"),
-        (None, None) => format!("no schedule {separator} runs when you ask"),
+    match summary {
+        Some(summary) => summary,
+        None if schedule.next_fire_at.is_some() => "Scheduled".to_string(),
+        None => "On demand".to_string(),
     }
 }
 
-/// The schedule line: the recurring mark, the schedule's words and, at the right edge, the stale
-/// word while the page shows the last good read after a failed one, then the keys that edit the
-/// schedule and pause the bot, `pause` naming the verb the pause key sends. The keys give way
-/// first where the line is too narrow, then the stale word.
+/// The next fire in the operator's own clock: the clock alone on the same day, the date with it
+/// on another, or a question mark when the read carries a time that does not parse. Absent when
+/// no next fire is known.
+fn next_when(state: &State, schedule: &ScheduleEntry) -> Option<String> {
+    let at = schedule.next_fire_at.as_deref()?;
+    Some(match parse_utc(at) {
+        Some(at) => short_date(state.now, at, state.local_offset),
+        None => "?".to_string(),
+    })
+}
+
+/// One word with its first letter raised, so a key's label reads as a word beside the key.
+fn capitalized(word: &str) -> String {
+    let mut chars = word.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+        None => String::new(),
+    }
+}
+
+/// The schedule line: `Schedule`, the schedule in words and, when a next fire is known, `Next`
+/// and its time, then at the right edge the stale word while the page shows the last good read
+/// after a failed one, and the keys that edit the schedule and pause the bot, `pause` naming the
+/// verb the pause key sends. The keys give way first where the line is too narrow, then Next,
+/// then the stale word, so the schedule itself is the last thing the line loses.
 pub fn schedule_line(
     state: &State,
     look: &Look,
@@ -57,41 +73,61 @@ pub fn schedule_line(
     width: usize,
 ) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let separator = look.glyph(|glyphs| glyphs.separator);
-    let left = vec![
-        Span::styled(
-            look.glyph(|glyphs| glyphs.recurring),
-            look.role(|roles| roles.mark_recurring),
-        ),
-        Span::raw(" "),
-        Span::styled(
-            schedule_words(state, schedule, separator),
-            look.role(|roles| roles.group_heading),
-        ),
+    let label = look.role(|roles| roles.row_meta);
+    let words = look.role(|roles| roles.row);
+    let left_plain = vec![
+        Span::styled("Schedule", label),
+        Span::raw("   "),
+        Span::styled(schedule_summary(schedule), words),
     ];
+    let mut left_next = left_plain.clone();
+    if let Some(when) = next_when(state, schedule) {
+        left_next.push(Span::raw("   "));
+        left_next.push(Span::styled("Next", label));
+        left_next.push(Span::raw(" "));
+        left_next.push(Span::styled(when, words));
+    }
     let mut flag = Vec::new();
     if stale {
         flag.push(Span::styled("stale", look.role(|roles| roles.flag_stale)));
     }
-    let mut right = flag.clone();
+    let mut keys = flag.clone();
     if let Some(verb) = pause {
-        let key = look.role(|roles| roles.footer_key);
-        let words = look.role(|roles| roles.footer);
+        let key = look.role(|roles| roles.footer_key_primary);
+        let words = look.role(|roles| roles.footer_key_secondary);
         if stale {
-            right.push(Span::styled(format!(" {separator} "), words));
+            keys.push(Span::raw("   "));
         }
-        right.push(Span::styled("e", key));
-        right.push(Span::styled(format!(" edit {separator} "), words));
-        right.push(Span::styled("p", key));
-        right.push(Span::styled(format!(" {verb}"), words));
+        keys.push(Span::styled("e", key));
+        keys.push(Span::styled(" Edit", words));
+        keys.push(Span::raw("  "));
+        keys.push(Span::styled("p", key));
+        keys.push(Span::styled(format!(" {}", capitalized(verb)), words));
     }
-    // The right part ends on the line's last column, as the page title's key does above it, so the
-    // two lines' right edges stand in one column.
-    if let Some(line) = right_aligned(left.clone(), right, width) {
+    // A right part that is empty draws the left alone, so a line with no keys and no stale word
+    // still keeps Next while it fits.
+    let aligned = |left: Vec<Span<'static>>, right: Vec<Span<'static>>| -> Option<Line<'static>> {
+        match right.is_empty() {
+            true => {
+                let used: usize = left
+                    .iter()
+                    .map(|span| UnicodeWidthStr::width(span.content.as_ref()))
+                    .sum();
+                (used <= width).then(|| Line::from(left))
+            }
+            false => right_aligned(left, right, width),
+        }
+    };
+    if let Some(line) = aligned(left_next.clone(), keys) {
         return line;
     }
-    // A line that holds the words but not the keys still keeps the stale word.
-    right_aligned(left.clone(), flag, width).unwrap_or_else(|| clip_spans(left, width, ellipsis))
+    if let Some(line) = aligned(left_next, flag.clone()) {
+        return line;
+    }
+    if let Some(line) = aligned(left_plain.clone(), flag) {
+        return line;
+    }
+    clip_spans(left_plain, width, ellipsis)
 }
 
 /// The left spans, then blanks, then the right spans ending on the line's last column, or nothing
@@ -184,13 +220,13 @@ mod tests {
         };
         let drawn = text(&schedule_line(&state(), &look, &schedule, true, None, 60));
         assert!(
-            drawn.starts_with("↻ every day at 03:00 · next run in 5h"),
+            drawn.starts_with("Schedule   every day at 03:00   Next 26 Nov 03:00"),
             "{drawn:?}"
         );
         assert!(drawn.ends_with("stale"), "{drawn:?}");
     }
 
-    /// A bot with no schedule says it runs when asked.
+    /// A bot with no schedule reads on demand, with no next fire and no keys.
     #[test]
     fn schedule_line_says_a_bot_with_no_schedule_runs_when_asked() {
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
@@ -202,7 +238,7 @@ mod tests {
             None,
             60,
         ));
-        assert_eq!(drawn.trim_end(), "↻ no schedule · runs when you ask");
+        assert_eq!(drawn.trim_end(), "Schedule   On demand");
     }
 
     /// The line's right side holds the edit and pause keys after the stale word, and a line too
@@ -210,7 +246,10 @@ mod tests {
     #[test]
     fn schedule_line_ends_on_the_edit_and_pause_keys() {
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
-        let schedule = ScheduleEntry::default();
+        let schedule = ScheduleEntry {
+            summary: Some("daily".to_string()),
+            next_fire_at: None,
+        };
         let drawn = text(&schedule_line(
             &state(),
             &look,
@@ -220,7 +259,7 @@ mod tests {
             72,
         ));
         assert!(
-            drawn.trim_end().ends_with("stale · e edit · p resume"),
+            drawn.trim_end().ends_with("stale   e Edit  p Resume"),
             "{drawn:?}"
         );
         let narrow = text(&schedule_line(
@@ -229,9 +268,9 @@ mod tests {
             &schedule,
             true,
             Some("pause"),
-            44,
+            40,
         ));
-        assert!(!narrow.contains("e edit"), "{narrow:?}");
+        assert!(!narrow.contains("e Edit"), "{narrow:?}");
         assert!(narrow.trim_end().ends_with("stale"), "{narrow:?}");
     }
 

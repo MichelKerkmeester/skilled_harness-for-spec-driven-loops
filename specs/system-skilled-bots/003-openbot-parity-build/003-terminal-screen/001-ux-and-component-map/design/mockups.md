@@ -76,7 +76,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  4               │    archive ×
- ────────────────────────┼   ↻ no schedule · runs when you ask
+ ────────────────────────┼   Schedule   On demand
    NEEDS YOU  2          │
     ? hello         2m   │
        Ship the release? │
@@ -105,7 +105,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    BOTS  4                    │    archive ×
- ─────────────────────────────┼   ↻ no schedule · runs when you ask                                  e edit · p pause
+ ─────────────────────────────┼   Schedule   On demand
    NEEDS YOU  2               │
     ? hello              2m   │
        Ship the release?      │
@@ -232,7 +232,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
    NEEDS YOU  2          │
   ❯ ? hello         2m   │
        Ship the release? │
-    ? digest        9m   │
+    ? digest        9m   │   Today
        Which channel?    │
                          │   ┌─ DECISION  1 of 2 ───────────────────────────┐
    FAILED  1             │   │ hello asks                    Expires in 23h │
@@ -277,7 +277,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │
+                              │   Today
                               │
                               │   ┌─ DECISION  1 of 2 ──────────────────────────────────────────────────────────────┐
                               │   │ hello asks                                                       Expires in 23h │
@@ -307,7 +307,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  ────────────────────────┼
    NEEDS YOU  2          │
   ❯ ? hello         2m   │
-       Ship the release? │
+       Ship the release? │   Today
     ? digest        9m   │
        Which channel?    │   ┌─ DECISION  1 of 2 ───────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
@@ -352,7 +352,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │
+                              │   Today
                               │
                               │   ┌─ DECISION  1 of 2 ──────────────────────────────────────────────────────────────┐
                               │   │ hello asks                                                       Expires in 23h │
@@ -384,7 +384,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
    NEEDS YOU  2          │
   ❯ ? hello         2m   │
        Ship the release? │
-    ? digest        9m   │
+    ? digest        9m   │   Today
        Which channel?    │
                          │   ┌─ DECISION ───────────────────────────────────┐
    FAILED  1             │   │ hello asks                    Expires in 23h │
@@ -429,7 +429,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │
+                              │   Today
                               │
                               │   ┌─ DECISION ──────────────────────────────────────────────────────────────────────┐
                               │   │ hello asks                                                       Expires in 23h │
@@ -456,11 +456,11 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  4               │    ? hello ×
- ────────────────────────┼   ↻ no schedule · runs when you ask
+ ────────────────────────┼   Schedule   On demand
    NEEDS YOU  2          │
   ❯ ? hello         2m   │
        Ship the release? │
-    ? digest        9m   │     ↑ 7 lines above · PgUp · what changed on main…
+    ? digest        9m   │     ↑ 12 lines above · PgUp · what changed on mai…
        Which channel?    │
                          │   ┌─ DECISION  1 of 2 ───────────────────────────┐
    FAILED  1             │   │ hello asks                    Expires in 23h │
@@ -485,7 +485,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    BOTS  4                    │    ? hello ×
- ─────────────────────────────┼   ↻ no schedule · runs when you ask                                  e edit · p pause
+ ─────────────────────────────┼   Schedule   On demand
    NEEDS YOU  2               │
   ❯ ? hello              2m   │
        Ship the release?      │
@@ -497,15 +497,15 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
        error                  │
                               │
    ▸ DONE  1                  │
+                              │   Today
                               │
+                              │   21:02  You
+                              │          what changed on main since yesterday?
+                              │          ada → hello · 11m ago
                               │
-                              │
-                              │
-                              │     what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
+                              │   21:03  hello
+                              │        ● Three merges: the lint fix, the changelog and the CI cache bump.
+                              │          hello · 10m ago
                               │
                               │   ┌─ DECISION  1 of 2 ──────────────────────────────────────────────────────────────┐
                               │   │ hello asks                                                       Expires in 23h │
@@ -538,7 +538,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
        Which channel?    │
                          │
    FAILED  1             │
-    × nightly-repo… 4m   │
+    × nightly-repo… 4m   │   Today
        error             │
                          │   ┌─ DECISION ───────────────────────────────────┐
    ▾ DONE  2             │   │ hello asks                    Expires in 23h │
@@ -561,7 +561,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    BOTS  4                    │    ? hello ×
- ─────────────────────────────┼   ↻ no schedule · runs when you ask                                  e edit · p pause
+ ─────────────────────────────┼   Schedule   On demand
    NEEDS YOU  2               │
   ❯ ? hello              2m   │
        Ship the release?      │
@@ -575,15 +575,15 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
    ▸ DONE  1                  │
                               │
                               │
+                              │   Today
                               │
+                              │   21:02  You
+                              │          what changed on main since yesterday?
+                              │          ada → hello · 11m ago
                               │
-                              │
-                              │
-                              │     what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
+                              │   21:03  hello
+                              │        ● Three merges: the lint fix, the changelog and the CI cache bump.
+                              │          hello · 10m ago
                               │
                               │   ┌─ DECISION ──────────────────────────────────────────────────────────────────────┐
                               │   │ hello asks                                                       Expires in 23h │
@@ -610,7 +610,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
    BOTS  4               │    ? hello ×
  ────────────────────────┼
    NEEDS YOU  2          │
-  ❯ ? hello         2m   │
+  ❯ ? hello         2m   │   Today
        Ship the release? │
     ? digest        9m   │   ┌─ DECISION  1 of 2 ───────────────────────────┐
        Which channel?    │   │ hello asks                    Expires in 23h │
@@ -656,7 +656,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │
+                              │   Today
                               │
                               │   ┌─ DECISION  1 of 2 ──────────────────────────────────────────────────────────────┐
                               │   │ hello asks                                                       Expires in 23h │
@@ -687,7 +687,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  ────────────────────────┼
    NEEDS YOU  2          │
     ? hello         2m   │
-       Ship the release? │
+       Ship the release? │   Today
   ❯ ? digest        9m   │
        Which channel?    │   ┌─ QUESTION  2 of 2 ───────────────────────────┐
                          │   │ digest asks                   Expires in 23h │
@@ -732,7 +732,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │
+                              │   Today
                               │
                               │   ┌─ QUESTION  2 of 2 ──────────────────────────────────────────────────────────────┐
                               │   │ digest asks                                                      Expires in 23h │
@@ -850,20 +850,20 @@ Too small · Ctrl+D exit
  BOTS    Alt+N Next question   1 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  4               │    hello ×
- ────────────────────────┼   ↻ no schedule · runs when you ask
+ ────────────────────────┼   Schedule   On demand
    NEEDS YOU  1          │
     ? digest        9m   │
        Which channel?    │
-                         │
+                         │   Today
    FAILED  1             │
-    × nightly-repo… 4m   │
-       error             │
-                         │     what changed on main since yesterday?
-   ▾ DONE  2             │     ada → hello · 11m ago
-  ❯ ✓ hello         2m   │
-       awaiting-decision │   ● Three merges: the lint fix, the changelog and
-    ✓ archive       1h   │     the CI cache bump.
-       disabled          │     hello · 10m ago
+    × nightly-repo… 4m   │   21:02  You
+       error             │          what changed on main since yesterday?
+                         │          ada → hello · 11m ago
+   ▾ DONE  2             │
+  ❯ ✓ hello         2m   │   21:03  hello
+       awaiting-decision │        ● Three merges: the lint fix, the
+    ✓ archive       1h   │          changelog and the CI cache bump.
+       disabled          │          hello · 10m ago
                          │
                          │     ✓ Approved once for hello
                          │
@@ -879,7 +879,7 @@ Too small · Ctrl+D exit
  BOTS    Alt+N Next question   1 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    BOTS  4                    │    hello ×
- ─────────────────────────────┼   ↻ no schedule · runs when you ask                                  e edit · p pause
+ ─────────────────────────────┼   Schedule   On demand
    NEEDS YOU  1               │
     ? digest             9m   │
        Which channel?         │
@@ -900,15 +900,15 @@ Too small · Ctrl+D exit
                               │
                               │
                               │
+                              │   Today
                               │
+                              │   21:02  You
+                              │          what changed on main since yesterday?
+                              │          ada → hello · 11m ago
                               │
-                              │
-                              │
-                              │     what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
+                              │   21:03  hello
+                              │        ● Three merges: the lint fix, the changelog and the CI cache bump.
+                              │          hello · 10m ago
                               │
                               │     ✓ Approved once for hello
                               │

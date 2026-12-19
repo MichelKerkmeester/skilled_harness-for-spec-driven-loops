@@ -288,6 +288,8 @@ pub struct Roles {
     pub divider: Role,
     /// A heading over a group of rows.
     pub group_heading: Role,
+    /// The name of a day on the page, in bold secondary ink.
+    pub day_heading: Role,
     /// A row of a list.
     pub row: Role,
     /// A row's age and the muted second lines under it.
@@ -322,6 +324,8 @@ pub struct Roles {
     pub mark_unknown: Role,
     /// The words of a turn of the transcript.
     pub turn_text: Role,
+    /// The speaker a turn's head names, in bold primary ink.
+    pub turn_head: Role,
     /// The reason a chat send failed, on its row above the input.
     pub turn_failed: Role,
     /// The rounded frame around the chat input.

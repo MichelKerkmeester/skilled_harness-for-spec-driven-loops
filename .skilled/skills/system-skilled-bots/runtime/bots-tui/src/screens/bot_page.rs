@@ -18,7 +18,7 @@ use crate::components::pane_frame::{list_rect, row_at, Body, Composer};
 use crate::components::question_card::{card_line, receipt_line};
 use crate::components::schedule_line::{schedule_line, unread_line};
 use crate::components::scroll_marker;
-use crate::components::timeline_event::{day_line, event_line, expired_line};
+use crate::components::timeline_event::{day_line, day_line_marked, event_line, expired_line};
 use crate::components::turn;
 use crate::components::welcome::{form_for_no_bot, welcome_rows, Form, Target};
 use crate::components::working_line;
@@ -28,7 +28,7 @@ use crate::layout::chat::{
     chat_failed_turn, chat_file_list_rows, chat_held_step, chat_notice, chat_notice_row,
     chat_search_line, chat_top_rows, chat_transcript_rows, chat_window, chat_window_rows,
     file_list_window, page_holds_card, page_receipt, rename_line, viewer_lines, viewer_max,
-    viewer_rows, viewer_width, ChatLine,
+    viewer_rows, viewer_width, ChatLine, SPEAKER_COLUMN,
 };
 use crate::layout::pane::geometry;
 use crate::state::{
@@ -76,6 +76,7 @@ fn chat_line(
         ChatLine::Newer(n) => scroll_marker::newer_line(*n, width, look),
         ChatLine::Below(n) => scroll_marker::below_line(*n, width, look),
         ChatLine::Text(text) => turn::text_line(state, look, text, width),
+        ChatLine::Head(index) => turn::head_line(state, look, *index, width),
         ChatLine::Meta(index) => turn::meta_line(state, look, *index, width),
         ChatLine::Working => working_line::line(state, look, bot, width),
         ChatLine::FailedText(text) => turn::failed_text_line(text, look, width),
@@ -85,7 +86,8 @@ fn chat_line(
         },
         ChatLine::StaleNote => note_line(look, STALE_NOTE, width),
         ChatLine::Day(_)
-        | ChatLine::Event(_)
+        | ChatLine::DayMarked(..)
+        | ChatLine::Event(..)
         | ChatLine::Card(..)
         | ChatLine::Receipt
         | ChatLine::Expired(_) => {
@@ -103,11 +105,15 @@ pub fn top_lines(state: &State, look: &Look, width: usize) -> Vec<Line<'static>>
         return lines;
     }
     if let Some(schedule) = page_schedule(state) {
+        // The keys that edit the schedule and pause the bot stand only on a scheduled bot's line;
+        // a bot that runs only when asked has no next fire to edit or pause.
+        let scheduled = schedule.summary.is_some() || schedule.next_fire_at.is_some();
         let pause = state
             .chat_view
             .bot
             .as_ref()
-            .map(|bot| crate::state::pause_verb(state, &bot.0).word());
+            .map(|bot| crate::state::pause_verb(state, &bot.0).word())
+            .filter(|_| scheduled);
         lines.push(schedule_line(
             state,
             look,
@@ -136,8 +142,11 @@ pub fn timeline_line(
 ) -> Option<Line<'static>> {
     match line {
         ChatLine::Day(day) => Some(day_line(state, look, *day, width)),
-        ChatLine::Event(at) => match items.get(*at)? {
-            PageItem::Run(run) => Some(event_line(state, look, run, width)),
+        ChatLine::DayMarked(day, hidden) => {
+            Some(day_line_marked(state, look, *day, *hidden, width))
+        }
+        ChatLine::Event(at, row) => match items.get(*at)? {
+            PageItem::Run(run) => Some(event_line(state, look, run, *row, width)),
             _ => None,
         },
         ChatLine::Card(at, row) => match items.get(*at)? {
@@ -211,8 +220,9 @@ pub fn marker_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) 
     for (at, line) in window.iter().enumerate() {
         let end = match line {
             // The marker that stands under part of the first message still has lines above it to
-            // page up to, while the blank row at the top of the conversation carries no key at all.
-            ChatLine::Earlier(..) | ChatLine::EarlierLines(_) => true,
+            // page up to, and the count a day line carries hides lines above it too, while the
+            // blank row at the top of the conversation carries no key at all.
+            ChatLine::Earlier(..) | ChatLine::EarlierLines(_) | ChatLine::DayMarked(..) => true,
             ChatLine::Newer(_) => false,
             _ => continue,
         };
@@ -608,14 +618,15 @@ pub fn transcript_rows(
     let rows = chat_window_rows(state);
     let window = chat_window(state, width, rows);
     let pad = chat_top_rows(state) + transcript_pad(rows, window.len());
-    let from = list.x.saturating_add(2);
+    let from = list.x.saturating_add(SPEAKER_COLUMN as u16);
     window
         .iter()
         .enumerate()
         .filter_map(|(at, line)| {
             let kind = match line {
                 ChatLine::Text(text) => Some((from, text.join)),
-                ChatLine::Meta(_)
+                ChatLine::Head(_)
+                | ChatLine::Meta(_)
                 | ChatLine::Earlier(..)
                 | ChatLine::EarlierLines(_)
                 | ChatLine::Newer(_)
@@ -771,8 +782,11 @@ mod tests {
 
     use crate::ids::ItemId;
     use crate::layout::frame::body_rect;
-    use crate::model::{InboxItem, ItemState, Message, Role, StatusPayload, StatusRow, Transcript};
-    use crate::state::{ChatMode, Remote, Size};
+    use crate::model::{
+        InboxItem, ItemState, Message, Role, ScheduleEntry, StatusPayload, StatusRow,
+        TimelineEntry, TimelinePayload, Transcript,
+    };
+    use crate::state::{ChatMode, Remote, Shown, Size};
     use crate::style::look::Tier;
     use crate::style::sheet::SHEET;
 
@@ -897,7 +911,7 @@ mod tests {
     }
 
     /// The title is the tab strip for the open bot and names no state or waiting key, and the
-    /// first line under it is the first turn.
+    /// first line under it opens the day the page's turns belong to.
     #[test]
     fn the_title_names_the_bot_and_its_state() {
         let (state, area) = state_at(140, 40);
@@ -908,15 +922,13 @@ mod tests {
         assert!(!title.contains("Alt+N"), "{title:?}");
         assert!(!title.contains("messages"), "{title:?}");
         let first = rows(&body).into_iter().find(|row| !row.is_empty());
-        assert_eq!(
-            first.as_deref(),
-            Some("  what changed on main since yesterday?")
-        );
+        assert_eq!(first.as_deref(), Some("Today"));
     }
 
-    /// Your line opens on the quiet prompt mark and stands on the turn's band, with who sent it and
-    /// when on the row under it in the quiet ink, and a reply opens on its mark in the page's own
-    /// ink with its text two cells in, so the two voices part by their marks and the band.
+    /// Your turn opens on its head — the clock time and `You` — and its words stand on the turn's
+    /// band in the speaker's column, with who sent it and when on the row under it in the quiet
+    /// ink, and a reply opens on its own head and hangs its mark in the gap before its text, so
+    /// the two voices part by their heads, their marks and the band.
     #[test]
     fn your_line_stands_behind_the_bar_and_a_reply_behind_the_dot() {
         let (state, area) = state_at(140, 40);
@@ -926,31 +938,37 @@ mod tests {
         let top = drawn
             .iter()
             .position(|row| !row.is_empty())
-            .expect("the transcript draws a turn");
-        assert_eq!(drawn[top], "  what changed on main since yesterday?");
-        assert_eq!(drawn[top + 1], "  ada → hello · now");
+            .expect("the transcript draws a day");
+        assert_eq!(drawn[top], "Today");
+        assert_eq!(drawn[top + 2], "21:14  You");
         assert_eq!(
             drawn[top + 3],
-            "● Three merges: the lint fix, the changelog and the CI cache bump."
+            "       what changed on main since yesterday?"
+        );
+        assert_eq!(drawn[top + 4], "       ada → hello · now");
+        assert_eq!(drawn[top + 6], "21:14  hello");
+        assert_eq!(
+            drawn[top + 7],
+            "     ● Three merges: the lint fix, the changelog and the CI cache bump."
         );
         let band = look.role(|roles| roles.turn_band);
         assert_eq!(
-            body.lines[top].spans[0].style.fg,
+            body.lines[top + 3].spans[0].style.fg,
             look.role(|roles| roles.turn_bar).fg,
             "the mark draws in the quiet role"
         );
         assert_eq!(
-            body.lines[top].spans[1].style,
+            body.lines[top + 3].spans[1].style,
             look.role(|roles| roles.turn_text).patch(band),
             "your words draw in the transcript's own ink on the band"
         );
         assert_eq!(
-            body.lines[top + 1].style,
+            body.lines[top + 4].style,
             look.role(|roles| roles.hint),
             "who sent it and when draw in the quiet role"
         );
         assert_eq!(
-            body.lines[top + 3].spans[0].style,
+            body.lines[top + 7].spans[1].style,
             look.role(|roles| roles.turn_text),
             "the reply's dot draws in the terminal's own foreground"
         );
@@ -996,6 +1014,78 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// The page at one hundred columns: the schedule line opens the page and carries its keys at
+    /// the right end, the day heading stands over the day's turns, and a turn head carries its
+    /// time in its own column before the speaker, once the panel column is stripped from each row.
+    #[test]
+    fn the_page_at_one_hundred_columns_draws_the_schedule_day_and_turn_heads() {
+        let (mut state, _) = state_at(100, 40);
+        // A scheduled bot: a summary and a next fire, so the line carries Next and the edit and
+        // pause keys.
+        state.timelines.by_bot.insert(
+            "hello".to_string(),
+            Shown {
+                payload: Some(TimelinePayload {
+                    bot_id: "hello".to_string(),
+                    transcript: "ok".to_string(),
+                    runs: "ok".to_string(),
+                    items: "ok".to_string(),
+                    entries: vec![TimelineEntry::Schedule(ScheduleEntry {
+                        summary: Some("Weekdays 09:00 UTC".to_string()),
+                        next_fire_at: Some("2026-11-30T09:00:00.000Z".to_string()),
+                    })],
+                    ..TimelinePayload::default()
+                }),
+                error: None,
+            },
+        );
+        let mut terminal = ratatui::Terminal::new(ratatui::backend::TestBackend::new(100, 40))
+            .expect("the test terminal opens");
+        terminal
+            .draw(|frame| crate::screens::draw(frame, &state, &crate::Options::default()))
+            .expect("the frame draws");
+        let buffer = terminal.backend().buffer();
+        let row = |y: u16| -> String { (0..100).map(|x| buffer[(x, y)].symbol()).collect() };
+        // The page is the part right of the panel's divider, read without its leading blanks. The
+        // divider is the pane rule on a text row and its crossing on a rule row.
+        let page: Vec<String> = (0..40)
+            .map(|y| {
+                let drawn = row(y);
+                let part = drawn
+                    .char_indices()
+                    .find(|(_, c)| *c == '\u{2502}' || *c == '\u{253c}')
+                    .map_or(drawn.as_str(), |(at, c)| &drawn[at + c.len_utf8()..]);
+                part.trim_start().to_string()
+            })
+            .collect();
+        let schedule = page
+            .iter()
+            .find(|row| row.starts_with("Schedule   "))
+            .unwrap_or_else(|| panic!("no row opens on the schedule line: {page:?}"));
+        assert!(
+            schedule.trim_end().ends_with("e Edit  p Pause"),
+            "the schedule line carries its keys at the right: {schedule:?}"
+        );
+        assert!(
+            page.iter().any(|row| row.trim_end() == "Today"),
+            "the day heading stands over the turns: {page:?}"
+        );
+        // A turn head reads `HH:MM`, two spaces, then the speaker, here the operator.
+        let head = page.iter().find(|row| {
+            let bytes = row.as_bytes();
+            bytes.len() >= 10
+                && bytes[0..2].iter().all(|b| b.is_ascii_digit())
+                && bytes[2] == b':'
+                && bytes[3..5].iter().all(|b| b.is_ascii_digit())
+                && &bytes[5..7] == b"  "
+                && row[7..].starts_with("You")
+        });
+        assert!(
+            head.is_some(),
+            "a turn head carries its time before the speaker: {page:?}"
+        );
     }
 
     /// The input's line is the page's last text row: the composer's one plain rule stands above it,
@@ -1100,7 +1190,7 @@ mod tests {
         let drawn = rows(&body);
         let at = drawn
             .iter()
-            .position(|row| row == &format!("  {text}"))
+            .position(|row| row == &format!("       {text}"))
             .unwrap_or_else(|| panic!("no failed turn: {drawn:#?}"));
         let under = &drawn[at + 1];
         assert!(
@@ -1169,16 +1259,22 @@ mod tests {
         let drawn = rows(&body);
         // The titled frame's rule under the header takes one row of the body.
         assert_eq!(body.lines.len(), 33, "the rows the composer leaves");
-        for (at, row) in drawn.iter().enumerate().take(23) {
+        for (at, row) in drawn.iter().enumerate().take(19) {
             assert_eq!(row, "", "the empty row at {at}");
         }
-        assert_eq!(drawn[23], "  what changed on main since yesterday?");
-        assert_eq!(drawn[24], "  ada → hello · now");
+        assert_eq!(drawn[19], "Today");
+        assert_eq!(drawn[20], "");
+        assert_eq!(drawn[21], "21:14  You");
+        assert_eq!(drawn[22], "       what changed on main since yesterday?");
+        assert_eq!(drawn[23], "       ada → hello · now");
+        assert_eq!(drawn[24], "");
+        assert_eq!(drawn[25], "21:14  hello");
         assert_eq!(
             drawn[26],
-            "● Three merges: the lint fix, the changelog and the CI cache bump."
+            "     ● Three merges: the lint fix, the changelog and the CI cache bump."
         );
-        assert_eq!(drawn[27], "  hello · now");
+        assert_eq!(drawn[27], "       hello · now");
+        assert_eq!(drawn[28], "");
         assert_eq!(drawn[29], "? hello asks · Decision");
         assert_eq!(drawn[30], "  Ship the release?");
         assert_eq!(drawn[31], "  approve once · deny");
@@ -1199,20 +1295,27 @@ mod tests {
             .iter()
             .position(|row| !row.is_empty())
             .expect("the newest turn draws");
-        assert_eq!(first, 10, "{drawn:#?}");
+        assert_eq!(first, 6, "{drawn:#?}");
         for (at, row) in drawn.iter().enumerate().take(first) {
             assert_eq!(row, "", "the empty row at {at}");
         }
-        assert_eq!(drawn[first], "  what changed on main since yesterday?");
-        assert_eq!(drawn[first + 1], "  ada → hello · now");
-        assert_eq!(drawn[first + 2], "");
-        assert!(drawn[first + 3].contains("Three merges"), "{drawn:#?}");
+        assert_eq!(drawn[first], "Today");
+        assert_eq!(drawn[first + 1], "");
+        assert_eq!(drawn[first + 2], "21:14  You");
+        assert_eq!(
+            drawn[first + 3],
+            "       what changed on main since yesterday?"
+        );
+        assert_eq!(drawn[first + 4], "       ada → hello · now");
+        assert_eq!(drawn[first + 5], "");
+        assert_eq!(drawn[first + 6], "21:14  hello");
+        assert!(drawn[first + 7].contains("Three merges"), "{drawn:#?}");
         assert!(
-            drawn[first + 4].contains("CI cache bump."),
+            drawn[first + 8].contains("CI cache bump."),
             "the reply wraps at the narrower page: {drawn:#?}"
         );
-        assert_eq!(drawn[first + 5], "  hello · now");
-        assert_eq!(drawn[first + 6], "", "the blank row above the composer");
+        assert_eq!(drawn[first + 9], "       hello · now");
+        assert_eq!(drawn[first + 10], "", "the blank row above the composer");
     }
 
     /// The open question draws once as a pinned card above the composer, and no separate ask row
@@ -1319,7 +1422,7 @@ mod tests {
         let drawn = rows(&body);
         assert_eq!(body.lines.len(), 6);
         assert!(
-            drawn[0].starts_with("  ↑ 7 lines above · PgUp"),
+            drawn[0].starts_with("  ↑ 12 lines above · PgUp"),
             "{drawn:#?}"
         );
         assert_eq!(drawn[1], "");

@@ -191,7 +191,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     × nightly-repo… 4m   │
        error             │
                          │
-   ▸ DONE  1             │
+   ▸ DONE  1             │   Today
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -236,7 +236,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │
-                              │
+                              │   Today
                               │
                               │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
@@ -258,16 +258,16 @@ Each section names the state, then draws it at 80x24 and at 120x40.
    BOTS  4               │    ? hello ×
  ────────────────────────┼
    NEEDS YOU  2          │
-  ❯ ? hello         2m   │
+  ❯ ? hello         2m   │   Today
        Ship the release? │
-    ? digest        9m   │
-       Which channel?    │
-                         │     what changed on main since yesterday?
-   FAILED  1             │     ada → hello · 11m ago
-    × nightly-repo… 4m   │
-       error             │   ● Three merges: the lint fix, the changelog and
-                         │     the CI cache bump.
-   ▸ DONE  1             │     hello · 10m ago
+    ? digest        9m   │   21:02  You
+       Which channel?    │          what changed on main since yesterday?
+                         │          ada → hello · 11m ago
+   FAILED  1             │
+    × nightly-repo… 4m   │   21:03  hello
+       error             │        ● Three merges: the lint fix, the
+                         │          changelog and the CI cache bump.
+   ▸ DONE  1             │          hello · 10m ago
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -304,15 +304,15 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │
+                              │   Today
                               │
+                              │   21:02  You
+                              │          what changed on main since yesterday?
+                              │          ada → hello · 11m ago
                               │
-                              │
-                              │
-                              │     what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
+                              │   21:03  hello
+                              │        ● Three merges: the lint fix, the changelog and the CI cache bump.
+                              │          hello · 10m ago
                               │
                               │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
@@ -334,16 +334,16 @@ Each section names the state, then draws it at 80x24 and at 120x40.
    BOTS  4               │    ? hello ×
  ────────────────────────┼
    NEEDS YOU  2          │
-  ❯ ? hello         2m   │
+  ❯ ? hello         2m   │   Today
        Ship the release? │
-    ? digest        9m   │
-       Which channel?    │
-                         │     what changed on main since yesterday?
-   FAILED  1             │     ada → hello · 11m ago
-    × nightly-repo… 4m   │
-       error             │   ● Three merges: the lint fix, the changelog and
-                         │     the CI cache bump.
-   ▸ DONE  1             │     hello · 10m ago
+    ? digest        9m   │   21:02  You
+       Which channel?    │          what changed on main since yesterday?
+                         │          ada → hello · 11m ago
+   FAILED  1             │
+    × nightly-repo… 4m   │   21:03  hello
+       error             │        ● Three merges: the lint fix, the
+                         │          changelog and the CI cache bump.
+   ▸ DONE  1             │          hello · 10m ago
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -380,15 +380,15 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │
+                              │   Today
                               │
+                              │   21:02  You
+                              │          what changed on main since yesterday?
+                              │          ada → hello · 11m ago
                               │
-                              │
-                              │
-                              │     what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
+                              │   21:03  hello
+                              │        ● Three merges: the lint fix, the changelog and the CI cache bump.
+                              │          hello · 10m ago
                               │
                               │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
@@ -408,16 +408,16 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  4               │    ? hello ×
- ────────────────────────┼
-   NEEDS YOU  2          │     what changed on main since yesterday?
-  ❯ ? hello         2m   │     ada → hello · 11m ago
-       Ship the release? │
-    ? digest        9m   │   ● Three merges: the lint fix, the changelog and
-       Which channel?    │     the CI cache bump.
-                         │     hello · 10m ago
-   FAILED  1             │
-    × nightly-repo… 4m   │     is the release ready?
-       error             │     ada → hello · 2m ago
+ ────────────────────────┼     ↑ 7 lines above · PgUp · what changed on main…
+   NEEDS YOU  2          │
+  ❯ ? hello         2m   │   21:03  hello
+       Ship the release? │        ● Three merges: the lint fix, the
+    ? digest        9m   │          changelog and the CI cache bump.
+       Which channel?    │          hello · 10m ago
+                         │
+   FAILED  1             │   21:12  You
+    × nightly-repo… 4m   │          is the release ready?
+       error             │          ada → hello · 2m ago
                          │
    ▸ DONE  1             │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -450,19 +450,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
    ▸ DONE  1                  │
                               │
+                              │   Today
                               │
+                              │   21:02  You
+                              │          what changed on main since yesterday?
+                              │          ada → hello · 11m ago
                               │
+                              │   21:03  hello
+                              │        ● Three merges: the lint fix, the changelog and the CI cache bump.
+                              │          hello · 10m ago
                               │
-                              │
-                              │
-                              │     what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
-                              │
-                              │     is the release ready?
-                              │     ada → hello · 2m ago
+                              │   21:12  You
+                              │          is the release ready?
+                              │          ada → hello · 2m ago
                               │
                               │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
@@ -484,18 +484,18 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  4               │    ? hello ×
- ────────────────────────┼     what changed on main since yesterday?
-   NEEDS YOU  2          │     ada → hello · 11m ago
-  ❯ ? hello         2m   │
-       Ship the release? │   ● Three merges: the lint fix, the changelog and
-    ? digest        9m   │     the CI cache bump.
-       Which channel?    │     hello · 10m ago
-                         │
-   FAILED  1             │     is the release ready?
-    × nightly-repo… 4m   │     ada → hello · 2m ago
-       error             │
-                         │   ● Yes. CI is green and the changelog is merged.
-   ▸ DONE  1             │     hello · now
+ ────────────────────────┼     ↑ 10 lines above · PgUp · what changed on mai…
+   NEEDS YOU  2          │
+  ❯ ? hello         2m   │          hello · 10m ago
+       Ship the release? │
+    ? digest        9m   │   21:12  You
+       Which channel?    │          is the release ready?
+                         │          ada → hello · 2m ago
+   FAILED  1             │
+    × nightly-repo… 4m   │   21:14  hello
+       error             │        ● Yes. CI is green and the changelog is
+                         │          merged.
+   ▸ DONE  1             │          hello · now
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -524,23 +524,23 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     × nightly-report     4m   │
        error                  │
                               │
-   ▸ DONE  1                  │
+   ▸ DONE  1                  │   Today
                               │
+                              │   21:02  You
+                              │          what changed on main since yesterday?
+                              │          ada → hello · 11m ago
                               │
+                              │   21:03  hello
+                              │        ● Three merges: the lint fix, the changelog and the CI cache bump.
+                              │          hello · 10m ago
                               │
+                              │   21:12  You
+                              │          is the release ready?
+                              │          ada → hello · 2m ago
                               │
-                              │
-                              │     what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
-                              │
-                              │     is the release ready?
-                              │     ada → hello · 2m ago
-                              │
-                              │   ● Yes. CI is green and the changelog is merged.
-                              │     hello · now
+                              │   21:14  hello
+                              │        ● Yes. CI is green and the changelog is merged.
+                              │          hello · now
                               │
                               │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
@@ -560,18 +560,18 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  4               │    ? hello ×
- ────────────────────────┼
+ ────────────────────────┼     ↑ 5 lines above · PgUp
    NEEDS YOU  2          │
-  ❯ ? hello         2m   │
-       Ship the release? │     what changed on main since yesterday?
-    ? digest        9m   │     ada → hello · 11m ago
-       Which channel?    │
-                         │   ● Three merges: the lint fix, the changelog and
-   FAILED  1             │     the CI cache bump.
-    × nightly-repo… 4m   │     hello · 10m ago
-       error             │
-                         │     is the release ready?
-   ▸ DONE  1             │     ada → hello · 2m ago
+  ❯ ? hello         2m   │          ada → hello · 11m ago
+       Ship the release? │
+    ? digest        9m   │   21:03  hello
+       Which channel?    │        ● Three merges: the lint fix, the
+                         │          changelog and the CI cache bump.
+   FAILED  1             │          hello · 10m ago
+    × nightly-repo… 4m   │
+       error             │   21:12  You
+                         │          is the release ready?
+   ▸ DONE  1             │          ada → hello · 2m ago
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -604,19 +604,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │
+                              │   Today
                               │
+                              │   21:02  You
+                              │          what changed on main since yesterday?
+                              │          ada → hello · 11m ago
                               │
+                              │   21:03  hello
+                              │        ● Three merges: the lint fix, the changelog and the CI cache bump.
+                              │          hello · 10m ago
                               │
-                              │
-                              │
-                              │     what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
-                              │
-                              │     is the release ready?
-                              │     ada → hello · 2m ago
+                              │   21:12  You
+                              │          is the release ready?
+                              │          ada → hello · 2m ago
                               │
                               │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
@@ -636,17 +636,17 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  4               │    ? hello ×
- ────────────────────────┼     ↑ 3 lines above · PgUp · what changed on main…
+ ────────────────────────┼     ↑ 10 lines above · PgUp · what changed on mai…
    NEEDS YOU  2          │
-  ❯ ? hello         2m   │   ● Three merges: the lint fix, the changelog and
-       Ship the release? │     the CI cache bump.
-    ? digest        9m   │     hello · 10m ago
-       Which channel?    │
-                         │     is the release ready?
-   FAILED  1             │     ada → hello · 2m ago
-    × nightly-repo… 4m   │
-       error             │   × failed: executor exited 1
-                         │     hello · 1m ago
+  ❯ ? hello         2m   │          hello · 10m ago
+       Ship the release? │
+    ? digest        9m   │   21:12  You
+       Which channel?    │          is the release ready?
+                         │          ada → hello · 2m ago
+   FAILED  1             │
+    × nightly-repo… 4m   │   21:12  hello
+       error             │        × failed: executor exited 1
+                         │          hello · 1m ago
    ▸ DONE  1             │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -675,23 +675,23 @@ Each section names the state, then draws it at 80x24 and at 120x40.
    FAILED  1                  │
     × nightly-report     4m   │
        error                  │
-                              │
+                              │   Today
    ▸ DONE  1                  │
+                              │   21:02  You
+                              │          what changed on main since yesterday?
+                              │          ada → hello · 11m ago
                               │
+                              │   21:03  hello
+                              │        ● Three merges: the lint fix, the changelog and the CI cache bump.
+                              │          hello · 10m ago
                               │
+                              │   21:12  You
+                              │          is the release ready?
+                              │          ada → hello · 2m ago
                               │
-                              │
-                              │     what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
-                              │
-                              │     is the release ready?
-                              │     ada → hello · 2m ago
-                              │
-                              │   × failed: executor exited 1
-                              │     hello · 1m ago
+                              │   21:12  hello
+                              │        × failed: executor exited 1
+                              │          hello · 1m ago
                               │
                               │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
@@ -712,18 +712,18 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  4               │    ? hello ×
- ────────────────────────┼     ↑ 3 lines above · PgUp · what changed on main…
+ ────────────────────────┼     ↑ 10 lines above · PgUp · what changed on mai…
    NEEDS YOU  2          │
-  ❯ ? hello         2m   │   ● Three merges: the lint fix, the changelog and
-       Ship the release? │     the CI cache bump.
-    ? digest        9m   │     hello · 10m ago
-       Which channel?    │
-                         │     where is the release token kept?
-   FAILED  1             │     ada → hello · 1m ago
-    × nightly-repo… 4m   │
-       error             │   ● It is [redacted: release-token], kept in the
-                         │     vault.
-   ▸ DONE  1             │     hello · now
+  ❯ ? hello         2m   │          hello · 10m ago
+       Ship the release? │
+    ? digest        9m   │   21:12  You
+       Which channel?    │          where is the release token kept?
+                         │          ada → hello · 1m ago
+   FAILED  1             │
+    × nightly-repo… 4m   │   21:13  hello
+       error             │        ● It is [redacted: release-token], kept in
+                         │          the vault.
+   ▸ DONE  1             │          hello · now
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -752,23 +752,23 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     × nightly-report     4m   │
        error                  │
                               │
-   ▸ DONE  1                  │
+   ▸ DONE  1                  │   Today
                               │
+                              │   21:02  You
+                              │          what changed on main since yesterday?
+                              │          ada → hello · 11m ago
                               │
+                              │   21:03  hello
+                              │        ● Three merges: the lint fix, the changelog and the CI cache bump.
+                              │          hello · 10m ago
                               │
+                              │   21:12  You
+                              │          where is the release token kept?
+                              │          ada → hello · 1m ago
                               │
-                              │
-                              │     what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
-                              │
-                              │     where is the release token kept?
-                              │     ada → hello · 1m ago
-                              │
-                              │   ● It is [redacted: release-token], kept in the vault.
-                              │     hello · now
+                              │   21:13  hello
+                              │        ● It is [redacted: release-token], kept in the vault.
+                              │          hello · now
                               │
                               │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
@@ -788,18 +788,18 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  4               │    ? hello ×
- ────────────────────────┼
+ ────────────────────────┼     ↑ 5 lines above · PgUp
    NEEDS YOU  2          │
-  ❯ ? hello         2m   │
-       Ship the release? │     what changed on main since yesterday?
-    ? digest        9m   │     ada → hello · 11m ago
-       Which channel?    │
-                         │   ● Three merges: the lint fix, the changelog and
-   FAILED  1             │     the CI cache bump.
-    × nightly-repo… 4m   │     hello · 10m ago
-       error             │
-                         │     is the release ready?
-   ▸ DONE  1             │     ada → hello · 2m ago · no reply yet
+  ❯ ? hello         2m   │          ada → hello · 11m ago
+       Ship the release? │
+    ? digest        9m   │   21:03  hello
+       Which channel?    │        ● Three merges: the lint fix, the
+                         │          changelog and the CI cache bump.
+   FAILED  1             │          hello · 10m ago
+    × nightly-repo… 4m   │
+       error             │   21:12  You
+                         │          is the release ready?
+   ▸ DONE  1             │          ada → hello · 2m ago · no reply yet
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -832,19 +832,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │
+                              │   Today
                               │
+                              │   21:02  You
+                              │          what changed on main since yesterday?
+                              │          ada → hello · 11m ago
                               │
+                              │   21:03  hello
+                              │        ● Three merges: the lint fix, the changelog and the CI cache bump.
+                              │          hello · 10m ago
                               │
-                              │
-                              │
-                              │     what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
-                              │
-                              │     is the release ready?
-                              │     ada → hello · 2m ago · no reply yet
+                              │   21:12  You
+                              │          is the release ready?
+                              │          ada → hello · 2m ago · no reply yet
                               │
                               │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
@@ -864,15 +864,15 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 2m ago
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  4               │    ? hello ×
- ────────────────────────┼
+ ────────────────────────┼     ↑ 4 lines above · PgUp
    NEEDS YOU  2          │
-  ❯ ? hello         2m   │
-       Ship the release? │     what changed on main since yesterday?
-    ? digest        9m   │     ada → hello · 11m ago
-       Which channel?    │
-                         │   ● Three merges: the lint fix, the changelog and
-   FAILED  1             │     the CI cache bump.
-    × nightly-repo… 4m   │     hello · 10m ago
+  ❯ ? hello         2m   │          what changed on main since yesterday?
+       Ship the release? │          ada → hello · 11m ago
+    ? digest        9m   │
+       Which channel?    │   21:03  hello
+                         │        ● Three merges: the lint fix, the
+   FAILED  1             │          changelog and the CI cache bump.
+    × nightly-repo… 4m   │          hello · 10m ago
        error             │
                          │   ? hello asks · Decision         Expires in 23h
    ▸ DONE  1             │     Ship the release?
@@ -909,15 +909,15 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │
+                              │   Today
                               │
+                              │   21:02  You
+                              │          what changed on main since yesterday?
+                              │          ada → hello · 11m ago
                               │
-                              │
-                              │
-                              │     what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
+                              │   21:03  hello
+                              │        ● Three merges: the lint fix, the changelog and the CI cache bump.
+                              │          hello · 10m ago
                               │
                               │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?

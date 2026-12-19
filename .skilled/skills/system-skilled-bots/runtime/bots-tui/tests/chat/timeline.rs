@@ -168,7 +168,7 @@ fn runs_unavailable_keeps_a_stale_page_and_names_a_first_failure() {
     assert!(
         frame[schedule]
             .trim_end()
-            .ends_with("stale \u{b7} e edit \u{b7} p pause"),
+            .ends_with("stale   e Edit  p Pause"),
         "{drawn}"
     );
     assert!(drawn.contains("hello asks"), "{drawn}");
@@ -277,17 +277,14 @@ fn the_title_and_schedule_lines_end_in_one_column() {
         state.page_expanded = true;
         let frame = draw_frame(&state, cols, rows);
         if cols >= 140 {
-            let row = row_of(&frame, "e edit \u{b7} p pause").unwrap_or_else(|| {
+            let row = row_of(&frame, "e Edit  p Pause").unwrap_or_else(|| {
                 panic!(
                     "{cols}x{rows} draws no schedule keys:\n{}",
                     frame.join("\n")
                 )
             });
             let page = on_page(&frame[row]).trim_end();
-            assert!(
-                page.ends_with("e edit \u{b7} p pause"),
-                "{cols}x{rows}: {page:?}"
-            );
+            assert!(page.ends_with("e Edit  p Pause"), "{cols}x{rows}: {page:?}");
         } else {
             let row = row_of(&frame, "every day at 09:00").unwrap_or_else(|| {
                 panic!(
@@ -297,7 +294,7 @@ fn the_title_and_schedule_lines_end_in_one_column() {
             });
             let page = on_page(&frame[row]);
             assert!(
-                !page.contains("e edit") && !page.contains("\u{2026}"),
+                !page.contains("e Edit") && !page.contains("\u{2026}"),
                 "{cols}x{rows}: a narrow schedule line does not drop its keys whole: {page:?}"
             );
         }

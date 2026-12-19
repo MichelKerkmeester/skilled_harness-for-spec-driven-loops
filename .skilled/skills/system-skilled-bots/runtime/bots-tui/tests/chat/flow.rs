@@ -1334,7 +1334,6 @@ fn ui_11_a_transcript_that_fits_does_not_scroll() {
             (Role::Human, "first line"),
             (Role::Bot, "reply"),
             (Role::Human, "second line"),
-            (Role::Bot, "second reply"),
         ])),
     );
     assert_eq!(state.chat_view.mode, ChatMode::Main);

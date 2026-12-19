@@ -28,12 +28,18 @@ fn chat_body_draws_the_first_message() {
             "the body draws the first turn's facts at {cols}x{rows}: {body}"
         );
         assert!(
-            body.contains("  what changed on main since yesterday?"),
+            body.contains("       what changed on main since yesterday?"),
             "the body draws the first message at {cols}x{rows}: {body}"
         );
+        // The facts under a turn name its age, never a clock time; the time column lives on the
+        // turn's head above them.
+        let facts = body
+            .lines()
+            .find(|row| row.contains("ada \u{2192} hello \u{b7} "))
+            .unwrap_or_else(|| panic!("the body draws no facts at {cols}x{rows}: {body}"));
         assert!(
-            !body.contains("21:02"),
-            "the body names a clock time over a turn at {cols}x{rows}: {body}"
+            !facts.contains("21:02"),
+            "the facts name a clock time over a turn at {cols}x{rows}: {facts}"
         );
         assert!(
             !body.contains("phase 010"),
