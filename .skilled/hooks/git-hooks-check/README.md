@@ -20,7 +20,9 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
-`git-hooks-check/` compares the repository's versioned Git hooks with Git's effective hooks directory. It warns when a hook link is invalid and exits with status 0 so the check does not stop a session.
+`git-hooks-check/` confirms your repository's Git hooks are installed and current at session start. Use it when you reopen a project or start a fresh clone, because a missing or stale hook link would let a commit or push skip your checks. In the main checkout with live sync on, it installs a missing hook itself. It warns and never blocks, so a broken link does not stop your session.
+
+The check compares the repository's versioned Git hooks with Git's effective hooks directory. It warns when a hook link is invalid and exits with status 0 so the check does not stop a session.
 
 Claude and Codex have browsing links in this folder. All five runtimes call `.skilled/bin/check-git-hooks.sh`, directly or through a startup adapter.
 

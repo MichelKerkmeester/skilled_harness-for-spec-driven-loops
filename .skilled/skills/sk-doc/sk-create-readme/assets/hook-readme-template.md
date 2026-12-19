@@ -8,7 +8,7 @@ trigger_phrases:
   - "runtime coverage table"
 importance_tier: normal
 contextType: general
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Hook Folder README Template
@@ -21,7 +21,7 @@ Use this template for the README of a hook folder under `.skilled/hooks/<name>/`
 
 ### Purpose
 
-A hook folder holds one concern. It keeps a shared core in `lib/` and a thin adapter for each runtime that runs it. Its README tells a maintainer what the concern does and which runtimes run it. It also says where each adapter really lives and how to switch the concern off. The runtime coverage table is the part most readers come for, so it gets a section of its own.
+A hook folder holds one concern. It keeps a shared core in `lib/` and a thin adapter for each runtime that runs it. Its README first tells a user what the hook does for them and when it matters, then tells a maintainer which runtimes run it. It also says where each adapter really lives and how to switch the concern off. The runtime coverage table is the part most readers come for, so it gets a section of its own.
 
 ### Usage
 
@@ -83,7 +83,9 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
-`[folder]/` [does what for the session, in one or two sentences].
+[What the hook does for you and when it matters, in one or two plain sentences, before any file or switch name. Example: "Keeps your API keys away from the model. The agent cannot read or write a dotenv file."]
+
+`[folder]/` [does what for the session, in one sentence].
 
 [How the parts fit: the core in `lib/[core-file]`, which every adapter imports, and any sweep or helper beside it.]
 

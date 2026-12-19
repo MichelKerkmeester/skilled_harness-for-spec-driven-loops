@@ -7,7 +7,7 @@ trigger_phrases:
   - "extract design tokens"
   - "chart catalog"
   - "flowchart"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # sk-design
@@ -29,7 +29,9 @@ version: 1.0.1.0
 
 ### What It Does
 
-`sk-design` is a parent hub. It holds the routing decision and no procedure of its own. You state the design artifact you need. The hub decides which mode owns that artifact and hands over. That mode carries its own contract and keeps its references and scripts inside its own folder.
+Use `sk-design` to turn one visual identity into finished work. Say what design artifact you need and the hub decides which mode owns it and hands over. Reach for it to measure the style of a live site into a reusable reference, to build a chart from values you supply or to draw a process diagram.
+
+`sk-design` is a parent hub. It holds the routing decision and no procedure of its own. That mode carries its own contract and keeps its references and scripts inside its own folder.
 
 Start with the compiled front door in [Quick Start](#2-quick-start). It names the mode for a request before any file is opened.
 

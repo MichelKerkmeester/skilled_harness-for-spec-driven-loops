@@ -18,6 +18,8 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
+Keeps repeated reminders from cluttering every turn. Each fixed directive appears once per session start or compaction, so you see the reminder without it repeating on every prompt. Use it in a long session where the same directive block would otherwise repeat with each message.
+
 The directive lifecycle records whether a session has received the constant directive block from the Skill Advisor. The block follows the `\nDirectives:` separator in the advisor context.
 
 On an eligible prompt, the shared decision core sends the full context unless its record proves the same directive block was already delivered and the transcript bytes have not moved backwards. In that case, it sends the advisor text before the separator. A successful boundary advances the session epoch or the store generation. The next prompt then treats the old record as stale and sends the full context again.

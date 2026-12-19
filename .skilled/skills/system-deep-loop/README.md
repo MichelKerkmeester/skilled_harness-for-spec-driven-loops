@@ -8,7 +8,7 @@ trigger_phrases:
   - "loop mode"
   - "/deep:loop"
   - "deep-loop hub routing"
-version: 1.6.18.0
+version: 1.6.19.0
 ---
 
 # system-deep-loop
@@ -30,7 +30,7 @@ version: 1.6.18.0
 
 ### The Loop Mode
 
-The dynamic loop mode is the hub's lead workflow. `/deep:loop` turns a situation into a bounded, verified loop beside the goal that owns the work. The command is a thin router that resolves the owning packet, loads the loop contract and follows the workflow. A `Loop:` row in the `goal.md` Decisions table declares the shape, the cap and the no-progress exit. A `loop.md` table beside it declares every item with six columns: `id`, `after`, `executor`, `mutates`, `evidence bar` and `verify`.
+You use `system-deep-loop` for any job that needs many rounds and a clear finish line: custom loops, deep research and deep review. Run a debug loop that tries a fix until its failing test passes, run a review before a release or research a question that spans several sources. The dynamic loop mode is the hub's lead workflow. `/deep:loop` turns a situation into a bounded, verified loop beside the goal that owns the work. The command is a thin router that resolves the owning packet, loads the loop contract and follows the workflow. A `Loop:` row in the `goal.md` Decisions table declares the shape, the cap and the no-progress exit. A `loop.md` table beside it declares every item with six columns: `id`, `after`, `executor`, `mutates`, `evidence bar` and `verify`.
 
 A `list` runs each item once in dependency order and completes when every item is verified. A `rotation` repeats a set of items over named areas, round by round. It reports `done` when the last completed rotation has no P0 or P1 findings and every non-repeat item is verified. It reports `no_progress` when the last completed rotation fixed nothing and P0 or P1 findings remain, and `capped` when completed rotations reach the cap. A `graph` runs items with `after` dependencies and completes when every item is verified. Every shape may use `after` edges. A rotation adds a repeat line naming its items and areas, and a list or graph must not carry one.
 
@@ -48,7 +48,7 @@ One-shot retrieval belongs to `@context`. Implementation planning belongs to `/s
 
 ### What It Does
 
-`system-deep-loop` routes three active workflow modes and leads with the dynamic loop mode above. A request for iterative investigation goes to the `deep-research/` packet, which writes `research/research.md` under the target spec folder. An iterative audit or release-readiness request goes to `deep-review/`, which writes `review/review-report.md` and returns a verdict. The research and review packets use the shared `runtime/` for executor config, prompt rendering, atomic state, the coverage graph and the frontier node store behind `--depth-mode=expansive`.
+`system-deep-loop` gives you three active workflow modes and leads with the dynamic loop mode above. Use the research mode for an iterative investigation into a question or topic that spans several sources. Use the review mode for an iterative audit or a release-readiness check. `system-deep-loop` routes the request: an iterative investigation goes to the `deep-research/` packet, which writes `research/research.md` under the target spec folder. An iterative audit or release-readiness request goes to `deep-review/`, which writes `review/review-report.md` and returns a verdict. The research and review packets use the shared `runtime/` for executor config, prompt rendering, atomic state, the coverage graph and the frontier node store behind `--depth-mode=expansive`.
 
 ### Why This Skill Exists
 

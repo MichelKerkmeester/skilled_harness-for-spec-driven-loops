@@ -1,0 +1,31 @@
+{
+  "specFolder": "sk-doc/document-standards/009-readme-user-value-pass",
+  "description": "Give the hook, mode and parent hub READMEs a use-case and user-value opening, fix their broken links and clear the voice-rule hard blockers",
+  "keywords": [
+    "give",
+    "hook",
+    "mode",
+    "parent",
+    "hub",
+    "readmes",
+    "use-case",
+    "user-value",
+    "opening",
+    "broken",
+    "links",
+    "clear",
+    "voice-rule",
+    "hard",
+    "blockers"
+  ],
+  "lastUpdated": "2026-12-19T08:56:24.001Z",
+  "specId": "009",
+  "folderSlug": "readme-user-value-pass",
+  "parentChain": [
+    "sk-doc",
+    "document-standards"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -25,7 +25,7 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
-`session-lifecycle/` adds context at session start and restores a cached brief after compaction. Stop handlers record state in runtimes that expose a stop event.
+Start every session with the context already loaded. `session-lifecycle/` primes a new session with the saved progress of its spec folder and restores a cached brief after compaction. Use it when you resume work in a spec folder, or when a compaction drops context you still need. Stop handlers record state in runtimes that expose a stop event.
 
 Claude's `session-prime.ts` handles start context. `compact-inject.ts` stores the pre-compaction brief. `session-stop.ts` records per-session state. Several runtime adapters call these handlers where their event models match. Pi also recovers from its post-compaction event. Vibe composes its own context. OpenCode keeps lifecycle work in its owning plugins and has no directory in this folder.
 

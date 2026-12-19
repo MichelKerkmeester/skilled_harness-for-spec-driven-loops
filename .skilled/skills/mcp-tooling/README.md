@@ -6,7 +6,7 @@ trigger_phrases:
   - "notion mcp"
   - "figma cli"
   - "mcp tool bridge"
-version: 1.8.10.0
+version: 1.8.11.0
 ---
 
 # mcp-tooling
@@ -28,7 +28,7 @@ version: 1.8.10.0
 
 ### What It Does
 
-`mcp-tooling` is the routing hub for every MCP tool bridge in this repository. A request names one external tool. The hub resolves a mode and the matching packet does the work with its own commands and safety gates. Start with the routing command in section 2, then read the selected packet's `SKILL.md`.
+`mcp-tooling` connects outside tools. Use it to work with ClickUp and Notion, or to pull design references from Figma, Refero and Mobbin. Mark a ClickUp task done, edit a Notion page or pull a Figma component render before a build. It is the routing hub for every MCP tool bridge in this repository. A request names one external tool. The hub resolves a mode and the matching packet does the work with its own commands and safety gates. Start with the routing command in section 2, then read the selected packet's `SKILL.md`.
 
 Browser work, Chrome DevTools and Aside included, lives in the separate `mcp-browser-use` hub.
 

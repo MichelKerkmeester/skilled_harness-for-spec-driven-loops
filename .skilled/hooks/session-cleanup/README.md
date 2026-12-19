@@ -22,6 +22,8 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
+This hook keeps your machine tidy. At the end of a session it cleans up and stops only the helper processes it can prove that session started, so no helper from a finished session lingers. For example, when you end a Claude Code, Codex, OpenCode or Vibe session, this hook runs teardown for it.
+
 `session-cleanup/` indexes teardown cleanup for Claude, Codex, OpenCode and Vibe. Pi has no adapter here.
 
 Claude and Codex call the [cleanup script](../../scripts/session-cleanup.sh) directly. OpenCode loads the [OpenCode plugin](../../../.opencode/plugins/session-cleanup.js), which also runs startup guards. Vibe calls that plugin through its repo-guards adapter.

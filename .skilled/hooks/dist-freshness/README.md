@@ -23,6 +23,8 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
+Rebuilds compiled hook scripts when their sources changed, so a hook never runs old code. Use it when you edit a package source and want the next session to start with fresh compiled output instead of a stale build.
+
 `dist-freshness/` checks compiled `dist/` output against package sources. A stale result produces a warning. The `--all` shell check can rebuild stale packages at session start.
 
 The shared core is `.skilled/skills/system-spec-kit/runtime/cli/lib/dist-freshness.cjs`. The Python wrapper is `.skilled/skills/sk-code/sk-code-quality/scripts/check-dist-staleness.sh`. It runs the core through `node`. The OpenCode plugin imports the core directly.

@@ -17,6 +17,8 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
+Never wonder why a choice was made. The hook queues each answer you pick in the agent's question tool, and the next full-auto save writes it word for word into the folder's decision record, with the question and the options you had. The hook leaves out process questions, such as which spec folder to use. Use it when you come back to a spec folder weeks later and need to see why a choice was made.
+
 `decision-capture/` queues answered question-tool calls for the next full-auto save. Live adapters write through `lib/capture-core.mjs`. The save command runs runtime-specific sweeps from `bin/` to recover answers from stored sessions.
 
 The core keeps the queue under `.skilled/skills/.state/decision-capture` inside the project root. `lib/chat-questions.mjs` builds candidates from assistant questions followed by the operator's next prompt.

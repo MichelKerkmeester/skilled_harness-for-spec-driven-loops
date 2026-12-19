@@ -5,7 +5,7 @@ trigger_phrases:
   - "mcp-browser-use"
   - "browser use hub"
   - "aside bladebro chrome devtools"
-version: 1.2.1.0
+version: 1.2.2.0
 ---
 
 # mcp-browser-use
@@ -27,7 +27,7 @@ version: 1.2.1.0
 
 ### What It Does
 
-The hub is the single public skill identity for three browser modes. `hub-router.json` scores the request and picks one mode. `mode-registry.json` maps that mode to its packet folder. The hub itself holds no per-mode logic, so each packet keeps its own contract.
+`mcp-browser-use` drives a browser for you. Use it to test a signed-in flow, read a page with its console and network traffic, browse a site that blocks bots or run a Lighthouse and performance check. It picks between Aside, Bladebro and Chrome DevTools for you. The hub is the single public skill identity for three browser modes. `hub-router.json` scores the request and picks one mode. `mode-registry.json` maps that mode to its packet folder. The hub itself holds no per-mode logic, so each packet keeps its own contract.
 
 Generic browser work goes to Aside first. The Aside mode runs `command -v aside` before anything else. When Aside is not installed, unreachable or signed out, the request goes to Bladebro, and to Chrome DevTools when Bladebro is unavailable too. Raw CDP, Lighthouse, performance traces, HAR export and the user's own Chrome always go to Chrome DevTools.
 

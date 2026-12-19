@@ -18,7 +18,7 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
-`post-edit-quality/` routes file edits to a quality checker and sends any finding back as a warning.
+This hook checks every edited file right after the edit and reports problems next to it, while the fix is still cheap. For example, an edit that leaves a placeholder marker in a spec folder or an outdated version in skill frontmatter comes back as a warning in the same result. `post-edit-quality/` routes file edits to a quality checker and sends any finding back as a warning.
 
 The shared core is `lib/post-edit-router.cjs`. Every runtime uses it through an adapter. The concern key is `post-edit-quality`, with the `SK_CODE_POST_EDIT_QUALITY_DISABLED` switch. `SYSTEM_HOOKS_DISABLED=1` is the master switch for concerns using the shared resolver.
 

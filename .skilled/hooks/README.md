@@ -18,7 +18,11 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`.skilled/hooks/` holds the repository's runtime hooks. Each direct subfolder carries its own README, and most own one concern. Four folders host two related concern keys, and `shared/` holds the helpers the rest import.
+`.skilled/hooks/` holds the repository's runtime hooks, the reason the rules hold. Each runtime calls them at fixed moments: when a session starts, on every prompt, around every tool call and when the session ends. Each hook is written once in a shared library, and each runtime reaches it through a thin adapter. You never call a hook yourself. Hooks keep your work across sessions, hold the agent to its proof or keep your secrets and customizations safe.
+
+For example, when a long session nears its context limit, the handover hook asks the session to write a handoff note that a fresh session in the same terminal picks up. When the agent claims a task is done, the completion hook looks for the proof and names what is missing. Almost every hook has its own off switch, and one master switch turns them all off except the git message gate.
+
+Each direct subfolder carries its own README, and most own one concern. Four folders host two related concern keys, and `shared/` holds the helpers the rest import.
 
 A hook reads a runtime event and answers in one of four ways. It adds context for the runtime to inject, refuses a tool call, writes a local record or stays silent. A runtime's adapter converts that runtime's payload and calls a core that holds the policy, so one core serves every runtime that carries the concern.
 

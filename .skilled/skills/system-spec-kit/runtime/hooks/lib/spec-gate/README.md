@@ -25,7 +25,7 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
-`.skilled/hooks/spec-gate/` tracks the Gate-3 spec-folder decision for a session before a repository write or edit. Its shared policy core is `spec-gate-core.mjs`. Each runtime adapter passes its input and output shape to that core.
+Gives every change a home for its record. Before the first repository write or edit, `.skilled/hooks/spec-gate/` asks once which spec folder the work belongs to and remembers your answer for the session. Use it when you want every change to land in a spec folder, or switch it to a hard stop when you want the hook to refuse a write until you answer. By default it advises, and on Mistral Vibe it always enforces. You can turn it into a hard stop, or switch to a quieter mode where only the spec commands ask. Its shared policy core is `spec-gate-core.mjs`. Each runtime adapter passes its input and output shape to that core.
 
 The concern key is `spec-gate`. Its switch is `SYSTEM_SPEC_GATE_DISABLED`. The master switch is `SYSTEM_HOOKS_DISABLED`.
 

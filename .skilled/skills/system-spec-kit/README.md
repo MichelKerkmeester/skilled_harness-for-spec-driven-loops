@@ -9,7 +9,7 @@ trigger_phrases:
   - "documentation levels"
   - "memory save"
   - "spec folder workflow"
-version: 2.7.54.0
+version: 2.7.55.0
 ---
 
 # System Spec Kit
@@ -30,6 +30,8 @@ version: 2.7.54.0
 | **Produces** | A templated spec folder at Level 1, 2, 3 or 3+, with continuity state a later session can read |
 
 ### What It Does
+
+Use it so the reasoning behind a file change outlives the session that made it. Fix a small bug or ship a feature over several sessions and the spec folder records what changed, why and how. Come back after a month or hand the project to a teammate and the next session opens the same folder through `/speckit:resume` instead of working from memory.
 
 A file-modifying session leaves a spec folder: a numbered folder under `specs/` holding the specification, the implementation plan, the task list and the decisions behind them. Gate 3 in `AGENTS.md` asks which folder the work belongs to before the first write. `create.sh` then fills that folder from contract-backed templates. A later session reads the same folder back through `/speckit:resume`, so the reasoning outlives the context window that produced it.
 

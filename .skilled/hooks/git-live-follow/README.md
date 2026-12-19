@@ -22,7 +22,9 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
-`git-live-follow/` documents the `live-follow` concern. In session mode it starts a poller for the main checkout. The poller fetches the selected remote branch and advances the checkout with `git merge --ff-only`. It leaves a diverged branch for you to reconcile.
+`git-live-follow/` keeps your editor showing the combined work of every session. Use it when several sessions work in worktrees, because the hook fast-forwards your main checkout as new commits land on the shared live branch. It is one half of live sync.
+
+The folder documents the `live-follow` concern. In session mode it starts a poller for the main checkout. The poller fetches the selected remote branch and advances the checkout with `git merge --ff-only`. It leaves a diverged branch for you to reconcile.
 
 The six links in this folder point to [the follower script](../../bin/git-live-follow.sh). Runtime registrations call that script directly or through a startup adapter.
 

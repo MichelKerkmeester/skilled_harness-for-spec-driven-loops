@@ -18,7 +18,7 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
-`mcp-route-guard/` checks native MCP tool names against the manuals in `.utcp_config.json`. A matching family produces a route warning that points to `call_tool_chain`. Vibe returns that warning as a denial reason.
+This guard reminds the agent to call outside tools through Code Mode, which keeps tool definitions out of your context window. Use it when a runtime exposes native MCP tools directly. For example, when the agent calls a native tool, `mcp-route-guard/` checks its name against the manuals in `.utcp_config.json`. A matching family produces a route warning that points to `call_tool_chain`, and Vibe returns that warning as a denial reason.
 
 The shared policy core lives in `lib/mcp-route-guard.cjs`.
 

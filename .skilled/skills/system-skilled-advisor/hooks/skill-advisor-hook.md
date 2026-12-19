@@ -24,7 +24,7 @@ trigger_phrases:
   - "vibe advisor adapter"
 importance_tier: normal
 contextType: reference
-version: 3.6.28.0
+version: 3.6.29.0
 ---
 
 # Skill Advisor: Prompt Routing Context
@@ -33,7 +33,7 @@ version: 3.6.28.0
 
 ## 1. OVERVIEW
 
-`.skilled/hooks/skill-advisor/` adds routing context to a prompt when the advisor has a recommendation. The brief names a skill or command for the work.
+Puts the skill advisor's routing hint in front of the agent on every prompt, so the right expert loads without you asking. `.skilled/hooks/skill-advisor/` adds routing context when the advisor has a recommendation, and the brief names a skill or command for the work. Use it when you want the right skill or command to load without wording the request to match. It only advises. When the advisor cannot answer, your prompt goes through anyway.
 
 The shared handler is the [Claude prompt handler](claude/user-prompt-submit.ts). It builds and renders the brief for the native prompt adapters. OpenCode uses its own prompt transform.
 
@@ -47,7 +47,7 @@ The exported `handleClaudeUserPromptSubmit` accepts a prompt payload. It checks 
 
 `stripLeadingPastedReply` removes a leading pasted advisor reply before the CLI fallback and lexical scoring use the prompt. The handler stores each session's last delivered confident route in `$TMPDIR/speckit-advisor/route-receipts` by default and can return the skipped result for a later weak follow-up whose top route only meets the confidence floor and differs from that receipt.
 
-`decideDirectiveLifecycleDelivery` reduces repeated context for a known session. It keeps the brief head and drops the repeated `Directives:` block. The handler returns `hookSpecificOutput.additionalContext`. It returns `{}` when its switch is off. It also returns `{}` when input is invalid. When its own code throws, it returns the outage fallback, or the skipped fallback for a skipped prompt; it returns `{}` only when the payload carries no prompt string or that fallback cannot be rendered.
+`decideDirectiveLifecycleDelivery` reduces repeated context for a known session. It keeps the brief head and drops the repeated `Directives:` block. The handler returns `hookSpecificOutput.additionalContext`. It returns `{}` when its switch is off. It also returns `{}` when input is invalid. When its own code throws, it returns the outage fallback, or the skipped fallback for a skipped prompt. It returns `{}` only when the payload carries no prompt string or that fallback cannot be rendered.
 
 Pi calls the shared handler from its input extension. Vibe's turn-start composer calls `buildAdvisorPart`. The OpenCode plugin handles its own `experimental.chat.system.transform` event.
 

@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro"
 description: "Bladebro mode of mcp-browser-use: CLI first with a Code Mode MCP fallback, an owned agent-browser default, operator-gated real-browser lanes and three verbatim safety rules."
-version: 1.2.2.0
+version: 1.2.3.0
 ---
 
 # mcp-bladebro
@@ -12,15 +12,15 @@ The Bladebro mode of the `mcp-browser-use` hub. It tells an agent which transpor
 
 ## 1. OVERVIEW
 
-Use this mode when the hub selects Bladebro for an agentic, stealth or caller-owned-browser task. The table names what it covers and what it hands to the sibling modes.
+Use Bladebro when you want the browser to do agentic work: click through a site that blocks bots, hold an operator-authorized stealth session on a signed-in site, or attach to a browser you already own. It also covers branching runs, composition across tools and parallel isolated sessions. The mode tells the agent which transport to use, which browser lane to drive and which actions to refuse. Use this mode when the hub selects Bladebro for an agentic, stealth or caller-owned-browser task. The table names what it covers and what it hands to the sibling modes.
 
 | Aspect | What it gives you |
 |---|---|
-| **Use it for** | Agentic branching browser runs, operator-authorized stealth on a signed-in site, and attachment to a browser the caller owns |
-| **Transport** | The `bladebro` CLI when installed; `bladebro mcp` through Code Mode when the binary is missing or the task needs composition, parallel isolated sessions or an MCP-only capability |
-| **Default lane** | The Bladebro-owned agent-browser profile; real-browser `rb` lanes only on explicit request |
-| **No-window runs** | The `rb` clone lane with `bladebro rb visible off` runs a signed-in Chrome profile as `--headless=new`, so no window reaches a screen; headless Aside goes through the hub script `../shared/scripts/headless-profile.sh` |
-| **Hands off** | HAR, heap and performance traces, Lighthouse, raw CDP and cross-origin iframes go to `mcp-chrome-devtools`; deterministic signed-in proof goes to `mcp-aside-devtools` |
+| **Use it for** | Agentic branching browser runs, operator-authorized stealth on a signed-in site and attachment to a browser the caller owns |
+| **Transport** | The `bladebro` CLI when installed. `bladebro mcp` through Code Mode when the binary is missing or the task needs composition, parallel isolated sessions or an MCP-only capability |
+| **Default lane** | The Bladebro-owned agent-browser profile. Real-browser `rb` lanes only on explicit request |
+| **No-window runs** | The `rb` clone lane with `bladebro rb visible off` runs a signed-in Chrome profile as `--headless=new`, so no window reaches a screen. Headless Aside goes through the hub script `../shared/scripts/headless-profile.sh` |
+| **Hands off** | HAR, heap and performance traces, Lighthouse, raw CDP and cross-origin iframes go to `mcp-chrome-devtools`. Deterministic signed-in proof goes to `mcp-aside-devtools` |
 | **Pin** | Upstream Bladebro v4.8.2, read 2026-11-21 |
 
 ### Status

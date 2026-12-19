@@ -8,7 +8,7 @@ trigger_phrases:
   - "release readiness"
   - "convergence detection"
   - "/deep:review"
-version: 1.11.35.0
+version: 1.11.36.0
 ---
 
 # deep-review
@@ -23,14 +23,14 @@ version: 1.11.35.0
 
 | Aspect | What you get |
 |---|---|
-| **Use it for** | A multi-pass audit where each dimension is read by its own agent and a gated stop decides when the loop ends |
+| **Use it for** | A release-readiness audit that checks each code dimension in its own pass and ends with a PASS, CONDITIONAL or FAIL verdict |
 | **Invoke with** | `/deep:review:auto` for an unattended run, `/deep:review:confirm` for approval gates or bare `/deep:review` to be asked which |
 | **Works on** | A spec folder, a skill package, a named agent, a spec track or an explicit file set |
 | **Produces** | A release-readiness verdict, a nine-section report, a finding registry, a dashboard and an iteration audit trail |
 
 ### What It Does
 
-`deep-review` audits code in repeated passes and ends with a verdict. The `/deep:review` command runs the loop with one review dimension per iteration and a fresh agent each time. Every finding is written to disk before the next pass begins. Synthesis compiles a nine-section report and derives the verdict from the finding registry.
+Use `/deep:review` before a release or after a big merge, when you want a release-readiness verdict rather than a list of impressions. It suits a codebase audit where correctness, security, traceability and maintainability each get their own pass. `deep-review` audits code in repeated passes and ends with a verdict. The `/deep:review` command runs the loop with one review dimension per iteration and a fresh agent each time. Every finding is written to disk before the next pass begins. Synthesis compiles a nine-section report and derives the verdict from the finding registry.
 
 A one-pass review belongs to `sk-code`'s code-review mode. Outward investigation belongs to `deep-research`. This skill audits code and never modifies the files it reads.
 
@@ -150,7 +150,7 @@ Synthesis derives one verdict from the active findings.
 | **CONDITIONAL** | No active P0 and no required gate failing, but P1 findings or open search debt remain | `/speckit:plan` |
 | **FAIL** | An active P0 remains or a required quality gate still fails at the terminal stop | `/speckit:plan` |
 
-A P0 is not written on trust. The agent re-reads the cited code and tries to disprove the blocker before the label holds. At synthesis on a single-executor run, each active P0 and P1 claim is checked before the verdict locks. With `--verifier-executor` set to an executor other than the producer and `--verifier-model` binding its model, the blinded adjudication service gives the claim a second opinion on that executor and the row records `verifierRelation: cross-executor`; without one the Referee's same-model call stands and the row records `verifierRelation: same-model`. Each self-check is recorded as a `claim_adjudication` row with its `findingId`, its `finalSeverity`, a `checkStatus` of `confirmed`, `refuted` or `abstained`, and the `producer` and `verifier` identities. A refuted claim is written as `finalSeverity: none` and retires the finding, while a confirmed or abstained claim keeps its severity. A PASS or CONDITIONAL provisional verdict then gets one refutation iteration in the dimension the advisory `dimensionYield` block picks, and `--no-refutation` skips it. The reducer folds the rows into the registry before the verdict is derived, so a downgrade lowers the counts the report and the closeout use. The yield block counts, per configured dimension, the claims raised, confirmed, refuted, abstained and refutation-raised, and it appears in the dashboard and the report; no gate or verdict reads it.
+A P0 is not written on trust. The agent re-reads the cited code and tries to disprove the blocker before the label holds. At synthesis on a single-executor run, each active P0 and P1 claim is checked before the verdict locks. With `--verifier-executor` set to an executor other than the producer and `--verifier-model` binding its model, the blinded adjudication service gives the claim a second opinion on that executor and the row records `verifierRelation: cross-executor`. Without one the Referee's same-model call stands and the row records `verifierRelation: same-model`. Each self-check is recorded as a `claim_adjudication` row with its `findingId`, its `finalSeverity`, a `checkStatus` of `confirmed`, `refuted` or `abstained`, and the `producer` and `verifier` identities. A refuted claim is written as `finalSeverity: none` and retires the finding, while a confirmed or abstained claim keeps its severity. A PASS or CONDITIONAL provisional verdict then gets one refutation iteration in the dimension the advisory `dimensionYield` block picks, and `--no-refutation` skips it. The reducer folds the rows into the registry before the verdict is derived, so a downgrade lowers the counts the report and the closeout use. The yield block counts, per configured dimension, the claims raised, confirmed, refuted, abstained and refutation-raised, and it appears in the dashboard and the report. No gate or verdict reads it.
 
 ### State on Disk
 

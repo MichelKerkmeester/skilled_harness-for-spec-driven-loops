@@ -26,6 +26,8 @@ trigger_phrases:
 
 ### What You Get
 
+Use it when you work on this repository in OpenCode. Start `opencode` from the repository root after one `npm ci` in `.opencode/` and you get the shared instructions, skills, agents and commands. You also get the plugins that only OpenCode loads. Change a skill or an agent once in `.skilled/` and the same change appears in OpenCode, while the plugins stay authored here where OpenCode reads them.
+
 Most of this folder is a link into `.skilled/`. A skill or an agent changes once there and the change appears here, because a link holds no content of its own. The plugins are the part written here, because OpenCode is the only runtime that loads them.
 
 Every plugin exports one object with an `id` and a `setup` entry, and the hook factory it wraps sits on a non-enumerable `factory` property. OpenCode 2 runs `setup`. Most of the guards behind them live in `.skilled/hooks/`, so a rule changes in one place for every runtime. The shared instructions arrive through the root `AGENTS.md`.

@@ -18,7 +18,7 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
-`git-worktree-guard/` warns when a top-level session starts in the shared checkout. Its shared shell script lives at `.skilled/bin/worktree-guard.sh`.
+`git-worktree-guard/` warns you when a top-level session starts in the shared checkout instead of its own worktree, before two sessions step on each other's changes. Use it when you run parallel sessions, because a session that edits the shared checkout can collide with work in progress elsewhere. Its shared shell script lives at `.skilled/bin/worktree-guard.sh`.
 
 Claude and Codex register `.skilled/bin/worktree-guard.sh` directly, and this folder holds a symlink to it for each of them. OpenCode, Pi and Vibe call the script through their session-start adapters. The concern key is `git-worktree-guard`. Its concern switch is `SYSTEM_GIT_WORKTREE_GUARD_DISABLED`. `SYSTEM_HOOKS_DISABLED=1` turns off concerns that use the shared resolver.
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "dynamic loop mode"
   - "bounded verified loop"
   - "/deep:loop"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # deep-loop
@@ -21,14 +21,14 @@ version: 1.0.7.0
 
 | Aspect | What you get |
 | --- | --- |
-| **Use it for** | A bounded loop tailored to the current situation and its owning goal |
+| **Use it for** | A bounded loop for work that takes several rounds, such as a debug loop, a clean-up rotation or a self-improvement graph |
 | **Invoke with** | `/deep:loop` |
 | **Produces** | A checked `goal.md` Loop row, `loop.md` work table and `loop-state.jsonl` log |
 | **Stops on** | `done`, `blocked`, `no_progress` or `capped` |
 
 ### What It Does
 
-The `loop` mode builds a bounded work plan in the packet, phase child or goal that owns it. The orchestrator dispatches ready items, and `loop.cjs record --run` verifies and records each result.
+Use `/deep:loop` when a job needs more than one pass and a clear finish line. Fix a flaky test by reproducing it, trying a fix and rerunning the failing test until it passes. Or clean up every module in turn until a full round finds nothing serious or the round limit stops the run. You describe the situation and the `loop` mode builds a bounded work plan in the packet, phase child or goal that owns it. A step counts as done only when its check passes. The orchestrator dispatches ready items, and `loop.cjs record --run` verifies and records each result.
 
 ---
 
@@ -54,7 +54,7 @@ node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --packet 
 | **Check** | Validate the goal decision and loop table before work begins. |
 | **Dispatch** | The orchestrator assigns ready items. The script never spawns assistants. |
 | **Verify and record** | `loop.cjs record --run` executes the item's `verify` from the project root, or from the item's throwaway copy when it is isolated, under a 120-second timeout. It appends `verified` on exit zero, or `failed` with the observed exit code and a short output tail. |
-| **Status** | Continue on `continue`; stop on `done`, `blocked`, `no_progress` or `capped`. |
+| **Status** | Continue on `continue`. Stop on `done`, `blocked`, `no_progress` or `capped`. |
 
 The runner returns at most one ready item that mutates files. Read-only ready items may be dispatched together. Keep one mutating writer active per worktree.
 

@@ -12,7 +12,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`.skilled/hooks/shared/` holds the code every hook adapter under `.skilled/hooks/` imports, so a hook that needs one of these helpers finds it inside the hooks tree. A few adapters still import a skill-owned module on purpose. Nothing in this folder writes to a session. It answers the questions an adapter asks before it acts.
+`.skilled/hooks/shared/` holds the code every hook adapter under `.skilled/hooks/` imports, so you can add or change an adapter and find every helper inside the hooks tree. Use it when you write or debug a hook adapter, or when you want one place that decides whether a hook runs. A few adapters still import a skill-owned module on purpose. Nothing in this folder writes to a session. It answers the questions an adapter asks before it acts.
 
 Current state:
 

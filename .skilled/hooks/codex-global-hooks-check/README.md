@@ -24,6 +24,8 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
+Warns when a stale copy of these hooks sits in Codex's global hook file, which would run every hook twice. Use it when you open a session in Claude, OpenCode or Pi and want to know about duplicate or stale Codex entries without running a command yourself.
+
 `codex-global-hooks-check/` indexes the check for duplicate and stale Codex hook entries. The installer compares the project hook list in `.codex/hooks.json` with the user-global file at `~/.codex/hooks.json`.
 
 The shared check lives in `.skilled/bin/install-codex-hooks.mjs`. Claude, OpenCode and Pi run it at session start. Codex has no runtime entry for the check. Its user-global file is the target.

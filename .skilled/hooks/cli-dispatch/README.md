@@ -19,6 +19,8 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
+Checks every hand-off to another AI CLI before it runs and stops one that breaks the bridge's safety rules. The audit records every call afterwards, so you can see what was sent where. Use it when you ask another CLI to review a diff or answer a question, so a command that breaks a rule is refused before it starts.
+
 `cli-dispatch/` checks composed CLI commands against each target skill's `hard-rules.json` before execution. Audit adapters record completed calls that match a dispatch shape in `.skilled/logs/cli-dispatch-audit.log`.
 
 Claude, Codex, OpenCode and Pi run both adapters. Vibe runs preflight only. Every preflight uses [the hard-rule core](./lib/dispatch-rule-checks.mjs). Audit adapters use [the audit core](./lib/dispatch-audit.mjs).

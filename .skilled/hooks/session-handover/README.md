@@ -16,7 +16,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`session-handover/` can nudge a session near its configured context threshold. The session writes a handoff note and prepares a relaunch record. A matching runtime event arms that record. If the record is current, `skilled-loop` starts a fresh session with a claim seed.
+Never lose a long session to a full context window. Near its configured context threshold, `session-handover/` nudges the session to write a handoff note and prepares a relaunch record, and a fresh session in the same terminal picks it up. Use it when a long task is about to run out of context, or start a session through `skilled-loop` to have the handoff happen for you. The goal, what is left, the running command, the model, the launch flags and the session name all carry over. A matching runtime event arms that record. If the record is current, `skilled-loop` starts a fresh session with a claim seed. Without the wrapper, Claude Code keeps the note and returns to it after its own compaction.
 
 The shared core in `lib/relaunch-core.cjs` checks notes and tracks relaunch state. Each automatic adapter uses it. `bin/session-handover.cjs` is the command-line entry.
 
@@ -98,7 +98,7 @@ Flags resolve from the environment or the optional `.skilled/hooks/hook-flags.en
 | `SYSTEM_SESSION_HANDOVER_DISABLED` | Disables this concern even when an enable flag is set. |
 | `SYSTEM_HOOKS_DISABLED` | Disables repository hooks across runtimes. |
 | `SESSION_HANDOVER_THRESHOLD` | Context fill ratio for the first nudge. Defaults to `0.70` and accepts values above 0 through 1. |
-| `SESSION_HANDOVER_MAX_TOKENS` | Hard ceiling on the context window the ratio is measured against. Defaults to `500000`; unset, invalid or non-positive uses the default, and a larger positive value raises the ceiling. With `0.70` and `500000`, a 1M-window model nudges at 350000 tokens. |
+| `SESSION_HANDOVER_MAX_TOKENS` | Hard ceiling on the context window the ratio is measured against. Defaults to `500000`. An unset, invalid or non-positive uses the default, and a larger positive value raises the ceiling. With `0.70` and `500000`, a 1M-window model nudges at 350000 tokens. |
 
 ---
 

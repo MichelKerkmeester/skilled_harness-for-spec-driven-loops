@@ -18,7 +18,7 @@ contextType: 'reference'
 
 ## 1. OVERVIEW
 
-`overlay-guard/` checks a file write before the runtime applies it. If the overlay engine owns the destination, it refuses the call and names the overlay copy to edit.
+This hook protects your customizations in a copied Skilled. Before the runtime applies a file write, `overlay-guard/` checks the destination. If the overlay engine owns it, the guard refuses the call and names the overlay copy to edit instead. For example, when you try to change a file that the next update would wipe, the refusal line points you to the overlay file.
 
 The shared policy lives in `lib/overlay-guard.cjs`. The core asks `.skilled/commands/doctor/scripts/overlay-engine.cjs` to read the overlay setting and manifest. It does not read either itself.
 

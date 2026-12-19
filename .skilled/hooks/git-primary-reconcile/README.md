@@ -22,6 +22,8 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
+`git-primary-reconcile/` brings your main checkout back onto its live branch at session start, so it catches up when it is behind and publishes local commits when it is ahead. Use it when you work across worktrees, because it is the other half of live sync and keeps your primary checkout aligned with the shared live branch.
+
 Runtime hooks start `.skilled/bin/git-primary-reconcile.sh` to reconcile the primary checkout with its configured live branch. Each of the six runtime directories contains a symlink to that script. Runtime startup paths reach the script directly or through a shared plugin, not through those symlinks.
 
 The concern key is `primary-reconcile`, which differs from the folder name. `SYSTEM_PRIMARY_RECONCILE_DISABLED` disables this concern. `SYSTEM_LIVE_SYNC_DISABLED` disables it with the live-sync concern. `SYSTEM_HOOKS_DISABLED` is the master switch.

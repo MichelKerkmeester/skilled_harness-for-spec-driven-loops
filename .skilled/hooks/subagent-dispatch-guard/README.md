@@ -18,7 +18,7 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
-`subagent-dispatch-guard/` checks subagent hand-offs before covered runtimes run them. Its shared core compares declared modes with the deep-loop registry and tracks repeated hand-offs to loop executors. Claude also runs a separate child-model check.
+Catches a loop that keeps handing the same task to subagents, before it burns through your budget. `subagent-dispatch-guard/` checks subagent hand-offs before covered runtimes run them. Use it when your session dispatches subagents, or when you run a deep loop that hands work to the same loop executors again and again. On Claude Code it also applies the model policy for subagents through a separate child-model check. Its shared core compares declared modes with the deep-loop registry and tracks repeated hand-offs to loop executors.
 
 The shared policy lives in `lib/subagent-dispatch-guard.cjs`. The Claude model check lives in `claude/fable-subagent-guard.mjs`.
 

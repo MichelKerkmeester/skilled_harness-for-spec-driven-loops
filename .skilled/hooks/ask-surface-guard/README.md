@@ -19,7 +19,9 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
-`ask-surface-guard/` finds replies that end with a prose option menu and sends them back through the runtime's question tool when one is available. Codex prints an advisory instead, because it documents no Stop decision that sends the turn back.
+When the agent ends a turn with a typed menu of options, you have to type back a letter or number to answer. This hook sends that reply back once, so the agent asks through the runtime's question tool and you can answer with a click. Use it when a reply ends with a typed list such as `A)` or `1)` and you would rather pick from the question tool. On Codex it warns instead, because Codex documents no Stop decision that sends the turn back.
+
+`ask-surface-guard/` finds replies that end with a prose option menu and sends them back through the runtime's question tool when one is available. Codex prints an advisory instead.
 
 The shared policy lives in `lib/ask-surface-core.cjs`. Adapters call it directly or through `lib/advisory-stop.cjs`. The core detects menus, decides whether to send a turn back, builds the reprompt and records fires.
 

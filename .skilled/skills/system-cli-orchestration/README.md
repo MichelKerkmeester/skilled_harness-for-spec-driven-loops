@@ -14,7 +14,7 @@ trigger_phrases:
   - "delegate to vibe"
   - "cli dispatch"
   - "cross-ai delegation"
-version: 1.8.17.0
+version: 1.8.18.0
 ---
 
 # system-cli-orchestration
@@ -36,7 +36,7 @@ version: 1.8.17.0
 
 ### What It Does
 
-The hub is the front door for external CLI dispatch. It reads the request and hands the task to one of five workflow packets. The hub carries no per-mode logic, so each packet keeps its own dispatch contract and references.
+This hub hands work to another AI CLI. Use it to spread work across the subscriptions you already pay for, through bridges to OpenCode, Claude Code, Codex, Pi and Mistral Vibe. Ask for a second opinion on a diff or send a research pass to a runtime with web access. The hub is the front door for external CLI dispatch. It reads the request and hands the task to one of five workflow packets. The hub carries no per-mode logic, so each packet keeps its own dispatch contract and references.
 
 Start with `node .skilled/bin/compiled-route.cjs --hub system-cli-orchestration --prompt-file <task-file>` (write the task there with your file tool, never a heredoc) when you want the decision before a dispatch. The reply names the mode the hub picked.
 

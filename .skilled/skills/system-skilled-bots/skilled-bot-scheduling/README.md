@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-scheduling"
 description: "Schedule mode of system-skilled-bots: install or remove a cron bot's launchd schedule, and enable, disable, pause or resume a bot."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # skilled-bot-scheduling
@@ -12,7 +12,7 @@ version: 1.0.9.0
 
 ## 1. OVERVIEW
 
-The schedule mode decides when a bot may fire. A cron bot runs from a launchd agent, or systemd user units on Linux, that only the installer writes, and a first install is always held disabled, so nothing fires until the operator lifts the hold. The table names what it covers and what it hands to the sibling modes.
+Use it when you want a bot to run on its own schedule, such as a nightly review, a morning summary or a recurring clean-up. Preview the next fire times before you install, put a cron bot on its schedule, then enable, disable, pause or resume it as you need. The schedule mode decides when a bot may fire. A cron bot runs from a launchd agent, or systemd user units on Linux, that only the installer writes, and a first install is always held disabled, so nothing fires until the operator lifts the hold. The table names what it covers and what it hands to the sibling modes.
 
 | Aspect | What it gives you |
 |---|---|

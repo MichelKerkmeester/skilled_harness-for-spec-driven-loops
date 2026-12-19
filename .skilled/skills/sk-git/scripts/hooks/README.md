@@ -27,7 +27,7 @@ trigger_phrases:
   - "sk-git advisory plugin"
   - "SKGIT_ADVISORY_SKIP"
   - "tool result advisory"
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # Git Message Gate and Preflight Advisory: sk-git Command Hooks
@@ -35,6 +35,10 @@ version: 1.0.15.0
 ---
 
 ## 1. OVERVIEW
+
+The message gate keeps your commit messages, pull requests and branch names in one consistent format. Use it before you commit or open a pull request, because it refuses one that breaks the templates. To change a rule, use `/doctor:git standards`.
+
+The preflight advisory prints a one-line heads-up before a git command that tends to surprise people. It never blocks you.
 
 The message gate checks visible text passed to `git commit` against the repository contract. It also checks PR bodies passed to `gh pr create` or `gh pr edit`. The gate checks branch names created by Git commands. It refuses visible violations and allows input it cannot parse or read.
 

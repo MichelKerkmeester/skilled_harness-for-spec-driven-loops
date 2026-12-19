@@ -27,6 +27,8 @@ contextType: 'reference'
 
 ## 1. OVERVIEW
 
+Stops false finishes. When the agent says a task is done, this hook looks for the proof and names what is missing. It advises and never blocks. Use it when you want a reminder to check the packet evidence before you trust a completion claim.
+
 `.skilled/hooks/completion-evidence/` checks assistant replies for completion claims near the end. It evaluates packet evidence when an adapter resolves a spec folder. It returns advice for the runtime to deliver.
 
 The sentinel adapters use `.skilled/skills/system-spec-kit/runtime/hooks/lib/completion-evidence-sentinel.cjs`. The concern key is `completion`, while this folder is named `completion-evidence`. Set `SYSTEM_COMPLETION_DISABLED=1` to turn it off. `SYSTEM_HOOKS_DISABLED=1` also disables this concern.

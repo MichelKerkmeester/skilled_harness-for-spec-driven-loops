@@ -15,6 +15,8 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
+This hook stops the agent from hammering a broken tool. After three failures in a row from the same tool in one session, it tells the agent once to stop retrying and ask for help. Codex has no adapter for this one.
+
 `retry-loop-stall/` watches tool results and tells the agent once when the same tool has failed three times in a row in one session. The rule in `AGENTS.md` to stop local retries after three failed fixes and escalate then arrives at the moment it applies, instead of only at the top of the turn.
 
 Every adapter imports the core in `lib/retry-loop-stall.cjs`. The core maps a runtime's payload to a session, a tool and an outcome, keeps the count on disk and returns the advisory text. An adapter only reads its payload and prints the advisory in its runtime's context channel.

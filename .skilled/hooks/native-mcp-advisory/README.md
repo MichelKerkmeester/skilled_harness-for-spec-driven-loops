@@ -14,7 +14,7 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
-`native-mcp-advisory/` checks the active runtime's native MCP configuration at session start and tells the model which servers may belong in `.utcp_config.json`. It asks the user before any config is changed.
+This hook finds MCP servers registered straight in a runtime and offers to move them into Code Mode, where they cost less context. For example, when you start a session in a runtime with native MCP servers configured, `native-mcp-advisory/` checks that configuration at session start and tells the model which servers may belong in `.utcp_config.json`. It asks the user before any config is changed, and it remembers the servers you said no to.
 
 The shared core is `lib/native-mcp-advisory.cjs`. Each adapter uses it to read server names and remote URL presence, compare server families with the manuals in `.utcp_config.json`, and render one advisory. The core skips `code_mode`, other internal server tokens and names on the local declined list. It never writes a native MCP config or `.utcp_config.json`.
 

@@ -5,7 +5,7 @@ trigger_phrases:
   - "code skill"
   - "code mode router"
   - "sk-code hub"
-version: 2.2.56.0
+version: 2.2.57.0
 ---
 
 # sk-code
@@ -27,7 +27,9 @@ version: 2.2.56.0
 
 ### What It Does
 
-`sk-code` is the single entry point for code work. It reads the request and picks the workflow mode that owns the job. It then attaches the surface evidence for the files you touched. The hub only routes. The packet it selects does the work and reports back.
+Use `sk-code` when you want code that is checked before it is called done. It is the single entry point for code work in the stack you are in. Describe a change, a fix or a review and the hub picks the workflow mode that owns the job. It then attaches the surface evidence for the files you touched. The hub only routes. The packet it selects does the work and reports back.
+
+Reach for it for a findings-first code review, a GitHub Actions fix or frontend work in CSS, HTML and the browser.
 
 The canonical entry point is `node .skilled/bin/compiled-route.cjs --hub sk-code --prompt-file <task-file>` (write the task there with your file tool, never a heredoc), which returns the targets to load. The skill advisor reaches the same hub from a plain code request, so you can also ask.
 

@@ -16,6 +16,8 @@ version: 1.2.0.0
 
 ## 1. OVERVIEW
 
+This guard keeps your API keys away from the model. Every secret in a dotenv file the agent reads would go to the model provider, so the agent may not read or write one. It can still see which keys a file defines.
+
 `env-secret-guard/` keeps dotenv values out of the model's context. A dotenv file is any file named `.env` or `.env.<suffix>`, except the committed template `.env.example`. A symlink whose real target is a dotenv file counts too, and so does a hard link to one under any name, when the link sits in the dotenv file's folder or the dotenv file sits in the project root.
 
 The guard denies two kinds of call. A file tool call (read, write, edit, delete, patch or grep) is denied when any path it names is a dotenv file. A shell call is denied when a reading program is handed a dotenv file. Those programs include `cat`, `grep`, `head` and `cp`. A redirection that reads from or writes into one is denied too.

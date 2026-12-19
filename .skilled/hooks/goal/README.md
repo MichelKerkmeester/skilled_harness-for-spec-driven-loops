@@ -19,6 +19,8 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
+Keep the agent pointed at the finish line. A spec folder can hold a goal file with the target and the criteria that decide when the work is done. This hook reminds the agent of it after every reset, so a long task keeps the same target across a context reset. `/create:goal` writes the file.
+
 `.skilled/hooks/goal/` connects runtime sessions to packet `goal.md` files. The file holds the directive. The adapters add its goal text where their runtime supports injection.
 
 The runtime-neutral core lives in `lib/goal-core.cjs`. It scopes records to native sessions. `lib/goal-slice.cjs` builds the packet's objective and chat slices, and the adapters and the OpenCode plugin render them into each runtime's context. OpenCode has a separate native plugin at `.opencode/plugins/opencode-goal.js` that shares the slice module.

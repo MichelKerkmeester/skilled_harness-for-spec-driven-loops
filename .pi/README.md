@@ -26,6 +26,8 @@ trigger_phrases:
 
 ### What You Get
 
+Use it when you work on this repository in Pi. Start `pi` from the repository root and the session gets the shared instructions, guards, skills and commands the other runtimes use. Your rule and guard changes live in one shared source under `.skilled/`, so you do not maintain a second copy for Pi.
+
 Pi reads the root [`AGENTS.md`](../AGENTS.md) from the working directory and the folders above it, so the shared rules arrive without a copy in this folder. It also discovers the extensions in `extensions/` and the prompt templates in `prompts/`. The `code_mode` server comes from `mcp.json`.
 
 The guard layer is TypeScript, not a hooks file. Pi calls the default export of each top-level entry. That entry imports an adapter under `.skilled/` and hands Pi to it. The adapter registers the handler and calls the core that owns the policy. An entry holds no policy of its own, so a behavior change belongs in the adapter or in the core it calls. When the adapter cannot load, because the Skilled checkout is missing or out of date, the entry turns its hook off and Pi shows one notice for the session that names the entries and says to run git pull in that checkout, then `/doctor:setup`.
