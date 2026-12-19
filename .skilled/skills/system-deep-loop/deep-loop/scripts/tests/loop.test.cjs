@@ -129,7 +129,7 @@ function repeatPacket(t, cap = '3 rotations', options = {}) {
 }
 
 function listPacket(t, rows, options = {}) {
-  return createPacket(t, makeGoal('list', '3 rounds'), makeLoop(rows, options), { git: true });
+  return createPacket(t, makeGoal('list', options.cap || '3 rounds'), makeLoop(rows, options), { git: true });
 }
 
 function recordArgs(packetDir, item, status, extra = []) {
@@ -1230,7 +1230,7 @@ test('default failure cap stops a list item after three failed rows and refuses 
 test('a configured failure cap moves the stop to the chosen count', (t) => {
   const packetDir = listPacket(t, [
     ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
-  ], { extraLines: ['failure cap: 5'] });
+  ], { extraLines: ['failure cap: 5'], cap: '9 rounds' });
   writeState(packetDir, Array.from({ length: 4 }, () => runnerRow(packetDir, { item: 'inspect', status: 'failed' })));
   assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'blocked');
 
@@ -1263,6 +1263,92 @@ test('the failure cap stops graph loops with no_progress', (t) => {
   assert.ok(status.reason.includes('inspect failed 3 times'));
 });
 
+test('the round cap stops a list loop once an unverified item used every attempt', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { cap: '1 rounds', extraLines: ['failure cap: 5'] });
+  writeState(packetDir, []);
+  const firstAttempt = runCli(recordArgs(packetDir, 'inspect', 'failed'));
+  assert.equal(firstAttempt.status, 0, firstAttempt.stderr);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'capped');
+  assert.equal(status.round, 1);
+  assert.equal(status.reason, 'inspect used 1 attempts without verifying, reaching the round cap of 1');
+  assertRecordRefusalUnchanged(
+    packetDir,
+    ['--item', 'inspect', '--status', 'failed'],
+    'record is refused while the loop stop is capped (inspect used 1 attempts without verifying, reaching the round cap of 1)',
+  );
+});
+
+test('the round cap stops a graph loop once an unverified item used every attempt', (t) => {
+  const packetDir = createPacket(t, makeGoal('graph', '2 generations'), makeLoop([
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['failure cap: 5'] }), { git: true });
+  writeState(packetDir, Array.from({ length: 2 }, () => runnerRow(packetDir, { item: 'inspect', status: 'failed' })));
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'capped');
+  assert.equal(status.reason, 'inspect used 2 attempts without verifying, reaching the round cap of 2');
+});
+
+test('an item that verifies on its last allowed attempt still ends the loop done', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+    ['report', '', 'local agent', 'no', 'report is written', 'test -e .git'],
+  ], { extraLines: ['failure cap: 5'] });
+  writeState(packetDir, [
+    runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
+    runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
+    runnerRow(packetDir, { item: 'inspect', status: 'verified' }),
+    runnerRow(packetDir, { item: 'report', status: 'verified' }),
+  ]);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'done');
+  assert.equal(status.round, 3);
+});
+
+test('the failure cap keeps its no_progress stop when the round cap is reached too', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { cap: '2 rounds', extraLines: ['failure cap: 2'] });
+  writeState(packetDir, Array.from({ length: 2 }, () => runnerRow(packetDir, { item: 'inspect', status: 'failed' })));
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'no_progress');
+  assert.ok(status.reason.includes('reaching the failure cap of 2'));
+});
+
+test('a list loop with a round cap of zero is capped before any record', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { cap: '0 rounds' });
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'capped');
+  assert.equal(status.round, 1);
+  assert.deepEqual(readJsonResult(runCli(['next', '--packet', packetDir])).ready, []);
+});
+
+test('a list loop reports the most attempts any item has made as its round', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+    ['report', '', 'local agent', 'no', 'report is written', 'test -e .git'],
+  ], { cap: '5 rounds' });
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).round, 1);
+  assert.equal(readJsonResult(runCli(['next', '--packet', packetDir])).round, 1);
+
+  writeState(packetDir, [
+    runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
+    runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
+    runnerRow(packetDir, { item: 'report', status: 'failed' }),
+  ]);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).round, 2);
+  assert.equal(readJsonResult(runCli(['next', '--packet', packetDir])).round, 2);
+});
+
 test('the failure cap stops rotation units by item and area', (t) => {
   const packetDir = repeatPacket(t, '3 rotations', { repeatLines: ['repeat: inspect over source files'] });
   writeState(packetDir, Array.from({ length: 3 }, () => runnerRow(packetDir, {
@@ -1278,7 +1364,7 @@ test('the failure cap stops rotation units by item and area', (t) => {
 test('repaired rows do not count toward the failure cap', (t) => {
   const packetDir = listPacket(t, [
     ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
-  ]);
+  ], { cap: '9 rounds' });
   writeState(packetDir, [
     runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
     runnerRow(packetDir, { item: 'inspect', status: 'failed' }),

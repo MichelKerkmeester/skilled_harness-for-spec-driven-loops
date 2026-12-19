@@ -2187,7 +2187,18 @@ function getStatus(contract, rows, projectRoot, statePath) {
     return row && row.status === 'failed';
   });
   const completed = completedRounds(contract, rows);
-  const round = contract.shape === 'rotation' ? completed + 1 : 1;
+  // A list or graph loop has no rotation to count, so its round cap binds
+  // attempts per item: each work row is one attempt, and the round in use is
+  // the most attempts any item has made.
+  const attemptsByItem = new Map();
+  if (contract.shape !== 'rotation') {
+    for (const row of rows) {
+      if (!isWorkRow(row)) continue;
+      attemptsByItem.set(row.item, (attemptsByItem.get(row.item) || 0) + 1);
+    }
+  }
+  const mostAttempts = contract.items.reduce((most, item) => Math.max(most, attemptsByItem.get(item.id) || 0), 0);
+  const round = contract.shape === 'rotation' ? completed + 1 : Math.max(mostAttempts, 1);
   const completedFindings = contract.shape === 'rotation' && completed > 0 ? roundFindings(contract, rows, completed) : null;
   const reportedFindings = contract.shape === 'rotation' ? completedFindings : sumFindings(contract, rows);
   const cleanCompletedRound = completedFindings !== null && completedFindings.p0 + completedFindings.p1 === 0;
@@ -2209,11 +2220,21 @@ function getStatus(contract, rows, projectRoot, statePath) {
     }
     if (cappedFailure) break;
   }
+  // An unverified item that has used every attempt the cap allows cannot
+  // recover, so the loop stops there instead of waiting on the failure cap.
+  const cappedItem = contract.shape === 'rotation'
+    ? undefined
+    : contract.items.find((item) => !isNonRepeatDone(latestByItem, item.id)
+      && (attemptsByItem.get(item.id) || 0) >= contract.cap);
 
   if (cappedFailure) {
     stop = 'no_progress';
     reason = unitLabel(cappedFailure.itemId, cappedFailure.area)
       + ' failed ' + cappedFailure.failures + ' times, reaching the failure cap of ' + failureCap;
+  } else if (cappedItem) {
+    stop = 'capped';
+    reason = cappedItem.id + ' used ' + (attemptsByItem.get(cappedItem.id) || 0)
+      + ' attempts without verifying, reaching the round cap of ' + contract.cap;
   } else if (failedItem) {
     stop = 'blocked';
     reason = 'latest row for ' + failedItem.id + ' is failed';
