@@ -203,7 +203,7 @@
     ],
     "causal_summary": "`SPECKITEVIDENCESTATEFINGERPRINT` is read by `cli/validation/evidence-state-fingerprint.ts` but has no row in `ENV-REFERENCE.md`, so the drift guard fails on HEAD",
     "created_at": "2026-12-19T04:29:19Z",
-    "last_save_at": "2026-12-19T06:48:51.285Z",
+    "last_save_at": "2026-12-19T06:50:25.786Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,12 +213,12 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:64f237c387f6adba3680079c53c11c7804809feea91c2e86dacd7073f5a8c3ad",
+    "source_fingerprint": "sha256:6026d02e17fcbea3e0e37b6b4e74161a29f85acff2de290dcecb021d0fb9178f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8843bc1583e4ca2b2dbd987416fae0ace52e6d6bce98dbb52ff99dcb02337c3b",
       "plan.md": "cf26743c819ba423447bae96f09b3c69c8251cfc09dd3d467549e04c3085dc15",
-      "tasks.md": "4de313b50ad67d77997676073e948a5ecc09118b508628435a5b2f7dd8874289",
+      "tasks.md": "5f683fe2f52e8229805eeb00a43dbbc2ab549878691f001cb9869bc43a168365",
       "implementation-summary.md": "838aa0564c2695f49359858879786f9dced133b0a0c5db304c2d63575bc94ac5"
     },
     "last_active_child_id": null,

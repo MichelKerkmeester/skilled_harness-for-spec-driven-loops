@@ -198,7 +198,7 @@
     ],
     "causal_summary": "The bridge starts every claimed ready run as a fresh run, so the gateway keys its spend ledger by a new run id on the host that runs it",
     "created_at": "2026-12-19T04:29:18Z",
-    "last_save_at": "2026-12-19T06:48:23.951Z",
+    "last_save_at": "2026-12-19T06:50:21.747Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,12 +208,12 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b2ec8e14feec75378136c529fbc0e6e53fc8f892f57c762d1032f7e2cc7fdbd3",
+    "source_fingerprint": "sha256:9124e70f8bf39c81b421543f143f257617722f7fb16f895476ba993beee66bc8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "0694ed4b324fe8d298d857a5bc1943321c55885b58a2801300adf16c730d1561",
       "plan.md": "2c25f846a2985c547de3331bffff4b0691a4ddefbe85da0db438fc1fcf753c30",
-      "tasks.md": "0f9cb327f23543b3fdd652066732b08551c691c1292cbd9cfdf09adc460f8f6f",
+      "tasks.md": "be4a51096310a2263e0493f910593bebbf4c1792adb4bfc8b0f0d03e9a295ff1",
       "implementation-summary.md": "9f7429c817a21be1a6773914c77b67bf877622ab0496f3d1adef8db104770055"
     },
     "last_active_child_id": null,
