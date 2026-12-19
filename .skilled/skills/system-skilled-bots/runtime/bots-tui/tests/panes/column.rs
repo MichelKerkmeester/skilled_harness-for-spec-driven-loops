@@ -87,7 +87,12 @@ fn the_column_breakpoint_sits_between_59_and_60_columns() {
     for (state, cols) in [(&wide, 60u16), (&narrow, 59)] {
         let drawn = draw_frame(state, cols, 30, Options::default());
         let text = drawn.join("\n");
-        for bot in ["hello", "digest", "nightly-report"] {
+        let report = if cols == 60 {
+            "nightly-repo…"
+        } else {
+            "nightly-report"
+        };
+        for bot in ["hello", "digest", report] {
             assert_eq!(
                 text.matches(bot).count(),
                 1,
@@ -155,8 +160,5 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
         column[new].contains("\u{25cb} zeta-new"),
         "the new bot has no idle mark: {column:#?}"
     );
-    assert!(
-        column[new + 1].contains("Idle \u{b7} no run yet"),
-        "{column:#?}"
-    );
+    assert!(column[new + 1] == " ".repeat(28), "{column:#?}");
 }

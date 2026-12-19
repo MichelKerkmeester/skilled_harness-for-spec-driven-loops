@@ -666,7 +666,10 @@ fn card_pinned_once_at_the_bottom_and_alt_n_focuses_its_tab() {
         drawn
             .iter()
             .enumerate()
-            .filter(|(_, row)| row.contains(needle))
+            .filter(|(_, row)| {
+                row.split_once('│')
+                    .is_some_and(|(_, page)| page.contains(needle))
+            })
             .map(|(at, _)| at)
             .collect()
     };

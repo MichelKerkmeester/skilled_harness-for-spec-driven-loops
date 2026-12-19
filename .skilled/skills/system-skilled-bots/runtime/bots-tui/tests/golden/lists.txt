@@ -5,14 +5,14 @@
    BOTS  4               │
  ────────────────────────┼
    NEEDS YOU  2          │
-    ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │
-      Needs you · Which… │
+    ? hello         2m   │
+       Ship the release? │
+    ? digest        9m   │
+       Which channel?    │
                          │                    No bot chosen.
    FAILED  1             │       Press Tab and pick one in the bots list.
-    × nightly-report 24s │
-      Failed · rerun wo… │              Tab            bots panel
+    × nightly-repo… 4m   │
+       error             │              Tab            bots panel
                          │              ?              every key
    ▸ DONE  1             │              / Ctrl+P       commands
                          │
@@ -36,16 +36,12 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:46-59 fg=Reset bg=Reset mod=BOLD
@@ -54,10 +50,8 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:33-72 fg=DarkGray bg=Reset mod=NONE
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:55-64 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -83,14 +77,14 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4                    │
  ─────────────────────────────┼
    NEEDS YOU  2               │
-    ? hello            2m ago │
-      Needs you · Ship the r… │
-    ? digest           9m ago │
-      Needs you · Which chan… │
+    ? hello              2m   │
+       Ship the release?      │
+    ? digest             9m   │
+       Which channel?         │
                               │
    FAILED  1                  │
-    × nightly-report      24s │
-      Failed · rerun working  │
+    × nightly-report     4m   │
+       error                  │
                               │
    ▸ DONE  1                  │
                               │
@@ -130,26 +124,20 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-28 fg=DarkGray bg=Reset mod=NONE
+style 5:11-26 fg=DarkGray bg=Reset mod=NONE
 style 5:30-30 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-28 fg=DarkGray bg=Reset mod=NONE
 style 6:30-30 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-28 fg=DarkGray bg=Reset mod=NONE
+style 7:12-26 fg=DarkGray bg=Reset mod=NONE
 style 7:30-30 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-28 fg=DarkGray bg=Reset mod=NONE
 style 8:30-30 fg=DarkGray bg=Reset mod=DIM
 style 9:30-30 fg=DarkGray bg=Reset mod=DIM
 style 10:3-8 fg=Red bg=Reset mod=BOLD
 style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:30-30 fg=DarkGray bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-28 fg=DarkGray bg=Reset mod=NONE
+style 11:20-26 fg=DarkGray bg=Reset mod=NONE
 style 11:30-30 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-27 fg=DarkGray bg=Reset mod=NONE
 style 12:30-30 fg=DarkGray bg=Reset mod=DIM
 style 13:30-30 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -209,14 +197,14 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               │
  ────────────────────────┼
    NEEDS YOU  2          │
-    ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │
-      Needs you · Which… │
+    ? hello         2m   │
+       Ship the release? │
+    ? digest        9m   │
+       Which channel?    │
                          │                    No bot chosen.
    FAILED  1             │       Press Tab and pick one in the bots list.
-    × nightly-report 24s │
-      Failed · rerun wo… │              Tab            bots panel
+    × nightly-repo… 4m   │
+       error             │              Tab            bots panel
                          │              ?              every key
    ▸ DONE  1             │              / Ctrl+P       commands
                          │
@@ -239,11 +227,9 @@ style 4:3-11 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:4-4 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
-style 6:6-14 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=Reset bg=Reset mod=DIM
 style 7:4-4 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=Reset bg=Reset mod=DIM
-style 8:6-14 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 9:46-59 fg=Reset bg=Reset mod=BOLD
@@ -271,14 +257,14 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               |
  ------------------------+
    NEEDS YOU  2          |
-    ! hello       2m ago |
-      Needs you - Shi... |
-    ! digest      9m ago |
-      Needs you - Whi... |
+    ! hello         2m   |
+       Ship the release? |
+    ! digest        9m   |
+       Which channel?    |
                          |                    No bot chosen.
    FAILED  1             |       Press Tab and pick one in the bots list.
-    x nightly-report 24s |
-      Failed - rerun ... |              Tab            bots panel
+    x nightly-re... 4m   |
+       error             |              Tab            bots panel
                          |              ?              every key
    + DONE  1             |              / Ctrl+P       commands
                          |
@@ -302,16 +288,12 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:46-59 fg=Reset bg=Reset mod=BOLD
@@ -320,10 +302,8 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:33-72 fg=DarkGray bg=Reset mod=NONE
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:55-64 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -349,14 +329,14 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4                    │
  ─────────────────────────────┼
    NEEDS YOU  2               │
-    ? hello            2m ago │
-      Needs you · Ship the r… │
-    ? digest           9m ago │
-      Needs you · Which chan… │
+    ? hello              2m   │
+       Ship the release?      │
+    ? digest             9m   │
+       Which channel?         │
                               │
    FAILED  1                  │
-    × nightly-report      24s │
-      Failed · rerun working  │
+    × nightly-report     4m   │
+       error                  │
                               │
    ▸ DONE  1                  │
                               │
@@ -395,11 +375,9 @@ style 4:3-11 fg=Reset bg=Reset mod=BOLD
 style 4:30-30 fg=Reset bg=Reset mod=DIM
 style 5:4-4 fg=Reset bg=Reset mod=BOLD
 style 5:30-30 fg=Reset bg=Reset mod=DIM
-style 6:6-14 fg=Reset bg=Reset mod=BOLD
 style 6:30-30 fg=Reset bg=Reset mod=DIM
 style 7:4-4 fg=Reset bg=Reset mod=BOLD
 style 7:30-30 fg=Reset bg=Reset mod=DIM
-style 8:6-14 fg=Reset bg=Reset mod=BOLD
 style 8:30-30 fg=Reset bg=Reset mod=DIM
 style 9:30-30 fg=Reset bg=Reset mod=DIM
 style 10:3-8 fg=Reset bg=Reset mod=BOLD
@@ -443,14 +421,14 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4                    |
  -----------------------------+
    NEEDS YOU  2               |
-    ! hello            2m ago |
-      Needs you - Ship the... |
-    ! digest           9m ago |
-      Needs you - Which ch... |
+    ! hello              2m   |
+       Ship the release?      |
+    ! digest             9m   |
+       Which channel?         |
                               |
    FAILED  1                  |
-    x nightly-report      24s |
-      Failed - rerun working  |
+    x nightly-report     4m   |
+       error                  |
                               |
    + DONE  1                  |
                               |
@@ -490,26 +468,20 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-28 fg=DarkGray bg=Reset mod=NONE
+style 5:11-26 fg=DarkGray bg=Reset mod=NONE
 style 5:30-30 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-28 fg=DarkGray bg=Reset mod=NONE
 style 6:30-30 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-28 fg=DarkGray bg=Reset mod=NONE
+style 7:12-26 fg=DarkGray bg=Reset mod=NONE
 style 7:30-30 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-28 fg=DarkGray bg=Reset mod=NONE
 style 8:30-30 fg=DarkGray bg=Reset mod=DIM
 style 9:30-30 fg=DarkGray bg=Reset mod=DIM
 style 10:3-8 fg=Red bg=Reset mod=BOLD
 style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:30-30 fg=DarkGray bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-28 fg=DarkGray bg=Reset mod=NONE
+style 11:20-26 fg=DarkGray bg=Reset mod=NONE
 style 11:30-30 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-27 fg=DarkGray bg=Reset mod=NONE
 style 12:30-30 fg=DarkGray bg=Reset mod=DIM
 style 13:30-30 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -553,14 +525,14 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               │
  ────────────────────────┼
    NEEDS YOU  2          │
-    ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │
-      Needs you · Which… │
+    ? hello         2m   │
+       Ship the release? │
+    ? digest        9m   │
+       Which channel?    │
                          │                    No bot chosen.
    FAILED  1             │       Press Tab and pick one in the bots list.
-    × nightly-report 4m… │
-      Failed · error · … │              Tab            bots panel
+    × nightly-repo… 4m   │
+       error             │              Tab            bots panel
                          │              ?              every key
    ▸ DONE  1             │              / Ctrl+P       commands
                          │
@@ -584,16 +556,12 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:46-59 fg=Reset bg=Reset mod=BOLD
@@ -602,10 +570,8 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:33-72 fg=DarkGray bg=Reset mod=NONE
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:55-64 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -631,14 +597,14 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4                    │
  ─────────────────────────────┼
    NEEDS YOU  2               │
-    ? hello            2m ago │
-      Needs you · Ship the r… │
-    ? digest           9m ago │
-      Needs you · Which chan… │
+    ? hello              2m   │
+       Ship the release?      │
+    ? digest             9m   │
+       Which channel?         │
                               │
    FAILED  1                  │
-    × nightly-report   4m ago │
-      Failed · error · envir… │
+    × nightly-report     4m   │
+       error                  │
                               │
    ▸ DONE  1                  │
                               │
@@ -678,26 +644,20 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-28 fg=DarkGray bg=Reset mod=NONE
+style 5:11-26 fg=DarkGray bg=Reset mod=NONE
 style 5:30-30 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-28 fg=DarkGray bg=Reset mod=NONE
 style 6:30-30 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-28 fg=DarkGray bg=Reset mod=NONE
+style 7:12-26 fg=DarkGray bg=Reset mod=NONE
 style 7:30-30 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-28 fg=DarkGray bg=Reset mod=NONE
 style 8:30-30 fg=DarkGray bg=Reset mod=DIM
 style 9:30-30 fg=DarkGray bg=Reset mod=DIM
 style 10:3-8 fg=Red bg=Reset mod=BOLD
 style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:30-30 fg=DarkGray bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-28 fg=DarkGray bg=Reset mod=NONE
+style 11:20-26 fg=DarkGray bg=Reset mod=NONE
 style 11:30-30 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-28 fg=DarkGray bg=Reset mod=NONE
 style 12:30-30 fg=DarkGray bg=Reset mod=DIM
 style 13:30-30 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -757,14 +717,14 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               │
  ────────────────────────┼
    NEEDS YOU  2          │
-    ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │
-      Needs you · Which… │
+    ? hello         2m   │
+       Ship the release? │
+    ? digest        9m   │
+       Which channel?    │
                          │                    No bot chosen.
    FAILED  1             │       Press Tab and pick one in the bots list.
-    × nightly-report 4m… │
-      Failed · error · … │              Tab            bots panel
+    × nightly-repo… 4m   │
+       error             │              Tab            bots panel
                          │              ?              every key
    ▸ DONE  1             │              / Ctrl+P       commands
                          │
@@ -787,11 +747,9 @@ style 4:3-11 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:4-4 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
-style 6:6-14 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=Reset bg=Reset mod=DIM
 style 7:4-4 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=Reset bg=Reset mod=DIM
-style 8:6-14 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 9:46-59 fg=Reset bg=Reset mod=BOLD
@@ -819,14 +777,14 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               |
  ------------------------+
    NEEDS YOU  2          |
-    ! hello       2m ago |
-      Needs you - Shi... |
-    ! digest      9m ago |
-      Needs you - Whi... |
+    ! hello         2m   |
+       Ship the release? |
+    ! digest        9m   |
+       Which channel?    |
                          |                    No bot chosen.
    FAILED  1             |       Press Tab and pick one in the bots list.
-    x nightly-report ... |
-      Failed - error ... |              Tab            bots panel
+    x nightly-re... 4m   |
+       error             |              Tab            bots panel
                          |              ?              every key
    + DONE  1             |              / Ctrl+P       commands
                          |
@@ -850,16 +808,12 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:46-59 fg=Reset bg=Reset mod=BOLD
@@ -868,10 +822,8 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:33-72 fg=DarkGray bg=Reset mod=NONE
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:55-64 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -897,14 +849,14 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4                    │
  ─────────────────────────────┼
    NEEDS YOU  2               │
-    ? hello            2m ago │
-      Needs you · Ship the r… │
-    ? digest           9m ago │
-      Needs you · Which chan… │
+    ? hello              2m   │
+       Ship the release?      │
+    ? digest             9m   │
+       Which channel?         │
                               │
    FAILED  1                  │
-    × nightly-report   4m ago │
-      Failed · error · envir… │
+    × nightly-report     4m   │
+       error                  │
                               │
    ▸ DONE  1                  │
                               │
@@ -943,11 +895,9 @@ style 4:3-11 fg=Reset bg=Reset mod=BOLD
 style 4:30-30 fg=Reset bg=Reset mod=DIM
 style 5:4-4 fg=Reset bg=Reset mod=BOLD
 style 5:30-30 fg=Reset bg=Reset mod=DIM
-style 6:6-14 fg=Reset bg=Reset mod=BOLD
 style 6:30-30 fg=Reset bg=Reset mod=DIM
 style 7:4-4 fg=Reset bg=Reset mod=BOLD
 style 7:30-30 fg=Reset bg=Reset mod=DIM
-style 8:6-14 fg=Reset bg=Reset mod=BOLD
 style 8:30-30 fg=Reset bg=Reset mod=DIM
 style 9:30-30 fg=Reset bg=Reset mod=DIM
 style 10:3-8 fg=Reset bg=Reset mod=BOLD
@@ -991,14 +941,14 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4                    |
  -----------------------------+
    NEEDS YOU  2               |
-    ! hello            2m ago |
-      Needs you - Ship the... |
-    ! digest           9m ago |
-      Needs you - Which ch... |
+    ! hello              2m   |
+       Ship the release?      |
+    ! digest             9m   |
+       Which channel?         |
                               |
    FAILED  1                  |
-    x nightly-report   4m ago |
-      Failed - error - env... |
+    x nightly-report     4m   |
+       error                  |
                               |
    + DONE  1                  |
                               |
@@ -1038,26 +988,20 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-28 fg=DarkGray bg=Reset mod=NONE
+style 5:11-26 fg=DarkGray bg=Reset mod=NONE
 style 5:30-30 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-28 fg=DarkGray bg=Reset mod=NONE
 style 6:30-30 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-28 fg=DarkGray bg=Reset mod=NONE
+style 7:12-26 fg=DarkGray bg=Reset mod=NONE
 style 7:30-30 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-28 fg=DarkGray bg=Reset mod=NONE
 style 8:30-30 fg=DarkGray bg=Reset mod=DIM
 style 9:30-30 fg=DarkGray bg=Reset mod=DIM
 style 10:3-8 fg=Red bg=Reset mod=BOLD
 style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:30-30 fg=DarkGray bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-28 fg=DarkGray bg=Reset mod=NONE
+style 11:20-26 fg=DarkGray bg=Reset mod=NONE
 style 11:30-30 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-28 fg=DarkGray bg=Reset mod=NONE
 style 12:30-30 fg=DarkGray bg=Reset mod=DIM
 style 13:30-30 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -1101,8 +1045,8 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               │
  ────────────────────────┼
    FAILED  1             │
-    × nightly-report 4m… │
-      Failed · error · … │
+    × nightly-repo… 4m   │
+       error             │
                          │
    ▸ DONE  3             │
                          │                    No bot chosen.
@@ -1130,10 +1074,8 @@ style 4:3-8 fg=Red bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=NONE
-style 5:20-23 fg=DarkGray bg=Reset mod=NONE
+style 5:19-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-11 fg=Red bg=Reset mod=NONE
-style 6:12-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:5-8 fg=Green bg=Reset mod=BOLD
@@ -1167,8 +1109,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4                    │
  ─────────────────────────────┼
    FAILED  1                  │
-    × nightly-report   4m ago │
-      Failed · error · envir… │
+    × nightly-report     4m   │
+       error                  │
                               │
    ▸ DONE  3                  │
                               │
@@ -1212,10 +1154,8 @@ style 4:3-8 fg=Red bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=NONE
-style 5:20-28 fg=DarkGray bg=Reset mod=NONE
+style 5:20-26 fg=DarkGray bg=Reset mod=NONE
 style 5:30-30 fg=DarkGray bg=Reset mod=DIM
-style 6:6-11 fg=Red bg=Reset mod=NONE
-style 6:12-28 fg=DarkGray bg=Reset mod=NONE
 style 6:30-30 fg=DarkGray bg=Reset mod=DIM
 style 7:30-30 fg=DarkGray bg=Reset mod=DIM
 style 8:5-8 fg=Green bg=Reset mod=BOLD
@@ -1280,8 +1220,8 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               │
  ────────────────────────┼
    FAILED  1             │
-    × nightly-report 4m… │
-      Failed · error · … │
+    × nightly-repo… 4m   │
+       error             │
                          │
    ▸ DONE  3             │
                          │                    No bot chosen.
@@ -1335,8 +1275,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               |
  ------------------------+
    FAILED  1             |
-    x nightly-report ... |
-      Failed - error ... |
+    x nightly-re... 4m   |
+       error             |
                          |
    + DONE  3             |
                          |                    No bot chosen.
@@ -1364,10 +1304,8 @@ style 4:3-8 fg=Red bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=NONE
-style 5:20-23 fg=DarkGray bg=Reset mod=NONE
+style 5:19-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-11 fg=Red bg=Reset mod=NONE
-style 6:12-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:5-8 fg=Green bg=Reset mod=BOLD
@@ -1401,8 +1339,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4                    │
  ─────────────────────────────┼
    FAILED  1                  │
-    × nightly-report   4m ago │
-      Failed · error · envir… │
+    × nightly-report     4m   │
+       error                  │
                               │
    ▸ DONE  3                  │
                               │
@@ -1488,8 +1426,8 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4                    |
  -----------------------------+
    FAILED  1                  |
-    x nightly-report   4m ago |
-      Failed - error - env... |
+    x nightly-report     4m   |
+       error                  |
                               |
    + DONE  3                  |
                               |
@@ -1533,10 +1471,8 @@ style 4:3-8 fg=Red bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=NONE
-style 5:20-28 fg=DarkGray bg=Reset mod=NONE
+style 5:20-26 fg=DarkGray bg=Reset mod=NONE
 style 5:30-30 fg=DarkGray bg=Reset mod=DIM
-style 6:6-11 fg=Red bg=Reset mod=NONE
-style 6:12-28 fg=DarkGray bg=Reset mod=NONE
 style 6:30-30 fg=DarkGray bg=Reset mod=DIM
 style 7:30-30 fg=DarkGray bg=Reset mod=DIM
 style 8:5-8 fg=Green bg=Reset mod=BOLD
@@ -1586,14 +1522,14 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               │
  ────────────────────────┼
    NEEDS YOU  2          │
-    ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │
-      Needs you · Which… │
+    ? hello         2m   │
+       Ship the release? │
+    ? digest        9m   │
+       Which channel?    │
                          │                    No bot chosen.
    FAILED  1             │       Press Tab and pick one in the bots list.
-    × nightly-report 24s │
-      Failed · rerun wo… │              Tab            bots panel
+    × nightly-repo… 4m   │
+       error             │              Tab            bots panel
                          │              ?              every key
    ▸ DONE  1             │              / Ctrl+P       commands
                          │
@@ -1618,16 +1554,12 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:46-59 fg=Reset bg=Reset mod=BOLD
@@ -1636,10 +1568,8 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:33-72 fg=DarkGray bg=Reset mod=NONE
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:55-64 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -1666,14 +1596,14 @@ style 23:35-35 fg=Red bg=Reset mod=NONE
    BOTS  4                    │
  ─────────────────────────────┼
    NEEDS YOU  2               │
-    ? hello            2m ago │
-      Needs you · Ship the r… │
-    ? digest           9m ago │
-      Needs you · Which chan… │
+    ? hello              2m   │
+       Ship the release?      │
+    ? digest             9m   │
+       Which channel?         │
                               │
    FAILED  1                  │
-    × nightly-report      24s │
-      Failed · rerun working  │
+    × nightly-report     4m   │
+       error                  │
                               │
    ▸ DONE  1                  │
                               │
@@ -1714,26 +1644,20 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-28 fg=DarkGray bg=Reset mod=NONE
+style 5:11-26 fg=DarkGray bg=Reset mod=NONE
 style 5:30-30 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-28 fg=DarkGray bg=Reset mod=NONE
 style 6:30-30 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-28 fg=DarkGray bg=Reset mod=NONE
+style 7:12-26 fg=DarkGray bg=Reset mod=NONE
 style 7:30-30 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-28 fg=DarkGray bg=Reset mod=NONE
 style 8:30-30 fg=DarkGray bg=Reset mod=DIM
 style 9:30-30 fg=DarkGray bg=Reset mod=DIM
 style 10:3-8 fg=Red bg=Reset mod=BOLD
 style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:30-30 fg=DarkGray bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-28 fg=DarkGray bg=Reset mod=NONE
+style 11:20-26 fg=DarkGray bg=Reset mod=NONE
 style 11:30-30 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-27 fg=DarkGray bg=Reset mod=NONE
 style 12:30-30 fg=DarkGray bg=Reset mod=DIM
 style 13:30-30 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -1794,14 +1718,14 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               │
  ────────────────────────┼
    NEEDS YOU  2          │
-    ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │
-      Needs you · Which… │
+    ? hello         2m   │
+       Ship the release? │
+    ? digest        9m   │
+       Which channel?    │
                          │                    No bot chosen.
    FAILED  1             │       Press Tab and pick one in the bots list.
-    × nightly-report 24s │
-      Failed · rerun wo… │              Tab            bots panel
+    × nightly-repo… 4m   │
+       error             │              Tab            bots panel
                          │              ?              every key
    ▸ DONE  1             │              / Ctrl+P       commands
                          │
@@ -1824,11 +1748,9 @@ style 4:3-11 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:4-4 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
-style 6:6-14 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=Reset bg=Reset mod=DIM
 style 7:4-4 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=Reset bg=Reset mod=DIM
-style 8:6-14 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 9:46-59 fg=Reset bg=Reset mod=BOLD
@@ -1856,14 +1778,14 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               |
  ------------------------+
    NEEDS YOU  2          |
-    ! hello       2m ago |
-      Needs you - Shi... |
-    ! digest      9m ago |
-      Needs you - Whi... |
+    ! hello         2m   |
+       Ship the release? |
+    ! digest        9m   |
+       Which channel?    |
                          |                    No bot chosen.
    FAILED  1             |       Press Tab and pick one in the bots list.
-    x nightly-report 24s |
-      Failed - rerun ... |              Tab            bots panel
+    x nightly-re... 4m   |
+       error             |              Tab            bots panel
                          |              ?              every key
    + DONE  1             |              / Ctrl+P       commands
                          |
@@ -1888,16 +1810,12 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:46-59 fg=Reset bg=Reset mod=BOLD
@@ -1906,10 +1824,8 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:33-72 fg=DarkGray bg=Reset mod=NONE
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:55-64 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -1936,14 +1852,14 @@ style 23:35-35 fg=Red bg=Reset mod=NONE
    BOTS  4                    │
  ─────────────────────────────┼
    NEEDS YOU  2               │
-    ? hello            2m ago │
-      Needs you · Ship the r… │
-    ? digest           9m ago │
-      Needs you · Which chan… │
+    ? hello              2m   │
+       Ship the release?      │
+    ? digest             9m   │
+       Which channel?         │
                               │
    FAILED  1                  │
-    × nightly-report      24s │
-      Failed · rerun working  │
+    × nightly-report     4m   │
+       error                  │
                               │
    ▸ DONE  1                  │
                               │
@@ -1982,11 +1898,9 @@ style 4:3-11 fg=Reset bg=Reset mod=BOLD
 style 4:30-30 fg=Reset bg=Reset mod=DIM
 style 5:4-4 fg=Reset bg=Reset mod=BOLD
 style 5:30-30 fg=Reset bg=Reset mod=DIM
-style 6:6-14 fg=Reset bg=Reset mod=BOLD
 style 6:30-30 fg=Reset bg=Reset mod=DIM
 style 7:4-4 fg=Reset bg=Reset mod=BOLD
 style 7:30-30 fg=Reset bg=Reset mod=DIM
-style 8:6-14 fg=Reset bg=Reset mod=BOLD
 style 8:30-30 fg=Reset bg=Reset mod=DIM
 style 9:30-30 fg=Reset bg=Reset mod=DIM
 style 10:3-8 fg=Reset bg=Reset mod=BOLD
@@ -2030,14 +1944,14 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4                    |
  -----------------------------+
    NEEDS YOU  2               |
-    ! hello            2m ago |
-      Needs you - Ship the... |
-    ! digest           9m ago |
-      Needs you - Which ch... |
+    ! hello              2m   |
+       Ship the release?      |
+    ! digest             9m   |
+       Which channel?         |
                               |
    FAILED  1                  |
-    x nightly-report      24s |
-      Failed - rerun working  |
+    x nightly-report     4m   |
+       error                  |
                               |
    + DONE  1                  |
                               |
@@ -2078,26 +1992,20 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-28 fg=DarkGray bg=Reset mod=NONE
+style 5:11-26 fg=DarkGray bg=Reset mod=NONE
 style 5:30-30 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-28 fg=DarkGray bg=Reset mod=NONE
 style 6:30-30 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-28 fg=DarkGray bg=Reset mod=NONE
+style 7:12-26 fg=DarkGray bg=Reset mod=NONE
 style 7:30-30 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-28 fg=DarkGray bg=Reset mod=NONE
 style 8:30-30 fg=DarkGray bg=Reset mod=DIM
 style 9:30-30 fg=DarkGray bg=Reset mod=DIM
 style 10:3-8 fg=Red bg=Reset mod=BOLD
 style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:30-30 fg=DarkGray bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-28 fg=DarkGray bg=Reset mod=NONE
+style 11:20-26 fg=DarkGray bg=Reset mod=NONE
 style 11:30-30 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-27 fg=DarkGray bg=Reset mod=NONE
 style 12:30-30 fg=DarkGray bg=Reset mod=DIM
 style 13:30-30 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -2142,14 +2050,14 @@ style 39:75-75 fg=Red bg=Reset mod=NONE
    BOTS  4               │
  ────────────────────────┼
    NEEDS YOU  2          │
-    ? hello       2m ago │
-      Needs you · Ship … │                    No bot chosen.
-    ? digest      9m ago │       Press Tab and pick one in the bots list.
-      Needs you · Which… │
+    ? hello         2m   │
+       Ship the release? │                    No bot chosen.
+    ? digest        9m   │       Press Tab and pick one in the bots list.
+       Which channel?    │
                          │              Tab            bots panel
    FAILED  1             │              ?              every key
-    × nightly-report 4m… │              / Ctrl+P       commands
-      Failed · error · … │
+    × nightly-repo… 4m   │              / Ctrl+P       commands
+       error             │
                          │
    ▸ DONE  1             │
                          │
@@ -2173,18 +2081,14 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:46-59 fg=Reset bg=Reset mod=BOLD
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:33-72 fg=DarkGray bg=Reset mod=NONE
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:55-64 fg=DarkGray bg=Reset mod=NONE
@@ -2193,11 +2097,9 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:55-63 fg=DarkGray bg=Reset mod=NONE
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:55-62 fg=DarkGray bg=Reset mod=NONE
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -2223,14 +2125,14 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
    BOTS  4                    │
  ─────────────────────────────┼
    NEEDS YOU  2               │
-    ? hello            2m ago │
-      Needs you · Ship the r… │
-    ? digest           9m ago │
-      Needs you · Which chan… │
+    ? hello              2m   │
+       Ship the release?      │
+    ? digest             9m   │
+       Which channel?         │
                               │
    FAILED  1                  │
-    × nightly-report   4m ago │
-      Failed · error · envir… │
+    × nightly-report     4m   │
+       error                  │
                               │
    ▸ DONE  1                  │                                     No bot chosen.
                               │                        Press Tab and pick one in the bots list.
@@ -2270,26 +2172,20 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-28 fg=DarkGray bg=Reset mod=NONE
+style 5:11-26 fg=DarkGray bg=Reset mod=NONE
 style 5:30-30 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-28 fg=DarkGray bg=Reset mod=NONE
 style 6:30-30 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-28 fg=DarkGray bg=Reset mod=NONE
+style 7:12-26 fg=DarkGray bg=Reset mod=NONE
 style 7:30-30 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-28 fg=DarkGray bg=Reset mod=NONE
 style 8:30-30 fg=DarkGray bg=Reset mod=DIM
 style 9:30-30 fg=DarkGray bg=Reset mod=DIM
 style 10:3-8 fg=Red bg=Reset mod=BOLD
 style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:30-30 fg=DarkGray bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-28 fg=DarkGray bg=Reset mod=NONE
+style 11:20-26 fg=DarkGray bg=Reset mod=NONE
 style 11:30-30 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-28 fg=DarkGray bg=Reset mod=NONE
 style 12:30-30 fg=DarkGray bg=Reset mod=DIM
 style 13:30-30 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -2353,14 +2249,14 @@ style 7:10-11 fg=Reset bg=Reset mod=BOLD
    BOTS  4               │
  ────────────────────────┼
    NEEDS YOU  2          │
-    ? hello       2m ago │
-      Needs you · Ship … │                    No bot chosen.
-    ? digest      9m ago │       Press Tab and pick one in the bots list.
-      Needs you · Which… │
+    ? hello         2m   │
+       Ship the release? │                    No bot chosen.
+    ? digest        9m   │       Press Tab and pick one in the bots list.
+       Which channel?    │
                          │              Tab            bots panel
    FAILED  1             │              ?              every key
-    × nightly-report 4m… │              / Ctrl+P       commands
-      Failed · error · … │
+    × nightly-repo… 4m   │              / Ctrl+P       commands
+       error             │
                          │
    ▸ DONE  1             │
                          │
@@ -2383,12 +2279,10 @@ style 4:3-11 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:4-4 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
-style 6:6-14 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=Reset bg=Reset mod=DIM
 style 6:46-59 fg=Reset bg=Reset mod=BOLD
 style 7:4-4 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=Reset bg=Reset mod=DIM
-style 8:6-14 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 10:3-8 fg=Reset bg=Reset mod=BOLD
@@ -2417,14 +2311,14 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
    BOTS  4               |
  ------------------------+
    NEEDS YOU  2          |
-    ! hello       2m ago |
-      Needs you - Shi... |                    No bot chosen.
-    ! digest      9m ago |       Press Tab and pick one in the bots list.
-      Needs you - Whi... |
+    ! hello         2m   |
+       Ship the release? |                    No bot chosen.
+    ! digest        9m   |       Press Tab and pick one in the bots list.
+       Which channel?    |
                          |              Tab            bots panel
    FAILED  1             |              ?              every key
-    x nightly-report ... |              / Ctrl+P       commands
-      Failed - error ... |
+    x nightly-re... 4m   |              / Ctrl+P       commands
+       error             |
                          |
    + DONE  1             |
                          |
@@ -2448,18 +2342,14 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:46-59 fg=Reset bg=Reset mod=BOLD
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:33-72 fg=DarkGray bg=Reset mod=NONE
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:55-64 fg=DarkGray bg=Reset mod=NONE
@@ -2468,11 +2358,9 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:55-63 fg=DarkGray bg=Reset mod=NONE
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:55-62 fg=DarkGray bg=Reset mod=NONE
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -2498,14 +2386,14 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
    BOTS  4                    │
  ─────────────────────────────┼
    NEEDS YOU  2               │
-    ? hello            2m ago │
-      Needs you · Ship the r… │
-    ? digest           9m ago │
-      Needs you · Which chan… │
+    ? hello              2m   │
+       Ship the release?      │
+    ? digest             9m   │
+       Which channel?         │
                               │
    FAILED  1                  │
-    × nightly-report   4m ago │
-      Failed · error · envir… │
+    × nightly-report     4m   │
+       error                  │
                               │
    ▸ DONE  1                  │                                     No bot chosen.
                               │                        Press Tab and pick one in the bots list.
@@ -2544,11 +2432,9 @@ style 4:3-11 fg=Reset bg=Reset mod=BOLD
 style 4:30-30 fg=Reset bg=Reset mod=DIM
 style 5:4-4 fg=Reset bg=Reset mod=BOLD
 style 5:30-30 fg=Reset bg=Reset mod=DIM
-style 6:6-14 fg=Reset bg=Reset mod=BOLD
 style 6:30-30 fg=Reset bg=Reset mod=DIM
 style 7:4-4 fg=Reset bg=Reset mod=BOLD
 style 7:30-30 fg=Reset bg=Reset mod=DIM
-style 8:6-14 fg=Reset bg=Reset mod=BOLD
 style 8:30-30 fg=Reset bg=Reset mod=DIM
 style 9:30-30 fg=Reset bg=Reset mod=DIM
 style 10:3-8 fg=Reset bg=Reset mod=BOLD
@@ -2594,14 +2480,14 @@ style 39:10-11 fg=Reset bg=Reset mod=BOLD
    BOTS  4                    |
  -----------------------------+
    NEEDS YOU  2               |
-    ! hello            2m ago |
-      Needs you - Ship the... |
-    ! digest           9m ago |
-      Needs you - Which ch... |
+    ! hello              2m   |
+       Ship the release?      |
+    ! digest             9m   |
+       Which channel?         |
                               |
    FAILED  1                  |
-    x nightly-report   4m ago |
-      Failed - error - env... |
+    x nightly-report     4m   |
+       error                  |
                               |
    + DONE  1                  |                                     No bot chosen.
                               |                        Press Tab and pick one in the bots list.
@@ -2641,26 +2527,20 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-28 fg=DarkGray bg=Reset mod=NONE
+style 5:11-26 fg=DarkGray bg=Reset mod=NONE
 style 5:30-30 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-28 fg=DarkGray bg=Reset mod=NONE
 style 6:30-30 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-28 fg=DarkGray bg=Reset mod=NONE
+style 7:12-26 fg=DarkGray bg=Reset mod=NONE
 style 7:30-30 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-28 fg=DarkGray bg=Reset mod=NONE
 style 8:30-30 fg=DarkGray bg=Reset mod=DIM
 style 9:30-30 fg=DarkGray bg=Reset mod=DIM
 style 10:3-8 fg=Red bg=Reset mod=BOLD
 style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:30-30 fg=DarkGray bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-28 fg=DarkGray bg=Reset mod=NONE
+style 11:20-26 fg=DarkGray bg=Reset mod=NONE
 style 11:30-30 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-28 fg=DarkGray bg=Reset mod=NONE
 style 12:30-30 fg=DarkGray bg=Reset mod=DIM
 style 13:30-30 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -2707,14 +2587,14 @@ style 39:10-11 fg=Reset bg=Reset mod=BOLD
    BOTS  4               │    ? hello ×
  ────────────────────────┼
    NEEDS YOU  2          │
-  ❯ ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │
-      Needs you · Which… │
+  ❯ ? hello         2m   │
+       Ship the release? │
+    ? digest        9m   │
+       Which channel?    │
                          │     what changed on main since yesterday?
    FAILED  1             │     ada → hello · 11m ago
-    × nightly-report 4m… │
-      Failed · error · … │   ● Three merges: the lint fix, the changelog and
+    × nightly-repo… 4m   │
+       error             │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    ▸ DONE  1             │     hello · 10m ago
                          │
@@ -2742,16 +2622,12 @@ style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-30 fg=Reset bg=Reset mod=DIM
@@ -2760,10 +2636,8 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:29-51 fg=Reset bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -2798,14 +2672,14 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4                    │    ? hello ×
  ─────────────────────────────┼
    NEEDS YOU  2               │
-  ❯ ? hello            2m ago │
-      Needs you · Ship the r… │
-    ? digest           9m ago │
-      Needs you · Which chan… │
+  ❯ ? hello              2m   │
+       Ship the release?      │
+    ? digest             9m   │
+       Which channel?         │
                               │
    FAILED  1                  │
-    × nightly-report   4m ago │
-      Failed · error · envir… │
+    × nightly-report     4m   │
+       error                  │
                               │
    ▸ DONE  1                  │
                               │
@@ -2849,26 +2723,20 @@ style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 5:11-28 fg=DarkGray bg=Reset mod=NONE
+style 5:11-26 fg=DarkGray bg=Reset mod=NONE
 style 5:30-30 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-28 fg=DarkGray bg=Reset mod=NONE
 style 6:30-30 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-28 fg=DarkGray bg=Reset mod=NONE
+style 7:12-26 fg=DarkGray bg=Reset mod=NONE
 style 7:30-30 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-28 fg=DarkGray bg=Reset mod=NONE
 style 8:30-30 fg=DarkGray bg=Reset mod=DIM
 style 9:30-30 fg=DarkGray bg=Reset mod=DIM
 style 10:3-8 fg=Red bg=Reset mod=BOLD
 style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:30-30 fg=DarkGray bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-28 fg=DarkGray bg=Reset mod=NONE
+style 11:20-26 fg=DarkGray bg=Reset mod=NONE
 style 11:30-30 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-28 fg=DarkGray bg=Reset mod=NONE
 style 12:30-30 fg=DarkGray bg=Reset mod=DIM
 style 13:30-30 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -3007,8 +2875,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               │
  ────────────────────────┼
    FAILED  1             │
-    × nightly-report 24s │
-      Failed · rerun wo… │
+    × nightly-repo… 4m   │
+       error             │
                          │
    ▸ SCHEDULED  1        │
                          │                    No bot chosen.
@@ -3036,10 +2904,8 @@ style 4:3-8 fg=Red bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=NONE
-style 5:20-23 fg=DarkGray bg=Reset mod=NONE
+style 5:19-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-11 fg=Red bg=Reset mod=NONE
-style 6:12-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:5-13 fg=Reset bg=Reset mod=BOLD
@@ -3153,14 +3019,14 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               |    ! hello x
  ------------------------+
    NEEDS YOU  2          |
-  > ! hello       2m ago |
-      Needs you - Shi... |
-    ! digest      9m ago |
-      Needs you - Whi... |
+  > ! hello         2m   |
+       Ship the release? |
+    ! digest        9m   |
+       Which channel?    |
                          |     caf? ?
    FAILED  1             |     ada > hello - 11m ago
-    x nightly-report ... |
-      Failed - error ... |   + Three merges: the lint fix, the changelog and
+    x nightly-re... 4m   |
+       error             |   + Three merges: the lint fix, the changelog and
                          |     the CI cache bump.
    + DONE  1             |     hello - 10m ago
                          |
@@ -3188,16 +3054,12 @@ style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-30 fg=Reset bg=Reset mod=DIM
@@ -3206,10 +3068,8 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:29-51 fg=Reset bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -3265,14 +3125,14 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               |    ! hello x
  ------------------------+
    NEEDS YOU  2          |
-  > ! hello       2m ago |
-      Needs you - Shi... |
-    ! digest      9m ago |
-      Needs you - Whi... |
+  > ! hello         2m   |
+       Ship the release? |
+    ! digest        9m   |
+       Which channel?    |
                          |     caf? ?
    FAILED  1             |     ada > hello - 11m ago
-    x nightly-report ... |
-      Failed - error ... |   + Three merges: the lint fix, the changelog and
+    x nightly-re... 4m   |
+       error             |   + Three merges: the lint fix, the changelog and
                          |     the CI cache bump.
    + DONE  1             |     hello - 10m ago
                          |
@@ -3300,16 +3160,12 @@ style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-30 fg=Reset bg=Reset mod=DIM
@@ -3318,10 +3174,8 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:29-51 fg=Reset bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -3378,14 +3232,14 @@ cursor 5,5
    BOTS  4               |  --------------------------------------------------
  ------------------------+  Commands                                   1 of 22
    NEEDS YOU  2          |
-    ! hello       2m ago |  /
-      Needs you - Shi... |
-    ! digest      9m ago |    health             what each bot needs from you
-      Needs you - Whi... |    answer             digest: Which channel?
+    ! hello         2m   |  /
+       Ship the release? |
+    ! digest        9m   |    health             what each bot needs from you
+       Which channel?    |    answer             digest: Which channel?
                          |    answer             hello: Ship the release?
    FAILED  1             |    settings           the flags this screen...
-    x nightly-report 24s |    is:needs           list only the bots that...
-      Failed - rerun ... |    is:answered        list only the bots with an...
+    x nightly-re... 4m   |    is:needs           list only the bots that...
+       error             |    is:answered        list only the bots with an...
                          |    answered today     list only the bots you...
    + DONE  1             |    ask                ask @bot @bot <text>: one...
                          |    Tab bots           Give the keys to the bots...
@@ -3412,18 +3266,14 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:28-29 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:49-76 fg=DarkGray bg=Reset mod=NONE
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:49-70 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3433,11 +3283,9 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:49-72 fg=DarkGray bg=Reset mod=NONE
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:49-74 fg=DarkGray bg=Reset mod=NONE
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:49-77 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3488,14 +3336,14 @@ style 7:10-11 fg=Reset bg=Reset mod=BOLD
    BOTS  4               |
  ------------------------+
    NEEDS YOU  2          |
-    ! hello       2m ago |                    No bot chosen.
-      Needs you - Shi... |       Press Tab and pick one in the bots list.
-    ! digest      9m ago |
-      Needs you - Whi... |              Tab            bots panel
+    ! hello         2m   |                    No bot chosen.
+       Ship the release? |       Press Tab and pick one in the bots list.
+    ! digest        9m   |
+       Which channel?    |              Tab            bots panel
                          |              ?              every key
    FAILED  1             |              / Ctrl+P       commands
-    x nightly-report ... |
-      Failed - error ... |
+    x nightly-re... 4m   |
+       error             |
                          |
    + DONE  1             |
                          |
@@ -3519,18 +3367,14 @@ style 4:3-11 fg=Red bg=Reset mod=BOLD
 style 4:12-14 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:46-59 fg=Reset bg=Reset mod=BOLD
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:33-72 fg=DarkGray bg=Reset mod=NONE
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:55-64 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3540,10 +3384,8 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:55-62 fg=DarkGray bg=Reset mod=NONE
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -3645,8 +3487,8 @@ style 11:10-14 fg=Reset bg=Reset mod=BOLD
  BOTS
 ── BOTS  4 ─────────────────────────────────────────────────
    FAILED  1             │
-    × nightly-report 4m… │
-      Failed · error · … │
+    × nightly-repo… 4m   │
+       error             │
                          │          No bot chosen.
    ▸ DONE  3             │   Press Tab and pick one in t…
                          │
@@ -3666,10 +3508,8 @@ style 2:3-8 fg=Red bg=Reset mod=BOLD
 style 2:9-11 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 3:4-4 fg=Red bg=Reset mod=NONE
-style 3:20-23 fg=DarkGray bg=Reset mod=NONE
+style 3:19-21 fg=DarkGray bg=Reset mod=NONE
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:6-11 fg=Red bg=Reset mod=NONE
-style 4:12-23 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:36-49 fg=Reset bg=Reset mod=BOLD
@@ -3697,8 +3537,8 @@ style 15:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               │
  ────────────────────────┼
    FAILED  1             │
-    × nightly-report 4m… │
-      Failed · error · … │
+    × nightly-repo… 4m   │
+       error             │
                          │
    ▸ DONE  3             │
                          │                    No bot chosen.
@@ -3726,10 +3566,8 @@ style 4:3-8 fg=Red bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=NONE
-style 5:20-23 fg=DarkGray bg=Reset mod=NONE
+style 5:19-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-11 fg=Red bg=Reset mod=NONE
-style 6:12-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:5-8 fg=Green bg=Reset mod=BOLD
@@ -3820,8 +3658,8 @@ style 11:10-14 fg=Reset bg=Reset mod=BOLD
  BOTS                                         status failed
 ── BOTS  4 ─────────────────────────────────────────────────
    FAILED  1             │
-    × nightly-report 4m… │
-      Failed · error · … │
+    × nightly-repo… 4m   │
+       error             │
                          │          No bot chosen.
    ▸ DONE  3             │   Press Tab and pick one in t…
                          │
@@ -3842,10 +3680,8 @@ style 2:3-8 fg=Red bg=Reset mod=BOLD
 style 2:9-11 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 3:4-4 fg=Red bg=Reset mod=NONE
-style 3:20-23 fg=DarkGray bg=Reset mod=NONE
+style 3:19-21 fg=DarkGray bg=Reset mod=NONE
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:6-11 fg=Red bg=Reset mod=NONE
-style 4:12-23 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:36-49 fg=Reset bg=Reset mod=BOLD
@@ -3873,8 +3709,8 @@ style 15:15-15 fg=Red bg=Reset mod=NONE
    BOTS  4               │
  ────────────────────────┼
    FAILED  1             │
-    × nightly-report 4m… │
-      Failed · error · … │
+    × nightly-repo… 4m   │
+       error             │
                          │
    ▸ DONE  3             │
                          │                    No bot chosen.
@@ -3903,10 +3739,8 @@ style 4:3-8 fg=Red bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=NONE
-style 5:20-23 fg=DarkGray bg=Reset mod=NONE
+style 5:19-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-11 fg=Red bg=Reset mod=NONE
-style 6:12-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:5-8 fg=Green bg=Reset mod=BOLD
@@ -4016,14 +3850,14 @@ cursor 5,9
  BOTS    2 need you                      Updated 0s ago
 ── BOTS  4 ─────────────────  ? hello ×  ───────────────────
    NEEDS YOU  2          │     ↑ 5 lines above · PgUp · …
-  ❯ ? hello       2m ago │
-      Needs you · Ship … │     fix, the changelog and
-    ? digest      9m ago │     the CI cache bump.
-      Needs you · Which… │     hello · 10m ago
+  ❯ ? hello         2m   │
+       Ship the release? │     fix, the changelog and
+    ? digest        9m   │     the CI cache bump.
+       Which channel?    │     hello · 10m ago
                          │
    FAILED  1             │   ? hello asks · Decision
-    × nightly-report 4m… │     Ship the release?
-      Failed · error · … │     approve once · deny
+    × nightly-repo… 4m   │     Ship the release?
+       error             │     approve once · deny
                          │
    ▸ DONE  1             │   ────────────────────────────
                          │     ❯ zq7
@@ -4044,16 +3878,12 @@ style 2:56-56 fg=DarkGray bg=Reset mod=NONE
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:4-4 fg=Red bg=Reset mod=BOLD
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:11-23 fg=DarkGray bg=Reset mod=NONE
+style 3:11-21 fg=DarkGray bg=Reset mod=NONE
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:6-14 fg=Red bg=Reset mod=BOLD
-style 4:15-23 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:12-23 fg=DarkGray bg=Reset mod=NONE
+style 5:12-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:29-45 fg=Reset bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4065,11 +3895,9 @@ style 8:31-40 fg=Reset bg=Reset mod=BOLD
 style 8:41-43 fg=DarkGray bg=Reset mod=NONE
 style 8:44-51 fg=Red bg=Reset mod=BOLD
 style 9:4-4 fg=Red bg=Reset mod=NONE
-style 9:20-23 fg=DarkGray bg=Reset mod=NONE
+style 9:19-21 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:31-47 fg=Reset bg=Reset mod=BOLD
-style 10:6-11 fg=Red bg=Reset mod=NONE
-style 10:12-23 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:31-49 fg=Reset bg=Reset mod=DIM
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4092,14 +3920,14 @@ cursor 33,13
    BOTS  4               │    ? hello ×
  ────────────────────────┼
    NEEDS YOU  2          │
-  ❯ ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │
-      Needs you · Which… │
+  ❯ ? hello         2m   │
+       Ship the release? │
+    ? digest        9m   │
+       Which channel?    │
                          │     what changed on main since yesterday?
    FAILED  1             │     ada → hello · 11m ago
-    × nightly-report 4m… │
-      Failed · error · … │   ● Three merges: the lint fix, the changelog and
+    × nightly-repo… 4m   │
+       error             │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    ▸ DONE  1             │     hello · 10m ago
                          │
@@ -4127,16 +3955,12 @@ style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-30 fg=Reset bg=Reset mod=DIM
@@ -4145,10 +3969,8 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:29-51 fg=Reset bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -4184,14 +4006,14 @@ cursor 33,21
    BOTS  4               │    ? hello ×
  ────────────────────────┼
    NEEDS YOU  2          │
-  ❯ ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │
-      Needs you · Which… │
+  ❯ ? hello         2m   │
+       Ship the release? │
+    ? digest        9m   │
+       Which channel?    │
                          │     what changed on main since yesterday?
    FAILED  1             │     ada → hello · 11m ago
-    × nightly-report 4m… │
-      Failed · error · … │   ● Three merges: the lint fix, the changelog and
+    × nightly-repo… 4m   │
+       error             │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    ▸ DONE  1             │     hello · 10m ago
                          │
@@ -4219,16 +4041,12 @@ style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-30 fg=Reset bg=Reset mod=DIM
@@ -4237,10 +4055,8 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:29-51 fg=Reset bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -4276,14 +4092,14 @@ cursor 33,21
    BOTS  4               |    ! hello x
  ------------------------+
    NEEDS YOU  2          |
-  > ! hello       2m ago |
-      Needs you - Shi... |
-    ! digest      9m ago |
-      Needs you - Whi... |
+  > ! hello         2m   |
+       Ship the release? |
+    ! digest        9m   |
+       Which channel?    |
                          |     what changed on main since yesterday?
    FAILED  1             |     ada > hello - 11m ago
-    x nightly-report ... |
-      Failed - error ... |   + Three merges: the lint fix, the changelog and
+    x nightly-re... 4m   |
+       error             |   + Three merges: the lint fix, the changelog and
                          |     the CI cache bump.
    + DONE  1             |     hello - 10m ago
                          |
@@ -4311,16 +4127,12 @@ style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 5:11-23 fg=DarkGray bg=Reset mod=NONE
+style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:6-14 fg=Red bg=Reset mod=BOLD
-style 8:15-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-30 fg=Reset bg=Reset mod=DIM
@@ -4329,10 +4141,8 @@ style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:29-51 fg=Reset bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
-style 11:20-23 fg=DarkGray bg=Reset mod=NONE
+style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:6-11 fg=Red bg=Reset mod=NONE
-style 12:12-23 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
@@ -4408,10 +4218,10 @@ cursor 5,5
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ── BOTS  4 ─────────────────  ? hello ×  ───────────────────────────────────────
    NEEDS YOU  2          │     ↑ 6 lines above · PgUp · what changed on main…
-  ❯ ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │   ? hello asks · Decision         Expires in 23h
-      Needs you · Which… │     Ship the release?
+  ❯ ? hello         2m   │
+       Ship the release? │
+    ? digest        9m   │   ? hello asks · Decision         Expires in 23h
+       Which channel?    │     Ship the release?
                          │     approve once · deny
                          │
     ↓ 2 more             │   ❯ zq7
@@ -4433,21 +4243,17 @@ style 2:56-76 fg=DarkGray bg=Reset mod=NONE
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:4-4 fg=Red bg=Reset mod=BOLD
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:11-23 fg=DarkGray bg=Reset mod=NONE
+style 3:11-21 fg=DarkGray bg=Reset mod=NONE
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:6-14 fg=Red bg=Reset mod=BOLD
-style 4:15-23 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:12-23 fg=DarkGray bg=Reset mod=NONE
+style 5:12-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:29-29 fg=Red bg=Reset mod=BOLD
 style 5:31-40 fg=Reset bg=Reset mod=BOLD
 style 5:41-43 fg=DarkGray bg=Reset mod=NONE
 style 5:44-51 fg=Red bg=Reset mod=BOLD
 style 5:61-74 fg=DarkGray bg=Reset mod=NONE
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:31-47 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4465,10 +4271,10 @@ cursor 31,9
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 -- BOTS  4 -----------------  ! hello x  ---------------------------------------
    NEEDS YOU  2          |     ^ 6 lines above - PgUp - what changed on ma...
-  > ! hello       2m ago |
-      Needs you - Shi... |
-    ! digest      9m ago |   ! hello asks - Decision         Expires in 23h
-      Needs you - Whi... |     Ship the release?
+  > ! hello         2m   |
+       Ship the release? |
+    ! digest        9m   |   ! hello asks - Decision         Expires in 23h
+       Which channel?    |     Ship the release?
                          |     approve once - deny
                          |
     v 2 more             |   > zq7
@@ -4490,21 +4296,17 @@ style 2:56-76 fg=DarkGray bg=Reset mod=NONE
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:4-4 fg=Red bg=Reset mod=BOLD
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:11-23 fg=DarkGray bg=Reset mod=NONE
+style 3:11-21 fg=DarkGray bg=Reset mod=NONE
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:6-14 fg=Red bg=Reset mod=BOLD
-style 4:15-23 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:12-23 fg=DarkGray bg=Reset mod=NONE
+style 5:12-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:29-29 fg=Red bg=Reset mod=BOLD
 style 5:31-40 fg=Reset bg=Reset mod=BOLD
 style 5:41-43 fg=DarkGray bg=Reset mod=NONE
 style 5:44-51 fg=Red bg=Reset mod=BOLD
 style 5:61-74 fg=DarkGray bg=Reset mod=NONE
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:31-47 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4522,10 +4324,10 @@ cursor 31,9
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ── BOTS  4 ─────────────────  ? hello ×  ───────────────────────────────────────
    NEEDS YOU  2          │     ↑ 6 lines above · PgUp · what changed on main…
-  ❯ ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │   ? hello asks · Decision         Expires in 23h
-      Needs you · Which… │     Ship the release?
+  ❯ ? hello         2m   │
+       Ship the release? │
+    ? digest        9m   │   ? hello asks · Decision         Expires in 23h
+       Which channel?    │     Ship the release?
                          │     approve once · deny
                          │
                          │   ────────────────────────────────────────────────
@@ -4548,21 +4350,17 @@ style 2:56-76 fg=DarkGray bg=Reset mod=NONE
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:4-4 fg=Red bg=Reset mod=BOLD
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:11-23 fg=DarkGray bg=Reset mod=NONE
+style 3:11-21 fg=DarkGray bg=Reset mod=NONE
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:6-14 fg=Red bg=Reset mod=BOLD
-style 4:15-23 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:12-23 fg=DarkGray bg=Reset mod=NONE
+style 5:12-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:29-29 fg=Red bg=Reset mod=BOLD
 style 5:31-40 fg=Reset bg=Reset mod=BOLD
 style 5:41-43 fg=DarkGray bg=Reset mod=NONE
 style 5:44-51 fg=Red bg=Reset mod=BOLD
 style 5:61-74 fg=DarkGray bg=Reset mod=NONE
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:31-47 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4584,10 +4382,10 @@ cursor 33,10
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 -- BOTS  4 -----------------  ! hello x  ---------------------------------------
    NEEDS YOU  2          |     ^ 6 lines above - PgUp - what changed on ma...
-  > ! hello       2m ago |
-      Needs you - Shi... |
-    ! digest      9m ago |   ! hello asks - Decision         Expires in 23h
-      Needs you - Whi... |     Ship the release?
+  > ! hello         2m   |
+       Ship the release? |
+    ! digest        9m   |   ! hello asks - Decision         Expires in 23h
+       Which channel?    |     Ship the release?
                          |     approve once - deny
                          |
                          |   ------------------------------------------------
@@ -4610,21 +4408,17 @@ style 2:56-76 fg=DarkGray bg=Reset mod=NONE
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:4-4 fg=Red bg=Reset mod=BOLD
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:11-23 fg=DarkGray bg=Reset mod=NONE
+style 3:11-21 fg=DarkGray bg=Reset mod=NONE
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:6-14 fg=Red bg=Reset mod=BOLD
-style 4:15-23 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
-style 5:12-23 fg=DarkGray bg=Reset mod=NONE
+style 5:12-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:29-29 fg=Red bg=Reset mod=BOLD
 style 5:31-40 fg=Reset bg=Reset mod=BOLD
 style 5:41-43 fg=DarkGray bg=Reset mod=NONE
 style 5:44-51 fg=Red bg=Reset mod=BOLD
 style 5:61-74 fg=DarkGray bg=Reset mod=NONE
-style 6:6-14 fg=Red bg=Reset mod=BOLD
-style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:31-47 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4667,8 +4461,8 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
  BOTS    Alt+N Next question   2 need you                    Updated 2m ago
 ── BOTS  4 ─────────────────  ? hello ×  ───────────────────────────────────────
    NEEDS YOU  2          │
-  ❯ ? hello       2m ago │     Messages from the last successful read stay o…
-      Needs you · Ship … │
+  ❯ ? hello         2m   │     Messages from the last successful read stay o…
+       Ship the release? │
     ↓ 3 more             │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    × bots: chat --transcript --json exited 1: index locked
@@ -4687,10 +4481,8 @@ style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:4-4 fg=Red bg=Reset mod=BOLD
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:11-23 fg=DarkGray bg=Reset mod=NONE
+style 3:11-21 fg=DarkGray bg=Reset mod=NONE
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:6-14 fg=Red bg=Reset mod=BOLD
-style 4:15-23 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:3-11 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM

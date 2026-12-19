@@ -558,6 +558,32 @@ fn tabs_close_last_leaves_the_choose_a_bot_page() {
     assert!(drawn.contains("No bot chosen"), "{drawn}");
 }
 
+/// Each age ends three cells before the divider, even beside a clipped alias.
+#[test]
+fn narrow_panel_keeps_each_age_beside_its_name() {
+    let mut state = world(80, 24);
+    open_all(&mut state, &["archive"]);
+    state
+        .aliases
+        .insert("hello".into(), "hello-with-a-long-name".into());
+    let drawn = draw_frame(&state, 80, 24, Options::default());
+    for (name, age) in [
+        ("? hello-with-a…", "2m"),
+        ("? digest", "9m"),
+        ("× nightly-repo…", "4m"),
+        ("✓ archive", "1h"),
+    ] {
+        assert!(
+            drawn
+                .iter()
+                .any(|row| row.split_once('│').is_some_and(|(panel, _)| {
+                    panel.contains(name) && panel.ends_with(&format!(" {age}   "))
+                })),
+            "{name} {age}: {drawn:#?}"
+        );
+    }
+}
+
 /// The active and background bots both keep their panel subtitles, the
 /// headings keep their counts, and each click lands on the row drawn there.
 #[test]
@@ -595,7 +621,7 @@ fn panel_tab_active_row_keeps_its_subtitle() {
         .position(|row| row.contains("? digest") && !row.contains(CLOSE))
         .expect("the panel draws digest");
     assert!(
-        drawn[digest_row + 1].contains("Needs you · Which chan…"),
+        drawn[digest_row + 1].contains("     Which channel?"),
         "{:?}",
         drawn[digest_row + 1]
     );
@@ -604,7 +630,7 @@ fn panel_tab_active_row_keeps_its_subtitle() {
         .position(|row| row.contains("? hello") && !row.contains(CLOSE))
         .expect("the panel draws hello");
     assert!(
-        drawn[hello_row + 1].contains("Needs you \u{b7} Ship"),
+        drawn[hello_row + 1].contains("     Ship the release?"),
         "{:?}",
         drawn[hello_row + 1]
     );

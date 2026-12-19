@@ -6257,15 +6257,15 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  ────────────────────────┼  Commands                                   1 of 30
    ▾ IDLE  5             │
     ○                    │  /
-      Idle · no run yet  │
+                         │
     ○                    │    run                bots run -- digest
-      Idle · no run yet  │    stop               bots stop -- digest
+                         │    stop               bots stop -- digest
     ○                    │    pause              bots pause -- digest
-      Idle · no run yet  │    resume             bots resume -- digest
+                         │    resume             bots resume -- digest
     ○                    │    enable             bots enable -- digest
-      Idle · no run yet  │    disable            bots disable -- digest
+                         │    disable            bots disable -- digest
   ❯ ○ digest             │    print              write this conversation to…
-      Idle · no run yet  │    health             what each bot needs from you
+                         │    health             what each bot needs from you
                          │    settings           the flags this screen…
                          │    is:needs           list only the bots that need…
                          │    is:answered        list only the bots with an…
@@ -6289,25 +6289,21 @@ style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-22 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:28-29 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:49-66 fg=DarkGray bg=Reset mod=NONE
-style 8:6-22 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:49-67 fg=DarkGray bg=Reset mod=NONE
 style 9:4-4 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:49-68 fg=DarkGray bg=Reset mod=NONE
-style 10:6-22 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:49-69 fg=DarkGray bg=Reset mod=NONE
 style 11:4-4 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:49-69 fg=DarkGray bg=Reset mod=NONE
-style 12:6-22 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:49-70 fg=DarkGray bg=Reset mod=NONE
 style 13:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -6315,7 +6311,6 @@ style 13:4-4 fg=DarkGray bg=Reset mod=NONE
 style 13:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:49-75 fg=DarkGray bg=Reset mod=NONE
-style 14:6-22 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:49-76 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6344,15 +6339,15 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  ────────────────────────┼  Commands                                   1 of 30
    ▾ IDLE  5             │
     ○                    │  /
-      Idle · no run yet  │
+                         │
     ○                    │    run                bots run -- digest
-      Idle · no run yet  │    stop               bots stop -- digest
+                         │    stop               bots stop -- digest
     ○                    │    pause              bots pause -- digest
-      Idle · no run yet  │    resume             bots resume -- digest
+                         │    resume             bots resume -- digest
     ○                    │    enable             bots enable -- digest
-      Idle · no run yet  │    disable            bots disable -- digest
+                         │    disable            bots disable -- digest
   ❯ ○ digest             │    print              write this conversation to…
-      Idle · no run yet  │    health             what each bot needs from you
+                         │    health             what each bot needs from you
                          │    settings           the flags this screen…
                          │    is:needs           list only the bots that need…
                          │    is:answered        list only the bots with an…
@@ -6405,15 +6400,15 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  ------------------------+  Commands                                   1 of 30
    - IDLE  5             |
     .                    |  /
-      Idle - no run yet  |
+                         |
     .                    |    run                bots run -- digest
-      Idle - no run yet  |    stop               bots stop -- digest
+                         |    stop               bots stop -- digest
     .                    |    pause              bots pause -- digest
-      Idle - no run yet  |    resume             bots resume -- digest
+                         |    resume             bots resume -- digest
     .                    |    enable             bots enable -- digest
-      Idle - no run yet  |    disable            bots disable -- digest
+                         |    disable            bots disable -- digest
   > . digest             |    print              write this conversation to...
-      Idle - no run yet  |    health             what each bot needs from you
+                         |    health             what each bot needs from you
                          |    settings           the flags this screen...
                          |    is:needs           list only the bots that...
                          |    is:answered        list only the bots with an...
@@ -6437,25 +6432,21 @@ style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-22 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:28-29 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:49-66 fg=DarkGray bg=Reset mod=NONE
-style 8:6-22 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:49-67 fg=DarkGray bg=Reset mod=NONE
 style 9:4-4 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:49-68 fg=DarkGray bg=Reset mod=NONE
-style 10:6-22 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:49-69 fg=DarkGray bg=Reset mod=NONE
 style 11:4-4 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:49-69 fg=DarkGray bg=Reset mod=NONE
-style 12:6-22 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:49-70 fg=DarkGray bg=Reset mod=NONE
 style 13:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -6463,7 +6454,6 @@ style 13:4-4 fg=DarkGray bg=Reset mod=NONE
 style 13:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:49-77 fg=DarkGray bg=Reset mod=NONE
-style 14:6-22 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:49-76 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6492,15 +6482,15 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  ────────────────────────┼
    ▾ IDLE  5             │
     ○                    │
-      Idle · no run yet  │
+                         │
     ○                    │
-      Idle · no run yet  │
+                         │
     ○                    │
-      Idle · no run yet  │                 digest · 1 bot ready
+                         │                 digest · 1 bot ready
     ○                    │              Loading the conversation.
-      Idle · no run yet  │
+                         │
   ❯ ○ digest             │   ────────────────────────────────────────────────
-      Idle · no run yet  │     ❯ Enter to type
+                         │     ❯ Enter to type
                          │
                          │  ──────────────────────────────────────────────────
                          │  Commands                                    0 of 0
@@ -6522,29 +6512,24 @@ style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-22 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:6-22 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:4-4 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 10:6-22 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:43-48 fg=Reset bg=Reset mod=BOLD
 style 10:49-62 fg=DarkGray bg=Reset mod=NONE
 style 11:4-4 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:40-64 fg=DarkGray bg=Reset mod=NONE
-style 12:6-22 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:4-4 fg=DarkGray bg=Reset mod=NONE
 style 13:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:29-76 fg=DarkGray bg=Reset mod=DIM
-style 14:6-22 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:29-30 fg=DarkGray bg=Reset mod=DIM
 style 14:31-45 fg=Reset bg=Reset mod=DIM
@@ -6570,15 +6555,15 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  ────────────────────────┼
    ▾ IDLE  5             │
     ○                    │
-      Idle · no run yet  │
+                         │
     ○                    │
-      Idle · no run yet  │
+                         │
     ○                    │
-      Idle · no run yet  │                 digest · 1 bot ready
+                         │                 digest · 1 bot ready
     ○                    │              Loading the conversation.
-      Idle · no run yet  │
+                         │
   ❯ ○ digest             │   ────────────────────────────────────────────────
-      Idle · no run yet  │     ❯ Enter to type
+                         │     ❯ Enter to type
                          │
                          │  ──────────────────────────────────────────────────
                          │  Commands                                    0 of 0
@@ -6632,15 +6617,15 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  ------------------------+
    - IDLE  5             |
     .                    |
-      Idle - no run yet  |
+                         |
     .                    |
-      Idle - no run yet  |
+                         |
     .                    |
-      Idle - no run yet  |                 digest - 1 bot ready
+                         |                 digest - 1 bot ready
     .                    |              Loading the conversation.
-      Idle - no run yet  |
+                         |
   > . digest             |   ------------------------------------------------
-      Idle - no run yet  |     > Enter to type
+                         |     > Enter to type
                          |
                          |  --------------------------------------------------
                          |  Commands                                    0 of 0
@@ -6662,29 +6647,24 @@ style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:6-22 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:6-22 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:4-4 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 10:6-22 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:43-48 fg=Reset bg=Reset mod=BOLD
 style 10:49-62 fg=DarkGray bg=Reset mod=NONE
 style 11:4-4 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:40-64 fg=DarkGray bg=Reset mod=NONE
-style 12:6-22 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:4-4 fg=DarkGray bg=Reset mod=NONE
 style 13:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:29-76 fg=DarkGray bg=Reset mod=DIM
-style 14:6-22 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:29-30 fg=DarkGray bg=Reset mod=DIM
 style 14:31-45 fg=Reset bg=Reset mod=DIM

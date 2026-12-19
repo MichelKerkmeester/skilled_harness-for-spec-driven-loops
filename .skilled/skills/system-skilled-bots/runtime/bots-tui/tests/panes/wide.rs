@@ -223,34 +223,22 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
     // Every exit that fails says so in the glyph and the word of the Failed group, with the reason
     // and the class the exit names.
     for (class, reason, words) in [
-        (
-            Some("author"),
-            Some("denied"),
-            " \u{b7} denied \u{b7} author",
-        ),
-        (
-            Some("environment"),
-            Some("error"),
-            " \u{b7} error \u{b7} environment",
-        ),
-        (Some("hub"), None, " \u{b7} hub"),
-        (Some("budget"), None, " \u{b7} budget"),
-        (
-            Some("operator"),
-            Some("crashed"),
-            " \u{b7} crashed \u{b7} operator",
-        ),
+        (Some("author"), Some("denied"), "denied"),
+        (Some("environment"), Some("error"), "error"),
+        (Some("hub"), None, "hub"),
+        (Some("budget"), None, "budget"),
+        (Some("operator"), Some("crashed"), "crashed"),
     ] {
         let state = one_bot(Some(run(class, reason)));
         let drawn = draw_frame(&state, 140, 40, Options::default());
         let (first, second) = bot_lines(&drawn);
         assert!(
-            first.starts_with(&format!("  {FAILED} {BOT}")) && first.ends_with("7d ago"),
+            first.starts_with(&format!("  {FAILED} {BOT}")) && first.ends_with("7d"),
             "the first line for the exit {class:?} and {reason:?}: {first:?}"
         );
         assert_eq!(
             second,
-            format!("    Failed{words}"),
+            format!("     {words}"),
             "the second line for the exit {class:?} and {reason:?}"
         );
     }
@@ -265,11 +253,14 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
         let drawn = draw_frame(&state, 140, 40, Options::default());
         let (first, second) = bot_lines(&drawn);
         assert!(
-            first.starts_with(&format!("  \u{2713} {BOT}")) && first.ends_with("7d ago"),
+            first.starts_with(&format!("  \u{2713} {BOT}")) && first.ends_with("7d"),
             "the first line for the exit {class:?} and {reason:?}: {first:?}"
         );
         assert_eq!(
-            second, "    Done",
+            second,
+            reason
+                .map(|text| format!("     {text}"))
+                .unwrap_or_default(),
             "the second line for the exit {class:?} and {reason:?}"
         );
     }
@@ -279,7 +270,7 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
     let drawn = draw_frame(&state, 140, 40, Options::default());
     assert_eq!(
         bot_lines(&drawn).1,
-        "    Idle \u{b7} no run yet",
+        "",
         "the second line of a bot with no run"
     );
 }
@@ -309,7 +300,7 @@ fn vr_14_sidebar_never_claims_work_from_an_old_read() {
             }
             assert_eq!(
                 bot_lines(&drawn).1,
-                "    Done",
+                "",
                 "the {read} Activity read leaves the last run on {tab:?}"
             );
         }
@@ -324,7 +315,7 @@ fn vr_14_sidebar_never_claims_work_from_an_old_read() {
             "a fresh Activity read marks the bot at work on {tab:?}: {first:?}"
         );
         assert_eq!(
-            second, "    Working",
+            second, "",
             "a fresh Activity read says the bot works on {tab:?}"
         );
     }

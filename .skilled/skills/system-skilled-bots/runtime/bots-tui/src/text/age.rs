@@ -39,6 +39,15 @@ pub fn span(ms: i64) -> String {
     }
 }
 
+/// A panel age keeps the same short form even when the clock is behind the bot.
+pub fn compact_age(now: EpochMs, text: &str) -> String {
+    match parse_utc(text).map(|at| now.saturating_sub(at)) {
+        Some(ms) if ms < 60_000 => "now".to_string(),
+        Some(ms) => span(ms),
+        None => "?".to_string(),
+    }
+}
+
 /// How long ago an instant was, or how far ahead it is.
 pub fn age_label(now: EpochMs, at: EpochMs) -> String {
     if now >= at {

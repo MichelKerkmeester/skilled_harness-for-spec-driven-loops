@@ -98,7 +98,7 @@ fn panel_draws_a_failed_bot_that_asks_once_in_needs_you() {
             .any(|row| row.trim_start().starts_with("FAILED")),
         "{rows:#?}"
     );
-    assert!(rows[at + 1].contains("Needs you"), "{rows:#?}");
+    assert!(rows[at + 1].contains("Retry the report?"), "{rows:#?}");
 }
 
 /// The runs of reverse-video cells that hold a letter or a digit, each as the text it draws. A
@@ -210,13 +210,13 @@ fn panel_glyph_and_word_name_each_state_at_every_tier() {
             (
                 "hello",
                 "?",
-                "Needs you",
+                "Ship the release?",
                 look.role(|roles| roles.mark_needs_you),
             ),
             (
                 "nightly-report",
                 "\u{d7}",
-                "Failed",
+                "error",
                 look.role(|roles| roles.mark_failed),
             ),
         ] {
@@ -433,7 +433,7 @@ fn esc_on_the_focused_strip_gives_the_list_back() {
     assert_eq!(state.zone, Zone::Panel);
     let drawn = draw_frame(&state, cols, rows, Options::default());
     assert!(
-        drawn.iter().any(|row| row.contains("Needs you"))
+        drawn.iter().any(|row| row.contains("NEEDS YOU  2"))
             && drawn.iter().any(|row| row.contains("? digest")),
         "the list draws its rows again: {drawn:#?}"
     );

@@ -18,10 +18,11 @@ use crate::components::clip_spans;
 use crate::components::status_mark::{marker, state_color};
 use crate::model::{calm_state_word, parse_utc, InboxItem, ItemState, RunState, StatusRow};
 use crate::state::{
-    bot_name, bots_by_attention, group_of, run_failed, unseen, working_row, Group, State,
+    bot_name, bots_by_attention, group_of, preview, run_failed, unseen, waiting_items, working_row,
+    Group, State,
 };
 use crate::style::look::{Look, Surface};
-use crate::text::age::age;
+use crate::text::age::{age, compact_age};
 use crate::text::printable;
 
 // ───────────────────────────────────────────────────────────────────
@@ -409,22 +410,63 @@ pub(crate) fn group_mark(look: &Look, group: Group) -> (&'static str, ratatui::s
     }
 }
 
-/// The age a bot's first panel line carries at its right edge: the age of what its news says, or
-/// `new` for a finished run the operator has not shown yet.
-fn panel_age(news: &News, fresh: bool) -> Option<String> {
-    match news {
-        News::NeedsYou { age, .. } => Some(age.clone()),
-        News::Working(age) | News::NeedsLook(age) => age.clone(),
-        News::Failed(age) => Some(age.clone()),
-        News::Ended(_) if fresh => Some("new".to_string()),
-        News::Ended(age) => Some(age.clone()),
-        News::Word(_) | News::NoRun => None,
-    }
+/// The question and age must refer to the same waiting item.
+fn panel_question<'a>(state: &'a State, row: &StatusRow) -> Option<&'a InboxItem> {
+    waiting_items(state)
+        .into_iter()
+        .rfind(|item| item.bot_id == row.bot_id)
 }
 
-/// The words after a bot's group word on its second panel line, absent where the word says it
-/// all: the question that waits, why a failed run ended, a schedule, a status word or a missing
-/// run.
+fn panel_age(state: &State, row: &StatusRow, group: Group) -> Option<String> {
+    let at = match group {
+        Group::NeedsYou => &panel_question(state, row)?.at,
+        Group::Working => &working_row(state, &row.bot_id)?.at,
+        _ => row.last_run.as_ref()?.dispatched_at.as_ref()?,
+    };
+    Some(compact_age(state.now, at))
+}
+
+/// Prefer the last run's own words to a generic exit code.
+fn panel_result(state: &State, row: &StatusRow, group: Group) -> Option<String> {
+    let run = row.last_run.as_ref()?;
+    let meaningful = |text: &str| {
+        !text.is_empty()
+            && !text.eq_ignore_ascii_case(group.title())
+            && !text.eq_ignore_ascii_case("completed")
+    };
+    if group == Group::Done {
+        if let Some(step) = preview(state, &row.bot_id)
+            .steps
+            .into_iter()
+            .rev()
+            .find(|step| step.ok && meaningful(step.words.trim()))
+        {
+            return Some(step.words);
+        }
+    }
+    let board = state
+        .board
+        .rows
+        .iter()
+        .find(|bot| bot.id == row.bot_id)
+        .and_then(|bot| bot.last_run.as_ref())
+        .filter(|last| match (&last.run_id, &run.run_id) {
+            (Some(id), Some(expected)) => id == expected,
+            _ => Some(&last.at) == run.dispatched_at.as_ref(),
+        });
+    [
+        board.and_then(|last| last.reason.as_deref()),
+        run.exit_reason.as_deref(),
+        run.exit_class.as_deref(),
+    ]
+    .into_iter()
+    .flatten()
+    .map(str::trim)
+    .find(|text| meaningful(text))
+    .map(printable)
+}
+
+/// The welcome screen's description of the bot's status.
 fn panel_detail(
     state: &State,
     look: &Look,
@@ -475,7 +517,7 @@ pub fn panel_name_line(
     picked: bool,
     width: usize,
 ) -> Line<'static> {
-    let news = news(state, row);
+    let age = panel_age(state, row, group);
     let (glyph, ink) = group_mark(look, group);
     let name = printable(&bot_name(state, &row.bot_id));
     let name_style = match picked {
@@ -484,7 +526,7 @@ pub fn panel_name_line(
             .patch(look.role(|roles| roles.row_picked)),
         false => look.role(|roles| roles.row),
     };
-    let mut spans = vec![
+    let spans = vec![
         if picked {
             Span::styled(look.glyph(|glyphs| glyphs.focus_mark), name_style)
         } else {
@@ -493,22 +535,24 @@ pub fn panel_name_line(
         Span::raw(" "),
         Span::styled(glyph, ink),
         Span::raw(" "),
-        Span::styled(name.clone(), name_style),
+        Span::styled(name, name_style),
     ];
-    if let Some(age) = panel_age(&news, unseen(state, row)) {
-        // One blank is kept at least, so the age never runs into the name it belongs to.
-        let used = 4 + UnicodeWidthStr::width(name.as_str()) + UnicodeWidthStr::width(age.as_str());
-        let gap = width.saturating_sub(used).max(1);
-        spans.push(Span::styled(
-            format!("{}{age}", " ".repeat(gap)),
-            look.role(|roles| roles.row_meta),
-        ));
-    }
-    clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let Some(age) = age else {
+        return clip_spans(spans, width, ellipsis);
+    };
+    // The pane inset already leaves one blank before the divider.
+    let age_start = width.saturating_sub(2 + age.len());
+    let mut line = clip_spans(spans, age_start.saturating_sub(1), ellipsis);
+    let gap = age_start.saturating_sub(line.width());
+    line.spans.push(Span::styled(
+        format!("{}{age}", " ".repeat(gap)),
+        look.role(|roles| roles.row_meta),
+    ));
+    line
 }
 
-/// One bot's second line in the bots panel: its group's word in the group's ink, so a state reads
-/// by a glyph and a word with no colour, then what it asks for now in the quiet ink.
+/// The list supplies the first column of the five-column indent.
 pub fn panel_news_line(
     state: &State,
     look: &Look,
@@ -516,33 +560,26 @@ pub fn panel_news_line(
     group: Group,
     width: usize,
 ) -> Line<'static> {
-    let news = news(state, row);
-    let (_, ink) = group_mark(look, group);
-    let mut spans = vec![
-        Span::raw("   "),
-        Span::styled(group.title().to_string(), ink),
-    ];
-    if let Some(detail) = panel_detail(state, look, row, group, &news) {
-        let separator = look.glyph(|glyphs| glyphs.separator);
-        // A run that needs a look is the panel's one warning, so its words take the stale
-        // warning's ink where every other line keeps the quiet one.
-        let detail_ink = match news {
-            News::NeedsLook(_) => look.role(|roles| roles.flag_stale),
-            _ => look.role(|roles| roles.row_meta),
-        };
-        spans.push(Span::styled(
-            format!(" {separator} "),
-            look.role(|roles| roles.row_meta),
-        ));
-        spans.push(Span::styled(detail, detail_ink));
-    }
-    clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
+    let detail = match group {
+        Group::NeedsYou => panel_question(state, row).map(|item| printable(&item.question)),
+        Group::Failed | Group::Done => panel_result(state, row, group),
+        Group::Idle => status_word(row).filter(|word| !word.eq_ignore_ascii_case(group.title())),
+        Group::Scheduled | Group::Working => {
+            panel_detail(state, look, row, group, &news(state, row))
+        }
+    };
+    let ink = look.role(|roles| roles.tile);
+    clip_spans(
+        vec![Span::styled(
+            format!("    {}", detail.unwrap_or_default()),
+            ink,
+        )],
+        width,
+        look.glyph(|glyphs| glyphs.ellipsis),
+    )
 }
 
-/// The words of a bot's second panel line past its group word: what `panel_news_line` draws
-/// after `Done · `, `Failed · ` or `Needs you · `, absent where the group word says it all. A
-/// surface that shows the same news outside the panel reuses these words rather than rewording
-/// them.
+/// The welcome screen keeps the full status description.
 pub(crate) fn panel_news_text(state: &State, look: &Look, row: &StatusRow) -> Option<String> {
     let news = news(state, row);
     panel_detail(state, look, row, group_of(state, row), &news)
