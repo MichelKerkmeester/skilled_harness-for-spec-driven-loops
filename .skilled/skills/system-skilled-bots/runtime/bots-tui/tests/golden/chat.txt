@@ -617,7 +617,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -661,7 +661,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -722,7 +722,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │
                               │
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -782,7 +782,7 @@ style 32:34-34 fg=Red bg=Reset mod=BOLD
 style 32:36-45 fg=Reset bg=Reset mod=BOLD
 style 32:46-48 fg=DarkGray bg=Reset mod=NONE
 style 32:49-56 fg=Red bg=Reset mod=BOLD
-style 32:101-114 fg=Yellow bg=Reset mod=NONE
+style 32:101-114 fg=DarkGray bg=Reset mod=NONE
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:36-52 fg=Reset bg=Reset mod=BOLD
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -852,7 +852,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -920,7 +920,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                          |
                          |
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |     approve once - deny
                          |
@@ -964,7 +964,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -1025,7 +1025,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │
                               │
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -1126,7 +1126,7 @@ style 39:84-89 fg=Reset bg=Reset mod=DIM
                               |
                               |
                               |
-                              |   ! hello asks - Decision                                            expires in 23h
+                              |   ! hello asks - Decision                                            Expires in 23h
                               |     Ship the release?
                               |     approve once - deny
                               |
@@ -1186,7 +1186,7 @@ style 32:34-34 fg=Red bg=Reset mod=BOLD
 style 32:36-45 fg=Reset bg=Reset mod=BOLD
 style 32:46-48 fg=DarkGray bg=Reset mod=NONE
 style 32:49-56 fg=Red bg=Reset mod=BOLD
-style 32:101-114 fg=Yellow bg=Reset mod=NONE
+style 32:101-114 fg=DarkGray bg=Reset mod=NONE
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:36-52 fg=Reset bg=Reset mod=BOLD
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -1233,7 +1233,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -1280,7 +1280,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -1341,7 +1341,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -1404,7 +1404,7 @@ style 32:34-34 fg=Red bg=Reset mod=BOLD
 style 32:36-45 fg=Reset bg=Reset mod=BOLD
 style 32:46-48 fg=DarkGray bg=Reset mod=NONE
 style 32:49-56 fg=Red bg=Reset mod=BOLD
-style 32:101-114 fg=Yellow bg=Reset mod=NONE
+style 32:101-114 fg=DarkGray bg=Reset mod=NONE
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:36-52 fg=Reset bg=Reset mod=BOLD
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -1474,7 +1474,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -1545,7 +1545,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                          |     the CI cache bump.
                          |     hello - 10m ago
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |     approve once - deny
                          |
@@ -1592,7 +1592,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -1653,7 +1653,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -1757,7 +1757,7 @@ style 39:84-89 fg=Reset bg=Reset mod=DIM
                               |   + Three merges: the lint fix, the changelog and the CI cache bump.
                               |     hello - 10m ago
                               |
-                              |   ! hello asks - Decision                                            expires in 23h
+                              |   ! hello asks - Decision                                            Expires in 23h
                               |     Ship the release?
                               |     approve once - deny
                               |
@@ -1820,7 +1820,7 @@ style 32:34-34 fg=Red bg=Reset mod=BOLD
 style 32:36-45 fg=Reset bg=Reset mod=BOLD
 style 32:46-48 fg=DarkGray bg=Reset mod=NONE
 style 32:49-56 fg=Red bg=Reset mod=BOLD
-style 32:101-114 fg=Yellow bg=Reset mod=NONE
+style 32:101-114 fg=DarkGray bg=Reset mod=NONE
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:36-52 fg=Reset bg=Reset mod=BOLD
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -1867,7 +1867,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -1914,7 +1914,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -1972,7 +1972,7 @@ cursor 33,21
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -2035,7 +2035,7 @@ style 32:34-34 fg=Red bg=Reset mod=BOLD
 style 32:36-45 fg=Reset bg=Reset mod=BOLD
 style 32:46-48 fg=DarkGray bg=Reset mod=NONE
 style 32:49-56 fg=Red bg=Reset mod=BOLD
-style 32:101-114 fg=Yellow bg=Reset mod=NONE
+style 32:101-114 fg=DarkGray bg=Reset mod=NONE
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:36-52 fg=Reset bg=Reset mod=BOLD
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -2101,7 +2101,7 @@ cursor 5,5
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -2172,7 +2172,7 @@ cursor 33,21
                          |     the CI cache bump.
                          |     hello - 10m ago
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |     approve once - deny
                          |
@@ -2219,7 +2219,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -2277,7 +2277,7 @@ cursor 33,21
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -2380,7 +2380,7 @@ cursor 38,37
                               |   + Three merges: the lint fix, the changelog and the CI cache bump.
                               |     hello - 10m ago
                               |
-                              |   ! hello asks - Decision                                            expires in 23h
+                              |   ! hello asks - Decision                                            Expires in 23h
                               |     Ship the release?
                               |     approve once - deny
                               |
@@ -2443,7 +2443,7 @@ style 32:34-34 fg=Red bg=Reset mod=BOLD
 style 32:36-45 fg=Reset bg=Reset mod=BOLD
 style 32:46-48 fg=DarkGray bg=Reset mod=NONE
 style 32:49-56 fg=Red bg=Reset mod=BOLD
-style 32:101-114 fg=Yellow bg=Reset mod=NONE
+style 32:101-114 fg=DarkGray bg=Reset mod=NONE
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:36-52 fg=Reset bg=Reset mod=BOLD
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -2483,7 +2483,7 @@ cursor 38,37
    ▸ Done 1              │   ❯ is the release ready?
                          │     ada → hello · 2m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -2532,7 +2532,7 @@ style 14:29-29 fg=Red bg=Reset mod=BOLD
 style 14:31-40 fg=Reset bg=Reset mod=BOLD
 style 14:41-43 fg=DarkGray bg=Reset mod=NONE
 style 14:44-51 fg=Red bg=Reset mod=BOLD
-style 14:61-74 fg=Yellow bg=Reset mod=NONE
+style 14:61-74 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:31-47 fg=Reset bg=Reset mod=BOLD
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -2596,7 +2596,7 @@ cursor 33,21
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -2661,7 +2661,7 @@ style 30:34-34 fg=Red bg=Reset mod=BOLD
 style 30:36-45 fg=Reset bg=Reset mod=BOLD
 style 30:46-48 fg=DarkGray bg=Reset mod=NONE
 style 30:49-56 fg=Red bg=Reset mod=BOLD
-style 30:101-114 fg=Yellow bg=Reset mod=NONE
+style 30:101-114 fg=DarkGray bg=Reset mod=NONE
 style 31:30-30 fg=DarkGray bg=Reset mod=DIM
 style 31:36-52 fg=Reset bg=Reset mod=BOLD
 style 32:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -2734,7 +2734,7 @@ cursor 5,5
    ▸ Done 1              │   ❯ is the release ready?
                          │     ada → hello · 2m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -2810,7 +2810,7 @@ cursor 33,21
    + Done 1              |   > is the release ready?
                          |     ada > hello - 2m ago
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |     approve once - deny
                          |
@@ -2859,7 +2859,7 @@ style 14:29-29 fg=Red bg=Reset mod=BOLD
 style 14:31-40 fg=Reset bg=Reset mod=BOLD
 style 14:41-43 fg=DarkGray bg=Reset mod=NONE
 style 14:44-51 fg=Red bg=Reset mod=BOLD
-style 14:61-74 fg=Yellow bg=Reset mod=NONE
+style 14:61-74 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:31-47 fg=Reset bg=Reset mod=BOLD
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -2923,7 +2923,7 @@ cursor 33,21
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -3031,7 +3031,7 @@ cursor 38,37
                               |   > is the release ready?
                               |     ada > hello - 2m ago
                               |
-                              |   ! hello asks - Decision                                            expires in 23h
+                              |   ! hello asks - Decision                                            Expires in 23h
                               |     Ship the release?
                               |     approve once - deny
                               |
@@ -3096,7 +3096,7 @@ style 30:34-34 fg=Red bg=Reset mod=BOLD
 style 30:36-45 fg=Reset bg=Reset mod=BOLD
 style 30:46-48 fg=DarkGray bg=Reset mod=NONE
 style 30:49-56 fg=Red bg=Reset mod=BOLD
-style 30:101-114 fg=Yellow bg=Reset mod=NONE
+style 30:101-114 fg=DarkGray bg=Reset mod=NONE
 style 31:30-30 fg=DarkGray bg=Reset mod=DIM
 style 31:36-52 fg=Reset bg=Reset mod=BOLD
 style 32:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -3146,7 +3146,7 @@ cursor 38,37
                          │   ● Yes. CI is green and the changelog is merged.
                          │     hello · now
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -3196,7 +3196,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3257,7 +3257,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ● Yes. CI is green and the changelog is merged.
                               │     hello · now
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -3323,7 +3323,7 @@ style 32:34-34 fg=Red bg=Reset mod=BOLD
 style 32:36-45 fg=Reset bg=Reset mod=BOLD
 style 32:46-48 fg=DarkGray bg=Reset mod=NONE
 style 32:49-56 fg=Red bg=Reset mod=BOLD
-style 32:101-114 fg=Yellow bg=Reset mod=NONE
+style 32:101-114 fg=DarkGray bg=Reset mod=NONE
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:36-52 fg=Reset bg=Reset mod=BOLD
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -3393,7 +3393,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
                          │   ● Yes. CI is green and the changelog is merged.
                          │     hello · now
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -3467,7 +3467,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                          |   + Yes. CI is green and the changelog is merged.
                          |     hello - now
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |     approve once - deny
                          |
@@ -3517,7 +3517,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3578,7 +3578,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ● Yes. CI is green and the changelog is merged.
                               │     hello · now
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -3685,7 +3685,7 @@ style 39:84-89 fg=Reset bg=Reset mod=DIM
                               |   + Yes. CI is green and the changelog is merged.
                               |     hello - now
                               |
-                              |   ! hello asks - Decision                                            expires in 23h
+                              |   ! hello asks - Decision                                            Expires in 23h
                               |     Ship the release?
                               |     approve once - deny
                               |
@@ -3751,7 +3751,7 @@ style 32:34-34 fg=Red bg=Reset mod=BOLD
 style 32:36-45 fg=Reset bg=Reset mod=BOLD
 style 32:46-48 fg=DarkGray bg=Reset mod=NONE
 style 32:49-56 fg=Red bg=Reset mod=BOLD
-style 32:101-114 fg=Yellow bg=Reset mod=NONE
+style 32:101-114 fg=DarkGray bg=Reset mod=NONE
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:36-52 fg=Reset bg=Reset mod=BOLD
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -3798,7 +3798,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
                          │   ❯ is the release ready?
                          │     ada → hello · 2m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -3847,7 +3847,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3908,7 +3908,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -3973,7 +3973,7 @@ style 32:34-34 fg=Red bg=Reset mod=BOLD
 style 32:36-45 fg=Reset bg=Reset mod=BOLD
 style 32:46-48 fg=DarkGray bg=Reset mod=NONE
 style 32:49-56 fg=Red bg=Reset mod=BOLD
-style 32:101-114 fg=Yellow bg=Reset mod=NONE
+style 32:101-114 fg=DarkGray bg=Reset mod=NONE
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:36-52 fg=Reset bg=Reset mod=BOLD
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -4043,7 +4043,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
                          │   ❯ is the release ready?
                          │     ada → hello · 2m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -4116,7 +4116,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                          |   > is the release ready?
                          |     ada > hello - 2m ago
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |     approve once - deny
                          |
@@ -4165,7 +4165,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4226,7 +4226,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -4332,7 +4332,7 @@ style 39:84-89 fg=Reset bg=Reset mod=DIM
                               |   > is the release ready?
                               |     ada > hello - 2m ago
                               |
-                              |   ! hello asks - Decision                                            expires in 23h
+                              |   ! hello asks - Decision                                            Expires in 23h
                               |     Ship the release?
                               |     approve once - deny
                               |
@@ -4397,7 +4397,7 @@ style 32:34-34 fg=Red bg=Reset mod=BOLD
 style 32:36-45 fg=Reset bg=Reset mod=BOLD
 style 32:46-48 fg=DarkGray bg=Reset mod=NONE
 style 32:49-56 fg=Red bg=Reset mod=BOLD
-style 32:101-114 fg=Yellow bg=Reset mod=NONE
+style 32:101-114 fg=DarkGray bg=Reset mod=NONE
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:36-52 fg=Reset bg=Reset mod=BOLD
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -4443,7 +4443,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
                          │   ✗ failed: executor exited 1
                          │     hello · 1m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -4493,7 +4493,7 @@ style 15:29-29 fg=Red bg=Reset mod=BOLD
 style 15:31-40 fg=Reset bg=Reset mod=BOLD
 style 15:41-43 fg=DarkGray bg=Reset mod=NONE
 style 15:44-51 fg=Red bg=Reset mod=BOLD
-style 15:61-74 fg=Yellow bg=Reset mod=NONE
+style 15:61-74 fg=DarkGray bg=Reset mod=NONE
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:31-47 fg=Reset bg=Reset mod=BOLD
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4556,7 +4556,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ✗ failed: executor exited 1
                               │     hello · 1m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -4623,7 +4623,7 @@ style 31:34-34 fg=Red bg=Reset mod=BOLD
 style 31:36-45 fg=Reset bg=Reset mod=BOLD
 style 31:46-48 fg=DarkGray bg=Reset mod=NONE
 style 31:49-56 fg=Red bg=Reset mod=BOLD
-style 31:101-114 fg=Yellow bg=Reset mod=NONE
+style 31:101-114 fg=DarkGray bg=Reset mod=NONE
 style 32:30-30 fg=DarkGray bg=Reset mod=DIM
 style 32:36-52 fg=Reset bg=Reset mod=BOLD
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -4692,7 +4692,7 @@ style 7:1-1 fg=Red bg=Reset mod=NONE
                          │   ✗ failed: executor exited 1
                          │     hello · 1m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -4764,7 +4764,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                          |   x failed: executor exited 1
                          |     hello - 1m ago
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |     approve once - deny
                          |
@@ -4814,7 +4814,7 @@ style 15:29-29 fg=Red bg=Reset mod=BOLD
 style 15:31-40 fg=Reset bg=Reset mod=BOLD
 style 15:41-43 fg=DarkGray bg=Reset mod=NONE
 style 15:44-51 fg=Red bg=Reset mod=BOLD
-style 15:61-74 fg=Yellow bg=Reset mod=NONE
+style 15:61-74 fg=DarkGray bg=Reset mod=NONE
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:31-47 fg=Reset bg=Reset mod=BOLD
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4877,7 +4877,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ✗ failed: executor exited 1
                               │     hello · 1m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -4984,7 +4984,7 @@ style 39:84-89 fg=Reset bg=Reset mod=DIM
                               |   x failed: executor exited 1
                               |     hello - 1m ago
                               |
-                              |   ! hello asks - Decision                                            expires in 23h
+                              |   ! hello asks - Decision                                            Expires in 23h
                               |     Ship the release?
                               |     approve once - deny
                               |
@@ -5051,7 +5051,7 @@ style 31:34-34 fg=Red bg=Reset mod=BOLD
 style 31:36-45 fg=Reset bg=Reset mod=BOLD
 style 31:46-48 fg=DarkGray bg=Reset mod=NONE
 style 31:49-56 fg=Red bg=Reset mod=BOLD
-style 31:101-114 fg=Yellow bg=Reset mod=NONE
+style 31:101-114 fg=DarkGray bg=Reset mod=NONE
 style 32:30-30 fg=DarkGray bg=Reset mod=DIM
 style 32:36-52 fg=Reset bg=Reset mod=BOLD
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -5101,7 +5101,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
                          │     vault.
                          │     hello · now
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -5150,7 +5150,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5211,7 +5211,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ● It is [redacted: release-token], kept in the vault.
                               │     hello · now
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -5277,7 +5277,7 @@ style 32:34-34 fg=Red bg=Reset mod=BOLD
 style 32:36-45 fg=Reset bg=Reset mod=BOLD
 style 32:46-48 fg=DarkGray bg=Reset mod=NONE
 style 32:49-56 fg=Red bg=Reset mod=BOLD
-style 32:101-114 fg=Yellow bg=Reset mod=NONE
+style 32:101-114 fg=DarkGray bg=Reset mod=NONE
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:36-52 fg=Reset bg=Reset mod=BOLD
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -5347,7 +5347,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
                          │     vault.
                          │     hello · now
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -5419,7 +5419,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                          |     vault.
                          |     hello - now
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |     approve once - deny
                          |
@@ -5468,7 +5468,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5529,7 +5529,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ● It is [redacted: release-token], kept in the vault.
                               │     hello · now
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -5636,7 +5636,7 @@ style 39:84-89 fg=Reset bg=Reset mod=DIM
                               |   + It is [redacted: release-token], kept in the vault.
                               |     hello - now
                               |
-                              |   ! hello asks - Decision                                            expires in 23h
+                              |   ! hello asks - Decision                                            Expires in 23h
                               |     Ship the release?
                               |     approve once - deny
                               |
@@ -5702,7 +5702,7 @@ style 32:34-34 fg=Red bg=Reset mod=BOLD
 style 32:36-45 fg=Reset bg=Reset mod=BOLD
 style 32:46-48 fg=DarkGray bg=Reset mod=NONE
 style 32:49-56 fg=Red bg=Reset mod=BOLD
-style 32:101-114 fg=Yellow bg=Reset mod=NONE
+style 32:101-114 fg=DarkGray bg=Reset mod=NONE
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:36-52 fg=Reset bg=Reset mod=BOLD
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -5749,7 +5749,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
                          │   ❯ is the release ready?
                          │     ada → hello · 2m ago · no reply yet
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -5798,7 +5798,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5859,7 +5859,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago · no reply yet
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -5924,7 +5924,7 @@ style 32:34-34 fg=Red bg=Reset mod=BOLD
 style 32:36-45 fg=Reset bg=Reset mod=BOLD
 style 32:46-48 fg=DarkGray bg=Reset mod=NONE
 style 32:49-56 fg=Red bg=Reset mod=BOLD
-style 32:101-114 fg=Yellow bg=Reset mod=NONE
+style 32:101-114 fg=DarkGray bg=Reset mod=NONE
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:36-52 fg=Reset bg=Reset mod=BOLD
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -5994,7 +5994,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
                          │   ❯ is the release ready?
                          │     ada → hello · 2m ago · no reply yet
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -6067,7 +6067,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                          |   > is the release ready?
                          |     ada > hello - 2m ago - no reply yet
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |     approve once - deny
                          |
@@ -6116,7 +6116,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6177,7 +6177,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago · no reply yet
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -6283,7 +6283,7 @@ style 39:84-89 fg=Reset bg=Reset mod=DIM
                               |   > is the release ready?
                               |     ada > hello - 2m ago - no reply yet
                               |
-                              |   ! hello asks - Decision                                            expires in 23h
+                              |   ! hello asks - Decision                                            Expires in 23h
                               |     Ship the release?
                               |     approve once - deny
                               |
@@ -6348,7 +6348,7 @@ style 32:34-34 fg=Red bg=Reset mod=BOLD
 style 32:36-45 fg=Reset bg=Reset mod=BOLD
 style 32:46-48 fg=DarkGray bg=Reset mod=NONE
 style 32:49-56 fg=Red bg=Reset mod=BOLD
-style 32:101-114 fg=Yellow bg=Reset mod=NONE
+style 32:101-114 fg=DarkGray bg=Reset mod=NONE
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:36-52 fg=Reset bg=Reset mod=BOLD
 style 34:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -6392,7 +6392,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
                          │     the CI cache bump.
    ▸ Done 1              │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -6439,7 +6439,7 @@ style 13:29-29 fg=Red bg=Reset mod=BOLD
 style 13:31-40 fg=Reset bg=Reset mod=BOLD
 style 13:41-43 fg=DarkGray bg=Reset mod=NONE
 style 13:44-51 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:31-47 fg=Reset bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6502,7 +6502,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -6565,7 +6565,7 @@ style 29:34-34 fg=Red bg=Reset mod=BOLD
 style 29:36-45 fg=Reset bg=Reset mod=BOLD
 style 29:46-48 fg=DarkGray bg=Reset mod=NONE
 style 29:49-56 fg=Red bg=Reset mod=BOLD
-style 29:101-114 fg=Yellow bg=Reset mod=NONE
+style 29:101-114 fg=DarkGray bg=Reset mod=NONE
 style 30:30-30 fg=DarkGray bg=Reset mod=DIM
 style 30:36-52 fg=Reset bg=Reset mod=BOLD
 style 31:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -6632,7 +6632,7 @@ style 7:1-1 fg=Red bg=Reset mod=NONE
                          │     the CI cache bump.
    ▸ Done 1              │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -6703,7 +6703,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                          |     the CI cache bump.
    + Done 1              |     hello - 10m ago
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |     approve once - deny
                          |
@@ -6750,7 +6750,7 @@ style 13:29-29 fg=Red bg=Reset mod=BOLD
 style 13:31-40 fg=Reset bg=Reset mod=BOLD
 style 13:41-43 fg=DarkGray bg=Reset mod=NONE
 style 13:44-51 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:31-47 fg=Reset bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6813,7 +6813,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -6917,7 +6917,7 @@ style 39:84-89 fg=Reset bg=Reset mod=DIM
                               |   + Three merges: the lint fix, the changelog and the CI cache bump.
                               |     hello - 10m ago
                               |
-                              |   ! hello asks - Decision                                            expires in 23h
+                              |   ! hello asks - Decision                                            Expires in 23h
                               |     Ship the release?
                               |     approve once - deny
                               |
@@ -6980,7 +6980,7 @@ style 29:34-34 fg=Red bg=Reset mod=BOLD
 style 29:36-45 fg=Reset bg=Reset mod=BOLD
 style 29:46-48 fg=DarkGray bg=Reset mod=NONE
 style 29:49-56 fg=Red bg=Reset mod=BOLD
-style 29:101-114 fg=Yellow bg=Reset mod=NONE
+style 29:101-114 fg=DarkGray bg=Reset mod=NONE
 style 30:30-30 fg=DarkGray bg=Reset mod=DIM
 style 30:36-52 fg=Reset bg=Reset mod=BOLD
 style 31:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -7693,7 +7693,7 @@ style 23:69-73 fg=DarkGray bg=Reset mod=NONE
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -7740,7 +7740,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7785,7 +7785,7 @@ cursor 33,21
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -7832,7 +7832,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7872,7 +7872,7 @@ cursor 34,21
    ▸ Done 1              │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -7919,7 +7919,7 @@ style 14:29-29 fg=Red bg=Reset mod=BOLD
 style 14:31-40 fg=Reset bg=Reset mod=BOLD
 style 14:41-43 fg=DarkGray bg=Reset mod=NONE
 style 14:44-51 fg=Red bg=Reset mod=BOLD
-style 14:61-74 fg=Yellow bg=Reset mod=NONE
+style 14:61-74 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:31-47 fg=Reset bg=Reset mod=BOLD
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7967,7 +7967,7 @@ cursor 33,21
    ▸ Done 1              │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -8014,7 +8014,7 @@ style 14:29-29 fg=Red bg=Reset mod=BOLD
 style 14:31-40 fg=Reset bg=Reset mod=BOLD
 style 14:41-43 fg=DarkGray bg=Reset mod=NONE
 style 14:44-51 fg=Red bg=Reset mod=BOLD
-style 14:61-74 fg=Yellow bg=Reset mod=NONE
+style 14:61-74 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:31-47 fg=Reset bg=Reset mod=BOLD
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -8064,7 +8064,7 @@ cursor 33,21
                          │   ⊘ stopped by you
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -8112,7 +8112,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -8157,7 +8157,7 @@ cursor 33,21
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -8204,7 +8204,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -8246,7 +8246,7 @@ cursor 36,21
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -8293,7 +8293,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -8335,7 +8335,7 @@ cursor 35,21
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -8382,7 +8382,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -8522,7 +8522,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -8569,7 +8569,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -8692,7 +8692,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -8739,7 +8739,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -8775,7 +8775,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
     ? digest      9m ago │
       Needs you · Which… │     ↑ 7 lines above · PgUp · what changed on main…
                          │
-   Failed 1              │   ? hello asks · Decision         expires in 23h
+   Failed 1              │   ? hello asks · Decision         Expires in 23h
     ✗ nightly-report 4m… │     Ship the release?
       Failed · error · … │     approve once · deny
                          │
@@ -8807,7 +8807,7 @@ style 7:29-29 fg=Red bg=Reset mod=BOLD
 style 7:31-40 fg=Reset bg=Reset mod=BOLD
 style 7:41-43 fg=DarkGray bg=Reset mod=NONE
 style 7:44-51 fg=Red bg=Reset mod=BOLD
-style 7:61-74 fg=Yellow bg=Reset mod=NONE
+style 7:61-74 fg=DarkGray bg=Reset mod=NONE
 style 8:4-4 fg=Red bg=Reset mod=NONE
 style 8:20-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -8849,7 +8849,7 @@ style 14:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │     the CI cache bump.
                          │     hello · 10m ago
    Failed 1              │
-    ✗ nightly-report 4m… │   ? hello asks · Decision         expires in 23h
+    ✗ nightly-report 4m… │   ? hello asks · Decision         Expires in 23h
       Failed · error · … │     Ship the release?
                          │     approve once · deny
    ▸ Done 1              │
@@ -8885,7 +8885,7 @@ style 8:29-29 fg=Red bg=Reset mod=BOLD
 style 8:31-40 fg=Reset bg=Reset mod=BOLD
 style 8:41-43 fg=DarkGray bg=Reset mod=NONE
 style 8:44-51 fg=Red bg=Reset mod=BOLD
-style 8:61-74 fg=Yellow bg=Reset mod=NONE
+style 8:61-74 fg=DarkGray bg=Reset mod=NONE
 style 9:6-11 fg=Red bg=Reset mod=NONE
 style 9:12-23 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -8926,7 +8926,7 @@ style 15:74-78 fg=DarkGray bg=Reset mod=NONE
                          │     the CI cache bump.
    Failed 1              │     hello · 10m ago
     ✗ nightly-report 4m… │
-      Failed · error · … │   ? hello asks · Decision         expires in 23h
+      Failed · error · … │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
    ▸ Done 1              │     approve once · deny
                          │
@@ -8966,7 +8966,7 @@ style 9:29-29 fg=Red bg=Reset mod=BOLD
 style 9:31-40 fg=Reset bg=Reset mod=BOLD
 style 9:41-43 fg=DarkGray bg=Reset mod=NONE
 style 9:44-51 fg=Red bg=Reset mod=BOLD
-style 9:61-74 fg=Yellow bg=Reset mod=NONE
+style 9:61-74 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:31-47 fg=Reset bg=Reset mod=BOLD
 style 11:9-10 fg=DarkGray bg=Reset mod=NONE
@@ -9024,7 +9024,7 @@ style 16:74-78 fg=DarkGray bg=Reset mod=NONE
                               │
                               │   ◐ run working                                                              4m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -9099,7 +9099,7 @@ style 28:34-34 fg=Red bg=Reset mod=BOLD
 style 28:36-45 fg=Reset bg=Reset mod=BOLD
 style 28:46-48 fg=DarkGray bg=Reset mod=NONE
 style 28:49-56 fg=Red bg=Reset mod=BOLD
-style 28:101-114 fg=Yellow bg=Reset mod=NONE
+style 28:101-114 fg=DarkGray bg=Reset mod=NONE
 style 29:30-30 fg=DarkGray bg=Reset mod=DIM
 style 29:36-52 fg=Reset bg=Reset mod=BOLD
 style 30:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -9146,7 +9146,7 @@ style 35:90-94 fg=DarkGray bg=Reset mod=NONE
                          │
                          │   ◐ run working                           4m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -9196,7 +9196,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -9241,7 +9241,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          |
                          |   * run working                           4m ago
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |     approve once - deny
                          |
@@ -9291,7 +9291,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -9336,7 +9336,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │
                          │   ◐ run working                           4m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -9419,7 +9419,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -9484,7 +9484,7 @@ style 28:34-34 fg=Red bg=Reset mod=BOLD
 style 28:36-45 fg=Reset bg=Reset mod=BOLD
 style 28:46-48 fg=DarkGray bg=Reset mod=NONE
 style 28:49-56 fg=Red bg=Reset mod=BOLD
-style 28:101-114 fg=Yellow bg=Reset mod=NONE
+style 28:101-114 fg=DarkGray bg=Reset mod=NONE
 style 29:30-30 fg=DarkGray bg=Reset mod=DIM
 style 29:36-52 fg=Reset bg=Reset mod=BOLD
 style 30:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -9531,7 +9531,7 @@ style 35:90-94 fg=DarkGray bg=Reset mod=NONE
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -9580,7 +9580,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -9625,7 +9625,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          |     the CI cache bump.
                          |     hello - 10m ago
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |     approve once - deny
                          |
@@ -9674,7 +9674,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -9719,7 +9719,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -9799,7 +9799,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                               │
                               │   ◐ run working                                                              4m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     ❯ 1. Approve once
                               │       2. Deny
@@ -9874,7 +9874,7 @@ style 25:34-34 fg=Red bg=Reset mod=BOLD
 style 25:36-45 fg=Reset bg=Reset mod=BOLD
 style 25:46-48 fg=DarkGray bg=Reset mod=NONE
 style 25:49-56 fg=Red bg=Reset mod=BOLD
-style 25:101-114 fg=Yellow bg=Reset mod=NONE
+style 25:101-114 fg=DarkGray bg=Reset mod=NONE
 style 26:30-30 fg=DarkGray bg=Reset mod=DIM
 style 26:36-52 fg=Reset bg=Reset mod=BOLD
 style 27:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -9929,7 +9929,7 @@ style 35:112-116 fg=DarkGray bg=Reset mod=NONE
       Failed · error · … │
                          │   ◐ run working                           4m ago
    ▸ Done 1              │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     ❯ 1. Approve once
                          │       2. Deny
@@ -9978,7 +9978,7 @@ style 12:29-29 fg=Red bg=Reset mod=BOLD
 style 12:31-40 fg=Reset bg=Reset mod=BOLD
 style 12:41-43 fg=DarkGray bg=Reset mod=NONE
 style 12:44-51 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
+style 12:61-74 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:31-47 fg=Reset bg=Reset mod=BOLD
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -10027,7 +10027,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
       Failed - error ... |
                          |   * run working                           4m ago
    + Done 1              |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |     > 1. Approve once
                          |       2. Deny
@@ -10076,7 +10076,7 @@ style 12:29-29 fg=Red bg=Reset mod=BOLD
 style 12:31-40 fg=Reset bg=Reset mod=BOLD
 style 12:41-43 fg=DarkGray bg=Reset mod=NONE
 style 12:44-51 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
+style 12:61-74 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:31-47 fg=Reset bg=Reset mod=BOLD
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -10125,7 +10125,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
       Failed · error · … │
                          │   ◐ run working                           4m ago
    ▸ Done 1              │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     ❯ 1. Approve once
                          │       2. Deny
@@ -10599,7 +10599,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
  ● Three merges: the lint fix, the changelog and the CI cache bump.
    hello · 10m ago
 
- ? hello asks · Decision                                       expires in 23h
+ ? hello asks · Decision                                       Expires in 23h
    Ship the release?
    approve once · deny
 
@@ -10625,7 +10625,7 @@ style 8:1-1 fg=Red bg=Reset mod=BOLD
 style 8:3-12 fg=Reset bg=Reset mod=BOLD
 style 8:13-15 fg=DarkGray bg=Reset mod=NONE
 style 8:16-23 fg=Red bg=Reset mod=BOLD
-style 8:63-76 fg=Yellow bg=Reset mod=NONE
+style 8:63-76 fg=DarkGray bg=Reset mod=NONE
 style 9:3-19 fg=Reset bg=Reset mod=BOLD
 style 10:3-21 fg=Reset bg=Reset mod=DIM
 style 23:1-61 fg=DarkGray bg=Reset mod=NONE
@@ -10639,7 +10639,7 @@ style 23:1-61 fg=DarkGray bg=Reset mod=NONE
  ● Three merges: the lint fix, the changelog and the CI cache bump.
    hello · 10m ago
 
- ? hello asks · Decision                                                                               expires in 23h
+ ? hello asks · Decision                                                                               Expires in 23h
    Ship the release?
    approve once · deny
 
@@ -10681,7 +10681,7 @@ style 8:1-1 fg=Red bg=Reset mod=BOLD
 style 8:3-12 fg=Reset bg=Reset mod=BOLD
 style 8:13-15 fg=DarkGray bg=Reset mod=NONE
 style 8:16-23 fg=Red bg=Reset mod=BOLD
-style 8:103-116 fg=Yellow bg=Reset mod=NONE
+style 8:103-116 fg=DarkGray bg=Reset mod=NONE
 style 9:3-19 fg=Reset bg=Reset mod=BOLD
 style 10:3-21 fg=Reset bg=Reset mod=DIM
 style 39:1-61 fg=DarkGray bg=Reset mod=NONE
@@ -10714,7 +10714,7 @@ style 7:1-23 fg=DarkGray bg=Reset mod=NONE
  ● Three merges: the lint fix, the changelog and the CI cache bump.
    hello · 10m ago
 
- ? hello asks · Decision                                       expires in 23h
+ ? hello asks · Decision                                       Expires in 23h
    Ship the release?
    approve once · deny
 
@@ -10750,7 +10750,7 @@ style 10:3-21 fg=Reset bg=Reset mod=DIM
  + Three merges: the lint fix, the changelog and the CI cache bump.
    hello - 10m ago
 
- ! hello asks - Decision                                       expires in 23h
+ ! hello asks - Decision                                       Expires in 23h
    Ship the release?
    approve once - deny
 
@@ -10776,7 +10776,7 @@ style 8:1-1 fg=Red bg=Reset mod=BOLD
 style 8:3-12 fg=Reset bg=Reset mod=BOLD
 style 8:13-15 fg=DarkGray bg=Reset mod=NONE
 style 8:16-23 fg=Red bg=Reset mod=BOLD
-style 8:63-76 fg=Yellow bg=Reset mod=NONE
+style 8:63-76 fg=DarkGray bg=Reset mod=NONE
 style 9:3-19 fg=Reset bg=Reset mod=BOLD
 style 10:3-21 fg=Reset bg=Reset mod=DIM
 style 23:1-61 fg=DarkGray bg=Reset mod=NONE
@@ -10798,7 +10798,7 @@ style 23:1-61 fg=DarkGray bg=Reset mod=NONE
                          │     Done with ci.yml.
                          │     hello · now
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -10855,7 +10855,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -10900,7 +10900,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │     Done with ci.yml.
                          │     hello · now
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -10977,7 +10977,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -11024,7 +11024,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -11069,7 +11069,7 @@ cursor 33,21
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -11116,7 +11116,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -11158,7 +11158,7 @@ cursor 35,21
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -11205,7 +11205,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -11247,7 +11247,7 @@ cursor 36,21
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -11294,7 +11294,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -11334,7 +11334,7 @@ cursor 38,21
    + Done 1              |     the CI cache bump.
                          |     hello - 10m ago
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |     approve once - deny
                          |
@@ -11381,7 +11381,7 @@ style 14:29-29 fg=Red bg=Reset mod=BOLD
 style 14:31-40 fg=Reset bg=Reset mod=BOLD
 style 14:41-43 fg=DarkGray bg=Reset mod=NONE
 style 14:44-51 fg=Red bg=Reset mod=BOLD
-style 14:61-74 fg=Yellow bg=Reset mod=NONE
+style 14:61-74 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:31-47 fg=Reset bg=Reset mod=BOLD
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -11435,7 +11435,7 @@ cursor 33,21
                                  │   ❯ is the release ready?
                                  │     ada → hello · 2m ago
                                  │
-                                 │   ? hello asks · Decision                                                     expires in 23h
+                                 │   ? hello asks · Decision                                                     Expires in 23h
                                  │     Ship the release?
                                  │     approve once · deny
                                  │
@@ -11490,7 +11490,7 @@ style 20:37-37 fg=Red bg=Reset mod=BOLD
 style 20:39-48 fg=Reset bg=Reset mod=BOLD
 style 20:49-51 fg=DarkGray bg=Reset mod=NONE
 style 20:52-59 fg=Red bg=Reset mod=BOLD
-style 20:113-126 fg=Yellow bg=Reset mod=NONE
+style 20:113-126 fg=DarkGray bg=Reset mod=NONE
 style 21:33-33 fg=DarkGray bg=Reset mod=DIM
 style 21:39-55 fg=Reset bg=Reset mod=BOLD
 style 22:33-33 fg=DarkGray bg=Reset mod=DIM
@@ -11535,7 +11535,7 @@ cursor 86,27
                          │   ❯ is the release ready?
    ▸ Done 1              │     ada → hello · 2m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -11584,7 +11584,7 @@ style 13:29-29 fg=Red bg=Reset mod=BOLD
 style 13:31-40 fg=Reset bg=Reset mod=BOLD
 style 13:41-43 fg=DarkGray bg=Reset mod=NONE
 style 13:44-51 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:31-47 fg=Reset bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -11639,7 +11639,7 @@ cursor 41,21
                                  |   > is the release ready?
                                  |     ada > hello - 2m ago
                                  |
-                                 |   ! hello asks - Decision                                                     expires in 23h
+                                 |   ! hello asks - Decision                                                     Expires in 23h
                                  |     Ship the release?
                                  |     approve once - deny
                                  |
@@ -11694,7 +11694,7 @@ style 20:37-37 fg=Red bg=Reset mod=BOLD
 style 20:39-48 fg=Reset bg=Reset mod=BOLD
 style 20:49-51 fg=DarkGray bg=Reset mod=NONE
 style 20:52-59 fg=Red bg=Reset mod=BOLD
-style 20:113-126 fg=Yellow bg=Reset mod=NONE
+style 20:113-126 fg=DarkGray bg=Reset mod=NONE
 style 21:33-33 fg=DarkGray bg=Reset mod=DIM
 style 21:39-55 fg=Reset bg=Reset mod=BOLD
 style 22:33-33 fg=DarkGray bg=Reset mod=DIM
@@ -11745,7 +11745,7 @@ cursor 86,27
                                  │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                                  │     hello · 10m ago
                                  │
-                                 │   ? hello asks · Decision                                                     expires in 23h
+                                 │   ? hello asks · Decision                                                     Expires in 23h
                                  │     Ship the release?
                                  │     approve once · deny
                                  │
@@ -11798,7 +11798,7 @@ style 19:37-37 fg=Red bg=Reset mod=BOLD
 style 19:39-48 fg=Reset bg=Reset mod=BOLD
 style 19:49-51 fg=DarkGray bg=Reset mod=NONE
 style 19:52-59 fg=Red bg=Reset mod=BOLD
-style 19:113-126 fg=Yellow bg=Reset mod=NONE
+style 19:113-126 fg=DarkGray bg=Reset mod=NONE
 style 20:33-33 fg=DarkGray bg=Reset mod=DIM
 style 20:39-55 fg=Reset bg=Reset mod=BOLD
 style 21:33-33 fg=DarkGray bg=Reset mod=DIM
@@ -11842,7 +11842,7 @@ cursor 82,27
                          │     the CI cache bump.
    ▸ Done 1              │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -11889,7 +11889,7 @@ style 13:29-29 fg=Red bg=Reset mod=BOLD
 style 13:31-40 fg=Reset bg=Reset mod=BOLD
 style 13:41-43 fg=DarkGray bg=Reset mod=NONE
 style 13:44-51 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:31-47 fg=Reset bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -11939,7 +11939,7 @@ cursor 74,21
                                  |   + Three merges: the lint fix, the changelog and the CI cache bump.
                                  |     hello - 10m ago
                                  |
-                                 |   ! hello asks - Decision                                                     expires in 23h
+                                 |   ! hello asks - Decision                                                     Expires in 23h
                                  |     Ship the release?
                                  |     approve once - deny
                                  |
@@ -11992,7 +11992,7 @@ style 19:37-37 fg=Red bg=Reset mod=BOLD
 style 19:39-48 fg=Reset bg=Reset mod=BOLD
 style 19:49-51 fg=DarkGray bg=Reset mod=NONE
 style 19:52-59 fg=Red bg=Reset mod=BOLD
-style 19:113-126 fg=Yellow bg=Reset mod=NONE
+style 19:113-126 fg=DarkGray bg=Reset mod=NONE
 style 20:33-33 fg=DarkGray bg=Reset mod=DIM
 style 20:39-55 fg=Reset bg=Reset mod=BOLD
 style 21:33-33 fg=DarkGray bg=Reset mod=DIM
@@ -12039,7 +12039,7 @@ cursor 82,27
                          │   ● msg-10
                          │     hello · now
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -12088,7 +12088,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -12133,7 +12133,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │   ❯ second line
                          │     ada → hello · now · no reply yet
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -12182,7 +12182,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -12227,7 +12227,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │   ❯ third line
                          │     ada → hello · now · no reply yet
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -12278,7 +12278,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -12323,7 +12323,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │   ● second reply
                          │     hello · now
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -12373,7 +12373,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -12418,7 +12418,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │   ❯ msg-01
                          │     ada → hello · now · no reply yet
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -12464,7 +12464,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -12509,7 +12509,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │   ● msg-02
                          │     hello · now
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -12556,7 +12556,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -12601,7 +12601,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │   ❯ msg-03
                          │     ada → hello · now · no reply yet
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -12650,7 +12650,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -12695,7 +12695,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │   ● msg-04
                          │     hello · now
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -12745,7 +12745,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -12790,7 +12790,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │   ❯ msg-05
                          │     ada → hello · now · no reply yet
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -12840,7 +12840,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -12885,7 +12885,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │   ● msg-06
                          │     hello · now
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -12934,7 +12934,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -12979,7 +12979,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │   ❯ msg-03
                          │     ada → hello · now · no reply yet
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -13028,7 +13028,7 @@ style 16:29-29 fg=Red bg=Reset mod=BOLD
 style 16:31-40 fg=Reset bg=Reset mod=BOLD
 style 16:41-43 fg=DarkGray bg=Reset mod=NONE
 style 16:44-51 fg=Red bg=Reset mod=BOLD
-style 16:61-74 fg=Yellow bg=Reset mod=NONE
+style 16:61-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:31-47 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM

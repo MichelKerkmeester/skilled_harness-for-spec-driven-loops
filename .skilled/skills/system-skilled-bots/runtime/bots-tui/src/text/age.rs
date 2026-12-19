@@ -152,6 +152,22 @@ pub fn short_date(now: EpochMs, at: EpochMs, offset: fn(EpochMs) -> i64) -> Stri
     }
 }
 
+/// The local day and month an instant falls on, with the year when it differs from now's year.
+///
+/// A deadline further out than a day reads as a date rather than a countdown, so the label names
+/// the day the operator's own calendar shows and carries no clock part that could go stale.
+pub fn day_month(now: EpochMs, at: EpochMs, offset: fn(EpochMs) -> i64) -> String {
+    let now_seconds = local_seconds(now, offset);
+    let at_seconds = local_seconds(at, offset);
+    let (year, month, day_of_month) = civil(at_seconds.div_euclid(86_400));
+    let (now_year, _, _) = civil(now_seconds.div_euclid(86_400));
+    if year == now_year {
+        format!("{day_of_month} {}", MONTHS[month - 1])
+    } else {
+        format!("{day_of_month} {} {year}", MONTHS[month - 1])
+    }
+}
+
 /// The age of a timestamp and the local time it draws, or nothing when the text names no instant.
 ///
 /// A line reads both halves from one call, so the wait beside a time and the time itself can never
@@ -237,6 +253,28 @@ mod tests {
         let before = at("2026-12-30T12:00:00Z");
         assert_eq!(short_date(before, eve, utc), "31 Dec 23:30");
         assert_eq!(short_date(before, eve, plus_hour), "1 Jan 2027 00:30");
+    }
+
+    /// A distant deadline reads as the day and month it falls on, with the year only when it
+    /// differs from now's, and a zone moves the day the label names.
+    #[test]
+    fn day_month_names_the_local_day_and_month() {
+        assert_eq!(day_month(NOW, at("2026-12-21T21:14:04Z"), utc), "21 Dec");
+        assert_eq!(day_month(NOW, at("2026-11-25T21:14:04Z"), utc), "25 Nov");
+        assert_eq!(
+            day_month(NOW, at("2027-01-05T12:00:00Z"), utc),
+            "5 Jan 2027"
+        );
+
+        let now = at("2026-11-25T22:00:00Z");
+        let late = at("2026-11-25T23:30:00Z");
+        assert_eq!(day_month(now, late, utc), "25 Nov");
+        assert_eq!(day_month(now, late, plus_hour), "26 Nov");
+
+        let eve = at("2026-12-31T23:30:00Z");
+        let before = at("2026-12-31T12:00:00Z");
+        assert_eq!(day_month(before, eve, utc), "31 Dec");
+        assert_eq!(day_month(before, eve, plus_hour), "1 Jan 2027");
     }
 
     /// A detail line reads the wait and the clock from one call, and a text that names no instant

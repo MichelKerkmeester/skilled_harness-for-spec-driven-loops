@@ -13,7 +13,7 @@
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -31,7 +31,7 @@ style 13:3-3 fg=Red bg=Reset mod=BOLD
 style 13:5-14 fg=Reset bg=Reset mod=BOLD
 style 13:15-17 fg=DarkGray bg=Reset mod=NONE
 style 13:18-25 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:5-21 fg=Reset bg=Reset mod=BOLD
 style 15:7-9 fg=Reset bg=Reset mod=DIM
 style 16:7-9 fg=Reset bg=Reset mod=DIM
@@ -89,7 +89,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                                                           expires in 23h
+   ? hello asks · Decision                                                                           Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -107,7 +107,7 @@ style 29:3-3 fg=Red bg=Reset mod=BOLD
 style 29:5-14 fg=Reset bg=Reset mod=BOLD
 style 29:15-17 fg=DarkGray bg=Reset mod=NONE
 style 29:18-25 fg=Red bg=Reset mod=BOLD
-style 29:101-114 fg=Yellow bg=Reset mod=NONE
+style 29:101-114 fg=DarkGray bg=Reset mod=NONE
 style 30:5-21 fg=Reset bg=Reset mod=BOLD
 style 31:7-9 fg=Reset bg=Reset mod=DIM
 style 32:7-9 fg=Reset bg=Reset mod=DIM
@@ -140,7 +140,7 @@ style 39:98-102 fg=DarkGray bg=Reset mod=NONE
 === panel: the decision prompt 80x12 color
  bots
 ──  ○ hello ×  ─────────────────────────────────────────────────────────────────
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -158,7 +158,7 @@ style 2:3-3 fg=Red bg=Reset mod=BOLD
 style 2:5-14 fg=Reset bg=Reset mod=BOLD
 style 2:15-17 fg=DarkGray bg=Reset mod=NONE
 style 2:18-25 fg=Red bg=Reset mod=BOLD
-style 2:61-74 fg=Yellow bg=Reset mod=NONE
+style 2:61-74 fg=DarkGray bg=Reset mod=NONE
 style 3:5-21 fg=Reset bg=Reset mod=BOLD
 style 4:7-9 fg=Reset bg=Reset mod=DIM
 style 5:7-9 fg=Reset bg=Reset mod=DIM
@@ -197,7 +197,7 @@ style 11:74-78 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -246,7 +246,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
 
 
 
-   ! hello asks - Decision                                   expires in 23h
+   ! hello asks - Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -264,7 +264,7 @@ style 13:3-3 fg=Red bg=Reset mod=BOLD
 style 13:5-14 fg=Reset bg=Reset mod=BOLD
 style 13:15-17 fg=DarkGray bg=Reset mod=NONE
 style 13:18-25 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:5-21 fg=Reset bg=Reset mod=BOLD
 style 15:7-9 fg=Reset bg=Reset mod=DIM
 style 16:7-9 fg=Reset bg=Reset mod=DIM
@@ -305,7 +305,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? digest asks · Choice                                    expires in 23h
+   ? digest asks · Choice                                    Expires in 23h
      Which channel?
        1. email
        2. chat
@@ -324,7 +324,7 @@ style 12:3-3 fg=Red bg=Reset mod=BOLD
 style 12:5-15 fg=Reset bg=Reset mod=BOLD
 style 12:16-18 fg=DarkGray bg=Reset mod=NONE
 style 12:19-24 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
+style 12:61-74 fg=DarkGray bg=Reset mod=NONE
 style 13:5-18 fg=Reset bg=Reset mod=BOLD
 style 14:7-9 fg=Reset bg=Reset mod=DIM
 style 15:7-9 fg=Reset bg=Reset mod=DIM
@@ -382,7 +382,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? digest asks · Choice                                                                            expires in 23h
+   ? digest asks · Choice                                                                            Expires in 23h
      Which channel?
        1. email
        2. chat
@@ -401,7 +401,7 @@ style 28:3-3 fg=Red bg=Reset mod=BOLD
 style 28:5-15 fg=Reset bg=Reset mod=BOLD
 style 28:16-18 fg=DarkGray bg=Reset mod=NONE
 style 28:19-24 fg=Red bg=Reset mod=BOLD
-style 28:101-114 fg=Yellow bg=Reset mod=NONE
+style 28:101-114 fg=DarkGray bg=Reset mod=NONE
 style 29:5-18 fg=Reset bg=Reset mod=BOLD
 style 30:7-9 fg=Reset bg=Reset mod=DIM
 style 31:7-9 fg=Reset bg=Reset mod=DIM
@@ -435,7 +435,7 @@ style 39:81-85 fg=DarkGray bg=Reset mod=NONE
 ──  ○ digest ×  ────────────────────────────────────────────────────────────────
 
 
-   ? digest asks · Choice                                    expires in 23h
+   ? digest asks · Choice                                    Expires in 23h
      Which channel?
        1. email
      ↓ 4 more lines · Ctrl+O read all
@@ -451,7 +451,7 @@ style 4:3-3 fg=Red bg=Reset mod=BOLD
 style 4:5-15 fg=Reset bg=Reset mod=BOLD
 style 4:16-18 fg=DarkGray bg=Reset mod=NONE
 style 4:19-24 fg=Red bg=Reset mod=BOLD
-style 4:61-74 fg=Yellow bg=Reset mod=NONE
+style 4:61-74 fg=DarkGray bg=Reset mod=NONE
 style 5:5-18 fg=Reset bg=Reset mod=BOLD
 style 6:7-9 fg=Reset bg=Reset mod=DIM
 style 9:3-17 fg=Reset bg=Reset mod=DIM
@@ -486,7 +486,7 @@ style 11:74-78 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? digest asks · Choice                                    expires in 23h
+   ? digest asks · Choice                                    Expires in 23h
      Which channel?
        1. email
        2. chat
@@ -536,7 +536,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
 
 
 
-   ! digest asks - Choice                                    expires in 23h
+   ! digest asks - Choice                                    Expires in 23h
      Which channel?
        1. email
        2. chat
@@ -555,7 +555,7 @@ style 12:3-3 fg=Red bg=Reset mod=BOLD
 style 12:5-15 fg=Reset bg=Reset mod=BOLD
 style 12:16-18 fg=DarkGray bg=Reset mod=NONE
 style 12:19-24 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
+style 12:61-74 fg=DarkGray bg=Reset mod=NONE
 style 13:5-18 fg=Reset bg=Reset mod=BOLD
 style 14:7-9 fg=Reset bg=Reset mod=DIM
 style 15:7-9 fg=Reset bg=Reset mod=DIM
@@ -597,7 +597,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -616,7 +616,7 @@ style 12:3-3 fg=Red bg=Reset mod=BOLD
 style 12:5-14 fg=Reset bg=Reset mod=BOLD
 style 12:15-17 fg=DarkGray bg=Reset mod=NONE
 style 12:18-25 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
+style 12:61-74 fg=DarkGray bg=Reset mod=NONE
 style 13:5-21 fg=Reset bg=Reset mod=BOLD
 style 14:7-9 fg=Reset bg=Reset mod=DIM
 style 15:7-9 fg=Reset bg=Reset mod=DIM
@@ -669,7 +669,7 @@ style 23:68-72 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                                                           expires in 23h
+   ? hello asks · Decision                                                                           Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -688,7 +688,7 @@ style 28:3-3 fg=Red bg=Reset mod=BOLD
 style 28:5-14 fg=Reset bg=Reset mod=BOLD
 style 28:15-17 fg=DarkGray bg=Reset mod=NONE
 style 28:18-25 fg=Red bg=Reset mod=BOLD
-style 28:101-114 fg=Yellow bg=Reset mod=NONE
+style 28:101-114 fg=DarkGray bg=Reset mod=NONE
 style 29:5-21 fg=Reset bg=Reset mod=BOLD
 style 30:7-9 fg=Reset bg=Reset mod=DIM
 style 31:7-9 fg=Reset bg=Reset mod=DIM
@@ -720,7 +720,7 @@ style 39:106-110 fg=DarkGray bg=Reset mod=NONE
  bots
 ──  ○ hello ×  ─────────────────────────────────────────────────────────────────
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        3. Type an answer…
      typing · Enter arms your answer
@@ -737,7 +737,7 @@ style 3:3-3 fg=Red bg=Reset mod=BOLD
 style 3:5-14 fg=Reset bg=Reset mod=BOLD
 style 3:15-17 fg=DarkGray bg=Reset mod=NONE
 style 3:18-25 fg=Red bg=Reset mod=BOLD
-style 3:61-74 fg=Yellow bg=Reset mod=NONE
+style 3:61-74 fg=DarkGray bg=Reset mod=NONE
 style 4:5-21 fg=Reset bg=Reset mod=BOLD
 style 5:7-9 fg=Reset bg=Reset mod=DIM
 style 6:5-35 fg=Reset bg=Reset mod=DIM
@@ -769,7 +769,7 @@ style 11:68-72 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -816,7 +816,7 @@ style 23:62-67 fg=Reset bg=Reset mod=DIM
 
 
 
-   ! hello asks - Decision                                   expires in 23h
+   ! hello asks - Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -835,7 +835,7 @@ style 12:3-3 fg=Red bg=Reset mod=BOLD
 style 12:5-14 fg=Reset bg=Reset mod=BOLD
 style 12:15-17 fg=DarkGray bg=Reset mod=NONE
 style 12:18-25 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
+style 12:61-74 fg=DarkGray bg=Reset mod=NONE
 style 13:5-21 fg=Reset bg=Reset mod=BOLD
 style 14:7-9 fg=Reset bg=Reset mod=DIM
 style 15:7-9 fg=Reset bg=Reset mod=DIM
@@ -873,7 +873,7 @@ style 23:68-72 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -891,7 +891,7 @@ style 13:3-3 fg=Red bg=Reset mod=BOLD
 style 13:5-14 fg=Reset bg=Reset mod=BOLD
 style 13:15-17 fg=DarkGray bg=Reset mod=NONE
 style 13:18-25 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:5-21 fg=Reset bg=Reset mod=BOLD
 style 15:7-9 fg=Reset bg=Reset mod=DIM
 style 16:7-9 fg=Reset bg=Reset mod=DIM
@@ -939,7 +939,7 @@ style 23:30-34 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                                                           expires in 23h
+   ? hello asks · Decision                                                                           Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -957,7 +957,7 @@ style 29:3-3 fg=Red bg=Reset mod=BOLD
 style 29:5-14 fg=Reset bg=Reset mod=BOLD
 style 29:15-17 fg=DarkGray bg=Reset mod=NONE
 style 29:18-25 fg=Red bg=Reset mod=BOLD
-style 29:101-114 fg=Yellow bg=Reset mod=NONE
+style 29:101-114 fg=DarkGray bg=Reset mod=NONE
 style 30:5-21 fg=Reset bg=Reset mod=BOLD
 style 31:7-9 fg=Reset bg=Reset mod=DIM
 style 32:7-9 fg=Reset bg=Reset mod=DIM
@@ -978,7 +978,7 @@ style 39:30-34 fg=DarkGray bg=Reset mod=NONE
 === panel: a sending answer 80x12 color
  bots
 ──  ○ hello ×  ─────────────────────────────────────────────────────────────────
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -996,7 +996,7 @@ style 2:3-3 fg=Red bg=Reset mod=BOLD
 style 2:5-14 fg=Reset bg=Reset mod=BOLD
 style 2:15-17 fg=DarkGray bg=Reset mod=NONE
 style 2:18-25 fg=Red bg=Reset mod=BOLD
-style 2:61-74 fg=Yellow bg=Reset mod=NONE
+style 2:61-74 fg=DarkGray bg=Reset mod=NONE
 style 3:5-21 fg=Reset bg=Reset mod=BOLD
 style 4:7-9 fg=Reset bg=Reset mod=DIM
 style 5:7-9 fg=Reset bg=Reset mod=DIM
@@ -1025,7 +1025,7 @@ style 11:30-34 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -1069,7 +1069,7 @@ style 23:24-29 fg=Reset bg=Reset mod=DIM
 
 
 
-   ! hello asks - Decision                                   expires in 23h
+   ! hello asks - Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -1087,7 +1087,7 @@ style 13:3-3 fg=Red bg=Reset mod=BOLD
 style 13:5-14 fg=Reset bg=Reset mod=BOLD
 style 13:15-17 fg=DarkGray bg=Reset mod=NONE
 style 13:18-25 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:5-21 fg=Reset bg=Reset mod=BOLD
 style 15:7-9 fg=Reset bg=Reset mod=DIM
 style 16:7-9 fg=Reset bg=Reset mod=DIM
@@ -1119,7 +1119,7 @@ style 23:30-34 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -1137,7 +1137,7 @@ style 13:3-3 fg=Red bg=Reset mod=BOLD
 style 13:5-14 fg=Reset bg=Reset mod=BOLD
 style 13:15-17 fg=DarkGray bg=Reset mod=NONE
 style 13:18-25 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:5-21 fg=Reset bg=Reset mod=BOLD
 style 15:7-9 fg=Reset bg=Reset mod=DIM
 style 16:7-9 fg=Reset bg=Reset mod=DIM
@@ -1188,7 +1188,7 @@ style 23:52-52 fg=Red bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                                                           expires in 23h
+   ? hello asks · Decision                                                                           Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -1206,7 +1206,7 @@ style 29:3-3 fg=Red bg=Reset mod=BOLD
 style 29:5-14 fg=Reset bg=Reset mod=BOLD
 style 29:15-17 fg=DarkGray bg=Reset mod=NONE
 style 29:18-25 fg=Red bg=Reset mod=BOLD
-style 29:101-114 fg=Yellow bg=Reset mod=NONE
+style 29:101-114 fg=DarkGray bg=Reset mod=NONE
 style 30:5-21 fg=Reset bg=Reset mod=BOLD
 style 31:7-9 fg=Reset bg=Reset mod=DIM
 style 32:7-9 fg=Reset bg=Reset mod=DIM
@@ -1238,7 +1238,7 @@ style 39:92-92 fg=Red bg=Reset mod=NONE
 === panel: a refused answer 80x12 color
  bots
 ──  ○ hello ×  ─────────────────────────────────────────────────────────────────
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -1256,7 +1256,7 @@ style 2:3-3 fg=Red bg=Reset mod=BOLD
 style 2:5-14 fg=Reset bg=Reset mod=BOLD
 style 2:15-17 fg=DarkGray bg=Reset mod=NONE
 style 2:18-25 fg=Red bg=Reset mod=BOLD
-style 2:61-74 fg=Yellow bg=Reset mod=NONE
+style 2:61-74 fg=DarkGray bg=Reset mod=NONE
 style 3:5-21 fg=Reset bg=Reset mod=BOLD
 style 4:7-9 fg=Reset bg=Reset mod=DIM
 style 5:7-9 fg=Reset bg=Reset mod=DIM
@@ -1288,7 +1288,7 @@ style 11:52-52 fg=Red bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -1332,7 +1332,7 @@ style 23:33-38 fg=Reset bg=Reset mod=DIM
 
 
 
-   ! hello asks - Decision                                   expires in 23h
+   ! hello asks - Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -1350,7 +1350,7 @@ style 13:3-3 fg=Red bg=Reset mod=BOLD
 style 13:5-14 fg=Reset bg=Reset mod=BOLD
 style 13:15-17 fg=DarkGray bg=Reset mod=NONE
 style 13:18-25 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:5-21 fg=Reset bg=Reset mod=BOLD
 style 15:7-9 fg=Reset bg=Reset mod=DIM
 style 16:7-9 fg=Reset bg=Reset mod=DIM
@@ -1387,7 +1387,7 @@ style 23:52-52 fg=Red bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
      none
      Answered elsewhere · Esc leaves the card
@@ -1403,7 +1403,7 @@ style 15:3-3 fg=Red bg=Reset mod=BOLD
 style 15:5-14 fg=Reset bg=Reset mod=BOLD
 style 15:15-17 fg=DarkGray bg=Reset mod=NONE
 style 15:18-25 fg=Red bg=Reset mod=BOLD
-style 15:61-74 fg=Yellow bg=Reset mod=NONE
+style 15:61-74 fg=DarkGray bg=Reset mod=NONE
 style 16:5-21 fg=Reset bg=Reset mod=BOLD
 style 17:5-8 fg=Reset bg=Reset mod=DIM
 style 18:5-44 fg=Reset bg=Reset mod=DIM
@@ -1451,7 +1451,7 @@ style 23:30-34 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                                                           expires in 23h
+   ? hello asks · Decision                                                                           Expires in 23h
      Ship the release?
      none
      Answered elsewhere · Esc leaves the card
@@ -1467,7 +1467,7 @@ style 31:3-3 fg=Red bg=Reset mod=BOLD
 style 31:5-14 fg=Reset bg=Reset mod=BOLD
 style 31:15-17 fg=DarkGray bg=Reset mod=NONE
 style 31:18-25 fg=Red bg=Reset mod=BOLD
-style 31:101-114 fg=Yellow bg=Reset mod=NONE
+style 31:101-114 fg=DarkGray bg=Reset mod=NONE
 style 32:5-21 fg=Reset bg=Reset mod=BOLD
 style 33:5-8 fg=Reset bg=Reset mod=DIM
 style 34:5-44 fg=Reset bg=Reset mod=DIM
@@ -1488,7 +1488,7 @@ style 39:30-34 fg=DarkGray bg=Reset mod=NONE
 ──  ○ hello ×  ─────────────────────────────────────────────────────────────────
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
      none
      Answered elsewhere · Esc leaves the card
@@ -1504,7 +1504,7 @@ style 4:3-3 fg=Red bg=Reset mod=BOLD
 style 4:5-14 fg=Reset bg=Reset mod=BOLD
 style 4:15-17 fg=DarkGray bg=Reset mod=NONE
 style 4:18-25 fg=Red bg=Reset mod=BOLD
-style 4:61-74 fg=Yellow bg=Reset mod=NONE
+style 4:61-74 fg=DarkGray bg=Reset mod=NONE
 style 5:5-21 fg=Reset bg=Reset mod=BOLD
 style 6:5-8 fg=Reset bg=Reset mod=DIM
 style 7:5-44 fg=Reset bg=Reset mod=DIM
@@ -1533,7 +1533,7 @@ style 11:30-34 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
      none
      Answered elsewhere · Esc leaves the card
@@ -1575,7 +1575,7 @@ style 23:24-29 fg=Reset bg=Reset mod=DIM
 
 
 
-   ! hello asks - Decision                                   expires in 23h
+   ! hello asks - Decision                                   Expires in 23h
      Ship the release?
      none
      Answered elsewhere - Esc leaves the card
@@ -1591,7 +1591,7 @@ style 15:3-3 fg=Red bg=Reset mod=BOLD
 style 15:5-14 fg=Reset bg=Reset mod=BOLD
 style 15:15-17 fg=DarkGray bg=Reset mod=NONE
 style 15:18-25 fg=Red bg=Reset mod=BOLD
-style 15:61-74 fg=Yellow bg=Reset mod=NONE
+style 15:61-74 fg=DarkGray bg=Reset mod=NONE
 style 16:5-21 fg=Reset bg=Reset mod=BOLD
 style 17:5-8 fg=Reset bg=Reset mod=DIM
 style 18:5-44 fg=Reset bg=Reset mod=DIM
@@ -1620,7 +1620,7 @@ style 23:30-34 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Approve and stop asking for send from hello until 22:14
@@ -1639,7 +1639,7 @@ style 12:3-3 fg=Red bg=Reset mod=BOLD
 style 12:5-14 fg=Reset bg=Reset mod=BOLD
 style 12:15-17 fg=DarkGray bg=Reset mod=NONE
 style 12:18-25 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
+style 12:61-74 fg=DarkGray bg=Reset mod=NONE
 style 13:5-21 fg=Reset bg=Reset mod=BOLD
 style 14:7-9 fg=Reset bg=Reset mod=DIM
 style 15:7-9 fg=Reset bg=Reset mod=DIM
@@ -1697,7 +1697,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                                                           expires in 23h
+   ? hello asks · Decision                                                                           Expires in 23h
      Ship the release?
        1. Approve once
        2. Approve and stop asking for send from hello until 22:14
@@ -1716,7 +1716,7 @@ style 28:3-3 fg=Red bg=Reset mod=BOLD
 style 28:5-14 fg=Reset bg=Reset mod=BOLD
 style 28:15-17 fg=DarkGray bg=Reset mod=NONE
 style 28:18-25 fg=Red bg=Reset mod=BOLD
-style 28:101-114 fg=Yellow bg=Reset mod=NONE
+style 28:101-114 fg=DarkGray bg=Reset mod=NONE
 style 29:5-21 fg=Reset bg=Reset mod=BOLD
 style 30:7-9 fg=Reset bg=Reset mod=DIM
 style 31:7-9 fg=Reset bg=Reset mod=DIM
@@ -1752,7 +1752,7 @@ style 39:98-102 fg=DarkGray bg=Reset mod=NONE
 ──  ○ hello ×  ─────────────────────────────────────────────────────────────────
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
      ↓ 4 more lines · Ctrl+O read all
@@ -1768,7 +1768,7 @@ style 4:3-3 fg=Red bg=Reset mod=BOLD
 style 4:5-14 fg=Reset bg=Reset mod=BOLD
 style 4:15-17 fg=DarkGray bg=Reset mod=NONE
 style 4:18-25 fg=Red bg=Reset mod=BOLD
-style 4:61-74 fg=Yellow bg=Reset mod=NONE
+style 4:61-74 fg=DarkGray bg=Reset mod=NONE
 style 5:5-21 fg=Reset bg=Reset mod=BOLD
 style 6:7-9 fg=Reset bg=Reset mod=DIM
 style 9:3-17 fg=Reset bg=Reset mod=DIM
@@ -1803,7 +1803,7 @@ style 11:74-78 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Approve and stop asking for send from hello until 22:14
@@ -1853,7 +1853,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
 
 
 
-   ! hello asks - Decision                                   expires in 23h
+   ! hello asks - Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Approve and stop asking for send from hello until 22:14
@@ -1872,7 +1872,7 @@ style 12:3-3 fg=Red bg=Reset mod=BOLD
 style 12:5-14 fg=Reset bg=Reset mod=BOLD
 style 12:15-17 fg=DarkGray bg=Reset mod=NONE
 style 12:18-25 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
+style 12:61-74 fg=DarkGray bg=Reset mod=NONE
 style 13:5-21 fg=Reset bg=Reset mod=BOLD
 style 14:7-9 fg=Reset bg=Reset mod=DIM
 style 15:7-9 fg=Reset bg=Reset mod=DIM
@@ -1913,7 +1913,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Approve and stop asking for send from hello until 22:14
@@ -1933,7 +1933,7 @@ style 11:3-3 fg=Red bg=Reset mod=BOLD
 style 11:5-14 fg=Reset bg=Reset mod=BOLD
 style 11:15-17 fg=DarkGray bg=Reset mod=NONE
 style 11:18-25 fg=Red bg=Reset mod=BOLD
-style 11:61-74 fg=Yellow bg=Reset mod=NONE
+style 11:61-74 fg=DarkGray bg=Reset mod=NONE
 style 12:5-21 fg=Reset bg=Reset mod=BOLD
 style 13:7-9 fg=Reset bg=Reset mod=DIM
 style 14:7-9 fg=Reset bg=Reset mod=DIM
@@ -1984,7 +1984,7 @@ style 23:60-64 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                                                           expires in 23h
+   ? hello asks · Decision                                                                           Expires in 23h
      Ship the release?
        1. Approve once
        2. Approve and stop asking for send from hello until 22:14
@@ -2004,7 +2004,7 @@ style 27:3-3 fg=Red bg=Reset mod=BOLD
 style 27:5-14 fg=Reset bg=Reset mod=BOLD
 style 27:15-17 fg=DarkGray bg=Reset mod=NONE
 style 27:18-25 fg=Red bg=Reset mod=BOLD
-style 27:101-114 fg=Yellow bg=Reset mod=NONE
+style 27:101-114 fg=DarkGray bg=Reset mod=NONE
 style 28:5-21 fg=Reset bg=Reset mod=BOLD
 style 29:7-9 fg=Reset bg=Reset mod=DIM
 style 30:7-9 fg=Reset bg=Reset mod=DIM
@@ -2032,7 +2032,7 @@ style 39:60-64 fg=DarkGray bg=Reset mod=NONE
 ──  ○ hello ×  ─────────────────────────────────────────────────────────────────
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
      ↓ 5 more lines · Ctrl+O read all
@@ -2048,7 +2048,7 @@ style 4:3-3 fg=Red bg=Reset mod=BOLD
 style 4:5-14 fg=Reset bg=Reset mod=BOLD
 style 4:15-17 fg=DarkGray bg=Reset mod=NONE
 style 4:18-25 fg=Red bg=Reset mod=BOLD
-style 4:61-74 fg=Yellow bg=Reset mod=NONE
+style 4:61-74 fg=DarkGray bg=Reset mod=NONE
 style 5:5-21 fg=Reset bg=Reset mod=BOLD
 style 6:7-9 fg=Reset bg=Reset mod=DIM
 style 9:3-17 fg=Reset bg=Reset mod=DIM
@@ -2076,7 +2076,7 @@ style 11:60-64 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Approve and stop asking for send from hello until 22:14
@@ -2123,7 +2123,7 @@ style 23:54-59 fg=Reset bg=Reset mod=DIM
 
 
 
-   ! hello asks - Decision                                   expires in 23h
+   ! hello asks - Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Approve and stop asking for send from hello until 22:14
@@ -2143,7 +2143,7 @@ style 11:3-3 fg=Red bg=Reset mod=BOLD
 style 11:5-14 fg=Reset bg=Reset mod=BOLD
 style 11:15-17 fg=DarkGray bg=Reset mod=NONE
 style 11:18-25 fg=Red bg=Reset mod=BOLD
-style 11:61-74 fg=Yellow bg=Reset mod=NONE
+style 11:61-74 fg=DarkGray bg=Reset mod=NONE
 style 12:5-21 fg=Reset bg=Reset mod=BOLD
 style 13:7-9 fg=Reset bg=Reset mod=DIM
 style 14:7-9 fg=Reset bg=Reset mod=DIM
@@ -2172,7 +2172,7 @@ style 23:60-64 fg=DarkGray bg=Reset mod=NONE
     ○ hello ×
 
 
-   ? hello asks · Choice                                     expires in 23h
+   ? hello asks · Choice                                     Expires in 23h
      word00 word01 word02 word03 word04 word05 word06 word07 word08 word09
      word10 word11 word12 word13 word14 word15 word16 word17 word18 word19
      word20 word21 word22 word23 word24 word25 word26 word27 word28 word29
@@ -2198,7 +2198,7 @@ style 5:3-3 fg=Red bg=Reset mod=BOLD
 style 5:5-14 fg=Reset bg=Reset mod=BOLD
 style 5:15-17 fg=DarkGray bg=Reset mod=NONE
 style 5:18-23 fg=Red bg=Reset mod=BOLD
-style 5:61-74 fg=Yellow bg=Reset mod=NONE
+style 5:61-74 fg=DarkGray bg=Reset mod=NONE
 style 6:5-73 fg=Reset bg=Reset mod=BOLD
 style 7:5-73 fg=Reset bg=Reset mod=BOLD
 style 8:5-73 fg=Reset bg=Reset mod=BOLD
@@ -2249,7 +2249,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
 
 
 
-   ? hello asks · Choice                                                                             expires in 23h
+   ? hello asks · Choice                                                                             Expires in 23h
      word00 word01 word02 word03 word04 word05 word06 word07 word08 word09 word10 word11 word12 word13 word14 word15
      word16 word17 word18 word19 word20 word21 word22 word23 word24 word25 word26 word27 word28 word29 word30 word31
      word32 word33 word34 word35 word36 word37 word38 word39 word40 word41 word42 word43 word44 word45 word46 word47
@@ -2281,7 +2281,7 @@ style 15:3-3 fg=Red bg=Reset mod=BOLD
 style 15:5-14 fg=Reset bg=Reset mod=BOLD
 style 15:15-17 fg=DarkGray bg=Reset mod=NONE
 style 15:18-23 fg=Red bg=Reset mod=BOLD
-style 15:101-114 fg=Yellow bg=Reset mod=NONE
+style 15:101-114 fg=DarkGray bg=Reset mod=NONE
 style 16:5-115 fg=Reset bg=Reset mod=BOLD
 style 17:5-115 fg=Reset bg=Reset mod=BOLD
 style 18:5-115 fg=Reset bg=Reset mod=BOLD
@@ -2367,7 +2367,7 @@ style 11:74-78 fg=DarkGray bg=Reset mod=NONE
     ○ hello ×
 
 
-   ? hello asks · Choice                                     expires in 23h
+   ? hello asks · Choice                                     Expires in 23h
      word00 word01 word02 word03 word04 word05 word06 word07 word08 word09
      word10 word11 word12 word13 word14 word15 word16 word17 word18 word19
      word20 word21 word22 word23 word24 word25 word26 word27 word28 word29
@@ -2423,7 +2423,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
     . hello x
 
 
-   ! hello asks - Choice                                     expires in 23h
+   ! hello asks - Choice                                     Expires in 23h
      word00 word01 word02 word03 word04 word05 word06 word07 word08 word09
      word10 word11 word12 word13 word14 word15 word16 word17 word18 word19
      word20 word21 word22 word23 word24 word25 word26 word27 word28 word29
@@ -2449,7 +2449,7 @@ style 5:3-3 fg=Red bg=Reset mod=BOLD
 style 5:5-14 fg=Reset bg=Reset mod=BOLD
 style 5:15-17 fg=DarkGray bg=Reset mod=NONE
 style 5:18-23 fg=Red bg=Reset mod=BOLD
-style 5:61-74 fg=Yellow bg=Reset mod=NONE
+style 5:61-74 fg=DarkGray bg=Reset mod=NONE
 style 6:5-73 fg=Reset bg=Reset mod=BOLD
 style 7:5-73 fg=Reset bg=Reset mod=BOLD
 style 8:5-73 fg=Reset bg=Reset mod=BOLD
@@ -2498,7 +2498,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Deny
@@ -2529,7 +2529,7 @@ style 13:29-29 fg=Red bg=Reset mod=BOLD
 style 13:31-40 fg=Reset bg=Reset mod=BOLD
 style 13:41-43 fg=DarkGray bg=Reset mod=NONE
 style 13:44-51 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:31-47 fg=Reset bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -2579,7 +2579,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Deny
@@ -2648,7 +2648,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                          |
                          |
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |       1. Approve once
                          |       2. Deny
@@ -2679,7 +2679,7 @@ style 13:29-29 fg=Red bg=Reset mod=BOLD
 style 13:31-40 fg=Reset bg=Reset mod=BOLD
 style 13:41-43 fg=DarkGray bg=Reset mod=NONE
 style 13:44-51 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:31-47 fg=Reset bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -2728,7 +2728,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? digest asks · Choice          expires in 23h
+                         │   ? digest asks · Choice          Expires in 23h
                          │     Which channel?
                          │       1. email
                          │       2. chat
@@ -2759,7 +2759,7 @@ style 12:29-29 fg=Red bg=Reset mod=BOLD
 style 12:31-41 fg=Reset bg=Reset mod=BOLD
 style 12:42-44 fg=DarkGray bg=Reset mod=NONE
 style 12:45-50 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
+style 12:61-74 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:31-44 fg=Reset bg=Reset mod=BOLD
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -2810,7 +2810,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? digest asks · Choice          expires in 23h
+                         │   ? digest asks · Choice          Expires in 23h
                          │     Which channel?
                          │       1. email
                          │       2. chat
@@ -2880,7 +2880,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                          |
                          |
                          |
-                         |   ! digest asks - Choice          expires in 23h
+                         |   ! digest asks - Choice          Expires in 23h
                          |     Which channel?
                          |       1. email
                          |       2. chat
@@ -2911,7 +2911,7 @@ style 12:29-29 fg=Red bg=Reset mod=BOLD
 style 12:31-41 fg=Reset bg=Reset mod=BOLD
 style 12:42-44 fg=DarkGray bg=Reset mod=NONE
 style 12:45-50 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
+style 12:61-74 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:31-44 fg=Reset bg=Reset mod=BOLD
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -2962,7 +2962,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Deny
@@ -2993,7 +2993,7 @@ style 12:29-29 fg=Red bg=Reset mod=BOLD
 style 12:31-40 fg=Reset bg=Reset mod=BOLD
 style 12:41-43 fg=DarkGray bg=Reset mod=NONE
 style 12:44-51 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
+style 12:61-74 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:31-47 fg=Reset bg=Reset mod=BOLD
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3039,7 +3039,7 @@ style 23:68-72 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Deny
@@ -3106,7 +3106,7 @@ style 23:62-67 fg=Reset bg=Reset mod=DIM
                          |
                          |
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |       1. Approve once
                          |       2. Deny
@@ -3137,7 +3137,7 @@ style 12:29-29 fg=Red bg=Reset mod=BOLD
 style 12:31-40 fg=Reset bg=Reset mod=BOLD
 style 12:41-43 fg=DarkGray bg=Reset mod=NONE
 style 12:44-51 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
+style 12:61-74 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:31-47 fg=Reset bg=Reset mod=BOLD
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3184,7 +3184,7 @@ style 23:68-72 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Deny
@@ -3215,7 +3215,7 @@ style 13:29-29 fg=Red bg=Reset mod=BOLD
 style 13:31-40 fg=Reset bg=Reset mod=BOLD
 style 13:41-43 fg=DarkGray bg=Reset mod=NONE
 style 13:44-51 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:31-47 fg=Reset bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3255,7 +3255,7 @@ style 23:30-34 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Deny
@@ -3319,7 +3319,7 @@ style 23:24-29 fg=Reset bg=Reset mod=DIM
                          |
                          |
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |       1. Approve once
                          |       2. Deny
@@ -3350,7 +3350,7 @@ style 13:29-29 fg=Red bg=Reset mod=BOLD
 style 13:31-40 fg=Reset bg=Reset mod=BOLD
 style 13:41-43 fg=DarkGray bg=Reset mod=NONE
 style 13:44-51 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:31-47 fg=Reset bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3390,7 +3390,7 @@ style 23:30-34 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Deny
@@ -3421,7 +3421,7 @@ style 13:29-29 fg=Red bg=Reset mod=BOLD
 style 13:31-40 fg=Reset bg=Reset mod=BOLD
 style 13:41-43 fg=DarkGray bg=Reset mod=NONE
 style 13:44-51 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:31-47 fg=Reset bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3464,7 +3464,7 @@ style 23:52-52 fg=Red bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Deny
@@ -3528,7 +3528,7 @@ style 23:33-38 fg=Reset bg=Reset mod=DIM
                          |
                          |
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |       1. Approve once
                          |       2. Deny
@@ -3559,7 +3559,7 @@ style 13:29-29 fg=Red bg=Reset mod=BOLD
 style 13:31-40 fg=Reset bg=Reset mod=BOLD
 style 13:41-43 fg=DarkGray bg=Reset mod=NONE
 style 13:44-51 fg=Red bg=Reset mod=BOLD
-style 13:61-74 fg=Yellow bg=Reset mod=NONE
+style 13:61-74 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:31-47 fg=Reset bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3800,7 +3800,7 @@ style 23:30-34 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Approve and stop asking for send from
@@ -3831,7 +3831,7 @@ style 11:29-29 fg=Red bg=Reset mod=BOLD
 style 11:31-40 fg=Reset bg=Reset mod=BOLD
 style 11:41-43 fg=DarkGray bg=Reset mod=NONE
 style 11:44-51 fg=Red bg=Reset mod=BOLD
-style 11:61-74 fg=Yellow bg=Reset mod=NONE
+style 11:61-74 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:31-47 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3882,7 +3882,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Approve and stop asking for send from
@@ -3952,7 +3952,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                          |
                          |
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |       1. Approve once
                          |       2. Approve and stop asking for send from
@@ -3983,7 +3983,7 @@ style 11:29-29 fg=Red bg=Reset mod=BOLD
 style 11:31-40 fg=Reset bg=Reset mod=BOLD
 style 11:41-43 fg=DarkGray bg=Reset mod=NONE
 style 11:44-51 fg=Red bg=Reset mod=BOLD
-style 11:61-74 fg=Yellow bg=Reset mod=NONE
+style 11:61-74 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:31-47 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4031,7 +4031,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Approve and stop asking for send from
@@ -4062,7 +4062,7 @@ style 8:29-29 fg=Red bg=Reset mod=BOLD
 style 8:31-40 fg=Reset bg=Reset mod=BOLD
 style 8:41-43 fg=DarkGray bg=Reset mod=NONE
 style 8:44-51 fg=Red bg=Reset mod=BOLD
-style 8:61-74 fg=Yellow bg=Reset mod=NONE
+style 8:61-74 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:31-47 fg=Reset bg=Reset mod=BOLD
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4108,7 +4108,7 @@ style 23:60-64 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Approve and stop asking for send from
@@ -4176,7 +4176,7 @@ style 23:54-59 fg=Reset bg=Reset mod=DIM
                          |
                          |
                          |
-                         |   ! hello asks - Decision         expires in 23h
+                         |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
                          |       1. Approve once
                          |       2. Approve and stop asking for send from
@@ -4207,7 +4207,7 @@ style 8:29-29 fg=Red bg=Reset mod=BOLD
 style 8:31-40 fg=Reset bg=Reset mod=BOLD
 style 8:41-43 fg=DarkGray bg=Reset mod=NONE
 style 8:44-51 fg=Red bg=Reset mod=BOLD
-style 8:61-74 fg=Yellow bg=Reset mod=NONE
+style 8:61-74 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:31-47 fg=Reset bg=Reset mod=BOLD
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM

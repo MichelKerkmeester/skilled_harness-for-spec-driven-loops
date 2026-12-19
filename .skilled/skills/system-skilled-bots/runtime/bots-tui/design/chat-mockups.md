@@ -193,7 +193,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │
                          │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -238,7 +238,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -269,7 +269,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -314,7 +314,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -345,7 +345,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -390,7 +390,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -419,7 +419,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
    ▸ Done 1              │   ❯ is the release ready?
                          │     ada → hello · 2m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -464,7 +464,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -497,7 +497,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ● Yes. CI is green and the changelog is merged.
                          │     hello · now
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -542,7 +542,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ● Yes. CI is green and the changelog is merged.
                               │     hello · now
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -573,7 +573,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ❯ is the release ready?
                          │     ada → hello · 2m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -618,7 +618,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -648,7 +648,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ✗ failed: executor exited 1
                          │     hello · 1m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -693,7 +693,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ✗ failed: executor exited 1
                               │     hello · 1m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -725,7 +725,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │     vault.
                          │     hello · now
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -770,7 +770,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ● It is [redacted: release-token], kept in the vault.
                               │     hello · now
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -801,7 +801,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   ❯ is the release ready?
                          │     ada → hello · 2m ago · no reply yet
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -846,7 +846,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago · no reply yet
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -874,7 +874,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │     the CI cache bump.
    ▸ Done 1              │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -919,7 +919,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │

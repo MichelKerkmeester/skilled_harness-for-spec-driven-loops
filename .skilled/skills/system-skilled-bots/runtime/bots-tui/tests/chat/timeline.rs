@@ -94,7 +94,7 @@ fn card_once_draws_the_open_question_one_time() {
     let drawn = frame.join("\n");
     assert_eq!(rows_with(&frame, "Ship the release?"), 1, "{drawn}");
     assert_eq!(rows_with(&frame, "hello asks"), 1, "{drawn}");
-    assert!(drawn.contains("expires in 23h"), "{drawn}");
+    assert!(drawn.contains("Expires in 23h"), "{drawn}");
     assert!(drawn.contains("approve once · deny"), "{drawn}");
 }
 

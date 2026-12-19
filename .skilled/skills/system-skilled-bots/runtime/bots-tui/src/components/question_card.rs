@@ -20,7 +20,7 @@ use crate::layout::overlay::{card_content, card_width, withdrawn_cause_words, In
 use crate::model::{parse_utc, ItemEntry, ItemState};
 use crate::state::{bot_name, Overlay, Receipt, State};
 use crate::style::look::Look;
-use crate::text::age::age_label;
+use crate::text::age::{age_label, day_month};
 use crate::text::printable;
 
 // ───────────────────────────────────────────────────────────────────
@@ -43,16 +43,40 @@ pub fn kind_word(card: &ItemEntry) -> String {
     }
 }
 
-/// How long the question stays answerable, or that it no longer is.
-fn expiry(state: &State, card: &ItemEntry) -> Option<(String, bool)> {
+/// The role the card head draws a deadline label in: the faint meta ink, or the stale flag once
+/// the deadline is within the hour.
+enum DeadlineRole {
+    Meta,
+    Stale,
+}
+
+/// How long the question stays answerable, or that it no longer is, and the role the label draws
+/// in. A deadline more than a day out reads as the date it falls on, one within the day as a
+/// countdown, and only one within the hour takes the stale flag.
+fn expiry(state: &State, card: &ItemEntry) -> Option<(String, DeadlineRole)> {
     if card.state == ItemState::Expired {
-        return Some(("expired".to_string(), false));
+        return Some(("expired".to_string(), DeadlineRole::Meta));
     }
     let until = parse_utc(&card.expires_at)?;
     if until <= state.now {
-        return Some(("expired".to_string(), false));
+        return Some(("expired".to_string(), DeadlineRole::Meta));
     }
-    Some((format!("expires {}", age_label(state.now, until)), true))
+    let left = until - state.now;
+    if left > 86_400_000 {
+        return Some((
+            format!(
+                "Expires {}",
+                day_month(state.now, until, state.local_offset)
+            ),
+            DeadlineRole::Meta,
+        ));
+    }
+    let role = if left < 3_600_000 {
+        DeadlineRole::Stale
+    } else {
+        DeadlineRole::Meta
+    };
+    Some((format!("Expires {}", age_label(state.now, until)), role))
 }
 
 /// One line of the card, the head at 0, the question at 1 and the answers at 2, the card's
@@ -101,10 +125,10 @@ pub fn card_line(
                 )]
             } else {
                 match expiry(state, card) {
-                    Some((words, true)) => {
+                    Some((words, DeadlineRole::Stale)) => {
                         vec![Span::styled(words, look.role(|roles| roles.flag_stale))]
                     }
-                    Some((words, false)) => {
+                    Some((words, DeadlineRole::Meta)) => {
                         vec![Span::styled(words, look.role(|roles| roles.row_meta))]
                     }
                     None => Vec::new(),
@@ -246,6 +270,8 @@ pub fn receipt_line(state: &State, look: &Look, receipt: &Receipt, width: usize)
 mod tests {
     use super::*;
 
+    use ratatui::style::Style;
+
     use crate::ids::ItemId;
     use crate::layout::chat::CARD_LINES;
     use crate::model::{InboxItem, ItemState};
@@ -285,16 +311,63 @@ mod tests {
             .collect()
     }
 
+    /// The style the card head draws its deadline label in, so a case reads the ink beside the
+    /// words.
+    fn deadline_style(card: &ItemEntry, width: usize) -> Style {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let head = card_line(&state(), &look, "hello", card, 0, width);
+        head.spans
+            .iter()
+            .find(|span| span.content.starts_with("Expires") || span.content == "expired")
+            .map(|span| span.style)
+            .unwrap_or_else(|| panic!("the head draws no deadline label: {head:?}"))
+    }
+
     /// A decision names its kind, its question, its two answers and its expiry, with no key
     /// repeated on the answer row.
     #[test]
     fn question_card_draws_a_decision() {
         let drawn = lines(&card(&[], "2026-11-25T21:54:04.000Z"), 70);
         assert!(drawn[0].starts_with("? hello asks · Decision"), "{drawn:?}");
-        assert!(drawn[0].ends_with("expires in 40m"), "{drawn:?}");
+        assert!(drawn[0].ends_with("Expires in 40m"), "{drawn:?}");
         assert_eq!(drawn[1], "  Ship the release?");
         assert_eq!(drawn[2], "  approve once · deny");
         assert!(!drawn[2].contains("Alt+N"), "{drawn:?}");
+    }
+
+    /// A deadline more than a day out reads as the date it falls on, in the faint meta ink: a
+    /// distant question does not shout for attention it does not need yet.
+    #[test]
+    fn question_card_reads_a_distant_deadline_as_a_date() {
+        let item = card(&[], "2026-12-21T21:14:04.000Z");
+        let drawn = lines(&item, 70);
+        assert!(drawn[0].ends_with("Expires 21 Dec"), "{drawn:?}");
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        assert_eq!(deadline_style(&item, 70), look.role(|roles| roles.row_meta));
+    }
+
+    /// A deadline within the day reads as a countdown in hours, still in the faint meta ink.
+    #[test]
+    fn question_card_reads_a_deadline_within_the_day_as_hours() {
+        let item = card(&[], "2026-11-26T20:14:04.000Z");
+        let drawn = lines(&item, 70);
+        assert!(drawn[0].ends_with("Expires in 23h"), "{drawn:?}");
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        assert_eq!(deadline_style(&item, 70), look.role(|roles| roles.row_meta));
+    }
+
+    /// A deadline within the hour reads as a countdown in minutes and takes the stale flag, the
+    /// one deadline that needs the operator now.
+    #[test]
+    fn question_card_flags_a_deadline_within_the_hour() {
+        let item = card(&[], "2026-11-25T21:26:04.000Z");
+        let drawn = lines(&item, 70);
+        assert!(drawn[0].ends_with("Expires in 12m"), "{drawn:?}");
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        assert_eq!(
+            deadline_style(&item, 70),
+            look.role(|roles| roles.flag_stale)
+        );
     }
 
     /// A choice numbers its options, and a question past its expiry says it expired and offers no

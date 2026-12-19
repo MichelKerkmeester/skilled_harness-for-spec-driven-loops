@@ -1012,7 +1012,7 @@ style 7:15-19 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -1068,7 +1068,7 @@ style 16:29-29 fg=Indexed(173) bg=Reset mod=NONE
 style 16:31-40 fg=Indexed(255) bg=Reset mod=BOLD
 style 16:41-43 fg=Indexed(245) bg=Reset mod=NONE
 style 16:44-51 fg=Indexed(173) bg=Reset mod=NONE
-style 16:61-74 fg=Indexed(178) bg=Reset mod=NONE
+style 16:61-74 fg=Indexed(245) bg=Reset mod=NONE
 style 17:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 17:31-47 fg=Indexed(255) bg=Reset mod=BOLD
 style 18:25-25 fg=Indexed(238) bg=Reset mod=NONE
@@ -1129,7 +1129,7 @@ style 23:74-78 fg=Indexed(245) bg=Reset mod=NONE
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -1200,7 +1200,7 @@ style 32:34-34 fg=Indexed(173) bg=Reset mod=NONE
 style 32:36-45 fg=Indexed(255) bg=Reset mod=BOLD
 style 32:46-48 fg=Indexed(245) bg=Reset mod=NONE
 style 32:49-56 fg=Indexed(173) bg=Reset mod=NONE
-style 32:101-114 fg=Indexed(178) bg=Reset mod=NONE
+style 32:101-114 fg=Indexed(245) bg=Reset mod=NONE
 style 33:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 33:36-52 fg=Indexed(255) bg=Reset mod=BOLD
 style 34:30-30 fg=Indexed(238) bg=Reset mod=NONE
@@ -1263,7 +1263,7 @@ style 39:90-94 fg=Indexed(245) bg=Reset mod=NONE
                                    │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                                    │     hello · 10m ago
                                    │
-                                   │   ? hello asks · Decision                                                           expires in 23h
+                                   │   ? hello asks · Decision                                                           Expires in 23h
                                    │     Ship the release?
                                    │     approve once · deny
                                    │
@@ -1334,7 +1334,7 @@ style 32:39-39 fg=Indexed(173) bg=Reset mod=NONE
 style 32:41-50 fg=Indexed(255) bg=Reset mod=BOLD
 style 32:51-53 fg=Indexed(245) bg=Reset mod=NONE
 style 32:54-61 fg=Indexed(173) bg=Reset mod=NONE
-style 32:121-134 fg=Indexed(178) bg=Reset mod=NONE
+style 32:121-134 fg=Indexed(245) bg=Reset mod=NONE
 style 33:35-35 fg=Indexed(238) bg=Reset mod=NONE
 style 33:41-57 fg=Indexed(255) bg=Reset mod=BOLD
 style 34:35-35 fg=Indexed(238) bg=Reset mod=NONE
@@ -1445,7 +1445,7 @@ style 35:37-41 fg=Indexed(245) bg=Reset mod=NONE
    Needs you 2           │
     ? hello       2m ago │     ↑ 7 lines above · PgUp · what changed on main since yeste…
     ? digest      9m ago │
-      Needs you · Which… │   ? hello asks · Decision                     expires in 23h
+      Needs you · Which… │   ? hello asks · Decision                     Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -1477,7 +1477,7 @@ style 5:29-29 fg=Indexed(173) bg=Reset mod=NONE
 style 5:31-40 fg=Indexed(255) bg=Reset mod=BOLD
 style 5:41-43 fg=Indexed(245) bg=Reset mod=NONE
 style 5:44-51 fg=Indexed(173) bg=Reset mod=NONE
-style 5:73-86 fg=Indexed(178) bg=Reset mod=NONE
+style 5:73-86 fg=Indexed(245) bg=Reset mod=NONE
 style 6:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 6:31-47 fg=Indexed(255) bg=Reset mod=BOLD
 style 7:25-25 fg=Indexed(238) bg=Reset mod=NONE
@@ -1544,7 +1544,7 @@ style 7:15-19 fg=Indexed(245) bg=Reset mod=NONE
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -1600,7 +1600,7 @@ style 16:29-29 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 16:31-40 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 16:41-43 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 16:44-51 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 16:61-74 fg=Rgb(234, 179, 8) bg=Reset mod=NONE
+style 16:61-74 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 17:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 17:31-47 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 18:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -1661,7 +1661,7 @@ style 23:74-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -1732,7 +1732,7 @@ style 32:34-34 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 32:36-45 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 32:46-48 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 32:49-56 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 32:101-114 fg=Rgb(234, 179, 8) bg=Reset mod=NONE
+style 32:101-114 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 33:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 33:36-52 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 34:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -1795,7 +1795,7 @@ style 39:90-94 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                                    │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                                    │     hello · 10m ago
                                    │
-                                   │   ? hello asks · Decision                                                           expires in 23h
+                                   │   ? hello asks · Decision                                                           Expires in 23h
                                    │     Ship the release?
                                    │     approve once · deny
                                    │
@@ -1866,7 +1866,7 @@ style 32:39-39 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 32:41-50 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 32:51-53 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 32:54-61 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 32:121-134 fg=Rgb(234, 179, 8) bg=Reset mod=NONE
+style 32:121-134 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 33:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 33:41-57 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 34:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -1977,7 +1977,7 @@ style 35:37-41 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
    Needs you 2           │
     ? hello       2m ago │     ↑ 7 lines above · PgUp · what changed on main since yeste…
     ? digest      9m ago │
-      Needs you · Which… │   ? hello asks · Decision                     expires in 23h
+      Needs you · Which… │   ? hello asks · Decision                     Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -2009,7 +2009,7 @@ style 5:29-29 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 5:31-40 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 5:41-43 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 5:44-51 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 5:73-86 fg=Rgb(234, 179, 8) bg=Reset mod=NONE
+style 5:73-86 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 6:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 6:31-47 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 7:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -2076,7 +2076,7 @@ style 7:15-19 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -2132,7 +2132,7 @@ style 16:29-29 fg=Indexed(173) bg=Reset mod=NONE
 style 16:31-40 fg=Indexed(255) bg=Reset mod=BOLD
 style 16:41-43 fg=Indexed(245) bg=Reset mod=NONE
 style 16:44-51 fg=Indexed(173) bg=Reset mod=NONE
-style 16:61-74 fg=Indexed(178) bg=Reset mod=NONE
+style 16:61-74 fg=Indexed(245) bg=Reset mod=NONE
 style 17:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 17:31-47 fg=Indexed(255) bg=Reset mod=BOLD
 style 18:25-25 fg=Indexed(238) bg=Reset mod=NONE
@@ -2191,7 +2191,7 @@ cursor 33,21
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -2262,7 +2262,7 @@ style 32:34-34 fg=Indexed(173) bg=Reset mod=NONE
 style 32:36-45 fg=Indexed(255) bg=Reset mod=BOLD
 style 32:46-48 fg=Indexed(245) bg=Reset mod=NONE
 style 32:49-56 fg=Indexed(173) bg=Reset mod=NONE
-style 32:101-114 fg=Indexed(178) bg=Reset mod=NONE
+style 32:101-114 fg=Indexed(245) bg=Reset mod=NONE
 style 33:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 33:36-52 fg=Indexed(255) bg=Reset mod=BOLD
 style 34:30-30 fg=Indexed(238) bg=Reset mod=NONE
@@ -2305,7 +2305,7 @@ cursor 38,37
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -2361,7 +2361,7 @@ style 16:29-29 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 16:31-40 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 16:41-43 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 16:44-51 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 16:61-74 fg=Rgb(234, 179, 8) bg=Reset mod=NONE
+style 16:61-74 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 17:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 17:31-47 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 18:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -2420,7 +2420,7 @@ cursor 33,21
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -2491,7 +2491,7 @@ style 32:34-34 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 32:36-45 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 32:46-48 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 32:49-56 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 32:101-114 fg=Rgb(234, 179, 8) bg=Reset mod=NONE
+style 32:101-114 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 33:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 33:36-52 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 34:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -2531,7 +2531,7 @@ cursor 38,37
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -2549,7 +2549,7 @@ style 13:3-3 fg=Indexed(173) bg=Reset mod=NONE
 style 13:5-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 13:15-17 fg=Indexed(245) bg=Reset mod=NONE
 style 13:18-25 fg=Indexed(173) bg=Reset mod=NONE
-style 13:61-74 fg=Indexed(178) bg=Reset mod=NONE
+style 13:61-74 fg=Indexed(245) bg=Reset mod=NONE
 style 14:5-21 fg=Indexed(255) bg=Reset mod=BOLD
 style 15:5-6 fg=Indexed(255) bg=Reset mod=NONE
 style 15:7-9 fg=Indexed(145) bg=Reset mod=NONE
@@ -2613,7 +2613,7 @@ style 23:74-78 fg=Indexed(245) bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                                                           expires in 23h
+   ? hello asks · Decision                                                                           Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -2631,7 +2631,7 @@ style 29:3-3 fg=Indexed(173) bg=Reset mod=NONE
 style 29:5-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 29:15-17 fg=Indexed(245) bg=Reset mod=NONE
 style 29:18-25 fg=Indexed(173) bg=Reset mod=NONE
-style 29:101-114 fg=Indexed(178) bg=Reset mod=NONE
+style 29:101-114 fg=Indexed(245) bg=Reset mod=NONE
 style 30:5-21 fg=Indexed(255) bg=Reset mod=BOLD
 style 31:5-6 fg=Indexed(255) bg=Reset mod=NONE
 style 31:7-9 fg=Indexed(145) bg=Reset mod=NONE
@@ -2681,7 +2681,7 @@ style 39:98-102 fg=Indexed(245) bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                   expires in 23h
+   ? hello asks · Decision                                   Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -2699,7 +2699,7 @@ style 13:3-3 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 13:5-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 13:15-17 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 13:18-25 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 13:61-74 fg=Rgb(234, 179, 8) bg=Reset mod=NONE
+style 13:61-74 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 14:5-21 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 15:5-6 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 15:7-9 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
@@ -2763,7 +2763,7 @@ style 23:74-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 
 
 
-   ? hello asks · Decision                                                                           expires in 23h
+   ? hello asks · Decision                                                                           Expires in 23h
      Ship the release?
        1. Approve once
        2. Deny
@@ -2781,7 +2781,7 @@ style 29:3-3 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 29:5-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 29:15-17 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 29:18-25 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 29:101-114 fg=Rgb(234, 179, 8) bg=Reset mod=NONE
+style 29:101-114 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 30:5-21 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 31:5-6 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 31:7-9 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
@@ -3654,7 +3654,7 @@ style 39:33-37 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
  ● Three merges: the lint fix, the changelog and the CI cache bump.
    hello · 10m ago
 
- ? hello asks · Decision                                       expires in 23h
+ ? hello asks · Decision                                       Expires in 23h
    Ship the release?
    approve once · deny
 
@@ -3682,7 +3682,7 @@ style 8:1-1 fg=Indexed(173) bg=Reset mod=NONE
 style 8:3-12 fg=Indexed(255) bg=Reset mod=BOLD
 style 8:13-15 fg=Indexed(245) bg=Reset mod=NONE
 style 8:16-23 fg=Indexed(173) bg=Reset mod=NONE
-style 8:63-76 fg=Indexed(178) bg=Reset mod=NONE
+style 8:63-76 fg=Indexed(245) bg=Reset mod=NONE
 style 9:3-19 fg=Indexed(255) bg=Reset mod=BOLD
 style 10:3-21 fg=Indexed(145) bg=Reset mod=NONE
 style 23:1-61 fg=Indexed(245) bg=Reset mod=NONE
@@ -3696,7 +3696,7 @@ style 23:1-61 fg=Indexed(245) bg=Reset mod=NONE
  ● Three merges: the lint fix, the changelog and the CI cache bump.
    hello · 10m ago
 
- ? hello asks · Decision                                                                               expires in 23h
+ ? hello asks · Decision                                                                               Expires in 23h
    Ship the release?
    approve once · deny
 
@@ -3740,7 +3740,7 @@ style 8:1-1 fg=Indexed(173) bg=Reset mod=NONE
 style 8:3-12 fg=Indexed(255) bg=Reset mod=BOLD
 style 8:13-15 fg=Indexed(245) bg=Reset mod=NONE
 style 8:16-23 fg=Indexed(173) bg=Reset mod=NONE
-style 8:103-116 fg=Indexed(178) bg=Reset mod=NONE
+style 8:103-116 fg=Indexed(245) bg=Reset mod=NONE
 style 9:3-19 fg=Indexed(255) bg=Reset mod=BOLD
 style 10:3-21 fg=Indexed(145) bg=Reset mod=NONE
 style 39:1-61 fg=Indexed(245) bg=Reset mod=NONE
@@ -3754,7 +3754,7 @@ style 39:1-61 fg=Indexed(245) bg=Reset mod=NONE
  ● Three merges: the lint fix, the changelog and the CI cache bump.
    hello · 10m ago
 
- ? hello asks · Decision                                       expires in 23h
+ ? hello asks · Decision                                       Expires in 23h
    Ship the release?
    approve once · deny
 
@@ -3782,7 +3782,7 @@ style 8:1-1 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 8:3-12 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 8:13-15 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 8:16-23 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 8:63-76 fg=Rgb(234, 179, 8) bg=Reset mod=NONE
+style 8:63-76 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 9:3-19 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 10:3-21 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 23:1-61 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
@@ -3796,7 +3796,7 @@ style 23:1-61 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
  ● Three merges: the lint fix, the changelog and the CI cache bump.
    hello · 10m ago
 
- ? hello asks · Decision                                                                               expires in 23h
+ ? hello asks · Decision                                                                               Expires in 23h
    Ship the release?
    approve once · deny
 
@@ -3840,7 +3840,7 @@ style 8:1-1 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 8:3-12 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 8:13-15 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 8:16-23 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 8:103-116 fg=Rgb(234, 179, 8) bg=Reset mod=NONE
+style 8:103-116 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 9:3-19 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 10:3-21 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 39:1-61 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
@@ -3862,7 +3862,7 @@ style 39:1-61 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -3918,7 +3918,7 @@ style 16:29-29 fg=Indexed(173) bg=Reset mod=NONE
 style 16:31-40 fg=Indexed(255) bg=Reset mod=BOLD
 style 16:41-43 fg=Indexed(245) bg=Reset mod=NONE
 style 16:44-51 fg=Indexed(173) bg=Reset mod=NONE
-style 16:61-74 fg=Indexed(178) bg=Reset mod=NONE
+style 16:61-74 fg=Indexed(245) bg=Reset mod=NONE
 style 17:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 17:31-47 fg=Indexed(255) bg=Reset mod=BOLD
 style 18:25-25 fg=Indexed(238) bg=Reset mod=NONE
@@ -3977,7 +3977,7 @@ cursor 33,21
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -4048,7 +4048,7 @@ style 32:34-34 fg=Indexed(173) bg=Reset mod=NONE
 style 32:36-45 fg=Indexed(255) bg=Reset mod=BOLD
 style 32:46-48 fg=Indexed(245) bg=Reset mod=NONE
 style 32:49-56 fg=Indexed(173) bg=Reset mod=NONE
-style 32:101-114 fg=Indexed(178) bg=Reset mod=NONE
+style 32:101-114 fg=Indexed(245) bg=Reset mod=NONE
 style 33:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 33:36-52 fg=Indexed(255) bg=Reset mod=BOLD
 style 34:30-30 fg=Indexed(238) bg=Reset mod=NONE
@@ -4091,7 +4091,7 @@ cursor 38,37
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -4147,7 +4147,7 @@ style 16:29-29 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 16:31-40 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 16:41-43 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 16:44-51 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 16:61-74 fg=Rgb(234, 179, 8) bg=Reset mod=NONE
+style 16:61-74 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 17:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 17:31-47 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 18:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -4206,7 +4206,7 @@ cursor 33,21
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
@@ -4277,7 +4277,7 @@ style 32:34-34 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 32:36-45 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 32:46-48 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 32:49-56 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 32:101-114 fg=Rgb(234, 179, 8) bg=Reset mod=NONE
+style 32:101-114 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 33:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 33:36-52 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 34:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE

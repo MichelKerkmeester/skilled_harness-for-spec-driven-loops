@@ -238,7 +238,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │
    ▸ Done 1              │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Deny
@@ -283,7 +283,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │       1. Approve once
                               │       2. Deny
@@ -313,7 +313,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun wo… │
                          │
    ▸ Done 1              │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Deny
@@ -358,7 +358,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │       1. Approve once
                               │       2. Deny
@@ -390,7 +390,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │
    ▸ Done 1              │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Deny
@@ -435,7 +435,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │       1. Approve once
                               │       2. Deny
@@ -466,7 +466,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │     the CI cache bump.
    ▸ Done 1              │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     ❯ 1. Approve once
                          │       2. Deny
@@ -511,7 +511,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     ❯ 1. Approve once
                               │       2. Deny
@@ -544,7 +544,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
     ✓ archive     1h ago │
       Done               │
                          │
-                         │   ? hello asks · Decision         expires in 23h
+                         │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     none
                          │     Answered elsewhere · Esc leaves the card
@@ -589,7 +589,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     none
                               │     Answered elsewhere · Esc leaves the card
@@ -616,7 +616,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
     ✗ nightly-report 24s │
       Failed · rerun wo… │
                          │
-   ▸ Done 1              │   ? hello asks · Decision         expires in 23h
+   ▸ Done 1              │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │       1. Approve once
                          │       2. Approve and stop asking for send from
@@ -662,7 +662,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │   ? hello asks · Decision                                            expires in 23h
+                              │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │       1. Approve once
                               │       2. Approve and stop asking for send from hello until 22:14
@@ -693,7 +693,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun wo… │
                          │
    ▸ Done 1              │
-                         │   ? digest asks · Choice          expires in 23h
+                         │   ? digest asks · Choice          Expires in 23h
                          │     Which channel?
                          │       1. email
                          │       2. chat
@@ -738,7 +738,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │   ? digest asks · Choice                                             expires in 23h
+                              │   ? digest asks · Choice                                             Expires in 23h
                               │     Which channel?
                               │       1. email
                               │       2. chat
