@@ -296,6 +296,13 @@ fn answer_line(
         }
     }
     let pad = if inner + 2 == width { "" } else { " " };
+    // The page bands the whole row under a line that carries the selection fill, so on the
+    // selected row the border takes the terminal's own ground back and the band stays inside it.
+    let border = if selected {
+        border.bg(ratatui::style::Color::Reset)
+    } else {
+        border
+    };
     line.spans
         .insert(0, Span::styled(format!("{edge}{pad}"), border));
     line.spans
@@ -522,6 +529,18 @@ mod tests {
             "{:?}",
             drawn[4]
         );
+        // The page bands a selected line across its whole width, so both border cells of the
+        // selected row must carry their own ground or the band shows behind them.
+        let edges = [drawn[4].spans.first(), drawn[4].spans.last()];
+        for edge in edges.into_iter().flatten() {
+            assert!(edge.content.contains('│'), "{:?}", drawn[4]);
+            assert_eq!(
+                edge.style.bg,
+                Some(ratatui::style::Color::Reset),
+                "{:?}",
+                drawn[4]
+            );
+        }
 
         let resting = on_card(&item, Phase::Idle, false);
         let rows: Vec<String> = card_text(&resting, &item, 70).iter().map(text).collect();
