@@ -26,8 +26,8 @@
 115	palette-answer-entry	140	40	-	-	-	no	answer	wait Message archive ; key Escape ; key / ; wait Commands ; type a ; wait /a ; type n ; wait /an ; type s ; wait /ans ; type w ; wait /answ ; type e ; wait /answe ; type r ; wait /answer
 116	chat-failed-ask-footer	140	40	status=file:status-failed-ask.json refresh=file:refresh-failed-ask.json	-	-	no	a ask	wait Message archive ; key Escape ; key M-j ; wait hello ; pause 2 ; wait a ask
 117	chat-failed-ask-draft	140	40	status=file:status-failed-ask.json refresh=file:refresh-failed-ask.json	-	-	no	What went wrong?	wait Message archive ; key Escape ; key M-j ; wait hello ; pause 2 ; wait a ask ; key a ; wait What went wrong?
-118	card-armed	140	40	inbox=fresh-expiry	-	-	no	Approve once	wait Message archive ; key M-n ; wait Ship the release? ; pause 1 ; key Enter ; wait armed
-119	card-receipt	140	40	inbox=fresh-expiry	-	-	no	Approved once	wait Message archive ; key M-n ; wait Ship the release? ; pause 1 ; key Enter ; wait armed ; key Enter ; wait Approved once
+118	card-armed	140	40	inbox=fresh-expiry	-	-	no	Approve once	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key y ; wait REVIEW
+119	card-receipt	140	40	inbox=fresh-expiry	-	-	no	Approved once	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key y ; wait REVIEW ; key Enter ; wait Approved once for
 12	routines-error	140	40	list=fail	-	-	no	bots	wait bots
 120	stacked-list	80	24	-	-	-	no	Message archive	wait Message archive
 121	stacked-page	80	24	-	-	-	no	Message archive	wait Message archive
@@ -66,16 +66,16 @@
 39	chat-earlier-newer	140	40	chat-transcript=file:conv-markdown-every-block.json	-	-	no	Retro theme of the sprint	wait Message archive ; key Escape ; key PPage ; key PPage ; wait Retro theme of the sprint
 40	overlay-approval	140	40	inbox=fresh-expiry	-	-	no	Ship the release?	wait Message archive ; pause 1 ; key M-n ; wait Ship the release?
 41	overlay-question	140	40	inbox=fresh-expiry	-	-	no	Ship the release?	wait Message archive ; pause 1 ; key M-n ; wait Ship the release?
-42	overlay-typing	140	40	inbox=fresh-expiry	-	-	no	Sent your answer	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key t ; wait type answer ; type yes ; wait > yes ; pause 1 ; key Enter ; wait armed ; pause 1 ; key Enter ; wait Sent your answer
-43	overlay-sending	140	40	inbox=fresh-expiry answer=hold-answer	-	-	no	keys locked	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key Enter ; wait armed ; key Enter ; wait keys locked
-44	overlay-refused	140	40	inbox=fresh-expiry answer=refuse-not-approved	-	-	no	not-approved	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key Enter ; wait armed ; key Enter ; wait not-approved
-45	overlay-gone	80	24	show=fresh-file:show-hello-expired.json inbox=fresh-expiry	-	-	no	30 expired questions	wait Message archive ; key M-n ; wait hello asks ; pause 1 ; wait 30 expired questions
+42	overlay-typing	140	40	inbox=fresh-expiry	-	-	no	Sent your answer	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key t ; wait type answer ; type yes ; wait > yes ; pause 1 ; key Enter ; wait REVIEW ; pause 1 ; key Enter ; wait Sent your answer
+43	overlay-sending	140	40	inbox=fresh-expiry answer=hold-answer	-	-	no	Sending	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key y ; wait REVIEW ; key Enter ; wait Sending
+44	overlay-refused	140	40	inbox=fresh-expiry answer=refuse-not-approved	-	-	no	not-approved	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key y ; wait REVIEW ; key Enter ; wait not-approved
+45	overlay-gone	80	32	show=fresh-file:show-hello-expired.json inbox=fresh-expiry	-	-	no	30 expired questions	wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; wait 30 expired questions
 46	overlay-grant-row	140	40	inbox=fresh-file:inbox.grant.json	-	-	no	Approve and stop asking for post	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; wait Approve and stop asking for post
-47	overlay-grant-confirm	140	40	inbox=fresh-file:inbox.grant.json	-	-	no	Enter confirms	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; wait Approve and stop asking for post ; pause 1 ; key 2 ; wait armed: Approve and stop asking ; pause 1 ; key Enter ; wait Enter confirms
-48	inbox-approved	140	40	inbox=fresh-expiry	-	-	no	Approved once	wait Message archive ; key M-n ; wait Ship the release? ; pause 1 ; key Enter ; wait armed ; key Enter ; wait Approved once
-49	inbox-denied	140	40	inbox=fresh-expiry	-	-	no	Denied	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key n ; wait Denied
-50	inbox-answered	140	40	inbox=fresh-expiry	-	-	no	Sent your answer	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key t ; wait type answer ; type yes ; wait > yes ; pause 1 ; key Enter ; wait armed ; pause 1 ; key Enter ; wait Sent your answer
-51	inbox-expired-note	80	24	show=fresh-file:show-hello-expired.json inbox=fresh-expiry	-	-	no	30 expired questions	wait Message archive ; key M-n ; wait hello asks ; pause 1 ; wait 30 expired questions
+47	overlay-grant-confirm	140	40	inbox=fresh-file:inbox.grant.json	-	-	no	Enter confirms	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; wait Approve and stop asking for post ; pause 1 ; key 2 ; wait REVIEW ; pause 1 ; key Enter ; wait Enter confirms
+48	inbox-approved	140	40	inbox=fresh-expiry	-	-	no	Approved once	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key y ; wait REVIEW ; key Enter ; wait Approved once for
+49	inbox-denied	140	40	inbox=fresh-expiry	-	-	no	Denied	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key n ; wait REVIEW ; key Enter ; wait Denied
+50	inbox-answered	140	40	inbox=fresh-expiry	-	-	no	Sent your answer	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key t ; wait type answer ; type yes ; wait > yes ; pause 1 ; key Enter ; wait REVIEW ; pause 1 ; key Enter ; wait Sent your answer
+51	inbox-expired-note	80	32	show=fresh-file:show-hello-expired.json inbox=fresh-expiry	-	-	no	30 expired questions	wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; wait 30 expired questions
 52	palette	140	40	-	-	-	no	Commands	wait Message archive ; key Escape ; key / ; wait Commands
 53	palette-filter	140	40	-	-	-	no	Send bots run	wait Message archive ; key Escape ; key / ; wait Commands ; type r ; wait /r ; type u ; wait /ru ; type n ; wait /run ; key Enter ; wait Send bots run
 54	palette-confirm-panel	140	40	-	-	-	no	Send bots run	wait Message archive ; key Escape ; key / ; wait Commands ; type r ; wait /r ; type u ; wait /ru ; type n ; wait /run ; key Enter ; wait Send bots run
@@ -87,7 +87,7 @@
 60	no-row-selected	140	40	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.
 61	status-working	140	40	-	-	-	no	Needs you 2	wait Needs you 2
 62	status-failure-line	140	40	status=fail	-	-	no	status failed	wait status failed
-63	status-rerun	260	40	inbox=fresh-expiry	-	-	no	Approved once	wait Message archive ; key M-n ; wait Ship the release? ; pause 1 ; key Enter ; wait armed ; key Enter ; wait Approved once
+63	status-rerun	260	40	inbox=fresh-expiry	-	-	no	Approved once	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key y ; wait REVIEW ; key Enter ; wait Approved once for
 64	status-notice	140	40	-	-	-	no	Removed	wait Message archive ; type h ; wait ❯ h ; type i ; wait ❯ hi ; type ​ ; wait ❯ hi ; pause 1 ; key Enter ; wait Removed
 65	status-exit-hint	140	40	-	-	-	no	Ctrl+C	wait Message archive ; key Escape ; key C-c ; wait Second Ctrl+C quits ; nosettle
 66	footer-main	140	40	-	-	-	no	Tab page	wait Message archive ; key Escape ; wait Enter type ; key Tab ; wait Tab page
