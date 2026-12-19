@@ -8,27 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/009-loop-round-cap"
-    last_updated_at: "2026-12-19T08:29:08Z"
+    last_updated_at: "2026-12-19T08:58:09Z"
     last_updated_by: "generate-context"
-    recent_action: "Wrote spec.md and measured the uncapped list loop"
-    next_safe_action: "Continue with goal, criteria, plan and tasks, then fix getStatus"
+    recent_action: "Shipped the list and graph round cap and closed the packet"
+    next_safe_action: "Run the push once the operator approves it"
     packet_purpose: "Purpose: A list or graph loop stops as `capped` once an unverified unit has used as many attempts as the round cap allows."
     blockers: []
     key_files:
-      - "specs/system-deep-loop/loop-architecture/009-loop-round-cap/spec.md"
       - ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs"
+      - ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs"
+      - ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:f804fa572e0ff801373d1920b65d73e165050877a58102435d504689d175a646"
       session_id: "scaffold-009-loop-round-cap"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "74a65501-73ac-48b1-8135-37e7a532f928"
+      sessionId: "54ed7a3a-9356-4dbe-b833-85c68d7821d7"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-19T08:29:08Z"
+      savedAt: "2026-12-19T08:58:09Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 10
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---

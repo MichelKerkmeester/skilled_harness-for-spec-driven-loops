@@ -201,7 +201,7 @@
     ],
     "causal_summary": "`/deep:loop` now asks the operator for a round cap and writes it into the Loop row, but `loop.cjs` reads that cap only for rotation loops",
     "created_at": "2026-12-19T08:24:18Z",
-    "last_save_at": "2026-12-19T08:56:16.552Z",
+    "last_save_at": "2026-12-19T08:58:09.080Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,14 +213,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:bc6ac53650e9d137c6171be5d6665f323e15aa9ee472e98f304031e67cbf8ba3",
+    "source_fingerprint": "sha256:72c3d474fb87084bb2833ef70abb9ae60a7b16826a633db742256fc686a32997",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "c2cfa32b8c95288e509691bedd4357f3595e241fdfd38366aaa7105f4ace2c0d",
       "plan.md": "78430cb2196af73f68f69a8f18a923b183cefd33df2ab02f5143dbf4f2fe35e2",
       "tasks.md": "c36aa48d07f568927924973782888c98d28829182a19f09c0eef2c3e755003e1",
       "decision-record.md": "87307fc67c38c99a95ba2bba040a774067e161e440980eed7eb64ba3f5dd58a1",
-      "implementation-summary.md": "659e0ea6b9f4b6782e3905ad81fd8dbc80b5859d4a51959c9672bca7ba00408b"
+      "implementation-summary.md": "e3d18acfa0d9fc020bddc3155a228394f688b7ba2ced14da7622a801d0008faa"
     },
     "last_active_child_id": null,
     "last_active_at": null
