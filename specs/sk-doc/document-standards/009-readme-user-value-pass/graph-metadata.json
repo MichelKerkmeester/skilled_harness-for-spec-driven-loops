@@ -35,7 +35,7 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,11 +44,11 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
+      ".skilled/hooks/README.md",
+      ".skilled/skills/sk-doc/sk-create-readme/assets/hook-readme-template.md",
       "scratch/targets-and-approach.md",
       ".skilled/skills/system-deep-loop/deep-loop/README.md",
-      ".skilled/skills/sk-doc/sk-create-readme/assets/hook-readme-template.md",
       ".skilled/skills/local-webflow/README.md",
-      ".skilled/hooks/README.md",
       ".skilled/skills/sk-code/README.md",
       ".skilled/skills/sk-doc/README.md",
       ".skilled/skills/sk-design/README.md",
@@ -102,21 +102,21 @@
         "source": "derived"
       },
       {
-        "name": "targets-and-approach.md",
-        "kind": "doc",
-        "path": "scratch/targets-and-approach.md",
-        "source": "derived"
-      },
-      {
         "name": "README.md",
         "kind": "doc",
-        "path": ".skilled/skills/system-deep-loop/deep-loop/README.md",
+        "path": ".skilled/hooks/README.md",
         "source": "derived"
       },
       {
         "name": "hook-readme-template.md",
         "kind": "doc",
         "path": ".skilled/skills/sk-doc/sk-create-readme/assets/hook-readme-template.md",
+        "source": "derived"
+      },
+      {
+        "name": "targets-and-approach.md",
+        "kind": "doc",
+        "path": "scratch/targets-and-approach.md",
         "source": "derived"
       },
       {
@@ -127,12 +127,6 @@
       },
       {
         "name": "Status Draft",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -151,6 +145,12 @@
       },
       {
         "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -206,7 +206,7 @@
     ],
     "causal_summary": "Readers who open a hook, parent hub, mode or runtime README often meet internals before learning what the tool does for them or when to reach for it, and every one of the 27 hook README rows in the score file reports 0 value lines in the opening",
     "created_at": "2026-12-19T08:56:23Z",
-    "last_save_at": "2026-12-19T09:09:48.734Z",
+    "last_save_at": "2026-12-19T09:33:35.736Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,14 +218,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8968dd9e17f7e8aab04a240649e96462d2cf156085e85d140adb707409428c8d",
+    "source_fingerprint": "sha256:90fbae9211f9f537debb0ff77a6abe470485c88726353fa6551bb91b04390d15",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "85bbd7303b98fa9f8868e7472e9dcf62693a31fff499495f3a1e8d432cbae448",
+      "spec.md": "c09430addc9387e49f2e0f052d8ea801abffb2287f76288ae0b28ac042da84e3",
       "plan.md": "5d611534160467a9b8caa0a3b1c4f338fb38f4047395b991177150b09497eed1",
-      "tasks.md": "2665c8f18fbb3b09314fcce9c090ee767b1927279a2c6bbc0430c09ceb0c22ce",
-      "decision-record.md": "d06c7c60fca38a4580eacc35cd959554fb7cc92c96c4433cc18d8de430f21478",
-      "implementation-summary.md": "5e78edcc75bbba6fba19a8146f2e449bd3285cf440573f5a58ed0e58e8c62f32"
+      "tasks.md": "56cb3ef283fadd6afd954c89a9020aa56c3fe922f055707c6629c2a7aeeabefd",
+      "decision-record.md": "1f133df55e131b853373d1ca900263ddf1e196a69a70621998369036bd08b6cc",
+      "implementation-summary.md": "c94528d3b36cc675329238b16dc153b6e56816617e476bd4c6c216f143cbcab0"
     },
     "last_active_child_id": null,
     "last_active_at": null

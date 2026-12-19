@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "009-readme-user-value-pass"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -56,11 +56,11 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 <!-- FILL: Write one command-checkable criterion per line. GOOD: `--keep 3` leaves 3 archives in `logs/archive` and exits 0. WEAK: The work is done. -->
 
-- [ ] Every listed target README opens with a user-value paragraph and `validate_document.py` prints `VALID` for it
-- [ ] Every listed broken reference resolves from its owning README
-- [ ] `hvr_scan.py` prints `hard blockers: 0` and a ceiling of at least 85 for every target README, including `mcp-bladebro` and `deep-review`
-- [ ] `structure-check.py` prints `headings same: True` and `anchors same: True` for every modified README
-- [ ] The hook README template overview opens with user value before any core file or switch name
+- [x] Every listed target README opens with a user-value paragraph and `validate_document.py` prints `VALID` for it
+- [x] Every listed broken reference resolves from its owning README
+- [x] `hvr_scan.py` prints `hard blockers: 0` and a ceiling of at least 85 for every target README, including `mcp-bladebro` and `deep-review`
+- [x] `structure-check.py` prints `headings same: True` and `anchors same: True` for every modified README
+- [x] The hook README template overview opens with user value before any core file or switch name
 <!-- /ANCHOR:completion -->
 
 ---
