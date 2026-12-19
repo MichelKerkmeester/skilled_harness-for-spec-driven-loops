@@ -47,7 +47,10 @@ const SPEC_FOLDER_SUFFIX = ' (carried from the handoff; Gate 3 answered in the s
 const SPEC_FOLDER_SKIP_SUFFIX = ' (Gate 3 answered D, Skip, in the sending session)';
 // Seeds printed by the first printers carry an unbalanced suffix; they still parse.
 const SPEC_FOLDER_SKIP_SUFFIX_LEGACY = ' (Gate 3 answered D) Skip in the sending session)';
-const CLAIM_SEED_PREFIX = '[session-handover] claim and continue handoff ';
+// Every seed and nudge the loop types into a session starts with this tag, so one check on it
+// tells hook-written text from the operator's own words.
+const SEED_TAG = '[session-handover]';
+const CLAIM_SEED_PREFIX = `${SEED_TAG} claim and continue handoff `;
 const GOAL_FILENAME = 'goal.md';
 // Runtimes whose goal record names the packet the session is bound to; the lookup differs
 // only in how the record is keyed.
@@ -1702,8 +1705,9 @@ async function resolveOperatorInstruction({
   if (hops > 0) return carriedOperatorInstruction({ handoffPath, sessionId });
   const captured = await captureOperatorInstruction({ runtime, sessionId, cwd, env });
   // A loop started from a printed claim command counts no hops, yet its first message is the
-  // claim seed, so the instruction is the one the claimed note carried, not the seed.
-  if (captured.startsWith(CLAIM_SEED_PREFIX)) {
+  // claim seed or a nudge the hook typed, so the instruction is the one the claimed note
+  // carried, not that hook text.
+  if (captured.startsWith(SEED_TAG)) {
     return carriedOperatorInstruction({ handoffPath, sessionId });
   }
   return captured;
@@ -3031,6 +3035,7 @@ module.exports = {
   PROCESS_TABLE_TIMEOUT_MS,
   DEFAULT_MAX_HOPS,
   DEFAULT_MAX_AGE_MIN,
+  SEED_TAG,
   SPEC_FOLDER_MARKER,
   SPEC_FOLDER_SUFFIX,
   SPEC_FOLDER_SKIP_SUFFIX,

@@ -16,7 +16,7 @@ const hookFlags = require('../../shared/hook-flags.cjs');
 // 2. CONSTANTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-const SEED_PREFIX = '[session-handover]';
+const SEED_PREFIX = core.SEED_TAG;
 const SPEC_FOLDER_GUIDANCE = '   spec_folder is a repo-relative '
   + 'packet path, "none" for Gate 3 D) Skip, or empty if unanswered.';
 // A Goal that each session writes from memory drifts a little on every hop, so the note

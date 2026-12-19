@@ -3679,6 +3679,49 @@ test('a loop started from a claim command takes the instruction off the claimed 
   assert.equal(resolved, HOP0_INSTRUCTION);
 });
 
+test('a loop whose first turn is a nudge takes the claimed note\'s instruction, not the nudge', async (t) => {
+  const sandbox = createSandbox(t);
+  const earlier = writeHandoff(sandbox, { sessionId: 'hop0-session-00000001' });
+  relaunchCore.recordOperatorInstruction(earlier, HOP0_INSTRUCTION);
+  claimHandoff(earlier, { sessionId: SESSION_ID });
+  const env = writeSessionLog(
+    sandbox,
+    SESSION_ID,
+    '[session-handover] Context is about 82% full. Write a handoff note now.',
+  );
+
+  const resolved = await relaunchCore.resolveOperatorInstruction({
+    hops: 0,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath: writeHandoff(sandbox, { sessionId: SESSION_ID }),
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  assert.equal(resolved, HOP0_INSTRUCTION);
+});
+
+test('a nudge first turn with no claimed note stores nothing', async (t) => {
+  const sandbox = createSandbox(t);
+  const env = writeSessionLog(
+    sandbox,
+    SESSION_ID,
+    '[session-handover] Context is about 82% full.',
+  );
+
+  const resolved = await relaunchCore.resolveOperatorInstruction({
+    hops: 0,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath: writeHandoff(sandbox, { sessionId: SESSION_ID }),
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  assert.equal(resolved, '');
+});
+
 test('a hop with no claimed note carries nothing rather than guessing', async (t) => {
   const sandbox = createSandbox(t);
   const env = writeSessionLog(sandbox, SESSION_ID, 'a claim seed the note never carried');
