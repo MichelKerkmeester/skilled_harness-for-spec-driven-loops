@@ -1,0 +1,13 @@
+ITEM fix-pty-flake independent=yes covers=yes fails_on_wrong=yes
+ITEM fix-bots-column independent=yes covers=yes fails_on_wrong=yes
+ITEM fix-indents independent=yes covers=yes fails_on_wrong=yes
+ITEM fix-date-forms independent=yes covers=yes fails_on_wrong=yes
+ITEM fix-transcript-chrome independent=yes covers=yes fails_on_wrong=yes
+ITEM fix-run-detail-fullscreen independent=yes covers=yes fails_on_wrong=yes
+ITEM fix-preview-delivery independent=yes covers=yes fails_on_wrong=yes
+ITEM fix-done-tab-glyph independent=yes covers=yes fails_on_wrong=yes
+ITEM fix-panel-order independent=yes covers=yes fails_on_wrong=yes
+ITEM code-review independent=yes covers=yes fails_on_wrong=yes
+ITEM diff-list independent=yes covers=yes fails_on_wrong=yes
+ITEM retake independent=yes covers=yes fails_on_wrong=yes
+ITEM closeout independent=yes covers=yes fails_on_wrong=yes
