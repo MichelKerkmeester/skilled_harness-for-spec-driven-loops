@@ -326,6 +326,11 @@ export interface RunBotInput {
    * no pull request, because another machine may now be doing the same work.
    */
   fencedSignal?: AbortSignal;
+  /**
+   * The gateway ledger a routed run draws on. The bridge sets it to the ready run's key, so every
+   * host that runs the same ready run counts its spend against one cap.
+   */
+  ledgerKey?: string;
   /** Replaces sk-git's worktree numbering script; only tests point it at a stub. */
   namingScript?: string;
   /** Replaces the real delivery channel senders; tests always pass stubs. */
@@ -715,7 +720,11 @@ function enqueueFenceWrite(fence: SharedLeaseFence, path: string, value: unknown
 
 /**
  * Write a lease side file, and in shared mode send the same snapshot through the fenced
- * service write first. A refused fence answers false so the run closes lease-fenced.
+ * service write first.
+ *
+ * @returns `'written'` once the snapshot is stored, `'fenced'` when the service refused the
+ * fence so the run closes lease-fenced, or `{ failed, detail }` when the service could not take
+ * the write, in which case the local file is left unwritten too.
  */
 async function writeRunStateFile(
   fence: SharedLeaseFence | null,
@@ -2516,6 +2525,12 @@ async function runSeeded(
         settleUnusedTree(seed, tree, true, context.checkoutRoot, env);
         return await closeLeaseFenced(context.stateRoot, seed, nonce);
       }
+      // Neither the service nor the local side file names the tree after a failed write, so a host
+      // that reclaims the lease could not settle it: the run stops here as the first write does.
+      if (resumedSideWrite !== 'written') {
+        settleUnusedTree(seed, tree, true, context.checkoutRoot, env);
+        return await refusalRecord(context.stateRoot, seed, 'state-service-unavailable', `${resumedSideWrite.failed}${resumedSideWrite.detail !== null ? `: ${resumedSideWrite.detail}` : ''}`, null, nonce);
+      }
       observe(seed, 'worktree', 'running', { branch: tree.branch, resumed: true });
     } else if (wantsTree) {
       const postureSource = definition.posture.isolation !== null ? 'definition' : 'repository-default';
@@ -2555,6 +2570,10 @@ async function runSeeded(
       if (treeSideWrite === 'fenced') {
         settleUnusedTree(seed, tree, false, context.checkoutRoot, env);
         return await closeLeaseFenced(context.stateRoot, seed, nonce);
+      }
+      if (treeSideWrite !== 'written') {
+        settleUnusedTree(seed, tree, false, context.checkoutRoot, env);
+        return await refusalRecord(context.stateRoot, seed, 'state-service-unavailable', `${treeSideWrite.failed}${treeSideWrite.detail !== null ? `: ${treeSideWrite.detail}` : ''}`, null, nonce);
       }
       observe(seed, 'worktree', 'running', { branch: tree.branch, setup_ms: tree.setupMs });
     }
@@ -2802,6 +2821,7 @@ async function runSeeded(
                 identity: context.identity,
                 requestId: request.kind === 'queued' || request.kind === 'resume' ? request.requestId : null,
                 resumedRunId: resumeItem?.runId ?? null,
+                ...(input.ledgerKey !== undefined ? { ledgerKey: input.ledgerKey } : {}),
                 maxCostUsd: definition.budget.maxCostUsd ?? null,
                 model: typeof definition.runtime.model === 'string' ? definition.runtime.model : null,
               },
@@ -3506,8 +3526,10 @@ async function runSeeded(
         const usd = runCost !== null && runCost !== undefined && runCost.costUsd !== null && (basis === 'metered' || basis === 'gateway') ? runCost.costUsd : null;
         const add = usd !== null ? { host: hostName, runId, at: seed.dispatchedAt, usd } : null;
         const next = nextSharedSpend(entries, add, definition.budget.windowHours ?? DEFAULT_WINDOW_HOURS, new Date());
-        // A write the service refuses leaves this run's entry out; the window this host sums still holds it locally.
-        await enqueueFenceWrite(sharedFence, SHARED_SPEND_PATH, { schemaVersion: 1, entries: next });
+        // A refused write leaves this run's spend out of the list the other hosts read, so they would
+        // undercount it: the window pauses closed, as it does when the list cannot be read.
+        const wrote = await enqueueFenceWrite(sharedFence, SHARED_SPEND_PATH, { schemaVersion: 1, entries: next });
+        if (!wrote.ok) otherHosts = null;
       }
     }
     const spendWindow = evaluateSpendWindow({

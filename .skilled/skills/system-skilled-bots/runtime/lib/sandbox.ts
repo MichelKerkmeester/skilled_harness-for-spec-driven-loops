@@ -408,8 +408,9 @@ function hostHead(cwd: string, env: NodeJS.ProcessEnv): { ok: true; baseCommit: 
 /**
  * Bring a sandbox's commits onto the host, only as a fast-forward of the commit the run started
  * from. The sandbox is untrusted, so a returned history that rewrote or replaced that commit, a
- * ref that is not the tip the sandbox reported, or a host that moved while the run worked leaves
- * the host untouched, and a merge that would overwrite local edits is refused by git itself.
+ * ref that is not the tip the sandbox reported, or a host that moved or switched branch while the
+ * run worked leaves the host untouched, and a merge that would overwrite local edits is refused by
+ * git itself.
  */
 function applyHostBundle(
   cwd: string,
@@ -420,6 +421,19 @@ function applyHostBundle(
   const current = hostGit(cwd, ['rev-parse', '--verify', 'HEAD^{commit}'], env);
   if (current.status !== 0 || current.stdout.trim() !== expected.baseCommit) {
     return { ok: false, detail: `sandbox commit apply refused: the host moved from ${expected.baseCommit} while the run worked` };
+  }
+  const named = hostGit(cwd, ['symbolic-ref', '--quiet', '--short', 'HEAD'], env);
+  const currentBranch = named.status === 0 ? named.stdout.trim() : null;
+  const branchMatches =
+    named.status === 0
+      ? currentBranch === expected.branch
+      : named.status === 1
+        ? expected.branch === null
+        : false;
+  if (!branchMatches) {
+    const currentLabel = named.status === 0 ? (currentBranch as string) : 'a detached HEAD';
+    const expectedLabel = expected.branch ?? 'a detached HEAD';
+    return { ok: false, detail: `sandbox commit apply refused: the host is on ${currentLabel} but the run started on ${expectedLabel}` };
   }
   const ref = expected.branch !== null ? `refs/heads/${expected.branch}` : 'HEAD';
   const fetched = hostGit(cwd, ['fetch', '--quiet', bundlePath, ref], env);

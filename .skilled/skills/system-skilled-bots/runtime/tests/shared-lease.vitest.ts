@@ -7,8 +7,8 @@
 // a stale holder's write is refused, and the local pid lease stays the default.
 // Every service runs in-process on loopback over temp SQLite files.
 
-import { spawn } from 'node:child_process';
-import { readFileSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { readFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { createServer as createHttpServer, type Server as HttpServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
@@ -18,11 +18,13 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SharedLeaseClient, startSharedLeaseRenewal } from '../lib/shared-lease.js';
+import { readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { readRunRecord } from '../lib/run-record.js';
+import { readSpendWindowState } from '../lib/spend-window.js';
 import { leaseKey, runBot } from '../lib/runner.js';
 import { hostFile, identityStatePaths, readHost, readHostResult, setHostRole, writeHost } from '../lib/state-root.js';
 import { createStateService, SHARED_LEASE_TERM_MS } from '../state-service/server.js';
-import { approveBots, botWorld, IDENTITY, stubRunCount } from './runner-support.js';
+import { approveBots, botWorld, IDENTITY, stubRunCount, writeBot } from './runner-support.js';
 import { repetitions, stressIt } from './stress-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
@@ -73,6 +75,51 @@ async function startService(options: StateServiceOptions): Promise<StateService>
   await service.start();
   services.push(service);
   return service;
+}
+
+interface ReadyClaimBody {
+  run: { id: string };
+  lease: { key: string; token: number; host: string };
+  spentUsd: number;
+}
+
+async function postServiceJson(
+  url: string,
+  token: string,
+  path: string,
+  body: Record<string, unknown>,
+): Promise<{ status: number; payload: Record<string, unknown> }> {
+  const response = await fetch(`${url}${path}`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return { status: response.status, payload: (await response.json()) as Record<string, unknown> };
+}
+
+async function enqueueManualReadyRun(url: string, token: string): Promise<string> {
+  const response = await postServiceJson(url, token, '/v1/ready', {
+    identity: IDENTITY,
+    botId: 'manual-ok',
+    specFolder: null,
+    request: { kind: 'manual' },
+    runOn: 'any',
+  });
+  expect(response.status).toBe(200);
+  return (response.payload.ready as { id: string }).id;
+}
+
+async function claimReadyRun(url: string, token: string): Promise<ReadyClaimBody> {
+  const response = await postServiceJson(url, token, '/v1/ready/claim', { identity: IDENTITY, waitMs: 0 });
+  expect(response.status).toBe(200);
+  const claim = response.payload.claim as ReadyClaimBody | null;
+  if (claim === null) throw new Error('expected a ready run claim');
+  return claim;
+}
+
+async function renewLease(url: string, token: string, body: Record<string, unknown>): Promise<number> {
+  const response = await postServiceJson(url, token, '/v1/renew', body);
+  return response.status;
 }
 
 function clientsFor(url: string): { a: SharedLeaseClient; b: SharedLeaseClient } {
@@ -164,6 +211,96 @@ describe('shared lease schema and service', () => {
     const payload = (await response.json()) as { lease: { acquiredAt: string; expiresAt: string } };
     expect(Date.parse(payload.lease.acquiredAt)).toBe(start);
     expect(Date.parse(payload.lease.expiresAt)).toBe(start + SHARED_LEASE_TERM_MS);
+  });
+});
+
+describe('ready run reported spend', () => {
+  it('starts at 0 and hands the highest reported spend to the next host that claims the run', async () => {
+    const clock = fakeClock();
+    const service = await startService({
+      databasePath: join(tempDir('bots-spend-'), 'state.sqlite'),
+      hosts: HOSTS,
+      now: clock.now,
+    });
+    const readyId = await enqueueManualReadyRun(service.url, 'tok-a');
+    const first = await claimReadyRun(service.url, 'tok-a');
+    expect(first.run.id).toBe(readyId);
+    expect(first.spentUsd).toBe(0);
+
+    expect(await renewLease(service.url, 'tok-a', { key: first.lease.key, token: first.lease.token, spentUsd: 0.008 })).toBe(200);
+    clock.advance(SHARED_LEASE_TERM_MS + 1);
+    const second = await claimReadyRun(service.url, 'tok-b');
+    expect(second.run.id).toBe(readyId);
+    expect(second.spentUsd).toBe(0.008);
+  });
+
+  it('keeps the highest reported spend across lower, negative, non-numeric and absent renewal fields', async () => {
+    const clock = fakeClock();
+    const service = await startService({
+      databasePath: join(tempDir('bots-spend-keep-'), 'state.sqlite'),
+      hosts: HOSTS,
+      now: clock.now,
+    });
+    await enqueueManualReadyRun(service.url, 'tok-a');
+    const first = await claimReadyRun(service.url, 'tok-a');
+    expect(await renewLease(service.url, 'tok-a', { key: first.lease.key, token: first.lease.token, spentUsd: 0.008 })).toBe(200);
+    expect(await renewLease(service.url, 'tok-a', { key: first.lease.key, token: first.lease.token, spentUsd: 0.003 })).toBe(200);
+    expect(await renewLease(service.url, 'tok-a', { key: first.lease.key, token: first.lease.token, spentUsd: -1 })).toBe(200);
+    expect(await renewLease(service.url, 'tok-a', { key: first.lease.key, token: first.lease.token, spentUsd: '0.5' })).toBe(200);
+    expect(await renewLease(service.url, 'tok-a', { key: first.lease.key, token: first.lease.token })).toBe(200);
+
+    clock.advance(SHARED_LEASE_TERM_MS + 1);
+    const second = await claimReadyRun(service.url, 'tok-b');
+    expect(second.spentUsd).toBe(0.008);
+  });
+
+  it('stores nothing from a fenced renewal', async () => {
+    const clock = fakeClock();
+    const service = await startService({
+      databasePath: join(tempDir('bots-spend-fenced-'), 'state.sqlite'),
+      hosts: HOSTS,
+      now: clock.now,
+    });
+    await enqueueManualReadyRun(service.url, 'tok-a');
+    const first = await claimReadyRun(service.url, 'tok-a');
+    expect(await renewLease(service.url, 'tok-a', { key: first.lease.key, token: first.lease.token + 1, spentUsd: 0.004 })).toBe(409);
+
+    clock.advance(SHARED_LEASE_TERM_MS + 1);
+    const second = await claimReadyRun(service.url, 'tok-b');
+    expect(second.spentUsd).toBe(0);
+  });
+
+  it('migrates an old ready_runs table without spent_usd and claims it at 0', async () => {
+    const dbPath = join(tempDir('bots-spend-legacy-'), 'state.sqlite');
+    const legacy = new Database(dbPath);
+    try {
+      legacy.exec(`
+        CREATE TABLE IF NOT EXISTS ready_runs (
+          id TEXT PRIMARY KEY,
+          identity TEXT NOT NULL,
+          bot_id TEXT NOT NULL,
+          spec_folder TEXT,
+          request_json TEXT NOT NULL,
+          run_on TEXT NOT NULL,
+          enqueued_at INTEGER NOT NULL,
+          state TEXT NOT NULL,
+          claimed_by TEXT,
+          claimed_at INTEGER,
+          claim_token INTEGER,
+          report_json TEXT,
+          reported_at INTEGER
+        );
+        INSERT INTO ready_runs (id, identity, bot_id, spec_folder, request_json, run_on, enqueued_at, state)
+        VALUES ('rr-legacy', '${IDENTITY}', 'manual-ok', NULL, '{"kind":"manual"}', 'any', 1700000000000, 'ready');
+      `);
+    } finally {
+      legacy.close();
+    }
+
+    const service = await startService({ databasePath: dbPath, hosts: HOSTS });
+    const claim = await claimReadyRun(service.url, 'tok-a');
+    expect(claim.run.id).toBe('rr-legacy');
+    expect(claim.spentUsd).toBe(0);
   });
 });
 
@@ -672,5 +809,141 @@ describe('runner state mode', () => {
     } finally {
       if (cli.exitCode === null && cli.signalCode === null) cli.kill('SIGKILL');
     }
+  }, 60_000);
+});
+
+describe('shared-mode run-state writes the service cannot take', () => {
+  // A proxy in front of the real service answers 503 to the fenced writes the test picks, so the
+  // runner sees the service fail at one exact write and passes every other request through.
+  async function refusingProxy(serviceUrl: string, refuse: (path: string, seen: number) => boolean): Promise<{ url: string; refused: () => number }> {
+    let refused = 0;
+    const seenByPath = new Map<string, number>();
+    const proxy = createHttpServer((req, res) => {
+      void (async () => {
+        const body = await new Promise<Buffer>((resolve, reject) => {
+          const chunks: Buffer[] = [];
+          req.on('data', (chunk: Buffer) => chunks.push(chunk));
+          req.on('end', () => resolve(Buffer.concat(chunks)));
+          req.on('error', reject);
+        });
+        const url = req.url ?? '/';
+        if (req.method === 'POST' && url === '/v1/write') {
+          let path = '';
+          try {
+            path = String((JSON.parse(body.toString('utf8')) as { path?: unknown }).path ?? '');
+          } catch {
+            path = '';
+          }
+          const seen = (seenByPath.get(path) ?? 0) + 1;
+          seenByPath.set(path, seen);
+          if (refuse(path, seen)) {
+            refused += 1;
+            res.writeHead(503, { 'content-type': 'application/json' });
+            res.end(JSON.stringify({ error: 'service-unavailable', detail: 'the proxy refuses this write' }));
+            return;
+          }
+        }
+        const headers: Record<string, string> = {};
+        for (const name of ['authorization', 'content-type', 'accept'] as const) {
+          const value = req.headers[name];
+          if (typeof value === 'string') headers[name] = value;
+        }
+        const upstream = await fetch(`${serviceUrl}${url}`, {
+          method: req.method ?? 'GET',
+          headers,
+          ...(body.length > 0 ? { body: body.toString('utf8') } : {}),
+        });
+        res.writeHead(upstream.status, { 'content-type': upstream.headers.get('content-type') ?? 'application/json' });
+        res.end(await upstream.text());
+      })().catch(() => {
+        if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: 'proxy-upstream-failed' }));
+      });
+    });
+    await new Promise<void>((resolve, reject) => {
+      proxy.once('error', reject);
+      proxy.listen(0, '127.0.0.1', () => resolve());
+    });
+    proxies.push(proxy);
+    const address = proxy.address();
+    if (address === null || typeof address === 'string') throw new Error('proxy has no port');
+    return { url: `http://127.0.0.1:${address.port}`, refused: () => refused };
+  }
+
+  it('refuses a run state-service-unavailable and removes its tree when the write naming the new tree fails', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-tree-write-'), 'state.sqlite'), hosts: HOSTS });
+    // The first side write names no tree and passes; the second one names the new tree and fails.
+    const proxy = await refusingProxy(service.url, (path, seen) => path === 'lease-side.json' && seen === 2);
+    const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
+    approveBots(world);
+    writeHost(world.stateRoot, { name: 'host-a', role: 'active', state: { mode: 'shared', url: proxy.url, token: 'tok-a' } });
+
+    const outcome = await runBot(world.input('worktree-posture', { senders: {} }));
+    expect(outcome).toMatchObject({ kind: 'refused', cause: 'state-service-unavailable' });
+    expect(proxy.refused()).toBe(1);
+    expect(stubRunCount(world)).toBe(0);
+    const read = readRunRecord(world.stateRoot, IDENTITY, outcome.runId as string);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.record.evidence.worktree).toMatchObject({ disposition: 'removed' });
+    expect(existsSync(read.value.record.evidence.worktreePath as string)).toBe(false);
+  }, 60_000);
+
+  it('refuses a resumed run state-service-unavailable when the write naming the parked tree fails', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-resume-write-'), 'state.sqlite'), hosts: HOSTS });
+    // Writes pass until the resume starts. Then its first side write names no tree and passes, and
+    // the second one names the parked tree and fails.
+    let armed = false;
+    let sinceArmed = 0;
+    const proxy = await refusingProxy(service.url, (path) => path === 'lease-side.json' && armed && ++sinceArmed === 2);
+    const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
+    writeBot(world, 'park-edit', '---\nid: park-edit\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: worktree\n---\nEdit the notes and ask before keeping them.\nSTUB:park-edit=parked.md\n');
+    approveBots(world);
+    writeHost(world.stateRoot, { name: 'host-a', role: 'active', state: { mode: 'shared', url: proxy.url, token: 'tok-a' } });
+
+    const parked = await runBot(world.input('park-edit', { senders: {} }));
+    if (parked.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${JSON.stringify(parked)}`);
+    const item = readNeedsYouItem(world.stateRoot, IDENTITY, parked.itemId);
+    if (!item.ok) throw new Error(item.reason);
+    const answeredAt = new Date().toISOString();
+    const grants = item.value.grants ?? null;
+    writeNeedsYouItem(world.stateRoot, {
+      ...item.value,
+      answer: { text: 'keep it', answeredAt, by: 'ada', scope: 'once' },
+      grants: grants === null ? null : { ...grants, scope: 'once', grantedBy: 'ada', grantedAt: answeredAt },
+    });
+    const parkedRecord = readRunRecord(world.stateRoot, IDENTITY, parked.runId);
+    if (!parkedRecord.ok) throw new Error(parkedRecord.reason);
+    const tree = parkedRecord.value.record.evidence.worktreePath as string;
+    const runsBefore = stubRunCount(world);
+
+    armed = true;
+    const resumed = await runBot(world.input('park-edit', { senders: {}, request: { kind: 'resume', requestId: 'rq-resume', itemId: parked.itemId } }));
+    expect(resumed).toMatchObject({ kind: 'refused', cause: 'state-service-unavailable' });
+    expect(proxy.refused()).toBe(1);
+    expect(stubRunCount(world)).toBe(runsBefore);
+    const read = readRunRecord(world.stateRoot, IDENTITY, resumed.runId as string);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.record.evidence.worktreePath).toBe(tree);
+  }, 90_000);
+
+  it('pauses a windowed bot closed when the service refuses its shared spend write', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-spend-write-'), 'state.sqlite'), hosts: HOSTS });
+    const proxy = await refusingProxy(service.url, (path) => path === 'spend-window.json');
+    const world = botWorld();
+    mkdirSync(join(world.checkoutRoot, 'bots', 'spender'), { recursive: true });
+    writeFileSync(
+      join(world.checkoutRoot, 'bots', 'spender', 'BOT.md'),
+      ['---', 'id: spender', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', 'budget: {maxWindowCostUsd: 1, windowHours: 24}', '---', 'Tidy the notes.', ''].join('\n'),
+    );
+    const git = (args: string[]) => execFileSync('git', ['-C', world.checkoutRoot, '-c', 'user.email=bots-test@example.invalid', '-c', 'user.name=bots test', ...args], { stdio: 'ignore' });
+    git(['add', '-A']);
+    git(['commit', '-q', '--no-verify', '-m', 'add spender']);
+    approveBots(world);
+    writeHost(world.stateRoot, { name: 'host-a', role: 'active', state: { mode: 'shared', url: proxy.url, token: 'tok-a' } });
+
+    const outcome = await runBot(world.input('spender', { senders: {} }));
+    expect(outcome.kind).toBe('completed');
+    expect(proxy.refused()).toBeGreaterThanOrEqual(1);
+    expect(readSpendWindowState(world.stateRoot, IDENTITY, 'spender').state.pausedAt).not.toBeNull();
   }, 60_000);
 });

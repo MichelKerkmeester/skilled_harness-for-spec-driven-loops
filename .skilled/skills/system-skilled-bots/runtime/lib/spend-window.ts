@@ -22,7 +22,7 @@ import { chmodSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
-import { readGatewaySpend } from './gateway.js';
+import { latestSpendOwner, readGatewaySpend } from './gateway.js';
 import { listNeedsYouItems } from './needs-you.js';
 import { raiseFailureNotice } from './routine-state.js';
 import { costSourceBasis } from './run-cost.js';
@@ -327,7 +327,7 @@ export function windowSpend(input: WindowSpendInput): Result<number> {
   if (!records.ok) return records;
   let total = records.value.total;
 
-  const ledger = readGatewaySpend(input.stateRoot, input.identity, ({ requestId, runId, runIds }) => {
+  const ledger = readGatewaySpend(input.stateRoot, input.identity, ({ requestId, runId, readyId, runIds }) => {
     if (requestId !== null) {
       const byRequestOwner = records.value.byRequest.get(requestId);
       if (byRequestOwner !== undefined) return byRequestOwner;
@@ -336,6 +336,7 @@ export function windowSpend(input: WindowSpendInput): Result<number> {
         if (byRunOwner !== undefined) return byRunOwner;
       }
     }
+    if (readyId !== null) return latestSpendOwner(runIds, (id) => records.value.byRun.get(id));
     if (runId !== null) return records.value.byRun.get(runId) ?? null;
     return null;
   });
@@ -344,7 +345,7 @@ export function windowSpend(input: WindowSpendInput): Result<number> {
   const seen = new Set<string>();
   for (const entry of ledger.value) {
     if (entry.botId !== input.botId) continue;
-    const key = entry.requestId !== null ? `request:${entry.requestId}` : `run:${entry.runId}`;
+    const key = entry.readyId !== null ? `ready:${entry.readyId}` : entry.requestId !== null ? `request:${entry.requestId}` : `run:${entry.runId}`;
     if (seen.has(key)) continue;
     seen.add(key);
     if (!inWindow(entry.at)) continue;

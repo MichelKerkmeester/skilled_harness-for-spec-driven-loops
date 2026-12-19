@@ -179,6 +179,8 @@ export interface RunSpend {
 export interface SpendLedger {
   key: string;
   spentUsd: number;
+  /** Spend another host made on the same ready run, raised into this ledger before the run started; counted against the cap but not reported as this host's spend. */
+  carriedUsd?: number;
   runs: Record<string, RunSpend>;
   /** The holds the calls in flight have on the cap, keyed by one random id per call. */
   inflight: Record<string, InflightCall>;
@@ -203,6 +205,8 @@ export interface GatewayRoute {
   requestId: string | null;
   /** The parked run a resume continues, so the resume draws on that run's ledger; null for any other run. */
   resumedRunId: string | null;
+  /** Names the ledger a run draws on directly; a bridged run passes `ready-<readyId>` so every host that runs the same ready run shares one key. */
+  ledgerKey?: string | null;
   /** The declared spend cap in US dollars; null when the bot declares none. */
   maxCostUsd: number | null;
   /** The model the bot pins; null when it pins none. */
@@ -382,12 +386,18 @@ function emptySpend(): RunSpend {
 }
 
 /**
- * The ledger a run draws on. A resume draws on the ledger of the run it continues, found
- * through the run index, so a resumed request keeps its spend. Any other run of a request
- * draws on the request's ledger, which a retry and a recovery share because they keep the
- * request id. A run with no request draws on a ledger of its own, keyed by its run id.
+ * The ledger a run draws on. An explicit safe ledger key wins over every other source, so a
+ * bridged run can draw directly on the ledger its ready run shares across hosts. Otherwise a
+ * resume draws on the ledger of the run it continues, found through the run index, so a resumed
+ * request keeps its spend. Any other run of a request draws on the request's ledger, which a
+ * retry and a recovery share because they keep the request id. A run with no request draws on a
+ * ledger of its own, keyed by its run id.
  */
-export function ledgerKeyFor(paths: GatewayPaths, input: { requestId: string | null; resumedRunId: string | null; runId: string }): string {
+export function ledgerKeyFor(
+  paths: GatewayPaths,
+  input: { requestId: string | null; resumedRunId: string | null; runId: string; ledgerKey?: string | null },
+): string {
+  if (typeof input.ledgerKey === 'string' && input.ledgerKey !== '' && isSafeSegment(input.ledgerKey)) return input.ledgerKey;
   if (input.resumedRunId !== null && isSafeSegment(input.resumedRunId)) {
     const parked = readJson(join(paths.runs, `${input.resumedRunId}.json`));
     if (isObject(parked) && typeof parked.ledgerKey === 'string' && isSafeSegment(parked.ledgerKey)) return parked.ledgerKey;
@@ -420,10 +430,12 @@ export interface GatewaySpendOwner {
 export interface GatewaySpendKey {
   requestId: string | null;
   runId: string | null;
+  /** The ready run a bridged run's ledger is keyed by; null otherwise. */
+  readyId: string | null;
   runIds: readonly string[];
 }
 
-/** One request's or direct run's settled spend from the gateway ledger. */
+/** One request's, direct run's or ready run's settled spend from the gateway ledger. */
 export interface GatewaySpendEntry {
   /** The bot that dispatched the request or direct run; null when no run record names one. */
   botId: string | null;
@@ -431,6 +443,8 @@ export interface GatewaySpendEntry {
   requestId: string | null;
   /** The run the ledger is keyed by for a direct or scheduled run; null for a request ledger. */
   runId: string | null;
+  /** The ready run a bridged run's ledger is keyed by; null otherwise. */
+  readyId: string | null;
   /** The ledger's total settled spend in US dollars. */
   usd: number;
   /** The owning run's dispatch instant, or the ledger's last update instant when no run record names one. */
@@ -477,8 +491,27 @@ function defaultSpendOwnerLookup(stateRoot: string, identity: string): (key: Gat
       }
     }
     if (key.runId !== null) return byRun?.get(key.runId) ?? null;
+    if (key.readyId !== null) return latestSpendOwner(key.runIds, (runId) => byRun?.get(runId));
     return null;
   };
+}
+
+/**
+ * The owner of a ready-run ledger is its latest local attempt, so a ready run that ran more than
+ * once on this host is placed in the window at its most recent dispatch. Placing it at the
+ * earliest attempt would drop the whole ledger once that attempt aged out of the window.
+ */
+export function latestSpendOwner(
+  runIds: readonly string[],
+  lookup: (runId: string) => GatewaySpendOwner | undefined,
+): GatewaySpendOwner | null {
+  let latest: GatewaySpendOwner | null = null;
+  for (const runId of runIds) {
+    const found = lookup(runId);
+    if (found === undefined) continue;
+    if (latest === null || Date.parse(found.at) >= Date.parse(latest.at)) latest = found;
+  }
+  return latest;
 }
 
 /**
@@ -531,17 +564,22 @@ export function readGatewaySpend(
     }
     let requestId: string | null = null;
     let runId: string | null = null;
+    let readyId: string | null = null;
     if (key.startsWith('request-')) requestId = key.slice('request-'.length);
     else if (key.startsWith('run-')) runId = key.slice('run-'.length);
+    else if (key.startsWith('ready-')) readyId = key.slice('ready-'.length);
     else return { ok: false, reason: 'gateway-ledger-unreadable', detail: `${name}: unknown ledger key` };
-    if (requestId === '' || runId === '') return { ok: false, reason: 'gateway-ledger-unreadable', detail: `${name}: empty ledger key` };
+    if (requestId === '' || runId === '' || readyId === '') return { ok: false, reason: 'gateway-ledger-unreadable', detail: `${name}: empty ledger key` };
+    const carriedUsd = typeof raw.carriedUsd === 'number' && Number.isFinite(raw.carriedUsd) && raw.carriedUsd >= 0 ? raw.carriedUsd : null;
+    const usd = carriedUsd === null ? raw.spentUsd : Math.max(0, roundUsd(raw.spentUsd - carriedUsd));
     const runIds = isObject(raw.runs) ? Object.keys(raw.runs) : [];
-    const owner = owners({ requestId, runId, runIds });
+    const owner = owners({ requestId, runId, readyId, runIds });
     entries.push({
       botId: owner?.botId ?? null,
       requestId,
       runId,
-      usd: raw.spentUsd,
+      readyId,
+      usd,
       at: owner?.at ?? raw.updatedAt,
     });
   }
@@ -551,6 +589,25 @@ export function readGatewaySpend(
 function writeLedger(paths: GatewayPaths, ledger: SpendLedger, now: Date): void {
   ensureFolders(paths);
   writePrivate(join(paths.spend, `${ledger.key}.json`), { ...ledger, updatedAt: now.toISOString() });
+}
+
+/**
+ * Raise one ledger to a spend floor another host already reached on the same ready run, so a
+ * re-claiming host counts that spend against its cap while reporting only its own. The raised
+ * amount is recorded as carried spend, never as this host's spend. An absent or lower ledger is
+ * written; one already at or above the floor is left untouched.
+ */
+export function raiseLedgerFloor(stateRoot: string, identity: string, key: string, floorUsd: number, now: Date = new Date()): void {
+  if (!isSafeSegment(key) || !Number.isFinite(floorUsd) || floorUsd <= 0) return;
+  const paths = gatewayPaths(stateRoot, identity);
+  const ledger = readLedger(paths, key);
+  if (ledger.spentUsd >= floorUsd) return;
+  const carriedUsd = typeof ledger.carriedUsd === 'number' && Number.isFinite(ledger.carriedUsd) && ledger.carriedUsd >= 0 ? ledger.carriedUsd : 0;
+  writeLedger(paths, {
+    ...ledger,
+    spentUsd: roundUsd(floorUsd),
+    carriedUsd: roundUsd(carriedUsd + (floorUsd - ledger.spentUsd)),
+  }, now);
 }
 
 function capReachedDetail(spent: number, cap: number): string {
@@ -773,7 +830,12 @@ export async function prepareGatewayRun(input: { route: GatewayRoute; kind: stri
   const provider = gatewayProvider(input.kind);
   if (provider === null) return { kind: 'refused', reason: GATEWAY_UNAVAILABLE, detail: `the gateway does not front ${input.kind}` };
   const paths = gatewayPaths(input.route.stateRoot, input.route.identity);
-  const ledgerKey = ledgerKeyFor(paths, { requestId: input.route.requestId, resumedRunId: input.route.resumedRunId, runId: input.runId });
+  const ledgerKey = ledgerKeyFor(paths, {
+    requestId: input.route.requestId,
+    resumedRunId: input.route.resumedRunId,
+    runId: input.runId,
+    ledgerKey: input.route.ledgerKey ?? null,
+  });
   const refusal = capRefusal({ maxCostUsd: input.route.maxCostUsd, model: input.route.model, ledger: readLedger(paths, ledgerKey) });
   if (refusal !== null) {
     if (input.route.maxCostUsd !== null && unpricedSource(input.route.model) === null) markCapped(paths, ledgerKey, input.runId, refusal, now());

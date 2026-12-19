@@ -34,8 +34,8 @@
 // each step at most once. A fault while following a chain never changes the
 // request's route or stops the pass.
 // A ready step whose enqueue is refused is reported in one chain-step-lost
-// line after the ran line, with the refusal reason, and is left unqueued and
-// never retried.
+// line after the ran line, with the refusal reason, and is left unqueued. It is
+// not marked started, so a later pass that follows the chain offers it again.
 //
 // The queue's identity and state root are resolved under `resolveEnv` when it
 // is given, and passed on to every run, while the runs execute under `env`. A

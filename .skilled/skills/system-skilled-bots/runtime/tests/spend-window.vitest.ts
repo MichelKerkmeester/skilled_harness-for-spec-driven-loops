@@ -144,10 +144,32 @@ describe('spend window fixtures', () => {
         botId: BOT,
         requestId: 'req-gw',
         runId: null,
+        readyId: null,
         usd: 2,
         at: new Date(NOW.getTime() - 20 * 60 * 1000).toISOString(),
       },
     ]);
+  });
+
+  it('counts two ready ledgers owned through their runs, each net of carried spend from another host', () => {
+    const root = freshRoot();
+    const inside = new Date(NOW.getTime() - 20 * 60 * 1000).toISOString();
+    writeLedgerFixture(root, 'ready-ready-a', 0.012, inside, { carriedUsd: 0.008, runs: { 'attempt-a': {} } });
+    writeLedgerFixture(root, 'ready-ready-b', 0.03, inside, { carriedUsd: 0.01, runs: { 'attempt-b': {} } });
+    writeCostRecord(root, { runId: 'attempt-a', dispatchedAt: inside, costUsd: 1, costSource: 'gateway' });
+    writeCostRecord(root, { runId: 'attempt-b', dispatchedAt: inside, costUsd: 1, costSource: 'gateway' });
+    expect(windowSpend({ stateRoot: root, identity: IDENTITY, botId: BOT, windowHours: 24, now: NOW })).toEqual({ ok: true, value: 0.024 });
+  });
+
+  it('places a ready ledger run twice on this host at its latest attempt, not its earliest', () => {
+    const root = freshRoot();
+    const before = new Date(NOW.getTime() - 30 * HOUR).toISOString();
+    const inside = new Date(NOW.getTime() - HOUR).toISOString();
+    writeLedgerFixture(root, 'ready-ready-twice', 0.05, inside, { runs: { 'attempt-old': {}, 'attempt-new': {} } });
+    writeCostRecord(root, { runId: 'attempt-old', dispatchedAt: before, costUsd: 1, costSource: 'gateway' });
+    writeCostRecord(root, { runId: 'attempt-new', dispatchedAt: inside, costUsd: 1, costSource: 'gateway' });
+    expect(windowSpend({ stateRoot: root, identity: IDENTITY, botId: BOT, windowHours: 24, now: NOW })).toEqual({ ok: true, value: 0.05 });
+    expect(readGatewaySpend(root, IDENTITY)).toMatchObject({ ok: true, value: [{ readyId: 'ready-twice', at: inside }] });
   });
 
   it('does not count a metered run whose cost is null, unpriced or unreported', () => {

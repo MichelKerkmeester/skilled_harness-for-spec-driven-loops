@@ -467,6 +467,65 @@ describe('the sandboxed dispatch path through the runner', () => {
     expect(readdirSync(fakeRoot)).toEqual([]);
   });
 
+  it('refuses to apply when the host switched to another branch at the same commit while the sandbox ran', async () => {
+    const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
+    const outDir = tempDir('sandbox-branch-switch-');
+    const startHead = git(world.checkoutRoot, ['rev-parse', 'HEAD']);
+    const startBranch = git(world.checkoutRoot, ['rev-parse', '--abbrev-ref', 'HEAD']);
+    const switchedBranch = 'other-branch';
+    let switched = false;
+    const outcome = await dispatchHeadless({
+      executor: EXECUTOR,
+      prompt: 'Work.\nSTUB:commit=fix.txt\n',
+      cwd: world.checkoutRoot,
+      runId: 'run-sandbox-branch-switch',
+      parentEnv: world.env,
+      boundSeconds: 10,
+      boundIsBudget: false,
+      stateLogPath: join(outDir, 'state.jsonl'),
+      receiptDir: join(outDir, 'receipts'),
+      stdoutLogPath: join(outDir, 'stdout.log'),
+      // The host switches to a new branch at the same starting commit after the run captured its branch and before the sandbox command runs.
+      onCommitted: () => {
+        git(world.checkoutRoot, ['switch', '-q', '-c', switchedBranch]);
+        switched = true;
+      },
+    });
+    expect(switched).toBe(true);
+    expect(outcome.clean).toBe(false);
+    expect(outcome.detail).toContain('sandbox commit apply refused');
+    expect(outcome.detail).toContain(switchedBranch);
+    expect(git(world.checkoutRoot, ['rev-parse', `refs/heads/${startBranch}`])).toBe(startHead);
+    expect(git(world.checkoutRoot, ['rev-parse', `refs/heads/${switchedBranch}`])).toBe(startHead);
+    expect(readdirSync(fakeRoot)).toEqual([]);
+  });
+
+  it('fast-forwards the host branch when the sandbox commits on the branch the run started from', async () => {
+    const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
+    const outDir = tempDir('sandbox-fast-forward-ok-');
+    const startHead = git(world.checkoutRoot, ['rev-parse', 'HEAD']);
+    const startBranch = git(world.checkoutRoot, ['rev-parse', '--abbrev-ref', 'HEAD']);
+    const outcome = await dispatchHeadless({
+      executor: EXECUTOR,
+      prompt: 'Work.\nSTUB:commit=fix.txt\n',
+      cwd: world.checkoutRoot,
+      runId: 'run-sandbox-fast-forward-ok',
+      parentEnv: world.env,
+      boundSeconds: 10,
+      boundIsBudget: false,
+      stateLogPath: join(outDir, 'state.jsonl'),
+      receiptDir: join(outDir, 'receipts'),
+      stdoutLogPath: join(outDir, 'stdout.log'),
+    });
+    expect(outcome.clean).toBe(true);
+    const appliedHead = git(world.checkoutRoot, ['rev-parse', 'HEAD']);
+    expect(appliedHead).not.toBe(startHead);
+    expect(git(world.checkoutRoot, ['rev-parse', '--abbrev-ref', 'HEAD'])).toBe(startBranch);
+    expect(git(world.checkoutRoot, ['merge-base', '--is-ancestor', startHead, appliedHead])).toBe('');
+    expect(git(world.checkoutRoot, ['show', 'HEAD:fix.txt'])).toBe('work of run-sandbox-fast-forward-ok');
+    expect(readdirSync(fakeRoot)).toEqual([]);
+  });
+
   it('takes the sandbox choice from the approved config and refuses an unreadable one in the run tree', async () => {
     const { world, fakeRoot } = await sandboxWorld({ config: {}, withGithub: false });
     const outDir = tempDir('sandbox-approved-config-');

@@ -18,6 +18,10 @@ import { dirname } from 'node:path';
 
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 
+import { SHARED_LEASE_TERM_MS } from '../lib/shared-lease.js';
+
+export { SHARED_LEASE_TERM_MS };
+
 const requireCjs = createRequire(import.meta.url);
 
 interface SqliteRunResult {
@@ -41,9 +45,6 @@ interface SqliteDatabase {
 type SqliteDatabaseCtor = new (filename: string, options?: { readonly?: boolean; fileMustExist?: boolean; timeout?: number }) => SqliteDatabase;
 
 const Database = requireCjs('better-sqlite3') as SqliteDatabaseCtor;
-
-/** The lease term every acquire and renew grants, in milliseconds. */
-export const SHARED_LEASE_TERM_MS = 90_000;
 
 const DEFAULT_HOST = '127.0.0.1';
 const DEFAULT_BODY_LIMIT_BYTES = 1_048_576;
@@ -106,6 +107,8 @@ export interface ReadyRunView {
 export interface ReadyClaimView {
   run: ReadyRunView;
   lease: LeaseView;
+  /** The highest spend a host reported for this ready run while it held the lease; 0 when none. */
+  spentUsd: number;
 }
 
 /** The running service handle. */
@@ -135,6 +138,7 @@ interface ReadyRunRow {
   state: string;
   lease_token: number | null;
   lease_expires_at: number | null;
+  spent_usd: number;
 }
 
 interface LeaseRow {
@@ -349,10 +353,15 @@ export function createStateService(options: StateServiceOptions): StateService {
       claimed_at INTEGER,
       claim_token INTEGER,
       report_json TEXT,
-      reported_at INTEGER
+      reported_at INTEGER,
+      spent_usd REAL NOT NULL DEFAULT 0
     );
     CREATE INDEX IF NOT EXISTS ready_runs_order ON ready_runs (state, identity, enqueued_at, id);
   `);
+  const readyColumns = db.pragma('table_info(ready_runs)') as Array<{ name: string }>;
+  if (!readyColumns.some((column) => column.name === 'spent_usd')) {
+    db.exec('ALTER TABLE ready_runs ADD COLUMN spent_usd REAL NOT NULL DEFAULT 0');
+  }
 
   const selectLease = db.prepare('SELECT lease_key, holder_host, token, acquired_at, expires_at FROM leases WHERE lease_key = ?');
   const upsertLease = db.prepare(
@@ -371,6 +380,7 @@ export function createStateService(options: StateServiceOptions): StateService {
      ON CONFLICT(lease_key) DO UPDATE SET last_token = excluded.last_token`,
   );
   const renewLease = db.prepare('UPDATE leases SET expires_at = ? WHERE lease_key = ? AND token = ? AND expires_at > ?');
+  const updateReadySpent = db.prepare('UPDATE ready_runs SET spent_usd = MAX(spent_usd, ?) WHERE id = ?');
   const deleteLease = db.prepare('DELETE FROM leases WHERE lease_key = ? AND token = ?');
   const selectWrite = db.prepare('SELECT path, token, value, written_at FROM run_state_writes WHERE lease_key = ? AND path = ?');
   const upsertWrite = db.prepare(
@@ -396,7 +406,7 @@ export function createStateService(options: StateServiceOptions): StateService {
      VALUES (?, ?, ?, ?, ?, ?, ?, 'ready')`,
   );
   const selectClaimCandidates = db.prepare(
-    `SELECT r.id, r.identity, r.bot_id, r.spec_folder, r.request_json, r.run_on, r.enqueued_at,
+    `SELECT r.id, r.identity, r.bot_id, r.spec_folder, r.request_json, r.run_on, r.enqueued_at, r.spent_usd,
             l.token AS lease_token, l.expires_at AS lease_expires_at
      FROM ready_runs r
      LEFT JOIN leases l ON l.lease_key = 'ready:' || r.id
@@ -442,6 +452,7 @@ export function createStateService(options: StateServiceOptions): StateService {
         return {
           run: readyViewFromRow(row),
           lease: { key, host, token: next, acquiredAt: new Date(at).toISOString(), expiresAt: new Date(expiresAt).toISOString() },
+          spentUsd: row.spent_usd,
         };
       }
       return null;
@@ -469,11 +480,14 @@ export function createStateService(options: StateServiceOptions): StateService {
     });
   }
 
-  function renew(key: string, token: number, at: number): LeaseView | null {
+  function renew(key: string, token: number, at: number, spentUsd?: number): LeaseView | null {
     return inTransaction(db, () => {
       const expiresAt = at + termMs;
       const result = renewLease.run(expiresAt, key, token, at);
       if (result.changes !== 1) return null;
+      if (key.startsWith('ready:') && typeof spentUsd === 'number' && Number.isFinite(spentUsd) && spentUsd >= 0) {
+        updateReadySpent.run(spentUsd, key.slice('ready:'.length));
+      }
       const row = selectLease.get(key) as LeaseRow | undefined;
       return row === undefined ? null : toLeaseView(row);
     });
@@ -677,7 +691,8 @@ export function createStateService(options: StateServiceOptions): StateService {
         const body = await readJsonBody(req, bodyLimit);
         const key = requiredKey(body);
         const token = requiredToken(body);
-        const lease = renew(key, token, nowMs(options.now));
+        const spentUsd = typeof body.spentUsd === 'number' ? body.spentUsd : undefined;
+        const lease = renew(key, token, nowMs(options.now), spentUsd);
         if (lease === null) sendJson(res, 409, { ok: false, error: 'lease-fenced' });
         else sendJson(res, 200, { ok: true, lease });
         return;

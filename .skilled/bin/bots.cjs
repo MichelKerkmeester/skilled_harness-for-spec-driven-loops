@@ -29,7 +29,8 @@ const DEFAULT_SKILLED_TREE = path.resolve(__dirname, '..', '..');
 
 // The channel names come from the one list the runtime's channel module exports. These refusals run
 // before the runtime loads, so the list is read from that module's source text instead of imported,
-// once per process and only by a verb that names a channel. A test pins the read against the list.
+// once per process. The usage text names the channels too, so every verb reads the list at load and
+// fails if it stops matching the module. A test pins the read against the list.
 const CHANNEL_LIST_PATTERN = /export const CHANNEL_NAMES = \[([^\]]*)\] as const;/;
 let channelNameLists = null;
 function channelLists() {

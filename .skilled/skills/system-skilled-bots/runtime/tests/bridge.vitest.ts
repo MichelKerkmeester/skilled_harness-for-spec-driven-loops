@@ -20,6 +20,7 @@ import { installSchedule, enableSchedule, readInstallRecord, uninstallSchedule }
 import { resolveSecret, setSecret } from '../lib/secrets.js';
 import { approveDefinition, digestOf } from '../lib/approval.js';
 import { BRIDGE_TOKEN_SECRET, BridgeClient, bridgeRegistrationPath, readBridgeRegistration, readRunOn, registerBridge, renderBridgePlist, runBridge, runBridgeOnce, runOnFile } from '../lib/bridge.js';
+import { capRefusal, gatewayPaths, raiseLedgerFloor, readLedger } from '../lib/gateway.js';
 import { readRunRecord } from '../lib/run-record.js';
 import { SharedLeaseClient } from '../lib/shared-lease.js';
 import { approvalFile, writeHost } from '../lib/state-root.js';
@@ -599,6 +600,69 @@ describe('lost bridge fencing', () => {
     expect(receipts).toHaveLength(1);
     const local = readRunRecord(mac.stateRoot, IDENTITY, receipts[0].replace(/\.json$/, ''));
     expect(local.ok && local.value.record.exit.reason).toBe('lease-fenced');
+  });
+});
+
+describe('bridged spend across hosts', () => {
+  it('reports the ready run ledger spend on each renewal so the next claimant inherits it', async () => {
+    const clock = fakeClock();
+    const service = await startService({ databasePath: join(tempDir('bots-bridge-spend-'), 'state.sqlite'), hosts: HOSTS, now: clock.now });
+    const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
+    const bridgeB = new BridgeClient({ url: service.url, host: 'host-b', token: 'tok-b' });
+    const mac = botWorld();
+    approveBots(mac);
+    writeFileSync(runOnFile(mac.checkoutRoot, 'slow'), JSON.stringify({ runOn: 'any' }));
+    await registerMac(mac, service);
+    const sent = await vm.enqueue({ identity: IDENTITY, botId: 'slow', specFolder: null, request: { kind: 'manual' }, runOn: 'any' });
+    if (!sent.ok) throw new Error('enqueue refused');
+    // Spend this host already made on the ready run, as its gateway would have settled it.
+    raiseLedgerFloor(mac.stateRoot, IDENTITY, `ready-${sent.value.readyId}`, 0.008);
+
+    const running = runBridgeOnce({
+      checkoutRoot: mac.checkoutRoot,
+      skilledTree: mac.skilledTree,
+      stateRoot: mac.stateRoot,
+      identity: IDENTITY,
+      env: mac.env,
+      waitMs: 0,
+      leaseHeartbeatMs: 50,
+    });
+    await waitFor(() => stubRunCount(mac) >= 1, 20_000);
+    // Several heartbeats pass on the real clock, each one renewing with the ledger's spend.
+    await new Promise((settle) => setTimeout(settle, 400));
+
+    clock.advance(SHARED_LEASE_TERM_MS + 1);
+    const taken = await bridgeB.claim(IDENTITY, 0);
+    if (!taken.ok || taken.value === null) throw new Error('the second bridge claimed nothing');
+    expect(taken.value.run.id).toBe(sent.value.readyId);
+    expect(taken.value.spentUsd).toBeGreaterThanOrEqual(0.008);
+    await running;
+  });
+
+  it('raises a re-claiming host ledger to the spend another host renewed, so the cap holds across hosts', async () => {
+    const clock = fakeClock();
+    const service = await startService({ databasePath: join(tempDir('bots-bridge-reclaim-'), 'state.sqlite'), hosts: HOSTS, now: clock.now });
+    const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
+    const bridgeA = new BridgeClient({ url: service.url, host: 'host-a', token: 'tok-a' });
+    const sent = await vm.enqueue({ identity: IDENTITY, botId: 'manual-ok', specFolder: null, request: { kind: 'manual' }, runOn: 'any' });
+    if (!sent.ok) throw new Error('enqueue refused');
+    const first = await bridgeA.claim(IDENTITY, 0);
+    if (!first.ok || first.value === null) throw new Error('the first bridge claimed nothing');
+    expect(first.value.spentUsd).toBe(0);
+    expect((await bridgeA.renew(first.value.lease.key, first.value.lease.token, 0.008)).ok).toBe(true);
+    clock.advance(SHARED_LEASE_TERM_MS + 1);
+
+    const mac = botWorld();
+    approveBots(mac);
+    writeFileSync(runOnFile(mac.checkoutRoot, 'manual-ok'), JSON.stringify({ runOn: 'any' }));
+    await registerMac(mac, service);
+    const ran = await runBridgeOnce({ checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 });
+    expect(ran.ok, ran.ok ? '' : `${ran.reason}: ${ran.detail ?? ''}`).toBe(true);
+
+    const ledger = readLedger(gatewayPaths(mac.stateRoot, IDENTITY), `ready-${sent.value.readyId}`);
+    expect(ledger.spentUsd).toBeGreaterThanOrEqual(0.008);
+    expect(ledger.carriedUsd).toBe(0.008);
+    expect(capRefusal({ maxCostUsd: 0.008, model: 'gpt-6-sol', ledger })).toMatch(/^cap-reached:/);
   });
 });
 

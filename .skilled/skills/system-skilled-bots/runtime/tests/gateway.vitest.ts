@@ -20,12 +20,15 @@ import {
   GATEWAY_BIND_REFUSED,
   GATEWAY_KEY_SECRETS,
   callEstimateUsd,
+  capRefusal,
   gatewayPaths,
   ledgerKeyFor,
   loadGatewayKeys,
   mintRunToken,
   prepareGatewayRun,
   probeGateway,
+  raiseLedgerFloor,
+  readGatewaySpend,
   readLedger,
   routedChildEnv,
   startGateway,
@@ -691,6 +694,56 @@ describe('the spend ledger', () => {
     expect(ledgerKeyFor(paths, { requestId: null, resumedRunId: null, runId: 'run-direct' })).toBe('run-run-direct');
     // An id that is not a safe file name is keyed by its digest, never written as a path.
     expect(ledgerKeyFor(paths, { requestId: '../etc/passwd', resumedRunId: null, runId: 'run-4' })).toMatch(/^request-[0-9a-f]{40}$/);
+  });
+
+  it('draws on an explicit ledger key before the resume and request ledgers, and ignores an unsafe one', () => {
+    const paths = gatewayPaths(tempDir('bots-gateway-state-'), IDENTITY);
+    token(paths, 'run-1', { ledgerKey: 'request-req-1' });
+    expect(ledgerKeyFor(paths, { requestId: 'req-new', resumedRunId: 'run-1', runId: 'run-bridged', ledgerKey: 'ready-ready-1' })).toBe('ready-ready-1');
+    expect(ledgerKeyFor(paths, { requestId: 'req-new', resumedRunId: 'run-1', runId: 'run-bridged', ledgerKey: '../x' })).toBe('request-req-1');
+    expect(ledgerKeyFor(paths, { requestId: 'req-new', resumedRunId: null, runId: 'run-bridged', ledgerKey: '../x' })).toBe('request-req-new');
+  });
+
+  it('raises an empty ready ledger to another host\'s floor, carries that spend, and leaves a higher ledger alone', () => {
+    const stateRoot = tempDir('bots-gateway-state-');
+    const paths = gatewayPaths(stateRoot, IDENTITY);
+    const at = new Date('2026-12-16T12:00:00.000Z');
+    raiseLedgerFloor(stateRoot, IDENTITY, 'ready-ready-1', 0.008, at);
+    const raised = readLedger(paths, 'ready-ready-1');
+    expect(raised).toMatchObject({ key: 'ready-ready-1', spentUsd: 0.008, carriedUsd: 0.008, updatedAt: at.toISOString() });
+
+    const before = readFileSync(join(paths.spend, 'ready-ready-1.json'), 'utf8');
+    raiseLedgerFloor(stateRoot, IDENTITY, 'ready-ready-1', 0.004, new Date(at.getTime() + 1_000));
+    expect(readFileSync(join(paths.spend, 'ready-ready-1.json'), 'utf8')).toBe(before);
+
+    for (const [index, floor] of [Number.NaN, -0.01, 0].entries()) {
+      const key = `ready-ignored-${index}`;
+      raiseLedgerFloor(stateRoot, IDENTITY, key, floor, at);
+      expect(existsSync(join(paths.spend, `${key}.json`))).toBe(false);
+    }
+
+    // The floor counts against the cap, so a cap equal to the other host's spend refuses this run.
+    expect(capRefusal({ maxCostUsd: 0.008, model: PRICED, ledger: raised })).toMatch(/^cap-reached:/);
+  });
+
+  it('reads a ready ledger keyed to a bridged run with its spend net of carried spend', () => {
+    const stateRoot = tempDir('bots-gateway-state-');
+    const paths = gatewayPaths(stateRoot, IDENTITY);
+    mkdirSync(paths.spend, { recursive: true });
+    const updatedAt = '2026-12-16T12:00:00.000Z';
+    writeFileSync(join(paths.spend, 'ready-ready-1.json'), JSON.stringify({
+      key: 'ready-ready-1',
+      spentUsd: 0.012,
+      carriedUsd: 0.008,
+      runs: {},
+      inflight: {},
+      capped: null,
+      updatedAt,
+    }));
+    expect(readGatewaySpend(stateRoot, IDENTITY)).toEqual({
+      ok: true,
+      value: [{ botId: null, requestId: null, runId: null, readyId: 'ready-1', usd: 0.004, at: updatedAt }],
+    });
   });
 
   it('refuses the retry, the resume and the recovery of a capped request before any child starts, and lets a direct run go', async () => {

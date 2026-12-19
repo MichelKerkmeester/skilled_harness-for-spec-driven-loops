@@ -344,7 +344,9 @@ function parseClaim(value: unknown): ReadyClaimView | null {
   const run = parseReadyRun(value.run);
   const lease = parseLease(value.lease);
   if (run === null || lease === null) return null;
-  return { run, lease };
+  // An older service sends no spend, which reads as none made yet.
+  const spentUsd = typeof value.spentUsd === 'number' && Number.isFinite(value.spentUsd) && value.spentUsd >= 0 ? value.spentUsd : 0;
+  return { run, lease, spentUsd };
 }
 
 /** The outbound HTTP client a machine uses to pair, enqueue, claim and report. */
@@ -401,8 +403,9 @@ export class BridgeClient {
   }
 
   /** Extend the claim lease while the bridge is still working. */
-  async renew(key: string, token: number): Promise<Result<LeaseView>> {
-    const reply = await this.call('POST', '/v1/renew', { key, token });
+  async renew(key: string, token: number, spentUsd?: number | null): Promise<Result<LeaseView>> {
+    const sendsSpend = typeof spentUsd === 'number' && Number.isFinite(spentUsd) && spentUsd >= 0;
+    const reply = await this.call('POST', '/v1/renew', sendsSpend ? { key, token, spentUsd } : { key, token });
     if (!reply.ok) return reply;
     if (reply.value.status !== 200) return failureOf(reply.value);
     const lease = parseLease(reply.value.payload.lease);
@@ -543,12 +546,24 @@ export async function routeFire(input: RouteFireInput): Promise<Result<{ queued:
  * Renew a claim lease until the caller stops it. A fenced renewal tells the
  * caller, because another host may now hold the claim.
  */
-function startClaimRenewal(client: BridgeClient, lease: LeaseView, intervalMs: number, onFenced: () => void): () => void {
+function startClaimRenewal(
+  client: BridgeClient,
+  lease: LeaseView,
+  intervalMs: number,
+  onFenced: () => void,
+  spentUsd: () => number | null,
+): () => void {
   let stopped = false;
   const timer = setInterval(() => {
     if (stopped) return;
+    let spent: number | null = null;
+    try {
+      spent = spentUsd();
+    } catch {
+      // A spend that cannot be read this tick is sent on a later one; the lease still renews.
+    }
     void client
-      .renew(lease.key, lease.token)
+      .renew(lease.key, lease.token, spent)
       .then((renewed) => {
         if (!renewed.ok && renewed.reason === 'lease-fenced' && !stopped) {
           stopped = true;
@@ -635,8 +650,21 @@ export async function runBridgeOnce(input: BridgeRunInput): Promise<Result<Bridg
     }
   }
 
+  // Every host that runs this ready run draws on one ledger key. A host that re-claims it after
+  // another lost the lease starts from the spend the service recorded, not from zero, and each
+  // renewal reports this host's spend so the next claimant inherits it.
+  const ledgerKey = `ready-${claim.run.id}`;
+  const gateway = await import('./gateway.js');
+  if (claim.spentUsd > 0) gateway.raiseLedgerFloor(input.stateRoot, input.identity, ledgerKey, claim.spentUsd);
+  const readSpent = (): number | null => {
+    try {
+      return gateway.readLedger(gateway.gatewayPaths(input.stateRoot, input.identity), ledgerKey).spentUsd;
+    } catch {
+      return null;
+    }
+  };
   const fenced = new AbortController();
-  const stopRenewal = startClaimRenewal(client, claim.lease, input.leaseHeartbeatMs ?? DEFAULT_LEASE_HEARTBEAT_MS, () => fenced.abort());
+  const stopRenewal = startClaimRenewal(client, claim.lease, input.leaseHeartbeatMs ?? DEFAULT_LEASE_HEARTBEAT_MS, () => fenced.abort(), readSpent);
   let outcome;
   try {
     const runner = await import('./runner.js');
@@ -662,6 +690,7 @@ export async function runBridgeOnce(input: BridgeRunInput): Promise<Result<Bridg
       env: runEnv,
       request,
       fencedSignal: fenced.signal,
+      ledgerKey,
       ...(input.leaseHeartbeatMs !== undefined ? { leaseHeartbeatMs: input.leaseHeartbeatMs } : {}),
     });
   } finally {
