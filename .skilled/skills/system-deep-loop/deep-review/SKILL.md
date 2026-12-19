@@ -216,7 +216,7 @@ Each pass also compares `maxDurationMinutes` with the config `createdAt`. When t
 ### Expansive Depth Mode
 
 - `--depth-mode=expansive` is opt-in. It seeds depth-1 sub-target nodes from the review target before iteration 1 and grows them only through admitted `frontier_proposal` rows, stored in `review/frontier-nodes.jsonl`. An absent flag (`default`) runs exactly as before.
-- A defaulted `--max-iterations` is derived from the seed, up to 24, and an explicit value always wins.
+- The seed option, `--max-iterations=seed` or the seed answer to setup's cap question, sizes the budget from the seed, up to 24, and an explicit value always wins.
 - While a node is open or active, the frontier veto turns a stop candidate into `CONTINUE` with reasonDetail `frontierOpen`. It never outranks the iteration cap, consecutive failures, stuck recovery, pause, the max-duration stop, `--convergence-mode=off`, `--stop-policy=max-iterations` or the review floor.
 - Caps, budget arithmetic, admission checks, dimension steering, `frontier_drained` and fan-out partitioning: [loop-protocol.md](references/protocol/loop-protocol.md) §Expansive Depth Frontier and [convergence.md](references/convergence/convergence.md) §Expansive Depth Mode.
 

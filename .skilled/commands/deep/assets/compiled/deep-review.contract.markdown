@@ -7,12 +7,12 @@
   "sourceDigests": [
     {
       "path": ".skilled/commands/deep/review.md",
-      "sha256": "42d3303331cfc79476865900dd70578357bd6201b8bed32eb6acde90647757c5",
+      "sha256": "64562516853fcd7530dc3b25d0b11d3b24017f86cb6da32e15667db283ae97ae",
       "section": "full"
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review-presentation.txt",
-      "sha256": "c4721db4ca4e2da31f97df86ce248f4f645067d111ea90270bad2b22c8337226",
+      "sha256": "1df02e1e4d4e95b8b800396f2b9d25205756ee34f41a20cc7e144a69903b26e7",
       "section": "full"
     },
     {
@@ -22,7 +22,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review.yaml",
-      "sha256": "cbdd54caa875289e7cecfe221d5fefc61982afc79e62b4b9369a7a58fa7ab2d3",
+      "sha256": "7afb01d8ceb9400e62dfcabc2f9f710df38c07d65d6fbeece05dec6af5416168",
       "section": "full"
     },
     {
@@ -37,12 +37,12 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/SKILL.md",
-      "sha256": "b258e0b11e4bbb32baebcc4fec2768b7136860c3f42b82f8d2a7328b93343485",
+      "sha256": "aa7393d583f9ab0b56d8bea7515fb6fb57af8bc0d844bf66390a224b739e8216",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md",
-      "sha256": "4c5820dde222252c37794d4324da7e5233572db0d3f7233ea3ec5aadd7590cfc",
+      "sha256": "2cbd3060bdfc243e6e22f0bfe45fc14fcfa4388235fa7c2e2b7dfddea026413e",
       "section": "full"
     },
     {
@@ -57,7 +57,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/references/convergence/convergence.md",
-      "sha256": "014761fc0ad44f3e37b687917ac14065c4725a48dbc96e2c196a007eacd37d89",
+      "sha256": "7afdf2386f42a71ad5ac50465c5c25094e83a2d944c97b3c006d57ea6085a8c1",
       "section": "full"
     },
     {
@@ -81,7 +81,7 @@
       "section": "full"
     }
   ],
-  "compiledBodyDigest": "2f6432e2c64a81f9222dc5dd5d0e3e4736dfc0fa98b9012e6efa82a5b1ddae9a"
+  "compiledBodyDigest": "41d380c571a41b3290b618741cc967813f8ca4041a6b233c81044f6bac759bf5"
 }
 GENERATED_COMMAND_CONTRACT_HEADER_END -->
 # Compiled Command Contract: /deep:review
@@ -155,9 +155,9 @@ Under `execution_mode = AUTONOMOUS` (from the `:auto` suffix), follow the three-
 
 1. **Tier 1 — Resolve confidently** (contract §1): parse `$ARGUMENTS` flags + `PRE-BOUND SETUP ANSWERS:` block (§2) + the Default Resolution Table below (§3). When every required field is resolved, resolve `{artifact_dir}` and bind the values the workflow writes to `{artifact_dir}/deep-review-config.json` in `step_create_config`, or in `step_fanout_root_config` on a fan-out run (shape: `reviewTarget`, `reviewTargetType`, `reviewDimensions`, `reviewFocus`, `specFolder`, `maxIterations`, `convergenceThreshold`, `antiConvergence.convergenceMode`, `antiConvergence.depthMode`, `antiConvergence.minIterations`, `expansiveDepth.*` (`maxDepth`, `maxChildrenPerNode`, `budgetSplit`, `maxFrontierNodes`), reserved `antiConvergence.divergent: {}`, `stopPolicy`, `executionMode: "auto"`, `lineageMode`, `resource_map.emit`, `config.executor.*`), bind runtime YAML placeholders, set `STATUS: PASSED`, load `.skilled/commands/deep/assets/deep-review.yaml` with `execution_mode` bound to `auto`. End §0.
 
-2. **Tier 2 — Targeted ask** (contract §1): when 1-2 required fields are genuinely ambiguous AND no default exists, emit ONE narrow question per ambiguous field. Command-specific Tier-2-eligible fields (per the Default Resolution Table below): `review_target_type`, `spec_folder`. **Ordering rule**: if `review_target_type` is ambiguous, ask only for `review_target_type` first — the answer may make `spec_folder` self-evident on the next Tier 1 pass. Missing `review_target` is absence, not ambiguity — go to Tier 3.
+2. **Tier 2 — Targeted ask** (contract §1): when 1-2 required fields are genuinely ambiguous AND no default exists, emit ONE narrow question per ambiguous field. Command-specific Tier-2-eligible fields (per the Default Resolution Table below): `review_target_type`, `spec_folder`, `maxIterations`. `maxIterations` has no default, so an unresolved cap is always asked: ask it as Q3 below, with its options, and never fill it from a number. **Ordering rule**: if `review_target_type` is ambiguous, ask only for `review_target_type` first — the answer may make `spec_folder` self-evident on the next Tier 1 pass; ask `maxIterations` with the last of these questions. Missing `review_target` is absence, not ambiguity — go to Tier 3.
 
-3. **Tier 3 — Fail fast** (contract §4): emit the named-missing-inputs error format with `/deep:review:auto` as the command name. Exit non-zero. Do not load YAML.
+3. **Tier 3 — Fail fast** (contract §4): emit the named-missing-inputs error format with `/deep:review:auto` as the command name. Exit non-zero. Do not load YAML. A dispatched run that cannot ask lists `maxIterations` among the missing inputs when no flag, marker or matrix value set the cap, and names `--max-iterations=N` and the `maxIterations` marker as the fix.
 
 `:confirm` path stays unchanged — see the Consolidated Setup Prompt section below.
 
@@ -181,7 +181,7 @@ PRE-BOUND SETUP ANSWERS:
   extend_minutes: ""  # optional positive integer M from --extend-minutes=M: minutes added to the later of the prior budget and the minutes elapsed, default the prior budget
   frontier_max_depth: ""  # optional positive integer N from --frontier-max-depth=N, expansive depth only: expansiveDepth.maxDepth, default 3
   frontier_max_nodes: ""  # optional positive integer N from --frontier-max-nodes=N, expansive depth only: expansiveDepth.maxFrontierNodes, default half the iteration budget
-  maxIterations: 7
+  maxIterations: 7  # positive integer, or seed with depth_mode expansive; required, no default
   convergenceThreshold: 0.10
   convergence_mode: default  # default | off | sliding-window | divergent
   depth_mode: default  # default | expansive (opt-in frontier growth)
@@ -202,7 +202,7 @@ PRE-BOUND SETUP ANSWERS:
 
 Rules:
 
-- Any unspecified field falls back to its documented default.
+- Any unspecified field falls back to its documented default. `maxIterations` has none, so an unspecified cap goes to Tier 2 or Tier 3.
 - Marker fields take precedence over `$ARGUMENTS` flags because the caller explicitly bound setup in the prompt body.
 - Unknown fields are warnings, not errors.
 - Malformed lines, including missing `:`, emit a parse error naming the offending line. Known fields parsed before the error may still be used, and unresolved fields continue to Tier 2 or Tier 3.
@@ -227,7 +227,7 @@ Rules:
 | `extend_minutes` | N | flag `--extend-minutes=M` (positive integer), valid only with `--extend` | the prior `maxDurationMinutes` | N |
 | `frontier_max_depth` | N | flag `--frontier-max-depth=N` or marker `frontier_max_depth` (positive integer), valid only with `--depth-mode=expansive` on a single-executor run; written to `expansiveDepth.maxDepth` | `3` | N |
 | `frontier_max_nodes` | N | flag `--frontier-max-nodes=N` or marker `frontier_max_nodes` (positive integer), valid only with `--depth-mode=expansive` on a single-executor run; written to `expansiveDepth.maxFrontierNodes` | `null`, half the iteration budget | N |
-| `maxIterations` | Y | flag `--max-iterations`, marker `maxIterations`, or default; the setup-only binding `max_iterations_source` names which (`flag`, `marker`, `setup`, `matrix` or `default`) and is never written to the config. Under `--depth-mode=expansive` a `default` budget is resized after the seed step to `min(24, max(7, 2·c·(S + maxDepth − 1)))`, with S the depth-1 nodes the seed admitted and c the four canonical dimensions less traceability when the configured `reviewDimensions` list leaves it out, plus each custom name, each counted once, and kept at `7` when S is 0. That is the single-executor budget: a fan-out lineage with no matrix `iterations` value is sized from its own seed share with c fixed at four, 24 once it is dealt a node and its loop default of 7 when it is dealt none, but only when the source is `default`: any other source is kept as given, and in a fan-out it reaches the runner as `--max-iterations`, which binds every lineage the matrix gives no `iterations` value in either depth mode | `7` | N |
+| `maxIterations` | Y | flag `--max-iterations=N`, marker `maxIterations`, a single-lineage matrix `iterations` value, the Q3 answer, or the seed option: `--max-iterations=seed`, the marker value `seed` or the Q3 seed answer, each valid only with `--depth-mode=expansive` and a usage error without it. `--extend=N` computes its own ceiling and an explicit `--lineage-mode=resume` keeps the cap stored in the run's config, bound with source `setup`; any other run with a stored config still asks Q3, offering the stored cap as the recommended answer. A fan-out whose every lineage carries a matrix `iterations` value needs no cap. The setup-only binding `max_iterations_source` names the source (`flag`, `marker`, `setup`, `matrix` or `default`) and is never written to the config; `default` now means only the seed option. Under `--depth-mode=expansive` a `default` budget is resized after the seed step to `min(24, max(7, 2·c·(S + maxDepth − 1)))`, with S the depth-1 nodes the seed admitted and c the four canonical dimensions less traceability when the configured `reviewDimensions` list leaves it out, plus each custom name, each counted once, and kept at `7` when S is 0. That is the single-executor budget: a fan-out lineage with no matrix `iterations` value is sized from its own seed share with c fixed at four, 24 once it is dealt a node and its loop default of 7 when it is dealt none, but only when the source is `default`: any other source is kept as given, and in a fan-out it reaches the runner as `--max-iterations`, which binds every lineage the matrix gives no `iterations` value in either depth mode | none | Y, whenever no source above sets it |
 | `convergenceThreshold` | Y | flag `--convergence`, marker `convergenceThreshold`, or default | `0.10` | N |
 | `convergence_mode` | Y | flag `--convergence-mode=default|off|sliding-window|divergent`, marker `convergence_mode`, or default | `default` | N |
 | `depth_mode` | Y | flag `--depth-mode=default|expansive`, marker `depth_mode`, or default `default` | `default` | N |
@@ -282,7 +282,8 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    +-- Empty -> include Q0
 
 3. PARSE optional flags from $ARGUMENTS:
-   |-- --max-iterations=N -> maxIterations = N, max_iterations_source = flag
+   |-- --max-iterations=N -> maxIterations = N, max_iterations_source = flag, omit Q3
+   |-- --max-iterations=seed -> max_iterations_source = default, omit Q3 (valid only with --depth-mode=expansive, otherwise a usage error naming the flag; the seed step sizes the budget, up to 24)
    |-- --convergence=N -> convergenceThreshold = N
    |-- --convergence-mode=default|off|sliding-window|divergent -> antiConvergence.convergenceMode = value
    |-- --depth-mode=default|expansive -> antiConvergence.depthMode = value
@@ -322,7 +323,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    |   - 2+ --executor flags, an --executors matrix that expands to two or more lineages, or any count>1: write config.fanout
    |   - Review fan-out verdict: strongest-restriction (any lineage active P0 → merged FAIL)
    |
-   +-- Defaults: maxIterations=7 (max_iterations_source=`default`), convergenceThreshold=0.10, antiConvergence.convergenceMode=`default`, antiConvergence.depthMode=`default`, antiConvergence.minIterations=2, antiConvergence.divergent=`{}`, stop_policy=`convergence`, lineage_mode=`auto`, config.executor.kind=`native`, config.executor.timeoutSeconds=900, config.resource_map.emit=`true`
+   +-- Defaults: none for maxIterations, which Q3 asks when no flag, marker, matrix value, --extend or explicit --lineage-mode=resume sets it; convergenceThreshold=0.10, antiConvergence.convergenceMode=`default`, antiConvergence.depthMode=`default`, antiConvergence.minIterations=2, antiConvergence.divergent=`{}`, stop_policy=`convergence`, lineage_mode=`auto`, config.executor.kind=`native`, config.executor.timeoutSeconds=900, config.resource_map.emit=`true`
 
    Executor precedence for setup resolution:
    - CLI flag > config file > schema defaults
@@ -383,10 +384,11 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
      A) Autonomous (Recommended) -- runs every iteration, then reports
      B) Interactive -- stops for approval before each iteration, up to the iteration cap
 
-   Q3. Max Iterations (if not set via flag):
-     A) 7 (Recommended, default)
+   Q3. Max Iterations (required whenever no flag, marker, matrix value, --extend or explicit --lineage-mode=resume sets the cap; there is no default to fall back on):
+     A) 7 (Recommended) -- or the cap stored in this run's config, when one exists
      B) 5 -- a short pass
      C) 10 -- a longer run
+     D) Size from the seed, at most 24 -- offered only with --depth-mode=expansive
      Any other number goes through the free-text option.
 
    Q-Exec. Executor (optional):
@@ -427,7 +429,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    - extend_minutes = [M from --extend-minutes=M, else unset; valid only with --extend]
    - frontier_max_depth = [N from --frontier-max-depth=N or marker, else unset; valid only with depth_mode `expansive`]
    - frontier_max_nodes = [N from --frontier-max-nodes=N or marker, else unset; valid only with depth_mode `expansive`]
-   - maxIterations = [from Q3 or flag or default 7]; a Q3 answer that changes the offered value sets max_iterations_source = setup, a marker sets it to marker, and accepting the default keeps it default
+   - maxIterations = [from flag, marker, matrix value or Q3; never a fallback number]; a Q3 number sets max_iterations_source = setup, a marker sets it to marker, and only the seed option (Q3 D, `--max-iterations=seed` or the marker value `seed`) sets it to default. With no cap bound and no way to ask, stop with the fail-fast display naming maxIterations
    - convergenceThreshold = [from flag or default 0.10]
    - convergence_mode = [from flag, marker, or default `default`; one of `default`, `off`, `sliding-window`, `divergent`]
    - depth_mode = [from flag, marker, or default `default`; one of `default`, `expansive`]

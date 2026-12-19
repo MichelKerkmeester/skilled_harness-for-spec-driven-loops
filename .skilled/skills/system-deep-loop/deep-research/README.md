@@ -8,7 +8,7 @@ trigger_phrases:
   - "iterative research"
   - "autonomous research"
   - "/deep:research"
-version: 1.14.36.0
+version: 1.14.37.0
 ---
 
 # deep-research
@@ -171,7 +171,7 @@ An admission step runs before the reducer. It applies seven checks in order: rel
 
 While a node stays open, the frontier vetoes a soft convergence stop. The veto never outranks the iteration cap or the other hard stops. The caps are `maxDepth` 3, `maxChildrenPerNode` 6, a `0.5/0.35/0.15` budget split and `maxFrontierNodes`, which defaults to half of `maxIterations`.
 
-When `--max-iterations` is left at its default, the run sizes its budget from the seed. The budget is `min(24, max(10, 2 × (S + maxDepth − 1)))` iterations for S seeded depth-1 nodes, 16 at the full six seeds. On a single-executor run the seed step prints the derived budget. A fan-out lineage with no matrix `iterations` value is sized the same way from its own round-robin share of the seed, with the loop default of 10 as its floor, and a lineage dealt no seed node runs at that floor. A fan-out parent's seed prints no whole-seed budget: the runner writes the largest lineage cap into the root config's `maxIterations` and prints the run's budget table as one `[fanout-run] budget table:` line on stderr.
+When the cap is the seed option (`--max-iterations=seed`, or the seed answer to setup's cap question), the run sizes its budget from the seed. The budget is `min(24, max(10, 2 × (S + maxDepth − 1)))` iterations for S seeded depth-1 nodes, 16 at the full six seeds. On a single-executor run the seed step prints the derived budget. A fan-out lineage with no matrix `iterations` value is sized the same way from its own round-robin share of the seed, with the loop default of 10 as its floor, and a lineage dealt no seed node runs at that floor. A fan-out parent's seed prints no whole-seed budget: the runner writes the largest lineage cap into the root config's `maxIterations` and prints the run's budget table as one `[fanout-run] budget table:` line on stderr.
 
 The node cap stays half the budget, which leaves room for at least two nodes past depth 1. An explicit `--max-iterations`, marker, setup answer or fan-out matrix `iterations` value always wins, even below the derived value. The seed warns when it leaves no room past depth 1.
 

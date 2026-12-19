@@ -180,10 +180,10 @@ describe('deep-review binds depth_mode beside convergence_mode', () => {
     expect(defaults).toContain('antiConvergence.depthMode=`default`');
   });
 
-  it('samples the review default iteration cap and the frontier_scope marker fan-out writes', () => {
+  it('samples the review iteration cap as a required marker and the frontier_scope marker fan-out writes', () => {
     const marker = presentation.slice(presentation.indexOf('PRE-BOUND SETUP ANSWERS:\n'));
     const block = marker.slice(0, marker.indexOf('```'));
-    expect(block).toMatch(/\n  maxIterations: 7\n/);
+    expect(block).toMatch(/\n  maxIterations: 7  # [^\n]*required, no default\n/);
     expect(block).toContain('frontier_scope:');
     expect(presentation).toContain('| `frontier_scope`');
   });

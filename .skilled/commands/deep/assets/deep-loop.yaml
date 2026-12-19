@@ -44,7 +44,8 @@ workflow:
         action: "Draft the Loop decision row in goal.md and the matching loop.md table."
         requirements:
           - "Use the resolved situation and one supported shape: list, rotation or graph."
-          - "Keep the cap, dependencies, repeat areas and no-progress exit consistent with loop-contract.md."
+          - "Write the cap setup bound as round_cap, from `--max-iterations=N` or the operator's answer, into the Loop row as `Round cap: at most {round_cap} rounds`. Never choose a cap yourself: with no round_cap bound, stop and return to setup."
+          - "Keep the dependencies, repeat areas and no-progress exit consistent with loop-contract.md."
           - "Offer the optional `protected: <path>, <path>` line for verify inputs that must stay pinned. Paths resolve from the project root and must name readable files."
           - "When an untouched tree may already meet a mutating item's evidence bar, offer `baseline: skip <id> because <reason>`. The item id must exist and the reason must be non-empty. Otherwise leave the line out so a baseline that exits zero will refuse a later verified row."
           - "Offer `failure cap: <n>` when the default of 3 failed rows per item, or per item and area for repeat work, should change. The value must be a positive integer."

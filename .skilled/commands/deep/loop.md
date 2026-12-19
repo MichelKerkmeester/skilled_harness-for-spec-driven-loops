@@ -1,6 +1,6 @@
 ---
 description: "Build and run a bounded, verified loop nested in its packet: list, rotation or graph. Modes :auto, :confirm."
-argument-hint: "<situation> [:auto|:confirm] [--spec-folder=PATH] [--review-executor=<cli kind>] [--review-model=<name>] [--no-review]"
+argument-hint: "<situation> [:auto|:confirm] [--spec-folder=PATH] [--max-iterations=N] [--review-executor=<cli kind>] [--review-model=<name>] [--no-review]"
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob, Task
 ---
 
@@ -15,6 +15,7 @@ Thin router for building and running a bounded, verified loop in its owning pack
 - When `<situation>` is missing and the `:auto` suffix is attached, stop before mode routing and asset loading. Ask: "What should this loop finish? Reply with one sentence naming the work and how each item is checked." Wait for the reply.
 - When `<situation>` is missing and `:confirm` or no suffix is attached, ask nothing here. Mode routing shows the consolidated setup prompt, which asks for the situation, the folder and the mode in one reply.
 - Name the missing reference in the question when a situation arrived but its subject cannot be read, so the operator can supply it or correct it.
+- A new loop needs a round cap from the operator. `--max-iterations=N`, a positive integer, binds `round_cap = N`. Without it, setup asks for the cap, `:auto` included, and never lets the drafter pick one. A resume needs no cap, because the recorded Loop row carries it.
 - Use only `$ARGUMENTS` or the operator's reply as `<situation>`. Never infer it from context, conversation history or open files. A resume binds no new situation: the recorded `goal.md` Loop row and `loop.md` carry the work.
 
 ## 1. ROUTER CONTRACT
@@ -25,7 +26,7 @@ Thin router for building and running a bounded, verified loop in its owning pack
 - The owning folder is always a child phase of a phase parent. Pass the candidate to `node .skilled/skills/system-deep-loop/runtime/scripts/phased-folder.cjs resolve --mode loop --candidate '<path>' --topic '<situation>' --resume --apply` and bind the printed `runFolder`. `--resume` keeps a folder that already records a loop on that loop, because a recorded loop resumes before a new one is drafted. Exit 2 (`refuse` or `needs-folder`) binds nothing: in `:auto` stop and print the reason, and in `:confirm` ask the folder question again with that reason. A track gets a new phase parent, a phase parent or one of its children gets the next child, and a plain packet is refused. When the loop stops, the workflow appends the follow-up phases its result calls for.
 - Keep `goal.md`, `loop.md` and `loop-state.jsonl` in that owning packet.
 - The AI dispatches ready items. Never use `loop.cjs` as the executor or worker dispatcher.
-- Do not load the workflow until the situation, owner folder and execution mode are resolved. A resume needs the owner folder and the mode only, because the recorded contract already names the work.
+- Do not load the workflow until the situation, owner folder, round cap and execution mode are resolved. A resume needs the owner folder and the mode only, because the recorded contract already names the work and its cap.
 
 ---
 
