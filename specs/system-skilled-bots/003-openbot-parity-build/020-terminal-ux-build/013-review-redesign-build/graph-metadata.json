@@ -200,7 +200,7 @@
     ],
     "causal_summary": "On the pinned question card the first Enter arms Approve once and a second Enter sends it, while the composer under the card also says Enter",
     "created_at": "2026-12-19T09:25:15Z",
-    "last_save_at": "2026-12-19T13:17:07.086Z",
+    "last_save_at": "2026-12-19T14:26:09.172Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,12 +212,12 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:84b4c0d177cc22bb2799d52cbbd751db3c227af0c7d9b7cafdf4d12c46e1ddab",
+    "source_fingerprint": "sha256:c4d25c2af5db9d3631c67e00ffd641c2ed6219a80d2141fc914492bada388ba7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "e975c58a029ed5460966995f2980cb804bd280302268ee7efdc9bdd63f104a30",
       "plan.md": "9d497fbf8dd128aebe91c315596a522abae13ac5f2161db4905cca3a238b35e6",
-      "tasks.md": "417d75854407ebb499f5e1172420e97efd437ffcdaf129ff4a9c1dc6e4766213",
+      "tasks.md": "6e6a4d4f06c060018c6141015d21cd9dfdc6ceb734b4e4a47e4b98673c8b4a34",
       "decision-record.md": "af53666a015330b80cb8c50262f51ad79949b4e06167175f7bb6389e6a1537a9",
       "implementation-summary.md": "c5515931f192d4add2399e9ee4de1718cb1403841c614ca9a7f591b60b2e8e33"
     },
