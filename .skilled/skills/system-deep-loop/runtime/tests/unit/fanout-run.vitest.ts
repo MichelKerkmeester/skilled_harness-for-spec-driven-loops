@@ -158,21 +158,12 @@ function spawnCjs(
   return rawSpawnCjs(scriptPath, canonicalizeFanoutArgs(scriptPath, args, options), options);
 }
 
-function writeNativeVibeSignIn(home: string, subject = 'native', expiresAt = 1000): void {
-  mkdirSync(home, { recursive: true });
-  writeFileSync(join(home, 'oidc_tokens.json'), JSON.stringify({
-    entries: { 'cli-oidc:v1:tokens': JSON.stringify({ subject, expires_at: expiresAt }) },
-  }), { mode: 0o600 });
-  writeFileSync(join(home, 'auth_mechanism.json'), '{"mechanism":"oidc","ignore_shell_api_key":true}', { mode: 0o600 });
-}
-
 function spawnFanout(
   testId: string,
   args: string[] = [],
   options: Omit<SpawnCjsOptions, 'cwd' | 'env'> & { env?: NodeJS.ProcessEnv } = {},
 ): Promise<{ hermetic: HermeticEnv; result: SpawnCjsResult }> {
   const hermetic = useHermeticEnv(testId);
-  writeNativeVibeSignIn(join(hermetic.home, '.vibe'));
   const { env, ...rest } = options;
   return spawnCjs(fanoutRunScript, args, {
     ...rest,
@@ -1625,6 +1616,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
       `#!/bin/sh\nif [ "$1" = "--version" ]; then printf 'vibe %s\\n' '${version}'; exit 0; fi\nexit 0\n`,
       { mode: 0o755 },
     );
+    writeFileSync(join(binDir, 'security'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     return stubPath;
   }
 
@@ -1823,6 +1815,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
 
   it('settles an exit 3 export as a partial result that is not counted as succeeded', async () => {
     const binDir = makeTempDir('fanout-run-vibe-partial-bin-');
+    writeFileSync(join(binDir, 'security'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     writeFileSync(join(binDir, 'vibe'), [
       '#!/bin/sh',
       'if [ "$1" = "--version" ]; then printf "vibe 3.2.4\\n"; exit 0; fi',
@@ -1868,6 +1861,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
 
   it('gives two Vibe replicas distinct state dirs and their own VIBE_HOME', async () => {
     const binDir = makeTempDir('fanout-run-vibe-replicas-bin-');
+    writeFileSync(join(binDir, 'security'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     writeFileSync(join(binDir, 'vibe'), [
       '#!/bin/sh',
       'if [ "$1" = "--version" ]; then printf "vibe 3.2.4\\n"; exit 0; fi',
@@ -6367,13 +6361,9 @@ describe('fanout-run.cjs — quota pool reroute', () => {
     expect(rows.find((row) => row.event === 'quota_reroute')).toMatchObject({ from_pool: 'go-a', to_pool: 'go-b' });
   });
 
-  it('seeds a Vibe lineage from the native home, copies a refreshed token back and clears the run home', async () => {
-    const nativeHome = makeTempDir('fanout-run-vibe-native-home-');
-    writeNativeVibeSignIn(nativeHome, 'native', 1000);
-    const refreshed = JSON.stringify({
-      entries: { 'cli-oidc:v1:tokens': JSON.stringify({ subject: 'native', expires_at: 2000 }) },
-    });
-    const binDir = makeTempDir('fanout-run-vibe-native-bin-');
+  it('runs a Vibe lineage on the shared keychain sign-in with no token env or token files', async () => {
+    const binDir = makeTempDir('fanout-run-vibe-keychain-bin-');
+    writeFileSync(join(binDir, 'security'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     writeFileSync(join(binDir, 'vibe'), [
       '#!/bin/sh',
       'if [ "$1" = "--version" ]; then printf "vibe 3.2.4\\n"; exit 0; fi',
@@ -6390,8 +6380,7 @@ describe('fanout-run.cjs — quota pool reroute', () => {
       'echo "KEYRING=${VIBE_TEST_DISABLE_KEYRING:-none}" >> "$lineage_dir/vibe-env.txt"',
       'echo "OIDC=${VIBE_CLI_OIDC_ENABLED:-none}" >> "$lineage_dir/vibe-env.txt"',
       'echo "SEES_MISTRAL_API_KEY=$([ -n "$MISTRAL_API_KEY" ] && echo yes || echo no)" >> "$lineage_dir/vibe-env.txt"',
-      'if [ -f "$VIBE_HOME/auth_mechanism.json" ] && [ -f "$VIBE_HOME/oidc_tokens.json" ]; then echo AUTH_PRESENT >> "$lineage_dir/vibe-env.txt"; else echo AUTH_MISSING >> "$lineage_dir/vibe-env.txt"; fi',
-      `printf '%s' '${refreshed}' > "$VIBE_HOME/oidc_tokens.json"`,
+      'if [ -f "$VIBE_HOME/auth_mechanism.json" ] || [ -f "$VIBE_HOME/oidc_tokens.json" ]; then echo TOKEN_FILES_PRESENT >> "$lineage_dir/vibe-env.txt"; else echo TOKEN_FILES_ABSENT >> "$lineage_dir/vibe-env.txt"; fi',
       'printf "ok\\n" > "$lineage_dir/research.md"',
       completedLineageStateShell,
       'printf \'{"exit_code":0,"outcome":"finished"}\\n\' > "$output_dir/export.json"',
@@ -6399,9 +6388,9 @@ describe('fanout-run.cjs — quota pool reroute', () => {
       'exit 0',
       '',
     ].join('\n'), { mode: 0o755 });
-    const baseDir = makeTempDir('fanout-run-vibe-native-base-');
-    const { result } = await spawnFanout('vibe-native-seed', [
-      '--spec-folder', 'specs/test-fanout-vibe-native',
+    const baseDir = makeTempDir('fanout-run-vibe-keychain-base-');
+    const { hermetic, result } = await spawnFanout('vibe-keychain', [
+      '--spec-folder', 'specs/test-fanout-vibe-keychain',
       '--loop-type', 'research',
       '--fanout-config-json', JSON.stringify({
         executors: [{ label: 'vibe-seat', kind: 'cli-mistral-vibe', model: 'deepseek-flash', iterations: 1 }],
@@ -6413,29 +6402,30 @@ describe('fanout-run.cjs — quota pool reroute', () => {
       env: {
         PATH: `${binDir}:${process.env.PATH ?? ''}`,
         MISTRAL_API_KEY: 'planted-mistral-key-value',
-        VIBE_NATIVE_HOME: nativeHome,
+        VIBE_TOKEN_STORE: 'file',
+        VIBE_TEST_DISABLE_KEYRING: '1',
+        VIBE_CLI_OIDC_ENABLED: '1',
       },
     });
 
     expect(result.exitCode, result.stderr).toBe(0);
     const envLog = readFileSync(join(baseDir, 'lineages', 'vibe-seat', 'vibe-env.txt'), 'utf8');
-    expect(envLog).toContain('TOKEN_STORE=file');
-    expect(envLog).toContain('KEYRING=1');
-    expect(envLog).toContain('OIDC=1');
+    expect(envLog).toContain('TOKEN_STORE=none');
+    expect(envLog).toContain('KEYRING=none');
+    expect(envLog).toContain('OIDC=none');
     expect(envLog).toContain('SEES_MISTRAL_API_KEY=no');
-    expect(envLog).toContain('AUTH_PRESENT');
-    const stored = JSON.parse(JSON.parse(readFileSync(join(nativeHome, 'oidc_tokens.json'), 'utf8')).entries['cli-oidc:v1:tokens']);
-    expect(stored).toMatchObject({ subject: 'native', expires_at: 2000 });
+    expect(envLog).toContain('TOKEN_FILES_ABSENT');
     const lineageVibeHome = join(baseDir, 'lineages', 'vibe-seat', 'vibe-home');
     expect(existsSync(join(lineageVibeHome, 'oidc_tokens.json'))).toBe(false);
     expect(existsSync(join(lineageVibeHome, 'auth_mechanism.json'))).toBe(false);
+    expect(existsSync(join(hermetic.home, '.vibe', 'oidc_tokens.json'))).toBe(false);
+    expect(existsSync(join(hermetic.home, '.vibe', 'auth_mechanism.json'))).toBe(false);
   });
 
   it('ends a Vibe lineage on a usage limit with a clear message and no rotation', async () => {
-    const nativeHome = makeTempDir('fanout-run-vibe-limit-home-');
-    writeNativeVibeSignIn(nativeHome, 'spent', 1000);
     const callLog = join(makeTempDir('fanout-run-vibe-limit-calls-'), 'calls.log');
     const binDir = makeTempDir('fanout-run-vibe-limit-bin-');
+    writeFileSync(join(binDir, 'security'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     writeFileSync(join(binDir, 'vibe'), [
       '#!/bin/sh',
       'if [ "$1" = "--version" ]; then printf "vibe 3.2.4\\n"; exit 0; fi',
@@ -6465,7 +6455,7 @@ describe('fanout-run.cjs — quota pool reroute', () => {
         maxRetries: 0,
       }),
       '--base-artifact-dir', baseDir,
-    ], { env: { PATH: `${binDir}:${process.env.PATH ?? ''}`, VIBE_NATIVE_HOME: nativeHome } });
+    ], { env: { PATH: `${binDir}:${process.env.PATH ?? ''}` } });
 
     expect(result.exitCode).toBe(3);
     expect(readFileSync(callLog, 'utf8').trim().split('\n')).toEqual(['call']);
@@ -6479,10 +6469,10 @@ describe('fanout-run.cjs — quota pool reroute', () => {
     expect(String(error?.message ?? '')).toMatch(/without account rotation/i);
   });
 
-  it('fails a Vibe lineage with the sign-in command when the native home has no sign-in', async () => {
-    const emptyNative = makeTempDir('fanout-run-vibe-empty-native-');
+  it('fails a Vibe lineage with the sign-in command when the keychain holds no sign-in', async () => {
     const binDir = makeTempDir('fanout-run-vibe-empty-bin-');
     const marker = join(makeTempDir('fanout-run-vibe-empty-marker-'), 'called.txt');
+    writeFileSync(join(binDir, 'security'), '#!/bin/sh\nexit 44\n', { mode: 0o755 });
     writeFileSync(join(binDir, 'vibe'), [
       '#!/bin/sh',
       'if [ "$1" = "--version" ]; then printf "vibe 3.2.4\\n"; exit 0; fi',
@@ -6491,8 +6481,8 @@ describe('fanout-run.cjs — quota pool reroute', () => {
       '',
     ].join('\n'), { mode: 0o755 });
     const baseDir = makeTempDir('fanout-run-vibe-empty-base-');
-    const { result } = await spawnFanout('vibe-empty-native', [
-      '--spec-folder', 'specs/test-fanout-vibe-empty-native',
+    const { result } = await spawnFanout('vibe-empty-keychain', [
+      '--spec-folder', 'specs/test-fanout-vibe-empty-keychain',
       '--loop-type', 'research',
       '--fanout-config-json', JSON.stringify({
         executors: [{ label: 'vibe-seat', kind: 'cli-mistral-vibe', model: 'deepseek-flash', iterations: 1 }],
@@ -6500,10 +6490,10 @@ describe('fanout-run.cjs — quota pool reroute', () => {
         maxRetries: 0,
       }),
       '--base-artifact-dir', baseDir,
-    ], { env: { PATH: `${binDir}:${process.env.PATH ?? ''}`, VIBE_NATIVE_HOME: emptyNative } });
+    ], { env: { PATH: `${binDir}:${process.env.PATH ?? ''}` } });
 
     expect(result.exitCode).toBe(3);
-    expect(`${result.stdout}\n${result.stderr}`).toMatch(/sign in with: VIBE_TOKEN_STORE=file vibe --setup/);
+    expect(`${result.stdout}\n${result.stderr}`).toMatch(/sign in with vibe --setup/);
     expect(existsSync(marker)).toBe(false);
   });
 });
@@ -7272,6 +7262,7 @@ describe('fanout-run.cjs — expansive depth frontier', () => {
   // runner wrote the store before the executor started rather than after the lane settled.
   function writeFrontierCaptureVibeStub(binDir: string): string {
     const stubPath = join(binDir, 'vibe');
+    writeFileSync(join(binDir, 'security'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     writeFileSync(stubPath, [
       '#!/bin/sh',
       'if [ "$1" = "--version" ]; then printf "vibe 3.2.4\\n"; exit 0; fi',

@@ -1067,6 +1067,10 @@ const CHECK_FIXTURES = {
     violated: 'VIBE_HOME=/tmp/h vibe -p hi </dev/null',
     violatedContext: { cwd: CHECKOUT_ROOT, repoRoot: CHECKOUT_ROOT },
   },
+  'shared-keychain-sign-in': {
+    satisfied: 'VIBE_HOME=/tmp/h vibe -p hi </dev/null',
+    violated: 'VIBE_HOME=/tmp/h VIBE_TOKEN_STORE=file vibe -p hi </dev/null',
+  },
 };
 
 // The shape list matches its pattern anywhere in the command string, so a command that
@@ -1240,6 +1244,7 @@ test('each vibe hard rule refuses its own violation through evaluateDispatch', (
     ['vibe-closed-roster', VIBE_FULL_DISPATCH.replace('--model deepseek-flash', '--model mistral-medium-3.5')],
     ['no-repo-root-cwd', VIBE_FULL_DISPATCH.replace('cd /tmp/run', `cd ${CHECKOUT_ROOT}`)],
     ['stdin-redirect-required', VIBE_FULL_DISPATCH.replace(' </dev/null', '')],
+    ['shared-keychain-sign-in', VIBE_FULL_DISPATCH.replace('VIBE_HOME=/tmp/run/h ', 'VIBE_HOME=/tmp/run/h VIBE_TOKEN_STORE=file ')],
   ];
 
   for (const [id, command] of cases) {
@@ -1252,6 +1257,31 @@ test('each vibe hard rule refuses its own violation through evaluateDispatch', (
       [id],
       `${id} did not name exactly its own rule`,
     );
+  }
+});
+
+test('shared-keychain-sign-in refuses a private token store and accepts the keychain sign-in', () => {
+  const check = CHECKS['shared-keychain-sign-in'];
+  const base = 'node /repo/.vibe/plugins/repo-guards/render-home-hooks.cjs /tmp/run/h && cd /tmp/run && VIBE_HOME=/tmp/run/h ';
+  const tail = 'vibe -p hi --model deepseek-flash --output-dir /tmp/run/out </dev/null';
+  for (const refused of [
+    `${base}VIBE_TOKEN_STORE=file ${tail}`,
+    `${base}VIBE_TOKEN_STORE=FILE ${tail}`,
+    `${base}VIBE_TEST_DISABLE_KEYRING=1 ${tail}`,
+    `${base}VIBE_TOKEN_STORE=file VIBE_TEST_DISABLE_KEYRING=1 ${tail}`,
+    `${base}VIBE_TOKEN_STORE="$STORE" ${tail}`,
+  ]) {
+    assert.equal(check(refused), false, refused);
+    const verdicts = evaluateDispatch(refused, VIBE_SKILLS_ROOT);
+    assert.deepEqual(verdicts.map(({ violations }) => violations.map((violation) => violation.id)), [['shared-keychain-sign-in']], refused);
+  }
+  for (const accepted of [
+    `${base}${tail}`,
+    `${base}VIBE_TOKEN_STORE=keyring ${tail}`,
+    `${base}VIBE_TEST_DISABLE_KEYRING=0 ${tail}`,
+    'VIBE_TOKEN_STORE=file echo not-a-dispatch',
+  ]) {
+    assert.equal(check(accepted), true, accepted);
   }
 });
 

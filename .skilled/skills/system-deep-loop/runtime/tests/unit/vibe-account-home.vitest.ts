@@ -1,8 +1,8 @@
 // ───────────────────────────────────────────────────────────────────
-// MODULE: Vibe Native Sign-In Unit Tests
+// MODULE: Vibe Shared Sign-In Unit Tests
 // ───────────────────────────────────────────────────────────────────
 
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -10,138 +10,136 @@ import { createRequire } from 'node:module';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const requireCjs = createRequire(import.meta.url);
+const vibeAccountHome = requireCjs('../../scripts/lib/vibe-account-home.cjs') as {
+  VIBE_KEYCHAIN_SERVICE: string;
+  VIBE_SIGN_IN_HINT: string;
+  VIBE_TOKEN_ENV_KEYS: readonly string[];
+  assertVibeKeychainSignIn: (env?: Record<string, string>) => void;
+  nativeVibeEnv: (env: Record<string, string>, runHome: string) => Record<string, string>;
+  resolveVibeOperatorHome: (env?: Record<string, string>) => string;
+  vibeExportErrorText: (record: Record<string, unknown> | null) => string;
+  vibeKeychainSignInPresent: (env?: Record<string, string>) => boolean;
+};
 const {
-  VIBE_SIGN_IN_ENV,
-  copyBackIfNewer,
+  VIBE_KEYCHAIN_SERVICE,
+  VIBE_TOKEN_ENV_KEYS,
+  assertVibeKeychainSignIn,
   nativeVibeEnv,
-  resolveVibeNativeHome,
-  seedVibeHome,
-} = requireCjs('../../scripts/lib/vibe-account-home.cjs');
+  resolveVibeOperatorHome,
+  vibeExportErrorText,
+  vibeKeychainSignInPresent,
+} = vibeAccountHome;
 
-const TOKEN_ENTRY = 'cli-oidc:v1:tokens';
 const tempDirs: string[] = [];
 
-function makeHome(name: string): string {
+function makeTempDir(name: string): string {
   const dir = mkdtempSync(join(tmpdir(), `vibe-account-home-${name}-`));
   tempDirs.push(dir);
   return dir;
 }
 
-function writeToken(home: string, expiresAt: number, marker: string): string {
-  const body = JSON.stringify({
-    entries: { [TOKEN_ENTRY]: JSON.stringify({ expires_at: expiresAt, marker }) },
-  });
-  writeFileSync(join(home, 'oidc_tokens.json'), body);
-  return body;
+function writeSecurityStub(dir: string, exitCode: number, logPath?: string): void {
+  const file = join(dir, 'security');
+  const lines = [
+    '#!/bin/sh',
+    ...(logPath ? [`printf '%s\\n' "$*" >> ${JSON.stringify(logPath)}`] : []),
+    "printf 'SECRET-DO-NOT-PRINT\\n'",
+    `exit ${exitCode}`,
+    '',
+  ];
+  writeFileSync(file, lines.join('\n'), { mode: 0o755 });
+  chmodSync(file, 0o755);
 }
 
-function writeAuth(home: string): string {
-  const body = JSON.stringify({ version: 1, mechanism: 'oidc', source: 'explicit', ignore_shell_api_key: true });
-  writeFileSync(join(home, 'auth_mechanism.json'), body);
-  return body;
+function envWithSecurity(binDir: string): Record<string, string> {
+  return {
+    PATH: `${binDir}:${process.env.PATH ?? ''}`,
+    HOME: makeTempDir('home'),
+  };
 }
 
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('resolveVibeNativeHome', () => {
-  it('defaults to ~/.vibe and honours the one test override', () => {
-    expect(resolveVibeNativeHome({ HOME: '/home/operator' })).toBe('/home/operator/.vibe');
-    expect(resolveVibeNativeHome({ HOME: '/home/operator', VIBE_NATIVE_HOME: '/tmp/native-vibe' }))
-      .toBe('/tmp/native-vibe');
-    expect(resolveVibeNativeHome({ HOME: '/home/operator', VIBE_NATIVE_HOME: '' }))
-      .toBe('/home/operator/.vibe');
+describe('resolveVibeOperatorHome', () => {
+  it('defaults to ~/.vibe from HOME', () => {
+    expect(resolveVibeOperatorHome({ HOME: '/home/operator' })).toBe('/home/operator/.vibe');
   });
 });
 
-describe('seedVibeHome', () => {
-  it('copies both native sign-in files into the run home at mode 0600', () => {
-    const nativeHome = makeHome('native');
-    const runHome = makeHome('run');
-    const token = writeToken(nativeHome, 1000, 'native');
-    const auth = writeAuth(nativeHome);
+describe('vibeKeychainSignInPresent', () => {
+  it('queries the Vibe keychain service without reading or printing the secret', () => {
+    const binDir = makeTempDir('security-ok');
+    const logDir = makeTempDir('security-log');
+    const logPath = join(logDir, 'calls.log');
+    writeSecurityStub(binDir, 0, logPath);
 
-    seedVibeHome(nativeHome, runHome);
-
-    expect(readFileSync(join(runHome, 'oidc_tokens.json'), 'utf8')).toBe(token);
-    expect(readFileSync(join(runHome, 'auth_mechanism.json'), 'utf8')).toBe(auth);
-    expect(statSync(join(runHome, 'oidc_tokens.json')).mode & 0o777).toBe(0o600);
-    expect(statSync(join(runHome, 'auth_mechanism.json')).mode & 0o777).toBe(0o600);
+    expect(vibeKeychainSignInPresent(envWithSecurity(binDir))).toBe(true);
+    expect(readFileSync(logPath, 'utf8').trim()).toBe(`find-generic-password -s ${VIBE_KEYCHAIN_SERVICE}`);
+    expect(VIBE_KEYCHAIN_SERVICE).toBe('ai.mistral.vibe.oidc');
+    expect(readFileSync(logPath, 'utf8')).not.toContain('-w');
   });
 
-  it('fails with the sign-in command when the native home holds no sign-in', () => {
-    const nativeHome = makeHome('empty-native');
-    const runHome = makeHome('run');
-    expect(() => seedVibeHome(nativeHome, runHome))
-      .toThrow(/sign in with: VIBE_TOKEN_STORE=file vibe --setup/);
+  it('is false when the keychain entry is missing', () => {
+    const binDir = makeTempDir('security-missing');
+    writeSecurityStub(binDir, 44);
+    expect(vibeKeychainSignInPresent(envWithSecurity(binDir))).toBe(false);
+  });
+
+  it('is false when the security tool is absent', () => {
+    const emptyBin = makeTempDir('security-absent');
+    expect(vibeKeychainSignInPresent({ PATH: emptyBin, HOME: makeTempDir('home') })).toBe(false);
   });
 });
 
-describe('copyBackIfNewer', () => {
-  it('copies a newer run token to the native home and refuses an older one', () => {
-    const nativeHome = makeHome('native');
-    const runHome = makeHome('run');
-    const nativeBody = writeToken(nativeHome, 100, 'native');
-    const newerBody = writeToken(runHome, 200, 'newer');
-
-    expect(copyBackIfNewer(runHome, nativeHome)).toBe(true);
-    expect(readFileSync(join(nativeHome, 'oidc_tokens.json'), 'utf8')).toBe(newerBody);
-
-    writeToken(runHome, 150, 'older');
-    expect(copyBackIfNewer(runHome, nativeHome)).toBe(false);
-    expect(readFileSync(join(nativeHome, 'oidc_tokens.json'), 'utf8')).toBe(newerBody);
-    expect(newerBody).not.toBe(nativeBody);
+describe('assertVibeKeychainSignIn', () => {
+  it('fails with the sign-in command when the keychain holds no sign-in', () => {
+    const binDir = makeTempDir('security-missing');
+    writeSecurityStub(binDir, 44);
+    expect(() => assertVibeKeychainSignIn(envWithSecurity(binDir)))
+      .toThrow(/sign in with vibe --setup$/);
   });
 
-  it('throws when the lock is held by a live process and leaves the native token unchanged', () => {
-    const nativeHome = makeHome('native');
-    const runHome = makeHome('run');
-    const nativeBody = writeToken(nativeHome, 100, 'native');
-    writeToken(runHome, 200, 'newer');
-    const previousWait = process.env.DEEP_LOOP_WRITER_LOCK_MAX_WAIT_MS;
-    process.env.DEEP_LOOP_WRITER_LOCK_MAX_WAIT_MS = '50';
-    try {
-      writeFileSync(
-        join(nativeHome, '.copy-back.lock'),
-        JSON.stringify({ pid: process.pid, ts: Date.now(), nonce: 'x' }),
-      );
-      expect(() => copyBackIfNewer(runHome, nativeHome)).toThrow();
-      expect(readFileSync(join(nativeHome, 'oidc_tokens.json'), 'utf8')).toBe(nativeBody);
-    } finally {
-      if (previousWait === undefined) delete process.env.DEEP_LOOP_WRITER_LOCK_MAX_WAIT_MS;
-      else process.env.DEEP_LOOP_WRITER_LOCK_MAX_WAIT_MS = previousWait;
-    }
-  });
-
-  it('throws when the native home was removed instead of recreating it', () => {
-    const nativeHome = makeHome('native');
-    const runHome = makeHome('run');
-    writeToken(runHome, 200, 'run');
-    rmSync(nativeHome, { recursive: true, force: true });
-    expect(() => copyBackIfNewer(runHome, nativeHome)).toThrow(/no longer exists/);
-    expect(existsSync(nativeHome)).toBe(false);
-  });
-
-  it('removes the lock file after a successful copy', () => {
-    const nativeHome = makeHome('native');
-    const runHome = makeHome('run');
-    writeToken(nativeHome, 100, 'native');
-    writeToken(runHome, 200, 'newer');
-
-    expect(copyBackIfNewer(runHome, nativeHome)).toBe(true);
-    expect(existsSync(join(nativeHome, '.copy-back.lock'))).toBe(false);
+  it('passes when the keychain holds the sign-in entry', () => {
+    const binDir = makeTempDir('security-ok');
+    writeSecurityStub(binDir, 0);
+    expect(() => assertVibeKeychainSignIn(envWithSecurity(binDir))).not.toThrow();
   });
 });
 
 describe('nativeVibeEnv', () => {
-  it('gives the file-store env, points VIBE_HOME at the run home and drops MISTRAL_API_KEY', () => {
-    const next = nativeVibeEnv({ PATH: '/usr/bin', MISTRAL_API_KEY: 'shell-key', VIBE_HOME: '/old' }, '/run/home');
-    expect(next).toMatchObject({
+  it('sets only VIBE_HOME, strips every token-store switch and drops MISTRAL_API_KEY', () => {
+    const next = nativeVibeEnv({
       PATH: '/usr/bin',
-      ...VIBE_SIGN_IN_ENV,
-      VIBE_HOME: '/run/home',
-    });
-    expect(next).not.toHaveProperty('MISTRAL_API_KEY');
+      MISTRAL_API_KEY: 'shell-key',
+      VIBE_HOME: '/old',
+      VIBE_TOKEN_STORE: 'file',
+      VIBE_TEST_DISABLE_KEYRING: '1',
+      VIBE_CLI_OIDC_ENABLED: '1',
+    }, '/run/home');
+    expect(next).toEqual({ PATH: '/usr/bin', VIBE_HOME: '/run/home' });
+    expect(VIBE_TOKEN_ENV_KEYS).toEqual([
+      'VIBE_TOKEN_STORE',
+      'VIBE_TEST_DISABLE_KEYRING',
+      'VIBE_CLI_OIDC_ENABLED',
+    ]);
+  });
+
+  it('offers no seed or copy-back helpers', () => {
+    expect(vibeAccountHome).not.toHaveProperty('seedVibeHome');
+    expect(vibeAccountHome).not.toHaveProperty('copyBackIfNewer');
+    expect(vibeAccountHome).not.toHaveProperty('clearVibeSignIn');
+    expect(vibeAccountHome).not.toHaveProperty('VIBE_SIGN_IN_ENV');
+  });
+});
+
+describe('vibeExportErrorText', () => {
+  it('names a spent-account code as a usage limit and keeps a plain error message', () => {
+    expect(vibeExportErrorText({ error: { code: 'usage_limit', message: 'no credit left' } }))
+      .toMatch(/usage limit reached/);
+    expect(vibeExportErrorText({ error: { code: 'backend_error', message: 'Status 500' } }))
+      .toBe('Status 500');
+    expect(vibeExportErrorText(null)).toBe('');
   });
 });

@@ -324,6 +324,20 @@ function vibeHomePrefix(invocation) {
   return homePrefix(invocation, 'VIBE_HOME');
 }
 
+const VIBE_FILE_TOKEN_STORES = new Set(['file']);
+
+/** True when a Vibe dispatch sets a token-store switch that would fork the shared sign-in. */
+function setsPrivateVibeTokenStore(invocation) {
+  const store = homePrefix(invocation, 'VIBE_TOKEN_STORE');
+  if (store.isSet && (VIBE_FILE_TOKEN_STORES.has(store.value.trim().toLowerCase())
+    || UNEXPANDED_SHELL_VALUE.test(store.value))) {
+    return true;
+  }
+  const disableKeyring = homePrefix(invocation, 'VIBE_TEST_DISABLE_KEYRING');
+  return disableKeyring.isSet
+    && (disableKeyring.value.trim() === '1' || UNEXPANDED_SHELL_VALUE.test(disableKeyring.value));
+}
+
 // Vibe loads `.vibe/hooks.toml` from the home, not from the checkout, so a home that holds no
 // rendered copy runs every tool with no guard. The renderer takes the home as its only
 // positional argument and never reads an inherited VIBE_HOME, so the argument must repeat the
@@ -721,6 +735,14 @@ export const CHECKS = {
       if (!workingDirectory) return true;
       return workingDirectory !== repoRoot;
     });
+  },
+  // Mistral rotates refresh tokens. A run with its own token copy refreshes a forked grant
+  // and revokes the shared keychain sign-in for every other run, so the switches that
+  // select a private file store are refused and the run reads the shared keychain entry.
+  'shared-keychain-sign-in': (cmd) => {
+    const dispatches = vibeDispatches(cmd);
+    if (dispatches.length === 0) return true;
+    return dispatches.every((dispatch) => !setsPrivateVibeTokenStore(dispatch));
   },
   // Vibe resolves `--model` against a model row, and its built-in catalog keeps
   // rows selectable beside the one hand-written row, so a value outside the

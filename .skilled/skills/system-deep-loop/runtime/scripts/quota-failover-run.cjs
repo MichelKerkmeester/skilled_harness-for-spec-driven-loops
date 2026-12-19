@@ -25,10 +25,9 @@ const {
   resolveQuotaPoolsSource,
 } = require('./lib/quota-pool-registry.cjs');
 const {
-  copyBackIfNewer,
+  assertVibeKeychainSignIn,
   nativeVibeEnv,
-  resolveVibeNativeHome,
-  seedVibeHome,
+  resolveVibeOperatorHome,
   vibeExportErrorText,
 } = require('./lib/vibe-account-home.cjs');
 
@@ -158,37 +157,31 @@ function runAttempt(binary, args, env, stdinBuffer) {
   });
 }
 
-// One Vibe call on the one native account: seed the caller's disposable home from ~/.vibe,
-// run in file-store mode without a shell provider key, copy a newer token back and end the
-// call with a clear message when the plan limit is reached.
+// One Vibe call on the shared macOS Keychain sign-in: run in the caller's disposable home
+// without token-store switches or a shell provider key, and end the call with a clear
+// message when the plan limit is reached.
 async function runVibeCall(executor, args, env, stdinBuffer) {
   const runHome = env.VIBE_HOME && String(env.VIBE_HOME).trim()
     ? path.resolve(String(env.VIBE_HOME))
     : '';
-  const nativeHome = path.resolve(resolveVibeNativeHome(env));
+  const operatorHome = path.resolve(resolveVibeOperatorHome(env));
   if (!runHome) {
     process.stderr.write(`${LOG_PREFIX} a vibe run needs its own disposable VIBE_HOME\n`);
     return 2;
   }
-  if (runHome === nativeHome) {
+  if (runHome === operatorHome) {
     process.stderr.write(`${LOG_PREFIX} a vibe run needs its own disposable VIBE_HOME, not its native home\n`);
     return 2;
   }
-  let childEnv;
+  const childEnv = nativeVibeEnv(env, runHome);
   try {
-    seedVibeHome(nativeHome, runHome);
-    childEnv = nativeVibeEnv(env, runHome);
+    assertVibeKeychainSignIn(childEnv);
   } catch (error) {
     process.stderr.write(`${LOG_PREFIX} ${error.message}\n`);
     return 2;
   }
   const startedMs = Date.now();
   const result = await runAttempt(executor.binary, args, childEnv, stdinBuffer);
-  try {
-    copyBackIfNewer(runHome, nativeHome);
-  } catch (error) {
-    process.stderr.write(`${LOG_PREFIX} vibe sign-in not copied back to the native home: ${error.message}\n`);
-  }
   if (result.spawnError) {
     process.stderr.write(`${LOG_PREFIX} cannot run ${executor.binary}: ${result.spawnError.message}\n`);
     return result.code;
@@ -215,7 +208,7 @@ async function runVibeCall(executor, args, env, stdinBuffer) {
   if (exhaustion && exhaustion.kind === 'quota') {
     process.stderr.write(
       `${LOG_PREFIX} vibe usage limit reached, ending the run without account rotation `
-        + '(sign in again with VIBE_TOKEN_STORE=file vibe --setup when the plan resets)\n',
+        + '(sign in again with vibe --setup when the plan resets)\n',
     );
     return result.code !== 0 ? result.code : 1;
   }
@@ -241,8 +234,8 @@ function orderCandidates(candidates, registry, state) {
 
 /**
  * Run one OpenCode or pi call on the first declared account with quota left, moving to
- * the next declared account when one reports its usage limit. A Vibe call runs on the one
- * native sign-in instead and ends on a usage limit without rotating accounts.
+ * the next declared account when one reports its usage limit. A Vibe call runs on the
+ * shared keychain sign-in instead and ends on a usage limit without rotating accounts.
  *
  * A model no pool declares runs unchanged. Output streams through as it arrives, so a
  * call that fails on its limit part-way has already printed what it printed before the

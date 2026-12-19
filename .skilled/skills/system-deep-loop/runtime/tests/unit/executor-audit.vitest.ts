@@ -1190,7 +1190,7 @@ describe('executor-audit: cli-mistral-vibe environment filter', () => {
     liveTools: { webSearch: 'inherit', mcpServers: [] },
   };
 
-  it('passes the provider key and Vibe variables but never an inherited VIBE_HOME', () => {
+  it('passes the provider key and Vibe variables but never an inherited VIBE_HOME or token-store switch', () => {
     const nextEnv = buildExecutorDispatchEnv(
       executor,
       {
@@ -1198,6 +1198,9 @@ describe('executor-audit: cli-mistral-vibe environment filter', () => {
         MISTRAL_API_KEY: 'mistral-secret',
         VIBE_PROBE: 'probe-value',
         VIBE_HOME: 'must-drop',
+        VIBE_TOKEN_STORE: 'file',
+        VIBE_TEST_DISABLE_KEYRING: '1',
+        VIBE_CLI_OIDC_ENABLED: '1',
         OPENAI_API_KEY: 'wrong-provider',
       },
     );
@@ -1210,6 +1213,9 @@ describe('executor-audit: cli-mistral-vibe environment filter', () => {
     });
     expect(nextEnv).not.toHaveProperty('OPENAI_API_KEY');
     expect(nextEnv).not.toHaveProperty('VIBE_HOME');
+    expect(nextEnv).not.toHaveProperty('VIBE_TOKEN_STORE');
+    expect(nextEnv).not.toHaveProperty('VIBE_TEST_DISABLE_KEYRING');
+    expect(nextEnv).not.toHaveProperty('VIBE_CLI_OIDC_ENABLED');
   });
 
   it('does not inject a keychain sign-in key when the parent carries no provider key', () => {

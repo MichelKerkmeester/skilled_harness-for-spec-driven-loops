@@ -171,8 +171,8 @@ const EXECUTOR_ENV_PREFIXES_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
   'cli-opencode': ['OPENCODE_'],
   // Pi authenticates its providers from ~/.pi/agent/auth.json or a Keychain `!security` command,
   // so it needs no env pass-through prefix.
-  // Vibe's provider key and its own runtime variables share this prefix; VIBE_HOME also
-  // matches it, so the deny table below keeps an inherited home out.
+  // Vibe's provider key and its own runtime variables share this prefix; VIBE_HOME and the
+  // token-store switches match it too, so the deny table below keeps them out.
   'cli-mistral-vibe': ['VIBE_'],
 };
 
@@ -194,8 +194,14 @@ const EXECUTOR_ENV_KEYS_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
 // denied here rather than narrowing the prefix and losing its other variables.
 const EXECUTOR_ENV_DENY_KEYS_BY_KIND: Partial<Record<ExecutorKind, readonly string[]>> = {
   // An inherited VIBE_HOME points the leaf at the operator's Vibe state, while the runner
-  // gives every lineage its own home.
-  'cli-mistral-vibe': ['VIBE_HOME'],
+  // gives every lineage its own home. The token-store switches fork a private sign-in copy
+  // that revokes the shared keychain sign-in for every other run, so no child inherits them.
+  'cli-mistral-vibe': [
+    'VIBE_HOME',
+    'VIBE_TOKEN_STORE',
+    'VIBE_TEST_DISABLE_KEYRING',
+    'VIBE_CLI_OIDC_ENABLED',
+  ],
 };
 
 // A grant reports the keys a child held a value for, so it is a property of the name rather
@@ -1155,8 +1161,8 @@ export function formatRecursionGuardRefusal(
  * Build the environment for a dispatched executor.
  *
  * Filters the parent environment to only include allowed keys per executor kind
- * and appends the current kind to the dispatch stack. Vibe runs on the native
- * file-mode sign-in the runner seeds into its home, so no keychain key is added.
+ * and appends the current kind to the dispatch stack. Vibe reads the shared
+ * keychain sign-in itself, so no provider key is added.
  *
  * @param config - Executor configuration.
  * @param parentEnv - Parent environment (defaults to process.env).
@@ -1618,12 +1624,10 @@ const DISPATCH_ENV_KEYS: Readonly<Partial<Record<ExecutorKind, readonly string[]
   'cli-opencode': ['OPENCODE_CONFIG_CONTENT'],
   // The Vibe builder names a lineage-local home, which the per-kind filter drops when
   // inherited, and turns off the session-start rebuild for a read-only lineage. A single
-  // iteration also names its packet and the child markers.
+  // iteration also names its packet and the child markers. The token-store switches stay
+  // absent because every run reads the shared keychain sign-in.
   'cli-mistral-vibe': [
     'VIBE_HOME',
-    'VIBE_TOKEN_STORE',
-    'VIBE_TEST_DISABLE_KEYRING',
-    'VIBE_CLI_OIDC_ENABLED',
     'SPECKIT_DIST_AUTO_REBUILD',
     'VIBE_SPEC_FOLDER',
     'SYSTEM_SPEC_GATE_DISABLED',

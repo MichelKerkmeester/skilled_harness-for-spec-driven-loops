@@ -40,5 +40,11 @@
     "check": "rendered-home-hooks",
     "message": "Every vibe dispatch MUST chain the repository hook render before the run, with the render argument repeating the run's `VIBE_HOME`: `node \"$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs\" \"$RUN_DIR/.vibe-home\" && VIBE_HOME=\"$RUN_DIR/.vibe-home\" vibe ...`. Vibe loads `.vibe/hooks.toml` from the home, so a home with no rendered copy runs every tool with no guard and can still exit 0.",
     "severity": "error"
+  },
+  {
+    "id": "shared-keychain-sign-in",
+    "check": "shared-keychain-sign-in",
+    "message": "A vibe dispatch MUST NOT set `VIBE_TOKEN_STORE=file` or `VIBE_TEST_DISABLE_KEYRING=1`. Drop them and use the shared keychain sign-in: a private token copy forks the shared sign-in and revokes it for every other run.",
+    "severity": "error"
   }
 ]

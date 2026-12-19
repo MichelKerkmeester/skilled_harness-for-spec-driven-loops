@@ -1,0 +1,3 @@
+#!/bin/sh
+# Test stand-in for the macOS keychain presence probe a Vibe dispatch runs before launch.
+exit 0

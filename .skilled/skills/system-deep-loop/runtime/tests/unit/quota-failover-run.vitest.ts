@@ -136,30 +136,31 @@ describe('quota-failover-run', { timeout: 30_000 }, () => {
   });
 });
 
-// A fake vibe that reads the sign-in seeded into its fresh home, checks the file-store
-// env, writes an export record like Vibe's, and on success refreshes its sign-in the way
-// a real refresh does, with a later expiry.
+// A fake vibe that checks it was given a fresh home with no token file and no token-store
+// env, records the subject it ran as, writes an export record like Vibe's, and on request
+// writes a private token file so a test can prove nothing is copied back.
 const FAKE_VIBE = `#!/usr/bin/env node
 const fs = require('fs');
 const path = require('path');
 const args = process.argv.slice(2);
 const outDir = args[args.indexOf('--output-dir') + 1];
 const home = process.env.VIBE_HOME;
-const tokenPath = path.join(home, 'oidc_tokens.json');
-if (!fs.existsSync(tokenPath)) { process.stderr.write('missing seeded token\\n'); process.exit(7); }
-if (!fs.existsSync(path.join(home, 'auth_mechanism.json'))) { process.stderr.write('missing seeded auth\\n'); process.exit(8); }
-const outer = JSON.parse(fs.readFileSync(tokenPath, 'utf8'));
-const inner = JSON.parse(outer.entries['cli-oidc:v1:tokens']);
-fs.appendFileSync(process.env.FAKE_CALLS, inner.subject + '\\n');
+const tokenEnv = ['VIBE_TOKEN_STORE', 'VIBE_TEST_DISABLE_KEYRING', 'VIBE_CLI_OIDC_ENABLED']
+  .filter((key) => process.env[key] !== undefined);
+if (tokenEnv.length !== 0) { process.stderr.write('token env set: ' + tokenEnv.join(',') + '\\n'); process.exit(6); }
+if (process.env.MISTRAL_API_KEY) { process.stderr.write('shell key leaked\\n'); process.exit(5); }
+if (!fs.existsSync(path.join(home, 'config.toml'))) { process.stderr.write('missing config\\n'); process.exit(7); }
+if (fs.existsSync(path.join(home, 'oidc_tokens.json')) || fs.existsSync(path.join(home, 'auth_mechanism.json'))) {
+  process.stderr.write('token file seeded\\n'); process.exit(8);
+}
+const subject = process.env.FAKE_VIBE_SUBJECT || 'fresh';
+fs.appendFileSync(process.env.FAKE_CALLS, subject + '\\n');
 fs.mkdirSync(outDir, { recursive: true });
 const write = (record) => fs.writeFileSync(path.join(outDir, 'export.json'), JSON.stringify(record));
-if (process.env.MISTRAL_API_KEY) { process.stderr.write('shell key leaked\\n'); process.exit(5); }
-if (process.env.VIBE_TOKEN_STORE !== 'file'
-  || process.env.VIBE_TEST_DISABLE_KEYRING !== '1'
-  || process.env.VIBE_CLI_OIDC_ENABLED !== '1') {
-  process.stderr.write('file-store env missing\\n'); process.exit(6);
+if (process.env.FAKE_VIBE_WRITE_TOKEN === '1') {
+  fs.writeFileSync(path.join(home, 'oidc_tokens.json'), JSON.stringify({ entries: { 'cli-oidc:v1:tokens': JSON.stringify({ subject, expires_at: 4600 }) } }));
 }
-if (inner.subject === 'spent' || process.env.FAKE_VIBE_USAGE_LIMIT === '1') {
+if (subject === 'spent' || process.env.FAKE_VIBE_USAGE_LIMIT === '1') {
   write({ exit_code: 2, outcome: 'infrastructure_failure', error: {
     code: process.env.FAKE_VIBE_CODE || 'usage_limit',
     message: process.env.FAKE_VIBE_MESSAGE || 'no credit left',
@@ -175,49 +176,52 @@ if (process.env.FAKE_VIBE_NON_LIMIT === '1') {
 }
 if (process.env.FAKE_VIBE_UNFINISHED === '1') {
   write({ exit_code: 0, outcome: 'interrupted' });
-  process.stdout.write('ok from ' + inner.subject + '\\n');
+  process.stdout.write('ok from ' + subject + '\\n');
   process.exit(0);
 }
 if (process.env.FAKE_VIBE_NO_EXPORT === '1') {
-  process.stdout.write('ok from ' + inner.subject + '\\n');
+  process.stdout.write('ok from ' + subject + '\\n');
   process.exit(0);
 }
-inner.expires_at += 3600;
-outer.entries['cli-oidc:v1:tokens'] = JSON.stringify(inner);
-fs.writeFileSync(tokenPath, JSON.stringify(outer));
 write({ exit_code: 0, outcome: 'finished' });
-process.stdout.write('ok from ' + inner.subject + '\\n');
+process.stdout.write('ok from ' + subject + '\\n');
 `;
 
-function tokenFile(subject: string, expiresAt: number) {
-  return JSON.stringify({ version: 1, entries: { 'cli-oidc:v1:tokens': JSON.stringify({ subject, expires_at: expiresAt }) } });
-}
+const FAKE_SECURITY = `#!/bin/sh
+if [ -n "$FAKE_SECURITY_LOG" ]; then printf '%s\\n' "$*" >> "$FAKE_SECURITY_LOG"; fi
+printf 'SECRET-DO-NOT-PRINT\\n'
+exit 0
+`;
 
-function setupVibeNative(options: { subject?: string; signedIn?: boolean; expiresAt?: number } = {}) {
-  const { subject = 'fresh', signedIn = true, expiresAt = 1000 } = options;
+const FAKE_SECURITY_MISSING = FAKE_SECURITY.replace('exit 0', 'exit 44');
+
+function setupVibeNative(options: { subject?: string; signedIn?: boolean } = {}) {
+  const { subject = 'fresh', signedIn = true } = options;
   const root = mkdtempSync(join(tmpdir(), 'quota-failover-vibe-'));
   tempDirs.push(root);
   const bin = join(root, 'bin');
   mkdirSync(bin);
   writeFileSync(join(bin, 'vibe'), FAKE_VIBE);
   chmodSync(join(bin, 'vibe'), 0o755);
-  const nativeHome = join(root, '.vibe');
-  mkdirSync(nativeHome, { recursive: true });
-  if (signedIn) {
-    writeFileSync(join(nativeHome, 'oidc_tokens.json'), tokenFile(subject, expiresAt));
-    writeFileSync(join(nativeHome, 'auth_mechanism.json'), '{"mechanism":"oidc","ignore_shell_api_key":true}');
-  }
+  writeFileSync(join(bin, 'security'), signedIn ? FAKE_SECURITY : FAKE_SECURITY_MISSING);
+  chmodSync(join(bin, 'security'), 0o755);
   const runHome = join(root, 'run-home');
   mkdirSync(runHome);
   writeFileSync(join(runHome, 'config.toml'), 'active_model = "deepseek-flash"\n');
+  const securityLog = join(root, 'security.log');
   const env = {
     PATH: `${bin}:${process.env.PATH}`,
     HOME: root,
     MISTRAL_API_KEY: 'sk-shell-key',
+    VIBE_TOKEN_STORE: 'file',
+    VIBE_TEST_DISABLE_KEYRING: '1',
+    VIBE_CLI_OIDC_ENABLED: '1',
     VIBE_HOME: runHome,
     DEEP_LOOP_QUOTA_POOLS_FILE: '',
     DEEP_LOOP_QUOTA_STATE_FILE: join(root, 'exhausted.json'),
     FAKE_CALLS: join(root, 'calls.log'),
+    FAKE_SECURITY_LOG: securityLog,
+    FAKE_VIBE_SUBJECT: subject,
   };
   const run = (extraEnv: Record<string, string> = {}) => spawnSync(
     'node',
@@ -227,42 +231,54 @@ function setupVibeNative(options: { subject?: string; signedIn?: boolean; expire
   const calls = () => existsSync(env.FAKE_CALLS)
     ? readFileSync(env.FAKE_CALLS, 'utf8').trim().split('\n')
     : [];
-  return { root, nativeHome, runHome, run, calls };
+  const securityCalls = () => existsSync(securityLog)
+    ? readFileSync(securityLog, 'utf8').trim().split('\n')
+    : [];
+  return { root, runHome, run, calls, securityCalls };
 }
 
-describe('quota-failover-run vibe native sign-in', { timeout: 30_000 }, () => {
-  it('seeds the run home from the native home, runs in file-store mode and copies a refreshed token back', () => {
-    const { nativeHome, runHome, run, calls } = setupVibeNative({ subject: 'fresh', expiresAt: 1000 });
+describe('quota-failover-run vibe shared keychain sign-in', { timeout: 30_000 }, () => {
+  it('runs on the shared keychain sign-in without seeding a token file or setting token env', () => {
+    const { runHome, run, calls, securityCalls } = setupVibeNative({ subject: 'fresh' });
 
     const result = run();
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toBe('ok from fresh\n');
     expect(calls()).toEqual(['fresh']);
-    // The run's refresh reached the native home, and the run home kept its own config.
-    const stored = JSON.parse(JSON.parse(readFileSync(join(nativeHome, 'oidc_tokens.json'), 'utf8')).entries['cli-oidc:v1:tokens']);
-    expect(stored.expires_at).toBe(4600);
-    expect(readFileSync(join(runHome, 'config.toml'), 'utf8')).toMatch(/deepseek-flash/);
+    expect(securityCalls()).toEqual(['find-generic-password -s ai.mistral.vibe.oidc']);
+    expect(`${result.stdout}\n${result.stderr}`).not.toContain('SECRET-DO-NOT-PRINT');
+    expect(existsSync(join(runHome, 'config.toml'))).toBe(true);
+    expect(existsSync(join(runHome, 'oidc_tokens.json'))).toBe(false);
+    expect(existsSync(join(runHome, 'auth_mechanism.json'))).toBe(false);
   });
 
-  it('seeds from VIBE_NATIVE_HOME when the test override names another home', () => {
-    const { nativeHome, run, calls } = setupVibeNative({ subject: 'default', expiresAt: 1000 });
-    const overrideHome = join(makeTempDir('quota-failover-vibe-override-'), 'native');
-    mkdirSync(overrideHome, { recursive: true });
-    writeFileSync(join(overrideHome, 'oidc_tokens.json'), tokenFile('override', 1000));
-    writeFileSync(join(overrideHome, 'auth_mechanism.json'), '{"mechanism":"oidc","ignore_shell_api_key":true}');
+  it('sets no token env and copies no token file even when the run writes one', () => {
+    const { root, runHome, run, calls } = setupVibeNative({ subject: 'fresh' });
 
-    const result = run({ VIBE_NATIVE_HOME: overrideHome });
-
+    const result = run({ FAKE_VIBE_WRITE_TOKEN: '1' });
     expect(result.status, result.stderr).toBe(0);
-    expect(calls()).toEqual(['override']);
-    const overrideStored = JSON.parse(JSON.parse(readFileSync(join(overrideHome, 'oidc_tokens.json'), 'utf8')).entries['cli-oidc:v1:tokens']);
-    expect(overrideStored.expires_at).toBe(4600);
-    const defaultStored = JSON.parse(JSON.parse(readFileSync(join(nativeHome, 'oidc_tokens.json'), 'utf8')).entries['cli-oidc:v1:tokens']);
-    expect(defaultStored.expires_at).toBe(1000);
+    expect(calls()).toEqual(['fresh']);
+    expect(existsSync(join(runHome, 'oidc_tokens.json'))).toBe(true);
+    expect(existsSync(join(root, '.vibe', 'oidc_tokens.json'))).toBe(false);
+    expect(existsSync(join(root, '.vibe', 'auth_mechanism.json'))).toBe(false);
+    expect(result.stderr).not.toMatch(/copied back/i);
+  });
+
+  it('reads the keychain entry rather than a token file under VIBE_NATIVE_HOME', () => {
+    const { run, calls } = setupVibeNative({ signedIn: false });
+    const nativeHome = join(makeTempDir('quota-failover-vibe-native-'), '.vibe');
+    mkdirSync(nativeHome, { recursive: true });
+    writeFileSync(join(nativeHome, 'oidc_tokens.json'), JSON.stringify({ entries: { 'cli-oidc:v1:tokens': '{}' } }));
+    writeFileSync(join(nativeHome, 'auth_mechanism.json'), '{"mechanism":"oidc","ignore_shell_api_key":true}');
+
+    const result = run({ VIBE_NATIVE_HOME: nativeHome });
+    expect(result.status).toBe(2);
+    expect(result.stderr).toMatch(/sign in with vibe --setup/);
+    expect(calls()).toEqual([]);
   });
 
   it('ends the run on a Vibe usage limit with a clear message and no rotation', () => {
-    const { root, nativeHome, run, calls } = setupVibeNative({ subject: 'spent', expiresAt: 1000 });
+    const { root, run, calls } = setupVibeNative({ subject: 'spent' });
 
     const result = run();
 
@@ -273,12 +289,10 @@ describe('quota-failover-run vibe native sign-in', { timeout: 30_000 }, () => {
     expect(result.stderr).toMatch(/without account rotation/i);
     expect(result.stderr).not.toMatch(/retrying on|pool/i);
     expect(existsSync(join(root, 'exhausted.json'))).toBe(false);
-    const stored = JSON.parse(JSON.parse(readFileSync(join(nativeHome, 'oidc_tokens.json'), 'utf8')).entries['cli-oidc:v1:tokens']);
-    expect(stored.expires_at).toBe(1000);
   });
 
   it('reads a spent budget from the 402 body Vibe reports as a backend error and ends the run', () => {
-    const { run, calls } = setupVibeNative({ subject: 'spent', expiresAt: 1000 });
+    const { run, calls } = setupVibeNative({ subject: 'spent' });
 
     // The message shape a spent Mistral budget produced in a real run.
     const result = run({
@@ -315,37 +329,24 @@ describe('quota-failover-run vibe native sign-in', { timeout: 30_000 }, () => {
     expect(calls()).toEqual(['fresh']);
   });
 
-  it('fails with the sign-in command when the native home holds no sign-in', () => {
-    const { run, calls } = setupVibeNative({ signedIn: false });
+  it('fails with the sign-in command when the keychain holds no sign-in', () => {
+    const { run, calls, securityCalls } = setupVibeNative({ signedIn: false });
 
     const result = run();
     expect(result.status).toBe(2);
-    expect(result.stderr).toMatch(/sign in with: VIBE_TOKEN_STORE=file vibe --setup/);
+    expect(result.stderr).toMatch(/sign in with vibe --setup/);
     expect(calls()).toEqual([]);
+    expect(securityCalls()).toEqual(['find-generic-password -s ai.mistral.vibe.oidc']);
   });
 
   it('refuses a vibe call without its own disposable VIBE_HOME', () => {
-    const { nativeHome, run, calls } = setupVibeNative({ subject: 'fresh' });
+    const { root, run, calls } = setupVibeNative({ subject: 'fresh' });
 
     expect(run({ VIBE_HOME: '' }).status).toBe(2);
-    const onNativeHome = run({ VIBE_HOME: nativeHome });
+    const onNativeHome = run({ VIBE_HOME: join(root, '.vibe') });
     expect(onNativeHome.status).toBe(2);
     expect(onNativeHome.stderr).toMatch(/disposable VIBE_HOME/);
     expect(calls()).toEqual([]);
-  });
-
-  it('keeps the run status when the refreshed sign-in cannot copy back to the native home', () => {
-    const { nativeHome, run } = setupVibeNative({ subject: 'fresh' });
-    chmodSync(nativeHome, 0o555);
-
-    try {
-      const result = run();
-      expect(result.status).toBe(0);
-      expect(result.stdout).toBe('ok from fresh\n');
-      expect(result.stderr).toMatch(/not copied back to the native home/);
-    } finally {
-      chmodSync(nativeHome, 0o755);
-    }
   });
 });
 

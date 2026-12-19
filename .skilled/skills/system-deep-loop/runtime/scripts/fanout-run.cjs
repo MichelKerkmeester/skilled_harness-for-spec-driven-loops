@@ -32,11 +32,7 @@ const {
 const { buildQuotaPoolRegistry, resolveQuotaPoolsSource } = require('./lib/quota-pool-registry.cjs');
 const {
   VIBE_SHELL_KEY,
-  VIBE_SIGN_IN_ENV,
-  clearVibeSignIn,
-  copyBackIfNewer,
-  resolveVibeNativeHome,
-  seedVibeHome,
+  assertVibeKeychainSignIn,
   vibeExportErrorText,
 } = require('./lib/vibe-account-home.cjs');
 const {
@@ -5111,6 +5107,13 @@ function buildVibeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermi
   if (!fs.existsSync(path.join(repoRoot, '.vibe', 'hooks.toml'))) {
     throw inputError('cli-mistral-vibe repository hooks are missing: .vibe/hooks.toml');
   }
+  // The run reads the shared macOS Keychain sign-in. A private token copy would revoke it
+  // for every other run, so a missing entry fails closed before any home is made.
+  try {
+    assertVibeKeychainSignIn(env);
+  } catch (error) {
+    throw new ExecutorUnavailableError(error.message);
+  }
 
   fs.mkdirSync(path.resolve(options.lineageDir), { recursive: true });
   // Vibe matches trust entries against the resolved cwd, so a lineage under a symlinked
@@ -6158,7 +6161,6 @@ async function main() {
           ? {
             VIBE_SPEC_FOLDER: path.resolve(process.cwd(), specFolder),
             SPECKIT_DIST_AUTO_REBUILD: '0',
-            ...VIBE_SIGN_IN_ENV,
           }
           : {}),
         ...(resolvedClaudeConfigDir ? { CLAUDE_CONFIG_DIR: resolvedClaudeConfigDir } : {}),
@@ -6205,14 +6207,10 @@ async function main() {
         : Object.fromEntries(Object.entries(kindFilteredEnv)
           .filter(([key]) => !admittedCredentials.has(key) || effectiveGrant.includes(key)));
       const dispatchEnv = { ...grantedEnv, ...(poolGrant ? poolGrant.extraEnv : {}), ...extraEnv };
-      // Every Vibe lineage seeds its own fresh home from the one native sign-in. The grant
-      // already keeps the provider key out; deleting it again keeps that true whatever the
-      // kind filter admits later.
-      const vibeSeed = lineage.kind === 'cli-mistral-vibe' && commandEnv && typeof commandEnv.VIBE_HOME === 'string'
-        ? { nativeHome: resolveVibeNativeHome(process.env), runHome: commandEnv.VIBE_HOME }
-        : null;
-      if (vibeSeed) {
-        seedVibeHome(vibeSeed.nativeHome, vibeSeed.runHome);
+      // Every Vibe lineage reads the shared keychain sign-in. The grant already keeps the
+      // provider key out, and deleting it again keeps the run on the keychain sign-in
+      // whatever the kind filter admits later.
+      if (lineage.kind === 'cli-mistral-vibe') {
         delete dispatchEnv[VIBE_SHELL_KEY];
       }
       // A retry writes into the same output folder, so an export older than this attempt
@@ -6457,21 +6455,6 @@ async function main() {
         stopArtifactProgressPoller();
         stopProgressHeartbeat();
         stopStallWatchdog();
-        // A refresh during the run hands out a new refresh token, so the native home keeps the
-        // newest sign-in whatever the attempt's outcome.
-        if (vibeSeed) {
-          try {
-            copyBackIfNewer(vibeSeed.runHome, vibeSeed.nativeHome);
-          } catch (error) {
-            process.stderr.write(`[fanout-run] ${lineage.label}: vibe sign-in not copied back to the native home: ${error.message}\n`);
-          }
-          // The run home sits inside the lineage folder, which can be synced off the machine.
-          try {
-            clearVibeSignIn(vibeSeed.runHome);
-          } catch (error) {
-            process.stderr.write(`[fanout-run] ${lineage.label}: vibe sign-in not cleared from its lineage home: ${error.message}\n`);
-          }
-        }
       }
 
       // Write-containment observes the tree once the lane process has ended and BEFORE any

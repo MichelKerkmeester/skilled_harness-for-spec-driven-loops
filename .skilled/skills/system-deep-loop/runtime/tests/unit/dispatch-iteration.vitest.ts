@@ -989,6 +989,7 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
       cwd: string;
       prompt: string;
       homeHadHooks: boolean;
+      homeHadTokenFiles: boolean;
       env: Record<string, string | null>;
     } | null;
   };
@@ -1005,13 +1006,7 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
     mkdirSync(binDir);
     mkdirSync(join(repo, '.skilled', 'agents'), { recursive: true });
     mkdirSync(packet);
-    const nativeHome = join(root, '.vibe');
-    mkdirSync(nativeHome, { recursive: true });
-    writeFileSync(join(nativeHome, 'oidc_tokens.json'), JSON.stringify({
-      entries: { 'cli-oidc:v1:tokens': JSON.stringify({ subject: 'native', expires_at: 1000 }) },
-    }), { mode: 0o600 });
-    writeFileSync(join(nativeHome, 'auth_mechanism.json'),
-      '{"mechanism":"oidc","ignore_shell_api_key":true}', { mode: 0o600 });
+    writeFileSync(join(binDir, 'security'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     writeFileSync(join(repo, '.skilled', 'agents', 'deep-research.md'), 'persona\n', 'utf8');
     writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
     writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
@@ -1030,7 +1025,8 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
         + "for (const key of ['VIBE_HOME', 'VIBE_SPEC_FOLDER', 'AI_SESSION_CHILD', 'SYSTEM_SPEC_GATE_DISABLED', 'SPECKIT_DIST_AUTO_REBUILD', 'VIBE_TOKEN_STORE', 'VIBE_TEST_DISABLE_KEYRING', 'VIBE_CLI_OIDC_ENABLED']) env[key] = process.env[key] ?? null;\n"
         + `fs.writeFileSync(${JSON.stringify(seenPath)}, JSON.stringify({ argv, cwd: process.cwd(), env,\n`
         + "  prompt: fs.readFileSync(flag('--prompt-file'), 'utf8'),\n"
-        + "  homeHadHooks: fs.existsSync(path.join(process.env.VIBE_HOME || '', 'hooks.toml')) }));\n"
+        + "  homeHadHooks: fs.existsSync(path.join(process.env.VIBE_HOME || '', 'hooks.toml')),\n"
+        + "  homeHadTokenFiles: fs.existsSync(path.join(process.env.VIBE_HOME || '', 'oidc_tokens.json')) || fs.existsSync(path.join(process.env.VIBE_HOME || '', 'auth_mechanism.json')) }));\n"
         // Vibe unpacks plugin packages into its home as read-only folders.
         + "const pkg = path.join(process.env.VIBE_HOME, 'logs', 'session', 'plugins', 'packages', 'd3');\n"
         + "fs.mkdirSync(path.join(pkg, 'skills'), { recursive: true });\n"
@@ -1068,7 +1064,14 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
       cwd: repo,
       encoding: 'utf8',
       timeout: 60_000,
-      env: { PATH: `${binDir}:${process.env.PATH}`, HOME: root, TMPDIR: process.env.TMPDIR },
+      env: {
+        PATH: `${binDir}:${process.env.PATH}`,
+        HOME: root,
+        TMPDIR: process.env.TMPDIR,
+        VIBE_TOKEN_STORE: 'file',
+        VIBE_TEST_DISABLE_KEYRING: '1',
+        VIBE_CLI_OIDC_ENABLED: '1',
+      },
     });
     return {
       root,
@@ -1092,6 +1095,7 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
     expect(seen.cwd).toBe(realpathSync(run.packet));
     expect(seen.argv[seen.argv.indexOf('--model') + 1]).toBe('deepseek-flash');
     expect(seen.homeHadHooks).toBe(true);
+    expect(seen.homeHadTokenFiles).toBe(false);
     expect(seen.prompt.startsWith(`REPOSITORY ROOT: ${join(run.root, 'repo')}.`)).toBe(true);
     expect(seen.prompt).toContain('GATE 3 IS PRE-RESOLVED');
     expect(seen.env).toMatchObject({
@@ -1099,11 +1103,13 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
       AI_SESSION_CHILD: '1',
       SYSTEM_SPEC_GATE_DISABLED: '1',
       SPECKIT_DIST_AUTO_REBUILD: '0',
-      VIBE_TOKEN_STORE: 'file',
-      VIBE_TEST_DISABLE_KEYRING: '1',
-      VIBE_CLI_OIDC_ENABLED: '1',
+      VIBE_TOKEN_STORE: null,
+      VIBE_TEST_DISABLE_KEYRING: null,
+      VIBE_CLI_OIDC_ENABLED: null,
     });
     expect(seen.env.VIBE_HOME).toBe(join(realpathSync(run.packet), 'vibe-home'));
+    expect(existsSync(join(run.root, '.vibe', 'oidc_tokens.json'))).toBe(false);
+    expect(existsSync(join(run.root, '.vibe', 'auth_mechanism.json'))).toBe(false);
     expect(readFileSync(join(run.root, 'state.jsonl'), 'utf8')).not.toContain('dispatch_failure');
     expect(leftoverRunEntries(run.packet)).toEqual([]);
   });
