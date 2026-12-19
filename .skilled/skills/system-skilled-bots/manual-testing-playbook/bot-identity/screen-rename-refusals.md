@@ -1,7 +1,7 @@
 ---
 title: "BOT-176 -- A refused rename shows the CLI's reason on the notice row and keeps the title"
 description: "This scenario proves that a rename the CLI refuses, an empty title, a title over 80 characters, a title holding a stored secret and a conversation with no file, shows the CLI's line on the Chat notice row and changes no title."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-176 -- A refused rename shows the CLI's reason on the notice row and keeps the title
@@ -46,7 +46,7 @@ A rename the CLI refuses must say why on the screen, or the operator thinks it l
 
 > **The world.** Three bots: `pb-chat` carries `alias: helper`, `pb-hal` carries `alias: hal` and `pb-plain` carries no alias.
 
-> **The screen opens with the message line holding the keys.** The Chat tab opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
+> **The screen opens with the message line holding the keys.** The bot page opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
 
 ### Commands
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-081 -- A failed chat send draws the failed turn and the notice row, and the resend lands the reply"
 description: "This scenario proves that a chat send whose executor prints `partial output` to stderr and exits 1 draws the failed turn `✗ failed: crash` with its facts line, puts the send's exit line beside `Enter sends it again` on the notice row above the composer's top rule, keeps the sent line in the draft and in the history, so a `Ctrl+U` clear followed by `Up` brings it back, and that the resend against a succeeding stand-in lands `● The report is ready.` while the file after exit holds four messages with the failed reply and the good reply both kept."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-081 -- A failed chat send draws the failed turn and the notice row, and the resend lands the reply
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-081`. It names the send, the ke
 
 ## 1. OVERVIEW
 
-The operator builds the release binary, makes a throwaway world holding one chat bot, and writes a stand-in `codex` that prints `partial output` to its stderr and exits 1 without printing a reply. The screen opens on the Chat tab with the bot already chosen and the composer holding the keys, so the operator types `run the report` and presses `Enter` with no other key. The runtime appends the human message, dispatches the run, the executor exits 1, and the run appends one bot message whose text is `failed: crash`. The pane draws that turn under `✗`, and it draws the send's exit line with `Enter sends it again` on the notice row directly above the composer's top rule. The failed send puts the line back in the draft, so `Enter` is what sends it again with no recall. `Ctrl+U` clears that draft and leaves the line as the newest history line, so `Up` is what brings it back onto the screen.
+The operator builds the release binary, makes a throwaway world holding one chat bot, and writes a stand-in `codex` that prints `partial output` to its stderr and exits 1 without printing a reply. The screen opens on the bot page with the bot already chosen and the composer holding the keys, so the operator types `run the report` and presses `Enter` with no other key. The runtime appends the human message, dispatches the run, the executor exits 1, and the run appends one bot message whose text is `failed: crash`. The pane draws that turn under `✗`, and it draws the send's exit line with `Enter sends it again` on the notice row directly above the composer's top rule. The failed send puts the line back in the draft, so `Enter` is what sends it again with no recall. `Ctrl+U` clears that draft and leaves the line as the newest history line, so `Up` is what brings it back onto the screen.
 
 The operator then swaps the stand-in, from a second shell, for one that prints `$W/reply.md`, presses `Ctrl+U`, then `Up` and `Enter` in the screen, and the line goes out again. This time the run completes, the transcript gains `● The report is ready.`, and the notice row is gone, because the only line that send wrote to stderr was the executor's audit note, which the screen drops. The operator leaves with `Ctrl+D` twice and reads the conversation as JSON, which holds four messages: the line, the failed reply, the line again and the reply.
 
@@ -89,8 +89,8 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Turn 1 -- the screen opens on the chat with the composer holding the keys
 
-- Action: in the shell where step 1 defined `pui`, run `pui`, and look at the Chat tab once the first reads have landed.
-- Expected: the screen opens on the Chat tab, and the pane's caption, on the pane's first row, reads `pb-chat · 0 messages`, the chosen bot's id and the count of a conversation that holds no message. The caption is plain text with no rule or box around it.
+- Action: in the shell where step 1 defined `pui`, run `pui`, and look at the bot page once the first reads have landed.
+- Expected: the screen opens on the bot page, and the pane's caption, on the pane's first row, reads `pb-chat · 0 messages`, the chosen bot's id and the count of a conversation that holds no message. The caption is plain text with no rule or box around it.
 - Expected: the welcome block stands on the page under the pane's caption while the transcript holds no turn, and its send line reads `send to pb-chat` under the key `type + Enter`, so the block names the send before the operator makes one.
 - Expected: the composer's row, between its two grey rules, reads `❯   Message pb-chat`, the words a composer draws while it holds the keys and no send is out. Typing goes to `pb-chat` with no key pressed first.
 

@@ -119,7 +119,7 @@ passes 189 of 189 tests, with one row per refusal reason plus the armed rows.
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | One pure `core.decideArm(facts)` owns the runtime-conflict, live-shell-child, running-workers and hop-cap arm-time gates and returns `armed` or one named refusal reason for them. |
+| REQ-001 | One pure `core.decideArm(facts)` owns the runtime-conflict, live-shell-child, running-workers and hop-cap arm-time gates and returns `armed` or one of five named refusal reasons: `runtime-conflict`, `shell-child`, `running-workers`, `hop-cap`, and `hop-count-invalid` when the hop count is not a whole number. |
 | REQ-002 | `prepare` gathers the gate facts and calls `decideArm`; every refusal keeps the same exit code and stderr reason as before the change. |
 
 ### P1 - Required (complete OR user-approved deferral)

@@ -1,7 +1,7 @@
 ---
 title: "BOT-077 -- The first chat send draws the human turn, the working line and the reply"
 description: "This scenario proves that a first chat send from the composer draws the operator's turn `❯ hello there` with its sender line, the working line `⠋ pb-chat · working… 0s · Esc to stop` while the send is out, the reply `● stub done` with `pb-chat · now` under the pane's title `pb-chat · hello there · 2 messages`, and that the transcript read after exit holds two messages, `human` then `bot`."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-077 -- The first chat send draws the human turn, the working line and the reply
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-077`. It names the keys, the ro
 
 ## 1. OVERVIEW
 
-The operator builds the release binary, makes a throwaway world holding one chat bot, and opens the screen. It opens on the Chat tab with the bot already chosen and the composer holding the keys, so the operator types `hello there` and presses `Enter` with no other key. The send goes out, the working line stands where the reply will land while it is out, and the two turns then draw: the operator's line with its sender line, and the reply `stub done` with its own facts line, under a pane title that counts two messages. The operator leaves with `Ctrl+D` twice and reads the conversation as JSON, which holds the same two messages, the human one first.
+The operator builds the release binary, makes a throwaway world holding one chat bot, and opens the screen. It opens on the bot page with the bot already chosen and the composer holding the keys, so the operator types `hello there` and presses `Enter` with no other key. The send goes out, the working line stands where the reply will land while it is out, and the two turns then draw: the operator's line with its sender line, and the reply `stub done` with its own facts line, under a pane title that counts two messages. The operator leaves with `Ctrl+D` twice and reads the conversation as JSON, which holds the same two messages, the human one first.
 
 ### Why This Matters
 
@@ -25,7 +25,7 @@ The first send is the one an operator uses to find out whether the screen talks 
 - Objective: Prove a first chat send from the composer draws the operator's turn, the working line while the send is out and the bot reply under a pane title counting two messages, and that the read after exit holds two messages, `human` then `bot`.
 - Real user request: `Send my bot a first message from the screen and show me it answered, then show me the conversation that was saved.`
 - Prompt: `Send my bot a first message from the screen and show me it answered, then show me the conversation that was saved.`
-- Expected execution process: build the binary, make the world with one chat bot, open the screen on the Chat tab with the composer holding the keys, type `hello there` and press `Enter`, watch the turns land, leave with `Ctrl+D` twice, then read the transcript as JSON.
+- Expected execution process: build the binary, make the world with one chat bot, open the screen on the bot page with the composer holding the keys, type `hello there` and press `Enter`, watch the turns land, leave with `Ctrl+D` twice, then read the transcript as JSON.
 - Expected signals: the composer row `❯   Message pb-chat` before the send. The working line `⠋ pb-chat · working… 0s · Esc to stop` and the pane's title `pb-chat · 0 messages · working` while the send is out. The operator's turn `❯ hello there` with the sender line `  <account> → pb-chat · now`. The reply `● stub done` with `  pb-chat · now`. The pane's title `pb-chat · hello there · 2 messages`. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and two messages whose `"role"` values are `human` then `bot`.
 - Desired user-visible outcome: the operator sees the line they typed turn into a reply under a pane title that counts both, and finds the same two messages in the file once the screen is gone.
 - Pass/fail: PASS if the two turns draw in that order with their facts lines, the title counts two messages and the read after exit holds two messages with roles `human` then `bot`. FAIL if a turn is missing, the title counts another number, a facts line names another bot or the read holds another count, order or role.
@@ -83,8 +83,8 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Turn 1 -- the screen opens on the chat with the composer holding the keys
 
-- Action: in the shell where step 1 defined `pui`, run `pui`, and look at the Chat tab once the first reads have landed.
-- Expected: the screen opens on the Chat tab, and the pane's caption, on the pane's first row, reads `pb-chat · 0 messages`, the chosen bot's id and the count of a conversation that holds no message.
+- Action: in the shell where step 1 defined `pui`, run `pui`, and look at the bot page once the first reads have landed.
+- Expected: the screen opens on the bot page, and the pane's caption, on the pane's first row, reads `pb-chat · 0 messages`, the chosen bot's id and the count of a conversation that holds no message.
 - Expected: the welcome block stands under the title while the transcript holds no turn, its send line reading `send to pb-chat` under the key `type + Enter`, so the block names the send before the operator makes one.
 - Expected: the composer's row, between its two grey rules, reads `❯   Message pb-chat`, the words a composer draws only while it holds the keys. Typing goes to `pb-chat` with no key pressed first.
 

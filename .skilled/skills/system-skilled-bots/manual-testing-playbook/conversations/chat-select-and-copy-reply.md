@@ -1,7 +1,7 @@
 ---
 title: "BOT-084 -- A copied reply returns through the composer as text or as one chip"
 description: "This scenario proves that a triple click copies the reply's own text and a double click the file path inside it as one word, each leaving `Copied N characters with pbcopy` on the status bar while `pbpaste` in a second shell prints what was taken, that a short paste lands in the composer as its text and a paste over ten lines lands as one chip that one `Backspace` takes whole, and that the send draws the pasted text as typed under its sender line with the stand-in reply under it, and the read after exit holds four messages, human, bot, human, bot."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-084 -- A copied reply returns through the composer as text or as one chip
@@ -213,7 +213,7 @@ Copy the frame that catches the working line and the working title of the first 
 11. `bots: bot-unknown: pb-chat`: the checkout does not define the bot the config read names. Read `$W/checkout/bots/pb-chat/BOT.md` and the enable step's exit.
 12. The pane's caption names the bot and the count only, `pb-chat · 2 messages`, with no conversation title: the bot's list read has not landed since the first message, so the title the runtime derives from that message is not in the screen's state yet. Wait for the next read, so the top bar's `read Ns ago` starts over, and read the caption again.
 13. The triple click copies 80 characters and `pbpaste` prints the row with its mark: the copy took the drawn row rather than the message's own text. Read `transcript_rows` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/chat.rs` and `text_in` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/selection.rs`, which leave the turn's mark out of a copy.
-14. The reply draws `● needs you:` in the needs-you ink instead of a plain `●` reply, and the second send draws `✗ failed: held-needs-you`: the executor asked a question instead of answering the body's line, so the runtime parked the turn, and a request for a bot with an open question is quarantined rather than run. Read `reply_mark` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` and the `awaiting-decision-hold` arm in `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts`. Answer the item on the Inbox tab and rerun the scenario, because its Expected rows hold only on the fixed reply the body names.
+14. The reply draws `● needs you:` in the needs-you ink instead of a plain `●` reply, and the second send draws `✗ failed: held-needs-you`: the executor asked a question instead of answering the body's line, so the runtime parked the turn, and a request for a bot with an open question is quarantined rather than run. Read `reply_mark` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` and the `awaiting-decision-hold` arm in `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts`. Answer the item on its question card and rerun the scenario, because its Expected rows hold only on the fixed reply the body names.
 
 ---
 

@@ -85,7 +85,7 @@ Times are what Vitest reports for the named file or test, measured back to back 
 | T016 | none | No project reclassification | light 4.45 s, process 515.73 s | See Key Decisions |
 | T017 | `ca5bbd7b34b` | Digest and nonce format left to the narrowing suite | no runtime change | A sha1 digest and a base64 nonce failed eight narrowing tests |
 | T018 | `6439ad910c9` | Codes and values instead of whole sentences | no runtime change | Golden suite pins `help all`; the cap sentence stays pinned at gateway.vitest.ts line 763 |
-| T019 | `9365a1054b6` | Six per-test timeouts equal to the project default dropped | no runtime change | `rg 120_000` prints only the afterEach hook limit |
+| T019 | `9365a1054b6` | Six per-test timeouts equal to the project default dropped | no runtime change | `rg 120_000 tests/shared-lease.vitest.ts tests/race.vitest.ts` prints only the afterEach hook limit at `tests/race.vitest.ts:51` |
 | T020 | `723802bf1fa`, `61e3a37576a` | Three throughput tests to `stressIt`, seven bounds behind `STRESS` | three moved tests cost 29 ms together | Default run skips 3 of 65; stress runs pass 65 of 65 and 161 of 161 |
 
 ### Files Changed
@@ -143,6 +143,6 @@ The full `npm test` ran once on the final tree: 147 files passed, 1 skipped, 351
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The unknown-verb line is checked by its words only.** The golden suite does not pin it, so the `bots: ` prefix is no longer asserted anywhere. Add an unknown-verb case to `cli-golden-output.vitest.ts` if the prefix matters.
+1. **The golden suite does not pin the unknown-verb line.** The `bots: ` prefix is still asserted in full by `tests/cli-logic.vitest.ts:257`, which expects `bots: unknown verb: teleport`, so only the golden copy of that line was dropped.
 2. **Timings are noisy.** The load average stayed near 15 to 20 from other apps, so deltas under a few hundred milliseconds are not evidence. The keep decisions for those findings rest on the fault checks.
 <!-- /ANCHOR:limitations -->

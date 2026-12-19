@@ -1,7 +1,7 @@
 ---
 title: "BOT-088 -- A live bot draws a markdown reply, the follow-up carries the turn before and the drag copies the code block"
-description: "This scenario proves that a live DeepSeek V4.1 Flash reply through opencode-go lands on the Chat tab drawn as markdown with the sheet's list glyph and a coloured bash block that Alt+H strips and restores, that the second send carries the first exchange to the model so the follow-up answer refers back to the list, that a drag over the block's lines copies them with a Copied N characters toast, and that every send stayed inside the scratch state root under the route opencode-go/deepseek-v4.1-flash."
-version: 1.0.19.0
+description: "This scenario proves that a live DeepSeek V4.1 Flash reply through opencode-go lands on the bot page drawn as markdown with the sheet's list glyph and a coloured bash block that Alt+H strips and restores, that the second send carries the first exchange to the model so the follow-up answer refers back to the list, that a drag over the block's lines copies them with a Copied N characters toast, and that every send stayed inside the scratch state root under the route opencode-go/deepseek-v4.1-flash."
+version: 1.0.20.0
 ---
 
 # BOT-088 -- A live bot draws a markdown reply, the follow-up carries the turn before and the drag copies the code block
@@ -22,10 +22,10 @@ A stub proves the pipes; it cannot prove what an operator actually reads, becaus
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove a live `cli-pi` bot's reply draws as markdown on the Chat tab, the follow-up send carries the first exchange to the model, a drag over the reply's code block copies it, and every run stays inside the scratch world under the route `opencode-go/deepseek-v4.1-flash`.
+- Objective: Prove a live `cli-pi` bot's reply draws as markdown on the bot page, the follow-up send carries the first exchange to the model, a drag over the reply's code block copies it, and every run stays inside the scratch world under the route `opencode-go/deepseek-v4.1-flash`.
 - Real user request: `Chat with my bot for real: ask it for three uses of a terminal UI as a markdown list with a bash example, ask which of those three is the most common, then drag over the code block to copy it.`
 - Prompt: `Chat with my bot for real: ask it for three uses of a terminal UI as a markdown list with a bash example, ask which of those three is the most common, then drag over the code block to copy it.`
-- Expected execution process: build the binary, make the world with the live bot, check `command -v pi` and the opencode-go login, smoke send one message from the shell, open the screen on the Chat tab, send the markdown prompt and read the draw, leave the composer with `Esc` and page the transcript with `Up`, `PgUp` and `End`, toggle `Alt+H` off and on, return to the composer with `Enter`, send the follow-up question, drag across the block's lines and read the toast, leave with `Ctrl+D` twice, then read the transcript, the route and the state root.
+- Expected execution process: build the binary, make the world with the live bot, check `command -v pi` and the opencode-go login, smoke send one message from the shell, open the screen on the bot page, send the markdown prompt and read the draw, leave the composer with `Esc` and page the transcript with `Up`, `PgUp` and `End`, toggle `Alt+H` off and on, return to the composer with `Enter`, send the follow-up question, drag across the block's lines and read the toast, leave with `Ctrl+D` twice, then read the transcript, the route and the state root.
 - Expected signals: the smoke send prints `· pb-live · working…`, the audit line and `pb-live › ` with one sentence, then `exit=0`. The screen opens with `pb-live · Reply with one short sentence: what is a terminal UI? · 2 messages` as the caption on the Chat pane's first row, the conversation's own title among its parts, and the composer in typing mode. The markdown reply draws the three items on the sheet's list glyph and its bash block's `export` and each double-quoted string in their code colours, the one plain block look across one `Alt+H` press and the colours back on the next. The follow-up reply names one of the three uses. The drag leaves `Copied N characters with pbcopy` on the status bar. `Second Ctrl+D quits`, then `exit=0` with `messages=6`, the grep printing `opencode-go/deepseek-v4.1-flash` and the `ls` showing the runs stayed in the world.
 - Desired user-visible outcome: the operator reads a real model's reply as markdown, asks a question that builds on it, lifts the code block back to their shell with a drag, and knows every word of it stayed inside a throwaway world.
 - Pass/fail: PASS if both replies are non-empty, the first is drawn as markdown with the list glyph and a block whose `export` word and double-quoted strings are coloured, `Alt+H` strips and restores that colouring, the second reply names one of the three uses, the drag confirms the copy, the read counts six messages and the route `opencode-go/deepseek-v4.1-flash` prints from the state root. FAIL if a send fails or a reply lands empty, the first reply draws as plain text with the model's own `-` bullets, the toggle changes nothing, the second reply ignores the list, the copy never confirms, the count differs, or the route is absent from the state root. Model wording varies between runs, so grade structure, not wording.
@@ -97,8 +97,8 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Turn 2 -- the screen opens on the conversation the smoke send wrote
 
-- Action: run `pui`, and look at the Chat tab once the first reads have landed.
-- Expected: the screen opens on the Chat tab (the `state/` module) with the bot already chosen, because the smoke send left the last-chat record (conversation.ts:481), and the composer in typing mode (the `state/` module), so the markdown turn below is typed with no key pressed first, while the pane's own scroll and toggle keys wait for the `Esc` its third turn names. The caption on the pane's first row names the bot, the conversation's own title and the count, `pb-live · Reply with one short sentence: what is a terminal UI? · 2 messages` (pane_title.rs:107), the title being the one `autoTitle` derived from the smoke prompt the block sent rather than any wording of the reply (conversation.ts:1164), whole in the 100-column window these turns are read in and cut with `…` at the row's end on a narrower one (USER-GUIDE.md:1461), and the smoke exchange stands under it, the operator's line on the grey `❯` on its band (sheet.rs:170, turn.rs:120) and the reply on `●` (sheet.rs:148), each turn with its facts line under the mark.
+- Action: run `pui`, and look at the bot page once the first reads have landed.
+- Expected: the screen opens on the bot page (the `state/` module) with the bot already chosen, because the smoke send left the last-chat record (conversation.ts:481), and the composer in typing mode (the `state/` module), so the markdown turn below is typed with no key pressed first, while the pane's own scroll and toggle keys wait for the `Esc` its third turn names. The caption on the pane's first row names the bot, the conversation's own title and the count, `pb-live · Reply with one short sentence: what is a terminal UI? · 2 messages` (pane_title.rs:107), the title being the one `autoTitle` derived from the smoke prompt the block sent rather than any wording of the reply (conversation.ts:1164), whole in the 100-column window these turns are read in and cut with `…` at the row's end on a narrower one (USER-GUIDE.md:1461), and the smoke exchange stands under it, the operator's line on the grey `❯` on its band (sheet.rs:170, turn.rs:120) and the reply on `●` (sheet.rs:148), each turn with its facts line under the mark.
 
 ### Turn 3 -- the markdown prompt draws as markdown
 
@@ -175,8 +175,8 @@ Copy the smoke send's three lines with `exit=0`. Copy the frame the screen opens
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The rows that bind `Enter send`, `PgUp/PgDn page` and `End bottom` on the Chat tab |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `Alt+H highlight` row the Chat tab binds |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The rows that bind `Enter send`, `PgUp/PgDn page` and `End bottom` on the bot page |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `Alt+H highlight` row the bot page binds |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs` | The screen's opening state |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | The release that copies the drag's selection |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | The exit hint and its two seconds |

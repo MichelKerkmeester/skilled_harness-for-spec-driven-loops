@@ -277,7 +277,7 @@ F-22- id: F-22
 ## Fix pass
 
 - F-01 to F-08 and F-10 to F-14 are fixed in the documents. Each carries a `fixed` line under its REPRO naming the `file:line` that changed, and F-12 carries `fixed in part`.
-- F-09 is not fixed and stays a P1: the sweep needs `manual-testing-playbook/manual-testing-playbook.md`, `manual-testing-playbook/conversations/*.md` and `manual-testing-playbook/bot-identity/*.md`, none of which the fixing worker was allowed to edit.
+- F-09 was not fixed by the fixing worker, whose write paths did not cover `manual-testing-playbook/manual-testing-playbook.md`, `manual-testing-playbook/conversations/*.md` or `manual-testing-playbook/bot-identity/*.md`. The conductor's later sweep fixed it, as its `fixed` line records, and the cross-phase remediation cleared the last `Chat tab`, `Inbox tab` and `Activity tab` names those files still held.
 - Every fixed finding was proved by re-running its own REPRO and reading the output: the doc `rg` prints nothing, and the two that cannot come out empty are the finding's own citations of code that no longer exists (F-03's third `rg` names `screens/chat.rs`, F-12's second half prints `missing source:` for the six removed files).
 - `cargo test --locked --test design_md` in `.skilled/skills/system-skilled-bots/runtime/bots-tui`: 4 passed, 0 failed, exit 0, the new `no_removed_surface_survives_anywhere_in_the_design` failing first on the `header counts` row.
 - `cargo test --locked` in the same crate: 1193 passed, 0 failed, 0 ignored, exit 0 over 16 binaries.
@@ -289,7 +289,7 @@ F-22- id: F-22
 - No edits outside `specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/review/review.md` (ALLOWED WRITE PATHS constraint).
 - `validate_document.py` was not rerun (command scope restriction); AC-003 remains unverified by this reviewer beyond the stale-content findings above.
 - Whole crate suite, runtime vitest suite and clippy were not run by this leaf; T010, CHK-010 and CHK-021 remain for the conductor.
-- F-09 was open at the first pass; the sweep it needed is recorded under F-09. `manual-testing-playbook/manual-testing-playbook.md`, `manual-testing-playbook/conversations/*.md` and `manual-testing-playbook/bot-identity/*.md`, which the fixing worker could not edit.
+- F-09 was open at the first pass because the fixing worker could not edit `manual-testing-playbook/manual-testing-playbook.md`, `manual-testing-playbook/conversations/*.md` or `manual-testing-playbook/bot-identity/*.md`. It is now fixed, as its `fixed` line under F-09 records.
 - F-12's picture half remains open: the six obsolete component PNGs still sit in `assets/screenshots/components/desktop/` and `contact-sheet.html` still links them, because deleting pre-existing files and editing the sheet were outside the fixing worker's write paths.
 - F-15 to F-22, all P2, were left as they are.
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-173 -- The command menu lists a conversation by its name and its title"
 description: "This scenario proves that the command menu lists a named conversation of the shown bot as `<name>: <title>`, and that running that entry reads the conversation by name."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-173 -- The command menu lists a conversation by its name and its title
@@ -46,7 +46,7 @@ The command menu is where the operator chooses another session of the shown bot.
 
 > **The world.** Three bots: `pb-chat` carries `alias: helper`, `pb-hal` carries `alias: hal` and `pb-plain` carries no alias.
 
-> **The screen opens with the message line holding the keys.** The Chat tab opens in typing mode, so a letter typed there goes into the message. A turn that presses `t`, `b` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `b bot` and `t title`.
+> **The screen opens with the message line holding the keys.** The bot page opens in typing mode, so a letter typed there goes into the message. A turn that presses `t`, `b` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `b bot` and `t title`.
 
 ### Commands
 

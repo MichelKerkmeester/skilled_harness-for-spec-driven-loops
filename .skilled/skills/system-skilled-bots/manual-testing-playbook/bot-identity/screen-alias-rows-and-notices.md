@@ -1,10 +1,10 @@
 ---
-title: "BOT-171 -- The Activity, Inbox and status bar rows name a bot by its alias and the detail heads keep the id"
-description: "This scenario proves that the Activity row, the Inbox item, the status bar's finished-run line and the Chat ask row draw a bot's alias, and that the Activity and Inbox detail heads read the alias with the id beside it."
-version: 1.0.9.0
+title: "BOT-171 -- The bots panel, the question card and the status bar name a bot by its alias and the Detail panel keeps the id"
+description: "This scenario proves that the bots panel row, the waiting question, the status bar's finished-run line and the Chat ask row draw a bot's alias, and that the `Detail` panel's `default bot` field reads the alias with the id beside it."
+version: 1.0.10.0
 ---
 
-# BOT-171 -- The Activity, Inbox and status bar rows name a bot by its alias and the detail heads keep the id
+# BOT-171 -- The bots panel, the question card and the status bar name a bot by its alias and the Detail panel keeps the id
 
 This document is the execution contract for `BOT-171`. It names the screen, the files and the behaviour it proves, and it gives the bash blocks an operator runs from a plain terminal, once with the stub executor and once with a real external executor.
 
@@ -23,8 +23,8 @@ The bots panel and the pinned question card are where an operator decides what t
 ## 2. SCENARIO CONTRACT
 
 - Objective: Prove the bots panel's rows and the finished-run line read `helper` and `asker`, and that the `Detail` panel's `default bot` field carries the id beside the alias.
-- Real user request: `Use the nicknames on the Activity and Inbox tabs too.`
-- Prompt: `Use the nicknames on the Activity and Inbox tabs too.`
+- Real user request: `Use the nicknames on the bots panel and the question card too.`
+- Prompt: `Use the nicknames on the bots panel and the question card too.`
 - Expected execution process: build the world, open the screen, run two bots from a second shell, read the bots panel, the `Detail` panel and the waiting question, exit, remove the world.
 - Expected signals: a status bar line ` helper done`, a bots panel row `helper`, a `Detail` panel `default bot` field reading `helper (pb-chat)`, a confirm line `Send bots pause to helper (pb-chat)?`, and in the stub variant a `Needs you 1` heading over an `asker` row.
 - Desired user-visible outcome: every list reads the chosen name and the id stays one look away.
@@ -36,7 +36,7 @@ The bots panel and the pinned question card are where an operator decides what t
 
 ### Prompt
 
-- Prompt: `Use the nicknames on the Activity and Inbox tabs too.`
+- Prompt: `Use the nicknames on the bots panel and the question card too.`
 
 > **A real terminal only.** Run this from a real interactive terminal or a detached tmux session started with a clean environment, never from inside an AI runtime session, because the recursion guard refuses a run whose ancestry or environment names an executor.
 
@@ -48,7 +48,7 @@ The bots panel and the pinned question card are where an operator decides what t
 
 > **The question is stub-only.** In the stub variant `pb-ask` parks `Ship the release now?` through the stub's `STUB:decide=` directive. In the external variant `pb-ask` answers like the others, so the Inbox turn is graded in the stub variant only and the external variant grades the Activity rows and the finished-run line.
 
-> **The screen opens with the message line holding the keys.** The Chat tab opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
+> **The screen opens with the message line holding the keys.** The bot page opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
 
 ### Commands
 

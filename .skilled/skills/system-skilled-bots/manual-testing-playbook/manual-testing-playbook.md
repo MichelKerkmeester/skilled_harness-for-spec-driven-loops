@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
 description: "Operator index for system-skilled-bots: hub routing across its four bot modes, and runtime scenarios that author, run, queue, isolate, deliver, schedule, report, converse, remember, link a channel, set up a checkout and drive the terminal screen on throwaway bots."
-version: 1.3.53.0
+version: 1.3.54.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
@@ -1220,7 +1220,7 @@ Verify the welcome block, the first run page and the bot last chatted with.
 #### Scenario Contract
 Prompt: `Show me what the screen says before any bot exists, and that it remembers the bot I talked to last.`
 
-Expected signals: with `--skilled-tree /nonexistent-tree`, Activity, Inbox and Routines show the failed status read instead of `Loading`, and Chat shows the read error instead of `No bots in this repository yet.`; on the normal tree the Chat welcome reads `No bots in this repository yet.` and `Create one with /bots:create.`; the Activity pane draws the page's title `Your AI teammate`, the sentence `No bot in this repository yet.`, the check lines `bots CLI answered the status read`, `status index built` and `bot none installed`, and the setup line `bots setup sets up this repository and its first bot.`; the second visit names `pb-chat · 2 bots ready`; `b` on the page opens no list and the bots panel shows `pb-two`; the reply `stub done` lands and the third visit reads the pane title `pb-two · 2 messages` with the conversation drawn.
+Expected signals: with `--skilled-tree /nonexistent-tree`, Activity, Inbox and Routines show the failed status read instead of `Loading`, and Chat shows the read error instead of `No bots in this repository yet.`; on the normal tree the Chat welcome reads `No bots in this repository yet.` and `Create one with /bots:create.`; the bot page draws the first-run check page with the title `Your AI teammate`, the sentence `No bot in this repository yet.`, the check lines `bots CLI answered the status read`, `status index built` and `bot none installed`, and the setup line `bots setup sets up this repository and its first bot.`; the second visit names `pb-chat · 2 bots ready`; `b` on the page opens no list and the bots panel shows `pb-two`; the reply `stub done` lands and the third visit reads the pane title `pb-two · 2 messages` with the conversation drawn.
 
 #### Test Execution
 > **Feature File:** [BOT-060](terminal-screen/startup-welcome-and-last-bot.md)
@@ -1284,7 +1284,7 @@ Focused test signal: `the_label_reads_the_shown_tabs_own_read` passes with `exit
 Verify the help panel lists the tab you are on and the command menu runs nothing until a confirm line is confirmed.
 
 #### Scenario Contract
-Prompt: `Show me the bots screen's help panel and command menu: the key list ? opens on the Chat tab and on the Activity tab, the menu / and Ctrl+P open with its filter and arrows, Esc cancelling a verb's confirm line before it runs, and Ctrl+C asking once before it quits.`
+Prompt: `Show me the bots screen's help panel and command menu: the key list ? opens on the bot page and on the bots panel, the menu / and Ctrl+P open with its filter and arrows, Esc cancelling a verb's confirm line before it runs, and Ctrl+C asking once before it quits.`
 
 Expected signals: the bot page key list opening on a page key row with no title row above it, its page rows `Enter type`, `t title`, `Home End jump` and `Ctrl+P commands`, the `Typing a message` and `Command menu` headings reached by paging, the bots panel list holding ` ↑↓ bot` and ` Enter open` and no bot page row, ` Commands` with its entry count and the filter line ` /`, the same menu on Ctrl+P, the filter line ` /pau` with `1 of 1`, the line ` confirm  Send bots pause -- pb-chat? Nothing is sent before Enter or y.`, its removal on Esc with the menu still open, `Second Ctrl+C quits` at the status bar's right end once, and `screen exit=0` with no pause switch file and an empty `"messages"` array.
 
@@ -1468,7 +1468,7 @@ Verify `Alt+N` reaches the next waiting question from any tab and wraps, and an 
 #### Scenario Contract
 Prompt: `Take me to the next thing that needs me, and after I answer it take me to the one after.`
 
-Expected signals: both parks print `exit=5`; the first `Alt+N` shows the Inbox tab with the prompt naming `pb-ask-a`; the second names `pb-ask-b`; the third names `pb-ask-a` again; after the first `y` lands the prompt names `pb-ask-b` with no key pressed; after the second `y` lands no prompt is open and the status bar reads `nothing waits on you`; the closing inbox read lists no open item.
+Expected signals: both parks print `exit=5`; the first `Alt+N` shows the question card with the prompt naming `pb-ask-a`; the second names `pb-ask-b`; the third names `pb-ask-a` again; after the first `y` lands the prompt names `pb-ask-b` with no key pressed; after the second `y` lands no prompt is open and the status bar reads `nothing waits on you`; the closing inbox read lists no open item.
 Additional expected signals: a per-item `half` draft survives moving away and returning and survives closing and reopening the prompt. The Inbox count drops while each answer is pending and does not count it as waiting.
 
 #### Test Execution
@@ -1490,7 +1490,7 @@ Expected signals: the `pb-alpha` run prints `exit=0` and the park prints `exit=5
 ### BOT-102 | A run that ends while you look elsewhere is marked new until you look at its bot
 
 #### Description
-Verify a run that ends while another bot is shown marks its bot `new` and counts on the Activity tab until that bot is shown.
+Verify a run that ends while another bot is shown marks its bot `new` in the bots panel until that bot is shown.
 
 #### Scenario Contract
 Prompt: `Tell me which bots finished something since I last looked at them.`
@@ -1773,7 +1773,7 @@ Verify a waiting item draws in the command menu as `answer` beside `<bot>: <ques
 #### Scenario Contract
 Prompt: `Show me which question my bot is waiting on, and let me pick it from the command menu instead of pressing Alt+N until I reach it.`
 
-Expected signals: the `answer` row reads `pb-digest: Can you unwrap it?` directly under `bot` with `go to pb-digest on the Chat tab` and directly over `? help` with `Open this list of keys for what you are on`. `/answer` leaves `1 of 1` and an armed `❯ answer`. `Enter` opens the question card on `pb-digest`'s page with the head `? pb-digest asks · Decision`, the question `Can you unwrap it?`, and the rows `1. Approve once`, `2. Deny` and `3. Type an answer…`, with the footer naming `Enter arm` and `Esc close`, and the bots panel's `Needs you 1` heading counts the item. `Alt+N` opens the same prompt and the inbox line still starts `open`. `/nw` lists `answer` above `Alt+N next waiting` with `1 of 2`, the `n` of `next` and the `w` of `waiting` opening `\x1b[1m`, and `Enter` changes nothing. Two `Down` presses mark `Alt+N next waiting` under `2 of 2`, and `Enter` opens the same prompt.
+Expected signals: the `answer` row reads `pb-digest: Can you unwrap it?` directly under `bot` with `go to pb-digest on the bot page` and directly over `? help` with `Open this list of keys for what you are on`. `/answer` leaves `1 of 1` and an armed `❯ answer`. `Enter` opens the question card on `pb-digest`'s page with the head `? pb-digest asks · Decision`, the question `Can you unwrap it?`, and the rows `1. Approve once`, `2. Deny` and `3. Type an answer…`, with the footer naming `Enter arm` and `Esc close`, and the bots panel's `Needs you 1` heading counts the item. `Alt+N` opens the same prompt and the inbox line still starts `open`. `/nw` lists `answer` above `Alt+N next waiting` with `1 of 2`, the `n` of `next` and the `w` of `waiting` opening `\x1b[1m`, and `Enter` changes nothing. Two `Down` presses mark `Alt+N next waiting` under `2 of 2`, and `Enter` opens the same prompt.
 
 #### Test Execution
 > **Feature File:** [BOT-193](terminal-screen/menu-answer-entries-and-initials.md)
@@ -1786,7 +1786,7 @@ Verify that on a failed run of a chat bot the footer draws `a ask`, that `a` ope
 #### Scenario Contract
 Prompt: `A bot run failed. Let me ask it what went wrong without losing the line I was typing.`
 
-Expected signals: the run prints `bots: pb-fail run <run id> failed: crash (class environment)` and `exit=1`. The first footer line names `a ask` on the Chat tab at rest and on the Inbox tab with the `pb-fail` notice selected. `a` opens the Chat pane titled `pb-fail · 0 messages` with `Run <run id> failed: crash (environment). What went wrong?` in the composer, `stash` on its top edge and `Your draft is set aside; Ctrl+S brings it back` at the status bar's right end. `Ctrl+S` puts `half a line` back. A second `a` leaves it there and says `The composer holds a draft and a set-aside one, so the question was not written`.
+Expected signals: the run prints `bots: pb-fail run <run id> failed: crash (class environment)` and `exit=1`. The first footer line names `a ask` on the bot page at rest and on the question card with the `pb-fail` notice selected. `a` opens the Chat pane titled `pb-fail · 0 messages` with `Run <run id> failed: crash (environment). What went wrong?` in the composer, `stash` on its top edge and `Your draft is set aside; Ctrl+S brings it back` at the status bar's right end. `Ctrl+S` puts `half a line` back. A second `a` leaves it there and says `The composer holds a draft and a set-aside one, so the question was not written`.
 
 #### Test Execution
 > **Feature File:** [BOT-194](terminal-screen/failed-run-ask-draft.md)
@@ -2358,15 +2358,15 @@ Expected signals: a welcome block reading `helper · 3 bots ready` and `send to 
 #### Test Execution
 > **Feature File:** [BOT-170](bot-identity/screen-alias-bots-column.md)
 
-### BOT-171 | The Activity, Inbox and status bar rows name a bot by its alias and the detail heads keep the id
+### BOT-171 | The bots panel, the question card and the status bar name a bot by its alias and the Detail panel keeps the id
 
 #### Description
-Verify the Activity row, the Inbox item, the finished-run line and the Chat ask row draw the alias, and the detail heads read the alias with the id.
+Verify the bots panel row, the waiting question, the finished-run line and the Chat ask row draw the alias, and the `Detail` panel's `default bot` field reads the alias with the id.
 
 #### Scenario Contract
-Prompt: `Use the nicknames on the Activity and Inbox tabs too.`
+Prompt: `Use the nicknames on the bots panel and the question card too.`
 
-Expected signals: ` helper done`, Activity rows `helper` and `asker`, the head `helper (pb-chat)`, the confirm line `Send bots pause to helper (pb-chat)?`, and in the stub variant `asker (pb-ask)` and `asker asks: Ship the release now?`.
+Expected signals: a status bar line ` helper done`, a bots panel row `helper`, a `Detail` panel `default bot` field reading `helper (pb-chat)`, a confirm line `Send bots pause to helper (pb-chat)?`, and in the stub variant a `Needs you 1` heading over an `asker` row.
 
 #### Test Execution
 > **Feature File:** [BOT-171](bot-identity/screen-alias-rows-and-notices.md)
@@ -2716,7 +2716,7 @@ The hub's feature inventory lives in [`../feature-catalog/feature-catalog.md`](.
 | BOT-166 | A bot's AGENTS.md comes before its body in every chat | Bot Identity | [BOT-166](bot-identity/agents-md-before-every-chat.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
 | BOT-167 | An edited AGENTS.md waits for approval and an oversized one is refused | Bot Identity | [BOT-167](bot-identity/agents-md-approval-and-bounds.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
 | BOT-170 | The bots column names a bot by its alias | Bot Identity | [BOT-170](bot-identity/screen-alias-bots-column.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-171 | The Activity, Inbox and status bar rows name a bot by its alias and the detail heads keep the id | Bot Identity | [BOT-171](bot-identity/screen-alias-rows-and-notices.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
+| BOT-171 | The bots panel, the question card and the status bar name a bot by its alias and the Detail panel keeps the id | Bot Identity | [BOT-171](bot-identity/screen-alias-rows-and-notices.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
 | BOT-172 | The Chat pane names its bot by alias and its conversation by title | Bot Identity | [BOT-172](bot-identity/screen-chat-alias-and-title.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
 | BOT-173 | The command menu lists a conversation by its name and its title | Bot Identity | [BOT-173](bot-identity/screen-picker-conversation-titles.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
 | BOT-174 | A hostile, long or wide conversation title draws safely inside the pane | Bot Identity | [BOT-174](bot-identity/screen-untrusted-title.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |

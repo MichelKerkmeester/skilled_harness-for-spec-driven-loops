@@ -204,7 +204,7 @@
     ],
     "causal_summary": "The default bots run still takes close to seven minutes, measured below",
     "created_at": "2026-12-18T15:23:28Z",
-    "last_save_at": "2026-12-18T17:15:56.486Z",
+    "last_save_at": "2026-12-19T07:05:37.985Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -214,13 +214,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a12dbf4fff287a2ee5768e9617462989e878df6ddf5d092cc497457f1b5e1525",
+    "source_fingerprint": "sha256:b03dd4b034c50e77dce913fd88cb7e41f69daff62ec8021dcd0afdf6145b6b04",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "0ba7b4444428064908bc5be677aa0caa94242b3d0b75eca977921e7e6642b0d0",
       "plan.md": "4489ec86b857416df15ef76ad2e136b1e2c6a684041a908d2e81cea1e4c3a61b",
       "tasks.md": "edaf49b9fafa71cde8b64ed9b5f47664d9f819ba1d9bcba40152494b5a34560d",
-      "implementation-summary.md": "9c66ab21d7bb7773c586214e4ea12d9b0eaba4ab3928c06f8b51b6a33b2926be"
+      "implementation-summary.md": "d84551594dbafe57596745b05b08d1c42fbbae8c4dedd2c28af7d2ae002c4dc1"
     },
     "last_active_child_id": null,
     "last_active_at": null

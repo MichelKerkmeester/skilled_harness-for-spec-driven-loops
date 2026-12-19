@@ -1,7 +1,7 @@
 ---
 title: "BOT-174 -- A hostile, long or wide conversation title draws safely inside the pane"
 description: "This scenario proves that a conversation title holding a terminal escape and a direction override draws as plain text with neither taking effect, and that a long title of wide characters is cut inside the pane's text columns without breaking the frame."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-174 -- A hostile, long or wide conversation title draws safely inside the pane
@@ -48,7 +48,7 @@ A title is text the screen did not write: a hand edit, a bug or a crafted file c
 
 > **The sizes matter.** Read the pane title at 140 by 30, 120 by 30 and 80 by 24.
 
-> **The screen opens with the message line holding the keys.** The Chat tab opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
+> **The screen opens with the message line holding the keys.** The bot page opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
 
 ### Commands
 
@@ -104,7 +104,7 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- the wide title fits at every width
 
-- Action: open the screen at 140 columns by 30 rows on the Chat tab with `pb-chat`'s own conversation and copy the caption on the pane's first row with the composer frame's top edge. Resize to 120 by 30, then 80 by 24, and copy both each time.
+- Action: open the screen at 140 columns by 30 rows on the bot page with `pb-chat`'s own conversation and copy the caption on the pane's first row with the composer frame's top edge. Resize to 120 by 30, then 80 by 24, and copy both each time.
 - Expected: at each width the caption starts `helper · 漢漢`, is cut with `…`, ends with the count `2 messages` or is cut before it, and stays on its one row. The open chat pane draws no rule, so the caption is cut to the pane's text columns: its last cell stands at or left of the last column of the composer's top rule, the pane's last text column, at every width. The screen does not exit.
 
 ### Turn 2 -- the hostile title draws as text

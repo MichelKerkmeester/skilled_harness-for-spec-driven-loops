@@ -1,7 +1,7 @@
 ---
 title: "BOT-079 -- A long markdown reply draws its blocks, scrolls and rewraps"
 description: "This scenario proves that one chat send answered with a long markdown document draws its heading, nested bullets, ordered items, task ticks and fenced code as structure rather than as markers, that the 120-column window ends on the reply's newest row, that a reply taller than the window shows from its start and names the lines it hides on its last row, that `Up` moves it one line and `PgUp` one window less one line, the first `Up` opening the scrolled window over the same lines the window at rest drew and giving its last row to the jump marker, over a window cut by line, its `↑ 3 lines above · PgUp · how is the rollout tracked?` marker counting the lines above the window while the window is scrolled and giving way to two blank rows at the transcript's top, with `↓ Jump to bottom · End` naming the other end and `End` returning it, that `Ctrl+F` opens the transcript search over that reply, counts the one row holding `runbook` and jumps the window to it from the lines the below marker names, the searched row and the `↓ Jump to bottom · End` marker standing where the window at rest drew the below marker alone, that `Esc` puts the window back at rest, and that a narrower terminal rewraps the reply with the bullet hangs kept."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-079 -- A long markdown reply draws its blocks, scrolls and rewraps
@@ -215,7 +215,7 @@ pb-chat · 0 messages · working
 ### Turn 5 -- Ctrl+F finds a row the window at rest hides and the jump draws it
 
 - Keys: press `Ctrl+F`, type `runbook`, press `Enter` once, then press `Esc`.
-- Expected: `Ctrl+F` opens the transcript search on the Chat tab from either place the key table binds it, the chat at rest and the composer while it holds the keys, so the key needs no `Esc` first. The search takes the row directly above the top edge of the composer's frame, and that row is one the transcript window had, so the window loses a row while the search is open and the window's last row then reads `  ↓ 13 more lines · Ctrl+O read all` (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:232`).
+- Expected: `Ctrl+F` opens the transcript search on the bot page from either place the key table binds it, the chat at rest and the composer while it holds the keys, so the key needs no `Esc` first. The search takes the row directly above the top edge of the composer's frame, and that row is one the transcript window had, so the window loses a row while the search is open and the window's last row then reads `  ↓ 13 more lines · Ctrl+O read all` (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:232`).
 - Expected: the search line names the text typed, the count of the rows that hold it and the two keys the search takes. With `runbook` typed it reads `  search: runbook · 1 match · Enter jump · Esc close`, in two leading spaces and the hint role. The count is `1 match` because the word stands on one drawn row of the reply, and it is counted on every keystroke, before any jump (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:216`).
 
 ```text

@@ -121,7 +121,7 @@ Measured from the repository root on `f631d41a1c1`, 2026-12-13. `CHANNEL_NAMES` 
 | `skilled-bot-execution/references/messaging-channels.md` | Modify | The one reference that names every channel, plus its capability rows |
 | `feature-catalog/feature-catalog.md`, `feature-catalog/operator-loop/messaging-channels.md`, `operator-loop/run-delivery.md`, `scheduling/launchd-installer.md`, `conversations/bot-conversations.md` | Modify | Catalog lists |
 | `manual-testing-playbook/channels/queue-unknown-not-retried.md`, `conversations/channel-non-approver.md`, `conversations/channel-link-and-reply.md` | Modify | Playbook lists and expected output |
-| `runtime/lib/README.md`, `runtime/lib/listener-backoff.ts` | Modify | Module list and a header comment that names channels |
+| `runtime/lib/README.md`, `runtime/lib/listener-backoff.ts` | Modify | Module list, and a header comment that states the shared backoff rule every reconnecting listener follows |
 | `runtime/tests/answer.vitest.ts`, `channel-transports.vitest.ts`, `installer.vitest.ts` | Modify | Channel loops derived from the registry |
 | `runtime/tests/channel-list-alignment.vitest.ts`, `runtime/tests/listener-health-channels.vitest.ts` | Create | The guard test and the every-listener health test |
 | `runtime/tests/fixtures/golden/cli-plain-output.txt` | Modify | Regenerated with `BOTS_GOLDEN_UPDATE=1` |
@@ -151,7 +151,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-005 | The playbook scenario `queue-unknown-not-retried.md` reads the delivery list at runtime, and its expected count is `desktop` plus every network channel. |
 | REQ-006 | Operator docs and the command catalog (SKILL, both READMEs, the execution SKILL, INSTALL-GUIDE, USER-GUIDE, `commands/README.txt`, the skill's `graph-metadata.json`) hold no partial channel list: each site names every channel it should or points at `messaging-channels.md`. |
 | REQ-007 | The channel reference, `ARCHITECTURE.md`, `architecture-map.html`, the lib README, the `listener-backoff.ts` comment and the feature catalog name each capability-scoped set as the code has it: edit, buttons, attachments, seen windows from `CHANNEL_DESCRIPTORS`, the unknown and channel-offline rows, the start-gate callers, the secrets importers, the module and transport tables and the ingress edges. |
-| REQ-008 | The test loops in `answer.vitest.ts`, `channel-transports.vitest.ts` and `installer.vitest.ts` derive their channel set from `CHANNEL_NAMES`, the descriptors or `CAPABILITY_MATRIX`, so discord, teams, email and matrix are covered where their capabilities hold. |
+| REQ-008 | The test loops in `answer.vitest.ts`, `channel-transports.vitest.ts` and `installer.vitest.ts` derive their channel set from `CHANNEL_NAMES`, `CONFIGURED_CHANNELS`, the descriptors or `CAPABILITY_MATRIX`, so discord, teams, email and matrix are covered where their capabilities hold. |
 | REQ-009 | The golden CLI output is regenerated with `BOTS_GOLDEN_UPDATE=1`, and its diff against the build's start commit changes only channel-list lines. |
 | REQ-010 | Every confirmed and critic-found audit item is closed or recorded in `goal.md` with a reason, and no refuted item is changed. |
 

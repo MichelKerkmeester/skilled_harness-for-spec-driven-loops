@@ -199,7 +199,7 @@
     ],
     "causal_summary": "`CHANNELNAMES` is the one list a new channel is added to, but many other places name channels by hand and were never updated when a later phase added a channel",
     "created_at": "2026-12-13T07:16:27Z",
-    "last_save_at": "2026-12-16T23:43:01.174Z",
+    "last_save_at": "2026-12-19T07:05:44.193Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,14 +210,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3a67aeebcec89983bcee09f3d935021ba05c7ec1ed8933a4fa5359e25812646d",
+    "source_fingerprint": "sha256:2f3178b68e40093912bca61f8dd130e2ede0e396a0e6a82b7e91a1c390ac5c66",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "cb04583e459405ff9953b6db994077b41dc3b9c73c712248b3f226dcd632dc17",
+      "spec.md": "9ee8e94dd7bd5c6c92178936b77ed0b0bd7fcea2d69bbbf04af2947122de70f2",
       "plan.md": "8620a4eb9d55f4005f83f6fdc90f90b0dfcfb87e24259620bfe0443ba3b1622c",
       "tasks.md": "72d7d42f1de76b4ba308b8b9fa3be73f5029f9933f00f31e842dc13600780599",
       "implementation-summary.md": "7c61724a11073a58de7f80aefab4b7e63f0a02af51c7f9e57fda4b0859718f13"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

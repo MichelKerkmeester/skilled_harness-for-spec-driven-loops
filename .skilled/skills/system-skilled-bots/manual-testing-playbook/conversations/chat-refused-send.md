@@ -1,7 +1,7 @@
 ---
 title: "BOT-080 -- A send to a disabled bot draws the refused run's turn and the send's exit line, and the next send after enable works"
 description: "This scenario proves that a chat send to a bot a disabled switch holds is refused by the run and not by the verb, so the line lands and the refusal comes back as the turn `✗ failed: disabled` with the send's exit line beside `Enter sends it again` on the notice row, and that after `pbots enable` and a refresh the next send lands `● stub done` while the file after exit holds four messages."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-080 -- A send to a disabled bot draws the refused run's turn and the send's exit line, and the next send after enable works
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-080`. It names the switch, the 
 
 ## 1. OVERVIEW
 
-The operator builds the release binary, makes a throwaway world holding one chat bot, and disables the bot after the enable, so the runtime's disabled switch holds it. The screen opens on the Chat tab with the bot already chosen and the composer holding the keys, so the operator types `are you there` and presses `Enter` with no other key. The verb does not refuse the send: a disabled bot is read when the run starts, not when the line is sent, so the line is appended, one run is dispatched, and the run is refused under the disabled switch before any executor starts. The drain appends one bot message whose text is `failed: disabled`, the pane draws that turn under `✗`, and it draws the send's exit line beside `Enter sends it again` on the notice row directly above the composer's top rule. The sent line comes back in the draft, because a send whose run failed after the message was appended puts its text back for `Enter` to send again, so the operator clears it with `Ctrl+U` before typing the second line, and the line stays as the newest composer history line.
+The operator builds the release binary, makes a throwaway world holding one chat bot, and disables the bot after the enable, so the runtime's disabled switch holds it. The screen opens on the bot page with the bot already chosen and the composer holding the keys, so the operator types `are you there` and presses `Enter` with no other key. The verb does not refuse the send: a disabled bot is read when the run starts, not when the line is sent, so the line is appended, one run is dispatched, and the run is refused under the disabled switch before any executor starts. The drain appends one bot message whose text is `failed: disabled`, the pane draws that turn under `✗`, and it draws the send's exit line beside `Enter sends it again` on the notice row directly above the composer's top rule. The sent line comes back in the draft, because a send whose run failed after the message was appended puts its text back for `Enter` to send again, so the operator clears it with `Ctrl+U` before typing the second line, and the line stays as the newest composer history line.
 
 The operator then enables the bot from a second shell, presses `Esc` and `r` in the screen, and the pane redraws the same two turns. The next send lands the stub's reply `stub done`, and the file after exit holds four messages: the line, the refused run's reply, the second line and the reply.
 
@@ -89,7 +89,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Turn 1 -- the screen opens on the chat with the bot disabled and the composer holding the keys
 
-- Action: in the shell where step 1 defined `pui`, run `pui`, and look at the Chat tab once the first reads have landed. Step 1 printed `bots: pb-chat disabled` with `exit=0`, so the switch holds before the screen opens.
+- Action: in the shell where step 1 defined `pui`, run `pui`, and look at the bot page once the first reads have landed. Step 1 printed `bots: pb-chat disabled` with `exit=0`, so the switch holds before the screen opens.
 - Expected: the screen draws nothing for the disable. The status read this build makes reports the bot `ok` while the switch holds, so the pane looks like any conversation that holds no message.
 - Expected: the pane's caption reads `pb-chat · 0 messages` on the pane's first row, the chosen bot's id and the count of a conversation that holds no message. The caption is plain text with no rule or box around it.
 - Expected: the welcome block stands on the page under the pane's caption while the transcript holds no turn, and its send line reads `send to pb-chat` under the key `type + Enter`, so the block names the send before the operator makes one.

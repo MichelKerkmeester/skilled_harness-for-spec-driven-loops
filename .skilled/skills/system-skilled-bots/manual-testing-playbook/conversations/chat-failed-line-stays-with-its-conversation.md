@@ -1,7 +1,7 @@
 ---
 title: "BOT-089 -- A failed send's line returns only to the conversation it was sent from"
 description: "This scenario proves that a chat line whose run fails after the operator moved to another conversation of the same bot goes into no draft there, the resend key stays with the originating conversation, `Up` still recalls the line from the bot's history and both conversation files keep what each send appended."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-089 -- A failed send's line returns only to the conversation it was sent from
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-089`. It names the send, the ke
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and makes a throwaway world holding one chat bot, `pb-chat`, with a second named conversation, `side`, seeded by one CLI send before the screen opens. The screen opens on the Chat tab on `pb-chat`'s own conversation. The operator types `run the report` and presses `Enter`, waits for the run to fail, then moves to conversation `side` through the command menu. The line was written for `pb-chat`'s own conversation, so it must not land in the composer on `side`, where the next `Enter` would send it to a conversation it was never written for. The notice row still names the failure, and `Up` still recalls the line, because the composer history belongs to the bot.
+The operator builds the release binary and makes a throwaway world holding one chat bot, `pb-chat`, with a second named conversation, `side`, seeded by one CLI send before the screen opens. The screen opens on the bot page on `pb-chat`'s own conversation. The operator types `run the report` and presses `Enter`, waits for the run to fail, then moves to conversation `side` through the command menu. The line was written for `pb-chat`'s own conversation, so it must not land in the composer on `side`, where the next `Enter` would send it to a conversation it was never written for. The notice row still names the failure, and `Up` still recalls the line, because the composer history belongs to the bot.
 
 The scenario runs twice, once per executor variant. The stub variant writes a stand-in `codex` that sleeps four seconds and exits 1. The external variant makes `pb-chat` a `cli-pi` bot on `opencode-go/deepseek-v4.1-flash` with a four second budget and a prompt that asks for a long answer, so the real run is stopped by its own timeout and fails.
 

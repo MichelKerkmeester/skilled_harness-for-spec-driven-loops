@@ -169,7 +169,7 @@ so the 13 added cases account for the whole delta; `implementation-summary.md` r
 ## L2: NON-FUNCTIONAL REQUIREMENTS
 
 ### Performance
-- **NFR-P01**: Claim renders the stored instruction from the relaunch record it already reads; no new command or round trip is added.
+- **NFR-P01**: Claim renders the stored instruction from the note frontmatter it already reads (`printOperatorHistory` in `bin/session-handover.cjs`); no new command or round trip is added.
 - **NFR-P02**: The stored and printed instruction stays within one fixed character budget.
 
 ### Security

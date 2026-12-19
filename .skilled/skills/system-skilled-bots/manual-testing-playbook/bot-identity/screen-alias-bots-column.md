@@ -1,7 +1,7 @@
 ---
 title: "BOT-170 -- The bots column names a bot by its alias"
 description: "This scenario proves that the terminal screen's bots column draws each bot by its alias, and that a bot with no alias keeps its id."
-version: 2.0.2.0
+version: 2.0.3.0
 ---
 
 # BOT-170 -- The bots column names a bot by its alias
@@ -96,7 +96,7 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Turn 0 -- the welcome block names the alias
 
-- Action: open the screen at 140 columns by 30 rows. It opens on the Chat tab on `pb-chat`, whose conversation is empty, so a welcome block stands in the transcript space. Copy it.
+- Action: open the screen at 140 columns by 30 rows. It opens on the bot page on `pb-chat`, whose conversation is empty, so a welcome block stands in the transcript space. Copy it.
 - Expected: its heading reads `helper · 3 bots ready` and its first key line reads `type + Enter   send to helper`; neither names `pb-chat`.
 
 ### Turn 1 -- the full column names the aliases

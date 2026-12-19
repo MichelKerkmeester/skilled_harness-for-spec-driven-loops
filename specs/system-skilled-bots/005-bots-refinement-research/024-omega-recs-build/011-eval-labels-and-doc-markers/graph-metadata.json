@@ -53,7 +53,6 @@
       ".skilled/skills/system-skilled-bots/runtime/tests/doc-truth-markers.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/README.md",
       ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs",
-      ".skilled/commands/doctor/scripts/tests/parent-skill-check-invariants.test.cjs",
       "runtime/tests/README.md",
       "benchmark/reports/README.md",
       ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs",
@@ -133,12 +132,6 @@
         "source": "derived"
       },
       {
-        "name": "parent-skill-check-invariants.test.cjs",
-        "kind": "file",
-        "path": ".skilled/commands/doctor/scripts/tests/parent-skill-check-invariants.test.cjs",
-        "source": "derived"
-      },
-      {
         "name": "record-playbook-run.cjs",
         "kind": "file",
         "path": ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs",
@@ -203,11 +196,17 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Pattern Reuse",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The bots guides hold zero doc-truth markers",
     "created_at": "2026-12-13T08:27:45Z",
-    "last_save_at": "2026-12-17T05:15:41.931Z",
+    "last_save_at": "2026-12-19T07:05:41.048Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,14 +217,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e8d7c2d2cd163bc888388e43368757a561225108bb23b9b670fc4d71e26e3a08",
+    "source_fingerprint": "sha256:ec034da4aaa8e90208e351bbe250b8fcc1fe51447aa65e096ccb0ee011e1a5b6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4fb96d722b4d881114e38722ad7f5f6e6a615a66a32e8110889e68c1e6532198",
+      "spec.md": "4ac014ef00369f46944ff7699b7249f22625874c650e7d0becbd4deec9fbe146",
       "plan.md": "f0ca74c913c3faedc5add03e4044c6204f3cf636c922eace41fa39ea71a1474c",
       "tasks.md": "2227cd9b2414f0f4ee5f3f33702bf2bd4b5439a18ebc46277280dd730a5e1b9e",
       "implementation-summary.md": "27655f71215017f97a62b294f941c87a672739fe6730df098247adb66670d5cc"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

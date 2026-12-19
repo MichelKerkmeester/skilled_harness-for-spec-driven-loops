@@ -1,7 +1,7 @@
 ---
 title: "BOT-172 -- The Chat pane names its bot by alias and its conversation by title"
 description: "This scenario proves that the Chat pane's title reads the bot's alias and the conversation's title, that the turns and the composer name the alias, and that the Chat fields keep the id beside it."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-172 -- The Chat pane names its bot by alias and its conversation by title
@@ -46,7 +46,7 @@ The pane title is the line that says which bot and which session the operator is
 
 > **The world.** Three bots: `pb-chat` carries `alias: helper`, `pb-hal` carries `alias: hal` and `pb-plain` carries no alias.
 
-> **The screen opens with the message line holding the keys.** The Chat tab opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
+> **The screen opens with the message line holding the keys.** The bot page opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
 
 ### Commands
 
@@ -97,7 +97,7 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- the pane title names both
 
-- Action: open the screen at 140 columns by 30 rows. It opens on the Chat tab with `pb-chat`, the bot last chatted with. Copy the pane's first row.
+- Action: open the screen at 140 columns by 30 rows. It opens on the bot page with `pb-chat`, the bot last chatted with. Copy the pane's first row.
 - Expected: the pane's caption reads `helper · Plan the release notes for Friday · 2 messages`.
 
 ### Turn 2 -- the turns and the composer name the alias

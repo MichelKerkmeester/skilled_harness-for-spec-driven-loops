@@ -1,7 +1,7 @@
 ---
 title: "BOT-085 -- A scrolled conversation keeps its place and Jump to bottom returns"
 description: "This scenario proves that a forty-message conversation opens on its two newest turns under an `↑ N lines above · PgUp` marker, that `Esc` and `PgUp` scroll the window off the bottom a page at a time, each page keeping one line of the window in view, and draw `↓ M newer messages · Jump to bottom · End` on its last row, that a reply landing while the window is scrolled keeps the window off the newest line and still offers the jump, that `End` returns the window to the newest reply and puts the marker away, and that the wheel scrolls the transcript one line per notch."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-085 -- A scrolled conversation keeps its place and Jump to bottom returns
@@ -123,7 +123,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: the operator's line `❯ All sensible. Lock it in, and send me the final checklist at 08:00 tomorrow.` stands behind the operator's grey `❯` on its band, its facts line two columns in, then a blank row, then the reply opening on `●` with its continuation rows hanging two columns in.
 - Expected: the facts line under a seeded turn names the sender the file records, so it reads `  ada → pb-chat · 4d ago`. The block dates every seeded message four days and twelve hours back, a minute apart, so the age formatter's largest whole unit for each of them is `4d`.
 - Expected: the reply's own facts line `  pb-chat · 4d ago` is the window's last row, above the one blank row that sets the transcript off from the composer's top edge.
-- Expected: the composer's one row reads `❯   Message pb-chat`, because the screen opened on the Chat tab and the composer took the keys. No `Jump to bottom` row stands anywhere, because the scroll is zero.
+- Expected: the composer's one row reads `❯   Message pb-chat`, because the screen opened on the bot page and the composer took the keys. No `Jump to bottom` row stands anywhere, because the scroll is zero.
 
 ### Turn 2 -- Esc and two PgUp scroll the window off the bottom and draw the jump marker
 
@@ -364,7 +364,7 @@ Copy the whole frame at six decisive moments: at open, where the title counts fo
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/rule.rs` | Builds the caption line on the pane's first row and cuts a caption longer than the pane with `…` |
 | `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | `autoTitle` reads a conversation's automatic title from its first human message, cut at a word under sixty characters with `…` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | Draws the hint the composer shows at rest and while typing |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | Binds `PgUp`, `PgDn`, `Home` and `End` on the Chat tab, and `Esc leave`, `Esc stop` and `Enter send` in the composer |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | Binds `PgUp`, `PgDn`, `Home` and `End` on the bot page, and `Esc leave`, `Esc stop` and `Enter send` in the composer |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | `tx_26_a_scrolled_transcript_offers_jump_to_bottom` pins the marker above the composer, the click's jump, `End`'s jump and `End`'s caret-first order while typing; `tx_26_every_wheel_notch_moves_the_transcript_one_line` pins that every notch fills the window with one more line and never raises the earlier count or drops it by more than one message; `tx_26_a_wheel_step_scrolls_the_transcript_one_step` pins one line per notch; `tx_22_the_earlier_marker_names_the_operator_line_above_the_window` pins the operator line the earlier marker names, `tx_26_page_up_and_down_leave_no_line_undrawn` pins that every page ends on a line the window before it drew, so no line falls between two pages, and `tx_26_the_first_up_on_a_tall_reply_stays_on_the_lines_in_view` pins that the first `Up` on a reply taller than the window stays on the lines in view |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/conversations/long-wrapped.json` | The forty-message conversation the block seeds and dates, long enough to overflow the transcript window |
 | `.skilled/bin/bots.cjs` | `transcriptVerb` prints the stored messages verbatim, which is how the final read counts them |

@@ -197,7 +197,7 @@
     ],
     "causal_summary": "After one or more hops, the operator's original instruction survives only as the agent's paraphrase in the handoff note, and History Lookup works only for 30 minutes after a claim",
     "created_at": "2026-12-17T06:16:25Z",
-    "last_save_at": "2026-12-17T12:50:08.166Z",
+    "last_save_at": "2026-12-19T07:05:31.683Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,15 +208,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:486ef41279f20c351881b7b33dae3277e5005554707ed15b98afcc824199d55e",
+    "source_fingerprint": "sha256:d722b5cdc1d42f42785823b106dd3b92850593985a6c462bc79609193c8e9d66",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ec799c28f9d79726de60c4d6e3c7a0244b878b331a9b85bdd75e6432be2c1cea",
+      "spec.md": "8c8c69c9c926b325ba2c418ffe3e70c7f76603dbcceab1cb3dbe8e7a4322c76e",
       "plan.md": "9e604f7813ac80bf5ffcb1e40cbcc6f13dd7e13571611d48d5b0d6d6d29f0dfd",
       "tasks.md": "8a3af604cc650e235bc7fd65db4bae0749cae92ec810758138192a022a0c1f55",
       "decision-record.md": "e75c669c6c1ea250b8bf8e74c51b2dc0a5d2c147b2ab2084278a7e8b4715dccc",
       "implementation-summary.md": "8320788d978a04eb86d2d0dda28e670a41fa6d27647a7dfe165b908f77aed4b4"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }
