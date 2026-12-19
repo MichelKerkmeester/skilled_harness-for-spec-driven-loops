@@ -138,15 +138,54 @@ function readTouchedFiles(annotation) {
     }
   }
   if (end === -1) return null;
+  const body = annotation.slice(start, end + 1);
+  let list;
   try {
-    const list = JSON.parse(annotation.slice(start, end + 1));
-    if (!Array.isArray(list) || list.some((item) => typeof item !== 'string' || item.trim() === '')) {
-      return null;
-    }
-    return list;
+    list = JSON.parse(body);
   } catch {
+    list = readUnquotedList(body.slice(1, -1));
+  }
+  if (!Array.isArray(list) || list.some((item) => typeof item !== 'string' || item.trim() === '')) {
     return null;
   }
+  return list;
+}
+
+/**
+ * Reads a bracket body written without JSON quotes, such as `a.ts, b.ts`. The
+ * plan workflow never required quoting, so lists like this exist on disk.
+ * Commas inside braces belong to a glob, so `src/{a,b}.ts` stays one claim, and
+ * commas inside double quotes belong to their item, so a mixed list such as
+ * `"docs/a,b.md", docs/c.md` keeps its quoted name whole. A body holding `[`
+ * is refused: the bracket scan ends at the first unquoted `]`, so a character
+ * class like `src/[a-z].ts` arrives cut short, and a truncated claim would
+ * overlap the wrong files.
+ * Returns the items, or null when a brace or quote is left open, the body
+ * holds a bracket, or an item is empty.
+ */
+function readUnquotedList(inner) {
+  if (inner.trim() === '') return [];
+  if (inner.includes('[')) return null;
+  const items = [];
+  let depth = 0;
+  let inString = false;
+  let current = '';
+  for (const char of inner) {
+    if (char === '"') inString = !inString;
+    else if (!inString && char === '{') depth += 1;
+    else if (!inString && char === '}') depth -= 1;
+    if (depth < 0) return null;
+    if (char === ',' && depth === 0 && !inString) {
+      items.push(current);
+      current = '';
+    } else {
+      current += char;
+    }
+  }
+  if (depth !== 0 || inString) return null;
+  items.push(current);
+  const claims = items.map((item) => item.trim().replace(/^(['"])(.*)\1$/, '$2'));
+  return claims.some((claim) => claim === '') ? null : claims;
 }
 
 // A row may carry other comments too, so every comment on the line is checked

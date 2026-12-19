@@ -40,6 +40,17 @@ const INTENTIONALLY_INTERNAL = new Set<string>([
   'SPECKIT_RUNTIME', // hooks/claude/hook-state.ts
 ]);
 
+// Tokens the shell rules read that are not operator configuration. Each entry
+// carries the shell file that reads it and why it needs no row.
+const SHELL_INTERNAL = new Set<string>([
+  // A shell variable parse-bool-flag.sh sets to name an unrecognized flag value.
+  'SPECKIT_FLAG_UNRECOGNIZED', // cli/lib/parse-bool-flag.sh
+  // Test-injection hook that swaps the phase-child scanner for a stub.
+  'SPECKIT_CHILD_SCANNER', // cli/rules/check-graph-metadata-child-drift.sh
+  // Test-injection hook that points the lint at a fixture tree.
+  'SPECKIT_NORMALIZER_LINT_TARGET', // cli/rules/check-normalizer-lint.sh
+]);
+
 // Directory/file segments whose env reads are harness scaffolding, not runtime
 // configuration. Aligned with the ENV_REFERENCE documentation scope.
 function isExcludedPath(relPath: string): boolean {
@@ -110,6 +121,33 @@ function collectRuntimeEnvTokens(): Map<string, string> {
     let match: RegExpExecArray | null;
     while ((match = FLAG_STRING_LITERAL_RE.exec(source)) !== null) {
       const token = match[1];
+      if (token && !tokens.has(token)) tokens.set(token, relPath);
+    }
+  }
+  return tokens;
+}
+
+// The validation rules and the spec scripts are shell and plain JavaScript, so
+// a switch read only there would escape a scan of the TypeScript sources.
+const SHELL_ENV_READ_RE = /\$\{?(SPECKIT_[A-Z0-9_]+)/g;
+const CLI_SCRIPT_RE = /\.(?:sh|cjs|mjs|js)$/;
+
+function collectShellEnvTokens(): Map<string, string> {
+  const tokens = new Map<string, string>();
+  const cliRoot = resolve(RUNTIME_ROOT, 'cli');
+  for (const entry of readdirSync(cliRoot, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !CLI_SCRIPT_RE.test(entry.name)) continue;
+    const dir = (entry as unknown as { parentPath?: string; path?: string }).parentPath
+      ?? (entry as unknown as { path?: string }).path
+      ?? cliRoot;
+    const absPath = resolve(dir, entry.name);
+    const relPath = absPath.slice(RUNTIME_ROOT.length + 1);
+    if (isExcludedPath(relPath)) continue;
+    // cli/runtime links to the compiled dist tree, whose reads mirror the scanned TypeScript.
+    if (relPath.startsWith('cli/runtime/')) continue;
+    const pattern = entry.name.endsWith('.sh') ? SHELL_ENV_READ_RE : ENV_READ_RE;
+    for (const match of readFileSync(absPath, 'utf8').matchAll(pattern)) {
+      const token = match[1] ?? match[2];
       if (token && !tokens.has(token)) tokens.set(token, relPath);
     }
   }
@@ -242,6 +280,11 @@ describe('ENV-REFERENCE.md drift guard', () => {
     for (const [token, readSite] of runtimeTokens) {
       if (documented.has(token)) continue;
       if (INTENTIONALLY_INTERNAL.has(token)) continue;
+      undocumented.push(`${token} (read at ${readSite})`);
+    }
+    for (const [token, readSite] of collectShellEnvTokens()) {
+      if (documented.has(token) || runtimeTokens.has(token)) continue;
+      if (SHELL_INTERNAL.has(token)) continue;
       undocumented.push(`${token} (read at ${readSite})`);
     }
 

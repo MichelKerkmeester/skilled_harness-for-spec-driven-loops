@@ -163,7 +163,7 @@ describe('parseParallelTasks', () => {
   it('names a [P] row with a malformed or missing list in unchecked and never throws', () => {
     const text = [
       '- [ ] T110 [P] Missing list',
-      '- [ ] T102 [P] Unquoted list <!-- touched-files: [docs/a.md] -->',
+      '- [ ] T102 [P] Unquoted list with an open brace <!-- touched-files: [docs/{a,b.md] -->',
       '- [ ] T103 [P] Unclosed list <!-- touched-files: ["docs/a.md" -->',
       '- [ ] T104 [P] Empty entry <!-- touched-files: [""] -->',
       '- [ ] T105 [P] Declares no file <!-- touched-files: [] -->',
@@ -172,6 +172,43 @@ describe('parseParallelTasks', () => {
       tasks: [{ id: 'T105', touchedFiles: [] }],
       unchecked: ['T102', 'T103', 'T104', 'T110'],
     });
+  });
+
+  it('reads a list written without quotes, keeping a brace glob whole and refusing an empty item', () => {
+    const text = [
+      '- [ ] T101 [P] Two files <!-- agent: direct | deps: [] | touched-files: [docs/a.md, docs/b.md] -->',
+      "- [ ] T102 [P] Brace glob and a quoted item <!-- touched-files: [src/{a,b,c}.ts, 'docs/c.md'] -->",
+      '- [ ] T103 [P] Trailing comma <!-- touched-files: [docs/a.md, ] -->',
+    ].join('\n');
+    expect(rule.parseParallelTasks(text)).toEqual({
+      tasks: [
+        { id: 'T101', touchedFiles: ['docs/a.md', 'docs/b.md'] },
+        { id: 'T102', touchedFiles: ['src/{a,b,c}.ts', 'docs/c.md'] },
+      ],
+      unchecked: ['T103'],
+    });
+  });
+
+  it('keeps a quoted name with a comma whole in a mixed list and refuses a bracket glob rather than cutting it short', () => {
+    const text = [
+      '- [ ] T101 [P] Mixed list <!-- touched-files: ["docs/a,b.md", docs/c.md] -->',
+      '- [ ] T102 [P] Character class <!-- touched-files: [src/[a-z].ts] -->',
+    ].join('\n');
+    expect(rule.parseParallelTasks(text)).toEqual({
+      tasks: [{ id: 'T101', touchedFiles: ['docs/a,b.md', 'docs/c.md'] }],
+      unchecked: ['T102'],
+    });
+  });
+
+  it('runs two tasks whose unquoted lists name one file one after another', () => {
+    const text = [
+      '- [ ] T023 [P] One <!-- touched-files: [lib/storage/incremental-index.ts, tests/] -->',
+      '- [ ] T024 [P] Two <!-- touched-files: [lib/storage/incremental-index.ts] -->',
+    ].join('\n');
+    const groups = rule.findOverlapGroups(rule.parseParallelTasks(text).tasks);
+    expect(groups).toEqual([
+      expect.objectContaining({ path: 'lib/storage/incremental-index.ts', tasks: ['T023', 'T024'], severity: 'high' }),
+    ]);
   });
 
   it('returns nothing for empty input', () => {
