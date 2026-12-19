@@ -561,7 +561,7 @@ fn run_detail_draws_the_success_line_since_approval() {
         }),
         ..failed_detail()
     };
-    for (cols, rows) in [(120, 40)] {
+    for (cols, rows) in [(140, 40)] {
         let mut state = page_with(cols, rows, vec![failed_run()]);
         state.timelines.in_flight = false;
         type_in_menu(&mut state, "detail");

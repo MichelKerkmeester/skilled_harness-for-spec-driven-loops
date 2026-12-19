@@ -251,7 +251,7 @@ mod tests {
             size: crate::state::Size { cols, rows },
             ..state(cols, 1)
         };
-        assert_eq!(body_rect(&ruled(140, 40)), Rect::new(37, 2, 102, 37));
+        assert_eq!(body_rect(&ruled(140, 40)), Rect::new(42, 2, 97, 37));
         assert_eq!(body_rect(&ruled(200, 40)), Rect::new(42, 2, 157, 37));
         assert_eq!(body_rect(&ruled(60, 40)), Rect::new(27, 2, 32, 37));
         // At 59 columns the panel stacks: half the rows less the page's fewest, then its rule.

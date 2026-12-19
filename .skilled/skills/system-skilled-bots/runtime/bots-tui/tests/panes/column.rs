@@ -54,10 +54,10 @@ fn panel_heading_names_selection_only_while_the_panel_holds_the_keys() {
     assert_eq!(heading(&state), "BOTS  4   /   SELECT");
 }
 
-/// The ruled column takes a quarter of the width between 25 and 40 columns.
+/// The ruled column takes three tenths of the width between 25 and 40 columns.
 #[test]
 fn from_100_columns_the_ruled_column_grows_with_the_width() {
-    for (cols, width) in [(60u16, 25usize), (100, 25), (120, 30), (160, 40), (200, 40)] {
+    for (cols, width) in [(60u16, 25usize), (100, 30), (120, 36), (160, 40), (200, 40)] {
         let state = landed(cols, 30);
         assert_eq!(
             state.column_width(),

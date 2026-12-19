@@ -778,7 +778,8 @@ fn ui_22_an_empty_draft_draws_the_hint_until_a_character_is_typed() {
 /// the draft draws in the composer again once the answer lands.
 #[test]
 fn the_card_notice_keeps_the_draft_and_the_answer_landing_brings_it_back() {
-    let mut state = support::base(100, 30);
+    // The notice draws in full only where the page beside the column is wide enough for it.
+    let mut state = support::base(120, 30);
     land_chat(&mut state, "chat-transcript.json");
     update(&mut state, Msg::Key(Key::Enter));
     for c in "half a thought".chars() {
@@ -788,7 +789,7 @@ fn the_card_notice_keeps_the_draft_and_the_answer_landing_brings_it_back() {
 
     update(&mut state, Msg::Key(Key::Alt('n')));
     assert!(state.overlay_view.on_card, "the card holds the keys");
-    let rows = draw_frame(&state, 100, 30);
+    let rows = draw_frame(&state, 120, 30);
     let notice = rows
         .iter()
         .find(|row| row.contains("Draft saved for hello"))
@@ -825,7 +826,7 @@ fn the_card_notice_keeps_the_draft_and_the_answer_landing_brings_it_back() {
     );
     assert!(state.overlay.is_none(), "the landed answer closes the card");
     assert_eq!(state.chat_view.draft, "half a thought");
-    let rows = draw_frame(&state, 100, 30);
+    let rows = draw_frame(&state, 120, 30);
     assert!(
         rows.iter().any(|row| row.contains("❯ half a thought")),
         "the draft is not back in the composer:\n{}",

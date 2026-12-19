@@ -104,42 +104,42 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │    archive ×
- ─────────────────────────────┼   Schedule   On demand
-   NEEDS YOU  2               │
-    ? hello              2m   │
-       Ship the release?      │
-    ? digest             9m   │
-       Which channel?         │
-                              │
-   FAILED  1                  │
-    × nightly-report     4m   │
-       error                  │
-                              │
-   ▾ DONE  1                  │
-  ❯ ✓ archive            1h   │
-       disabled               │
-                              │
-                              │
-                              │                                 archive · 4 bots ready
-                              │                                 ✓ Last run ended 1h ago
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯   Message archive
+   BOTS  4                          │    archive ×
+ ───────────────────────────────────┼   Schedule   On demand
+   NEEDS YOU  2                     │
+    ? hello                    2m   │
+       Ship the release?            │
+    ? digest                   9m   │
+       Which channel?               │
+                                    │
+   FAILED  1                        │
+    × nightly-report           4m   │
+       error                        │
+                                    │
+   ▾ DONE  1                        │
+  ❯ ✓ archive                  1h   │
+       disabled                     │
+                                    │
+                                    │
+                                    │                              archive · 4 bots ready
+                                    │                              ✓ Last run ended 1h ago
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │   ─────────────────────────────────────────────────────────────────────────────
+                                    │     ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
 ```
@@ -180,42 +180,42 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                                                                 status failed
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │
- ─────────────────────────────┼
-   NEEDS YOU  2               │
-    ? hello              2m   │
-       Ship the release?      │
-    ? digest             9m   │
-       Which channel?         │
-                              │
-   FAILED  1                  │
-    × nightly-report     4m   │
-       error                  │
-                              │
-   ▸ DONE  1                  │
-                              │
-                              │
-                              │                                     No bot chosen.
-                              │                        Press Tab and pick one in the bots list.
-                              │
-                              │                                Tab            bots panel
-                              │                                ?              every key
-                              │                                / Ctrl+P       commands
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+   BOTS  4                          │
+ ───────────────────────────────────┼
+   NEEDS YOU  2                     │
+    ? hello                    2m   │
+       Ship the release?            │
+    ? digest                   9m   │
+       Which channel?               │
+                                    │
+   FAILED  1                        │
+    × nightly-report           4m   │
+       error                        │
+                                    │
+   ▸ DONE  1                        │
+                                    │
+                                    │
+                                    │                                  No bot chosen.
+                                    │                     Press Tab and pick one in the bots list.
+                                    │
+                                    │                             Tab            bots panel
+                                    │                             ?              every key
+                                    │                             / Ctrl+P       commands
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help      × bots: status --json exited 1: index locked
 ```
@@ -256,42 +256,42 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │    ? hello ×
- ─────────────────────────────┼
-   NEEDS YOU  2               │
-  ❯ ? hello              2m   │
-       Ship the release?      │
-    ? digest             9m   │
-       Which channel?         │
-                              │
-   FAILED  1                  │
-    × nightly-report     4m   │
-       error                  │
-                              │
-   ▸ DONE  1                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   Today
-                              │
-                              │   ┌─ DECISION  1 of 2 ──────────────────────────────────────────────────────────────┐
-                              │   │ hello asks                                                       Expires in 23h │
-                              │   │ Ship the release?                                                               │
-                              │   │                                                                                 │
-                              │   │   1  Approve once                                                               │
-                              │   │   2  Deny                                                                       │
-                              │   │   3  Type an answer                                                             │
-                              │   │                                                                                 │
-                              │   │ 1-3 picks a reply                                                               │
-                              │   └─────────────────────────────────────────────────────────────────────────────────┘
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     Close the question to write to hello.
+   BOTS  4                          │    ? hello ×
+ ───────────────────────────────────┼
+   NEEDS YOU  2                     │
+  ❯ ? hello                    2m   │
+       Ship the release?            │
+    ? digest                   9m   │
+       Which channel?               │
+                                    │
+   FAILED  1                        │
+    × nightly-report           4m   │
+       error                        │
+                                    │
+   ▸ DONE  1                        │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │   Today
+                                    │
+                                    │   ┌─ DECISION  1 of 2 ────────────────────────────────────────────────────────┐
+                                    │   │ hello asks                                                 Expires in 23h │
+                                    │   │ Ship the release?                                                         │
+                                    │   │                                                                           │
+                                    │   │   1  Approve once                                                         │
+                                    │   │   2  Deny                                                                 │
+                                    │   │   3  Type an answer                                                       │
+                                    │   │                                                                           │
+                                    │   │ 1-3 picks a reply                                                         │
+                                    │   └───────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │   ─────────────────────────────────────────────────────────────────────────────
+                                    │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 ```
@@ -332,42 +332,42 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │    ? hello ×
- ─────────────────────────────┼
-   NEEDS YOU  2               │
-  ❯ ? hello              2m   │
-       Ship the release?      │
-    ? digest             9m   │
-       Which channel?         │
-                              │
-   FAILED  1                  │
-    × nightly-report     4m   │
-       error                  │
-                              │
-   ▸ DONE  1                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   Today
-                              │
-                              │   ┌─ DECISION  1 of 2 ──────────────────────────────────────────────────────────────┐
-                              │   │ hello asks                                                       Expires in 23h │
-                              │   │ Ship the release?                                                               │
-                              │   │                                                                                 │
-                              │   │   1  Approve once                                                               │
-                              │   │   2  Deny                                                                       │
-                              │   │   3  Type an answer                                                             │
-                              │   │                                                                                 │
-                              │   │ Enter    Review answer                                                          │
-                              │   │ > ship it after the freeze                                                      │
-                              │   └─────────────────────────────────────────────────────────────────────────────────┘
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     Close the question to write to hello.
+   BOTS  4                          │    ? hello ×
+ ───────────────────────────────────┼
+   NEEDS YOU  2                     │
+  ❯ ? hello                    2m   │
+       Ship the release?            │
+    ? digest                   9m   │
+       Which channel?               │
+                                    │
+   FAILED  1                        │
+    × nightly-report           4m   │
+       error                        │
+                                    │
+   ▸ DONE  1                        │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │   Today
+                                    │
+                                    │   ┌─ DECISION  1 of 2 ────────────────────────────────────────────────────────┐
+                                    │   │ hello asks                                                 Expires in 23h │
+                                    │   │ Ship the release?                                                         │
+                                    │   │                                                                           │
+                                    │   │   1  Approve once                                                         │
+                                    │   │   2  Deny                                                                 │
+                                    │   │   3  Type an answer                                                       │
+                                    │   │                                                                           │
+                                    │   │ Enter    Review answer                                                    │
+                                    │   │ > ship it after the freeze                                                │
+                                    │   └───────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │   ─────────────────────────────────────────────────────────────────────────────
+                                    │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter Review answer    Esc replies    Tab bots
 ```
@@ -408,42 +408,42 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │    ? hello ×
- ─────────────────────────────┼
-   NEEDS YOU  2               │
-  ❯ ? hello              2m   │
-       Ship the release?      │
-    ? digest             9m   │
-       Which channel?         │
-                              │
-   FAILED  1                  │
-    × nightly-report     4m   │
-       error                  │
-                              │
-   ▸ DONE  1                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   Today
-                              │
-                              │   ┌─ DECISION ──────────────────────────────────────────────────────────────────────┐
-                              │   │ hello asks                                                       Expires in 23h │
-                              │   │ Ship the release?                                                               │
-                              │   │                                                                                 │
-                              │   │   1  Approve once                                                               │
-                              │   │   2  Deny                                                                       │
-                              │   │   3  Type an answer                                                             │
-                              │   │                                                                                 │
-                              │   │ Sending your answer to hello…                                                   │
-                              │   └─────────────────────────────────────────────────────────────────────────────────┘
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     Close the question to write to hello.
+   BOTS  4                          │    ? hello ×
+ ───────────────────────────────────┼
+   NEEDS YOU  2                     │
+  ❯ ? hello                    2m   │
+       Ship the release?            │
+    ? digest                   9m   │
+       Which channel?               │
+                                    │
+   FAILED  1                        │
+    × nightly-report           4m   │
+       error                        │
+                                    │
+   ▸ DONE  1                        │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │   Today
+                                    │
+                                    │   ┌─ DECISION ────────────────────────────────────────────────────────────────┐
+                                    │   │ hello asks                                                 Expires in 23h │
+                                    │   │ Ship the release?                                                         │
+                                    │   │                                                                           │
+                                    │   │   1  Approve once                                                         │
+                                    │   │   2  Deny                                                                 │
+                                    │   │   3  Type an answer                                                       │
+                                    │   │                                                                           │
+                                    │   │ Sending your answer to hello…                                             │
+                                    │   └───────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │   ─────────────────────────────────────────────────────────────────────────────
+                                    │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  REVIEW    Tab bots    Esc close
 ```
@@ -484,42 +484,42 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │    ? hello ×
- ─────────────────────────────┼   Schedule   On demand
-   NEEDS YOU  2               │
-  ❯ ? hello              2m   │
-       Ship the release?      │
-    ? digest             9m   │
-       Which channel?         │
-                              │
-   FAILED  1                  │
-    × nightly-report     4m   │
-       error                  │
-                              │
-   ▸ DONE  1                  │
-                              │   Today
-                              │
-                              │   21:02  You
-                              │          what changed on main since yesterday?
-                              │          ada → hello · 11m ago
-                              │
-                              │   21:03  hello
-                              │        ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │          hello · 10m ago
-                              │
-                              │   ┌─ DECISION  1 of 2 ──────────────────────────────────────────────────────────────┐
-                              │   │ hello asks                                                       Expires in 23h │
-                              │   │ Ship the release?                                                               │
-                              │   │                                                                                 │
-                              │   │ ❯ 1  Approve once                                                               │
-                              │   │   2  Deny                                                                       │
-                              │   │   3  Type an answer                                                             │
-                              │   │                                                                                 │
-                              │   │ bots: answer-not-approver                                                       │
-                              │   └─────────────────────────────────────────────────────────────────────────────────┘
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     Close the question to write to hello.
+   BOTS  4                          │    ? hello ×
+ ───────────────────────────────────┼   Schedule   On demand
+   NEEDS YOU  2                     │
+  ❯ ? hello                    2m   │
+       Ship the release?            │
+    ? digest                   9m   │
+       Which channel?               │
+                                    │
+   FAILED  1                        │
+    × nightly-report           4m   │
+       error                        │
+                                    │
+   ▸ DONE  1                        │
+                                    │   Today
+                                    │
+                                    │   21:02  You
+                                    │          what changed on main since yesterday?
+                                    │          ada → hello · 11m ago
+                                    │
+                                    │   21:03  hello
+                                    │        ● Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │          hello · 10m ago
+                                    │
+                                    │   ┌─ DECISION  1 of 2 ────────────────────────────────────────────────────────┐
+                                    │   │ hello asks                                                 Expires in 23h │
+                                    │   │ Ship the release?                                                         │
+                                    │   │                                                                           │
+                                    │   │ ❯ 1  Approve once                                                         │
+                                    │   │   2  Deny                                                                 │
+                                    │   │   3  Type an answer                                                       │
+                                    │   │                                                                           │
+                                    │   │ bots: answer-not-approver                                                 │
+                                    │   └───────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │   ─────────────────────────────────────────────────────────────────────────────
+                                    │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots                           × bots: answer-not-approver
 ```
@@ -560,42 +560,42 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │    ? hello ×
- ─────────────────────────────┼   Schedule   On demand
-   NEEDS YOU  2               │
-  ❯ ? hello              2m   │
-       Ship the release?      │
-    ? digest             9m   │
-       Which channel?         │
-                              │
-   FAILED  1                  │
-    × nightly-report     4m   │
-       error                  │
-                              │
-   ▸ DONE  1                  │
-                              │
-                              │
-                              │   Today
-                              │
-                              │   21:02  You
-                              │          what changed on main since yesterday?
-                              │          ada → hello · 11m ago
-                              │
-                              │   21:03  hello
-                              │        ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │          hello · 10m ago
-                              │
-                              │   ┌─ DECISION ──────────────────────────────────────────────────────────────────────┐
-                              │   │ hello asks                                                       Expires in 23h │
-                              │   │ Ship the release?                                                               │
-                              │   │                                                                                 │
-                              │   │ none                                                                            │
-                              │   │                                                                                 │
-                              │   │ Answered elsewhere · Esc leaves the card                                        │
-                              │   └─────────────────────────────────────────────────────────────────────────────────┘
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     Close the question to write to hello.
+   BOTS  4                          │    ? hello ×
+ ───────────────────────────────────┼   Schedule   On demand
+   NEEDS YOU  2                     │
+  ❯ ? hello                    2m   │
+       Ship the release?            │
+    ? digest                   9m   │
+       Which channel?               │
+                                    │
+   FAILED  1                        │
+    × nightly-report           4m   │
+       error                        │
+                                    │
+   ▸ DONE  1                        │
+                                    │
+                                    │
+                                    │   Today
+                                    │
+                                    │   21:02  You
+                                    │          what changed on main since yesterday?
+                                    │          ada → hello · 11m ago
+                                    │
+                                    │   21:03  hello
+                                    │        ● Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │          hello · 10m ago
+                                    │
+                                    │   ┌─ DECISION ────────────────────────────────────────────────────────────────┐
+                                    │   │ hello asks                                                 Expires in 23h │
+                                    │   │ Ship the release?                                                         │
+                                    │   │                                                                           │
+                                    │   │ none                                                                      │
+                                    │   │                                                                           │
+                                    │   │ Answered elsewhere · Esc leaves the card                                  │
+                                    │   └───────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │   ─────────────────────────────────────────────────────────────────────────────
+                                    │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  REVIEW    Tab bots    Esc close                                                      × bots: item-answered-differently
 ```
@@ -636,42 +636,42 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │    ? hello ×
- ─────────────────────────────┼
-   NEEDS YOU  2               │
-  ❯ ? hello              2m   │
-       Ship the release?      │
-    ? digest             9m   │
-       Which channel?         │
-                              │
-   FAILED  1                  │
-    × nightly-report     4m   │
-       error                  │
-                              │
-   ▸ DONE  1                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   Today
-                              │
-                              │   ┌─ DECISION  1 of 2 ──────────────────────────────────────────────────────────────┐
-                              │   │ hello asks                                                       Expires in 23h │
-                              │   │ Ship the release?                                                               │
-                              │   │                                                                                 │
-                              │   │   1  Approve once                                                               │
-                              │   │   2  Approve and stop asking for send from hello until 22:14                    │
-                              │   │   3  Deny                                                                       │
-                              │   │   4  Type an answer                                                             │
-                              │   │                                                                                 │
-                              │   │ 1-4 picks a reply                                                               │
-                              │   └─────────────────────────────────────────────────────────────────────────────────┘
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     Close the question to write to hello.
+   BOTS  4                          │    ? hello ×
+ ───────────────────────────────────┼
+   NEEDS YOU  2                     │
+  ❯ ? hello                    2m   │
+       Ship the release?            │
+    ? digest                   9m   │
+       Which channel?               │
+                                    │
+   FAILED  1                        │
+    × nightly-report           4m   │
+       error                        │
+                                    │
+   ▸ DONE  1                        │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │   Today
+                                    │
+                                    │   ┌─ DECISION  1 of 2 ────────────────────────────────────────────────────────┐
+                                    │   │ hello asks                                                 Expires in 23h │
+                                    │   │ Ship the release?                                                         │
+                                    │   │                                                                           │
+                                    │   │   1  Approve once                                                         │
+                                    │   │   2  Approve and stop asking for send from hello until 22:14              │
+                                    │   │   3  Deny                                                                 │
+                                    │   │   4  Type an answer                                                       │
+                                    │   │                                                                           │
+                                    │   │ 1-4 picks a reply                                                         │
+                                    │   └───────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │   ─────────────────────────────────────────────────────────────────────────────
+                                    │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 ```
@@ -712,42 +712,42 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │   ? hello ×    ? digest ×
- ─────────────────────────────┼
-   NEEDS YOU  2               │
-    ? hello              2m   │
-       Ship the release?      │
-  ❯ ? digest             9m   │
-       Which channel?         │
-                              │
-   FAILED  1                  │
-    × nightly-report     4m   │
-       error                  │
-                              │
-   ▸ DONE  1                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   Today
-                              │
-                              │   ┌─ QUESTION  2 of 2 ──────────────────────────────────────────────────────────────┐
-                              │   │ digest asks                                                      Expires in 23h │
-                              │   │ Which channel?                                                                  │
-                              │   │                                                                                 │
-                              │   │   1  email                                                                      │
-                              │   │   2  chat                                                                       │
-                              │   │   3  Deny                                                                       │
-                              │   │   4  Type an answer                                                             │
-                              │   │                                                                                 │
-                              │   │ 1-4 picks a reply                                                               │
-                              │   └─────────────────────────────────────────────────────────────────────────────────┘
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     Close the question to write to digest.
+   BOTS  4                          │   ? hello ×    ? digest ×
+ ───────────────────────────────────┼
+   NEEDS YOU  2                     │
+    ? hello                    2m   │
+       Ship the release?            │
+  ❯ ? digest                   9m   │
+       Which channel?               │
+                                    │
+   FAILED  1                        │
+    × nightly-report           4m   │
+       error                        │
+                                    │
+   ▸ DONE  1                        │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │   Today
+                                    │
+                                    │   ┌─ QUESTION  2 of 2 ────────────────────────────────────────────────────────┐
+                                    │   │ digest asks                                                Expires in 23h │
+                                    │   │ Which channel?                                                            │
+                                    │   │                                                                           │
+                                    │   │   1  email                                                                │
+                                    │   │   2  chat                                                                 │
+                                    │   │   3  Deny                                                                 │
+                                    │   │   4  Type an answer                                                       │
+                                    │   │                                                                           │
+                                    │   │ 1-4 picks a reply                                                         │
+                                    │   └───────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │   ─────────────────────────────────────────────────────────────────────────────
+                                    │     Close the question to write to digest.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 ```
@@ -788,42 +788,42 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │
- ─────────────────────────────┼
-   NEEDS YOU  2               │
-    ? hello              2m   │
-       Ship the release?      │
-    ? digest             9m   │
-       Which channel?         │
-                              │
-   FAILED  1                  │
-    × nightly-report     4m   │
-       error                  │
-                              │
-   ▸ DONE  1                  │                                     No bot chosen.
-                              │                        Press Tab and pick one in the bots list.
-                              │
-                              │                                Tab            bots panel
-                              │                                ?              every key
-                              │                                / Ctrl+P       commands
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │  ─────────────────────────────────────────────────────────────────────────────────────
-                              │  Commands                                                                       0 of 0
-                              │
-                              │  /able
-                              │
-                              │  Nothing matches able.
+   BOTS  4                          │
+ ───────────────────────────────────┼
+   NEEDS YOU  2                     │
+    ? hello                    2m   │
+       Ship the release?            │
+    ? digest                   9m   │
+       Which channel?               │
+                                    │
+   FAILED  1                        │
+    × nightly-report           4m   │
+       error                        │
+                                    │
+   ▸ DONE  1                        │                                  No bot chosen.
+                                    │                     Press Tab and pick one in the bots list.
+                                    │
+                                    │                             Tab            bots panel
+                                    │                             ?              every key
+                                    │                             / Ctrl+P       commands
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │  ───────────────────────────────────────────────────────────────────────────────
+                                    │  Commands                                                                 0 of 0
+                                    │
+                                    │  /able
+                                    │
+                                    │  Nothing matches able.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select    Esc close
 ```
@@ -878,42 +878,42 @@ Too small · Ctrl+D exit
 ```text
  BOTS    Alt+N Next question   1 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │    hello ×
- ─────────────────────────────┼   Schedule   On demand
-   NEEDS YOU  1               │
-    ? digest             9m   │
-       Which channel?         │
-                              │
-   FAILED  1                  │
-    × nightly-report     4m   │
-       error                  │
-                              │
-   ▾ DONE  2                  │
-  ❯ ✓ hello              2m   │
-       awaiting-decision      │
-    ✓ archive            1h   │
-       disabled               │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   Today
-                              │
-                              │   21:02  You
-                              │          what changed on main since yesterday?
-                              │          ada → hello · 11m ago
-                              │
-                              │   21:03  hello
-                              │        ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │          hello · 10m ago
-                              │
-                              │     ✓ Approved once for hello
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+   BOTS  4                          │    hello ×
+ ───────────────────────────────────┼   Schedule   On demand
+   NEEDS YOU  1                     │
+    ? digest                   9m   │
+       Which channel?               │
+                                    │
+   FAILED  1                        │
+    × nightly-report           4m   │
+       error                        │
+                                    │
+   ▾ DONE  2                        │
+  ❯ ✓ hello                    2m   │
+       awaiting-decision            │
+    ✓ archive                  1h   │
+       disabled                     │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │   Today
+                                    │
+                                    │   21:02  You
+                                    │          what changed on main since yesterday?
+                                    │          ada → hello · 11m ago
+                                    │
+                                    │   21:03  hello
+                                    │        ● Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │          hello · 10m ago
+                                    │
+                                    │     ✓ Approved once for hello
+                                    │
+                                    │   ─────────────────────────────────────────────────────────────────────────────
+                                    │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```

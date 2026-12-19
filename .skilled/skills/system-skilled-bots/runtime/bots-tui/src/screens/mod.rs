@@ -691,8 +691,9 @@ mod tests {
     /// the pane beside it, from that title row down to the rule above the status bar.
     #[test]
     fn the_bot_list_draws_no_box_and_stands_behind_one_rule() {
-        // The column takes a quarter of the width from column 1: 35 columns at 140, 30 at 120.
-        for (width, right) in [(140u16, 35usize), (120, 30)] {
+        // The column takes three tenths of the width from column 1 between its bounds: 40
+        // columns at 140, where the cap binds, and 36 at 120.
+        for (width, right) in [(140u16, 40usize), (120, 36)] {
             for screen in ["page"] {
                 let drawn = rows(&with_bots(width, 30), width, 30);
                 let cell = |y: usize, x: usize| drawn[y].chars().nth(x);

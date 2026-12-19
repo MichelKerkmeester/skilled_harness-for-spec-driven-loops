@@ -553,9 +553,9 @@ impl State {
     /// the frame draws no column.
     pub fn column_width(&self) -> u16 {
         if self.sidebar() {
-            // The column grows with the terminal, a quarter of its width between its two bounds,
-            // so the names stay whole on a wide screen without starving the list.
-            (self.size.cols / 4).clamp(RULED_SIDEBAR_MIN, RULED_SIDEBAR_MAX)
+            // The column grows with the terminal, three tenths of its width between its two
+            // bounds, so the names stay whole on a wide screen without starving the list.
+            (self.size.cols.saturating_mul(3) / 10).clamp(RULED_SIDEBAR_MIN, RULED_SIDEBAR_MAX)
         } else {
             0
         }

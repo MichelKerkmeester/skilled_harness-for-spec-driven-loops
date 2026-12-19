@@ -51,9 +51,9 @@ fn body_rows<'a>(drawn: &'a [String], last: usize) -> impl Iterator<Item = (usiz
 /// The bot every case below lists, and the only bot its status read names.
 const BOT: &str = "hello";
 
-/// The column the bots' divider draws in at 140 columns, where the column takes a quarter of the
-/// width.
-const DIVIDER: usize = 35;
+/// The column the bots' divider draws in at 140 columns, where three tenths of the width would
+/// pass the column's cap and the cap binds.
+const DIVIDER: usize = 40;
 
 /// The glyph of a bot at work, which no read too old to describe the screen may draw.
 const WORKING: char = '\u{25d0}';

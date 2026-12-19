@@ -1378,12 +1378,15 @@ mod tests {
         }
     }
 
-    /// The page at one hundred columns: the schedule line opens the page and carries its keys at
-    /// the right end, the day heading stands over the day's turns, and a turn head carries its
-    /// time in its own column before the speaker, once the panel column is stripped from each row.
+    /// The page beside the panel at a wide size: the schedule line opens the page and carries its
+    /// keys at the right end, the day heading stands over the day's turns, and a turn head carries
+    /// its time in its own column before the speaker, once the panel column is stripped from each
+    /// row. At a hundred columns the column takes three tenths of the width and the page beside it
+    /// is too narrow for the whole schedule line, whose keys give way by design, so the test draws
+    /// where the line fits.
     #[test]
-    fn the_page_at_one_hundred_columns_draws_the_schedule_day_and_turn_heads() {
-        let (mut state, _) = state_at(100, 40);
+    fn the_page_at_one_hundred_and_twenty_columns_draws_the_schedule_day_and_turn_heads() {
+        let (mut state, _) = state_at(120, 40);
         // A scheduled bot: a summary and a next fire, so the line carries Next and the edit and
         // pause keys.
         state.timelines.by_bot.insert(
@@ -1403,13 +1406,13 @@ mod tests {
                 error: None,
             },
         );
-        let mut terminal = ratatui::Terminal::new(ratatui::backend::TestBackend::new(100, 40))
+        let mut terminal = ratatui::Terminal::new(ratatui::backend::TestBackend::new(120, 40))
             .expect("the test terminal opens");
         terminal
             .draw(|frame| crate::screens::draw(frame, &state, &crate::Options::default()))
             .expect("the frame draws");
         let buffer = terminal.backend().buffer();
-        let row = |y: u16| -> String { (0..100).map(|x| buffer[(x, y)].symbol()).collect() };
+        let row = |y: u16| -> String { (0..120).map(|x| buffer[(x, y)].symbol()).collect() };
         // The page is the part right of the panel's divider, read without its leading blanks. The
         // divider is the pane rule on a text row and its crossing on a rule row.
         let page: Vec<String> = (0..40)
