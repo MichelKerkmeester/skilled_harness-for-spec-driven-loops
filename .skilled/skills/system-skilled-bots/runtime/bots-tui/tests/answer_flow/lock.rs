@@ -42,6 +42,7 @@ fn second_press_writes_nothing() {
     flow("af-second-press-writes-nothing", "ok", |app, fx| {
         open(app, HELLO);
         assert_eq!(press(app, Key::Char('y')), None);
+        assert_eq!(press(app, Key::Enter), None);
         assert_eq!(phase(app), Some(Phase::Sending));
         assert_eq!(press(app, Key::Char('y')), None);
         assert_eq!(press(app, Key::Char('n')), None);
@@ -57,6 +58,7 @@ fn refresh_while_sending_keeps_sending() {
     flow("af-refresh-while-sending-keeps-sending", "ok", |app, fx| {
         open(app, HELLO);
         assert_eq!(press(app, Key::Char('y')), None);
+        assert_eq!(press(app, Key::Enter), None);
         let rows = rows_without(app, HELLO);
         inject_inbox(app, rows);
         assert_eq!(phase(app), Some(Phase::Sending));
@@ -73,6 +75,7 @@ fn reopen_while_in_flight_stays_locked() {
     flow("af-reopen-while-in-flight-stays-locked", "ok", |app, fx| {
         open(app, HELLO);
         assert_eq!(press(app, Key::Char('y')), None);
+        assert_eq!(press(app, Key::Enter), None);
         assert_eq!(press(app, Key::Esc), None);
         assert_eq!(phase(app), None);
         assert_eq!(press(app, Key::Alt('n')), None);

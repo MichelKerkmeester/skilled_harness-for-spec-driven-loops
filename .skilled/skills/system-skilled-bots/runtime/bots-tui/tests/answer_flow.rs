@@ -706,6 +706,7 @@ fn ui_30_no_letter_key_picks_the_grant_row() {
 
         press(app, Key::Esc);
         press(app, Key::Char('y'));
+        press(app, Key::Enter);
         assert!(app.settle(SETTLE), "the once answer lands");
         assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "approve")]);
     });
@@ -736,7 +737,9 @@ fn vr_10_approve_waits_until_the_ask_is_shown() {
     });
 }
 
-/// Paging a small screen brings the card's ask back into view, and `y` then sends the approval.
+/// Paging a small screen brings the card's ask back into view, and `y` then picks the approval
+/// into review; the Enter that follows sends it once the screen draws the reviewed row together
+/// with the ask, which the smallest screen cannot do.
 #[test]
 fn vr_10_paging_brings_the_ask_back_and_y_approves() {
     flow("vr-10-approve-after-paging", "ok", |app, fx| {
@@ -756,20 +759,31 @@ fn vr_10_paging_brings_the_ask_back_and_y_approves() {
             drawn.iter().any(|row| row.contains("freeze?")),
             "the ask is in the view: {drawn:?}"
         );
+        // The pick writes nothing, and at this size the reviewed row cannot stand in the window
+        // with the ask, so the send waits for a screen that draws both.
         press(app, Key::Char('y'));
+        assert!(
+            app.state.overlay_view.armed.is_some(),
+            "y picks the approval into review"
+        );
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+        app.handle(Msg::Resize { cols: 80, rows: 24 });
+        press(app, Key::Enter);
         assert!(app.settle(SETTLE), "the once answer lands");
         assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "approve")]);
     });
 }
 /// After a refusal the panel draws the refusal's own line under the replies, so the panel pages
 /// sooner than an idle one. Across phone and desktop widths, short heights and every page step,
-/// the `y` key may approve only while the drawn view holds the last line of the question.
+/// the approval `y` picks into review may be sent only while the drawn view holds the last line
+/// of the question.
 #[test]
 fn vr_10_a_refused_panel_never_approves_an_ask_out_of_view() {
     flow("vr-10-refused-sweep", "refuse-item-busy", |app, fx| {
         land_question(app, HELLO, "Ship it before the freeze?");
         open(app, HELLO);
         press(app, Key::Char('y'));
+        press(app, Key::Enter);
         assert!(app.settle(SETTLE), "the refusal lands");
         assert_eq!(
             phase(app),
@@ -788,7 +802,8 @@ fn vr_10_a_refused_panel_never_approves_an_ask_out_of_view() {
                     let drawn = draw_at(app, cols, rows);
                     let shown = drawn.iter().any(|row| row.contains("freeze?"));
                     let mut probe = app.state.clone();
-                    let effects = update(&mut probe, Msg::Key(Key::Char('y')));
+                    let mut effects = update(&mut probe, Msg::Key(Key::Char('y')));
+                    effects.extend(update(&mut probe, Msg::Key(Key::Enter)));
                     let approves = effects.iter().any(
                         |effect| matches!(effect, Effect::Answer { text, .. } if text == "approve"),
                     );

@@ -101,6 +101,7 @@ fn scripted_answer_draws_frame_27() {
             // The next-waiting key puts the open question in front of the reader as the card.
             assert_eq!(app.handle(Msg::Key(Key::Alt('n'))), None);
             assert_eq!(app.handle(Msg::Key(Key::Char('y'))), None);
+            assert_eq!(app.handle(Msg::Key(Key::Enter)), None);
             assert!(app.settle(Duration::from_secs(10)), "the answer lands");
             app.draw();
         }

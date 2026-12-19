@@ -19,6 +19,7 @@ fn refusal_shows_stderr_and_keeps_item() {
         |app, fx| {
             open(app, HELLO);
             assert_eq!(press(app, Key::Char('y')), None);
+            assert_eq!(press(app, Key::Enter), None);
             assert!(app.settle(SETTLE));
 
             assert_eq!(
@@ -63,6 +64,7 @@ fn item_busy_refusal_keeps_the_overlay() {
         |app, fx| {
             open(app, HELLO);
             assert_eq!(press(app, Key::Char('y')), None);
+            assert_eq!(press(app, Key::Enter), None);
             assert!(app.settle(SETTLE));
 
             assert_eq!(
@@ -80,6 +82,7 @@ fn item_busy_refusal_keeps_the_overlay() {
             );
 
             assert_eq!(press(app, Key::Char('y')), None);
+            assert_eq!(press(app, Key::Enter), None);
             assert!(app.settle(SETTLE));
             assert_eq!(answers(fx).len(), 2);
         },
@@ -95,6 +98,7 @@ fn gone_class_refusal_moves_to_gone() {
         |app, fx| {
             open(app, HELLO);
             assert_eq!(press(app, Key::Char('y')), None);
+            assert_eq!(press(app, Key::Enter), None);
             assert!(app.settle(SETTLE));
 
             assert_eq!(phase(app), Some(Phase::Gone));

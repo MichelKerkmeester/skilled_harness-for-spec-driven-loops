@@ -1360,11 +1360,13 @@ fn answers_one_item_in_a_pseudo_terminal() {
     leave_chat_start(&output, &mut keys, COLS, ROWS);
     wait_screen(&output, "Needs you 2", Duration::from_secs(15));
     // Alt+N, sent as Esc then the letter, puts the waiting question in front of the reader as the
-    // card, and y approves it once.
+    // card, y picks the approval into review and the Enter that follows sends it once.
     press(&mut keys, b"\x1bn");
     wait_screen(&output, "Ship the release?", Duration::from_secs(10));
     wait_screen(&output, "Enter arm", Duration::from_secs(10));
     press(&mut keys, b"y");
+    wait_screen(&output, "Enter send armed", Duration::from_secs(10));
+    press(&mut keys, b"\r");
     wait_screen(&output, "Approved once", Duration::from_secs(15));
 
     let written = std::fs::read_to_string(&log).expect("the fixture log is readable");

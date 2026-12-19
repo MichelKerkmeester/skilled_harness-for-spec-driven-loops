@@ -19,7 +19,7 @@ use bots_tui::model::{
 use bots_tui::screens;
 use bots_tui::state::{
     ChatMode, ChatSending, Command, Effect, FailKind, Help, Msg, Overlay, Palette, Payload, Phase,
-    Read, ReadError, Remote, Size, Source, State, StatusLine, Verb,
+    Read, ReadError, Remote, Scope, Size, Source, State, StatusLine, Verb,
 };
 use bots_tui::style::Theme;
 use bots_tui::update::reads::on_fetched;
@@ -3746,6 +3746,90 @@ fn card_keys_arm_send_and_disarm() {
     assert_eq!(state.overlay_view.armed, None);
     press(&mut state, Key::Esc);
     assert!(state.overlay.is_none(), "the second Esc leaves the card");
+}
+
+/// `y` on the card picks the approve reply into review and writes nothing; only the Enter that
+/// follows sends it, and it sends that one answer.
+#[test]
+fn card_y_reviews_and_enter_sends_once() {
+    let mut state = waiting_desk();
+    press(&mut state, Key::Alt('n'));
+    let effects = press(&mut state, Key::Char('y'));
+    assert!(
+        !effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::Answer { .. })),
+        "{effects:?}"
+    );
+    assert_eq!(state.overlay_view.armed, Some(ItemId("i2".to_string())));
+    let effects = press(&mut state, Key::Enter);
+    assert_eq!(
+        effects,
+        vec![Effect::Answer {
+            id: ItemId("i2".to_string()),
+            text: "approve".to_string(),
+            scope: Scope::Once,
+        }]
+    );
+}
+
+/// `n` on the card picks the deny reply into review and writes nothing; the Enter that follows
+/// sends the deny.
+#[test]
+fn card_n_reviews_and_enter_sends_deny() {
+    let mut state = waiting_desk();
+    press(&mut state, Key::Alt('n'));
+    let effects = press(&mut state, Key::Char('n'));
+    assert!(
+        !effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::Answer { .. })),
+        "{effects:?}"
+    );
+    assert_eq!(state.overlay_view.armed, Some(ItemId("i2".to_string())));
+    let effects = press(&mut state, Key::Enter);
+    assert_eq!(
+        effects,
+        vec![Effect::Answer {
+            id: ItemId("i2".to_string()),
+            text: "deny".to_string(),
+            scope: Scope::Deny,
+        }]
+    );
+}
+
+/// Esc in review takes the pick back: no press wrote an answer and nothing stays armed.
+#[test]
+fn card_esc_in_review_sends_nothing() {
+    let mut state = waiting_desk();
+    press(&mut state, Key::Alt('n'));
+    let mut written = 0;
+    for key in [Key::Char('y'), Key::Esc] {
+        let effects = press(&mut state, key);
+        written += effects
+            .iter()
+            .filter(|effect| matches!(effect, Effect::Answer { .. }))
+            .count();
+    }
+    assert_eq!(written, 0);
+    assert_eq!(state.overlay_view.armed, None);
+}
+
+/// A second Enter while the reviewed answer is sending writes nothing: the three presses send
+/// exactly one answer.
+#[test]
+fn card_second_enter_while_sending_is_ignored() {
+    let mut state = waiting_desk();
+    press(&mut state, Key::Alt('n'));
+    let mut written = 0;
+    for key in [Key::Char('y'), Key::Enter, Key::Enter] {
+        let effects = press(&mut state, key);
+        written += effects
+            .iter()
+            .filter(|effect| matches!(effect, Effect::Answer { .. }))
+            .count();
+    }
+    assert_eq!(written, 1);
 }
 
 /// A fresh card rests its cursor on no row, so Enter arms nothing: neither of two presses writes

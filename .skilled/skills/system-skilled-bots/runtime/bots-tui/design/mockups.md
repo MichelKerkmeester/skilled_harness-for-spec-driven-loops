@@ -468,7 +468,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │
                          │   ? hello asks · Decision         expires in 23h
                          │     Ship the release?
-                         │       1. Approve once
+                         │     ❯ 1. Approve once
                          │       2. Deny
                          │       3. Type an answer…
                          │     bots: answer-not-approver
@@ -513,7 +513,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │   ? hello asks · Decision                                            expires in 23h
                               │     Ship the release?
-                              │       1. Approve once
+                              │     ❯ 1. Approve once
                               │       2. Deny
                               │       3. Type an answer…
                               │     bots: answer-not-approver
