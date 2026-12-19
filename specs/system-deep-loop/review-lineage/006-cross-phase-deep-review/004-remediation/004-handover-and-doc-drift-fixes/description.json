@@ -1,0 +1,23 @@
+{
+  "level": "2",
+  "specFolder": "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/004-handover-and-doc-drift-fixes",
+  "description": "Phase 4: handover-and-doc-drift-fixes",
+  "keywords": [
+    "phase",
+    "handover-and-doc-drift-fixes"
+  ],
+  "lastUpdated": "2026-12-19T07:40:19.177Z",
+  "specId": "004",
+  "folderSlug": "handover-and-doc-drift-fixes",
+  "parentChain": [
+    "system-deep-loop",
+    "review-lineage",
+    "006-cross-phase-deep-review",
+    "004-remediation"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "19-12-26_07-55__this-session-closed-remediation-children-001-002.md",
+    "19-12-26_08-40__child-004-fixes-landed-uncommitted-shared-session.md"
+  ]
+}
