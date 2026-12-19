@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/008-always-ask-max-iterations"
-    last_updated_at: "2026-12-19T02:24:59Z"
+    last_updated_at: "2026-12-19T04:14:37Z"
     last_updated_by: "generate-context"
-    recent_action: "Implemented and verified the always-ask cap rule, committed 35d7ef7f7e8 on main"
-    next_safe_action: "Commit packet docs, then plan the review remediation packet"
+    recent_action: "Adopted the four setup answers of session 07e8d1f4 into decision-record.md"
+    next_safe_action: "None for this packet; the review remediation runs in its own packet"
     packet_purpose: "Purpose: Every new deep-loop run starts only with an iteration cap the operator gave or chose, and a run with none refuses to start."
     blockers: []
     key_files:
@@ -19,14 +19,14 @@ _memory:
       - ".skilled/commands/deep/assets/deep-review-presentation.txt"
       - ".skilled/commands/deep/assets/deep-loop-presentation.txt"
     session_dedup:
-      fingerprint: "sha256:6780811056070138655b787362f86ec85748496790ba978364890d8c1a55f2a7"
+      fingerprint: "sha256:b193b49721eb9c0f2a24e133021e5662f14c1b817740edd9b13d7a94aa9d0268"
       session_id: "scaffold-008-always-ask-max-iterations"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "0a2af77e-ced9-4807-a941-df8b4f56981e"
+      sessionId: "fb7a467f-603a-4960-9ee1-16104250bc51"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-19T02:24:59Z"
+      savedAt: "2026-12-19T04:14:37Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 100

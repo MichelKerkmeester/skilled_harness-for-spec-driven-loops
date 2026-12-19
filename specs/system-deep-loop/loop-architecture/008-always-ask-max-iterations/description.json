@@ -11,15 +11,16 @@
     "iteration",
     "limit"
   ],
-  "lastUpdated": "2026-12-19T02:24:59.803Z",
+  "lastUpdated": "2026-12-19T04:14:37.803Z",
   "specId": "008",
   "folderSlug": "always-ask-max-iterations",
   "parentChain": [
     "system-deep-loop",
     "loop-architecture"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "19-12-26_03-24__implemented-the-always-ask-iteration-cap-for-deep.md"
+    "19-12-26_03-24__implemented-the-always-ask-iteration-cap-for-deep.md",
+    "19-12-26_05-14__manual-context-save.md"
   ]
 }

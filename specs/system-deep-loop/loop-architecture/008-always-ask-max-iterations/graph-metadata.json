@@ -16,6 +16,7 @@
       "always ask max iterations plan",
       "always ask max iterations tasks",
       "always ask max iterations acceptance criteria",
+      "008-always-ask-max-iterations operator decisions",
       "always ask max iterations implementation summary"
     ],
     "key_topics": [
@@ -39,6 +40,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".skilled/commands/deep/assets/deep-research-presentation.txt",
       ".skilled/commands/deep/research.md",
@@ -72,6 +74,12 @@
         "name": "acceptance-criteria.md",
         "kind": "doc",
         "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -187,17 +195,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Data Flow The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "When `--max-iterations` is absent, `/deep:research` and `/deep:review` fill the cap from a default (10 and 7), and under `:auto` they never ask",
     "created_at": "2026-12-19T01:52:25Z",
-    "last_save_at": "2026-12-19T02:24:59.803Z",
+    "last_save_at": "2026-12-19T04:14:37.803Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,15 +207,17 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f39d4fefffc433c17b4245345cd984d4c9e72977892548797049dce0fa3b28b9",
+    "source_fingerprint": "sha256:f8ef1eb1bf8aaf5cd330f5af92bba066f31ff2635174303bdb7a9c08d838d07a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "c533d0390652e79ecc0ddbc2e95f2449ed85a7f01d411c00d0f4e73ff7e41d8f",
       "plan.md": "a6689b00498bf81f08767f7f3c75ca3d5ceab8188bc265ca546a624cff33c775",
       "tasks.md": "67f7160c474fe696c5a453125b912866286428bcd57377bfd2e93fb00fb026d5",
-      "implementation-summary.md": "dd4e95df3bbadabe1a39fcc26f1abcf95e89b168a661d9a52b08bd2c57d9435b"
+      "decision-record.md": "a3d1c2f65a3df042558bb49530858d6f2e93b0d346c34d660be7d52973c27dd1",
+      "implementation-summary.md": "5eed8b5c94c927f9ebf261b75e7879503eddf352b6df742fef6228bbea6c8513"
     },
     "last_active_child_id": null,
     "last_active_at": null
