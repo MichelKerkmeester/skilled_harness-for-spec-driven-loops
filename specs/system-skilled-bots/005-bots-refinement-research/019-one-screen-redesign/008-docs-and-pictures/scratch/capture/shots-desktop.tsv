@@ -2,7 +2,7 @@
 02	activity-error	140	40	list=fail	-	-	no	bots	wait bots
 03	activity-stale	140	40	status=file:status-stale.json	-	-	no	stale	wait stale
 04	activity-empty	140	40	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.
-05	activity-rows	140	40	-	-	-	no	Needs you 2	wait Needs you 2
+05	activity-rows	140	40	-	-	-	no	NEEDS YOU  2	wait NEEDS YOU  2
 06	inbox-loading	140	40	list=slow refresh=slow	-	-	no	bots	wait bots ; nosettle
 07	inbox-error	140	40	list=fail	-	-	no	bots	wait bots
 08	inbox-stale	140	40	status=file:status-stale.json	-	-	no	stale	wait stale
@@ -33,7 +33,7 @@
 121	stacked-page	80	24	-	-	-	no	Message archive	wait Message archive
 122	bot-page-digest	140	40	-	-	-	no	digest	wait Message archive ; key Escape ; key M-j ; wait hello ; key M-j ; wait digest
 123	settings-sheet	140	40	-	-	-	no	Settings	wait Message archive ; key Escape ; key / ; wait Commands ; type s ; wait /s ; type e ; wait /se ; type t ; wait /set ; key Enter ; wait Settings
-124	panel-filter-needs	140	40	-	-	-	no	Needs you 2	wait Message archive ; key Escape ; key / ; wait Commands ; type i ; wait /i ; type s ; wait /is ; type : ; wait /is: ; type n ; wait /is:n ; key Enter ; pause 1 ; wait Needs you 2
+124	panel-filter-needs	140	40	-	-	-	no	NEEDS YOU  2	wait Message archive ; key Escape ; key / ; wait Commands ; type i ; wait /i ; type s ; wait /is ; type : ; wait /is: ; type n ; wait /is:n ; key Enter ; pause 1 ; wait NEEDS YOU  2
 125	ask-refusal	140	40	-	-	-	no	no bot named	wait Message archive ; key Escape ; key / ; wait Commands ; type a ; wait /a ; type s ; wait /as ; type k ; wait /ask ; key Space ; type @ ; wait /ask @ ; type z ; wait /ask @z ; type z ; wait /ask @zz ; key Space ; type x ; wait /ask @zz x ; key Enter ; wait no bot named
 126	stacked-page-ask	80	24	inbox=fresh-expiry	-	-	no	Ship the release?	wait Message archive ; pause 1 ; key M-n ; wait Ship the release?
 127	page-expired-group	80	32	show=fresh-file:show-hello-expired.json inbox=fresh-expiry	-	-	no	30 expired questions	wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; wait 30 expired questions
@@ -41,7 +41,7 @@
 129	revoke-confirm	80	24	grants=fresh-file:grants.json	-	-	no	Revoke grant	wait Message archive ; key Escape ; key / ; wait Commands ; type r ; wait /r ; type e ; wait /re ; type v ; wait /rev ; key Enter ; wait Revoke grant
 13	routines-stale	140	40	status=file:status-stale.json	-	-	no	stale	wait stale
 14	routines-empty	140	40	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.
-15	routines-rows	140	40	-	-	-	no	Needs you 2	wait Needs you 2
+15	routines-rows	140	40	-	-	-	no	NEEDS YOU  2	wait NEEDS YOU  2
 16	first-run	140	40	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.
 17	header	140	40	-	-	-	no	Message archive	wait Message archive
 18	header-status-failed	140	40	status=fail	-	-	no	status failed	wait status failed
@@ -81,11 +81,11 @@
 54	palette-confirm-panel	140	40	-	-	-	no	Send bots run	wait Message archive ; key Escape ; key / ; wait Commands ; type r ; wait /r ; type u ; wait /ru ; type n ; wait /run ; key Enter ; wait Send bots run
 55	palette-confirm-compact	140	12	-	-	-	no	Send bots run	wait Message archive ; key Escape ; key / ; wait Commands ; type r ; wait /r ; type u ; wait /ru ; type n ; wait /run ; key Enter ; wait Send bots run
 56	help-panel	140	40	-	-	-	no	Alt+N next waiting	wait Message archive ; key Escape ; wait Enter type ; key ? ; wait Alt+N next waiting
-57	row-filter	140	40	-	-	-	no	Needs you 2	wait Message archive ; key Escape ; key / ; wait Commands ; type i ; wait /i ; type s ; wait /is ; type : ; wait /is: ; type n ; wait /is:n ; key Enter ; pause 1 ; wait Needs you 2
+57	row-filter	140	40	-	-	-	no	NEEDS YOU  2	wait Message archive ; key Escape ; key / ; wait Commands ; type i ; wait /i ; type s ; wait /is ; type : ; wait /is: ; type n ; wait /is:n ; key Enter ; pause 1 ; wait NEEDS YOU  2
 58	row-filter-miss	140	40	-	-	-	no	Nothing matches	wait Message archive ; key Escape ; key / ; wait Commands ; type filter ; wait /filter ; type   ; type zzz ; wait Nothing matches
 59	detail-wide	140	40	-	-	-	no	Detail	wait Message archive ; key Escape ; key d ; wait Detail
 60	no-row-selected	140	40	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.
-61	status-working	140	40	-	-	-	no	Needs you 2	wait Needs you 2
+61	status-working	140	40	-	-	-	no	NEEDS YOU  2	wait NEEDS YOU  2
 62	status-failure-line	140	40	status=fail	-	-	no	status failed	wait status failed
 63	status-rerun	260	40	inbox=fresh-expiry	-	-	no	Approved once	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key y ; wait REVIEW ; key Enter ; wait Approved once for
 64	status-notice	140	40	-	-	-	no	Removed	wait Message archive ; type h ; wait ❯ h ; type i ; wait ❯ hi ; type ​ ; wait ❯ hi ; pause 1 ; key Enter ; wait Removed
@@ -99,7 +99,7 @@
 72	footer-chat	140	40	-	-	-	no	Message archive	wait Message archive
 73	footer-help	140	40	-	-	-	no	Alt+N next waiting	wait Message archive ; key Escape ; wait Enter type ; key ? ; wait Alt+N next waiting
 74	narrow	100	30	-	-	-	no	Message archive	wait Message archive
-75	wide	140	40	-	-	-	no	Needs you 2	wait Needs you 2
+75	wide	140	40	-	-	-	no	NEEDS YOU  2	wait NEEDS YOU  2
 76	floor-too-small	23	8	-	-	-	no	Too small	-
 77	tight-activity	24	8	-	-	-	no	bots	wait bots
 78	tight-inbox	24	8	-	-	-	no	bots	wait bots
