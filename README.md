@@ -60,6 +60,8 @@ node .skilled/bin/skill-advisor.cjs list-tools --format json
 
 Build the Spec Kit first. The session hooks and the advisor build both depend on it.
 
+&nbsp;
+
 ### Check The Setup
 
 Open the repository in any of the five runtimes and run:
@@ -69,6 +71,8 @@ Open the repository in any of the five runtimes and run:
 ```
 
 It checks the install without changing anything. Every failing check tells you the one command that repairs it. To add outside tools through Code Mode, run `/doctor:mcp install`.
+
+&nbsp;
 
 ### First Task
 
@@ -80,6 +84,8 @@ Describe what you want in plain words, or start the full workflow yourself:
 
 One run gives you a spec folder, a plan, the build and a saved record of the session. Add `:with-research` to research before planning. Tomorrow, `/speckit:resume` picks up exactly where you stopped. The [Runtimes](#10--runtimes-and-cli-bridges) table shows how each runtime spells the command.
 
+&nbsp;
+
 ### Use It In Your Own Project
 
 Each project can share one Skilled install. Pick the setup that fits your team:
@@ -89,6 +95,8 @@ Each project can share one Skilled install. Pick the setup that fits your team:
 **Copy it** when a team needs one pinned version that everyone shares. Your own changes live in overlay files beside the copy, and an update puts them back on top, so your customizations survive each update. `/doctor:overlay` checks and restores them. See [Copy It Into Your Project](INSTALL-SKILLED.md#4-copy-it-into-your-project) and the [overlay guide](.skilled/skills/system-skilled-doctor/references/overlays.md).
 
 The easiest way in: say "add Skilled to my project repo", or run `/doctor:install` for the ordered steps. Each step shows its plan before it writes anything and prints how to undo it.
+
+&nbsp;
 
 ### Git Hooks
 
@@ -184,11 +192,15 @@ Gate 1 pulls up what you already know about the topic, so the agent does not sta
 
 After the work, the agent has to prove it is done with fresh evidence, not a hopeful "should work now". That one rule removes a whole class of false finishes.
 
+&nbsp;
+
 ### Skill Routing
 
 You never pick a skill by hand. On every prompt, the skill advisor reads your request and tells the agent which skill fits and which workflow to run. A confident match must be loaded, so the agent cannot skip the expert that knows the job.
 
 The advisor keeps working when its background service is down. A local fallback answers instead and says its answer may be out of date. The [Skill Advisor README](.skilled/skills/system-skilled-advisor/README.md) explains the scoring.
+
+&nbsp;
 
 ### Spec Folders
 
@@ -198,6 +210,8 @@ Big work splits into phases, one folder each, under a parent that maps the whole
 
 The [Spec Kit README](.skilled/skills/system-spec-kit/README.md) shows the folder layout, the templates and the validator.
 
+&nbsp;
+
 ### Continuity
 
 Close the laptop on Friday and pick up on Monday with one command. The agent keeps its progress, decisions and next steps in the spec folder. `/speckit:save` shows a save plan, its full-auto mode writes the session record, and `/speckit:resume` reads it back.
@@ -205,6 +219,8 @@ Close the laptop on Friday and pick up on Monday with one command. The agent kee
 Search stays plain on purpose. It runs over your own files with no database and no background service. A phrase nobody wrote returns nothing, never a confident wrong guess.
 
 The answers you pick in the agent's question tool are saved too, so six weeks from now you can still see why a choice was made.
+
+&nbsp;
 
 ### Handing Over A Long Session
 
@@ -224,6 +240,8 @@ The rest happens on its own. The [spec gate](#spec-gate) asks once where the rec
 
 The commands below are what runs underneath. Type one yourself when you want a specific workflow.
 
+&nbsp;
+
 ### Spec Kit Commands
 
 Use these to carry a feature from idea to shipped work with a full record.
@@ -236,6 +254,8 @@ Use these to carry a feature from idea to shipped work with a full record.
 - `/speckit:handoff` moves the work to a fresh session now, instead of waiting for the context limit.
 
 Add `:auto` to run without stopping, or `:confirm` to approve each step.
+
+&nbsp;
 
 ### Deep Loops
 
@@ -269,6 +289,8 @@ Each pass runs in a fresh context, and a script, not the agent, decides when to 
 
 The [Deep Loop README](.skilled/skills/system-deep-loop/README.md) covers all three modes. The [behavior benchmark README](.skilled/skills/system-deep-loop/shared/behavior-benchmark/README.md) shows how live research, review and loop runs are scored across eight executor routes.
 
+&nbsp;
+
 ### CLI Orchestration
 
 Your main AI CLI can share the work. Hand a task to another CLI on the same machine, and your main agent stays in charge: it writes the brief, waits for the answer and checks it before using it.
@@ -278,6 +300,8 @@ The payoff is your own subscriptions working together. Work in Claude Code and s
 Ask in plain words, for example "use cli-opencode to review this diff". The advisor routes it to the right bridge, which checks the CLI is installed and the request is safe to send. [Runtimes And CLI Bridges](#10--runtimes-and-cli-bridges) lists all five.
 
 Have more than one OpenCode Go account? When one hits its usage limit, calls move to the next account with quota left, so a long run keeps going. The [fallback router](.skilled/skills/system-deep-loop/runtime/feature-catalog/executor/fallback-router.md) explains the setup.
+
+&nbsp;
 
 ### Create And Update Skills, Agents And Commands
 
@@ -290,6 +314,8 @@ Each kind also has a `/create` command for when you want the workflow directly, 
 ## 6. 🧰 SKILLS
 
 Fourteen skills ship with Skilled, and each one loads only when a task needs it. Eight are parent hubs that hold several modes each, 43 modes in all. The other six work on their own.
+
+&nbsp;
 
 ### Parent Hubs
 
@@ -308,6 +334,8 @@ Fourteen skills ship with Skilled, and each one loads only when a task needs it.
 **[sk-design](.skilled/skills/sk-design/SKILL.md)** turns one visual identity into finished work. Use it to measure the style of a live site into a reusable reference, draw a diagram or build a chart.
 
 **[mcp-tooling](.skilled/skills/mcp-tooling/README.md)** connects outside tools. Use it to work with ClickUp and Notion, or to pull design references from Figma, Refero and Mobbin.
+
+&nbsp;
 
 ### Standalone Skills
 
@@ -332,6 +360,8 @@ Adapting Skilled to your own stack? Start with `sk-code`, the only skill with st
 Hooks are the reason the rules hold. Each runtime calls them at fixed moments: when a session starts, on every prompt, around every tool call and when the session ends. Each hook is written once in a shared library, and each runtime reaches it through a thin adapter.
 
 Each runtime exposes different events, so a few hooks skip a runtime that lacks the event. The [hooks README](.skilled/hooks/README.md) has the full coverage matrix. Almost every hook has its own off switch, and one master switch turns them all off except the git message gate. [Off Switches](#off-switches) names the few you are likely to set.
+
+&nbsp;
 
 ### Sessions And Continuity
 
@@ -678,11 +708,15 @@ Live sync is on by default in the main checkout, and one switch turns it off. [O
 
 [AGENTS.md](AGENTS.md) holds the gates and behavior rules for every runtime. Codex reads it directly, and Claude Code reads it through a pointer in your `CLAUDE.md`. OpenCode keeps its permissions and its Code Mode setup in its own config file. Code Mode reads its providers from one provider config file.
 
+&nbsp;
+
 ### Environment Settings
 
 You can start without setting anything. Every setting has a default, and the [environment example](.env.example) lists them all with their purpose. The [hook switch example](.skilled/hooks/hook-flags.env.example) lists the switches that can also live in a file.
 
 The easiest way to change a setting is to ask, for example "change session handover threshold to 0.70". That routes to `/doctor:env`, which shows each setting by name, never by value, and saves a change only after you approve the exact line. You can also export a value in your shell profile, which wins over everything else.
+
+&nbsp;
 
 ### Off Switches
 
@@ -694,6 +728,8 @@ The AI hooks, the validators, the git hooks and the CI workflows all have off sw
 - **`SPECKIT_SKIP_VALIDATION=1`** switches off spec folder validation. A skipped run says so, so it proves nothing about a document
 
 The [hooks README](.skilled/hooks/README.md) lists every per-hook switch with its default. `/doctor:ci report` shows the CI switches. A blocking git hook that has a one-time bypass names it in its message, and the [git hooks README](.skilled/scripts/git-hooks/README.md) shows how to remove the git hooks entirely.
+
+&nbsp;
 
 ### What Stays On Your Machine
 
@@ -709,21 +745,31 @@ That promise covers memory, not every feature. Your AI runtime sends your prompt
 
 No. A skill loads only when a task needs it. The MCP and CLI skills need their own tools or keys before they can run.
 
+&nbsp;
+
 ### What happens if I skip the spec folder?
 
 You can, by picking option D when the gate asks. That work then leaves no record, so `/speckit:resume` and `/speckit:search` cannot find it later. A fix of a few characters in one file never triggers the question.
+
+&nbsp;
 
 ### What happens when a session runs out of context?
 
 On Claude Code, OpenCode or Pi started under the wrapper, it hands over to a fresh session and keeps going. Without the wrapper, it keeps a handoff note and returns to it after compaction. Codex and Vibe use their own compaction until you turn handover on. [Session Handover](#session-handover) has the detail.
 
+&nbsp;
+
 ### Can I use Skilled without the continuity features?
 
 Yes. Spec folders, the gates, the agents and the skills all work without `/speckit:save`. You lose the ability to pick up across sessions.
 
+&nbsp;
+
 ### How can I keep Skilled current after a new release?
 
 Run `/doctor:update check` to see what a release changes, then `/doctor:update apply` to bring it in. It can roll the update back. A project with a copied Skilled uses `/doctor:overlay repin` instead, which puts your customizations back on the new version. Afterwards, `/doctor:setup` runs the full health check.
+
+&nbsp;
 
 ### Why is the skill advisor not an MCP server?
 
