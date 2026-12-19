@@ -1,5 +1,5 @@
 {
-  "manifestHash": "9f8cada2fe9023ee0aa2cf98ab6b6512e1c3e0f4fe6c3a06259004a04e1de0ec",
+  "manifestHash": "675c9b019452d8fd2fbaed401b7b023adf359f1b22780a8a299a95fe5765481e",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -2280,6 +2280,9 @@
     ],
     "007 v4 2 0 0 release audit research operator decisions": [
       "007-v4-2-0-0-release-audit-research operator decisions"
+    ],
+    "007 vibe native sign in operator decisions": [
+      "007-vibe-native-sign-in operator decisions"
     ],
     "007 vitest broad suite honesty": [
       "007-vitest-broad-suite-honesty"
@@ -25960,6 +25963,9 @@
     "cli mistral vibe 1 0 3 0": [
       "cli-mistral-vibe 1.0.3.0"
     ],
+    "cli mistral vibe 1 0 4 0": [
+      "cli-mistral-vibe 1.0.4.0"
+    ],
     "cli mistral vibe creation phase parent spec": [
       "cli mistral vibe creation phase parent spec"
     ],
@@ -26010,6 +26016,9 @@
     ],
     "cli mistral vibe v1 0 3 0": [
       "cli-mistral-vibe v1.0.3.0"
+    ],
+    "cli mistral vibe v1 0 4 0": [
+      "cli-mistral-vibe v1.0.4.0"
     ],
     "cli opencode": [
       "cli opencode"
@@ -102145,6 +102154,9 @@
     "remove v1 mode removed": [
       "remove-v1 mode removed"
     ],
+    "remove vibe account pools": [
+      "remove vibe account pools"
+    ],
     "remove voyage cohere reranker": [
       "remove voyage cohere reranker"
     ],
@@ -131924,6 +131936,9 @@
     "system cli orchestration 2 1 6 0": [
       "system-cli-orchestration 2.1.6.0"
     ],
+    "system cli orchestration 2 1 7 0": [
+      "system-cli-orchestration 2.1.7.0"
+    ],
     "system cli orchestration benchmark": [
       "system-cli-orchestration benchmark"
     ],
@@ -132100,6 +132115,9 @@
     ],
     "system cli orchestration v2 1 6 0": [
       "system-cli-orchestration v2.1.6.0"
+    ],
+    "system cli orchestration v2 1 7 0": [
+      "system-cli-orchestration v2.1.7.0"
     ],
     "system code graph adr 001": [
       "system-code-graph ADR-001"
@@ -132358,6 +132376,9 @@
     ],
     "system deep loop 2 3 6 0": [
       "system-deep-loop 2.3.6.0"
+    ],
+    "system deep loop 2 3 7 0": [
+      "system-deep-loop 2.3.7.0"
     ],
     "system deep loop advisor": [
       "system-deep-loop advisor"
@@ -132667,6 +132688,9 @@
     ],
     "system deep loop v2 3 6 0": [
       "system-deep-loop v2.3.6.0"
+    ],
+    "system deep loop v2 3 7 0": [
+      "system-deep-loop v2.3.7.0"
     ],
     "system deep research bugs": [
       "system deep research bugs"
@@ -142584,6 +142608,9 @@
     "vibe export json fields": [
       "vibe export.json fields"
     ],
+    "vibe file mode sign in": [
+      "vibe file-mode sign-in"
+    ],
     "vibe flash leg": [
       "vibe flash leg"
     ],
@@ -142772,6 +142799,24 @@
     ],
     "vibe multi account oauth pools": [
       "vibe multi-account oauth pools"
+    ],
+    "vibe native home": [
+      "VIBE_NATIVE_HOME"
+    ],
+    "vibe native sign in": [
+      "vibe native sign-in"
+    ],
+    "vibe native sign in acceptance criteria": [
+      "vibe native sign-in acceptance criteria"
+    ],
+    "vibe native sign in implementation summary": [
+      "vibe native sign-in implementation summary"
+    ],
+    "vibe native sign in plan": [
+      "vibe native sign-in plan"
+    ],
+    "vibe native sign in tasks": [
+      "vibe native sign-in tasks"
     ],
     "vibe opencode feature parity research": [
       "vibe opencode feature parity research"
