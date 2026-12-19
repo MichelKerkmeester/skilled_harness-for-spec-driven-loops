@@ -1,5 +1,5 @@
 {
-  "corpusHash": "f098c56d97e08b04e4a1c54cb465496fb1149f3286f8aca048f70936c5b9c02f",
+  "corpusHash": "374eaf7b4da368b43c54dea1655bbd574dd046509a446dd02f436c04088f0f6a",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31154,
+  "includedPathCount": 31157,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -5902,6 +5902,7 @@
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.5.0.md",
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.6.0.md",
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.7.0.md",
+    ".skilled/skills/system-cli-orchestration/changelog/v2.1.8.0.md",
     ".skilled/skills/system-cli-orchestration/cli-claude-code/README.md",
     ".skilled/skills/system-cli-orchestration/cli-claude-code/ROUTER.md",
     ".skilled/skills/system-cli-orchestration/cli-claude-code/SKILL.md",
@@ -6328,6 +6329,7 @@
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.2.0.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.3.0.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.4.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.5.0.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/cli-invocation/first-turn-print-mode.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/fanout/adapter-stress-cells.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/goal-hook/first-turn-goal-injection.md",
@@ -7159,6 +7161,7 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.5.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.6.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.7.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.8.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/README.md",
     ".skilled/skills/system-deep-loop/deep-loop/ROUTER.md",
     ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
@@ -31178,7 +31181,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "699d067d5048b441c0bb5c83224bc54b7adfb75083ff45fe737f644afaf75ce9",
+  "manifestHash": "cf4150e97da398e1166eea96e8b969a3727ad7ac4f9a1d3352794fd576041104",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

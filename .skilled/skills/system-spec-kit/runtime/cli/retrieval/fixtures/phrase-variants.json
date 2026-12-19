@@ -1,5 +1,5 @@
 {
-  "manifestHash": "699d067d5048b441c0bb5c83224bc54b7adfb75083ff45fe737f644afaf75ce9",
+  "manifestHash": "cf4150e97da398e1166eea96e8b969a3727ad7ac4f9a1d3352794fd576041104",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -12027,6 +12027,9 @@
     ],
     "ai friendly documentation": [
       "ai friendly documentation"
+    ],
+    "ai mistral vibe oidc": [
+      "ai.mistral.vibe.oidc"
     ],
     "ai output command versus conversation research": [
       "ai output command versus conversation research"
@@ -25966,6 +25969,9 @@
     "cli mistral vibe 1 0 4 0": [
       "cli-mistral-vibe 1.0.4.0"
     ],
+    "cli mistral vibe 1 0 5 0": [
+      "cli-mistral-vibe 1.0.5.0"
+    ],
     "cli mistral vibe creation phase parent spec": [
       "cli mistral vibe creation phase parent spec"
     ],
@@ -26019,6 +26025,9 @@
     ],
     "cli mistral vibe v1 0 4 0": [
       "cli-mistral-vibe v1.0.4.0"
+    ],
+    "cli mistral vibe v1 0 5 0": [
+      "cli-mistral-vibe v1.0.5.0"
     ],
     "cli opencode": [
       "cli opencode"
@@ -131939,6 +131948,9 @@
     "system cli orchestration 2 1 7 0": [
       "system-cli-orchestration 2.1.7.0"
     ],
+    "system cli orchestration 2 1 8 0": [
+      "system-cli-orchestration 2.1.8.0"
+    ],
     "system cli orchestration benchmark": [
       "system-cli-orchestration benchmark"
     ],
@@ -132118,6 +132130,9 @@
     ],
     "system cli orchestration v2 1 7 0": [
       "system-cli-orchestration v2.1.7.0"
+    ],
+    "system cli orchestration v2 1 8 0": [
+      "system-cli-orchestration v2.1.8.0"
     ],
     "system code graph adr 001": [
       "system-code-graph ADR-001"
@@ -132379,6 +132394,9 @@
     ],
     "system deep loop 2 3 7 0": [
       "system-deep-loop 2.3.7.0"
+    ],
+    "system deep loop 2 3 8 0": [
+      "system-deep-loop 2.3.8.0"
     ],
     "system deep loop advisor": [
       "system-deep-loop advisor"
@@ -132691,6 +132709,9 @@
     ],
     "system deep loop v2 3 7 0": [
       "system-deep-loop v2.3.7.0"
+    ],
+    "system deep loop v2 3 8 0": [
+      "system-deep-loop v2.3.8.0"
     ],
     "system deep research bugs": [
       "system deep research bugs"
@@ -142608,9 +142629,6 @@
     "vibe export json fields": [
       "vibe export.json fields"
     ],
-    "vibe file mode sign in": [
-      "vibe file-mode sign-in"
-    ],
     "vibe flash leg": [
       "vibe flash leg"
     ],
@@ -142800,20 +142818,11 @@
     "vibe multi account oauth pools": [
       "vibe multi-account oauth pools"
     ],
-    "vibe native home": [
-      "VIBE_NATIVE_HOME"
-    ],
     "vibe native sign in": [
       "vibe native sign-in"
     ],
     "vibe native sign in acceptance criteria": [
       "vibe native sign-in acceptance criteria"
-    ],
-    "vibe native sign in implementation summary": [
-      "vibe native sign-in implementation summary"
-    ],
-    "vibe native sign in plan": [
-      "vibe native sign-in plan"
     ],
     "vibe native sign in tasks": [
       "vibe native sign-in tasks"
@@ -143010,6 +143019,18 @@
     ],
     "vibe session start hook": [
       "vibe session_start hook"
+    ],
+    "vibe shared keychain sign in": [
+      "vibe shared keychain sign-in"
+    ],
+    "vibe shared keychain sign in implementation summary": [
+      "vibe shared keychain sign-in implementation summary"
+    ],
+    "vibe shared keychain sign in plan": [
+      "vibe shared keychain sign-in plan"
+    ],
+    "vibe shared keychain sign in tasks": [
+      "vibe shared keychain sign-in tasks"
     ],
     "vibe single executor loop": [
       "vibe single executor loop"
