@@ -2688,9 +2688,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: the decision prompt 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ hello ×
-                         │
-                         │
+   BOTS  4               │    ○ hello ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -2712,10 +2712,13 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -2770,9 +2773,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: the decision prompt 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ hello ×
-                         │
-                         │
+   BOTS  4               │    ○ hello ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -2794,9 +2797,11 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -2847,9 +2852,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: the decision prompt 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   + Idle 4              |    . hello x
-                         |
-                         |
+   BOTS  4               |    . hello x
+ ------------------------+
+   + IDLE  4             |
                          |
                          |
                          |
@@ -2871,10 +2876,13 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter arm    ^v move    1-9 pick    t type    Tab bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -2929,9 +2937,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: the choice prompt 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ digest ×
-                         │
-                         │
+   BOTS  4               │    ○ digest ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -2953,10 +2961,13 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-40 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3014,9 +3025,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: the choice prompt 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ digest ×
-                         │
-                         │
+   BOTS  4               │    ○ digest ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -3038,9 +3049,11 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:29-40 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -3094,9 +3107,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: the choice prompt 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   + Idle 4              |    . digest x
-                         |
-                         |
+   BOTS  4               |    . digest x
+ ------------------------+
+   + IDLE  4             |
                          |
                          |
                          |
@@ -3118,10 +3131,13 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter arm    ^v move    1-9 pick    t type    Tab bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-40 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3179,9 +3195,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: the typed line 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ hello ×
-                         │
-                         │
+   BOTS  4               │    ○ hello ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -3203,10 +3219,13 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter Review answer    Esc replies    Tab bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3263,9 +3282,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: the typed line 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ hello ×
-                         │
-                         │
+   BOTS  4               │    ○ hello ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -3287,9 +3306,11 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter Review answer    Esc replies    Tab bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -3343,9 +3364,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: the typed line 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   + Idle 4              |    . hello x
-                         |
-                         |
+   BOTS  4               |    . hello x
+ ------------------------+
+   + IDLE  4             |
                          |
                          |
                          |
@@ -3367,10 +3388,13 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter Review answer    Esc replies    Tab bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3427,9 +3451,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: a send in flight 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ hello ×
-                         │
-                         │
+   BOTS  4               │    ○ hello ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -3451,10 +3475,13 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Tab bots    Esc close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3509,9 +3536,9 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 === answer: a send in flight 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ hello ×
-                         │
-                         │
+   BOTS  4               │    ○ hello ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -3533,9 +3560,11 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
  REVIEW    Tab bots    Esc close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -3586,9 +3615,9 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 === answer: a send in flight 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   + Idle 4              |    . hello x
-                         |
-                         |
+   BOTS  4               |    . hello x
+ ------------------------+
+   + IDLE  4             |
                          |
                          |
                          |
@@ -3610,10 +3639,13 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
  REVIEW    Tab bots    Esc close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3668,9 +3700,9 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 === answer: a refusal keeps the item 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ hello ×
-                         │
-                         │
+   BOTS  4               │    ○ hello ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -3692,10 +3724,13 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter arm    ↑↓ move    1-9 pick         × bots: answer-not-approver
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3751,9 +3786,9 @@ style 23:52-52 fg=Red bg=Reset mod=NONE
 === answer: a refusal keeps the item 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ hello ×
-                         │
-                         │
+   BOTS  4               │    ○ hello ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -3775,9 +3810,11 @@ style 23:52-52 fg=Red bg=Reset mod=NONE
  REVIEW    Enter arm    ↑↓ move    1-9 pick         × bots: answer-not-approver
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -3828,9 +3865,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: a refusal keeps the item 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   + Idle 4              |    . hello x
-                         |
-                         |
+   BOTS  4               |    . hello x
+ ------------------------+
+   + IDLE  4             |
                          |
                          |
                          |
@@ -3852,10 +3889,13 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter arm    ^v move    1-9 pick         x bots: answer-not-approver
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3911,9 +3951,9 @@ style 23:52-52 fg=Red bg=Reset mod=NONE
 === answer: an expired item 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ archive ×
-                         │
-                         │
+   BOTS  4               │    ○ archive ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -3935,10 +3975,13 @@ style 23:52-52 fg=Red bg=Reset mod=NONE
  REVIEW    Tab bots    Esc close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-41 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3987,9 +4030,9 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 === answer: an expired item 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ archive ×
-                         │
-                         │
+   BOTS  4               │    ○ archive ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -4011,9 +4054,11 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
  REVIEW    Tab bots    Esc close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:29-41 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -4059,9 +4104,9 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 === answer: an expired item 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   + Idle 4              |    . archive x
-                         |
-                         |
+   BOTS  4               |    . archive x
+ ------------------------+
+   + IDLE  4             |
                          |
                          |
                          |
@@ -4083,10 +4128,13 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
  REVIEW    Tab bots    Esc close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-41 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4135,9 +4183,9 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 === answer: the standing grant 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ hello ×
-                         │
-                         │
+   BOTS  4               │    ○ hello ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │   ┌─ DECISION  1 of 1 ───────────────────────────┐
@@ -4159,10 +4207,13 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4223,9 +4274,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: the standing grant 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ hello ×
-                         │
-                         │
+   BOTS  4               │    ○ hello ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │   ┌─ DECISION  1 of 1 ───────────────────────────┐
@@ -4247,9 +4298,11 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -4306,9 +4359,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: the standing grant 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   + Idle 4              |    . hello x
-                         |
-                         |
+   BOTS  4               |    . hello x
+ ------------------------+
+   + IDLE  4             |
                          |
                          |
                          |   +- DECISION  1 of 1 ---------------------------+
@@ -4330,10 +4383,13 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter arm    ^v move    1-9 pick    t type    Tab bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4394,9 +4450,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: the standing grant confirm 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ hello ×
-                         │
-                         │   ┌─ DECISION  1 of 1 ───────────────────────────┐
+   BOTS  4               │    ○ hello ×
+ ────────────────────────┼
+   ▸ IDLE  4             │   ┌─ DECISION  1 of 1 ───────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
                          │   │ Ship the release?                            │
                          │   │                                              │
@@ -4418,10 +4474,13 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter confirm    Esc back    Tab bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:29-76 fg=Red bg=Reset mod=BOLD
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4489,9 +4548,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: the standing grant confirm 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ hello ×
-                         │
-                         │   ┌─ DECISION  1 of 1 ───────────────────────────┐
+   BOTS  4               │    ○ hello ×
+ ────────────────────────┼
+   ▸ IDLE  4             │   ┌─ DECISION  1 of 1 ───────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
                          │   │ Ship the release?                            │
                          │   │                                              │
@@ -4513,9 +4572,11 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter confirm    Esc back    Tab bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 4:29-76 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -4580,9 +4641,9 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
 === answer: the standing grant confirm 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   + Idle 4              |    . hello x
-                         |
-                         |   +- DECISION  1 of 1 ---------------------------+
+   BOTS  4               |    . hello x
+ ------------------------+
+   + IDLE  4             |   +- DECISION  1 of 1 ---------------------------+
                          |   | hello asks                    Expires in 23h |
                          |   | Ship the release?                            |
                          |   |                                              |
@@ -4604,10 +4665,13 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  REVIEW    Enter confirm    Esc back    Tab bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:29-76 fg=Red bg=Reset mod=BOLD
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5370,9 +5434,9 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === help: the keys on chat 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │  ──────────────────────────────────────────────────
-                         │  Tab bots                Give the keys to the bots
-                         │                          panel
+   BOTS  4               │  ──────────────────────────────────────────────────
+ ────────────────────────┼  Tab bots                Give the keys to the bots
+   ▸ IDLE  4             │                          panel
                          │  ↑↓ scroll               Scroll the text one row
                          │                          up or down
                          │  Enter type              Start typing a message to
@@ -5394,10 +5458,13 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ↑↓ scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:28-77 fg=Blue bg=Reset mod=BOLD
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5427,9 +5494,9 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === help: the keys on chat 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │  ──────────────────────────────────────────────────
-                         │  Tab bots                Give the keys to the bots
-                         │                          panel
+   BOTS  4               │  ──────────────────────────────────────────────────
+ ────────────────────────┼  Tab bots                Give the keys to the bots
+   ▸ IDLE  4             │                          panel
                          │  ↑↓ scroll               Scroll the text one row
                          │                          up or down
                          │  Enter type              Start typing a message to
@@ -5451,9 +5518,11 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ↑↓ scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:28-77 fg=Reset bg=Reset mod=BOLD
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -5482,9 +5551,9 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === help: the keys on chat 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   + Idle 4              |  --------------------------------------------------
-                         |  Tab bots                Give the keys to the bots
-                         |                          panel
+   BOTS  4               |  --------------------------------------------------
+ ------------------------+  Tab bots                Give the keys to the bots
+   + IDLE  4             |                          panel
                          |  ^v scroll               Scroll the text one row
                          |                          up or down
                          |  Enter type              Start typing a message to
@@ -5506,10 +5575,13 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ^v scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:28-77 fg=Blue bg=Reset mod=BOLD
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5539,9 +5611,9 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === help: the keys on activity 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │  ──────────────────────────────────────────────────
-                         │  Tab bots                Give the keys to the bots
-                         │                          panel
+   BOTS  4               │  ──────────────────────────────────────────────────
+ ────────────────────────┼  Tab bots                Give the keys to the bots
+   ▸ IDLE  4             │                          panel
                          │  ↑↓ scroll               Scroll the text one row
                          │                          up or down
                          │  Enter type              Start typing a message to
@@ -5563,10 +5635,13 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ↑↓ scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:28-77 fg=Blue bg=Reset mod=BOLD
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5591,9 +5666,9 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === help: the keys on activity 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │  ──────────────────────────────────────────────────
-                         │  Tab bots                Give the keys to the bots
-                         │                          panel
+   BOTS  4               │  ──────────────────────────────────────────────────
+ ────────────────────────┼  Tab bots                Give the keys to the bots
+   ▸ IDLE  4             │                          panel
                          │  ↑↓ scroll               Scroll the text one row
                          │                          up or down
                          │  Enter type              Start typing a message to
@@ -5615,9 +5690,11 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ↑↓ scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:28-77 fg=Reset bg=Reset mod=BOLD
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -5642,9 +5719,9 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === help: the keys on activity 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   + Idle 4              |  --------------------------------------------------
-                         |  Tab bots                Give the keys to the bots
-                         |                          panel
+   BOTS  4               |  --------------------------------------------------
+ ------------------------+  Tab bots                Give the keys to the bots
+   + IDLE  4             |                          panel
                          |  ^v scroll               Scroll the text one row
                          |                          up or down
                          |  Enter type              Start typing a message to
@@ -5666,10 +5743,13 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ^v scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:28-77 fg=Blue bg=Reset mod=BOLD
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5694,9 +5774,9 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === chat: the fields panel leaves the input its rows 80x24 color
  BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ hello ×
-                         │
-                         │
+   BOTS  4               │    ○ hello ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -5719,10 +5799,13 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5755,8 +5838,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === chat: the fields panel leaves the input its rows 92x12 color
  BOTS                                                                    Updated 0s ago
-────────────────────────────  ○ hello ×  ───────────────────────────────────────────────────
-   ▸ Idle 4              │  ──────────────────────────────────────────────────────────────
+── BOTS  4 ─────────────────  ○ hello ×  ───────────────────────────────────────────────────
+   ▸ IDLE  4             │  ──────────────────────────────────────────────────────────────
                          │  Detail
                          │
                          │  conversation  hello
@@ -5768,10 +5851,13 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
  WRITE    d/Esc close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:73-86 fg=DarkGray bg=Reset mod=NONE
-style 1:0-28 fg=DarkGray bg=Reset mod=DIM
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
+style 1:3-6 fg=Reset bg=Reset mod=BOLD | DIM
+style 1:7-28 fg=DarkGray bg=Reset mod=DIM
 style 1:29-39 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:40-91 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:5-8 fg=Reset bg=Reset mod=BOLD
+style 2:9-11 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:28-89 fg=Blue bg=Reset mod=BOLD
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5788,8 +5874,8 @@ style 11:10-14 fg=Reset bg=Reset mod=BOLD
 
 === chat: the fields panel leaves the input its rows 80x10 color
  BOTS                                                        Updated 0s ago
-─────────────────────────── ────────────────────────────────────────────────── ─
-   ▸ Idle 4              │  Detail
+── BOTS  4 ──────────────── ────────────────────────────────────────────────── ─
+   ▸ IDLE  4             │  Detail
                          │
                          │  conversation  hello
                          │  default bot   hello
@@ -5799,10 +5885,13 @@ style 11:10-14 fg=Reset bg=Reset mod=BOLD
  WRITE    d/Esc close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:61-74 fg=DarkGray bg=Reset mod=NONE
-style 1:0-26 fg=DarkGray bg=Reset mod=DIM
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
+style 1:3-6 fg=Reset bg=Reset mod=BOLD | DIM
+style 1:7-26 fg=DarkGray bg=Reset mod=DIM
 style 1:28-77 fg=Blue bg=Reset mod=BOLD
 style 1:79-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:5-8 fg=Reset bg=Reset mod=BOLD
+style 2:9-11 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5817,9 +5906,9 @@ style 9:10-14 fg=Reset bg=Reset mod=BOLD
 === chat: the fields panel leaves the input its rows 80x24 ascii
  BOTS                                                        Updated 0s ago
 --------------------------------------------------------------------------------
-   + Idle 4              |    . hello x
-                         |
-                         |
+   BOTS  4               |    . hello x
+ ------------------------+
+   + IDLE  4             |
                          |
                          |
                          |
@@ -5842,10 +5931,13 @@ style 9:10-14 fg=Reset bg=Reset mod=BOLD
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-39 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5878,8 +5970,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === chat: the menu docks above the input on a short body 92x12 color
  BOTS                                                                    Updated 0s ago
-────────────────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │  Commands                                               1 of 30
+── BOTS  4 ─────────────────────────────────────────────────────────────────────────────────
+   ▸ IDLE  4             │  Commands                                               1 of 30
                          │
                          │  /
                          │
@@ -5891,10 +5983,13 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select    Esc close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:73-86 fg=DarkGray bg=Reset mod=NONE
-style 1:0-27 fg=DarkGray bg=Reset mod=DIM
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
+style 1:3-6 fg=Reset bg=Reset mod=BOLD | DIM
+style 1:7-27 fg=DarkGray bg=Reset mod=DIM
 style 1:28-89 fg=Blue bg=Reset mod=BOLD
 style 1:90-91 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:5-8 fg=Reset bg=Reset mod=BOLD
+style 2:9-11 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:28-35 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 2:83-89 fg=DarkGray bg=Reset mod=NONE
@@ -5916,8 +6011,8 @@ style 11:10-11 fg=Reset bg=Reset mod=BOLD
 
 === chat: the menu docks above the input on a short body 80x10 color
  BOTS                                                        Updated 0s ago
-────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │  Commands                                   1 of 30
+── BOTS  4 ─────────────────────────────────────────────────────────────────────
+   ▸ IDLE  4             │  Commands                                   1 of 30
                          │
                          │  /
                          │
@@ -5927,10 +6022,13 @@ style 11:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:61-74 fg=DarkGray bg=Reset mod=NONE
-style 1:0-27 fg=DarkGray bg=Reset mod=DIM
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
+style 1:3-6 fg=Reset bg=Reset mod=BOLD | DIM
+style 1:7-27 fg=DarkGray bg=Reset mod=DIM
 style 1:28-77 fg=Blue bg=Reset mod=BOLD
 style 1:78-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:5-8 fg=Reset bg=Reset mod=BOLD
+style 2:9-11 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:28-35 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 2:71-77 fg=DarkGray bg=Reset mod=NONE
@@ -5948,8 +6046,8 @@ style 9:10-11 fg=Reset bg=Reset mod=BOLD
 
 === chat: help docks above the input on a short body 92x12 color
  BOTS                                                                    Updated 0s ago
-────────────────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │  Tab bots                Give the keys to the bots panel
+── BOTS  4 ─────────────────────────────────────────────────────────────────────────────────
+   ▸ IDLE  4             │  Tab bots                Give the keys to the bots panel
                          │  ↑↓ scroll               Scroll the text one row up or down
                          │  Enter type              Start typing a message to the bot
                          │  Ctrl+W close            Close the shown bot's tab
@@ -5961,10 +6059,13 @@ style 9:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ↑↓ scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:73-86 fg=DarkGray bg=Reset mod=NONE
-style 1:0-27 fg=DarkGray bg=Reset mod=DIM
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
+style 1:3-6 fg=Reset bg=Reset mod=BOLD | DIM
+style 1:7-27 fg=DarkGray bg=Reset mod=DIM
 style 1:28-89 fg=Blue bg=Reset mod=BOLD
 style 1:90-91 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:5-8 fg=Reset bg=Reset mod=BOLD
+style 2:9-11 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5980,8 +6081,8 @@ style 11:10-11 fg=Reset bg=Reset mod=BOLD
 
 === chat: help docks above the input on a short body 80x10 color
  BOTS                                                        Updated 0s ago
-────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │  Tab bots                Give the keys to the bots
+── BOTS  4 ─────────────────────────────────────────────────────────────────────
+   ▸ IDLE  4             │  Tab bots                Give the keys to the bots
                          │                          panel
                          │  ↑↓ scroll               Scroll the text one row
                          │                          up or down
@@ -5991,10 +6092,13 @@ style 11:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ↑↓ scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:61-74 fg=DarkGray bg=Reset mod=NONE
-style 1:0-27 fg=DarkGray bg=Reset mod=DIM
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
+style 1:3-6 fg=Reset bg=Reset mod=BOLD | DIM
+style 1:7-27 fg=DarkGray bg=Reset mod=DIM
 style 1:28-77 fg=Blue bg=Reset mod=BOLD
 style 1:78-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:5-8 fg=Reset bg=Reset mod=BOLD
+style 2:9-11 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6008,8 +6112,8 @@ style 9:10-11 fg=Reset bg=Reset mod=BOLD
 
 === help: the keys on a short inbox 80x12 color
  BOTS
-                            ──────────────────────────────────────────────────
-   ▸ Idle 4              │  Tab bots                Give the keys to the bots
+   BOTS  4                  ──────────────────────────────────────────────────
+   ▸ IDLE  4             │  Tab bots                Give the keys to the bots
                          │                          panel
                          │  ↑↓ scroll               Scroll the text one row
                          │                          up or down
@@ -6020,8 +6124,13 @@ style 9:10-11 fg=Reset bg=Reset mod=BOLD
                             ? help                  Open this list of keys
  WRITE    ↑↓ scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 1:2-2 fg=DarkGray bg=Reset mod=DIM
+style 1:3-6 fg=Reset bg=Reset mod=BOLD
+style 1:7-9 fg=DarkGray bg=Reset mod=NONE
+style 1:10-10 fg=DarkGray bg=Reset mod=DIM
 style 1:28-77 fg=Blue bg=Reset mod=BOLD
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:5-8 fg=Reset bg=Reset mod=BOLD
+style 2:9-11 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6036,9 +6145,9 @@ style 11:10-11 fg=Reset bg=Reset mod=BOLD
 === help: the keys on a short inbox 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │  ──────────────────────────────────────────────────
-                         │  Tab bots                Give the keys to the bots
-                         │                          panel
+   BOTS  4               │  ──────────────────────────────────────────────────
+ ────────────────────────┼  Tab bots                Give the keys to the bots
+   ▸ IDLE  4             │                          panel
                          │  ↑↓ scroll               Scroll the text one row
                          │                          up or down
                          │  Enter type              Start typing a message to
@@ -6060,9 +6169,11 @@ style 11:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ↑↓ scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:28-77 fg=Reset bg=Reset mod=BOLD
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -6087,9 +6198,9 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === help: the keys on a short inbox 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   + Idle 4              |  --------------------------------------------------
-                         |  Tab bots                Give the keys to the bots
-                         |                          panel
+   BOTS  4               |  --------------------------------------------------
+ ------------------------+  Tab bots                Give the keys to the bots
+   + IDLE  4             |                          panel
                          |  ^v scroll               Scroll the text one row
                          |                          up or down
                          |  Enter type              Start typing a message to
@@ -6111,10 +6222,13 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ^v scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:28-77 fg=Blue bg=Reset mod=BOLD
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6139,19 +6253,19 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === palette: the routines menu 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▾ Idle 5              │  ──────────────────────────────────────────────────
-    ○                    │  Commands                                   1 of 30
-      Idle · no run yet  │
+   BOTS  5               │  ──────────────────────────────────────────────────
+ ────────────────────────┼  Commands                                   1 of 30
+   ▾ IDLE  5             │
     ○                    │  /
       Idle · no run yet  │
     ○                    │    run                bots run -- digest
       Idle · no run yet  │    stop               bots stop -- digest
     ○                    │    pause              bots pause -- digest
       Idle · no run yet  │    resume             bots resume -- digest
-  ❯ ○ digest             │    enable             bots enable -- digest
+    ○                    │    enable             bots enable -- digest
       Idle · no run yet  │    disable            bots disable -- digest
-                         │    print              write this conversation to…
-                         │    health             what each bot needs from you
+  ❯ ○ digest             │    print              write this conversation to…
+      Idle · no run yet  │    health             what each bot needs from you
                          │    settings           the flags this screen…
                          │    is:needs           list only the bots that need…
                          │    is:answered        list only the bots with an…
@@ -6163,14 +6277,15 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:28-77 fg=Blue bg=Reset mod=BOLD
-style 3:4-4 fg=DarkGray bg=Reset mod=NONE
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 3:28-35 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:71-77 fg=DarkGray bg=Reset mod=NONE
-style 4:6-22 fg=DarkGray bg=Reset mod=NONE
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6189,16 +6304,18 @@ style 9:49-68 fg=DarkGray bg=Reset mod=NONE
 style 10:6-22 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:49-69 fg=DarkGray bg=Reset mod=NONE
-style 11:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:4-4 fg=DarkGray bg=Reset mod=NONE
-style 11:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:49-69 fg=DarkGray bg=Reset mod=NONE
 style 12:6-22 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:49-70 fg=DarkGray bg=Reset mod=NONE
+style 13:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 13:4-4 fg=DarkGray bg=Reset mod=NONE
+style 13:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:49-75 fg=DarkGray bg=Reset mod=NONE
+style 14:6-22 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:49-76 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6223,19 +6340,19 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === palette: the routines menu 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▾ Idle 5              │  ──────────────────────────────────────────────────
-    ○                    │  Commands                                   1 of 30
-      Idle · no run yet  │
+   BOTS  5               │  ──────────────────────────────────────────────────
+ ────────────────────────┼  Commands                                   1 of 30
+   ▾ IDLE  5             │
     ○                    │  /
       Idle · no run yet  │
     ○                    │    run                bots run -- digest
       Idle · no run yet  │    stop               bots stop -- digest
     ○                    │    pause              bots pause -- digest
       Idle · no run yet  │    resume             bots resume -- digest
-  ❯ ○ digest             │    enable             bots enable -- digest
+    ○                    │    enable             bots enable -- digest
       Idle · no run yet  │    disable            bots disable -- digest
-                         │    print              write this conversation to…
-                         │    health             what each bot needs from you
+  ❯ ○ digest             │    print              write this conversation to…
+      Idle · no run yet  │    health             what each bot needs from you
                          │    settings           the flags this screen…
                          │    is:needs           list only the bots that need…
                          │    is:answered        list only the bots with an…
@@ -6247,10 +6364,12 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:28-77 fg=Reset bg=Reset mod=BOLD
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
 style 3:28-35 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -6259,10 +6378,10 @@ style 7:28-29 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 10:25-25 fg=Reset bg=Reset mod=DIM
-style 11:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 11:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:25-25 fg=Reset bg=Reset mod=DIM
 style 12:25-25 fg=Reset bg=Reset mod=DIM
+style 13:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 13:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:25-25 fg=Reset bg=Reset mod=DIM
 style 14:25-25 fg=Reset bg=Reset mod=DIM
 style 15:25-25 fg=Reset bg=Reset mod=DIM
@@ -6282,19 +6401,19 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === palette: the routines menu 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   - Idle 5              |  --------------------------------------------------
-    .                    |  Commands                                   1 of 30
-      Idle - no run yet  |
+   BOTS  5               |  --------------------------------------------------
+ ------------------------+  Commands                                   1 of 30
+   - IDLE  5             |
     .                    |  /
       Idle - no run yet  |
     .                    |    run                bots run -- digest
       Idle - no run yet  |    stop               bots stop -- digest
     .                    |    pause              bots pause -- digest
       Idle - no run yet  |    resume             bots resume -- digest
-  > . digest             |    enable             bots enable -- digest
+    .                    |    enable             bots enable -- digest
       Idle - no run yet  |    disable            bots disable -- digest
-                         |    print              write this conversation to...
-                         |    health             what each bot needs from you
+  > . digest             |    print              write this conversation to...
+      Idle - no run yet  |    health             what each bot needs from you
                          |    settings           the flags this screen...
                          |    is:needs           list only the bots that...
                          |    is:answered        list only the bots with an...
@@ -6306,14 +6425,15 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ^v select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:28-77 fg=Blue bg=Reset mod=BOLD
-style 3:4-4 fg=DarkGray bg=Reset mod=NONE
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 3:28-35 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:71-77 fg=DarkGray bg=Reset mod=NONE
-style 4:6-22 fg=DarkGray bg=Reset mod=NONE
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6332,16 +6452,18 @@ style 9:49-68 fg=DarkGray bg=Reset mod=NONE
 style 10:6-22 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:49-69 fg=DarkGray bg=Reset mod=NONE
-style 11:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:4-4 fg=DarkGray bg=Reset mod=NONE
-style 11:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:49-69 fg=DarkGray bg=Reset mod=NONE
 style 12:6-22 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:49-70 fg=DarkGray bg=Reset mod=NONE
+style 13:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 13:4-4 fg=DarkGray bg=Reset mod=NONE
+style 13:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:49-77 fg=DarkGray bg=Reset mod=NONE
+style 14:6-22 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:49-76 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6366,19 +6488,19 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === palette: a filter that matches nothing 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▾ Idle 5              │    ○ digest ×
-    ○                    │
-      Idle · no run yet  │
+   BOTS  5               │    ○ digest ×
+ ────────────────────────┼
+   ▾ IDLE  5             │
     ○                    │
       Idle · no run yet  │
     ○                    │
       Idle · no run yet  │
     ○                    │
       Idle · no run yet  │                 digest · 1 bot ready
-  ❯ ○ digest             │              Loading the conversation.
+    ○                    │              Loading the conversation.
       Idle · no run yet  │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+  ❯ ○ digest             │   ────────────────────────────────────────────────
+      Idle · no run yet  │     ❯ Enter to type
                          │
                          │  ──────────────────────────────────────────────────
                          │  Commands                                    0 of 0
@@ -6390,12 +6512,13 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-40 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=DarkGray bg=Reset mod=NONE
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:6-22 fg=DarkGray bg=Reset mod=NONE
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6411,15 +6534,17 @@ style 10:6-22 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:43-48 fg=Reset bg=Reset mod=BOLD
 style 10:49-62 fg=DarkGray bg=Reset mod=NONE
-style 11:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:4-4 fg=DarkGray bg=Reset mod=NONE
-style 11:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:40-64 fg=DarkGray bg=Reset mod=NONE
 style 12:6-22 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
+style 13:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 13:4-4 fg=DarkGray bg=Reset mod=NONE
+style 13:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:29-76 fg=DarkGray bg=Reset mod=DIM
+style 14:6-22 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:29-30 fg=DarkGray bg=Reset mod=DIM
 style 14:31-45 fg=Reset bg=Reset mod=DIM
@@ -6441,19 +6566,19 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === palette: a filter that matches nothing 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▾ Idle 5              │    ○ digest ×
-    ○                    │
-      Idle · no run yet  │
+   BOTS  5               │    ○ digest ×
+ ────────────────────────┼
+   ▾ IDLE  5             │
     ○                    │
       Idle · no run yet  │
     ○                    │
       Idle · no run yet  │
     ○                    │
       Idle · no run yet  │                 digest · 1 bot ready
-  ❯ ○ digest             │              Loading the conversation.
+    ○                    │              Loading the conversation.
       Idle · no run yet  │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+  ❯ ○ digest             │   ────────────────────────────────────────────────
+      Idle · no run yet  │     ❯ Enter to type
                          │
                          │  ──────────────────────────────────────────────────
                          │  Commands                                    0 of 0
@@ -6465,9 +6590,11 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:29-40 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -6476,10 +6603,10 @@ style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 10:25-25 fg=Reset bg=Reset mod=DIM
 style 10:43-48 fg=Reset bg=Reset mod=BOLD
-style 11:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 11:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:25-25 fg=Reset bg=Reset mod=DIM
 style 12:25-25 fg=Reset bg=Reset mod=DIM
+style 13:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 13:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:25-25 fg=Reset bg=Reset mod=DIM
 style 13:29-76 fg=Reset bg=Reset mod=DIM
 style 14:25-25 fg=Reset bg=Reset mod=DIM
@@ -6501,19 +6628,19 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === palette: a filter that matches nothing 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   - Idle 5              |    . digest x
-    .                    |
-      Idle - no run yet  |
+   BOTS  5               |    . digest x
+ ------------------------+
+   - IDLE  5             |
     .                    |
       Idle - no run yet  |
     .                    |
       Idle - no run yet  |
     .                    |
       Idle - no run yet  |                 digest - 1 bot ready
-  > . digest             |              Loading the conversation.
+    .                    |              Loading the conversation.
       Idle - no run yet  |
-                         |   ------------------------------------------------
-                         |     > Enter to type
+  > . digest             |   ------------------------------------------------
+      Idle - no run yet  |     > Enter to type
                          |
                          |  --------------------------------------------------
                          |  Commands                                    0 of 0
@@ -6525,12 +6652,13 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    ^v select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-40 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=DarkGray bg=Reset mod=NONE
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:6-22 fg=DarkGray bg=Reset mod=NONE
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6546,15 +6674,17 @@ style 10:6-22 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:43-48 fg=Reset bg=Reset mod=BOLD
 style 10:49-62 fg=DarkGray bg=Reset mod=NONE
-style 11:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:4-4 fg=DarkGray bg=Reset mod=NONE
-style 11:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:40-64 fg=DarkGray bg=Reset mod=NONE
 style 12:6-22 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
+style 13:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 13:4-4 fg=DarkGray bg=Reset mod=NONE
+style 13:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:29-76 fg=DarkGray bg=Reset mod=DIM
+style 14:6-22 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:29-30 fg=DarkGray bg=Reset mod=DIM
 style 14:31-45 fg=Reset bg=Reset mod=DIM
@@ -6576,9 +6706,9 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === palette: the body draws blank beside it 80x24 color
  BOTS    Alt+N Next question   1 need you
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │  ──────────────────────────────────────────────────
-                         │  Commands                                   1 of 21
-                         │
+   BOTS  4               │  ──────────────────────────────────────────────────
+ ────────────────────────┼  Commands                                   1 of 21
+   ▸ IDLE  4             │
                          │  /
                          │
                          │    health             what each bot needs from you
@@ -6602,12 +6732,15 @@ style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:9-13 fg=Reset bg=Reset mod=BOLD
 style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:28-77 fg=Blue bg=Reset mod=BOLD
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 3:28-35 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:71-77 fg=DarkGray bg=Reset mod=NONE
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6649,9 +6782,9 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === palette: the body draws blank beside it 80x24 mono
  BOTS    Alt+N Next question   1 need you
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │  ──────────────────────────────────────────────────
-                         │  Commands                                   1 of 21
-                         │
+   BOTS  4               │  ──────────────────────────────────────────────────
+ ────────────────────────┼  Commands                                   1 of 21
+   ▸ IDLE  4             │
                          │  /
                          │
                          │    health             what each bot needs from you
@@ -6675,10 +6808,12 @@ style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:9-13 fg=Reset bg=Reset mod=BOLD
 style 0:31-40 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:28-77 fg=Reset bg=Reset mod=BOLD
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
 style 3:28-35 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -6704,9 +6839,9 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === palette: the body draws blank beside it 80x24 ascii
  BOTS    Alt+N Next question   1 need you
 --------------------------------------------------------------------------------
-   + Idle 4              |  --------------------------------------------------
-                         |  Commands                                   1 of 21
-                         |
+   BOTS  4               |  --------------------------------------------------
+ ------------------------+  Commands                                   1 of 21
+   + IDLE  4             |
                          |  /
                          |
                          |    health             what each bot needs from you
@@ -6730,12 +6865,15 @@ style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:9-13 fg=Reset bg=Reset mod=BOLD
 style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:28-77 fg=Blue bg=Reset mod=BOLD
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
 style 3:28-35 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:71-77 fg=DarkGray bg=Reset mod=NONE
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6777,9 +6915,9 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 === palette: the confirm line waits 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ digest ×
-                         │
-                         │
+   BOTS  4               │    ○ digest ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -6801,10 +6939,13 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
  WRITE    Enter confirm    Esc back    Ctrl+C close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-40 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6841,9 +6982,9 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 === palette: the confirm line waits 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ digest ×
-                         │
-                         │
+   BOTS  4               │    ○ digest ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -6865,9 +7006,11 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
  WRITE    Enter confirm    Esc back    Ctrl+C close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:29-40 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -6900,9 +7043,9 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 === palette: the confirm line waits 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   + Idle 4              |    . digest x
-                         |
-                         |
+   BOTS  4               |    . digest x
+ ------------------------+
+   + IDLE  4             |
                          |
                          |
                          |
@@ -6924,10 +7067,13 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
  WRITE    Enter confirm    Esc back    Ctrl+C close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-40 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6983,9 +7129,9 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
 === palette: a short panel gives the confirm line the view 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ digest ×
-                         │
-                         │
+   BOTS  4               │    ○ digest ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -7007,9 +7153,11 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
  WRITE    Enter confirm    Esc back    Ctrl+C close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:29-40 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -7042,9 +7190,9 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 === palette: a short panel gives the confirm line the view 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   + Idle 4              |    . digest x
-                         |
-                         |
+   BOTS  4               |    . digest x
+ ------------------------+
+   + IDLE  4             |
                          |
                          |
                          |
@@ -7066,10 +7214,13 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
  WRITE    Enter confirm    Esc back    Ctrl+C close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-40 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7106,9 +7257,9 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 === palette: a long bot id wraps in the confirm line 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa… ×
-                         │
-                         │
+   BOTS  4               │    ○ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa… ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -7130,10 +7281,13 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
  WRITE    Enter confirm    Esc back    Ctrl+C close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-76 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7170,9 +7324,9 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 === palette: a long bot id wraps in the confirm line 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa… ×
-                         │
-                         │
+   BOTS  4               │    ○ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa… ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -7194,9 +7348,11 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
  WRITE    Enter confirm    Esc back    Ctrl+C close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:29-76 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -7229,9 +7385,9 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 === palette: a long bot id wraps in the confirm line 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   + Idle 4              |    . aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... x
-                         |
-                         |
+   BOTS  4               |    . aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... x
+ ------------------------+
+   + IDLE  4             |
                          |
                          |
                          |
@@ -7253,10 +7409,13 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
  WRITE    Enter confirm    Esc back    Ctrl+C close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-76 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7312,9 +7471,9 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
 === palette: a confirm line the view cannot hold 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
-   ▸ Idle 4              │    ○ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa… ×
-                         │
-                         │
+   BOTS  4               │    ○ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa… ×
+ ────────────────────────┼
+   ▸ IDLE  4             │
                          │
                          │
                          │
@@ -7336,9 +7495,11 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
  WRITE    Enter confirm    Esc back    Ctrl+C close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:29-76 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
@@ -7371,9 +7532,9 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 === palette: a confirm line the view cannot hold 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
-   + Idle 4              |    . aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... x
-                         |
-                         |
+   BOTS  4               |    . aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... x
+ ------------------------+
+   + IDLE  4             |
                          |
                          |
                          |
@@ -7395,10 +7556,13 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
  WRITE    Enter confirm    Esc back    Ctrl+C close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-10 fg=DarkGray bg=Reset mod=NONE
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:29-76 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 4:5-8 fg=Reset bg=Reset mod=BOLD
+style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM

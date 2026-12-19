@@ -34,9 +34,27 @@ fn status_defining_a_new_bot() -> bots_tui::model::StatusPayload {
     status
 }
 
-/// The ruled dark page draws its full column from 60 columns, a quarter of the width between 25
-/// and 40 columns, its groups on the rows under the rule beneath the tab strip, and no title of
-/// its own because the brand already names the screen.
+#[test]
+fn panel_heading_names_selection_only_while_the_panel_holds_the_keys() {
+    use bots_tui::state::{ChatMode, Zone};
+
+    let mut state = landed(120, 40);
+    let heading = |state: &State| {
+        draw_frame(state, 120, 40, Options::default())[2]
+            .split('│')
+            .next()
+            .unwrap()
+            .trim()
+            .to_owned()
+    };
+    state.chat_view.mode = ChatMode::Typing;
+    assert_eq!(heading(&state), "BOTS  4");
+    state.chat_view.mode = ChatMode::Main;
+    state.zone = Zone::Panel;
+    assert_eq!(heading(&state), "BOTS  4   /   SELECT");
+}
+
+/// The ruled column takes a quarter of the width between 25 and 40 columns.
 #[test]
 fn from_100_columns_the_ruled_column_grows_with_the_width() {
     for (cols, width) in [(60u16, 25usize), (100, 25), (120, 30), (160, 40), (200, 40)] {
@@ -50,11 +68,11 @@ fn from_100_columns_the_ruled_column_grows_with_the_width() {
         assert_eq!(drawn[1], "\u{2500}".repeat(usize::from(cols)), "{cols}");
         let panel: String = drawn[2].chars().take(width).collect();
         assert!(
-            panel.contains("Needs you 2") && !panel.contains("Bots 4"),
+            panel.contains("BOTS  4") && drawn[4].contains("NEEDS YOU  2"),
             "{cols}: {drawn:#?}"
         );
         let edge: Vec<char> = drawn[3].chars().collect();
-        assert_eq!(edge[width], '\u{2502}', "{cols}: {drawn:#?}");
+        assert_eq!(edge[width], '┼', "{cols}: {drawn:#?}");
     }
 }
 
@@ -76,7 +94,7 @@ fn the_column_breakpoint_sits_between_59_and_60_columns() {
                 "{cols} columns lists {bot} once: {drawn:#?}"
             );
         }
-        for heading in ["Needs you 2", "Failed 1"] {
+        for heading in ["NEEDS YOU  2", "FAILED  1"] {
             assert_eq!(
                 text.matches(heading).count(),
                 1,
@@ -85,7 +103,7 @@ fn the_column_breakpoint_sits_between_59_and_60_columns() {
         }
         if cols == 60 {
             assert!(
-                !text.contains("Bots 4"),
+                text.matches("BOTS  4").count() == 1,
                 "{cols} columns repeats no panel title: {drawn:#?}"
             );
         }
@@ -107,15 +125,15 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
     };
     let folded = column_of(&state);
     assert!(
-        folded.iter().all(|row| !row.contains("Bots 5"))
-            && folded.iter().any(|row| row.contains("Needs you 2")),
+        folded.iter().filter(|row| row.contains("BOTS  5")).count() == 1
+            && folded.iter().any(|row| row.contains("NEEDS YOU  2")),
         "{folded:#?}"
     );
     let idle = folded
         .iter()
         .rposition(|row| row.trim_start().starts_with('\u{25b8}'))
         .expect("a folded group draws");
-    assert!(folded[idle].contains("Idle 1"), "{folded:#?}");
+    assert!(folded[idle].contains("IDLE  1"), "{folded:#?}");
 
     state.panel_open.push(bots_tui::state::Group::Done);
     state.panel_open.push(bots_tui::state::Group::Idle);

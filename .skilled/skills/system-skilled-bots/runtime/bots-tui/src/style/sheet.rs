@@ -8,6 +8,9 @@
 
 use super::look::*;
 
+/// The panel title rule meets the vertical divider here.
+pub const PANEL_JUNCTION: Glyph = glyph("┼", "+");
+
 pub const SHEET: Sheet = Sheet {
     // Inks: the named colours every role draws in.
     // The dark page keeps its chrome neutral and spends colour on state alone, as the Orca agent

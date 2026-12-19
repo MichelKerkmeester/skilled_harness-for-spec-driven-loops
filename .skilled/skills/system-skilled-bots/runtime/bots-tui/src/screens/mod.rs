@@ -400,10 +400,23 @@ fn draw_sidebar(frame: &mut Frame, column: Option<Rect>, state: &State, look: &L
     // The column stands open on the page, its own cells where a box once stood, behind one thin
     // rule at its right edge that sets it off from the pane beside it on every screen.
     divider(frame, pane, look);
-    // The groups start on the column's first row: the brand names the screen and each heading
-    // carries its own count, so no title stands above them. A shorter frame keeps the top rule
-    // bare, with the groups under it.
     let area = bot_panel::list_rect(pane, look.titles_rows());
+    let title = bot_panel::title(state, look);
+    let x = area.x + 1;
+    let width = area.width.saturating_sub(1);
+    if look.titles_rows() {
+        let caption = rule::caption_line(usize::from(width), &title, false, look);
+        frame.buffer_mut().set_line(x, pane.y, &caption, width);
+        let mut rule = look
+            .glyph(|glyphs| glyphs.rule)
+            .repeat(usize::from(pane.width.saturating_sub(1)));
+        rule.push_str(look.glyph(|_| crate::style::sheet::PANEL_JUNCTION));
+        frame
+            .buffer_mut()
+            .set_string(pane.x, pane.y + 1, rule, look.role(|roles| roles.pane_rule));
+    } else if area.y > pane.y {
+        rule::title_on_rule(frame, (x, pane.y), width, &title, false, look);
+    }
     // The panel groups every bot once and keeps the shown bot in view.
     let lines = bot_panel::lines(
         state,
@@ -685,7 +698,7 @@ mod tests {
                 let cell = |y: usize, x: usize| drawn[y].chars().nth(x);
                 let row: String = drawn[2].chars().take(right).collect();
                 assert!(
-                    row.contains("Idle 2") && !row.contains("Bots 2"),
+                    row.contains("BOTS  2") && drawn[4].contains("IDLE  2"),
                     "the heading on {screen:?}: {}",
                     drawn[2]
                 );
@@ -694,7 +707,7 @@ mod tests {
                 for y in 2..28 {
                     assert_eq!(
                         cell(y, right),
-                        Some('│'),
+                        Some(if y == 3 { '┼' } else { '│' }),
                         "the rule at row {y} on {screen:?}"
                     );
                     assert_ne!(

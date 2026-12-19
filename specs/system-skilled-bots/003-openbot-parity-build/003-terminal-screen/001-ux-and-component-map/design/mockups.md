@@ -75,21 +75,21 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ✓ archive ×
-    ? hello       2m ago │   ↻ no schedule · runs when you ask
+   BOTS  4               │    ✓ archive ×
+ ────────────────────────┼   ↻ no schedule · runs when you ask
+   NEEDS YOU  2          │
+    ? hello       2m ago │
       Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
                          │
-   Failed 1              │
-    × nightly-report 24s │
-      Failed · rerun wo… │
-                         │                archive · 4 bots ready
-   ▾ Done 1              │               ✓ Last run ended 1h ago
+   FAILED  1             │
+    × nightly-report 24s │                archive · 4 bots ready
+      Failed · rerun wo… │               ✓ Last run ended 1h ago
+                         │
+   ▾ DONE  1             │
   ❯ ✓ archive     1h ago │
       Done               │
-                         │
-                         │
                          │
                          │
                          │
@@ -104,21 +104,21 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ✓ archive ×
-    ? hello            2m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause
+   BOTS  4                    │    ✓ archive ×
+ ─────────────────────────────┼   ↻ no schedule · runs when you ask                                  e edit · p pause
+   NEEDS YOU  2               │
+    ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report      24s │
       Failed · rerun working  │
                               │
-   ▾ Done 1                   │
+   ▾ DONE  1                  │
   ❯ ✓ archive          1h ago │
       Done                    │
-                              │
-                              │
                               │
                               │
                               │                                 archive · 4 bots ready
@@ -151,19 +151,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                         status failed
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │
+   BOTS  4               │
+ ────────────────────────┼
+   NEEDS YOU  2          │
     ? hello       2m ago │
       Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
-                         │
-   Failed 1              │
-    × nightly-report 24s │                    No bot chosen.
-      Failed · rerun wo… │       Press Tab and pick one in the bots list.
-                         │
-   ▸ Done 1              │              Tab            bots panel
+                         │                    No bot chosen.
+   FAILED  1             │       Press Tab and pick one in the bots list.
+    × nightly-report 24s │
+      Failed · rerun wo… │              Tab            bots panel
                          │              ?              every key
-                         │              / Ctrl+P       commands
+   ▸ DONE  1             │              / Ctrl+P       commands
                          │
                          │
                          │
@@ -180,19 +180,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                                                                 status failed
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │
+   BOTS  4                    │
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
     ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report      24s │
       Failed · rerun working  │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │                                     No bot chosen.
@@ -227,19 +227,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼
+   NEEDS YOU  2          │
   ❯ ? hello       2m ago │
       Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
-                         │
-   Failed 1              │
-    × nightly-report 24s │   ┌─ DECISION  1 of 2 ───────────────────────────┐
-      Failed · rerun wo… │   │ hello asks                    Expires in 23h │
-                         │   │ Ship the release?                            │
-   ▸ Done 1              │   │                                              │
+                         │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+   FAILED  1             │   │ hello asks                    Expires in 23h │
+    × nightly-report 24s │   │ Ship the release?                            │
+      Failed · rerun wo… │   │                                              │
                          │   │   1  Approve once                            │
-                         │   │   2  Deny                                    │
+   ▸ DONE  1             │   │   2  Deny                                    │
                          │   │   3  Type an answer                          │
                          │   │                                              │
                          │   │ 1-3 picks a reply                            │
@@ -256,19 +256,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report      24s │
       Failed · rerun working  │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -303,19 +303,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼
+   NEEDS YOU  2          │
   ❯ ? hello       2m ago │
       Needs you · Ship … │
     ? digest      9m ago │
-      Needs you · Which… │
-                         │
-   Failed 1              │   ┌─ DECISION  1 of 2 ───────────────────────────┐
-    × nightly-report 24s │   │ hello asks                    Expires in 23h │
-      Failed · rerun wo… │   │ Ship the release?                            │
-                         │   │                                              │
-   ▸ Done 1              │   │   1  Approve once                            │
+      Needs you · Which… │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+                         │   │ hello asks                    Expires in 23h │
+   FAILED  1             │   │ Ship the release?                            │
+    × nightly-report 24s │   │                                              │
+      Failed · rerun wo… │   │   1  Approve once                            │
                          │   │   2  Deny                                    │
-                         │   │   3  Type an answer                          │
+   ▸ DONE  1             │   │   3  Type an answer                          │
                          │   │                                              │
                          │   │ Enter    Review answer                       │
                          │   │ > ship it after the freeze                   │
@@ -332,19 +332,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report      24s │
       Failed · rerun working  │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -379,19 +379,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼
+   NEEDS YOU  2          │
   ❯ ? hello       2m ago │
       Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
-                         │
-   Failed 1              │
-    × nightly-report 24s │   ┌─ DECISION ───────────────────────────────────┐
-      Failed · rerun wo… │   │ hello asks                    Expires in 23h │
-                         │   │ Ship the release?                            │
-   ▸ Done 1              │   │                                              │
+                         │   ┌─ DECISION ───────────────────────────────────┐
+   FAILED  1             │   │ hello asks                    Expires in 23h │
+    × nightly-report 24s │   │ Ship the release?                            │
+      Failed · rerun wo… │   │                                              │
                          │   │   1  Approve once                            │
-                         │   │   2  Deny                                    │
+   ▸ DONE  1             │   │   2  Deny                                    │
                          │   │   3  Type an answer                          │
                          │   │                                              │
                          │   │ Sending your answer to hello…                │
@@ -408,19 +408,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report      24s │
       Failed · rerun working  │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -455,19 +455,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-  ❯ ? hello       2m ago │   ↻ no schedule · runs when you ask
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼   ↻ no schedule · runs when you ask
+   NEEDS YOU  2          │
+  ❯ ? hello       2m ago │
       Needs you · Ship … │
-    ? digest      9m ago │
+    ? digest      9m ago │     ↑ 7 lines above · PgUp · what changed on main…
       Needs you · Which… │
-                         │     ↑ 7 lines above · PgUp · what changed on main…
-   Failed 1              │
-    × nightly-report 24s │   ┌─ DECISION  1 of 2 ───────────────────────────┐
-      Failed · rerun wo… │   │ hello asks                    Expires in 23h │
-                         │   │ Ship the release?                            │
-   ▸ Done 1              │   │                                              │
+                         │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+   FAILED  1             │   │ hello asks                    Expires in 23h │
+    × nightly-report 24s │   │ Ship the release?                            │
+      Failed · rerun wo… │   │                                              │
                          │   │ ❯ 1  Approve once                            │
-                         │   │   2  Deny                                    │
+   ▸ DONE  1             │   │   2  Deny                                    │
                          │   │   3  Type an answer                          │
                          │   │                                              │
                          │   │ bots: answer-not-approver                    │
@@ -484,19 +484,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
-  ❯ ? hello            2m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼   ↻ no schedule · runs when you ask                                  e edit · p pause
+   NEEDS YOU  2               │
+  ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report      24s │
       Failed · rerun working  │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -531,21 +531,21 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   1 need you
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 1           │    ✓ hello ×
+   BOTS  4               │    ✓ hello ×
+ ────────────────────────┼
+   NEEDS YOU  1          │
     ? digest      9m ago │
       Needs you · Which… │
                          │
-   Failed 1              │
+   FAILED  1             │
     × nightly-report 24s │
       Failed · rerun wo… │
-                         │
-   ▾ Done 2              │
-  ❯ ✓ hello       2m ago │   ┌─ DECISION ───────────────────────────────────┐
-      Done               │   │ hello asks                    Expires in 23h │
-    ✓ archive     1h ago │   │ Ship the release?                            │
+                         │   ┌─ DECISION ───────────────────────────────────┐
+   ▾ DONE  2             │   │ hello asks                    Expires in 23h │
+  ❯ ✓ hello       2m ago │   │ Ship the release?                            │
       Done               │   │                                              │
-                         │   │ none                                         │
-                         │   │                                              │
+    ✓ archive     1h ago │   │ none                                         │
+      Done               │   │                                              │
                          │   │ Answered elsewhere · Esc leaves the card     │
                          │   └──────────────────────────────────────────────┘
                          │
@@ -560,19 +560,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
-  ❯ ? hello            2m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼   ↻ no schedule · runs when you ask                                  e edit · p pause
+   NEEDS YOU  2               │
+  ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report      24s │
       Failed · rerun working  │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -607,19 +607,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼
+   NEEDS YOU  2          │
   ❯ ? hello       2m ago │
       Needs you · Ship … │
-    ? digest      9m ago │
-      Needs you · Which… │
-                         │   ┌─ DECISION  1 of 2 ───────────────────────────┐
-   Failed 1              │   │ hello asks                    Expires in 23h │
-    × nightly-report 24s │   │ Ship the release?                            │
-      Failed · rerun wo… │   │                                              │
-                         │   │   1  Approve once                            │
-   ▸ Done 1              │   │   2  Approve and stop asking for send from   │
+    ? digest      9m ago │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+      Needs you · Which… │   │ hello asks                    Expires in 23h │
+                         │   │ Ship the release?                            │
+   FAILED  1             │   │                                              │
+    × nightly-report 24s │   │   1  Approve once                            │
+      Failed · rerun wo… │   │   2  Approve and stop asking for send from   │
                          │   │      hello until 22:14                       │
-                         │   │   3  Deny                                    │
+   ▸ DONE  1             │   │   3  Deny                                    │
                          │   │   4  Type an answer                          │
                          │   │                                              │
                          │   │ 1-4 picks a reply                            │
@@ -636,19 +636,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report      24s │
       Failed · rerun working  │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -683,19 +683,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×   ? digest ×
+   BOTS  4               │    ? hello ×   ? digest ×
+ ────────────────────────┼
+   NEEDS YOU  2          │
     ? hello       2m ago │
       Needs you · Ship … │
   ❯ ? digest      9m ago │
-      Needs you · Which… │
-                         │
-   Failed 1              │   ┌─ QUESTION  2 of 2 ───────────────────────────┐
-    × nightly-report 24s │   │ digest asks                   Expires in 23h │
-      Failed · rerun wo… │   │ Which channel?                               │
-                         │   │                                              │
-   ▸ Done 1              │   │   1  email                                   │
+      Needs you · Which… │   ┌─ QUESTION  2 of 2 ───────────────────────────┐
+                         │   │ digest asks                   Expires in 23h │
+   FAILED  1             │   │ Which channel?                               │
+    × nightly-report 24s │   │                                              │
+      Failed · rerun wo… │   │   1  email                                   │
                          │   │   2  chat                                    │
-                         │   │   3  Deny                                    │
+   ▸ DONE  1             │   │   3  Deny                                    │
                          │   │   4  Type an answer                          │
                          │   │                                              │
                          │   │ 1-4 picks a reply                            │
@@ -712,19 +712,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×   ? digest ×
+   BOTS  4                    │    ? hello ×   ? digest ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
     ? hello            2m ago │
       Needs you · Ship the r… │
   ❯ ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report      24s │
       Failed · rerun working  │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -759,19 +759,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │
+   BOTS  4               │
+ ────────────────────────┼
+   NEEDS YOU  2          │
     ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │
-      Needs you · Which… │                    No bot chosen.
-                         │       Press Tab and pick one in the bots list.
-   Failed 1              │
-    × nightly-report 4m… │              Tab            bots panel
-      Failed · error · … │              ?              every key
-                         │              / Ctrl+P       commands
-   ▸ Done 1              │
+      Needs you · Ship … │                    No bot chosen.
+    ? digest      9m ago │       Press Tab and pick one in the bots list.
+      Needs you · Which… │
+                         │              Tab            bots panel
+   FAILED  1             │              ?              every key
+    × nightly-report 4m… │              / Ctrl+P       commands
+      Failed · error · … │
                          │
-                         │
+   ▸ DONE  1             │
                          │
                          │  ──────────────────────────────────────────────────
                          │  Commands                                    0 of 0
@@ -788,19 +788,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │
+   BOTS  4                    │
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
     ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report   4m ago │
       Failed · error · envir… │
                               │
-   ▸ Done 1                   │
-                              │
-                              │                                     No bot chosen.
+   ▸ DONE  1                  │                                     No bot chosen.
                               │                        Press Tab and pick one in the bots list.
                               │
                               │                                Tab            bots panel
@@ -849,21 +849,21 @@ Too small · Ctrl+D exit
 ```text
  BOTS    Alt+N Next question   1 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 1           │    ✓ hello ×
-    ? digest      9m ago │   ↻ no schedule · runs when you ask
+   BOTS  4               │    ✓ hello ×
+ ────────────────────────┼   ↻ no schedule · runs when you ask
+   NEEDS YOU  1          │
+    ? digest      9m ago │
       Needs you · Which… │
                          │
-   Failed 1              │
+   FAILED  1             │
     × nightly-report 24s │
       Failed · rerun wo… │
-                         │
-   ▾ Done 2              │
-  ❯ ✓ hello       2m ago │     what changed on main since yesterday?
-      Done · Ship the r… │     ada → hello · 11m ago
-    ✓ archive     1h ago │
-      Done               │   ● Three merges: the lint fix, the changelog and
-                         │     the CI cache bump.
-                         │     hello · 10m ago
+                         │     what changed on main since yesterday?
+   ▾ DONE  2             │     ada → hello · 11m ago
+  ❯ ✓ hello       2m ago │
+      Done · Ship the r… │   ● Three merges: the lint fix, the changelog and
+    ✓ archive     1h ago │     the CI cache bump.
+      Done               │     hello · 10m ago
                          │
                          │     ✓ Approved once for hello
                          │
@@ -878,21 +878,21 @@ Too small · Ctrl+D exit
 ```text
  BOTS    Alt+N Next question   1 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 1                │    ✓ hello ×
-    ? digest           9m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause
+   BOTS  4                    │    ✓ hello ×
+ ─────────────────────────────┼   ↻ no schedule · runs when you ask                                  e edit · p pause
+   NEEDS YOU  1               │
+    ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report      24s │
       Failed · rerun working  │
                               │
-   ▾ Done 2                   │
+   ▾ DONE  2                  │
   ❯ ✓ hello            2m ago │
       Done · Ship the releas… │
     ✓ archive          1h ago │
       Done                    │
-                              │
-                              │
                               │
                               │
                               │

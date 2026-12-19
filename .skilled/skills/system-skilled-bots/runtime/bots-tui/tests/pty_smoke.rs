@@ -523,7 +523,7 @@ fn wait_inbox_count(output: &Arc<Mutex<Vec<u8>>>, limit: Duration) -> Vec<String
         ROWS,
         "the bots panel's waiting count",
         limit,
-        |rows| rows.iter().any(|row| row.contains("Needs you")),
+        |rows| rows.iter().any(|row| row.contains("NEEDS YOU")),
     )
 }
 
@@ -1083,7 +1083,7 @@ fn piped_screen_steps(dir: &Path, stdout_on_pipe: bool, steps: &[(&[u8], &str)])
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
             .clone();
-        if find(&so_far, b"Needs you").is_some() {
+        if find(&so_far, b"NEEDS YOU").is_some() {
             break;
         }
         assert!(
@@ -1236,7 +1236,7 @@ fn suspend_the_job_and_continue_it(dir: &Path, line: &str, answer: bool) {
     // The status row's notice comes from the inbox read, so waiting for it on Activity proves the
     // first frame landed.
     leave_chat_start(&session.output, &mut session.keys, COLS, ROWS);
-    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
 
     let pressed = written(&session.output);
     press(&mut session.keys, &[0x1a]);
@@ -1259,7 +1259,7 @@ fn suspend_the_job_and_continue_it(dir: &Path, line: &str, answer: bool) {
     let redrawn = wait_frame_after(
         &session.output,
         continued,
-        "Needs you 2",
+        "NEEDS YOU  2",
         Duration::from_secs(10),
     );
     assert!(
@@ -1358,7 +1358,7 @@ fn answers_one_item_in_a_pseudo_terminal() {
     let mut keys = unsafe { File::from_raw_fd(master) };
 
     leave_chat_start(&output, &mut keys, COLS, ROWS);
-    wait_screen(&output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&output, "NEEDS YOU  2", Duration::from_secs(15));
     // Alt+N, sent as Esc then the letter, puts the waiting question in front of the reader as the
     // card, y picks the approval into review and the Enter that follows sends it once.
     press(&mut keys, b"\x1bn");
@@ -1442,7 +1442,7 @@ fn tabs_terminal_keys_and_close_click_reach_the_page() {
         ROWS,
         "the tab strip with archive open",
         limit,
-        |rows| show("archive \u{d7}")(rows) && show("Needs you 2")(rows),
+        |rows| show("archive \u{d7}")(rows) && show("NEEDS YOU  2")(rows),
     );
     active("archive as the open tab", &|bot| bot == Some("archive"));
 
@@ -1588,7 +1588,7 @@ fn ui_16_the_title_names_the_waiting_count_and_exit_restores_it() {
     );
     // The status row's notice counts the same rows the title does, so waiting for it proves the
     // inbox read landed and the title was written before the quit.
-    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     // The first press draws the exit hint, and the second one leaves.
     press(&mut session.keys, b"\x04");
     press(&mut session.keys, b"\x04");
@@ -1660,7 +1660,7 @@ fn tx_01_the_binary_posts_osc9_on_a_listed_terminal_when_a_refresh_raises_the_co
     // landed with one item held back. The Activity title also says `need you`, but it counts
     // activity rows rather than the held inbox read and carries no mark in front of its count.
     let held = open - 1;
-    let notice_text = format!("Needs you {held}");
+    let notice_text = format!("NEEDS YOU  {held}");
     wait_screen(&session.output, &notice_text, Duration::from_secs(15));
     let offset = written(&session.output);
     std::fs::write(dir.join(SHOWN_MARKER), b"").expect("the marker is written");
@@ -1777,7 +1777,7 @@ fn ui_32_an_orphaned_screen_keeps_running_after_ctrl_z() {
 
     // The status row's notice comes from the inbox read, so waiting for it proves the first
     // frame landed.
-    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     press(&mut session.keys, &[0x1a]);
     // The status row carries the screen's own word that it found no shell to stop to, so waiting
     // for it proves the press was handled before the process is inspected.
@@ -1825,7 +1825,7 @@ fn ui_19_ctrl_j_reaches_the_screen_as_its_own_key() {
 
     // The status row's notice comes from the inbox read, so waiting for it proves the first
     // frame landed and the status read named the bots the Chat tab picks from.
-    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     // The screen chose the first bot, archive, at start-up, so hello, the bot whose transcript the
     // fixture prints, is shown through its waiting question.
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
@@ -2211,7 +2211,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_LIMIT,
         |rows| {
             row_holds(rows, BAR_ROW, "Enter type")
-                && rows.iter().any(|row| row.contains("Needs you"))
+                && rows.iter().any(|row| row.contains("NEEDS YOU"))
         },
     );
     press(&mut session.keys, b"\t");
@@ -2509,7 +2509,7 @@ fn tx_11_shift_enter_adds_a_line_feed_and_exit_pops_the_flags() {
 
     // The same path to the draft as the Ctrl+J case: hello's page through its waiting question,
     // and Enter starts typing.
-    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
@@ -2608,7 +2608,7 @@ fn stdin_path(pid: u32) -> String {
 
 /// Moves the screen to the Chat composer on the `hello` bot and waits for it.
 fn open_hello_composer(session: &mut Screen) {
-    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
@@ -2656,7 +2656,7 @@ impl Drop for CaseDir {
 fn interposer_puts_a_pseudo_terminal_on_stdin() {
     let dir = case_dir("interposer-stdin");
     let session = start_screen_env(&dir, COLS, ROWS, &[], &pinned_envs(), write_shim);
-    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     let pid = session.running.child.id();
     let real = controlling_tty(pid);
     let stdin = stdin_path(pid);
@@ -2671,7 +2671,7 @@ fn interposer_puts_a_pseudo_terminal_on_stdin() {
     drop(quit_and_read(session));
 
     let plain = start_screen_env(&dir, COLS, ROWS, &[], &[], write_shim);
-    wait_screen(&plain.output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&plain.output, "NEEDS YOU  2", Duration::from_secs(15));
     let pid = plain.running.child.id();
     let stdin = stdin_path(pid);
     assert!(
@@ -2861,7 +2861,7 @@ fn interposer_hands_the_real_terminal_to_the_editor() {
 fn interposer_passes_a_resize_at_the_new_size() {
     let dir = case_dir("interposer-resize");
     let session = start_screen_env(&dir, COLS, ROWS, &[], &pinned_envs(), write_shim);
-    let rows = wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
+    let rows = wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     let bar = rows[ROWS - 1].trim().to_string();
     assert!(!bar.is_empty(), "the 80 by 24 frame drew no status bar");
     let word = bar
@@ -2894,7 +2894,7 @@ fn tx_10_a_pasted_run_with_a_return_lands_in_the_draft_and_sends_nothing() {
     let mut session = start_screen(&dir);
 
     // The same path to the Chat draft as the Shift+Enter case.
-    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
@@ -2976,7 +2976,7 @@ fn tx_26_mouse_capture_by_default_off_under_no_mouse_and_the_wheel_moves_a_row()
     // The menu names the picked row's place on its title line, `<n> of <count>`, which this byte
     // reader sees in any look, so the case reads that number rather than the row's band.
     let mut session = start_screen_with(&dir, COLS, ROWS, &[]);
-    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     let position = |rows: &[String]| -> Option<usize> {
         let title = rows.iter().find(|row| row.contains("Commands"))?;
         let before = title.split(" of ").next()?;
@@ -3030,7 +3030,7 @@ fn tx_26_mouse_capture_by_default_off_under_no_mouse_and_the_wheel_moves_a_row()
     let plain_dir = dir.join("plain");
     std::fs::create_dir_all(&plain_dir).expect("the second temp folder is created");
     let plain = start_screen_with(&plain_dir, COLS, ROWS, &["--no-mouse"]);
-    wait_screen(&plain.output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&plain.output, "NEEDS YOU  2", Duration::from_secs(15));
     let bytes = quit_and_read(plain);
     assert_eq!(
         count(&bytes, b"\x1b[?1000h"),
@@ -3049,7 +3049,7 @@ Three merges: the lint fix, the changelog and the CI cache bump.\n";
 /// message box the screen opens on, show hello's page through its waiting question and leave the
 /// card, then open the menu, type the command and run it.
 const PRINT_STEPS: &[(&[u8], &str)] = &[
-    (b"", "Needs you 2"),
+    (b"", "NEEDS YOU  2"),
     (b"\x1b", "Enter to type"),
     (b"\x1bn", "Ship the release?"),
     (b"\x1b", "Enter type"),
@@ -3139,7 +3139,7 @@ fn tx_06_a_line_queued_during_a_held_send_goes_out_after_it() {
     let starts = dir.join("starts.log");
 
     let mut session = start_screen_env(&dir, COLS, ROWS, &[], &[], write_holding_shim);
-    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
@@ -3276,7 +3276,7 @@ fn tx_15_ctrl_g_edits_the_draft_in_editor_and_leaves_no_file() {
     }
     assert!(!stale.exists(), "the start left the dead screen's draft");
 
-    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
@@ -3376,7 +3376,7 @@ fn tx_15_a_ctrl_c_in_the_editor_leaves_the_screen_up() {
         ("VISUAL", ""),
     ];
     let mut session = start_screen_env(&dir, COLS, ROWS, &[], &envs, write_shim);
-    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
@@ -3426,7 +3426,7 @@ fn dl_03_each_frame_sits_in_a_sync_bracket() {
         ROWS,
         "the first frame with its header line drawn",
         Duration::from_secs(15),
-        |rows| holds(rows, "Needs you 2") && holds(rows, "archive \u{d7}"),
+        |rows| holds(rows, "NEEDS YOU  2") && holds(rows, "archive \u{d7}"),
     );
     // Tab moves the keys to the bots panel and draws a frame of its own, so the run holds a second
     // pair after the pairs the start wrote.
@@ -3497,7 +3497,7 @@ fn dl_03_each_frame_sits_in_a_sync_bracket() {
     // The open is written before the frame it holds, so the first label the frame draws comes
     // after the first open.
     let first_open = find(&bytes, open).expect("the terminal wrote a frame");
-    let first_label = find(&bytes, b"Needs you").expect("the first frame drew the bots panel");
+    let first_label = find(&bytes, b"NEEDS YOU").expect("the first frame drew the bots panel");
     assert!(
         first_open < first_label,
         "the first open came at {first_open}, after the frame's own text at {first_label}"
@@ -3540,7 +3540,7 @@ fn a_quiet_minute_starts_few_cli_calls() {
         &stop,
         Duration::from_secs(120),
     );
-    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
+    wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     let log = dir.join("argv.log");
     let calls = || {
         std::fs::read_to_string(&log)

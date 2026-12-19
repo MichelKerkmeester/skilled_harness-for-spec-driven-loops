@@ -635,7 +635,11 @@ fn deduped_chrome_at_every_size_and_tier() {
                 assert!(!page.contains("Needs you \u{b7}"), "{at}: {row}");
                 assert!(!page.contains("hello  Needs you"), "{at}: {row}");
                 assert!(!row.contains("\u{2500} hello \u{2500}"), "{at}: {row}");
-                assert!(!row.contains("Bots 4"), "{at}: {row}");
+                assert_eq!(
+                    row.contains("BOTS  4"),
+                    index == if rows >= 24 { 2 } else { 1 },
+                    "{at}: {row}"
+                );
             }
             let schedules = drawn
                 .iter()

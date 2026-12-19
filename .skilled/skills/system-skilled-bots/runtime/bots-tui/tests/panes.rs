@@ -881,7 +881,7 @@ fn tx_08_a_finished_run_is_named_for_five_seconds() {
         "the name is gone five seconds on: {drawn:#?}"
     );
     assert!(
-        drawn.iter().any(|row| row.contains("Working 1")),
+        drawn.iter().any(|row| row.contains("WORKING  1")),
         "the panel names the working bot again: {drawn:#?}"
     );
 

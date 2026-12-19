@@ -157,7 +157,7 @@ fn vr_14_sidebar_draws_from_60_columns_and_takes_no_key() {
     );
     let drawn = draw_frame(&narrow, below, 40, boxed());
     assert!(
-        drawn[TITLE].trim() == format!("Bots {bots}"),
+        drawn[TITLE].trim() == format!("BOTS  {bots}"),
         "{below} columns does not name the stacked bots: {:?}",
         drawn[TITLE]
     );
@@ -168,22 +168,21 @@ fn vr_14_sidebar_draws_from_60_columns_and_takes_no_key() {
         );
     }
 
-    // From that width the column draws its groups on its first rows and its divider on every
-    // body row, with no title of its own repeating the brand.
+    // The title rule meets the divider above the groups.
     for cols in [RULED_SIDEBAR_FROM, 140] {
         let state = frame_state("Page, every read landed", cols, 40);
         assert!(state.sidebar(), "{cols} columns draws the column of bots");
         let divider = usize::from(state.column_width());
         let drawn = draw_frame(&state, cols, 40, boxed());
         assert!(
-            drawn[TITLE].contains("Needs you 2") && !drawn[TITLE].contains("Bots 4"),
-            "the column at {cols} columns draws its groups without a panel title: {:?}",
+            drawn[TITLE + 2].contains("NEEDS YOU  2") && drawn[TITLE].contains("BOTS  4"),
+            "the column at {cols} columns draws its groups below the panel title: {:?}",
             drawn[TITLE]
         );
         for (y, row) in body_rows(&drawn, LAST_WIDE) {
             assert_eq!(
                 row.chars().nth(divider),
-                Some(BAR),
+                Some(if y == FIRST { '┼' } else { BAR }),
                 "the divider of row {y} at {cols} columns: {row:?}"
             );
         }
@@ -204,7 +203,7 @@ fn vr_14_sidebar_draws_from_60_columns_and_takes_no_key() {
     assert!(!bare.sidebar(), "a status read with no bot draws no column");
     let drawn = draw_frame(&bare, 140, 40, boxed());
     assert!(
-        !drawn[TITLE].contains(" Bots "),
+        !drawn[TITLE].contains(" BOTS "),
         "a status read with no bot draws the count: {:?}",
         drawn[TITLE]
     );

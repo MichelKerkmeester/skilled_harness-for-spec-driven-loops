@@ -283,10 +283,17 @@ fn news_mark(look: &Look, news: &News) -> Option<Span<'static>> {
 
 /// The column's title for its pane's top rule: how many bots it lists.
 pub fn title(state: &State, look: &Look) -> Line<'static> {
-    Line::styled(
-        format!("Bots {}", bot_rows(state).len()),
-        look.role(|roles| roles.pane_title),
-    )
+    Line::from(vec![
+        Span::styled(
+            "BOTS",
+            look.role(|roles| roles.pane_title)
+                .patch(look.role(|roles| roles.row_band)),
+        ),
+        Span::styled(
+            format!("  {}", bot_rows(state).len()),
+            look.role(|roles| roles.row_meta),
+        ),
+    ])
 }
 
 /// A bot's first line: the mark, the tile, the name and, while the newest line speaks about now,

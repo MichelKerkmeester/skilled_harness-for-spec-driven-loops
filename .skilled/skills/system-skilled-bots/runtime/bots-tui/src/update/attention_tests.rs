@@ -244,7 +244,7 @@ fn a_click_or_alt_j_k_selects_a_bot() {
     let mut state = desk();
     // The column draws the count, a blank, then three rows per bot: beta, gamma, alpha.
     let body = crate::layout::frame::bands(ratatui::layout::Rect::new(0, 0, 140, 40)).body;
-    let gamma_row = body.y + 2 + 3;
+    let gamma_row = body.y + 2 + 2 + 3;
     update(
         &mut state,
         Msg::Click {

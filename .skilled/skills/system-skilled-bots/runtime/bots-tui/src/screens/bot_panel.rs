@@ -16,7 +16,7 @@
 use ratatui::text::{Line, Span};
 
 use crate::components::clip_spans;
-use crate::components::group_heading::{self, Fold};
+use crate::components::group_heading;
 use crate::components::sidebar;
 use crate::model::StatusRow;
 use crate::state::{bots_by_attention, group_of, panel_bots, shown_bot, Group, State};
@@ -191,22 +191,15 @@ pub fn entries(state: &State, rows: usize) -> Vec<Entry> {
     }
 }
 
-/// The rows the panel's list draws in, inside the column's pane: from the pane's first row on a
-/// titled frame, where no title stands above the groups since the brand names the screen and the
-/// headings carry the counts, and under the pane's top rule on a shorter frame. The draw and the
-/// click read this one rectangle.
+/// Drawing and hit testing share the rows below the panel title and its rule.
 pub fn list_rect(pane: ratatui::layout::Rect, titled: bool) -> ratatui::layout::Rect {
     let mut inset = crate::layout::pane::inset(pane);
     // Reserve the inner margin for the marker without moving the group headings or ages.
     inset.x -= 1;
     inset.width += 1;
     if titled && pane.height >= crate::layout::pane::RULED_FROM_ROWS {
-        return ratatui::layout::Rect::new(
-            inset.x,
-            pane.y,
-            inset.width,
-            inset.height.saturating_add(1),
-        );
+        inset.y += 1;
+        inset.height = inset.height.saturating_sub(1);
     }
     inset
 }
@@ -276,6 +269,14 @@ pub fn strip_lines(state: &State, look: &Look, width: usize, hint: bool) -> Vec<
 /// on, marked stale while the board read failed, because its groups may then be out of date.
 pub fn title(state: &State, look: &Look) -> Line<'static> {
     let mut line = sidebar::title(state, look);
+    if crate::state::context_stack(state).first() == Some(&crate::keys::Context::Panel) {
+        line.spans
+            .push(Span::styled("   /   ", look.role(|roles| roles.pane_rule)));
+        line.spans.push(Span::styled(
+            "SELECT",
+            look.role(|roles| roles.pane_title_focus),
+        ));
+    }
     if let Some(filter) = state.panel_filter {
         let separator = look.glyph(|glyphs| glyphs.separator);
         let hidden = bots_by_attention(state).len() - panel_bots(state).len();
@@ -315,16 +316,9 @@ pub fn lines(state: &State, look: &Look, width: usize, rows: usize) -> Vec<Line<
     let row_of = |id: &str| bots.iter().copied().find(|row| row.bot_id == id);
     let width = width.saturating_sub(1);
     let draw = |entry| match entry {
-        Entry::Heading { group, count, .. } if !group.quiet() => {
-            group_heading::line(group.title(), count, width, look)
+        Entry::Heading { group, count, open } => {
+            group_heading::panel_line(group, count, open, width, look)
         }
-        Entry::Heading { group, count, open } => group_heading::fold_line(
-            group.title(),
-            count,
-            if open { Fold::Open } else { Fold::Closed },
-            width,
-            look,
-        ),
         Entry::Name(id) => match row_of(&id) {
             Some(row) => {
                 let marked = shown == Some(id.as_str());

@@ -91,11 +91,11 @@ fn panel_draws_a_failed_bot_that_asks_once_in_needs_you() {
             !text.is_empty() && !row.starts_with("  ")
         })
         .expect("a heading stands above the bot");
-    assert!(heading.trim_start().starts_with("Needs you"), "{rows:#?}");
+    assert!(heading.trim_start().starts_with("NEEDS YOU"), "{rows:#?}");
     assert!(
         !rows
             .iter()
-            .any(|row| row.trim_start().starts_with("Failed")),
+            .any(|row| row.trim_start().starts_with("FAILED")),
         "{rows:#?}"
     );
     assert!(rows[at + 1].contains("Needs you"), "{rows:#?}");
@@ -261,7 +261,7 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     let rows = panel_rows(&cells(&state, &colour));
     let done = rows
         .iter()
-        .position(|row| row.trim_start().starts_with("\u{25b8} Done"))
+        .position(|row| row.trim_start().starts_with("\u{25b8} DONE"))
         .expect("the Done group draws folded");
     update(
         &mut state,
@@ -275,7 +275,7 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     let rows = panel_rows(&cells(&state, &colour));
     assert!(
         rows.iter()
-            .any(|row| row.trim_start().starts_with("\u{25be} Done")),
+            .any(|row| row.trim_start().starts_with("\u{25be} DONE")),
         "{rows:#?}"
     );
 

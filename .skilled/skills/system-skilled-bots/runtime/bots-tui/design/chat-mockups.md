@@ -103,19 +103,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼
+   NEEDS YOU  2          │
   ❯ ? hello       2m ago │
       Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
                          │
-   Failed 1              │
-    × nightly-report 4m… │
-      Failed · error · … │                 hello · 4 bots ready
-                         │              Loading the conversation.
-   ▸ Done 1              │
+   FAILED  1             │                 hello · 4 bots ready
+    × nightly-report 4m… │              Loading the conversation.
+      Failed · error · … │
                          │
-                         │
+   ▸ DONE  1             │
                          │
                          │
                          │
@@ -132,19 +132,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report   4m ago │
       Failed · error · envir… │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -179,19 +179,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼
+   NEEDS YOU  2          │
   ❯ ? hello       2m ago │
       Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
                          │
-   Failed 1              │
+   FAILED  1             │
     × nightly-report 4m… │
       Failed · error · … │
                          │
-   ▸ Done 1              │
-                         │
-                         │
+   ▸ DONE  1             │
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -208,19 +208,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report   4m ago │
       Failed · error · envir… │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -255,19 +255,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼
+   NEEDS YOU  2          │
   ❯ ? hello       2m ago │
       Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
-                         │
-   Failed 1              │
-    × nightly-report 4m… │     what changed on main since yesterday?
-      Failed · error · … │     ada → hello · 11m ago
-                         │
-   ▸ Done 1              │   ● Three merges: the lint fix, the changelog and
+                         │     what changed on main since yesterday?
+   FAILED  1             │     ada → hello · 11m ago
+    × nightly-report 4m… │
+      Failed · error · … │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
-                         │     hello · 10m ago
+   ▸ DONE  1             │     hello · 10m ago
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -284,19 +284,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report   4m ago │
       Failed · error · envir… │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -331,19 +331,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼
+   NEEDS YOU  2          │
   ❯ ? hello       2m ago │
       Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
-                         │
-   Failed 1              │
-    × nightly-report 4m… │     what changed on main since yesterday?
-      Failed · error · … │     ada → hello · 11m ago
-                         │
-   ▸ Done 1              │   ● Three merges: the lint fix, the changelog and
+                         │     what changed on main since yesterday?
+   FAILED  1             │     ada → hello · 11m ago
+    × nightly-report 4m… │
+      Failed · error · … │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
-                         │     hello · 10m ago
+   ▸ DONE  1             │     hello · 10m ago
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -360,19 +360,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report   4m ago │
       Failed · error · envir… │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -407,19 +407,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-  ❯ ? hello       2m ago │
-      Needs you · Ship … │     what changed on main since yesterday?
-    ? digest      9m ago │     ada → hello · 11m ago
-      Needs you · Which… │
-                         │   ● Three merges: the lint fix, the changelog and
-   Failed 1              │     the CI cache bump.
-    × nightly-report 4m… │     hello · 10m ago
-      Failed · error · … │
-                         │     is the release ready?
-   ▸ Done 1              │     ada → hello · 2m ago
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼
+   NEEDS YOU  2          │     what changed on main since yesterday?
+  ❯ ? hello       2m ago │     ada → hello · 11m ago
+      Needs you · Ship … │
+    ? digest      9m ago │   ● Three merges: the lint fix, the changelog and
+      Needs you · Which… │     the CI cache bump.
+                         │     hello · 10m ago
+   FAILED  1             │
+    × nightly-report 4m… │     is the release ready?
+      Failed · error · … │     ada → hello · 2m ago
                          │
-                         │   ? hello asks · Decision         Expires in 23h
+   ▸ DONE  1             │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
@@ -436,19 +436,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report   4m ago │
       Failed · error · envir… │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -483,19 +483,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-  ❯ ? hello       2m ago │     what changed on main since yesterday?
-      Needs you · Ship … │     ada → hello · 11m ago
-    ? digest      9m ago │
-      Needs you · Which… │   ● Three merges: the lint fix, the changelog and
-                         │     the CI cache bump.
-   Failed 1              │     hello · 10m ago
-    × nightly-report 4m… │
-      Failed · error · … │     is the release ready?
-                         │     ada → hello · 2m ago
-   ▸ Done 1              │
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼     what changed on main since yesterday?
+   NEEDS YOU  2          │     ada → hello · 11m ago
+  ❯ ? hello       2m ago │
+      Needs you · Ship … │   ● Three merges: the lint fix, the changelog and
+    ? digest      9m ago │     the CI cache bump.
+      Needs you · Which… │     hello · 10m ago
+                         │
+   FAILED  1             │     is the release ready?
+    × nightly-report 4m… │     ada → hello · 2m ago
+      Failed · error · … │
                          │   ● Yes. CI is green and the changelog is merged.
-                         │     hello · now
+   ▸ DONE  1             │     hello · now
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -512,19 +512,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report   4m ago │
       Failed · error · envir… │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -559,19 +559,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼
+   NEEDS YOU  2          │
   ❯ ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │
-      Needs you · Which… │     what changed on main since yesterday?
-                         │     ada → hello · 11m ago
-   Failed 1              │
-    × nightly-report 4m… │   ● Three merges: the lint fix, the changelog and
-      Failed · error · … │     the CI cache bump.
-                         │     hello · 10m ago
-   ▸ Done 1              │
+      Needs you · Ship … │     what changed on main since yesterday?
+    ? digest      9m ago │     ada → hello · 11m ago
+      Needs you · Which… │
+                         │   ● Three merges: the lint fix, the changelog and
+   FAILED  1             │     the CI cache bump.
+    × nightly-report 4m… │     hello · 10m ago
+      Failed · error · … │
                          │     is the release ready?
-                         │     ada → hello · 2m ago
+   ▸ DONE  1             │     ada → hello · 2m ago
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -588,19 +588,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report   4m ago │
       Failed · error · envir… │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -635,19 +635,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-  ❯ ? hello       2m ago │     ↑ 3 lines above · PgUp · what changed on main…
-      Needs you · Ship … │
-    ? digest      9m ago │   ● Three merges: the lint fix, the changelog and
-      Needs you · Which… │     the CI cache bump.
-                         │     hello · 10m ago
-   Failed 1              │
-    × nightly-report 4m… │     is the release ready?
-      Failed · error · … │     ada → hello · 2m ago
-                         │
-   ▸ Done 1              │   × failed: executor exited 1
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼     ↑ 3 lines above · PgUp · what changed on main…
+   NEEDS YOU  2          │
+  ❯ ? hello       2m ago │   ● Three merges: the lint fix, the changelog and
+      Needs you · Ship … │     the CI cache bump.
+    ? digest      9m ago │     hello · 10m ago
+      Needs you · Which… │
+                         │     is the release ready?
+   FAILED  1             │     ada → hello · 2m ago
+    × nightly-report 4m… │
+      Failed · error · … │   × failed: executor exited 1
                          │     hello · 1m ago
-                         │
+   ▸ DONE  1             │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
@@ -664,19 +664,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report   4m ago │
       Failed · error · envir… │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -711,19 +711,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-  ❯ ? hello       2m ago │     ↑ 3 lines above · PgUp · what changed on main…
-      Needs you · Ship … │
-    ? digest      9m ago │   ● Three merges: the lint fix, the changelog and
-      Needs you · Which… │     the CI cache bump.
-                         │     hello · 10m ago
-   Failed 1              │
-    × nightly-report 4m… │     where is the release token kept?
-      Failed · error · … │     ada → hello · 1m ago
-                         │
-   ▸ Done 1              │   ● It is [redacted: release-token], kept in the
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼     ↑ 3 lines above · PgUp · what changed on main…
+   NEEDS YOU  2          │
+  ❯ ? hello       2m ago │   ● Three merges: the lint fix, the changelog and
+      Needs you · Ship … │     the CI cache bump.
+    ? digest      9m ago │     hello · 10m ago
+      Needs you · Which… │
+                         │     where is the release token kept?
+   FAILED  1             │     ada → hello · 1m ago
+    × nightly-report 4m… │
+      Failed · error · … │   ● It is [redacted: release-token], kept in the
                          │     vault.
-                         │     hello · now
+   ▸ DONE  1             │     hello · now
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -740,19 +740,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report   4m ago │
       Failed · error · envir… │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -787,19 +787,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼
+   NEEDS YOU  2          │
   ❯ ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │
-      Needs you · Which… │     what changed on main since yesterday?
-                         │     ada → hello · 11m ago
-   Failed 1              │
-    × nightly-report 4m… │   ● Three merges: the lint fix, the changelog and
-      Failed · error · … │     the CI cache bump.
-                         │     hello · 10m ago
-   ▸ Done 1              │
+      Needs you · Ship … │     what changed on main since yesterday?
+    ? digest      9m ago │     ada → hello · 11m ago
+      Needs you · Which… │
+                         │   ● Three merges: the lint fix, the changelog and
+   FAILED  1             │     the CI cache bump.
+    × nightly-report 4m… │     hello · 10m ago
+      Failed · error · … │
                          │     is the release ready?
-                         │     ada → hello · 2m ago · no reply yet
+   ▸ DONE  1             │     ada → hello · 2m ago · no reply yet
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -816,19 +816,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report   4m ago │
       Failed · error · envir… │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -863,19 +863,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 2m ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼
+   NEEDS YOU  2          │
   ❯ ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │
-      Needs you · Which… │     what changed on main since yesterday?
-                         │     ada → hello · 11m ago
-   Failed 1              │
-    × nightly-report 4m… │   ● Three merges: the lint fix, the changelog and
-      Failed · error · … │     the CI cache bump.
-                         │     hello · 10m ago
-   ▸ Done 1              │
+      Needs you · Ship … │     what changed on main since yesterday?
+    ? digest      9m ago │     ada → hello · 11m ago
+      Needs you · Which… │
+                         │   ● Three merges: the lint fix, the changelog and
+   FAILED  1             │     the CI cache bump.
+    × nightly-report 4m… │     hello · 10m ago
+      Failed · error · … │
                          │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
+   ▸ DONE  1             │     Ship the release?
                          │     approve once · deny
                          │
                          │     Messages from the last successful read stay o…
@@ -892,19 +892,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 2m ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report   4m ago │
       Failed · error · envir… │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │
                               │
@@ -939,19 +939,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
+   BOTS  4               │    ? hello ×
+ ────────────────────────┼
+   NEEDS YOU  2          │
   ❯ ? hello       2m ago │
       Needs you · Ship … │
     ? digest      9m ago │
-      Needs you · Which… │
-                         │
-   Failed 1              │                 Could not load hello
-    × nightly-report 4m… │   bots: chat --transcript --json exited 1: conver…
-      Failed · error · … │            r Retry · d Technical details
-                         │
-   ▸ Done 1              │              Tab            bots panel
+      Needs you · Which… │                 Could not load hello
+                         │   bots: chat --transcript --json exited 1: conver…
+   FAILED  1             │            r Retry · d Technical details
+    × nightly-report 4m… │
+      Failed · error · … │              Tab            bots panel
                          │              ?              every key
-                         │              / Ctrl+P       commands
+   ▸ DONE  1             │              / Ctrl+P       commands
                          │
                          │
                          │
@@ -968,19 +968,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
+   BOTS  4                    │    ? hello ×
+ ─────────────────────────────┼
+   NEEDS YOU  2               │
   ❯ ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
-   Failed 1                   │
+   FAILED  1                  │
     × nightly-report   4m ago │
       Failed · error · envir… │
                               │
-   ▸ Done 1                   │
-                              │
-                              │
+   ▸ DONE  1                  │
                               │
                               │                                  Could not load hello
                               │          bots: chat --transcript --json exited 1: conversation file unreadable
