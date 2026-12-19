@@ -54,6 +54,14 @@ const cases = {
     ['mockup 1 draws nightly-report in full', () => has(1, 'nightly-report') && !has(1, 'nightly-rep…')],
     ['mockup 3 draws nightly-report in full', () => !has(3, 'nightly-rep…')],
   ],
+  'indents': [
+    ['mockup 1 panel heading starts at column 1', () => Array.from(frame(1)[row(1, 'BOTS  4')]).join('').indexOf('BOTS  4') === 1],
+    ['mockup 1 panel row glyph starts at column 2', () => Array.from(frame(1)[row(1, '? hello')]).indexOf('?') === 2],
+    ['mockup 1 page text starts at column 32', () => Array.from(frame(1)[row(1, 'Schedule ')]).join('').indexOf('Schedule ') === 32],
+    ['mockup 1 schedule row keeps its edit and pause keys', () => has(1, 'e Edit  p Pause')],
+    ['mockup 2 draft notice is whole', () => has(2, 'Close the question to resume writing.')],
+    ['mockup 3 preview title starts at column 32', () => Array.from(frame(3)[row(3, 'PREVIEW ')]).join('').indexOf('PREVIEW ') === 32],
+  ],
   'date-forms': [
     ['mockup 1 schedule reads Next Mon 09:00', () => has(1, 'Next Mon 09:00')],
     ['mockup 3 next run reads Tomorrow 02:00 UTC', () => has(3, 'Tomorrow 02:00 UTC')],
