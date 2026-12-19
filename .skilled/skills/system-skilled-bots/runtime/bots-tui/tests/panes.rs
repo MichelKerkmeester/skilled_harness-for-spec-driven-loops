@@ -168,7 +168,7 @@ fn io_32_f113_no_frame_part_hides_between_24_by_8_and_80_by_24() {
             let state = base(cols, rows);
             let drawn = draw_frame(&state, cols, rows, Options::default());
             assert!(
-                drawn[0].starts_with(" bots"),
+                drawn[0].starts_with(" BOTS"),
                 "the header line hides its brand at {size} on the {tab:?} tab: {:?}",
                 drawn[0]
             );
@@ -196,7 +196,7 @@ fn io_32_f113_no_frame_part_hides_between_24_by_8_and_80_by_24() {
         );
         if bar.ends_with("status failed") {
             assert!(
-                bar.starts_with(" bots"),
+                bar.starts_with(" BOTS"),
                 "the bar drops the brand beside the flag at {size}: {bar:?}"
             );
         }
@@ -484,10 +484,10 @@ fn vr_03_the_header_line_stands_on_the_page() {
     };
     let cells = drawn_cells(&state, 140, 40, &colour);
     let top = row_at(&cells, 0, 140);
-    assert!(top.starts_with(" bots"), "{top:?}");
+    assert!(top.starts_with(" BOTS"), "{top:?}");
     assert!(
-        !top.contains("need you") && !top.contains("working") && !top.contains("failed"),
-        "the header repeats no count: {top:?}"
+        top.contains("2 need you") && !top.contains("working") && !top.contains("failed"),
+        "the header counts only waiting bots: {top:?}"
     );
     for x in 1..5 {
         assert!(

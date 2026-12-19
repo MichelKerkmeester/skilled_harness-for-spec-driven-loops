@@ -302,7 +302,7 @@ fn worker_reads_go_on_while_a_send_is_out() {
     let bar = &draw_frame(&app.state, 80, 24)[0];
     // The header line names the brand and the landed read's age, with no counts repeated.
     assert!(
-        bar.starts_with(" bots") && bar.trim_end().ends_with("read 0s ago"),
+        bar.starts_with(" BOTS") && bar.trim_end().ends_with("Updated 0s ago"),
         "the bar does not name the landed read: {bar}"
     );
 
@@ -320,7 +320,7 @@ fn worker_reads_go_on_while_a_send_is_out() {
     );
     let bar = &draw_frame(&app.state, 80, 24)[0];
     assert!(
-        bar.starts_with(" bots") && bar.trim_end().ends_with("read 0s ago"),
+        bar.starts_with(" BOTS") && bar.trim_end().ends_with("Updated 0s ago"),
         "the bar drops the newest read's age: {bar}"
     );
 

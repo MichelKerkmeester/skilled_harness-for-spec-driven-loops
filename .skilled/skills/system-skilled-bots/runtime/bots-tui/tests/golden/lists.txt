@@ -1,6 +1,6 @@
 # Whole-cell golden of bots-ui. Rewrite it with BOTS_GOLDEN_WRITE=1, never by hand.
 === Page, every read landed 80x24 color
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │
     ? hello       2m ago │
@@ -25,6 +25,8 @@
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -71,7 +73,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, every read landed 120x40 color
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │
     ? hello            2m ago │
@@ -112,6 +114,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -174,7 +178,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, every read landed 24x8 color
- bots
+ BOTS    2 need you
 ────────────────────────
 
          ? help
@@ -183,13 +187,14 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────
  WRITE    Enter type
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-18 fg=Red bg=Reset mod=BOLD
 style 1:0-23 fg=DarkGray bg=Reset mod=DIM
 style 6:0-23 fg=DarkGray bg=Reset mod=DIM
 style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, every read landed 80x24 mono
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │
     ? hello       2m ago │
@@ -214,6 +219,8 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 3:4-4 fg=Reset bg=Reset mod=BOLD
@@ -245,7 +252,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, every read landed 80x24 ascii
- bots
+ BOTS    Alt+N Next question   2 need you
 --------------------------------------------------------------------------------
    Needs you 2           |
     ! hello       2m ago |
@@ -270,6 +277,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 --------------------------------------------------------------------------------
  WRITE    Enter type    Tab bots    ^v scroll    / commands    ? help
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -316,7 +325,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, every read landed 120x40 mono
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │
     ? hello            2m ago │
@@ -357,6 +366,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=Reset bg=Reset mod=DIM
 style 2:30-30 fg=Reset bg=Reset mod=DIM
 style 3:4-4 fg=Reset bg=Reset mod=BOLD
@@ -404,7 +415,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, every read landed 120x40 ascii
- bots
+ BOTS    Alt+N Next question   2 need you
 ------------------------------------------------------------------------------------------------------------------------
    Needs you 2                |
     ! hello            2m ago |
@@ -445,6 +456,8 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
 ------------------------------------------------------------------------------------------------------------------------
  WRITE    Enter type    Tab bots    ^v scroll    / commands    ? help
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -507,7 +520,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, only the inbox read 80x24 color
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │
     ? hello       2m ago │
@@ -532,6 +545,8 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -578,7 +593,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, only the inbox read 120x40 color
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │
     ? hello            2m ago │
@@ -619,6 +634,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -681,7 +698,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, only the inbox read 24x8 color
- bots
+ BOTS    2 need you
 ────────────────────────
 
          ? help
@@ -690,13 +707,14 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────
  WRITE    Enter type
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-18 fg=Red bg=Reset mod=BOLD
 style 1:0-23 fg=DarkGray bg=Reset mod=DIM
 style 6:0-23 fg=DarkGray bg=Reset mod=DIM
 style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, only the inbox read 80x24 mono
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │
     ? hello       2m ago │
@@ -721,6 +739,8 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 3:4-4 fg=Reset bg=Reset mod=BOLD
@@ -752,7 +772,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, only the inbox read 80x24 ascii
- bots
+ BOTS    Alt+N Next question   2 need you
 --------------------------------------------------------------------------------
    Needs you 2           |
     ! hello       2m ago |
@@ -777,6 +797,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 --------------------------------------------------------------------------------
  WRITE    Enter type    Tab bots    ^v scroll    / commands    ? help
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -823,7 +845,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, only the inbox read 120x40 mono
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │
     ? hello            2m ago │
@@ -864,6 +886,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=Reset bg=Reset mod=DIM
 style 2:30-30 fg=Reset bg=Reset mod=DIM
 style 3:4-4 fg=Reset bg=Reset mod=BOLD
@@ -911,7 +935,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, only the inbox read 120x40 ascii
- bots
+ BOTS    Alt+N Next question   2 need you
 ------------------------------------------------------------------------------------------------------------------------
    Needs you 2                |
     ! hello            2m ago |
@@ -952,6 +976,8 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
 ------------------------------------------------------------------------------------------------------------------------
  WRITE    Enter type    Tab bots    ^v scroll    / commands    ? help
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -1014,7 +1040,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, empty reads 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    Failed 1              │
     × nightly-report 4m… │
@@ -1076,7 +1102,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, empty reads 120x40 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Failed 1                   │
     × nightly-report   4m ago │
@@ -1170,7 +1196,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, empty reads 24x8 color
- bots
+ BOTS
 ────────────────────────
 
          ? help
@@ -1185,7 +1211,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, empty reads 80x24 mono
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    Failed 1              │
     × nightly-report 4m… │
@@ -1237,7 +1263,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, empty reads 80x24 ascii
- bots
+ BOTS
 --------------------------------------------------------------------------------
    Failed 1              |
     x nightly-report ... |
@@ -1299,7 +1325,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, empty reads 120x40 mono
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Failed 1                   │
     × nightly-report   4m ago │
@@ -1383,7 +1409,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Page, empty reads 120x40 ascii
- bots
+ BOTS
 ------------------------------------------------------------------------------------------------------------------------
    Failed 1                   |
     x nightly-report   4m ago |
@@ -1477,7 +1503,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Header, status failed, rows kept 80x24 color
- bots                                                             status failed
+ BOTS    Alt+N Next question   2 need you                         status failed
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │
     ? hello       2m ago │
@@ -1502,6 +1528,8 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type               × bots: status --json exited 1: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 0:66-78 fg=Red bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
@@ -1550,7 +1578,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 style 23:35-35 fg=Red bg=Reset mod=NONE
 
 === Header, status failed, rows kept 120x40 color
- bots                                                                                                     status failed
+ BOTS    Alt+N Next question   2 need you                                                                 status failed
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │
     ? hello            2m ago │
@@ -1591,6 +1619,8 @@ style 23:35-35 fg=Red bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help      × bots: status --json exited 1: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 0:106-118 fg=Red bg=Reset mod=NONE
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
@@ -1655,7 +1685,7 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
 style 39:75-75 fg=Red bg=Reset mod=NONE
 
 === Header, status failed, rows kept 24x8 color
- bots     status failed
+ BOTS     status failed
 ────────────────────────
 
          ? help
@@ -1671,7 +1701,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Header, status failed, rows kept 80x24 mono
- bots                                                             status failed
+ BOTS    Alt+N Next question   2 need you                         status failed
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │
     ? hello       2m ago │
@@ -1696,6 +1726,8 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type               × bots: status --json exited 1: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 3:4-4 fg=Reset bg=Reset mod=BOLD
@@ -1727,7 +1759,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Header, status failed, rows kept 80x24 ascii
- bots                                                             status failed
+ BOTS    Alt+N Next question   2 need you                         status failed
 --------------------------------------------------------------------------------
    Needs you 2           |
     ! hello       2m ago |
@@ -1752,6 +1784,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 --------------------------------------------------------------------------------
  WRITE    Enter type               x bots: status --json exited 1: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 0:66-78 fg=Red bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
@@ -1800,7 +1834,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 style 23:35-35 fg=Red bg=Reset mod=NONE
 
 === Header, status failed, rows kept 120x40 mono
- bots                                                                                                     status failed
+ BOTS    Alt+N Next question   2 need you                                                                 status failed
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │
     ? hello            2m ago │
@@ -1841,6 +1875,8 @@ style 23:35-35 fg=Red bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help      × bots: status --json exited 1: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=Reset bg=Reset mod=DIM
 style 2:30-30 fg=Reset bg=Reset mod=DIM
 style 3:4-4 fg=Reset bg=Reset mod=BOLD
@@ -1888,7 +1924,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-14 fg=Reset bg=Reset mod=BOLD
 
 === Header, status failed, rows kept 120x40 ascii
- bots                                                                                                     status failed
+ BOTS    Alt+N Next question   2 need you                                                                 status failed
 ------------------------------------------------------------------------------------------------------------------------
    Needs you 2                |
     ! hello            2m ago |
@@ -1929,6 +1965,8 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
 ------------------------------------------------------------------------------------------------------------------------
  WRITE    Enter type    Tab bots    ^v scroll    / commands    ? help      x bots: status --json exited 1: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 0:106-118 fg=Red bg=Reset mod=NONE
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
@@ -1993,7 +2031,7 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
 style 39:75-75 fg=Red bg=Reset mod=NONE
 
 === Palette and help, filtered 80x24 color
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │
     ? hello       2m ago │
@@ -2018,6 +2056,8 @@ style 39:75-75 fg=Red bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -2067,7 +2107,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-11 fg=Reset bg=Reset mod=BOLD
 
 === Palette and help, filtered 120x40 color
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │
     ? hello            2m ago │
@@ -2108,6 +2148,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select    Esc close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -2173,7 +2215,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-11 fg=Reset bg=Reset mod=BOLD
 
 === Palette and help, filtered 24x8 color
- bots
+ BOTS    2 need you
   ────────────────────
   Commands      0 of 0
 
@@ -2182,6 +2224,7 @@ style 39:10-11 fg=Reset bg=Reset mod=BOLD
   Nothing matches able
  WRITE    ↑↓ select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-18 fg=Red bg=Reset mod=BOLD
 style 1:2-21 fg=Blue bg=Reset mod=BOLD
 style 2:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 2:16-21 fg=DarkGray bg=Reset mod=NONE
@@ -2189,7 +2232,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-11 fg=Reset bg=Reset mod=BOLD
 
 === Palette and help, filtered 80x24 mono
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │
     ? hello       2m ago │
@@ -2214,6 +2257,8 @@ style 7:10-11 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 3:4-4 fg=Reset bg=Reset mod=BOLD
@@ -2247,7 +2292,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-11 fg=Reset bg=Reset mod=BOLD
 
 === Palette and help, filtered 80x24 ascii
- bots
+ BOTS    Alt+N Next question   2 need you
 --------------------------------------------------------------------------------
    Needs you 2           |
     ! hello       2m ago |
@@ -2272,6 +2317,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 --------------------------------------------------------------------------------
  WRITE    ^v select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -2321,7 +2368,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-11 fg=Reset bg=Reset mod=BOLD
 
 === Palette and help, filtered 120x40 mono
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │
     ? hello            2m ago │
@@ -2362,6 +2409,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select    Esc close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=Reset bg=Reset mod=DIM
 style 2:30-30 fg=Reset bg=Reset mod=DIM
 style 3:4-4 fg=Reset bg=Reset mod=BOLD
@@ -2411,7 +2460,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-11 fg=Reset bg=Reset mod=BOLD
 
 === Palette and help, filtered 120x40 ascii
- bots
+ BOTS    Alt+N Next question   2 need you
 ------------------------------------------------------------------------------------------------------------------------
    Needs you 2                |
     ! hello            2m ago |
@@ -2452,6 +2501,8 @@ style 39:10-11 fg=Reset bg=Reset mod=BOLD
 ------------------------------------------------------------------------------------------------------------------------
  WRITE    ^v select    type to filter    Bksp delete    Enter select    Esc close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -2517,7 +2568,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-11 fg=Reset bg=Reset mod=BOLD
 
 === chat: the transcript's first message 80x24 color
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
   ❯ ? hello       2m ago │
@@ -2542,7 +2593,9 @@ style 39:10-11 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
+style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -2601,7 +2654,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === chat: the transcript's first message 120x40 color
- bots                                                                                                       read 0s ago
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
   ❯ ? hello            2m ago │
@@ -2642,7 +2695,9 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:108-118 fg=DarkGray bg=Reset mod=NONE
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
+style 0:101-114 fg=DarkGray bg=Reset mod=NONE
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -2717,7 +2772,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-14 fg=Reset bg=Reset mod=BOLD
 
 === first run: the page 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
 
    Your AI teammate
@@ -2760,7 +2815,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === first run: the page 80x24 ascii
- bots
+ BOTS
 --------------------------------------------------------------------------------
 
    Your AI teammate
@@ -2803,7 +2858,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === first run: a repository with a bot 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    Failed 1              │
     × nightly-report 24s │
@@ -2866,7 +2921,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === first run: the index line says built 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
 
    Your AI teammate
@@ -2908,7 +2963,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === first run: no status read yet 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
 
 
@@ -2944,7 +2999,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === sweep: chat with a non-ascii message 80x24 ascii
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 --------------------------------------------------------------------------------
    Needs you 2           |    ! hello x
   > ! hello       2m ago |
@@ -2969,7 +3024,9 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 --------------------------------------------------------------------------------
  WRITE    Enter type    Tab bots    ^v scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
+style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3028,7 +3085,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === sweep: chat with a non-ascii message 24x8 ascii
- bots       read 0s ago
+ BOTS Updated 0s ago
 --  ! hello x  ---------
      Ship the rele...
      approve once ...
@@ -3037,7 +3094,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 ------------------------
  WRITE    Enter type
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:12-22 fg=DarkGray bg=Reset mod=NONE
+style 0:6-19 fg=DarkGray bg=Reset mod=NONE
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 1:3-13 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:14-23 fg=DarkGray bg=Reset mod=DIM
@@ -3049,7 +3106,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === sweep: chat typing a non-ascii draft 80x24 ascii
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 --------------------------------------------------------------------------------
    Needs you 2           |    ! hello x
   > ! hello       2m ago |
@@ -3074,7 +3131,9 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
 --------------------------------------------------------------------------------
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
+style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3134,7 +3193,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 cursor 33,21
 
 === sweep: chat typing a non-ascii draft 24x8 ascii
- bots       read 0s ago
+ BOTS Updated 0s ago
 --  ! hello x  ---------
      Ship the rele...
      approve once ...
@@ -3143,7 +3202,7 @@ cursor 33,21
 ------------------------
  WRITE
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:12-22 fg=DarkGray bg=Reset mod=NONE
+style 0:6-19 fg=DarkGray bg=Reset mod=NONE
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 1:3-13 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:14-23 fg=DarkGray bg=Reset mod=DIM
@@ -3155,7 +3214,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 cursor 5,5
 
 === sweep: the palette over the page 80x24 ascii
- bots
+ BOTS    Alt+N Next question   2 need you
 --------------------------------------------------------------------------------
    Needs you 2           |  --------------------------------------------------
     ! hello       2m ago |  Commands                                   1 of 22
@@ -3180,6 +3239,8 @@ cursor 5,5
                               Ctrl+L redraw      Clear the terminal and...
  WRITE    ^v select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3240,7 +3301,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-11 fg=Reset bg=Reset mod=BOLD
 
 === sweep: the palette over the page 24x8 ascii
- bots
+ BOTS    2 need you
   --------------------
   Commands     1 of 22
 
@@ -3249,6 +3310,7 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
     health
  WRITE    ^v select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-18 fg=Red bg=Reset mod=BOLD
 style 1:2-21 fg=Blue bg=Reset mod=BOLD
 style 2:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 2:15-21 fg=DarkGray bg=Reset mod=NONE
@@ -3257,7 +3319,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-11 fg=Reset bg=Reset mod=BOLD
 
 === sweep: the approval prompt 80x24 ascii
- bots
+ BOTS    Alt+N Next question   2 need you
 --------------------------------------------------------------------------------
    Needs you 2           |
     ! hello       2m ago |
@@ -3282,6 +3344,8 @@ style 7:10-11 fg=Reset bg=Reset mod=BOLD
 --------------------------------------------------------------------------------
  REVIEW    ^v move    1-9 pick    t type    n deny    y approve once
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3328,7 +3392,7 @@ style 23:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:11-12 fg=Reset bg=Reset mod=BOLD
 
 === sweep: the approval prompt 24x8 ascii
- bots
+ BOTS    2 need you
 
 
 
@@ -3337,6 +3401,7 @@ style 23:11-12 fg=Reset bg=Reset mod=BOLD
 ------------------------
  REVIEW    ^v move
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-18 fg=Red bg=Reset mod=BOLD
 style 6:0-23 fg=DarkGray bg=Reset mod=DIM
 style 7:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:11-12 fg=Reset bg=Reset mod=BOLD
@@ -3352,7 +3417,7 @@ Too small - Ctrl+D exit
 
 
 === sizes: the page 24x8 color
- bots
+ BOTS
 ────────────────────────
 
          ? help
@@ -3367,7 +3432,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === sizes: the page 30x10 color
- bots
+ BOTS
 ──────────────────────────────
 
 
@@ -3384,7 +3449,7 @@ style 9:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 9:10-14 fg=Reset bg=Reset mod=BOLD
 
 === sizes: the page 40x12 color
- bots
+ BOTS
 ────────────────────────────────────────
 
              No bot chosen.
@@ -3408,7 +3473,7 @@ style 11:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:10-14 fg=Reset bg=Reset mod=BOLD
 
 === sizes: the page 60x16 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────
    Failed 1              │
     × nightly-report 4m… │
@@ -3454,7 +3519,7 @@ style 15:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 15:10-14 fg=Reset bg=Reset mod=BOLD
 
 === sizes: the page 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    Failed 1              │
     × nightly-report 4m… │
@@ -3516,7 +3581,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === sizes: a failed status read 24x8 color
- bots     status failed
+ BOTS     status failed
 ────────────────────────
 
          ? help
@@ -3532,7 +3597,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === sizes: a failed status read 30x10 color
- bots           status failed
+ BOTS           status failed
 ──────────────────────────────
 
 
@@ -3550,7 +3615,7 @@ style 9:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 9:10-14 fg=Reset bg=Reset mod=BOLD
 
 === sizes: a failed status read 40x12 color
- bots                     status failed
+ BOTS                     status failed
 ────────────────────────────────────────
 
              No bot chosen.
@@ -3575,7 +3640,7 @@ style 11:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:10-14 fg=Reset bg=Reset mod=BOLD
 
 === sizes: a failed status read 60x16 color
- bots                                         status failed
+ BOTS                                         status failed
 ────────────────────────────────────────────────────────────
    Failed 1              │
     × nightly-report 4m… │
@@ -3622,7 +3687,7 @@ style 15:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 15:15-15 fg=Red bg=Reset mod=NONE
 
 === sizes: a failed status read 80x24 color
- bots                                                             status failed
+ BOTS                                                             status failed
 ────────────────────────────────────────────────────────────────────────────────
    Failed 1              │
     × nightly-report 4m… │
@@ -3686,7 +3751,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 style 23:35-35 fg=Red bg=Reset mod=NONE
 
 === sizes: the chat composer 24x8 color
- bots       read 0s ago
+ BOTS Updated 0s ago
 ──  ? hello ×  ─────────
      Ship the releas…
      approve once · …
@@ -3695,7 +3760,7 @@ style 23:35-35 fg=Red bg=Reset mod=NONE
 ────────────────────────
  WRITE
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:12-22 fg=DarkGray bg=Reset mod=NONE
+style 0:6-19 fg=DarkGray bg=Reset mod=NONE
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 1:3-13 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:14-23 fg=DarkGray bg=Reset mod=DIM
@@ -3707,7 +3772,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 cursor 5,5
 
 === sizes: the chat composer 30x10 color
- bots             read 0s ago
+ BOTS      Updated 0s ago
 ──  ? hello ×  ───────────────
      ↑ 11 lines above · Pg…
 
@@ -3718,7 +3783,7 @@ cursor 5,5
 ──────────────────────────────
  WRITE    Enter Send to hello
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:18-28 fg=DarkGray bg=Reset mod=NONE
+style 0:11-24 fg=DarkGray bg=Reset mod=NONE
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 1:3-13 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:14-29 fg=DarkGray bg=Reset mod=DIM
@@ -3731,7 +3796,7 @@ style 9:10-14 fg=Reset bg=Reset mod=BOLD
 cursor 5,7
 
 === sizes: the chat composer 40x12 color
- bots                       read 0s ago
+ BOTS    2 need you  Updated 0s ago
 ──  ? hello ×  ─────────────────────────
      ↑ 7 lines above · PgUp · what c…
 
@@ -3744,7 +3809,8 @@ cursor 5,7
 ────────────────────────────────────────
  WRITE    Enter Send to hello
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:28-38 fg=DarkGray bg=Reset mod=NONE
+style 0:9-18 fg=Red bg=Reset mod=BOLD
+style 0:21-34 fg=DarkGray bg=Reset mod=NONE
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 1:3-13 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:14-39 fg=DarkGray bg=Reset mod=DIM
@@ -3762,7 +3828,7 @@ style 11:10-14 fg=Reset bg=Reset mod=BOLD
 cursor 5,9
 
 === sizes: the chat composer 60x16 color
- bots                                           read 0s ago
+ BOTS    2 need you                      Updated 0s ago
 ────────────────────────────  ? hello ×  ───────────────────
    Needs you 2           │     ↑ 5 lines above · PgUp · …
   ❯ ? hello       2m ago │
@@ -3779,7 +3845,8 @@ cursor 5,9
 ────────────────────────────────────────────────────────────
  WRITE    Enter Send to hello    Ctrl+J New line
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:48-58 fg=DarkGray bg=Reset mod=NONE
+style 0:9-18 fg=Red bg=Reset mod=BOLD
+style 0:41-54 fg=DarkGray bg=Reset mod=NONE
 style 1:0-28 fg=DarkGray bg=Reset mod=DIM
 style 1:29-39 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:40-59 fg=DarkGray bg=Reset mod=DIM
@@ -3830,7 +3897,7 @@ style 15:10-14 fg=Reset bg=Reset mod=BOLD
 cursor 33,13
 
 === sizes: the chat composer 80x24 color
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
   ❯ ? hello       2m ago │
@@ -3855,7 +3922,9 @@ cursor 33,13
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
+style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -3915,7 +3984,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 cursor 33,21
 
 === composer: the rules at the six-row threshold 80x24 color
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
   ❯ ? hello       2m ago │
@@ -3940,7 +4009,9 @@ cursor 33,21
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
+style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4000,7 +4071,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 cursor 33,21
 
 === composer: the rules at the six-row threshold 80x24 ascii
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 --------------------------------------------------------------------------------
    Needs you 2           |    ! hello x
   > ! hello       2m ago |
@@ -4025,7 +4096,9 @@ cursor 33,21
 --------------------------------------------------------------------------------
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
+style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4085,7 +4158,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 cursor 33,21
 
 === composer: the rules at the six-row threshold 24x8 color
- bots       read 0s ago
+ BOTS Updated 0s ago
 ──  ? hello ×  ─────────
      Ship the releas…
      approve once · …
@@ -4094,7 +4167,7 @@ cursor 33,21
 ────────────────────────
  WRITE
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:12-22 fg=DarkGray bg=Reset mod=NONE
+style 0:6-19 fg=DarkGray bg=Reset mod=NONE
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 1:3-13 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:14-23 fg=DarkGray bg=Reset mod=DIM
@@ -4106,7 +4179,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 cursor 5,5
 
 === composer: the rules at the six-row threshold 24x8 ascii
- bots       read 0s ago
+ BOTS Updated 0s ago
 --  ! hello x  ---------
      Ship the rele...
      approve once ...
@@ -4115,7 +4188,7 @@ cursor 5,5
 ------------------------
  WRITE
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:12-22 fg=DarkGray bg=Reset mod=NONE
+style 0:6-19 fg=DarkGray bg=Reset mod=NONE
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 1:3-13 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:14-23 fg=DarkGray bg=Reset mod=DIM
@@ -4127,7 +4200,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 cursor 5,5
 
 === composer: the rules at the six-row threshold 80x12 color
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────  ? hello ×  ───────────────────────────────────────
    Needs you 2           │     ↑ 6 lines above · PgUp · what changed on main…
   ❯ ? hello       2m ago │
@@ -4140,7 +4213,9 @@ cursor 5,5
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
+style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-28 fg=DarkGray bg=Reset mod=DIM
 style 1:29-39 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:40-79 fg=DarkGray bg=Reset mod=DIM
@@ -4179,7 +4254,7 @@ style 11:10-14 fg=Reset bg=Reset mod=BOLD
 cursor 31,9
 
 === composer: the rules at the six-row threshold 80x12 ascii
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ----------------------------  ! hello x  ---------------------------------------
    Needs you 2           |     ^ 6 lines above - PgUp - what changed on ma...
   > ! hello       2m ago |
@@ -4192,7 +4267,9 @@ cursor 31,9
 --------------------------------------------------------------------------------
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
+style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-28 fg=DarkGray bg=Reset mod=DIM
 style 1:29-39 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:40-79 fg=DarkGray bg=Reset mod=DIM
@@ -4231,7 +4308,7 @@ style 11:10-14 fg=Reset bg=Reset mod=BOLD
 cursor 31,9
 
 === composer: the rules at the six-row threshold 80x13 color
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────  ? hello ×  ───────────────────────────────────────
    Needs you 2           │     ↑ 6 lines above · PgUp · what changed on main…
   ❯ ? hello       2m ago │
@@ -4245,7 +4322,9 @@ cursor 31,9
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
+style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-28 fg=DarkGray bg=Reset mod=DIM
 style 1:29-39 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:40-79 fg=DarkGray bg=Reset mod=DIM
@@ -4288,7 +4367,7 @@ style 12:10-14 fg=Reset bg=Reset mod=BOLD
 cursor 33,10
 
 === composer: the rules at the six-row threshold 80x13 ascii
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ----------------------------  ! hello x  ---------------------------------------
    Needs you 2           |     ^ 6 lines above - PgUp - what changed on ma...
   > ! hello       2m ago |
@@ -4302,7 +4381,9 @@ cursor 33,10
 --------------------------------------------------------------------------------
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
+style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-28 fg=DarkGray bg=Reset mod=DIM
 style 1:29-39 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:40-79 fg=DarkGray bg=Reset mod=DIM
@@ -4345,7 +4426,7 @@ style 12:10-14 fg=Reset bg=Reset mod=BOLD
 cursor 33,10
 
 === one row body: the pane title gives way 24x8 color
- bots       read 0s ago
+ BOTS Updated 0s ago
 ──  ? hello ×  ─────────
      Ship the releas…
      approve once · …
@@ -4354,7 +4435,7 @@ cursor 33,10
 ────────────────────────
  WRITE    Enter type
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:12-22 fg=DarkGray bg=Reset mod=NONE
+style 0:6-19 fg=DarkGray bg=Reset mod=NONE
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 1:3-13 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:14-23 fg=DarkGray bg=Reset mod=DIM
@@ -4366,7 +4447,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === one row body: a stale chat keeps its age 80x8 color
- bots                                                               read 2m ago
+ BOTS    Alt+N Next question   2 need you                    Updated 2m ago
 ────────────────────────────  ? hello ×  ───────────────────────────────────────
    Needs you 2           │
   ❯ ? hello       2m ago │     Messages from the last successful read stay o…
@@ -4375,7 +4456,9 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    × bots: chat --transcript --json exited 1: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
+style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-28 fg=DarkGray bg=Reset mod=DIM
 style 1:29-39 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:40-79 fg=DarkGray bg=Reset mod=DIM
@@ -4398,7 +4481,7 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
 style 7:24-24 fg=Red bg=Reset mod=NONE
 
 === keys: the shell on the page 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4              │
                          │
@@ -4455,7 +4538,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: the shell with a bot shown 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4              │
                          │
@@ -4512,7 +4595,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: the shell with a bot shown 120x40 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4                   │
                               │
@@ -4601,7 +4684,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: the chat tab with a bot 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4              │    ○ hello ×
                          │
@@ -4661,7 +4744,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: the chat footer in typing 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4              │    ○ hello ×
                          │
@@ -4723,7 +4806,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 cursor 33,21
 
 === keys: the chat footer with a send in flight 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4              │    ○ hello ×
                          │
@@ -4784,7 +4867,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 cursor 33,21
 
 === keys: the prompt with no choice 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4              │    ○ hello ×
                          │
@@ -4864,7 +4947,7 @@ style 23:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 === keys: the prompt with choices 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4              │    ○ hello ×
                          │
@@ -4947,7 +5030,7 @@ style 23:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 === keys: the prompt typing an answer 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4              │    ○ hello ×
                          │
@@ -5029,7 +5112,7 @@ style 23:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 === keys: the prompt typing over choices 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4              │    ○ hello ×
                          │
@@ -5114,7 +5197,7 @@ style 23:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
 === keys: header bot count 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 3              │
                          │
@@ -5171,7 +5254,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: header stale age 80x24 color
- bots                                                                  stale 2m
+ BOTS                                                                  stale 2m
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 3              │
                          │
@@ -5229,7 +5312,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: header listener down 80x24 color
- bots                                    listener down: signal, slack, telegram
+ BOTS                                    listener down: signal, slack, telegram
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4              │
                          │
@@ -5287,7 +5370,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: header stale over a listener down 80x24 color
- bots                                                                  stale 2m
+ BOTS                                                                  stale 2m
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4              │
                          │
@@ -5345,7 +5428,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: header on a failed status read 80x24 color
- bots                                                             status failed
+ BOTS                                                             status failed
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 3              │
                          │
@@ -5403,7 +5486,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 style 23:59-59 fg=Red bg=Reset mod=NONE
 
 === keys: status row first line 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4              │
                          │
@@ -5461,7 +5544,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 style 23:59-59 fg=Red bg=Reset mod=NONE
 
 === keys: status row control characters 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4              │
                          │
@@ -5519,7 +5602,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 style 23:59-59 fg=Red bg=Reset mod=NONE
 
 === keys: status row working count 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4              │
                          │
@@ -5576,7 +5659,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: status row failure over the working count 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 4              │
                          │
@@ -7401,7 +7484,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 24x8 color
- bots
+ BOTS
 ────────────────────────
 
          ? help
@@ -7416,7 +7499,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 24x9 color
- bots
+ BOTS
 ────────────────────────
 
 
@@ -7432,7 +7515,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 24x10 color
- bots
+ BOTS
 ────────────────────────
 
 
@@ -7491,7 +7574,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 25x8 color
- bots
+ BOTS
 ─────────────────────────
 
          ? help
@@ -7506,7 +7589,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 25x9 color
- bots
+ BOTS
 ─────────────────────────
 
 
@@ -7522,7 +7605,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 25x10 color
- bots
+ BOTS
 ─────────────────────────
 
 
@@ -7581,7 +7664,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 26x8 color
- bots
+ BOTS
 ──────────────────────────
 
           ? help
@@ -7596,7 +7679,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 26x9 color
- bots
+ BOTS
 ──────────────────────────
 
 
@@ -7612,7 +7695,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 26x10 color
- bots
+ BOTS
 ──────────────────────────
 
 
@@ -7671,7 +7754,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 27x8 color
- bots
+ BOTS
 ───────────────────────────
 
           ? help
@@ -7686,7 +7769,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 27x9 color
- bots
+ BOTS
 ───────────────────────────
 
 
@@ -7702,7 +7785,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 27x10 color
- bots
+ BOTS
 ───────────────────────────
 
 
@@ -7761,7 +7844,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 28x8 color
- bots
+ BOTS
 ────────────────────────────
 
            ? help
@@ -7776,7 +7859,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 28x9 color
- bots
+ BOTS
 ────────────────────────────
 
 
@@ -7792,7 +7875,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 28x10 color
- bots
+ BOTS
 ────────────────────────────
 
 
@@ -7851,7 +7934,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 29x8 color
- bots
+ BOTS
 ─────────────────────────────
 
            ? help
@@ -7866,7 +7949,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 29x9 color
- bots
+ BOTS
 ─────────────────────────────
 
 
@@ -7882,7 +7965,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 29x10 color
- bots
+ BOTS
 ─────────────────────────────
 
 
@@ -7941,7 +8024,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 30x8 color
- bots
+ BOTS
 ──────────────────────────────
 
             ? help
@@ -7956,7 +8039,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 30x9 color
- bots
+ BOTS
 ──────────────────────────────
 
 
@@ -7972,7 +8055,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 30x10 color
- bots
+ BOTS
 ──────────────────────────────
 
 
@@ -8031,7 +8114,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 31x8 color
- bots
+ BOTS
 ───────────────────────────────
    No bots in this reposito…
    Create one with /bots:cr…
@@ -8049,7 +8132,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 31x9 color
- bots
+ BOTS
 ───────────────────────────────
    No bots in this reposito…
    Create one with /bots:cr…
@@ -8069,7 +8152,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 31x10 color
- bots
+ BOTS
 ───────────────────────────────
    No bots in this reposito…
    Create one with /bots:cr…
@@ -8133,7 +8216,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 32x8 color
- bots
+ BOTS
 ────────────────────────────────
    No bots in this repositor…
    Create one with /bots:cre…
@@ -8151,7 +8234,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 32x9 color
- bots
+ BOTS
 ────────────────────────────────
    No bots in this repositor…
    Create one with /bots:cre…
@@ -8171,7 +8254,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 32x10 color
- bots
+ BOTS
 ────────────────────────────────
    No bots in this repositor…
    Create one with /bots:cre…
@@ -8235,7 +8318,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 33x8 color
- bots
+ BOTS
 ─────────────────────────────────
    No bots in this repository…
    Create one with /bots:crea…
@@ -8253,7 +8336,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 33x9 color
- bots
+ BOTS
 ─────────────────────────────────
    No bots in this repository…
    Create one with /bots:crea…
@@ -8273,7 +8356,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 33x10 color
- bots
+ BOTS
 ─────────────────────────────────
    No bots in this repository…
    Create one with /bots:crea…
@@ -8337,7 +8420,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 34x8 color
- bots
+ BOTS
 ──────────────────────────────────
    No bots in this repository …
    Create one with /bots:creat…
@@ -8355,7 +8438,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 34x9 color
- bots
+ BOTS
 ──────────────────────────────────
    No bots in this repository …
    Create one with /bots:creat…
@@ -8375,7 +8458,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 34x10 color
- bots
+ BOTS
 ──────────────────────────────────
    No bots in this repository …
    Create one with /bots:creat…
@@ -8439,7 +8522,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 35x8 color
- bots
+ BOTS
 ───────────────────────────────────
    No bots in this repository y…
    Create one with /bots:create.
@@ -8457,7 +8540,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 35x9 color
- bots
+ BOTS
 ───────────────────────────────────
    No bots in this repository y…
    Create one with /bots:create.
@@ -8477,7 +8560,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 35x10 color
- bots
+ BOTS
 ───────────────────────────────────
    No bots in this repository y…
    Create one with /bots:create.
@@ -8541,7 +8624,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 36x8 color
- bots
+ BOTS
 ────────────────────────────────────
    No bots in this repository ye…
    Create one with /bots:create.
@@ -8559,7 +8642,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 36x9 color
- bots
+ BOTS
 ────────────────────────────────────
    No bots in this repository ye…
    Create one with /bots:create.
@@ -8579,7 +8662,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 36x10 color
- bots
+ BOTS
 ────────────────────────────────────
    No bots in this repository ye…
    Create one with /bots:create.
@@ -8643,7 +8726,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 37x8 color
- bots
+ BOTS
 ─────────────────────────────────────
    No bots in this repository yet.
     Create one with /bots:create.
@@ -8661,7 +8744,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 37x9 color
- bots
+ BOTS
 ─────────────────────────────────────
    No bots in this repository yet.
     Create one with /bots:create.
@@ -8681,7 +8764,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 37x10 color
- bots
+ BOTS
 ─────────────────────────────────────
    No bots in this repository yet.
     Create one with /bots:create.
@@ -8745,7 +8828,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 38x8 color
- bots
+ BOTS
 ──────────────────────────────────────
    No bots in this repository yet.
     Create one with /bots:create.
@@ -8763,7 +8846,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 38x9 color
- bots
+ BOTS
 ──────────────────────────────────────
    No bots in this repository yet.
     Create one with /bots:create.
@@ -8783,7 +8866,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 38x10 color
- bots
+ BOTS
 ──────────────────────────────────────
    No bots in this repository yet.
     Create one with /bots:create.
@@ -8847,7 +8930,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 39x8 color
- bots
+ BOTS
 ───────────────────────────────────────
     No bots in this repository yet.
      Create one with /bots:create.
@@ -8865,7 +8948,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 39x9 color
- bots
+ BOTS
 ───────────────────────────────────────
     No bots in this repository yet.
      Create one with /bots:create.
@@ -8885,7 +8968,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 39x10 color
- bots
+ BOTS
 ───────────────────────────────────────
     No bots in this repository yet.
      Create one with /bots:create.
@@ -8949,7 +9032,7 @@ Too small · Ctrl+D exit
 
 
 === keys: every size from 1x1 to 40x10 40x8 color
- bots
+ BOTS
 ────────────────────────────────────────
     No bots in this repository yet.
      Create one with /bots:create.
@@ -8967,7 +9050,7 @@ style 7:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 40x9 color
- bots
+ BOTS
 ────────────────────────────────────────
     No bots in this repository yet.
      Create one with /bots:create.
@@ -8987,7 +9070,7 @@ style 8:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:10-14 fg=Reset bg=Reset mod=BOLD
 
 === keys: every size from 1x1 to 40x10 40x10 color
- bots
+ BOTS
 ────────────────────────────────────────
     No bots in this repository yet.
      Create one with /bots:create.
@@ -9009,7 +9092,7 @@ style 9:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 9:10-14 fg=Reset bg=Reset mod=BOLD
 
 === banner: one pending approval 80x24 color
- bots
+ BOTS    Alt+N Next question   1 need you
 ────────────────────────────────────────────────────────────────────────────────
 
 
@@ -9034,6 +9117,8 @@ style 9:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 9:24-54 fg=Reset bg=Reset mod=BOLD
 style 10:25-53 fg=DarkGray bg=Reset mod=NONE
@@ -9045,7 +9130,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === banner: two pending approvals 80x24 color
- bots
+ BOTS    Alt+N Next question   1 need you
 ────────────────────────────────────────────────────────────────────────────────
 
 
@@ -9070,6 +9155,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 9:24-54 fg=Reset bg=Reset mod=BOLD
 style 10:25-53 fg=DarkGray bg=Reset mod=NONE
@@ -9081,7 +9168,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === banner: the answered item left out 80x24 color
- bots
+ BOTS    Alt+N Next question   1 need you
 ────────────────────────────────────────────────────────────────────────────────
 
 
@@ -9106,6 +9193,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-13 fg=Reset bg=Reset mod=BOLD
+style 0:31-40 fg=Red bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 9:24-54 fg=Reset bg=Reset mod=BOLD
 style 10:25-53 fg=DarkGray bg=Reset mod=NONE
@@ -9117,7 +9206,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === bands: every size with no read landed 80x24 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────
 
 
@@ -9153,7 +9242,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === bands: every size with no read landed 80x24 ascii
- bots
+ BOTS
 --------------------------------------------------------------------------------
 
 
@@ -9189,7 +9278,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === bands: every size with no read landed 120x40 color
- bots
+ BOTS
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
@@ -9241,7 +9330,7 @@ style 39:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 39:10-14 fg=Reset bg=Reset mod=BOLD
 
 === bands: every size with no read landed 120x40 ascii
- bots
+ BOTS
 ------------------------------------------------------------------------------------------------------------------------
 
 
@@ -9365,7 +9454,7 @@ C
 C
 
 === theme: the mono frame draws the same symbols 80x24 color
- bots                                                                  stale 2m
+ BOTS                                                                  stale 2m
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 2              │
                          │
@@ -9424,7 +9513,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 style 23:59-59 fg=Red bg=Reset mod=NONE
 
 === theme: the mono frame draws the same symbols 80x24 mono
- bots                                                                  stale 2m
+ BOTS                                                                  stale 2m
 ────────────────────────────────────────────────────────────────────────────────
    ▸ Idle 2              │
                          │

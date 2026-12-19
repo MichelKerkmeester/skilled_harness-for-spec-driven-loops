@@ -2,12 +2,13 @@
 // MODULE: Top Bar
 // ───────────────────────────────────────────────────────────────────
 
-//! The header line: the brand, and the read age or a flag at its right edge. The bots panel's
-//! group headings carry the counts, so the line repeats none of them.
+//! The dashboard header shows waiting bots and the last refresh or a warning.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
+
+use std::collections::HashSet;
 
 use ratatui::layout::Rect;
 use ratatui::style::Style;
@@ -17,7 +18,7 @@ use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use crate::model::parse_utc;
-use crate::state::{bot_count, State};
+use crate::state::{bot_count, waiting, State};
 use crate::style::look::{Look, Tier};
 use crate::style::sheet::SHEET;
 use crate::text::age::{age_label, stale_label};
@@ -28,7 +29,7 @@ use crate::text::printable;
 // ───────────────────────────────────────────────────────────────────
 
 /// The product name at the header line's left edge.
-pub const BRAND: &str = "bots";
+pub const BRAND: &str = "BOTS";
 
 /// The name of a role the bar draws in, so the caller resolves it with the sheet that caller holds.
 ///
@@ -180,7 +181,7 @@ pub fn right_text(state: &State) -> (String, RoleName) {
             (printable(&text), role)
         }
         None => match waiting_elsewhere(state) {
-            0 => (read_label(state), RoleName::Quiet),
+            0 => (refresh_label(state, "Updated"), RoleName::Quiet),
             n => (format!("{n} waiting elsewhere"), RoleName::Waiting),
         },
     }
@@ -202,8 +203,12 @@ pub fn waiting_elsewhere(state: &State) -> u64 {
 /// the status bar keeps its room for news. A page that has never read says nothing there, because
 /// another surface's read says nothing about this one.
 pub fn read_label(state: &State) -> String {
+    refresh_label(state, "read")
+}
+
+fn refresh_label(state: &State, prefix: &str) -> String {
     match state.chat.last_ok_at {
-        Some(at) => format!("read {}", age_label(state.now, at)),
+        Some(at) => format!("{prefix} {}", age_label(state.now, at)),
         None => String::new(),
     }
 }
@@ -221,81 +226,78 @@ pub fn branch_text(state: &State, look: &Look) -> String {
     }
 }
 
-/// The columns kept blank at the line's right edge.
-const EDGE: u16 = 1;
-
-/// The columns a run covers, measured the way the terminal measures the cells it draws.
-fn text_width(text: &str) -> u16 {
-    u16::try_from(UnicodeWidthStr::width(text)).unwrap_or(u16::MAX)
-}
-
-/// Adds one run to the row: the blanks up to its column and then its own styled text.
-fn push_run(spans: &mut Vec<Span<'static>>, at: &mut u16, column: u16, text: String, style: Style) {
-    if column > *at {
-        spans.push(Span::raw(" ".repeat(usize::from(column - *at))));
-        *at = column;
-    }
-    *at = at.saturating_add(text_width(&text));
-    spans.push(Span::styled(text, style));
-}
-
-/// The header line at a width and the warning it could not hold.
-///
-/// The brand stands one column in from the left edge. The right-hand text is placed one column in
-/// from the edge, because a word that touches the frame's edge reads as if the frame had cut it,
-/// and it draws only where it leaves a column between itself and the brand.
+/// The header keeps the refresh or warning visible before making room for the question cue.
 pub fn top_bar(state: &State, width: u16, look: &Look) -> TopBar {
-    let mut spans: Vec<Span<'static>> = Vec::new();
-    let mut at: u16 = 0;
-    push_run(
-        &mut spans,
-        &mut at,
-        1,
-        BRAND.to_string(),
-        RoleName::AppTitle.style(look),
-    );
-    let separator = format!(" {} ", look.glyph(|glyphs| glyphs.separator));
-    let faint = look.role(|roles| roles.row_meta);
+    let width = usize::from(width);
+    let primary = RoleName::AppTitle.style(look);
+    let mut spans = vec![Span::raw(" "), Span::styled(BRAND, primary)];
+    let brand_width = 1 + BRAND.width();
     let (text, role) = right_text(state);
-    // The checkout's branch stands before the right-hand text, behind its icon under the Nerd
-    // Font, and gives way first when the line cannot hold both.
-    let branch = branch_text(state, look);
-    let joint = match text.is_empty() {
-        true => String::new(),
-        false => separator.clone(),
+    let text_width = text.width();
+    let fits = !text.is_empty() && width > brand_width + text_width;
+    let margin = if role == RoleName::Quiet { 5 } else { 1 };
+    let mut right = if fits {
+        width
+            .saturating_sub(text_width + margin)
+            .max(brand_width + 1)
+    } else {
+        width
     };
-    let whole = text_width(&branch) + text_width(&joint) + text_width(&text);
-    let start = width.saturating_sub(EDGE + whole);
-    if !branch.is_empty() && start > at {
-        push_run(&mut spans, &mut at, start, branch, faint);
-        if !text.is_empty() {
-            let here = at;
-            push_run(&mut spans, &mut at, here, joint, faint);
-            let here = at;
-            push_run(&mut spans, &mut at, here, text, role.style(look));
+    let branch = branch_text(state, look);
+    let join = if fits {
+        format!(" {} ", look.glyph(|glyphs| glyphs.separator))
+    } else {
+        String::new()
+    };
+    let show_branch = !branch.is_empty() && right > brand_width + branch.width() + join.width();
+    if show_branch {
+        right -= branch.width() + join.width();
+    }
+
+    let bots = state
+        .inbox
+        .rows
+        .iter()
+        .filter(|item| waiting(state, item))
+        .map(|item| item.bot_id.as_str())
+        .collect::<HashSet<_>>();
+    let mut used = brand_width;
+    if !bots.is_empty() {
+        let count = format!("{} need you", bots.len());
+        let key = crate::keys::next_waiting_key();
+        let label = " Next question   ";
+        let available = right.saturating_sub(used + 4 + count.width());
+        if available > 0 {
+            spans.push(Span::raw("    "));
+            used += 4;
+            if available > key.width() + label.width() {
+                used += key.width() + label.width();
+                spans.push(Span::styled(key, primary));
+                spans.push(Span::styled(
+                    label,
+                    look.role(|roles| roles.footer_key_secondary),
+                ));
+            }
+            used += count.width();
+            spans.push(Span::styled(count, RoleName::Waiting.style(look)));
         }
-        return TopBar {
-            spans,
-            overflow: None,
-        };
     }
-    let right = width.saturating_sub(EDGE + text_width(&text));
-    if text.is_empty() || right <= at {
-        return TopBar {
-            spans,
-            overflow: flag(state),
-        };
+    if show_branch || fits {
+        spans.push(Span::raw(" ".repeat(right - used)));
     }
-    push_run(&mut spans, &mut at, right, text, role.style(look));
+    if show_branch {
+        spans.push(Span::styled(branch + &join, RoleName::Quiet.style(look)));
+    }
+    if fits {
+        spans.push(Span::styled(text, role.style(look)));
+    }
     TopBar {
         spans,
-        overflow: None,
+        overflow: if fits { None } else { flag(state) },
     }
 }
 
-/// Draws the header line on the page itself. No band runs behind the row, so the brand and the
-/// read age are its only marks. It returns the warning the row had no room for, which the status
-/// bar draws instead.
+/// Returns any warning that needs the status row instead.
 pub fn draw_top_bar(frame: &mut Frame, area: Rect, state: &State, look: &Look) -> Option<String> {
     let bar = top_bar(state, area.width, look);
     frame.render_widget(Paragraph::new(Line::from(bar.spans)), area);
@@ -396,32 +398,46 @@ mod tests {
         state
     }
 
-    /// The header reads the brand and the read age at its right edge and counts nothing: the
-    /// bots panel's group headings carry the counts the line once repeated.
     #[test]
-    fn the_header_line_reads_the_brand_and_its_age_and_counts_nothing() {
+    fn the_header_shows_the_waiting_count_and_age() {
         let (row, overflow) = bar(&counted(), 100);
         assert_eq!(
             row,
-            format!(" bots{}read 12s ago ", " ".repeat(100 - 5 - 13))
+            format!(
+                "{:<80}Updated 12s ago     ",
+                " BOTS    Alt+N Next question   2 need you"
+            )
         );
         assert_eq!(overflow, None);
-        assert!(!row.contains("need you"), "{row:?}");
+        assert!(row.contains("2 need you"), "{row:?}");
         assert!(!row.contains("working"), "{row:?}");
     }
 
-    /// A calm screen and a busy one draw the same line, since the line counts nothing.
     #[test]
-    fn a_busy_screen_draws_the_calm_line() {
+    fn a_narrow_screen_drops_the_cue_before_the_count() {
         let mut calm = counted();
         calm.inbox.rows.clear();
         calm.activity.rows.clear();
         let (row, _) = bar(&calm, 40);
+        assert_eq!(row, format!("{:<20}Updated 12s ago     ", " BOTS"));
         assert_eq!(
-            row,
-            format!(" bots{}read 12s ago ", " ".repeat(40 - 5 - 13))
+            bar(&counted(), 40).0,
+            " BOTS    2 need you Updated 12s ago     "
         );
-        assert_eq!(bar(&counted(), 40).0, row);
+    }
+
+    #[test]
+    fn question_cue_and_count_follow_waiting_bots() {
+        let mut state = counted();
+        let row = bar(&state, 100).0;
+        assert!(row.contains("Alt+N Next question   2 need you"));
+        state.inbox.rows[1].bot_id = "alpha".into();
+        assert!(bar(&state, 100).0.contains("1 need you"));
+        state.inbox.rows.clear();
+        let row = bar(&state, 100).0;
+        assert!(!row.contains("Alt+N"));
+        assert!(!row.contains("Next question"));
+        assert!(!row.contains("need you"));
     }
 
     /// With nothing waiting the ruled strip keeps the read age, and a flag still outranks the
@@ -432,7 +448,7 @@ mod tests {
         quiet.inbox.rows.clear();
         assert_eq!(
             right_text(&quiet),
-            ("read 12s ago".to_string(), RoleName::Quiet)
+            ("Updated 12s ago".to_string(), RoleName::Quiet)
         );
         let mut failed = ruled();
         failed.status.error = Some("x".to_string());
@@ -482,7 +498,7 @@ mod tests {
     #[test]
     fn top_bar_bare_form_at_24() {
         let (row, overflow) = bar(&counted(), 24);
-        assert_eq!(row, " bots      read 12s ago ");
+        assert_eq!(row, " BOTS Updated 12s ago   ");
         assert_eq!(overflow, None);
     }
 
@@ -495,7 +511,7 @@ mod tests {
         state.now = parse_utc("2026-11-25T21:15:52.000Z").unwrap();
 
         let (row, overflow) = bar(&state, 12);
-        assert!(row.starts_with(" bots"), "{row:?}");
+        assert!(row.starts_with(" BOTS"), "{row:?}");
         assert_eq!(overflow, Some("stale 2m".to_string()));
 
         let (wide, overflow) = bar(&state, 100);
@@ -541,7 +557,7 @@ mod tests {
         state.branch = Some("main".to_string());
         let (row, _) = bar(&state, 100);
         assert!(
-            row.trim_end().ends_with("main \u{b7} read 12s ago"),
+            row.trim_end().ends_with("main \u{b7} Updated 12s ago"),
             "{row:?}"
         );
         assert!(!row.contains('\u{e0a0}'), "{row:?}");
@@ -552,7 +568,7 @@ mod tests {
 
         let (narrow, _) = bar(&state, 24);
         assert!(!narrow.contains("main"), "{narrow:?}");
-        assert!(narrow.contains("read 12s ago"), "{narrow:?}");
+        assert!(narrow.contains("Updated 12s ago"), "{narrow:?}");
     }
 
     /// A listener stopped on a rejected credential and one whose polls keep failing are flagged

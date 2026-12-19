@@ -610,7 +610,7 @@ fn panel_tab_active_row_keeps_its_subtitle() {
     );
 }
 
-/// No size and no tier draws the counts on the top bar, the page header's state words, the
+/// Only the top bar carries the waiting cue. The page omits state words, the
 /// composer's bot label, a separate ask line or an Alt+N line; the page keeps one schedule line.
 #[test]
 fn deduped_chrome_at_every_size_and_tier() {
@@ -622,12 +622,16 @@ fn deduped_chrome_at_every_size_and_tier() {
             land_show(&mut state, "hello");
             let drawn = draw_frame(&state, cols, rows, opts);
             let at = format!("{cols}x{rows} {tier}");
-            assert!(!drawn[0].contains("need you"), "{at}: {}", drawn[0]);
+            assert!(drawn[0].contains("2 need you"), "{at}: {}", drawn[0]);
             assert!(!drawn[0].contains("working"), "{at}: {}", drawn[0]);
-            for row in &drawn {
+            for (index, row) in drawn.iter().enumerate() {
                 let page = row.split('\u{2502}').nth(1).unwrap_or("");
                 assert!(!row.contains("asks:"), "{at}: {row}");
-                assert!(!row.contains("Alt+N"), "{at}: {row}");
+                assert_eq!(
+                    row.contains("Alt+N"),
+                    index == 0 && cols >= 70,
+                    "{at}: {row}"
+                );
                 assert!(!page.contains("Needs you \u{b7}"), "{at}: {row}");
                 assert!(!page.contains("hello  Needs you"), "{at}: {row}");
                 assert!(!row.contains("\u{2500} hello \u{2500}"), "{at}: {row}");

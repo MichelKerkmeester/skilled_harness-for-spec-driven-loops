@@ -203,7 +203,7 @@ fn inbox_with_item() -> State {
 const SHELL_80X24: [(usize, &str); 4] = [
     (
         0,
-        " bots                                                               read 0s ago",
+        " BOTS                                                        Updated 0s ago",
     ),
     // The ruled frame lays one full-width rule under the tab strip and one over the footer.
     (
@@ -225,7 +225,7 @@ const SHELL_80X24: [(usize, &str); 4] = [
 const SHELL_120X40: [(usize, &str); 4] = [
     (
         0,
-        " bots                                                                                                       read 0s ago",
+        " BOTS                                                                                                Updated 0s ago",
     ),
     // The ruled frame lays one full-width rule under the tab strip and one over the footer, and
     // the compact column's thin rule stands between them.
@@ -837,7 +837,7 @@ fn header_draws_bot_count() {
     let drawn = draw(&state, 80, 24);
     assert_eq!(
         drawn[0],
-        " bots                                                               read 0s ago"
+        " BOTS                                                        Updated 0s ago"
     );
 }
 
@@ -849,7 +849,7 @@ fn header_draws_stale_age() {
     state.status.rows.stale = true;
     state.now = at("2026-11-25T21:15:52.000Z");
     let drawn = draw(&state, 80, 24);
-    assert!(drawn[0].starts_with(" bots  "), "{}", drawn[0]);
+    assert!(drawn[0].starts_with(" BOTS  "), "{}", drawn[0]);
     assert!(drawn[0].ends_with("stale 2m"), "{}", drawn[0]);
     assert!(!drawn[0].contains("3 bots"), "{}", drawn[0]);
 }
@@ -886,7 +886,7 @@ fn io_13_header_flags_each_down_listener() {
     ];
     // The listener flag is the widest one, so a wide bar holds it beside the brand.
     let drawn = draw(&state, 120, 24);
-    assert!(drawn[0].starts_with(" bots  "), "{}", drawn[0]);
+    assert!(drawn[0].starts_with(" BOTS  "), "{}", drawn[0]);
     assert!(
         drawn[0].ends_with("listener down: signal, slack, telegram"),
         "{}",
@@ -904,9 +904,9 @@ fn io_13_header_flags_each_down_listener() {
         listener.state = "up".to_string();
     }
     let drawn = draw(&state, 120, 24);
-    assert!(drawn[0].ends_with("read 0s ago"), "{}", drawn[0]);
+    assert!(drawn[0].ends_with("Updated 0s ago"), "{}", drawn[0]);
     assert!(!drawn[0].contains("listener down"), "{}", drawn[0]);
-    assert!(drawn[0].starts_with(" bots  "), "{}", drawn[0]);
+    assert!(drawn[0].starts_with(" BOTS  "), "{}", drawn[0]);
 
     state.status.rows.listeners = vec![ListenerRow {
         identity: "skilled-scratch/hello".to_string(),
@@ -954,7 +954,7 @@ fn header_keeps_the_count_on_error() {
         4,
         "the failed read keeps the rows of the last good one"
     );
-    assert!(drawn[0].starts_with(" bots  "), "{}", drawn[0]);
+    assert!(drawn[0].starts_with(" BOTS  "), "{}", drawn[0]);
     assert!(drawn[0].ends_with("status failed"), "{}", drawn[0]);
     assert!(!drawn[0].contains("3 bots"), "{}", drawn[0]);
     assert!(
@@ -1044,7 +1044,7 @@ fn ui_29_the_status_row_names_the_working_count_and_the_read_age() {
     let theme = Theme::new(&Options::default());
 
     let drawn = draw(&state, 80, 24);
-    assert!(drawn[0].ends_with("read 28s ago"), "{}", drawn[0]);
+    assert!(drawn[0].ends_with("Updated 28s ago"), "{}", drawn[0]);
     assert!(!drawn[23].contains("working"), "{}", drawn[23]);
 
     state.last_error = Some(StatusLine {

@@ -73,7 +73,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ✓ archive ×
     ? hello       2m ago │   ↻ no schedule · runs when you ask
@@ -102,7 +102,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots                                                                                                       read 0s ago
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ✓ archive ×
     ? hello            2m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause
@@ -149,7 +149,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots                                                             status failed
+ BOTS    Alt+N Next question   2 need you                         status failed
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │
     ? hello       2m ago │
@@ -178,7 +178,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots                                                                                                     status failed
+ BOTS    Alt+N Next question   2 need you                                                                 status failed
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │
     ? hello            2m ago │
@@ -225,7 +225,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
   ❯ ? hello       2m ago │
@@ -254,7 +254,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
   ❯ ? hello            2m ago │
@@ -301,7 +301,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
   ❯ ? hello       2m ago │
@@ -330,7 +330,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
   ❯ ? hello            2m ago │
@@ -377,7 +377,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
   ❯ ? hello       2m ago │
@@ -406,7 +406,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
   ❯ ? hello            2m ago │
@@ -453,7 +453,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
   ❯ ? hello       2m ago │   ↻ no schedule · runs when you ask
@@ -482,7 +482,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots                                                                                                       read 0s ago
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
   ❯ ? hello            2m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause
@@ -529,7 +529,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots
+ BOTS    Alt+N Next question   1 need you
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 1           │    ✓ hello ×
     ? digest      9m ago │
@@ -558,7 +558,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots                                                                                                       read 0s ago
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
   ❯ ? hello            2m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause
@@ -605,7 +605,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
   ❯ ? hello       2m ago │
@@ -634,7 +634,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
   ❯ ? hello            2m ago │
@@ -681,7 +681,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×   ? digest ×
     ? hello       2m ago │
@@ -710,7 +710,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×   ? digest ×
     ? hello            2m ago │
@@ -757,7 +757,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │
     ? hello       2m ago │
@@ -786,7 +786,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │
     ? hello            2m ago │
@@ -847,7 +847,7 @@ Too small · Ctrl+D exit
 **80x24**
 
 ```text
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   1 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 1           │    ✓ hello ×
     ? digest      9m ago │   ↻ no schedule · runs when you ask
@@ -876,7 +876,7 @@ Too small · Ctrl+D exit
 **120x40**
 
 ```text
- bots                                                                                                       read 0s ago
+ BOTS    Alt+N Next question   1 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 1                │    ✓ hello ×
     ? digest           9m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause

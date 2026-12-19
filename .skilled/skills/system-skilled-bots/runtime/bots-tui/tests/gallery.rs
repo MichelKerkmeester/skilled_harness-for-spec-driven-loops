@@ -1190,7 +1190,7 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
                 .collect();
             // Nothing of the composer ever lands on the top bar.
             assert!(
-                frame_rows[0].starts_with(" bots") && !frame_rows[0].contains('\u{276f}'),
+                frame_rows[0].starts_with(" BOTS") && !frame_rows[0].contains('\u{276f}'),
                 "the {panel} at {cols}x{rows} drew over the top bar:\n{}",
                 frame_rows.join("\n")
             );

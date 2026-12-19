@@ -354,7 +354,7 @@ fn vr_09_composer_is_one_bare_row_under_nine_body_rows() {
 }
 
 /// The open question draws as one pinned card at the foot of the page, never as a separate ask
-/// line, and the header repeats none of the counts.
+/// line, and only the header shows the next question key.
 #[test]
 fn vr_09_folded_ask_draws_from_16_body_rows() {
     for (cols, rows) in [(140u16, 39u16), (46, 38), (80, 24)] {
@@ -378,7 +378,8 @@ fn vr_09_folded_ask_draws_from_16_body_rows() {
             "{cols}x{rows}: the old folded ask is drawn:\n{text}"
         );
         assert!(
-            !text.contains("Alt+N"),
+            text.matches("Alt+N").count() == usize::from(cols != 46)
+                && !drawn[1..].join("\n").contains("Alt+N"),
             "{cols}x{rows}: the old ask row key is drawn:\n{text}"
         );
         assert_eq!(
@@ -393,7 +394,7 @@ fn vr_09_folded_ask_draws_from_16_body_rows() {
         );
     }
 
-    // A landscape phone's short body keeps the same card and repeats no count in the header.
+    // A landscape phone's short body keeps the same card and the waiting count.
     let state = chat_state_at(92, 12, fresh_transcript());
     assert!(state.body_rows() < 16, "92x12 leaves a short body");
     let drawn = draw_frame(&state, 92, 12);
@@ -404,8 +405,8 @@ fn vr_09_folded_ask_draws_from_16_body_rows() {
         );
     }
     assert!(
-        !drawn[0].contains("need you"),
-        "the header line counts a waiting bot: {:?}",
+        drawn[0].contains("2 need you"),
+        "the header line misses the waiting bots: {:?}",
         drawn[0]
     );
 }

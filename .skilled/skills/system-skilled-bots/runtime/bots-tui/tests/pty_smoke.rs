@@ -2432,7 +2432,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the header line the redraw draws again",
         PHONE_LIMIT,
-        |rows| row_holds(rows, TOP_ROW, "bots"),
+        |rows| row_holds(rows, TOP_ROW, "BOTS"),
     );
     wait_screen_from(
         &output,

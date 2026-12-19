@@ -1,6 +1,6 @@
 # Whole-cell golden of bots-ui. Rewrite it with BOTS_GOLDEN_WRITE=1, never by hand.
 === withdrawn: the folded group 80x24 color
- bots                                                               read 0s ago
+ BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │    ○ hello ×
   ❯ ○ hello              │   ↻ daily                         e edit · p pause
@@ -25,7 +25,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:9-10 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -68,7 +68,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the folded group 80x24 c256
- bots                                                               read 0s ago
+ BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │    ○ hello ×
   ❯ ○ hello              │   ↻ daily                         e edit · p pause
@@ -93,7 +93,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
-style 0:68-78 fg=Indexed(245) bg=Reset mod=NONE
+style 0:61-74 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-8 fg=Indexed(145) bg=Reset mod=NONE
 style 2:9-10 fg=Indexed(245) bg=Reset mod=NONE
@@ -148,7 +148,7 @@ style 23:49-60 fg=Indexed(145) bg=Reset mod=NONE
 style 23:65-74 fg=Indexed(145) bg=Reset mod=NONE
 
 === withdrawn: the folded group 80x24 rgb
- bots                                                               read 0s ago
+ BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │    ○ hello ×
   ❯ ○ hello              │   ↻ daily                         e edit · p pause
@@ -173,7 +173,7 @@ style 23:65-74 fg=Indexed(145) bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 0:68-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 0:61-74 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 2:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
@@ -228,7 +228,7 @@ style 23:49-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 23:65-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === withdrawn: the folded group 80x24 mono
- bots                                                               read 0s ago
+ BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │    ○ hello ×
   ❯ ○ hello              │   ↻ daily                         e edit · p pause
@@ -288,7 +288,7 @@ style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:10-14 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the folded group 70x16 color
- bots                                                     read 0s ago
+ BOTS                                              Updated 0s ago
 ────────────────────────────  ○ hello ×  ─────────────────────────────
    ▾ Idle 1              │   ↻ daily               e edit · p pause
   ❯ ○ hello              │
@@ -305,7 +305,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
 ──────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:58-68 fg=DarkGray bg=Reset mod=NONE
+style 0:51-64 fg=DarkGray bg=Reset mod=NONE
 style 1:0-28 fg=DarkGray bg=Reset mod=DIM
 style 1:29-39 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:40-69 fg=DarkGray bg=Reset mod=DIM
@@ -340,7 +340,7 @@ style 15:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 15:10-14 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the folded group 70x16 c256
- bots                                                     read 0s ago
+ BOTS                                              Updated 0s ago
 ────────────────────────────  ○ hello ×  ─────────────────────────────
    ▾ Idle 1              │   ↻ daily               e edit · p pause
   ❯ ○ hello              │
@@ -357,7 +357,7 @@ style 15:10-14 fg=Reset bg=Reset mod=BOLD
 ──────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
-style 0:58-68 fg=Indexed(245) bg=Reset mod=NONE
+style 0:51-64 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-28 fg=Indexed(238) bg=Reset mod=NONE
 style 1:29-39 fg=Indexed(255) bg=Reset mod=BOLD | REVERSED
 style 1:40-69 fg=Indexed(238) bg=Reset mod=NONE
@@ -404,7 +404,7 @@ style 15:36-44 fg=Indexed(145) bg=Reset mod=NONE
 style 15:49-60 fg=Indexed(145) bg=Reset mod=NONE
 
 === withdrawn: the folded group 70x16 rgb
- bots                                                     read 0s ago
+ BOTS                                              Updated 0s ago
 ────────────────────────────  ○ hello ×  ─────────────────────────────
    ▾ Idle 1              │   ↻ daily               e edit · p pause
   ❯ ○ hello              │
@@ -421,7 +421,7 @@ style 15:49-60 fg=Indexed(145) bg=Reset mod=NONE
 ──────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 0:58-68 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 0:51-64 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-28 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 1:29-39 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD | REVERSED
 style 1:40-69 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -468,7 +468,7 @@ style 15:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 15:49-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === withdrawn: the folded group 70x16 mono
- bots                                                     read 0s ago
+ BOTS                                              Updated 0s ago
 ────────────────────────────  ○ hello ×  ─────────────────────────────
    ▾ Idle 1              │   ↻ daily               e edit · p pause
   ❯ ○ hello              │
@@ -512,7 +512,7 @@ style 15:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 15:10-14 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the folded group 60x14 color
- bots                                           read 0s ago
+ BOTS                                    Updated 0s ago
 ────────────────────────────  ○ hello ×  ───────────────────
    ▾ Idle 1              │   ↻ daily     e edit · p pause
   ❯ ○ hello              │
@@ -527,7 +527,7 @@ style 15:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:48-58 fg=DarkGray bg=Reset mod=NONE
+style 0:41-54 fg=DarkGray bg=Reset mod=NONE
 style 1:0-28 fg=DarkGray bg=Reset mod=DIM
 style 1:29-39 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:40-59 fg=DarkGray bg=Reset mod=DIM
@@ -560,7 +560,7 @@ style 13:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:10-14 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the folded group 60x14 c256
- bots                                           read 0s ago
+ BOTS                                    Updated 0s ago
 ────────────────────────────  ○ hello ×  ───────────────────
    ▾ Idle 1              │   ↻ daily     e edit · p pause
   ❯ ○ hello              │
@@ -575,7 +575,7 @@ style 13:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
-style 0:48-58 fg=Indexed(245) bg=Reset mod=NONE
+style 0:41-54 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-28 fg=Indexed(238) bg=Reset mod=NONE
 style 1:29-39 fg=Indexed(255) bg=Reset mod=BOLD | REVERSED
 style 1:40-59 fg=Indexed(238) bg=Reset mod=NONE
@@ -619,7 +619,7 @@ style 13:24-31 fg=Indexed(145) bg=Reset mod=NONE
 style 13:36-44 fg=Indexed(145) bg=Reset mod=NONE
 
 === withdrawn: the folded group 60x14 rgb
- bots                                           read 0s ago
+ BOTS                                    Updated 0s ago
 ────────────────────────────  ○ hello ×  ───────────────────
    ▾ Idle 1              │   ↻ daily     e edit · p pause
   ❯ ○ hello              │
@@ -634,7 +634,7 @@ style 13:36-44 fg=Indexed(145) bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 0:48-58 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 0:41-54 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-28 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 1:29-39 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD | REVERSED
 style 1:40-59 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -678,7 +678,7 @@ style 13:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 13:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === withdrawn: the folded group 60x14 mono
- bots                                           read 0s ago
+ BOTS                                    Updated 0s ago
 ────────────────────────────  ○ hello ×  ───────────────────
    ▾ Idle 1              │   ↻ daily     e edit · p pause
   ❯ ○ hello              │
@@ -718,7 +718,7 @@ style 13:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:10-14 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the card 80x24 color
- bots                                                               read 0s ago
+ BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │    ○ hello ×
   ❯ ○ hello              │
@@ -743,7 +743,7 @@ style 13:10-14 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  REVIEW    Tab bots    Esc close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:9-10 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -802,7 +802,7 @@ style 23:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:11-13 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the card 80x24 c256
- bots                                                               read 0s ago
+ BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │    ○ hello ×
   ❯ ○ hello              │
@@ -827,7 +827,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  REVIEW    Tab bots    Esc close
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
-style 0:68-78 fg=Indexed(245) bg=Reset mod=NONE
+style 0:61-74 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-8 fg=Indexed(145) bg=Reset mod=NONE
 style 2:9-10 fg=Indexed(245) bg=Reset mod=NONE
@@ -894,7 +894,7 @@ style 23:14-18 fg=Indexed(145) bg=Reset mod=NONE
 style 23:23-31 fg=Indexed(145) bg=Reset mod=NONE
 
 === withdrawn: the card 80x24 rgb
- bots                                                               read 0s ago
+ BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │    ○ hello ×
   ❯ ○ hello              │
@@ -919,7 +919,7 @@ style 23:23-31 fg=Indexed(145) bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
  REVIEW    Tab bots    Esc close
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 0:68-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 0:61-74 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 2:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
@@ -986,7 +986,7 @@ style 23:14-18 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 23:23-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === withdrawn: the card 80x24 mono
- bots                                                               read 0s ago
+ BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │    ○ hello ×
   ❯ ○ hello              │
@@ -1063,7 +1063,7 @@ style 23:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:11-13 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the card 70x16 color
- bots                                                     read 0s ago
+ BOTS                                              Updated 0s ago
 ────────────────────────────  ○ hello ×  ─────────────────────────────
    ▾ Idle 1              │
   ❯ ○ hello              │   ┌─ DECISION ─────────────────────────┐
@@ -1080,7 +1080,7 @@ style 23:11-13 fg=Reset bg=Reset mod=BOLD
 ──────────────────────────────────────────────────────────────────────
  REVIEW    Tab bots    Esc close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:58-68 fg=DarkGray bg=Reset mod=NONE
+style 0:51-64 fg=DarkGray bg=Reset mod=NONE
 style 1:0-28 fg=DarkGray bg=Reset mod=DIM
 style 1:29-39 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:40-69 fg=DarkGray bg=Reset mod=DIM
@@ -1130,7 +1130,7 @@ style 15:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 15:11-13 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the card 70x16 c256
- bots                                                     read 0s ago
+ BOTS                                              Updated 0s ago
 ────────────────────────────  ○ hello ×  ─────────────────────────────
    ▾ Idle 1              │
   ❯ ○ hello              │   ┌─ DECISION ─────────────────────────┐
@@ -1147,7 +1147,7 @@ style 15:11-13 fg=Reset bg=Reset mod=BOLD
 ──────────────────────────────────────────────────────────────────────
  REVIEW    Tab bots    Esc close
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
-style 0:58-68 fg=Indexed(245) bg=Reset mod=NONE
+style 0:51-64 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-28 fg=Indexed(238) bg=Reset mod=NONE
 style 1:29-39 fg=Indexed(255) bg=Reset mod=BOLD | REVERSED
 style 1:40-69 fg=Indexed(238) bg=Reset mod=NONE
@@ -1205,7 +1205,7 @@ style 15:14-18 fg=Indexed(145) bg=Reset mod=NONE
 style 15:23-31 fg=Indexed(145) bg=Reset mod=NONE
 
 === withdrawn: the card 70x16 rgb
- bots                                                     read 0s ago
+ BOTS                                              Updated 0s ago
 ────────────────────────────  ○ hello ×  ─────────────────────────────
    ▾ Idle 1              │
   ❯ ○ hello              │   ┌─ DECISION ─────────────────────────┐
@@ -1222,7 +1222,7 @@ style 15:23-31 fg=Indexed(145) bg=Reset mod=NONE
 ──────────────────────────────────────────────────────────────────────
  REVIEW    Tab bots    Esc close
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 0:58-68 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 0:51-64 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-28 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 1:29-39 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD | REVERSED
 style 1:40-69 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -1280,7 +1280,7 @@ style 15:14-18 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 15:23-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === withdrawn: the card 70x16 mono
- bots                                                     read 0s ago
+ BOTS                                              Updated 0s ago
 ────────────────────────────  ○ hello ×  ─────────────────────────────
    ▾ Idle 1              │
   ❯ ○ hello              │   ┌─ DECISION ─────────────────────────┐
@@ -1340,7 +1340,7 @@ style 15:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 15:11-13 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the card 60x14 color
- bots                                           read 0s ago
+ BOTS                                    Updated 0s ago
 ────────────────────────────  ○ hello ×  ───────────────────
    ▾ Idle 1              │
   ❯ ○ hello              │
@@ -1355,7 +1355,7 @@ style 15:11-13 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────
  REVIEW    Tab bots    Esc close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:48-58 fg=DarkGray bg=Reset mod=NONE
+style 0:41-54 fg=DarkGray bg=Reset mod=NONE
 style 1:0-28 fg=DarkGray bg=Reset mod=DIM
 style 1:29-39 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:40-59 fg=DarkGray bg=Reset mod=DIM
@@ -1393,7 +1393,7 @@ style 13:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:11-13 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the card 60x14 c256
- bots                                           read 0s ago
+ BOTS                                    Updated 0s ago
 ────────────────────────────  ○ hello ×  ───────────────────
    ▾ Idle 1              │
   ❯ ○ hello              │
@@ -1408,7 +1408,7 @@ style 13:11-13 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────
  REVIEW    Tab bots    Esc close
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
-style 0:48-58 fg=Indexed(245) bg=Reset mod=NONE
+style 0:41-54 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-28 fg=Indexed(238) bg=Reset mod=NONE
 style 1:29-39 fg=Indexed(255) bg=Reset mod=BOLD | REVERSED
 style 1:40-59 fg=Indexed(238) bg=Reset mod=NONE
@@ -1455,7 +1455,7 @@ style 13:14-18 fg=Indexed(145) bg=Reset mod=NONE
 style 13:23-31 fg=Indexed(145) bg=Reset mod=NONE
 
 === withdrawn: the card 60x14 rgb
- bots                                           read 0s ago
+ BOTS                                    Updated 0s ago
 ────────────────────────────  ○ hello ×  ───────────────────
    ▾ Idle 1              │
   ❯ ○ hello              │
@@ -1470,7 +1470,7 @@ style 13:23-31 fg=Indexed(145) bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────
  REVIEW    Tab bots    Esc close
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 0:48-58 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 0:41-54 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-28 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 1:29-39 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD | REVERSED
 style 1:40-59 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -1517,7 +1517,7 @@ style 13:14-18 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 13:23-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === withdrawn: the card 60x14 mono
- bots                                           read 0s ago
+ BOTS                                    Updated 0s ago
 ────────────────────────────  ○ hello ×  ───────────────────
    ▾ Idle 1              │
   ❯ ○ hello              │
@@ -1562,7 +1562,7 @@ style 13:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:11-13 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the run detail success line 80x24 color
- bots                                                               read 0s ago
+ BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │  ──────────────────────────────────────────────────
   ❯ ○ hello              │  Run 20261125T210404Z-e7d1c0a5
@@ -1587,7 +1587,7 @@ style 13:11-13 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 0:61-74 fg=DarkGray bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:9-10 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -1626,7 +1626,7 @@ style 23:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:8-8 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the run detail success line 80x24 c256
- bots                                                               read 0s ago
+ BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │  ──────────────────────────────────────────────────
   ❯ ○ hello              │  Run 20261125T210404Z-e7d1c0a5
@@ -1651,7 +1651,7 @@ style 23:8-8 fg=Reset bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
-style 0:68-78 fg=Indexed(245) bg=Reset mod=NONE
+style 0:61-74 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-8 fg=Indexed(145) bg=Reset mod=NONE
 style 2:9-10 fg=Indexed(245) bg=Reset mod=NONE
@@ -1707,7 +1707,7 @@ style 23:9-40 fg=Indexed(145) bg=Reset mod=NONE
 style 23:45-58 fg=Indexed(145) bg=Reset mod=NONE
 
 === withdrawn: the run detail success line 80x24 rgb
- bots                                                               read 0s ago
+ BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │  ──────────────────────────────────────────────────
   ❯ ○ hello              │  Run 20261125T210404Z-e7d1c0a5
@@ -1732,7 +1732,7 @@ style 23:45-58 fg=Indexed(145) bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 0:68-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 0:61-74 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 2:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
@@ -1788,7 +1788,7 @@ style 23:9-40 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 23:45-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === withdrawn: the run detail success line 80x24 mono
- bots                                                               read 0s ago
+ BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │  ──────────────────────────────────────────────────
   ❯ ○ hello              │  Run 20261125T210404Z-e7d1c0a5
@@ -1848,7 +1848,7 @@ style 23:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:8-8 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the run detail success line 70x16 color
- bots                                                     read 0s ago
+ BOTS                                              Updated 0s ago
 ──────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │  Run 20261125T210404Z-e7d1c0a5
   ❯ ○ hello              │  bot · hello
@@ -1865,7 +1865,7 @@ style 23:8-8 fg=Reset bg=Reset mod=BOLD
                               ended timeout (budget): ran past 30
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:58-68 fg=DarkGray bg=Reset mod=NONE
+style 0:51-64 fg=DarkGray bg=Reset mod=NONE
 style 1:0-27 fg=DarkGray bg=Reset mod=DIM
 style 1:28-67 fg=Blue bg=Reset mod=BOLD
 style 1:68-69 fg=DarkGray bg=Reset mod=DIM
@@ -1895,7 +1895,7 @@ style 15:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 15:8-8 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the run detail success line 70x16 c256
- bots                                                     read 0s ago
+ BOTS                                              Updated 0s ago
 ──────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │  Run 20261125T210404Z-e7d1c0a5
   ❯ ○ hello              │  bot · hello
@@ -1912,7 +1912,7 @@ style 15:8-8 fg=Reset bg=Reset mod=BOLD
                               ended timeout (budget): ran past 30
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
-style 0:58-68 fg=Indexed(245) bg=Reset mod=NONE
+style 0:51-64 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-27 fg=Indexed(238) bg=Reset mod=NONE
 style 1:28-67 fg=Indexed(33) bg=Reset mod=BOLD
 style 1:68-69 fg=Indexed(238) bg=Reset mod=NONE
@@ -1956,7 +1956,7 @@ style 15:9-40 fg=Indexed(145) bg=Reset mod=NONE
 style 15:45-58 fg=Indexed(145) bg=Reset mod=NONE
 
 === withdrawn: the run detail success line 70x16 rgb
- bots                                                     read 0s ago
+ BOTS                                              Updated 0s ago
 ──────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │  Run 20261125T210404Z-e7d1c0a5
   ❯ ○ hello              │  bot · hello
@@ -1973,7 +1973,7 @@ style 15:45-58 fg=Indexed(145) bg=Reset mod=NONE
                               ended timeout (budget): ran past 30
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 0:58-68 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 0:51-64 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-27 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 1:28-67 fg=Rgb(68, 147, 248) bg=Reset mod=BOLD
 style 1:68-69 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -2017,7 +2017,7 @@ style 15:9-40 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 15:45-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === withdrawn: the run detail success line 70x16 mono
- bots                                                     read 0s ago
+ BOTS                                              Updated 0s ago
 ──────────────────────────────────────────────────────────────────────
    ▾ Idle 1              │  Run 20261125T210404Z-e7d1c0a5
   ❯ ○ hello              │  bot · hello
@@ -2060,7 +2060,7 @@ style 15:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 15:8-8 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the run detail success line 60x14 color
- bots                                           read 0s ago
+ BOTS                                    Updated 0s ago
 ────────────────────────────────────────────────────────────
    ▾ Idle 1              │  Run 20261125T210404Z-e7d1c0a5
   ❯ ○ hello              │  bot · hello
@@ -2075,7 +2075,7 @@ style 15:8-8 fg=Reset bg=Reset mod=BOLD
                             steps · 3
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:48-58 fg=DarkGray bg=Reset mod=NONE
+style 0:41-54 fg=DarkGray bg=Reset mod=NONE
 style 1:0-27 fg=DarkGray bg=Reset mod=DIM
 style 1:28-57 fg=Blue bg=Reset mod=BOLD
 style 1:58-59 fg=DarkGray bg=Reset mod=DIM
@@ -2102,7 +2102,7 @@ style 13:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:8-8 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the run detail success line 60x14 c256
- bots                                           read 0s ago
+ BOTS                                    Updated 0s ago
 ────────────────────────────────────────────────────────────
    ▾ Idle 1              │  Run 20261125T210404Z-e7d1c0a5
   ❯ ○ hello              │  bot · hello
@@ -2117,7 +2117,7 @@ style 13:8-8 fg=Reset bg=Reset mod=BOLD
                             steps · 3
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
-style 0:48-58 fg=Indexed(245) bg=Reset mod=NONE
+style 0:41-54 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-27 fg=Indexed(238) bg=Reset mod=NONE
 style 1:28-57 fg=Indexed(33) bg=Reset mod=BOLD
 style 1:58-59 fg=Indexed(238) bg=Reset mod=NONE
@@ -2157,7 +2157,7 @@ style 13:9-40 fg=Indexed(145) bg=Reset mod=NONE
 style 13:45-58 fg=Indexed(145) bg=Reset mod=NONE
 
 === withdrawn: the run detail success line 60x14 rgb
- bots                                           read 0s ago
+ BOTS                                    Updated 0s ago
 ────────────────────────────────────────────────────────────
    ▾ Idle 1              │  Run 20261125T210404Z-e7d1c0a5
   ❯ ○ hello              │  bot · hello
@@ -2172,7 +2172,7 @@ style 13:45-58 fg=Indexed(145) bg=Reset mod=NONE
                             steps · 3
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 0:48-58 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 0:41-54 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-27 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 1:28-57 fg=Rgb(68, 147, 248) bg=Reset mod=BOLD
 style 1:58-59 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -2212,7 +2212,7 @@ style 13:9-40 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 13:45-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === withdrawn: the run detail success line 60x14 mono
- bots                                           read 0s ago
+ BOTS                                    Updated 0s ago
 ────────────────────────────────────────────────────────────
    ▾ Idle 1              │  Run 20261125T210404Z-e7d1c0a5
   ❯ ○ hello              │  bot · hello
