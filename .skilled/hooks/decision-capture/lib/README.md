@@ -26,7 +26,7 @@ Every answer stays byte-exact. A decision record quotes the operator's own wordi
 
 ```text
 ╭──────────────────────────────────────────────────────────────╮
-│                  decision-capture/lib/                       │
+│             .skilled/hooks/decision-capture/lib/             │
 ╰──────────────────────────────────────────────────────────────╯
 
   live adapter ──┐

@@ -31,7 +31,7 @@ The adapters and the CLI enter at the top. `nudge.cjs` turns a context ratio int
 
 ```text
 ╭──────────────────────────────────────────────────────────────╮
-│                    session-handover/lib/                     │
+│             .skilled/hooks/session-handover/lib/             │
 ╰──────────────────────────────────────────────────────────────╯
 
 ┌──────────────────────┐

@@ -15,7 +15,7 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
-This hook stops the agent from hammering a broken tool. After three failures in a row from the same tool in one session, it tells the agent once to stop retrying and ask for help. Codex has no adapter for this one.
+This hook stops the agent from hammering a broken tool. After three failures in a row from the same tool in one session, it tells the agent once to stop retrying and ask for help. Codex has no adapter for this one. You can rely on it when a tool keeps failing and the agent needs a nudge to escalate.
 
 `retry-loop-stall/` watches tool results and tells the agent once when the same tool has failed three times in a row in one session. The rule in `AGENTS.md` to stop local retries after three failed fixes and escalate then arrives at the moment it applies, instead of only at the top of the turn.
 

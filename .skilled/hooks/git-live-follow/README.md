@@ -67,9 +67,9 @@ Claude and Codex print a `mk-hook-drift` line and a fallback envelope after a no
 ```text
 git-live-follow/
 +-- README.md
-+-- claude/    git-live-follow.sh -> ../../../bin/git-live-follow.sh
-+-- codex/     git-live-follow.sh -> ../../../bin/git-live-follow.sh
-`-- pi/        git-live-follow.sh -> ../../../bin/git-live-follow.sh
++-- claude/    git-live-follow.sh -> .skilled/bin/git-live-follow.sh
++-- codex/     git-live-follow.sh -> .skilled/bin/git-live-follow.sh
+`-- pi/        git-live-follow.sh -> .skilled/bin/git-live-follow.sh
 ```
 
 Each runtime folder holds a relative link for browsing. Runtime entries call the script or an adapter that runs it.

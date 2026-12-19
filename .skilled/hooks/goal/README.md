@@ -19,7 +19,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-Keep the agent pointed at the finish line. A spec folder can hold a goal file with the target and the criteria that decide when the work is done. This hook reminds the agent of it after every reset, so a long task keeps the same target across a context reset. `/create:goal` writes the file.
+Keep the agent pointed at the finish line. A spec folder can hold a goal file with the target and the criteria that decide when the work is done. This hook reminds the agent of it after every reset, so a long task keeps the same target across a context reset. `/create:goal` writes the file. Use it when a long task must keep the same target through a context reset.
 
 `.skilled/hooks/goal/` connects runtime sessions to packet `goal.md` files. The file holds the directive. The adapters add its goal text where their runtime supports injection.
 

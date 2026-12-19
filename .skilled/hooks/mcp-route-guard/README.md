@@ -74,9 +74,9 @@ mcp-route-guard/
 │   └── mcp-route-guard.test.cjs
 ├── claude/mcp-route-guard.cjs
 ├── codex/mcp-route-guard.cjs
-├── opencode/mcp-route-guard.js -> ../../../../.opencode/plugins/mcp-route-guard.js
+├── opencode/mcp-route-guard.js -> .opencode/plugins/mcp-route-guard.js
 ├── pi/mcp-route-guard.ts
-└── vibe/mcp-route-guard.mjs -> ../../../../.vibe/plugins/repo-guards/mcp-route-guard.mjs
+└── vibe/mcp-route-guard.mjs -> .vibe/plugins/repo-guards/mcp-route-guard.mjs
 ```
 
 Claude, Codex and Pi each have a short adapter README in their folder. OpenCode and Vibe have mirror links instead.

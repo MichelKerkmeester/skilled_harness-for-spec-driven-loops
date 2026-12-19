@@ -57,7 +57,7 @@ native-mcp-advisory/
 │   ├── native-mcp-advisory.cjs
 │   └── native-mcp-advisory.test.cjs
 ├── opencode/
-│   └── native-mcp-advisory.js -> ../../../../.opencode/plugins/native-mcp-advisory.js
+│   └── native-mcp-advisory.js -> .opencode/plugins/native-mcp-advisory.js
 └── pi/
     └── native-mcp-advisory.ts
 ```

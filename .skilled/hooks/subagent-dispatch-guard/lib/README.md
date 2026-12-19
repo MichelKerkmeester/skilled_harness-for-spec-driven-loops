@@ -31,7 +31,7 @@ An adapter that loads the core enters at `evaluateDispatch`. The mode check read
 
 ```text
 ╭──────────────────────────────────────────────────────────────╮
-│ subagent-dispatch-guard/lib/                                 │
+│ .skilled/hooks/subagent-dispatch-guard/lib/                  │
 ╰──────────────────────────────────────────────────────────────╯
 
 ┌─────────────────────────────────┐

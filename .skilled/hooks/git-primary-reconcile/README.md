@@ -77,11 +77,11 @@ The direct shell hooks discard both streams. Pi also hides reconcile output. Ope
 git-primary-reconcile/
 +-- README.md
 +-- claude/
-|   `-- git-primary-reconcile.sh -> ../../../bin/git-primary-reconcile.sh
+|   `-- git-primary-reconcile.sh -> .skilled/bin/git-primary-reconcile.sh
 +-- codex/
-|   `-- git-primary-reconcile.sh -> ../../../bin/git-primary-reconcile.sh
+|   `-- git-primary-reconcile.sh -> .skilled/bin/git-primary-reconcile.sh
 `-- pi/
-    `-- git-primary-reconcile.sh -> ../../../bin/git-primary-reconcile.sh
+    `-- git-primary-reconcile.sh -> .skilled/bin/git-primary-reconcile.sh
 ~~~
 
 There is no `opencode/` or `vibe/` subfolder. Those runtimes use shared plugins.

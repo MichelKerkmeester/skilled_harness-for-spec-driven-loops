@@ -28,7 +28,7 @@ Two producers write one queue. A live adapter maps its runtime's tool result to 
 
 ```text
 ╭──────────────────────────────────────────────────────────────────╮
-│                    decision-capture/bin/                         │
+│               .skilled/hooks/decision-capture/bin/               │
 ╰──────────────────────────────────────────────────────────────────╯
 
 ┌──────────────────┐      ┌────────────────────┐      ┌──────────────────────┐

@@ -75,7 +75,7 @@ Unexpected errors follow each runtime's failure path. Claude, Codex and Vibe rep
 
 ```text
 .skilled/hooks/spec-gate/
-+-- README.md -> ../../skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md
++-- README.md -> .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md
 +-- claude/
 |   +-- spec-gate-classify.mjs
 |   `-- spec-gate-enforce.mjs

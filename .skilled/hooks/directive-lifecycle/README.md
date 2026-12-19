@@ -64,8 +64,8 @@ Claude registers its hooks in `.claude/settings.json`. Codex uses `.codex/hooks.
 directive-lifecycle/
 +-- README.md
 `-- claude/
-    +-- directive-lifecycle-boundary.ts -> ../../../skills/system-skilled-advisor/hooks/claude/directive-lifecycle-boundary.ts
-    `-- speckit-directive-lifecycle-boundary.ts -> ../../../skills/system-spec-kit/runtime/hooks/claude/directive-lifecycle-boundary.ts
+    +-- directive-lifecycle-boundary.ts -> .skilled/skills/system-skilled-advisor/hooks/claude/directive-lifecycle-boundary.ts
+    `-- speckit-directive-lifecycle-boundary.ts -> .skilled/skills/system-spec-kit/runtime/hooks/claude/directive-lifecycle-boundary.ts
 ```
 
 ---

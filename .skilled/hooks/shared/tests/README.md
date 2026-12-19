@@ -43,7 +43,7 @@ Current state:
                   ▼
 ┌──────────────────────────────────────────┐
 │ reader under test                        │
-│ shared/session-readers/                  │
+│ .skilled/hooks/shared/session-readers/   │
 └──────────────────────────────────────────┘
                   │
                   ▼

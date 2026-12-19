@@ -18,7 +18,7 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
-This hook checks every edited file right after the edit and reports problems next to it, while the fix is still cheap. For example, an edit that leaves a placeholder marker in a spec folder or an outdated version in skill frontmatter comes back as a warning in the same result. `post-edit-quality/` routes file edits to a quality checker and sends any finding back as a warning.
+This hook checks every edited file right after the edit and reports problems next to it, while the fix is still cheap. For example, an edit that leaves a placeholder marker in a spec folder or an outdated version in skill frontmatter comes back as a warning in the same result. `post-edit-quality/` routes file edits to a quality checker and sends any finding back as a warning. Use it when you want to catch a problem while the edit is still fresh.
 
 The shared core is `lib/post-edit-router.cjs`. Every runtime uses it through an adapter. The concern key is `post-edit-quality`, with the `SK_CODE_POST_EDIT_QUALITY_DISABLED` switch. `SYSTEM_HOOKS_DISABLED=1` is the master switch for concerns using the shared resolver.
 
@@ -59,13 +59,13 @@ post-edit-quality/
 +-- lib/post-edit-router.cjs
 +-- claude/post-edit-quality.cjs
 +-- codex/post-edit-quality.cjs
-+-- opencode/sk-code-post-edit-quality.js (symlink to ../../../../.opencode/plugins/sk-code-post-edit-quality.js)
++-- opencode/sk-code-post-edit-quality.js (symlink to .opencode/plugins/sk-code-post-edit-quality.js)
 +-- pi/post-edit-quality.ts
 +-- tests/
 |   +-- post-edit-router.test.cjs
 |   +-- codex-post-edit-quality.test.cjs
 |   `-- codex-post-edit-quality.test.cjs
-`-- vibe/post-edit-quality.mjs (symlink to ../../../../.vibe/plugins/repo-guards/post-edit-quality.mjs)
+`-- vibe/post-edit-quality.mjs (symlink to .vibe/plugins/repo-guards/post-edit-quality.mjs)
 ```
 
 ---

@@ -60,9 +60,9 @@ When the shared checkout check fires, the shell script writes one warning line t
 git-worktree-guard/
 +-- README.md
 +-- claude/
-|   `-- worktree-guard.sh -> ../../../bin/worktree-guard.sh
+|   `-- worktree-guard.sh -> .skilled/bin/worktree-guard.sh
 +-- codex/
-    `-- worktree-guard.sh -> ../../../bin/worktree-guard.sh
+    `-- worktree-guard.sh -> .skilled/bin/worktree-guard.sh
 ```
 
 Each runtime folder links to the shared script in `.skilled/bin/`.

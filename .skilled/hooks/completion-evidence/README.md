@@ -75,16 +75,16 @@ The completion path never blocks a turn. The Claude and Codex Stop adapters emit
 completion-evidence/
 +-- README.md
 +-- claude/
-|   `-- completion-evidence-stop.cjs -> ../../../skills/system-spec-kit/runtime/hooks/claude/completion-evidence-stop.cjs
+|   `-- completion-evidence-stop.cjs -> .skilled/skills/system-spec-kit/runtime/hooks/claude/completion-evidence-stop.cjs
 +-- codex/
-|   `-- completion-evidence-stop.cjs -> ../../../skills/system-spec-kit/runtime/hooks/codex/completion-evidence-stop.cjs
+|   `-- completion-evidence-stop.cjs -> .skilled/skills/system-spec-kit/runtime/hooks/codex/completion-evidence-stop.cjs
 +-- opencode/
-|   +-- system-completion-sentinel.js -> ../../../../.opencode/plugins/system-completion-sentinel.js
-|   `-- system-speckit-completion.js -> ../../../../.opencode/plugins/system-speckit-completion.js
+|   +-- system-completion-sentinel.js -> .opencode/plugins/system-completion-sentinel.js
+|   `-- system-speckit-completion.js -> .opencode/plugins/system-speckit-completion.js
 +-- pi/
-|   `-- completion-evidence.ts -> ../../../skills/system-spec-kit/runtime/hooks/pi/completion-evidence.ts
+|   `-- completion-evidence.ts -> .skilled/skills/system-spec-kit/runtime/hooks/pi/completion-evidence.ts
 `-- vibe/
-    `-- completion-evidence-post-agent.cjs -> ../../../skills/system-spec-kit/runtime/hooks/vibe/completion-evidence-post-agent.cjs
+    `-- completion-evidence-post-agent.cjs -> .skilled/skills/system-spec-kit/runtime/hooks/vibe/completion-evidence-post-agent.cjs
 ```
 
 Each runtime directory has a link to its real adapter.

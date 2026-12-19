@@ -6,7 +6,7 @@ trigger_phrases:
   - "vibe print mode"
   - "delegate to vibe"
   - "vibe cli"
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # cli-mistral-vibe
@@ -64,7 +64,7 @@ Expected output: the first line prints the path of the `vibe` executable on PATH
 cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$RUN_DIR/.vibe-home" && AI_SESSION_CHILD=1 VIBE_SPEC_FOLDER="$REPO/$SPEC_FOLDER" VIBE_HOME="$RUN_DIR/.vibe-home" vibe -p "$PROMPT" --model deepseek-flash --output-dir "$RUN_DIR/out" </dev/null
 ```
 
-`SPEC_FOLDER` is the task's packet path inside the checkout. `deepseek-flash` is the default roster alias, `mistral-5-flash` is the other one, and no other alias is allowed; drop `VIBE_SPEC_FOLDER` when the task is bound to no packet. Expected output: Vibe prints its answer on stdout, and the run writes `out/export.json` plus the session journal into the output folder. The printed text is not the verdict.
+`SPEC_FOLDER` is the task's packet path inside the checkout. `deepseek-flash` is the default roster alias, `mistral-5-flash` is the other one, and no other alias is allowed. Drop `VIBE_SPEC_FOLDER` when the task is bound to no packet. Expected output: Vibe prints its answer on stdout, and the run writes `out/export.json` plus the session journal into the output folder. The printed text is not the verdict.
 
 **Step 4: Read the outcome record.**
 
@@ -102,7 +102,7 @@ A dispatch runs in one direction. The caller composes a prompt, and Vibe runs it
                              │
                              ▼
 ┌────────────────────────────────────────────────────────────┐
-│ Read DIR/export.json: exit_code and outcome                │
+│ Read export.json in DIR: exit_code and outcome             │
 └────────────────────────────┬───────────────────────────────┘
                              │
                              ▼

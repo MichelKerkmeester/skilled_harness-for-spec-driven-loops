@@ -201,7 +201,7 @@ Main flow:
 ╰───────────────────┬──────────────────────╯
                     ▼
 ┌──────────────────────────────────────────┐
-│ bin/history-lookup.mjs                   │
+│ ../bin/history-lookup.mjs                │
 │ loads the compiled core or refuses       │
 └───────────────────┬──────────────────────┘
                     ▼

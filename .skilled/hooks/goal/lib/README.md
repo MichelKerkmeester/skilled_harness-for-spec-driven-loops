@@ -180,5 +180,5 @@ A failed assertion fails the test process with a nonzero status. Both suites bui
 
 - [The goal hooks README](../README.md) covers the runtime matrix and the state layout.
 - [The manage CLI](../bin/README.md) turns an action name into a core call.
-- [The goal adapter tests](../tests/README.md) cover the runtime adapters and the CLI bridge.
+- The goal adapter tests cover the runtime adapters ([Pi](../pi/goal-pi.test.mjs) and [Vibe](../vibe/goal-vibe.test.mjs)) and [the CLI bridge](../bin/goal.test.cjs).
 - [The hooks library](../../README.md) lists every hook folder.

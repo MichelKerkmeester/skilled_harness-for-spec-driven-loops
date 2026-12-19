@@ -18,7 +18,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`.skilled/hooks/` holds the repository's runtime hooks, the reason the rules hold. Each runtime calls them at fixed moments: when a session starts, on every prompt, around every tool call and when the session ends. Each hook is written once in a shared library, and each runtime reaches it through a thin adapter. You never call a hook yourself. Hooks keep your work across sessions, hold the agent to its proof or keep your secrets and customizations safe.
+`.skilled/hooks/` holds the repository's runtime hooks, the reason the rules hold. Each runtime calls them at fixed moments: when a session starts, on every prompt, around every tool call and when the session ends. Each hook is written once in a shared library, and each runtime reaches it through a thin adapter. You never call a hook yourself. Hooks keep your work across sessions, hold the agent to its proof or keep your secrets and customizations safe. Use it when you want to understand which hook guards which rule and how to switch one off.
 
 For example, when a long session nears its context limit, the handover hook asks the session to write a handoff note that a fresh session in the same terminal picks up. When the agent claims a task is done, the completion hook looks for the proof and names what is missing. Almost every hook has its own off switch, and one master switch turns them all off except the git message gate.
 

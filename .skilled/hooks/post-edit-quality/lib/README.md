@@ -28,7 +28,7 @@ Adapters sit above the router and own the runtime work around it. Each one hands
 
 ```text
 ╭────────────────────────────────────────────╮
-│            post-edit-quality/lib/          │
+│   .skilled/hooks/post-edit-quality/lib/    │
 ╰────────────────────────────────────────────╯
 
 ┌────────────────────────────────────────────┐

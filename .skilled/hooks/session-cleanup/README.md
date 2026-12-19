@@ -71,9 +71,9 @@ The Pi extension entry is `.pi/extensions/session-start-advisories.ts`. Its shar
 ```text
 session-cleanup/
 +-- README.md
-+-- claude/    session-cleanup.sh -> ../../../scripts/session-cleanup.sh
-+-- codex/     session-cleanup.sh -> ../../../scripts/session-cleanup.sh
-+-- opencode/  session-cleanup.js -> ../../../../.opencode/plugins/session-cleanup.js
++-- claude/    session-cleanup.sh -> .skilled/scripts/session-cleanup.sh
++-- codex/     session-cleanup.sh -> .skilled/scripts/session-cleanup.sh
++-- opencode/  session-cleanup.js -> .opencode/plugins/session-cleanup.js
 `-- vibe/      session-cleanup.mjs -> ../../../../.vibe/plugins/repo-guards/session-cleanup.mjs
 ```
 

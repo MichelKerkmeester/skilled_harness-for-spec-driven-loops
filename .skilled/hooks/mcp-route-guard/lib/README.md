@@ -28,7 +28,7 @@ Adapters sit above the core. They hand it a tool name and the context it needs: 
 
 ```text
 ╭──────────────────────────────────────────────────────────────────╮
-│                      mcp-route-guard/lib/                        │
+│               .skilled/hooks/mcp-route-guard/lib/                │
 ╰──────────────────────────────────────────────────────────────────╯
 
 ┌───────────────────────┐         ┌───────────────────────────────┐
