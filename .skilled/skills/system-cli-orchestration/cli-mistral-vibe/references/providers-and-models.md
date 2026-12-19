@@ -10,7 +10,7 @@ trigger_phrases:
   - "vibe mistral-5-flash alias"
 importance_tier: important
 contextType: implementation
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # Mistral Vibe - Providers and Models
@@ -50,7 +50,7 @@ Vibe resolves an alias only against a model row, and its built-in catalog adds r
 
 ## 2. PROVIDER
 
-One provider serves both roster rows: the first-party `mistral` provider. Its key comes from `MISTRAL_API_KEY`, or from the native sign-in when no key is set. A Vibe dispatch runs on the native sign-in seeded from `~/.vibe`, and keeps `MISTRAL_API_KEY` out of the child env. The sign-in bills the Vibe budget and any other key the API budget, as section 7 records. Vibe already configures it: `export.json` records it under `config.providers` beside `llamacpp`, and the phase's only hand-written config artifact holds the model row (`vibe-model-rows.toml`).
+One provider serves both roster rows: the first-party `mistral` provider. Its key comes from `MISTRAL_API_KEY`, or from the shared macOS Keychain sign-in when no key is set. A Vibe dispatch runs on the shared keychain sign-in `ai.mistral.vibe.oidc`, and keeps `MISTRAL_API_KEY` out of the child env. The sign-in bills the Vibe budget and any other key the API budget, as section 7 records. Vibe already configures it: `export.json` records it under `config.providers` beside `llamacpp`, and the phase's only hand-written config artifact holds the model row (`vibe-model-rows.toml`).
 
 | Field | Meaning | Value |
 |---|---|---|
@@ -152,44 +152,34 @@ Nothing in this packet changes a default. The deep-loop executor kind is phase 0
 
 Mistral bills two separate budgets. On 2026-11-15, `GET /v1/billing/budget` returned a `vibe_budget` and an `api_budget` side by side. A Vibe dispatch with an API key in `MISTRAL_API_KEY` billed the API budget and, once that budget ran out, failed with `402 API budget exhausted` (`billing_api_budget_exhausted`, code 2303). The key the browser sign-in stores in the macOS keychain billed the Vibe budget and left the API budget unchanged, and the same key sent through Pi's and OpenCode's `mistral` provider billed the Vibe budget too.
 
-The operator signs in once with `VIBE_TOKEN_STORE=file vibe --setup`, which writes `~/.vibe/oidc_tokens.json` and `~/.vibe/auth_mechanism.json` and bills the Vibe budget. A `MISTRAL_API_KEY` in the environment would bill the API budget, so a Vibe dispatch never carries one. The evidence is run finding V1 in `specs/agents/007-agent-alignment-follow-ups/020-agent-docs-alignment-research/research/research.md`.
+The operator signs in once with `vibe --setup`, which stores the OIDC grant in the macOS Keychain service `ai.mistral.vibe.oidc` and bills the Vibe budget. A `MISTRAL_API_KEY` in the environment would bill the API budget, so a Vibe dispatch never carries one. The evidence is run finding V1 in `specs/agents/007-agent-alignment-follow-ups/020-agent-docs-alignment-research/research/research.md`.
 
 ---
 
-## 8. NATIVE SIGN-IN
+## 8. SHARED KEYCHAIN SIGN-IN
 
-Vibe runs on the operator's one native sign-in. There is no pool configuration, no second account and no rotation. A person signs in once on the machine with the browser step below. An AI checks the two files and never prints a token value.
+Vibe runs on the operator's one sign-in, stored by Vibe's default macOS Keychain store under service `ai.mistral.vibe.oidc`. There is no pool configuration, no second account and no rotation. A person signs in once on the machine with the browser step below. An AI checks only the keychain entry's presence and never prints a token value.
 
 ### Signing In
 
-Run `VIBE_TOKEN_STORE=file vibe --setup` once in a normal terminal and complete the browser sign-in. It writes two files into `~/.vibe`:
-
-| File | Purpose |
-|---|---|
-| `~/.vibe/oidc_tokens.json` | The OIDC token grant, including the refresh token |
-| `~/.vibe/auth_mechanism.json` | Names the sign-in as the mechanism and tells Vibe to ignore a shell API key |
-
-Never print the token contents. `VIBE_NATIVE_HOME` overrides `~/.vibe` for tests only.
+Run `vibe --setup` once in a normal terminal and complete the browser sign-in. Vibe stores the OIDC grant, including the refresh token, in the macOS Keychain entry `ai.mistral.vibe.oidc`. Never print the token contents. The presence probe is `security find-generic-password -s ai.mistral.vibe.oidc`, with its output discarded, so the secret never reaches a log or a terminal capture.
 
 ### How a Dispatch Uses It
 
-Every Vibe dispatch still runs in its own fresh disposable `VIBE_HOME`. Before the run the runner copies the two sign-in files from the native home into that run home and runs Vibe with these switches and no `MISTRAL_API_KEY`:
+Every Vibe dispatch still runs in its own fresh disposable `VIBE_HOME` with the repository `config.toml` and rendered `hooks.toml`. It copies no token file into that home or back out, sets no token-store switches and keeps `MISTRAL_API_KEY` out of the child env. Vibe uses its default keychain store:
 
-| Switch | Why |
-|---|---|
-| `VIBE_TOKEN_STORE=file` | Reads the sign-in from the home's token file |
-| `VIBE_TEST_DISABLE_KEYRING=1` | Stops a home with no token file from falling back to the keychain account |
-| `VIBE_CLI_OIDC_ENABLED=1` | Uses the sign-in in place of every API-key source |
+- `VIBE_TOKEN_STORE` stays unset, so Vibe selects its keychain store.
+- `VIBE_TEST_DISABLE_KEYRING` stays unset, so the keychain read is not disabled.
+- `VIBE_CLI_OIDC_ENABLED` stays unset, because CLI OIDC is on by default outside Windows.
 
-After the run the runner copies the token file back to `~/.vibe` only when the run refreshed it to a newer `expires_at`, under the writer lock. A refresh hands out a new refresh token, so dropping it would leave the native home with an older grant. The token is written atomically at mode 0600.
+In Vibe 3.2.4 a refresh takes a cross-process lock keyed to the OS user and keychain slot, not to `VIBE_HOME`, and re-reads the stored token after taking the lock. Runs in different temp homes therefore share one sign-in safely, so 20 or more concurrent runs from 10 or more parent sessions need no machine-wide lock. The dispatch hard rule `shared-keychain-sign-in` refuses a command that sets `VIBE_TOKEN_STORE=file` or `VIBE_TEST_DISABLE_KEYRING=1`, because a private token copy forks the shared sign-in and revokes it for every other run.
 
-The fan-out runner, `dispatch-iteration.cjs` and `quota-failover-run.cjs vibe` all seed and copy back this way. A missing sign-in stops the run with the message `sign in with: VIBE_TOKEN_STORE=file vibe --setup`. A usage limit ends the run with a clear message instead of switching account.
+The fan-out runner, `dispatch-iteration.cjs` and `quota-failover-run.cjs vibe` all read this shared sign-in. A missing keychain entry stops the run with an error that ends with `sign in with vibe --setup`. A usage limit ends the run with a clear message instead of switching account.
 
 ### Known Limits
 
 - One account. A usage limit ends the run and waits for the plan to reset, and there is no second account to rotate to.
-- `VIBE_TEST_DISABLE_KEYRING` carries a test name in Vibe's source. It was checked on `vibe 3.2.4`, the version the runner pins.
-- A manual dispatch outside the deep-loop runners must copy the two sign-in files into its own `VIBE_HOME` and set the three switches itself. The same command prints the sign-in reminder when the files are missing.
+- A manual dispatch outside the deep-loop runners must also leave the token-store switches unset and copy no token file. The dispatch hard rule refuses a command that sets `VIBE_TOKEN_STORE=file` or `VIBE_TEST_DISABLE_KEYRING=1`.
 
 ---
 

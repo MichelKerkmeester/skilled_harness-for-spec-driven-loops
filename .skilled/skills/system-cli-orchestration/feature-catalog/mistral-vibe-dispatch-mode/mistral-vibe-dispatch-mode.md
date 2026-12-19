@@ -7,7 +7,7 @@ trigger_phrases:
   - "vibe print mode"
   - "delegate to vibe"
   - "cli-mistral-vibe"
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # Mistral Vibe Dispatch Mode (vibe)
@@ -28,11 +28,11 @@ The hub selects the mode on Vibe vocabulary only: `mistral vibe in print mode`, 
 
 ### The Dispatch Shape
 
-A dispatch starts from a fresh scratch directory outside the checkout, points `VIBE_HOME` at a directory inside it and copies the repository's `.vibe/config.toml` into that home. It copies the native sign-in files from `~/.vibe` into the home and runs with `VIBE_TOKEN_STORE=file`, `VIBE_TEST_DISABLE_KEYRING=1` and `VIBE_CLI_OIDC_ENABLED=1`, with no `MISTRAL_API_KEY`. It probes `command -v vibe` and `vibe --version` for `vibe 3.2.4`, renders the repository hooks into the home, then runs `AI_SESSION_CHILD=1 vibe -p TEXT --model <alias> --output-dir DIR </dev/null`, with `VIBE_SPEC_FOLDER` naming the packet when the task has one. A run counts as complete only when `DIR/export.json` records `exit_code` 0 and `outcome` `finished`. A clean stdout proves nothing: `--output` carries no exit code, and a denied tool call returns to the model as a tool error while the turn continues. A usage limit ends the run with a clear message and rotates no account.
+A dispatch starts from a fresh scratch directory outside the checkout, points `VIBE_HOME` at a directory inside it and copies the repository's `.vibe/config.toml` into that home. It copies no token file and leaves `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING` and `VIBE_CLI_OIDC_ENABLED` unset, with no `MISTRAL_API_KEY`: the run reads the shared macOS Keychain sign-in `ai.mistral.vibe.oidc`, which concurrent runs in separate temp homes share safely. It probes `command -v vibe` and `vibe --version` for `vibe 3.2.4`, renders the repository hooks into the home, then runs `AI_SESSION_CHILD=1 vibe -p TEXT --model <alias> --output-dir DIR </dev/null`, with `VIBE_SPEC_FOLDER` naming the packet when the task has one. A missing keychain entry fails closed with a message ending `sign in with vibe --setup`. A run counts as complete only when `DIR/export.json` records `exit_code` 0 and `outcome` `finished`. A clean stdout proves nothing: `--output` carries no exit code, and a denied tool call returns to the model as a tool error while the turn continues. A usage limit ends the run with a clear message and rotates no account.
 
 ### Enforcement
 
-The shared dispatch inspector classifies a `vibe` print run as `direct cli-mistral-vibe` and leaves the version, help and config commands as `none`. The rule engine then judges the command against seven blocking hard rules before it spawns: `print-mode-only`, `isolated-vibe-home`, `output-dir-required`, `vibe-closed-roster`, `no-repo-root-cwd`, `stdin-redirect-required` and `rendered-home-hooks`, which requires the render step to chain before the run and name the same home. Inside the run, the repository's guards and goal hook load from the disposable home: `render-home-hooks.cjs` writes `.vibe/hooks.toml` there with absolute paths, because the project file loads only from a trusted project root.
+The shared dispatch inspector classifies a `vibe` print run as `direct cli-mistral-vibe` and leaves the version, help and config commands as `none`. The rule engine then judges the command against eight blocking hard rules before it spawns: `print-mode-only`, `isolated-vibe-home`, `output-dir-required`, `vibe-closed-roster`, `no-repo-root-cwd`, `stdin-redirect-required`, `rendered-home-hooks`, which requires the render step to chain before the run and name the same home, and `shared-keychain-sign-in`, which refuses `VIBE_TOKEN_STORE=file` and `VIBE_TEST_DISABLE_KEYRING=1` so a run cannot fork the shared sign-in. Inside the run, the repository's guards and goal hook load from the disposable home: `render-home-hooks.cjs` writes `.vibe/hooks.toml` there with absolute paths, because the project file loads only from a trusted project root.
 
 ### Hooks And Guards
 
@@ -51,7 +51,7 @@ ACP (`vibe-acp`) is a stdio JSON-RPC agent that writes no `export.json` and has 
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/SKILL.md` | Shared | The dispatch contract: activation, the dispatch shape, the lifecycle and the ALWAYS, NEVER and ESCALATE rules. |
-| `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/hard-rules.json` | Shared | The seven blocking Vibe dispatch rules the rule engine evaluates. |
+| `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/hard-rules.json` | Shared | The eight blocking Vibe dispatch rules the rule engine evaluates. |
 | `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/references/cli-reference.md` | Shared | The version pin, the three prompt sources, the flag set, the four budgets, the dispatch shape, the output payloads, the `export.json` fields, the exit taxonomy and the process names. |
 | `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/references/providers-and-models.md` | Shared | The `mistral` provider row, the roster alias, the `allowed_models` close, the catalog result, the default route and the billing question. |
 | `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/references/runtime-folder-and-sync.md` | Shared | The `.vibe/` folder, the trust gate, the three generators and `VIBE_HOME` isolation. |

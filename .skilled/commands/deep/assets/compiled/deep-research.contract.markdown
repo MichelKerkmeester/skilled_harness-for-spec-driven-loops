@@ -27,12 +27,12 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/mode-registry.json",
-      "sha256": "4c8e6896f09d9b362d965020b4beb6ba27fda4054850fdb3f6b2e075dd90b1a1",
+      "sha256": "e385fc3ea2ab3b54e49e14a632bc2e4c8d32ef5913f89c06794dfc5205712f2c",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/SKILL.md",
-      "sha256": "4ac3d9eccb435a20918e7ad406846ecec645c36c5c119f12ee290ac9dea150bc",
+      "sha256": "70fd522b7cd3299c1de122325b82310cd06fdb96a023cefce123abb4ebc299e3",
       "section": "full"
     },
     {

@@ -1,16 +1,16 @@
 ---
-title: "Feature Specification: Vibe native file-mode sign-in"
-description: "The operator retired the Vibe account pools and signs in natively with VIBE_TOKEN_STORE=file vibe --setup, which writes ~/.vibe/oidc_tokens.json and ~/.vibe/auth_mechanism.json. Every Vibe dispatch now seeds its own fresh VIBE_HOME from that one native home, copies a newer token back and ends a usage limit with no account rotation."
+title: "Feature Specification: Vibe shared keychain sign-in"
+description: "Every Vibe dispatch keeps its own fresh temp VIBE_HOME with the repo config and rendered hooks and reads the shared macOS Keychain sign-in ai.mistral.vibe.oidc, which Vibe refreshes under a cross-process lock keyed to the OS user and keychain slot. Runs set no token-store switch, copy no token file and end a missing sign-in with sign in with vibe --setup."
 trigger_phrases:
+  - "vibe shared keychain sign-in"
   - "vibe native sign-in"
-  - "vibe file-mode sign-in"
-  - "VIBE_NATIVE_HOME"
+  - "ai.mistral.vibe.oidc"
   - "remove vibe account pools"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Vibe native file-mode sign-in
+# Feature Specification: Vibe shared keychain sign-in
 
 <!-- SPECKIT_LEVEL: 2 -->
 ---
@@ -29,7 +29,7 @@ contextType: "general"
 | **Phase** | 7 of 7 |
 | **Predecessor** | 006-vibe-account-pools |
 | **Successor** | None |
-| **Handoff Criteria** | The Vibe native sign-in suites pass, the live mistral-5-flash dispatch finishes and the docs describe no Vibe pool |
+| **Handoff Criteria** | The Vibe shared keychain sign-in suites pass, the hard rule refuses private token stores and the docs describe no file-token seed or Vibe pool |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -42,11 +42,13 @@ This is **Phase 7** of the quota and stall recovery specification.
 **Scope Boundary**: Vibe sign-in and Vibe pool removal across the deep-loop runtime and the cli-mistral-vibe docs. OpenCode Go and pi pool logic stays unchanged.
 
 **Dependencies**:
-- The operator's native sign-in in `~/.vibe` from `VIBE_TOKEN_STORE=file vibe --setup`
-- Phase 005's single-dispatch helper and Phase 006's seed and copy-back module
+- The operator's sign-in in the macOS Keychain service `ai.mistral.vibe.oidc` from `vibe --setup`
+- Vibe 3.2.4's default keychain store and its cross-process refresh lock keyed to the OS user and keychain slot
+- Phase 005's single-dispatch helper and the shared Vibe sign-in module
 
 **Deliverables**:
-- Native seeding, file-store env and copy-back for every Vibe dispatch, with a clear missing-sign-in error
+- Shared keychain sign-in for every Vibe dispatch, with no token env, no token copy and a clear missing-sign-in error ending `sign in with vibe --setup`
+- The `shared-keychain-sign-in` hard rule and the cli-mistral-vibe hard-rule engine check
 - Vibe entries removed from the quota pool registry and a usage limit ending the run with no rotation
 - Updated cli-mistral-vibe and deep-loop docs, changelogs and this packet
 <!-- /ANCHOR:phase-context -->
@@ -57,19 +59,19 @@ This is **Phase 7** of the quota and stall recovery specification.
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-Phase 006 added Vibe account pools with a `vibeHome` source, a second signed-in Vibe account and automatic failover between the two. The operator retired those pools and now signs in natively with `VIBE_TOKEN_STORE=file vibe --setup`, which writes `~/.vibe/oidc_tokens.json` and `~/.vibe/auth_mechanism.json`. The pool registry, the pool docs and the two-account rotation still describe and implement the retired model, and a fresh Vibe dispatch home receives no sign-in from the native home.
+Vibe dispatches seeded a private copy of the native file token `~/.vibe/oidc_tokens.json` into each run's temp `VIBE_HOME` with `VIBE_TOKEN_STORE=file` and `VIBE_TEST_DISABLE_KEYRING=1`, then copied a newer token back. Mistral rotates refresh tokens, so two runs refreshing their own copies at once revoked the sign-in. The operator needs 20 or more concurrent Vibe runs from 10 or more parent sessions.
 
 ### Purpose
-Every Vibe dispatch runs on the operator's one native account by seeding its own fresh `VIBE_HOME` from `~/.vibe` and copying a newer token back. A usage limit ends the run with a clear message and rotates no account.
+Every Vibe dispatch keeps its own fresh temp `VIBE_HOME` with the repo config and rendered hooks and reads Vibe's shared macOS Keychain sign-in `ai.mistral.vibe.oidc`. Vibe serializes refreshes across processes with a lock keyed to the OS user and keychain slot, not to `VIBE_HOME`, and re-reads the stored token after taking it, so concurrent runs share one sign-in safely. A usage limit still ends the run with a clear message and rotates no account.
 <!-- /ANCHOR:problem -->
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ rg -n -i 'vibeHome|vibe-pools|vibe-a|vibe-b|pooledVibeEnv' .skilled
-script/lib/quota-pool-registry.cjs, quota-failover-run.cjs, fanout-run.cjs, docs
+$ rg -n 'VIBE_TOKEN_STORE|VIBE_TEST_DISABLE_KEYRING|VIBE_CLI_OIDC_ENABLED|VIBE_NATIVE_HOME|seedVibeHome|copyBackIfNewer' .skilled/skills/system-deep-loop/runtime/scripts --glob '!tests/**'
+scripts/lib/vibe-account-home.cjs lists the token env keys to strip and no seed or copy-back function remains
 ```
-Before this change the repo carried pool registry validation, a `vibeHome` grant, a two-account reroute and the two-account setup guide. After it those references are gone and the native sign-in replaces them.
+Before this change the runtime seeded `oidc_tokens.json` into each run home, set three file-store switches and copied a newer token back under a writer lock. After it the runtime sets none of those switches, copies no token file and reads the shared keychain sign-in. Six concurrent Vibe 3.2.4 runs in separate temp homes with no token env succeeded and wrote no token file.
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -78,32 +80,36 @@ Before this change the repo carried pool registry validation, a `vibeHome` grant
 ## 3. SCOPE
 
 ### In Scope
-- Seed every Vibe run home from `~/.vibe` (overridable only by `VIBE_NATIVE_HOME` for tests) with `oidc_tokens.json` and `auth_mechanism.json`, run with `VIBE_TOKEN_STORE=file`, `VIBE_TEST_DISABLE_KEYRING=1`, `VIBE_CLI_OIDC_ENABLED=1` and no `MISTRAL_API_KEY`.
-- Copy a newer token back to the native home after the run under the writer lock and clear the run home sign-in.
-- Fail closed with `sign in with: VIBE_TOKEN_STORE=file vibe --setup` when the native sign-in is missing.
+- Keep every Vibe run in its own fresh temp `VIBE_HOME` with the repo config and rendered hooks, reading the shared macOS Keychain sign-in `ai.mistral.vibe.oidc` and setting no `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING`, `VIBE_CLI_OIDC_ENABLED` or `MISTRAL_API_KEY`.
+- Stop seeding `oidc_tokens.json` and `auth_mechanism.json`, stop copying a token back, remove the copy-back lock and add no machine-wide run lock.
+- Fail closed with an error ending `sign in with vibe --setup` when the keychain entry is missing, checked with `security find-generic-password -s ai.mistral.vibe.oidc` without printing the secret.
+- Add the `shared-keychain-sign-in` hard rule and its check, blocking a Vibe dispatch that sets `VIBE_TOKEN_STORE=file` or `VIBE_TEST_DISABLE_KEYRING=1`.
 - Remove Vibe from `quota-pool-registry.cjs`, the Vibe rows from the quota pools schema and docs, the `vibeHome` source and every `vibe-a` or `vibe-b` reference.
 - End a Vibe usage limit with a clear message, no account rotation and no `quota_reroute` or `quota_account_exhausted` row.
-- Update the cli-mistral-vibe and deep-loop docs, playbooks, feature catalogs and changelogs.
+- Update cli-mistral-vibe and deep-loop docs, playbooks, feature catalogs, scripts READMEs, `.env.example`, `ENV-REFERENCE.md` and skill changelogs at the patch version step.
 
 ### Out of Scope
 - OpenCode Go and pi pool logic. It stays untouched.
-- A second Vibe account or any account rotation.
+- A second Vibe account, any account rotation or a machine-wide Vibe run lock.
 - Changing Vibe's own sign-in implementation or token format.
 - Adding Vibe entries to the operator's pool file. The Vibe entries are removed instead.
+- A live Vibe call in this follow-up change.
 
 ### Files to Change
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `.skilled/skills/system-deep-loop/runtime/scripts/lib/vibe-account-home.cjs` | Modify | Native home resolver, seed, copy-back, file-store env and export error text |
-| `.skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs` | Modify | Remove the Vibe source, kind and grant |
-| `.skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs` | Modify | Native Vibe path, usage limit ends the run |
-| `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs` | Modify | Seed and copy back every Vibe lineage, usage limit ends the lineage |
-| `.skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs` | Modify | Seed and copy back the single-executor Vibe path |
-| `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts` | Modify | Allow the file-store dispatch env keys and stop injecting the keychain key |
-| `.skilled/skills/system-deep-loop/runtime/tests/unit/{vibe-account-home,quota-pool-registry,quota-failover-run,fanout-run}.vitest.ts` | Modify | Native sign-in and usage-limit cases |
-| `.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-mistral-vibe.vitest.ts` | Modify | Native sign-in fixture |
-| cli-mistral-vibe docs, deep-loop docs, feature catalogs and changelogs | Modify | Native sign-in and pool removal |
+| `.skilled/skills/system-deep-loop/runtime/scripts/lib/vibe-account-home.cjs` | Modify | Keychain presence check, token-store-free Vibe env, operator home path and export error text |
+| `.skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs` | Modify | Keychain sign-in Vibe path, no seed or copy-back, usage limit ends the run |
+| `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs` | Modify | Keychain sign-in check in the Vibe builder, no token env or copy-back |
+| `.skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs` | Modify | Single-executor Vibe path sets no token env and copies no token |
+| `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts` | Modify | Drop inherited token-store switches and stop allowing them in dispatch env |
+| `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/hard-rules.json` | Modify | Add the `shared-keychain-sign-in` rule |
+| `.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs` | Modify | Implement the `shared-keychain-sign-in` check |
+| `.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` | Modify | Rule cases and dedicated hard-rule test |
+| `.skilled/skills/system-deep-loop/runtime/tests/unit/{vibe-account-home,quota-failover-run,fanout-run,dispatch-iteration,executor-audit}.vitest.ts` | Modify | Keychain sign-in, no token env or copy, missing sign-in and filter cases |
+| `.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/{cli-mistral-vibe.vitest.ts,fixtures/adapter-fixture.ts}` | Modify | Keychain fixture stub |
+| cli-mistral-vibe and deep-loop docs, playbooks, feature catalogs, scripts READMEs, `.env.example`, `ENV-REFERENCE.md` and skill changelogs | Modify | Shared keychain sign-in across concurrent runs |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -116,6 +122,9 @@ Before this change the repo carried pool registry validation, a `vibeHome` grant
 .skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs
 .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs
 .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs
+.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts
+.skilled/skills/system-cli-orchestration/cli-mistral-vibe/hard-rules.json
+.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs
 ```
 <!-- /ANCHOR:watch-set -->
 
@@ -129,9 +138,11 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | Every Vibe dispatch seeds its own fresh `VIBE_HOME` from the native home (`~/.vibe` or `VIBE_NATIVE_HOME`) by copying `oidc_tokens.json` and `auth_mechanism.json`, then runs with `VIBE_TOKEN_STORE=file`, `VIBE_TEST_DISABLE_KEYRING=1`, `VIBE_CLI_OIDC_ENABLED=1` and no `MISTRAL_API_KEY`. |
-| REQ-002 | After a Vibe run, a token file with a later `expires_at` is copied back to the native home atomically at mode 0600 under the writer lock, and an older token never replaces it. |
-| REQ-003 | A missing native sign-in fails closed with a clear error that names `sign in with: VIBE_TOKEN_STORE=file vibe --setup`. |
+| REQ-001 | Superseded by REQ-008: every Vibe dispatch once seeded its own fresh `VIBE_HOME` from the native home with file token copies, which concurrent runs no longer do. |
+| REQ-002 | Superseded by REQ-008: a Vibe run once copied a newer token back to the native home under a writer lock, which is removed. |
+| REQ-003 | Superseded by REQ-009: the missing sign-in error now ends `sign in with vibe --setup` and checks the keychain entry. |
+| REQ-008 | Every Vibe dispatch keeps its own fresh temp `VIBE_HOME` with the repository config and rendered hooks, sets no `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING`, `VIBE_CLI_OIDC_ENABLED` or `MISTRAL_API_KEY`, copies no token file in or out, and reads the shared macOS Keychain sign-in `ai.mistral.vibe.oidc`. Concurrent runs in separate temp homes share one sign-in safely and no machine-wide run lock is added. |
+| REQ-009 | The missing sign-in check reads only the presence of the macOS Keychain entry `ai.mistral.vibe.oidc` with `security find-generic-password -s ai.mistral.vibe.oidc` and never prints the secret. It fails closed with an error ending `sign in with vibe --setup`, and a usage limit still ends the run without rotation. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -139,8 +150,10 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|
 | REQ-004 | The quota pool registry accepts `credentialEnv` or `dataHome` only, refuses a `vibeHome` entry, and leaves every `cli-mistral-vibe` lineage outside the pools so it never reroutes. |
 | REQ-005 | A Vibe usage limit or 402 budget body ends the run or lineage with a clear message and non-zero status, with no account rotation and no `quota_reroute` or `quota_account_exhausted` row. |
-| REQ-006 | Docs, playbooks, feature catalogs and changelogs describe the native sign-in and carry no Vibe pool, `vibeHome`, `~/.local/share/vibe-pools` or `vibe-a`/`vibe-b` guidance. |
+| REQ-006 | Docs, playbooks, feature catalogs and changelogs describe the shared keychain sign-in and carry no Vibe pool, `vibeHome`, `~/.local/share/vibe-pools`, `vibe-a`/`vibe-b` or private file-token seeding guidance. |
 | REQ-007 | OpenCode Go and pi pool logic and their tests stay unchanged. |
+| REQ-010 | The cli-mistral-vibe hard rule `shared-keychain-sign-in` blocks a Vibe dispatch that sets `VIBE_TOKEN_STORE=file` or `VIBE_TEST_DISABLE_KEYRING=1` and its message says to drop them and use the keychain sign-in, because a private token copy forks the shared sign-in and revokes it for every other run. |
+| REQ-011 | The cli-mistral-vibe docs, README, references, playbooks, feature catalogs, fallback-router catalog and playbook, scripts READMEs, `.env.example`, `ENV-REFERENCE.md` and the skill changelog entries at the patch version step describe the keychain sign-in shared across concurrent runs. |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
 > which is the document that decides whether this packet may close.
@@ -151,9 +164,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: The five runtime vitest files (`quota-pool-registry`, `quota-failover-run`, `fanout-run`, `vibe-account-home`, stress `cli-mistral-vibe`) pass with no new failures against the recorded baseline.
-- **SC-002**: The six node test suites named in the packet brief pass with no new failures against the recorded baseline.
-- **SC-003**: One live `quota-failover-run.cjs vibe` dispatch on `mistral-5-flash` answers, exits 0 and its `export.json` records `exit_code` 0 and `outcome` `finished`.
+- **SC-001**: The six runtime vitest files (`vibe-account-home`, `quota-failover-run`, `fanout-run`, `dispatch-iteration`, `executor-audit`, stress `cli-mistral-vibe`) pass with no new failures against the recorded baseline, with fresh counts before and after recorded.
+- **SC-002**: `npm run typecheck` exits 0 and `node --test .skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` passes 60 of 60 with the new rule case.
+- **SC-003**: No live Vibe call is made in this change. The keychain-sign-in behavior is proven by stub `security` and stub `vibe` tests, and the earlier six-run concurrency fact is recorded in the packet.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -163,9 +176,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | `VIBE_TEST_DISABLE_KEYRING`, a switch with a test name in Vibe's source | A Vibe release could drop it and a home with no token file would read the keychain account | The runner pins `vibe 3.2.4` and every run seeds the token file |
-| Risk | Parallel Vibe lineages copy a refreshed token back to one native home | A stale run token could overwrite a newer grant | The copy-back compares `expires_at` under the existing writer lock |
-| Risk | Native home removed mid-run | Copy-back would recreate an empty native home and lose the sign-in | Copy-back throws when the native home is missing and the caller warns without changing the run outcome |
+| Dependency | Vibe 3.2.4 default macOS Keychain store and its cross-process refresh lock | A Vibe release could change the keychain service or lock scope | The runner pins `vibe 3.2.4` and the presence check names `ai.mistral.vibe.oidc` |
+| Risk | A dispatch copies the token into a private file store | Two runs refreshing private copies revoke the shared sign-in for every other run | The hard rule `shared-keychain-sign-in` blocks `VIBE_TOKEN_STORE=file` and `VIBE_TEST_DISABLE_KEYRING=1` |
+| Risk | A parent shell exports a token-store switch or `MISTRAL_API_KEY` | A Vibe child inherits it and leaves the shared keychain sign-in | `nativeVibeEnv` strips the switches and the filter denies them for the kind |
 <!-- /ANCHOR:risks -->
 
 ---
@@ -175,25 +188,26 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- /ANCHOR:nfr -->
 
 ### Performance
-- **NFR-P01**: Seeding copies two small files per run and makes no network call.
-- **NFR-P02**: No account state file is read or written for a Vibe run.
+- **NFR-P01**: The sign-in check runs one `security` presence probe per dispatch and copies no token file.
+- **NFR-P02**: No account state file is read or written for a Vibe run and no machine-wide run lock is taken, so 20 or more concurrent runs share the keychain sign-in.
 
 ### Security
-- **NFR-S01**: Token files are copied, never read into logs or ledger rows, and written mode 0600 by rename.
-- **NFR-S02**: No Vibe pool id, home path or token value reaches the ledger.
+- **NFR-S01**: The presence probe runs `security find-generic-password -s ai.mistral.vibe.oidc` with output discarded and no `-w`, so no token value reaches a log or ledger row.
+- **NFR-S02**: No Vibe pool id, home path or token value reaches the ledger, and no token file is written into a run home.
 
 ### Reliability
-- **NFR-R01**: A copy-back failure warns on stderr and never fails the run.
-- **NFR-R02**: A copy-back only replaces the native token file with a later `expires_at`.
+- **NFR-R01**: A missing keychain entry fails closed with an error ending `sign in with vibe --setup` before any child starts.
+- **NFR-R02**: A usage limit still ends the run with a clear message and no rotation.
 
 ---
 
 <!-- ANCHOR:edge-cases -->
 ## L2: EDGE CASES
 
-- Empty input: a Vibe run with no native sign-in stops with the `VIBE_TOKEN_STORE=file vibe --setup` error.
+- Empty input: a Vibe run with no keychain sign-in stops with an error ending `sign in with vibe --setup`.
 - Maximum input: a usage-limit export ends the run or lineage with a clear message and no rotation.
 - Failure path: a non-limit Vibe failure stays final and is not treated as a usage limit.
+- Concurrency path: 20 or more runs with separate temp `VIBE_HOME` folders share one keychain entry with no token file and no machine-wide lock.
 <!-- /ANCHOR:edge-cases -->
 
 ---
@@ -203,9 +217,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Dimension | Score | Notes |
 |-----------|-------|-------|
-| Scope | 14/25 | Five runtime files, one executor env filter, tests, docs and records |
-| Risk | 15/25 | Credential files copied between the native home and run homes |
-| Research | 6/20 | Vibe's file token store and export error shape were already read in Phase 006 |
+| Scope | 16/25 | Runtime scripts, one executor env filter, hard rule, hook engine, tests, docs and records |
+| Risk | 15/25 | Shared credential lifetime across concurrent runs |
+| Research | 4/20 | Vibe 3.2.4 keychain lock behavior was verified in source and six concurrent runs |
 | **Total** | **35/70** | **Level 2** |
 <!-- /ANCHOR:complexity -->
 
@@ -214,8 +228,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Answered 2026-12-19: the operator retired Vibe account pools and chose that every Vibe run seeds from `~/.vibe` by default, with one account and no rotation.
+- Answered 2026-12-19: the operator retired Vibe account pools and chose one account and no rotation. ADR-002 later moved the shared sign-in from seeded file tokens to the macOS Keychain.
 - Answered 2026-12-19: the operator chose to remove the Vibe pool entries and all two-account docs rather than keep a compatibility path.
+- Answered 2026-12-19: the operator needs 20 or more concurrent Vibe runs from 10 or more parent sessions, so private file token copies are removed and no machine-wide run lock is added.
 <!-- /ANCHOR:questions -->
 
 ---

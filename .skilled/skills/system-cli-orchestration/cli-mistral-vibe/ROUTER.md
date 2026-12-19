@@ -6,7 +6,7 @@ trigger_phrases:
   - "cli-mistral-vibe routing"
 importance_tier: normal
 contextType: general
-version: 1.0.6.0
+version: 1.0.7.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -32,7 +32,7 @@ It routes to two skill-local families:
   and the guard plan.
 - The one `assets/` scaffold that carries the prompt-quality card and its print-mode addenda.
 
-The seven fail-closed dispatch rules live in `hard-rules.json`, which [SKILL.md](./SKILL.md) links directly. It is not a routed resource: only `references/` and `assets/` files can be leaves.
+The eight fail-closed dispatch rules live in `hard-rules.json`, which [SKILL.md](./SKILL.md) links directly. It is not a routed resource: only `references/` and `assets/` files can be leaves.
 
 `command -v vibe` plus the pinned version probe decide whether the route exists at all.
 
@@ -71,7 +71,7 @@ Run this probe before every dispatch, with `VIBE_HOME` already pointing at a dis
 ~~~bash
 command -v vibe || echo "Not installed. Install the pinned uv tool package mistral-vibe before dispatch."
 vibe --version </dev/null
-test -f "$HOME/.vibe/oidc_tokens.json" && test -f "$HOME/.vibe/auth_mechanism.json" || echo "No native Vibe sign-in in ~/.vibe. Sign in with: VIBE_TOKEN_STORE=file vibe --setup"
+security find-generic-password -s ai.mistral.vibe.oidc >/dev/null 2>&1 || echo "No shared Vibe keychain sign-in. Sign in with: vibe --setup"
 ~~~
 
 The version must equal the pin recorded in [cli-reference.md](./references/cli-reference.md) section 1, and a fresh home must carry the roster row before `--model` can resolve.

@@ -8,7 +8,7 @@ trigger_phrases:
   - "vibe print mode prompt"
 importance_tier: normal
 contextType: implementation
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Mistral Vibe CLI - Prompt Quality Card
@@ -64,7 +64,7 @@ A Vibe print-mode child cannot ask a question, does not start in the repository 
 5. **Absolute paths.** The run starts in a temp directory, never the repository root, so a relative path resolves against the wrong tree. Name every file by absolute path, and name any directory outside the run directory so the caller can pass it with `--add-dir`.
 6. **Rules stated, not assumed.** The run starts outside the checkout, so the repository `AGENTS.md` is not in the project discovery path. State in the prompt every rule the child must follow.
 7. **One change per build brief.** Name the file, the edit and the check that proves it. Short, literal briefs. A brief that asks the child to read a subsystem first spends its context before it edits.
-8. **No secrets.** Never put an API key, a token value, a dotenv value or any dotenv file content in a prompt. A dispatch runs on the native sign-in copied from `~/.vibe` into its run home, so the prompt never names a key value.
+8. **No secrets.** Never put an API key, a token value, a dotenv value or any dotenv file content in a prompt. A dispatch runs on the shared macOS Keychain sign-in `ai.mistral.vibe.oidc`, never on a copied token file, so the prompt never names a key value.
 9. **No recursion.** Tell the child not to dispatch `vibe` or any other CLI. The typed command `vibe` is gone from the process table once the launcher execs into `vibe-rs`, so a guard cannot rely on that name alone.
 10. **Evidence handback.** Ask for changed files, commands run with their output and exit status, and open questions, not a completion claim. The caller reads the outcome from `export.json` (`exit_code` plus `outcome`), never from stdout, because a run whose tool calls were denied can still exit 0.
 
@@ -88,6 +88,6 @@ A Vibe print-mode child cannot ask a question, does not start in the repository 
 ## 6. RELATED
 
 - [SKILL.md](../SKILL.md) owns the hard rules, and [ROUTER.md](../ROUTER.md) owns routing.
-- [hard-rules.json](../hard-rules.json) lists the seven rules a dispatch must satisfy.
+- [hard-rules.json](../hard-rules.json) lists the eight rules a dispatch must satisfy.
 - [cli-reference.md](../references/cli-reference.md) owns the flags, the prompt sources and the outcome record.
 - [child-dispatch-preamble.md](../../shared/references/child-dispatch-preamble.md) holds the preamble block.

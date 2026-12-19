@@ -1,12 +1,12 @@
 ---
 title: cli-mistral-vibe
-description: "Give one bounded task a fixed dispatch route and a written verdict from the export.json record, for Mistral Vibe print-mode runs under a pinned version, a closed two-alias roster and seven fail-closed rules."
+description: "Give one bounded task a fixed dispatch route and a written verdict from the export.json record, for Mistral Vibe print-mode runs under a pinned version, a closed two-alias roster and eight fail-closed rules."
 trigger_phrases:
   - "mistral vibe in print mode"
   - "vibe print mode"
   - "delegate to vibe"
   - "vibe cli"
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # cli-mistral-vibe
@@ -58,7 +58,7 @@ vibe --version </dev/null
 
 Expected output: the first line prints the path of the `vibe` executable on PATH, and the second prints `vibe 3.2.4`. Stop when either line differs, because the packet is pinned on that release.
 
-**Step 3: Dispatch print mode from the scratch directory.** Seed `$VIBE_HOME` from the native sign-in (`cp "$HOME/.vibe/oidc_tokens.json" "$HOME/.vibe/auth_mechanism.json" "$VIBE_HOME/"`), set `VIBE_TOKEN_STORE=file`, `VIBE_TEST_DISABLE_KEYRING=1` and `VIBE_CLI_OIDC_ENABLED=1`, and unset `MISTRAL_API_KEY` in the child's environment. The sign-in files come from one run of `VIBE_TOKEN_STORE=file vibe --setup`. The run repeats the render on its own line, because the dispatch preflight checks one command at a time.
+**Step 3: Dispatch print mode from the scratch directory.** Do not copy a token file into `$VIBE_HOME` and leave `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING` and `VIBE_CLI_OIDC_ENABLED` unset: Vibe reads the shared macOS Keychain sign-in `ai.mistral.vibe.oidc`, which 20 or more concurrent runs in separate temp homes share safely. Sign in once with `vibe --setup` when the entry is missing, and unset `MISTRAL_API_KEY` in the child's environment. The run repeats the render on its own line, because the dispatch preflight checks one command at a time.
 
 ```bash
 cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$RUN_DIR/.vibe-home" && AI_SESSION_CHILD=1 VIBE_SPEC_FOLDER="$REPO/$SPEC_FOLDER" VIBE_HOME="$RUN_DIR/.vibe-home" vibe -p "$PROMPT" --model deepseek-flash --output-dir "$RUN_DIR/out" </dev/null
@@ -129,14 +129,14 @@ Every part of the line carries a rule. `cd "$RUN_DIR"` keeps the checkout's root
 |---|---|
 | [`SKILL.md`](./SKILL.md) | The activation triggers, the dispatch shape, the rules and the success criteria |
 | [`ROUTER.md`](./ROUTER.md) | The intent map, the resource map and the loading levels a router parses |
-| [`hard-rules.json`](./hard-rules.json) | The seven fail-closed rules at severity `error`, with the message each check carries |
+| [`hard-rules.json`](./hard-rules.json) | The eight fail-closed rules at severity `error`, with the message each check carries |
 | [`references/cli-reference.md`](./references/cli-reference.md) | The version pin, the prompt sources, the flag set, the four budgets, the dispatch shape, the payloads, the record fields and the exit codes |
-| [`references/providers-and-models.md`](./references/providers-and-models.md) | The `mistral` provider row, the model row, the `allowed_models` close, the billing split and the native sign-in setup |
+| [`references/providers-and-models.md`](./references/providers-and-models.md) | The `mistral` provider row, the model row, the `allowed_models` close, the billing split and the shared keychain sign-in setup |
 | [`references/runtime-folder-and-sync.md`](./references/runtime-folder-and-sync.md) | The `.vibe/` folder, the trust gate, the three generators and `VIBE_HOME` isolation |
 | [`references/guards-and-hooks.md`](./references/guards-and-hooks.md) | The seven hook types, where a hook is declared, when it loads and the captured wire format |
 | [`assets/prompt-quality-card.md`](./assets/prompt-quality-card.md) | The delegator to the canonical prompt card, plus the Vibe print-mode addenda |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | The operator directory for 41 scenarios across nine folders, plus 14 adapter stress cells |
-| [`changelog/v1.0.4.0.md`](./changelog/v1.0.4.0.md) | The release note for the native sign-in change |
+| [`changelog/v1.0.5.0.md`](./changelog/v1.0.5.0.md) | The release note for the shared keychain sign-in change |
 
 ---
 
@@ -167,7 +167,7 @@ Stay out when the work needs an interactive session, because an unattended run h
 | `vibe` is not found | The binary is not on PATH | Install the pinned uv tool package `mistral-vibe`, then rerun the probe |
 | `vibe --version` prints another release | A different release is installed | Re-pin from a fresh capture before any dispatch uses it |
 | Exit 1 with `usage_error` and an `Available:` list with no roster alias | The `VIBE_HOME` carried no `config.toml`, so the roster rows were absent | Copy `$REPO/.vibe/config.toml` into the home before the run |
-| Exit 1 with `Missing MISTRAL_API_KEY` | The run home carried no sign-in files or `MISTRAL_API_KEY` | Seed `$VIBE_HOME` from `~/.vibe/oidc_tokens.json` and `~/.vibe/auth_mechanism.json`, set the three file-store switches, and sign in with `VIBE_TOKEN_STORE=file vibe --setup` when `~/.vibe` holds no sign-in |
+| Exit 1 with `Missing MISTRAL_API_KEY` | The shared keychain sign-in entry is missing, so Vibe found no keychain grant and no `MISTRAL_API_KEY` | Run `vibe --setup` to sign in, then confirm `security find-generic-password -s ai.mistral.vibe.oidc` exits 0 without printing the secret. Do not copy a token file or set `VIBE_TOKEN_STORE=file` or `VIBE_TEST_DISABLE_KEYRING=1` |
 | Exit 1 with `Error: Interactive mode needs a terminal` | A bare `vibe` ran, or a pipe arrived with no `-p` | Use `-p TEXT`, `--prompt-file PATH` or a pipe into a bare `vibe -p` |
 | A clean stdout but no trustworthy verdict | `--output` carries no exit code, and a denied tool call still lets the turn continue | Read `exit_code` and `outcome` from `export.json`, then read the session journal for the deny |
 | Every hook fails with `Cannot find module '/.vibe/plugins/repo-guards/spec-gate.mjs'` | An `--add-dir` run started outside git, so `git rev-parse --show-toplevel` printed nothing | Start that run from a scratch folder inside the checkout, below its root, with `VIBE_HOME` still outside it |
@@ -200,9 +200,9 @@ Yes, through the shared runtime's `cli-mistral-vibe` executor kind, as a fan-out
 | Check | Result |
 |---|---|
 | README structure | The validator command below reports `Total issues: 0` and exits 0 |
-| Dispatch rules | The rule check below prints `7` and the seven rule ids |
+| Dispatch rules | The rule check below prints `8` and the eight rule ids |
 | Availability | `command -v vibe` prints a path and `vibe --version` prints `vibe 3.2.4` |
-| Native sign-in | `~/.vibe/oidc_tokens.json` and `~/.vibe/auth_mechanism.json` exist from `VIBE_TOKEN_STORE=file vibe --setup` |
+| Shared keychain sign-in | `security find-generic-password -s ai.mistral.vibe.oidc` exits 0 after `vibe --setup`, and never prints the secret |
 | Completion | `export.json` records `exit_code` 0 and `outcome` `finished` |
 | Operator scenarios | `manual-testing-playbook/` holds 41 scenarios across nine folders and 14 adapter stress cells |
 
@@ -212,7 +212,7 @@ Yes, through the shared runtime's `cli-mistral-vibe` executor kind, as a fan-out
 node -e "const rules=require('./.skilled/skills/system-cli-orchestration/cli-mistral-vibe/hard-rules.json');console.log(rules.length, rules.map((rule)=>rule.id).join(' '))"
 ```
 
-Expected output: `7 print-mode-only isolated-vibe-home output-dir-required vibe-closed-roster no-repo-root-cwd stdin-redirect-required rendered-home-hooks`.
+Expected output: `8 print-mode-only isolated-vibe-home output-dir-required vibe-closed-roster no-repo-root-cwd stdin-redirect-required rendered-home-hooks shared-keychain-sign-in`.
 
 **Check this document.**
 
@@ -230,14 +230,14 @@ Expected output: `Document type: readme` followed by `Total issues: 0`, and exit
 |---|---|
 | [`SKILL.md`](./SKILL.md) | Runtime instructions, the rules and the success criteria |
 | [`ROUTER.md`](./ROUTER.md) | Machine router: intent map, resource map and loading levels |
-| [`hard-rules.json`](./hard-rules.json) | The seven fail-closed dispatch rules |
+| [`hard-rules.json`](./hard-rules.json) | The eight fail-closed dispatch rules |
 | [`references/cli-reference.md`](./references/cli-reference.md) | The version pin, the flags, the dispatch shape and the exit codes |
-| [`references/providers-and-models.md`](./references/providers-and-models.md) | The provider row, the model row, the `allowed_models` close and the native sign-in setup |
+| [`references/providers-and-models.md`](./references/providers-and-models.md) | The provider row, the model row, the `allowed_models` close and the shared keychain sign-in setup |
 | [`references/runtime-folder-and-sync.md`](./references/runtime-folder-and-sync.md) | The `.vibe/` folder, the trust gate and `VIBE_HOME` isolation |
 | [`references/guards-and-hooks.md`](./references/guards-and-hooks.md) | Hook types, hook declaration and the captured wire format |
 | [`assets/prompt-quality-card.md`](./assets/prompt-quality-card.md) | The prompt card delegator and the print-mode addenda |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Operator scenarios, evidence rules and verdicts |
-| [`changelog/v1.0.4.0.md`](./changelog/v1.0.4.0.md) | The release note for the native sign-in change |
+| [`changelog/v1.0.5.0.md`](./changelog/v1.0.5.0.md) | The release note for the shared keychain sign-in change |
 
 <!-- readme-check
 allow-ref out/export.json | a file the export command writes, so it exists only after a run

@@ -2,7 +2,7 @@
 name: cli-mistral-vibe
 description: "Mistral Vibe (vibe) CLI executor for pinned print-mode one-task dispatch over a closed two-alias roster: DeepSeek V4.1 Flash and Mistral 5 Flash."
 allowed-tools: [Bash, Read, Glob, Grep]
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Mistral Vibe CLI Orchestrator - Cross-AI Task Delegation
@@ -38,7 +38,7 @@ Each live result applies only to the route and behavior the saved capture exerci
 
 - **You ARE Vibe already.** If `VIBE_SESSION=1` is set, or `vibe-rs` or `vibe-app-server` is in the process ancestry, this skill refuses to load. Self-invocation creates a circular dispatch loop and burns tokens for no value. Do the work in the current session instead.
 - `vibe` is not on PATH, or `vibe --version` does not print `vibe 3.2.4`.
-- No native Vibe sign-in is present in `~/.vibe`. Sign in once with `VIBE_TOKEN_STORE=file vibe --setup`.
+- No Vibe sign-in is present in the shared macOS Keychain entry `ai.mistral.vibe.oidc`. Sign in once with `vibe --setup`.
 - The task needs ACP (`vibe-acp`), an interactive session, a human answer mid-run or a persistent client.
 - The task needs a model outside `deepseek-flash` and `mistral-5-flash`, or reasoning effort other than the row's `max`.
 - The task needs the `.vibe/` runtime folder, a hook or the deep-loop executor kind, none of which this packet builds.
@@ -76,8 +76,8 @@ cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$
 
 ### Dispatch Lifecycle
 
-1. Create the scratch cwd, point `VIBE_HOME` at a fresh directory inside it, copy `$REPO/.vibe/config.toml` to `$VIBE_HOME/config.toml`, and render the repository hooks into the home with `render-home-hooks.cjs`. Copy the native sign-in files `$HOME/.vibe/oidc_tokens.json` and `$HOME/.vibe/auth_mechanism.json` into the home, or let a deep-loop runner seed them for you.
-2. Run the child with `VIBE_TOKEN_STORE=file`, `VIBE_TEST_DISABLE_KEYRING=1` and `VIBE_CLI_OIDC_ENABLED=1`, and never with `MISTRAL_API_KEY`. Run `command -v vibe` and `vibe --version </dev/null`, and refuse anything but `vibe 3.2.4`.
+1. Create the scratch cwd, point `VIBE_HOME` at a fresh directory inside it, copy `$REPO/.vibe/config.toml` to `$VIBE_HOME/config.toml`, and render the repository hooks into the home with `render-home-hooks.cjs`. Do not copy a token file into the home: the run reads the shared macOS Keychain sign-in `ai.mistral.vibe.oidc`.
+2. Run the child without `MISTRAL_API_KEY` and leave `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING` and `VIBE_CLI_OIDC_ENABLED` unset. Run `command -v vibe` and `vibe --version </dev/null`, and refuse anything but `vibe 3.2.4`.
 3. Pick exactly one roster alias and confirm the run's home carries its row.
 4. Compose the prompt with [prompt-quality-card.md](./assets/prompt-quality-card.md): the child preamble first, then the inlined persona, then the task.
 5. Run the dispatch shape, keeping stdout, stderr and the exit code apart.
@@ -97,24 +97,24 @@ cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$
 
 ### Provider Preflight
 
-Vibe signs in natively in file mode. On a machine with no sign-in, a person runs `VIBE_TOKEN_STORE=file vibe --setup` once in their own terminal and completes the browser step. That writes `~/.vibe/oidc_tokens.json` and `~/.vibe/auth_mechanism.json`. Mistral bills that sign-in to the plan's Vibe budget, and any `MISTRAL_API_KEY` bills the separate API budget.
+Vibe signs in natively through its macOS Keychain store, service `ai.mistral.vibe.oidc`. On a machine with no sign-in, a person runs `vibe --setup` once in their own terminal and completes the browser step. Mistral bills that sign-in to the plan's Vibe budget, and any `MISTRAL_API_KEY` bills the separate API budget.
 
-Every dispatch runs in a disposable `VIBE_HOME` seeded from the native home. The deep-loop runners copy both sign-in files into the run home before the launch, run with `VIBE_TOKEN_STORE=file`, `VIBE_TEST_DISABLE_KEYRING=1` and `VIBE_CLI_OIDC_ENABLED=1`, and drop `MISTRAL_API_KEY` from the child env. After the run they copy a newer token back to `~/.vibe` under the writer lock. A manual dispatch does the same copy before the launch. `VIBE_NATIVE_HOME` overrides the native home for tests.
+Every dispatch still runs in its own fresh disposable `VIBE_HOME` with the repository config and rendered hooks, and reads the shared keychain sign-in. Vibe serializes refreshes across processes with a lock keyed to the OS user and keychain slot, not to `VIBE_HOME`, and re-reads the stored token after taking the lock, so 20 or more concurrent runs in separate temp homes share one sign-in safely. No token file is copied into the run home or back out, no token-store switch is set, and `MISTRAL_API_KEY` is dropped from the child env. There is no machine-wide run lock.
 
-A missing sign-in fails closed with an error that names the command `VIBE_TOKEN_STORE=file vibe --setup`. A usage limit ends the run with a clear message. There is one account and no rotation. The full setup and the limits are in [providers-and-models.md](./references/providers-and-models.md) §8.
+A missing sign-in fails closed with an error that ends with `sign in with vibe --setup`. The check reads the keychain entry's presence with `security find-generic-password -s ai.mistral.vibe.oidc` and never prints the secret. A usage limit ends the run with a clear message. There is one account and no rotation. The full setup and the limits are in [providers-and-models.md](./references/providers-and-models.md) §8.
 
-Fail closed when the sign-in files are absent, when `command -v vibe` fails, or when `vibe --version` does not print `vibe 3.2.4`. Surface the missing item and stop. Never pass a key in a prompt or write one into the checkout.
+Fail closed when the keychain entry is absent, when `command -v vibe` fails, or when `vibe --version` does not print `vibe 3.2.4`. Surface the missing item and stop. Never pass a key in a prompt or write one into the checkout.
 
 ---
 
 ## 4. RULES
 
-The seven fail-closed rules live in [hard-rules.json](./hard-rules.json): `print-mode-only`, `isolated-vibe-home`, `output-dir-required`, `vibe-closed-roster`, `no-repo-root-cwd`, `stdin-redirect-required` and `rendered-home-hooks`.
+The eight fail-closed rules live in [hard-rules.json](./hard-rules.json): `print-mode-only`, `isolated-vibe-home`, `output-dir-required`, `vibe-closed-roster`, `no-repo-root-cwd`, `stdin-redirect-required`, `rendered-home-hooks` and `shared-keychain-sign-in`.
 
 ### ✅ ALWAYS
 
 1. Run `command -v vibe` and `vibe --version </dev/null` before every dispatch, and refuse anything but `vibe 3.2.4`.
-2. Seed `VIBE_HOME` with `~/.vibe/oidc_tokens.json` and `~/.vibe/auth_mechanism.json`, run with `VIBE_TOKEN_STORE=file`, `VIBE_TEST_DISABLE_KEYRING=1` and `VIBE_CLI_OIDC_ENABLED=1`, and never carry `MISTRAL_API_KEY` in the child env.
+2. Keep `VIBE_HOME` fresh and leave `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING` and `VIBE_CLI_OIDC_ENABLED` unset, so the run reads the shared keychain sign-in. Never carry `MISTRAL_API_KEY` in the child env.
 3. Dispatch print mode: `vibe -p TEXT ... </dev/null`, a pipe into a bare `vibe -p`, or `vibe --prompt-file PATH ... </dev/null`.
 4. Set `VIBE_HOME` to a fresh directory outside the checkout, on the same command line as the run, and render the repository hooks into it before the run.
 5. Set `AI_SESSION_CHILD=1` on the run, and `VIBE_SPEC_FOLDER` to the absolute packet path when the task is bound to a packet.
@@ -135,18 +135,19 @@ The seven fail-closed rules live in [hard-rules.json](./hard-rules.json): `print
 5. Never name an alias other than `deepseek-flash` or `mistral-5-flash`, and never write a model row for one.
 6. Never pass `--thinking` with a level other than `max`. The row already carries `max`, so a dispatch omits the flag.
 7. Never put a key, dotenv content or a credential value in a prompt or a file in the checkout.
-8. Never dispatch Vibe from inside a Vibe run, and never rely on `vibe` as the process name a guard matches.
-9. Never make Vibe a default route. The `opencode-go/deepseek-v4.1-flash` route is the direct-dispatch default on cli-opencode and cli-pi and the deep-loop fan-out default for unpinned cli-opencode and cli-pi lineages.
-10. Never build a second Vibe adapter, a packet-local wrapper or a hub row inside this packet.
+8. Never set `VIBE_TOKEN_STORE=file` or `VIBE_TEST_DISABLE_KEYRING=1` on a Vibe dispatch. A private token copy forks the shared keychain sign-in and revokes it for every other run.
+9. Never dispatch Vibe from inside a Vibe run, and never rely on `vibe` as the process name a guard matches.
+10. Never make Vibe a default route. The `opencode-go/deepseek-v4.1-flash` route is the direct-dispatch default on cli-opencode and cli-pi and the deep-loop fan-out default for unpinned cli-opencode and cli-pi lineages.
+11. Never build a second Vibe adapter, a packet-local wrapper or a hub row inside this packet.
 
 ### ⚠️ ESCALATE IF
 
 1. `vibe` is missing from PATH or `vibe --version` does not print `vibe 3.2.4`.
-2. The native sign-in files are missing, or a run ends on a usage limit message or with `402 API budget exhausted`.
+2. The shared keychain sign-in entry is missing, or a run ends on a usage limit message or with `402 API budget exhausted`.
 3. The task needs a model outside the roster aliases, or reasoning effort other than the row's `max`.
 4. The task needs ACP, a hook, the `.vibe/` runtime folder or the deep-loop executor kind.
 5. `export.json` is absent, or its pair is not `0`/`finished`.
-6. The task depends on behavior still marked UNKNOWN: a keyless run without a sign-in, or the `allowed_models` close.
+6. The task depends on behavior still marked UNKNOWN: a run with no keychain sign-in, or the `allowed_models` close.
 
 ---
 
@@ -155,7 +156,7 @@ The seven fail-closed rules live in [hard-rules.json](./hard-rules.json): `print
 ### Core References
 
 - [cli-reference.md](./references/cli-reference.md) - The version pin, the three prompt sources, the flag set, the four budgets, the dispatch shape, the output payloads, the `export.json` fields, the exit taxonomy and the process names
-- [providers-and-models.md](./references/providers-and-models.md) - The `mistral` provider row, the roster aliases, the `allowed_models` close, the catalog result, the default route, the two billing budgets and the native sign-in setup
+- [providers-and-models.md](./references/providers-and-models.md) - The `mistral` provider row, the roster aliases, the `allowed_models` close, the catalog result, the default route, the two billing budgets and the shared keychain sign-in setup
 - [runtime-folder-and-sync.md](./references/runtime-folder-and-sync.md) - The `.vibe/` folder, the trust gate, the generators and `VIBE_HOME` isolation, built by the runtime-folder packet
 - [guards-and-hooks.md](./references/guards-and-hooks.md) - The seven hook types, the per-plugin seam that phases 014 to 019 built, and the captured wire format
 
@@ -174,7 +175,7 @@ The seven fail-closed rules live in [hard-rules.json](./hard-rules.json): `print
 
 ### Dispatch Completion
 
-- `vibe` is on PATH at `vibe 3.2.4`, the native sign-in files are present in `~/.vibe` and the run home is seeded with them.
+- `vibe` is on PATH at `vibe 3.2.4`, the shared keychain sign-in entry `ai.mistral.vibe.oidc` is present and no token-store switch is set.
 - The argv carries print mode, one roster alias, `--output-dir`, `</dev/null`, a disposable `VIBE_HOME`, `AI_SESSION_CHILD=1` and a scratch cwd, and the home holds the rendered `hooks.toml`.
 - `export.json` records `exit_code` 0 and `outcome` `finished`, and the workspace changes pass the caller's verification gates.
 
@@ -194,7 +195,7 @@ The hub owns advisor identity, mode registration and router policy. This packet 
 
 ### Deep-Loop Integration
 
-The shared runtime is the sole process adapter for lineages, through its `cli-mistral-vibe` executor kind. This packet supplies the rules, the roster and the prompt mechanics. Vibe runs as a fan-out lineage, or as the single executor of `/deep:review` and `/deep:research`, where `dispatch-iteration.cjs` builds the same command, starts it in the artifact folder and removes its home after the run. The runner gives each lineage its own `VIBE_HOME`, seeds it from `~/.vibe` with the file-store env, copies a newer token back after the run, closes stdin and scores the lineage from `export.json`. A usage limit ends the lineage and rotates nothing. A lineage with no `sandboxMode` runs with `--auto-approve` and has no confinement. A `read-only` lineage runs with only the `read_file` tool, because 3.2.4 reports `grep` as matching no tool, a compensating tool allowlist rather than an OS boundary, and `parseExecutorConfig` rejects any other `sandboxMode`. The runner renders the repository hooks into each lineage's home and passes `VIBE_SPEC_FOLDER`, so the guards and the goal slice reach the lineage even though it trusts only its own folder; the spec gate stays off there, because the runner sets `SYSTEM_SPEC_GATE_DISABLED=1` for every lineage.
+The shared runtime is the sole process adapter for lineages, through its `cli-mistral-vibe` executor kind. This packet supplies the rules, the roster and the prompt mechanics. Vibe runs as a fan-out lineage, or as the single executor of `/deep:review` and `/deep:research`, where `dispatch-iteration.cjs` builds the same command, starts it in the artifact folder and removes its home after the run. The runner gives each lineage its own `VIBE_HOME` with the repository config and rendered hooks, leaves the token-store switches unset, reads the shared keychain sign-in, closes stdin and scores the lineage from `export.json`. A usage limit ends the lineage and rotates nothing. A lineage with no `sandboxMode` runs with `--auto-approve` and has no confinement. A `read-only` lineage runs with only the `read_file` tool, because 3.2.4 reports `grep` as matching no tool, a compensating tool allowlist rather than an OS boundary, and `parseExecutorConfig` rejects any other `sandboxMode`. The runner renders the repository hooks into each lineage's home and passes `VIBE_SPEC_FOLDER`, so the guards and the goal slice reach the lineage even though it trusts only its own folder; the spec gate stays off there, because the runner sets `SYSTEM_SPEC_GATE_DISABLED=1` for every lineage.
 
 ### Code and Spec Integration
 

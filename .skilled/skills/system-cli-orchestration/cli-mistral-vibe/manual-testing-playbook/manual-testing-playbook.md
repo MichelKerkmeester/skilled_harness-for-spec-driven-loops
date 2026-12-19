@@ -1,7 +1,7 @@
 ---
 title: "cli-mistral-vibe: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, evidence rules, orchestration guidance and per-scenario validation files for the cli-mistral-vibe skill."
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # cli-mistral-vibe: Manual Testing Playbook
@@ -73,7 +73,7 @@ This playbook provides thirty-seven operator scenarios across nine category fold
 - The desired user-visible outcome.
 - The source files that justify the contract.
 
-Coverage note: this package covers print-mode invocation, the keyed roster alias, the seven hard rules and their sidecar, the spec-gate suite, the three generated mirrors, the goal hook suite and its first-turn injection, the adapter stress cells, and the routing front door and decision. The keyed scenarios cite saved captures from earlier runs; this review did not start `vibe`. The fourteen stress cells are hermetic and need no live provider step.
+Coverage note: this package covers print-mode invocation, the keyed roster alias, the eight hard rules and their sidecar, the spec-gate suite, the three generated mirrors, the goal hook suite and its first-turn injection, the adapter stress cells, and the routing front door and decision. The keyed scenarios cite saved captures from earlier runs; this review did not start `vibe`. The fourteen stress cells are hermetic and need no live provider step.
 
 ---
 
@@ -84,7 +84,7 @@ Coverage note: this package covers print-mode invocation, the keyed roster alias
 3. Every live Vibe command runs from a scratch folder created by `mktemp -d`, never from the repository root.
 4. Every live Vibe command sets `VIBE_HOME` to a disposable folder inside that scratch folder, on the same command line as the run.
 5. The dispatch copies `$REPO/.vibe/config.toml` into that home before the run, so the roster row and `allowed_models` are present.
-6. The native sign-in files exist in `~/.vibe` (or `VIBE_NATIVE_HOME`) and are copied into the run's `VIBE_HOME`. The child runs with `VIBE_TOKEN_STORE=file`, `VIBE_TEST_DISABLE_KEYRING=1` and `VIBE_CLI_OIDC_ENABLED=1`, and no `MISTRAL_API_KEY`. No token value appears in a prompt, a command line or a file in the checkout.
+6. The shared macOS Keychain sign-in entry `ai.mistral.vibe.oidc` exists for the current OS user and is checked with `security find-generic-password -s ai.mistral.vibe.oidc` without printing the secret. Vibe runs keep a fresh `VIBE_HOME` and leave `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING`, `VIBE_CLI_OIDC_ENABLED` and `MISTRAL_API_KEY` unset. No token file is copied and no token value appears in a prompt, a command line or a file in the checkout. Concurrent runs share the one keychain sign-in safely.
 7. The operator does not start Vibe from inside a Vibe child or a fan-out lineage.
 8. A cite-only scenario names a recorded evidence path that exists on disk, and the operator reads the field from that file before citing it.
 9. No scenario is destructive. Every live command runs in a scratch folder, and the only writes it may make stay inside that folder.
@@ -176,7 +176,7 @@ This section records safe execution waves for the manual-testing package. It doe
 
 1. Reserve one coordinator on the calling side and do not nest Vibe coordinators.
 2. Run static, mirror and guard-suite checks in parallel when they share no mutable state.
-3. Serialize live Vibe commands, because home and session state overlap inside a shared home.
+3. Live Vibe commands may run concurrently: each run gets its own fresh `VIBE_HOME`, and Vibe serializes keychain refreshes across processes with a lock keyed to the OS user and keychain slot, so 20 or more concurrent runs share one sign-in safely.
 4. Pre-assign scenario IDs and their exact files before a wave starts.
 5. Use a fresh scratch folder and a fresh `VIBE_HOME` for every live Vibe command.
 6. Retain the transcript, `export.json`, stderr and exit code after every wave.
@@ -217,7 +217,7 @@ This category covers one keyed request on a roster alias. The run must exit `0` 
 
 ## 9. HARD RULES (`VIB-HR-001..VIB-HR-002`)
 
-This category covers the seven fail-closed rules and the sidecar the preflight reads. One suite exercises every rule through the shared evaluator; one reader checks the sidecar's count, ids and severities.
+This category covers the eight fail-closed rules and the sidecar the preflight reads. One suite exercises every rule through the shared evaluator; one reader checks the sidecar's count, ids and severities.
 
 - `VIB-HR-001`: [Dispatch rule-check suite](hard-rules/dispatch-rule-check-suite.md)
 - `VIB-HR-002`: [Hard-rule sidecar integrity](hard-rules/hard-rule-sidecar-integrity.md)
@@ -331,9 +331,9 @@ The print-mode contract is observed. The recorded first turn finished on `deepse
 
 The keyed lineage also finished on `deepseek-flash` with `exit_code` `0`, `outcome` `finished` and `steps` `50`. A lineage runs with `--auto-approve`, without confinement and without the repository's guard hooks, so its result applies to the lineage route and not to the hard-rule-checked dispatch shape. That run predates the rendered home hooks, so its journal holds no repository hook record. A later keyed scratch-cwd run with the rendered home file loaded the guards and the goal slice, and a child write went through.
 
-The three generated mirrors are in sync at 11 agent profiles, 56 skill links and 45 prompt stubs. The dispatch rule-check suite passes 64 tests, the spec-gate suite passes 3, the goal-hook suite passes 3, and the adapter stress file passes 22 with the live probe skipped. The goal hook is registered once, and the recorded journal carries the packet's slice in a block tagged `vibe.hookContext: true`.
+The three generated mirrors are in sync at 11 agent profiles, 56 skill links and 45 prompt stubs. The dispatch rule-check suite passes 60 tests, the spec-gate suite passes 3, the goal-hook suite passes 3, and the adapter stress file passes 22 with the live probe skipped. The goal hook is registered once, and the recorded journal carries the packet's slice in a block tagged `vibe.hookContext: true`.
 
-The routing front door serves the compiled decision for the `system-cli-orchestration` hub: `delegate to vibe` routes to `cli-mistral-vibe`, the activation manifest and the snapshot share policy hash `dabf6804...` at generation `5`, and the legacy hub router carries both the mode row and the keyword as the fallback.
+The routing front door serves the compiled decision for the `system-cli-orchestration` hub: `delegate to vibe` routes to `cli-mistral-vibe`, the activation manifest and the snapshot share policy hash `b3aa22f3...` at generation `5`, and the legacy hub router carries both the mode row and the keyword as the fallback.
 
 ---
 
@@ -343,8 +343,8 @@ The `cli-mistral-vibe` packet owns the dispatch contract around the `vibe` binar
 
 | Test Surface | Coverage | Playbook Overlap |
 |---|---|---|
-| `.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` | The seven Vibe hard rules, the documented dispatch line and the enforcement guards | `VIB-HR-001` |
-| `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/hard-rules.json` | The seven rule ids, messages and severities | `VIB-HR-002` |
+| `.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` | The eight Vibe hard rules, the documented dispatch line and the enforcement guards | `VIB-HR-001` |
+| `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/hard-rules.json` | The eight rule ids, messages and severities | `VIB-HR-002` |
 | `.vibe/plugins/repo-guards/tests/spec-gate.test.mjs` | The interactive deny and the two child exemptions | `VIB-GRD-001` |
 | `.skilled/skills/system-spec-kit/runtime/cli/vibe/sync-agents-vibe.cjs` | Generated agent profiles, `--check` drift mode | `VIB-MIR-001` |
 | `.skilled/skills/system-spec-kit/runtime/cli/vibe/sync-skills-vibe.cjs` | Generated skill links, `--check` drift mode | `VIB-MIR-001` |

@@ -1,13 +1,13 @@
 ---
-title: "Implementation Plan: Vibe native file-mode sign-in"
-description: "Replace the Vibe account pools with the native file-mode sign-in. A shared module seeds every Vibe run home from ~/.vibe, copies a newer token back under the writer lock and removes Vibe from the quota pool registry."
+title: "Implementation Plan: Vibe shared keychain sign-in"
+description: "Replace private Vibe file-token seeding and copy-back with Vibe's shared macOS Keychain sign-in. Every Vibe run keeps its own fresh temp VIBE_HOME, sets no token-store switch and copies no token file, and a new hard rule blocks a dispatch that forks the sign-in."
 trigger_phrases:
-  - "vibe native sign-in plan"
+  - "vibe shared keychain sign-in plan"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Vibe native file-mode sign-in
+# Implementation Plan: Vibe shared keychain sign-in
 
 <!-- SPECKIT_LEVEL: 2 -->
 
@@ -20,13 +20,13 @@ contextType: "general"
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Node.js CommonJS in the deep-loop runtime |
+| **Language/Stack** | Node.js CommonJS in the deep-loop runtime, ESM hook checks, TypeScript executor audit |
 | **Framework** | None |
-| **Storage** | Native sign-in files in `~/.vibe`, or `VIBE_NATIVE_HOME` in tests |
-| **Testing** | Vitest with stub `vibe` binaries, node test suites, plus one live call |
+| **Storage** | Vibe's shared macOS Keychain entry `ai.mistral.vibe.oidc`, plus a fresh disposable `VIBE_HOME` per run |
+| **Testing** | Vitest with stub `vibe` and `security` binaries, node test suite, typecheck |
 
 ### Overview
-`vibe-account-home.cjs` becomes the native sign-in module: it resolves the native home, seeds a fresh run home with both sign-in files, returns the file-store env and copies a newer token back under the writer lock. The pool registry drops the Vibe source. The fan-out runner, single-dispatch helper and single-executor iteration path all seed and copy back. A Vibe usage limit ends the run with a clear message and no rotation.
+`vibe-account-home.cjs` becomes the shared keychain sign-in module: it resolves the operator home for the disposable-home guard, reads the keychain entry's presence with `security find-generic-password -s ai.mistral.vibe.oidc` without printing the secret, builds a child env with no token-store switch and no `MISTRAL_API_KEY`, and turns export errors into quota text. The pool registry keeps refusing Vibe. The fan-out runner, single-dispatch helper and single-executor iteration path all read the shared keychain sign-in and copy no token. A new hard rule blocks `VIBE_TOKEN_STORE=file` and `VIBE_TEST_DISABLE_KEYRING=1` on Vibe dispatches. A usage limit still ends the run with no rotation and no machine-wide run lock is added.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -51,16 +51,18 @@ contextType: "general"
 ## 3. ARCHITECTURE
 
 ### Pattern
-Shared native sign-in module plus the existing pool registry, helper, fan-out runner and iteration handler.
+Shared keychain sign-in module plus the existing pool registry, helper, fan-out runner and iteration handler, with one new dispatch hard rule.
 
 ### Key Components
-- **`vibe-account-home.cjs`**: resolves the native home, seeds the run home, copies a newer token back, builds the file-store env and reads an export error.
+- **`vibe-account-home.cjs`**: resolves the operator home, checks the keychain entry via `security find-generic-password -s ai.mistral.vibe.oidc` with output discarded, fails closed with `sign in with vibe --setup`, builds the token-store-free Vibe env and reads an export error.
 - **`quota-pool-registry.cjs`**: accepts `credentialEnv` or `dataHome` only and refuses `vibeHome`.
-- **`quota-failover-run.cjs`**: runs `vibe` on the seeded home, ends a usage limit with a clear message and keeps the OpenCode and pi pools untouched.
-- **`fanout-run.cjs` and `dispatch-iteration.cjs`**: seed and copy back every Vibe run, drop `MISTRAL_API_KEY` and end a usage limit without rotation.
+- **`quota-failover-run.cjs`**: runs `vibe` in the caller's disposable home on the keychain sign-in, ends a usage limit with a clear message and keeps OpenCode and pi pools untouched.
+- **`fanout-run.cjs` and `dispatch-iteration.cjs`**: build a fresh `VIBE_HOME` with repo config and rendered hooks, check the keychain sign-in, set no token-store switch, drop `MISTRAL_API_KEY` and copy no token file.
+- **`executor-audit.ts`**: denies inherited token-store switches for `cli-mistral-vibe` and keeps them out of `DISPATCH_ENV_KEYS`.
+- **`hard-rules.json` and `dispatch-rule-checks.mjs`**: add `shared-keychain-sign-in`, which refuses `VIBE_TOKEN_STORE=file` and `VIBE_TEST_DISABLE_KEYRING=1`.
 
 ### Data Flow
-The operator signs in once with `VIBE_TOKEN_STORE=file vibe --setup`, writing `~/.vibe/oidc_tokens.json` and `~/.vibe/auth_mechanism.json`. Each Vibe run gets a fresh disposable `VIBE_HOME`. Before the run the runner copies both files from the native home into that run home, sets the three file-store switches and removes `MISTRAL_API_KEY`. After the run it copies the token file back only when the run holds a later `expires_at`, under the writer lock, and clears the run home sign-in. A usage-limit export ends the run with a clear message and rotates nothing.
+A person signs in once with `vibe --setup`, which stores the OIDC grant in Vibe's macOS Keychain service `ai.mistral.vibe.oidc`. Each Vibe run gets a fresh disposable `VIBE_HOME` with the repo config and rendered hooks. Before the run the runner checks the keychain entry's presence and never prints its secret. The child runs with no `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING`, `VIBE_CLI_OIDC_ENABLED` or `MISTRAL_API_KEY`. Vibe serializes refreshes across processes with a lock keyed to the OS user and keychain slot, not `VIBE_HOME`, and re-reads the stored token after taking the lock, so 20 or more concurrent runs share one sign-in safely. No token file is copied in or out and no copy-back lock exists. A missing keychain entry fails with an error ending `sign in with vibe --setup`. A usage-limit export ends the run with a clear message and rotates nothing.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -70,15 +72,15 @@ The operator signs in once with `VIBE_TOKEN_STORE=file vibe --setup`, writing `~
 
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
-| `vibe-account-home.cjs` | Pool seed and copy-back | Update: native home resolver, native seed, file-store env, native copy-back | `tests/unit/vibe-account-home.vitest.ts` |
-| `quota-pool-registry.cjs` | Accepts `vibeHome` and serves Vibe lineages | Update: remove the Vibe kind, source and grant | `tests/unit/quota-pool-registry.vitest.ts` |
-| `quota-failover-run.cjs` | Rotates Vibe pool accounts | Update: native Vibe path, usage limit ends the run | `tests/unit/quota-failover-run.vitest.ts` |
-| `fanout-run.cjs` | Seeds only pooled Vibe lineages and reroutes them | Update: seed every Vibe lineage, no Vibe reroute, clear usage-limit message | `tests/unit/fanout-run.vitest.ts` |
-| `dispatch-iteration.cjs` | Fresh Vibe home with no sign-in seed | Update: seed, file-store env, copy back | `tests/unit/dispatch-iteration.vitest.ts` |
-| `executor-audit.ts` | Injects the keychain sign-in key and allows old env keys | Update: allow the file-store keys, stop injecting the keychain key | `tests/unit/executor-audit.vitest.ts` |
-| cli-mistral-vibe and deep-loop docs | Describe the two-account pools | Update: native sign-in setup and usage limits | `rg -n -i 'vibeHome|vibe-pools|vibe-a|vibe-b' .skilled` |
+| `vibe-account-home.cjs` | File-token seeding, copy-back lock and file-store env | Update: keychain presence check, token-store-free env, operator home path | `tests/unit/vibe-account-home.vitest.ts` |
+| `quota-failover-run.cjs` | Seeds run home and copies newer token back | Update: keychain check, no seed or copy-back, usage limit ends run | `tests/unit/quota-failover-run.vitest.ts` |
+| `fanout-run.cjs` | Seeds every Vibe lineage and copies a token back | Update: builder checks keychain, no token env or copy-back | `tests/unit/fanout-run.vitest.ts` |
+| `dispatch-iteration.cjs` | Seeds and copies back the single Vibe path | Update: no seed or copy-back, token switches dropped | `tests/unit/dispatch-iteration.vitest.ts` |
+| `executor-audit.ts` | Allows token-store keys in dispatch env and inherits `VIBE_` prefix | Update: deny token-store switches and remove them from dispatch env | `tests/unit/executor-audit.vitest.ts` |
+| `hard-rules.json` and `dispatch-rule-checks.mjs` | Seven Vibe hard rules | Update: add `shared-keychain-sign-in` | `node --test .skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` |
+| cli-mistral-vibe and deep-loop docs | Describe native file-mode sign-in | Update: keychain sign-in shared across concurrent runs, new hard rule, changelogs | doc validators and `check-documentation-drift.cjs` |
 
-Env invariant: a Vibe run never holds `MISTRAL_API_KEY`, always carries `VIBE_TOKEN_STORE=file`, `VIBE_TEST_DISABLE_KEYRING=1` and `VIBE_CLI_OIDC_ENABLED=1`, and always runs in its own fresh `VIBE_HOME` outside the checkout.
+Env invariant: a Vibe run never holds `MISTRAL_API_KEY`, never sets `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING` or `VIBE_CLI_OIDC_ENABLED`, copies no token file and always runs in its own fresh `VIBE_HOME` outside the checkout.
 <!-- /ANCHOR:affected-surfaces -->
 
 ---
@@ -96,9 +98,10 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 
 | Test Type | Scope | Tools |
 |-----------|-------|-------|
-| Unit | Native home resolution, seeding, copy-back lock, file-store env, missing sign-in | Vitest |
-| Integration | Helper and fan-out native seed, copy-back, usage-limit end and pool registry exclusion | Vitest |
-| Manual | One live `mistral-5-flash` call through the helper | Terminal |
+| Unit | Keychain presence check, missing sign-in error, token-store-free env, no seed or copy helpers | Vitest |
+| Integration | Helper and fan-out keychain sign-in, no token env or copy, usage-limit end and pool registry exclusion | Vitest |
+| Hook rule | New hard rule refuses `VIBE_TOKEN_STORE=file` and `VIBE_TEST_DISABLE_KEYRING=1` | node --test |
+| Type safety | TypeScript runtime compiles | `npm run typecheck` |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -108,8 +111,8 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| Native Vibe sign-in in `~/.vibe` | External | Green | The live check has no signed-in account to run on |
-| Phase 005 helper and Phase 006 seed module | Internal | Green | None |
+| Shared Vibe keychain sign-in in `ai.mistral.vibe.oidc` | External | Green | A run fails closed with `sign in with vibe --setup` until a person signs in |
+| Vibe 3.2.4 keychain store and cross-process refresh lock | External | Green | A different Vibe release would need the keychain contract rechecked |
 <!-- /ANCHOR:dependencies -->
 
 ---
@@ -117,12 +120,9 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-- **Trigger**: A Vibe run fails to authenticate from the native home, or a token copy-back loses a valid grant.
-- **Procedure**: Revert the code commit. Restore the prior pool registry and helper from git. Sign in again with `VIBE_TOKEN_STORE=file vibe --setup` if the native token file is stale.
+- **Trigger**: A Vibe run fails to authenticate from the shared keychain sign-in, or a concurrent run sees a revoked grant.
+- **Procedure**: Revert the code and docs commits. Run `vibe --setup` if the keychain entry is missing. The prior seeded file-token behavior returns only with a revert to the earlier commits, which is not recommended for concurrent runs.
 <!-- /ANCHOR:rollback -->
-
----
-
 
 ---
 
@@ -135,7 +135,7 @@ Setup ──► Implementation ──► Verification
 
 | Phase | Depends On | Blocks |
 |-------|------------|--------|
-| Setup (native sign-in files, test baseline) | None | Implementation |
+| Setup (keychain sign-in fact and test baseline) | None | Implementation |
 | Implementation | Setup | Verification |
 | Verification | Implementation | Commit and merge |
 <!-- /ANCHOR:phase-deps -->

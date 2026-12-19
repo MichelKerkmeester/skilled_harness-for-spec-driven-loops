@@ -9,7 +9,7 @@ trigger_phrases:
   - "vibe prompt sources"
 importance_tier: important
 contextType: implementation
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # Mistral Vibe CLI - Print-Mode Command Reference
@@ -150,6 +150,7 @@ cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$
 | `AI_SESSION_CHILD=1` | Marks the run as a dispatched child, so the spec gate in the rendered hooks never denies its writes | none; the sibling CLI packets set it the same way |
 | `VIBE_SPEC_FOLDER="$REPO/$SPEC_FOLDER"` | Names the packet whose goal slice the session-start hook injects; drop it when the task has no packet | none |
 | `VIBE_HOME="$RUN_DIR/.vibe-home"` | Logs, `vibehistory` and `trusted_folders.toml` land in the disposable home instead of the operator's `~/.vibe`, and the rendered `hooks.toml` loads from it | `isolated-vibe-home` |
+| Leaves `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING` and `VIBE_CLI_OIDC_ENABLED` unset | The run reads the shared macOS Keychain sign-in `ai.mistral.vibe.oidc`. A private token copy forks the shared sign-in and revokes it for every other run | `shared-keychain-sign-in` |
 | `vibe -p "$PROMPT"` | Print mode is the only dispatch surface; interactive `vibe` and `vibe-acp` are refused | `print-mode-only` |
 | `--model deepseek-flash` | A roster alias whose row carries `thinking = "max"`. `mistral-5-flash` is the other one | `vibe-closed-roster` |
 | `--output-dir "$RUN_DIR/out"` | The caller reads `out/export.json`, never stdout | `output-dir-required` |
@@ -163,9 +164,9 @@ cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$
 
 `$TARGET_DIR` is a scratch directory outside any checkout, and the run wrote its file there under the default `accept-edits` policy with every guard loading (`export-add-dir-write.json`). A run that needs the shell adds `--auto-approve`, and without it a `bash` call is denied while the run still exits 0. When `$TARGET_DIR` is the checkout itself, start the run from a scratch folder inside the checkout and read the `--add-dir` gotcha in [../SKILL.md](../SKILL.md).
 
-`RUN_DIR` is a fresh temp directory and the dispatch never starts at the repository root. The chained render writes the repository hooks into the home with absolute paths: the project `.vibe/hooks.toml` loads only from a trusted project root, so a scratch-cwd run sees only the home copy. A dispatch runs on the native sign-in copied from `~/.vibe` into the run home (`oidc_tokens.json` and `auth_mechanism.json`) with `VIBE_TOKEN_STORE=file`, `VIBE_TEST_DISABLE_KEYRING=1` and `VIBE_CLI_OIDC_ENABLED=1`, and without `MISTRAL_API_KEY`. The deep-loop runners seed the run home, copy a newer token back to `~/.vibe` after the run and end a usage limit without rotation.
+`RUN_DIR` is a fresh temp directory and the dispatch never starts at the repository root. The chained render writes the repository hooks into the home with absolute paths: the project `.vibe/hooks.toml` loads only from a trusted project root, so a scratch-cwd run sees only the home copy. A dispatch runs on Vibe's shared macOS Keychain sign-in `ai.mistral.vibe.oidc`, without `MISTRAL_API_KEY`, and leaves `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING` and `VIBE_CLI_OIDC_ENABLED` unset. It copies no token file into the run home or back out. Vibe serializes refreshes across processes with a lock keyed to the OS user and keychain slot, not to `VIBE_HOME`, so concurrent runs in separate temp homes share one sign-in safely. The deep-loop runners read the shared keychain sign-in, fail closed with an error ending `sign in with vibe --setup` when the entry is missing and end a usage limit without rotation.
 
-The seven rules in the table are the ones [../hard-rules.json](../hard-rules.json) enforces, and a dispatch that breaks one breaks the packet's contract.
+The eight rules in the table are the ones [../hard-rules.json](../hard-rules.json) enforces, and a dispatch that breaks one breaks the packet's contract.
 
 ---
 
@@ -288,4 +289,4 @@ The runner also sets `SPECKIT_DIST_AUTO_REBUILD=0` for the lineage. Every Vibe l
 - [providers-and-models.md](./providers-and-models.md) - the `mistral` provider row, the roster model with `thinking = "max"`, and `allowed_models`.
 - [runtime-folder-and-sync.md](./runtime-folder-and-sync.md) - the `.vibe/` layout and the generated mirror a dispatch's `VIBE_HOME` carries.
 - [guards-and-hooks.md](./guards-and-hooks.md) - the hook types and which of them accept `strict`.
-- [../hard-rules.json](../hard-rules.json) - the seven rules the dispatch shape satisfies.
+- [../hard-rules.json](../hard-rules.json) - the eight rules the dispatch shape satisfies.

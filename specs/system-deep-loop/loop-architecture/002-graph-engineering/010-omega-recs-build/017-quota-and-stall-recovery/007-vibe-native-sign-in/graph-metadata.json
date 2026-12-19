@@ -13,29 +13,30 @@
   },
   "derived": {
     "trigger_phrases": [
+      "vibe shared keychain sign-in",
       "vibe native sign-in",
-      "vibe file-mode sign-in",
-      "VIBE_NATIVE_HOME",
+      "ai.mistral.vibe.oidc",
       "remove vibe account pools",
-      "vibe native sign-in plan",
+      "vibe shared keychain sign-in plan",
       "vibe native sign-in tasks",
+      "vibe shared keychain sign-in tasks",
       "vibe native sign-in acceptance criteria",
       "007-vibe-native-sign-in operator decisions",
-      "vibe native sign-in implementation summary"
+      "vibe shared keychain sign-in implementation summary"
     ],
     "key_topics": [
       "vibe",
-      "native",
+      "shared",
+      "keychain",
       "sign-in",
-      "file-mode",
+      "native",
+      "mistral",
+      "oidc",
       "remove",
       "account",
       "pools",
       "plan",
-      "tasks",
-      "acceptance",
-      "criteria",
-      "007-vibe-native-sign-in"
+      "tasks"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -46,18 +47,18 @@
       "acceptance-criteria.md",
       "decision-record.md",
       "implementation-summary.md",
+      ".skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs",
+      ".skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs",
       ".skilled/skills/system-deep-loop/runtime/scripts/lib/vibe-account-home.cjs",
-      ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs",
       ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs",
       ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
       ".skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
-      ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-mistral-vibe.vitest.ts",
-      ".vibe/config.toml",
+      ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/hard-rules.json",
       "scripts/README.md",
-      ".skilled/skills/system-deep-loop/runtime/tests/unit/vibe-account-home.vitest.ts",
       ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-pool-registry.vitest.ts",
-      ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-failover-run.vitest.ts"
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-failover-run.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/vibe-account-home.vitest.ts"
     ],
     "entities": [
       {
@@ -97,15 +98,21 @@
         "source": "derived"
       },
       {
-        "name": "vibe-account-home.cjs",
+        "name": "dispatch-rule-checks.mjs",
         "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/vibe-account-home.cjs",
+        "path": ".skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs",
         "source": "derived"
       },
       {
-        "name": "quota-pool-registry.cjs",
+        "name": "dispatch-rule-checks.test.mjs",
         "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs",
+        "path": ".skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "vibe-account-home.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/vibe-account-home.cjs",
         "source": "derived"
       },
       {
@@ -133,27 +140,15 @@
         "source": "derived"
       },
       {
-        "name": "cli-mistral-vibe.vitest.ts",
-        "kind": "test",
-        "path": ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-mistral-vibe.vitest.ts",
-        "source": "derived"
-      },
-      {
-        "name": "config.toml",
-        "kind": "file",
-        "path": ".vibe/config.toml",
+        "name": "hard-rules.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/hard-rules.json",
         "source": "derived"
       },
       {
         "name": "README.md",
         "kind": "doc",
         "path": "scripts/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "vibe-account-home.vitest.ts",
-        "kind": "test",
-        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/vibe-account-home.vitest.ts",
         "source": "derived"
       },
       {
@@ -166,6 +161,12 @@
         "name": "quota-failover-run.vitest.ts",
         "kind": "test",
         "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-failover-run.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "vibe-account-home.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/vibe-account-home.vitest.ts",
         "source": "derived"
       },
       {
@@ -205,9 +206,9 @@
         "source": "derived"
       }
     ],
-    "causal_summary": "Phase 006 added Vibe account pools with a `vibeHome` source, a second signed-in Vibe account and automatic failover between the two",
+    "causal_summary": "Vibe dispatches seeded a private copy of the native file token `~/.vibe/oidctokens.json` into each run's temp `VIBEHOME` with `VIBETOKENSTORE=file` and `VIBETESTDISABLEKEYRING=1`, then copied a newer token back",
     "created_at": "2026-12-19T10:00:00Z",
-    "last_save_at": "2026-12-19T10:02:01.682Z",
+    "last_save_at": "2026-12-19T14:28:49.382Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,14 +219,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d46cc6252e1c2c697f7a5221473c87e9c4aef096aa52308fb0e3b0084956e267",
+    "source_fingerprint": "sha256:4cabc278dfb5d4c6dd13c25882ed700300b9865e53a42a96e25af51eec67bd9b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0eb89ac01f4371ef76e7a448ebfd7c12bbda48a9b01df25129cadc8a39121607",
-      "plan.md": "38f754d525375dbed47fdf4202b2bb679992e800204b212907274d4d6c1edd63",
-      "tasks.md": "a8601541e35f0aff8e8c841ac5a358704f21cf10767f1357588404de3b62f70c",
-      "decision-record.md": "561401d04e90a4d2962601d8d7e0f3140f83e944b5c409902e3babf3f2395116",
-      "implementation-summary.md": "0ac1b02cdafbce3c98a60a573c5201933f83c47f07de72e418bb01b76ac18c32"
+      "spec.md": "8f6d134bc7769c338c9333f86475493a29d66e49e730e414f88a8bb0d3a5a4b5",
+      "plan.md": "3d31ac9313069825434aab8f56e0c7297e2d83b97f13caeefa901b2e8b7981d6",
+      "tasks.md": "1a72d340a7865fcd35f1c088e3763429f3cba9a9defa0c0fdbf6d9bba69e5661",
+      "decision-record.md": "5b97f259abd6b890fd639dbeba3d7ae2074790b4abc00691f65f035502165563",
+      "implementation-summary.md": "b04f85e2382f37c9b507c139b849ee93076bd080faee3390fe38035ca5b7a440"
     },
     "last_active_child_id": null,
     "last_active_at": null
