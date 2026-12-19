@@ -1,0 +1,26 @@
+{
+  "level": "1",
+  "specFolder": "mcp/mcp-tooling/clickup-figma/005-clickup-doc-table-support",
+  "description": "ClickUp browser-first writer markdown table support",
+  "keywords": [
+    "clickup",
+    "browser-first",
+    "writer",
+    "markdown",
+    "table",
+    "support"
+  ],
+  "lastUpdated": "2026-12-19T18:06:14.827Z",
+  "specId": "005",
+  "folderSlug": "clickup-doc-table-support",
+  "parentChain": [
+    "mcp",
+    "mcp-tooling",
+    "clickup-figma"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "19-12-26_18-56__converter-has-no-table-rule.md",
+    "19-12-26_19-06__table-route-found-and-shipped.md"
+  ]
+}

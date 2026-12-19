@@ -13,7 +13,7 @@ trigger_phrases:
   - "clickup doc divider gap"
 importance_tier: "normal"
 contextType: "implementation"
-version: 1.1.23.0
+version: 1.1.24.0
 ---
 
 # Official ClickUp MCP Tools Reference
@@ -368,6 +368,7 @@ To change an existing page, read it first with `clickup_get_document_pages`, the
 The default way to write a new doc page. The MCP creates the page, the editor writes its body, and nothing is left to repair afterwards. A markdown write leaves a gap under every divider and keeps no colour, and the editor cannot be reached through any MCP call, so the body goes in as one HTML paste in the user's logged-in browser. Measured on 2026-11-10 on two scratch pages and checked against four live Barter tasks written by hand:
 - **One paste writes the whole body.** HTML pasted over a selected placeholder becomes headings, dividers, checklists, bullets, numbered lists, images and columns in one editor change, and the page reads the same after a reload.
 - **Dividers stay tight.** The paste writes no empty line under a divider, so the gap pass has nothing to do. The program drops an empty line next to a divider or a spacer heading, where the editor shows none.
+- **A table pastes as a table.** Measured on 2026-12-19 on a scratch page: a pasted `<table>` of two or more cells becomes one ClickUp table (`.ql-table-embed`, one editor per cell, bold kept) and reads back as a pipe table. The editor writes one empty line on each side of it by itself, whatever stands next to it, so the program drops any blank line it would add there. A one-cell table lands as a plain line.
 - **Gray text is a class.** ClickUp's gray text colour is `<span class="ql-text-color ql-color-grey">`, which the team uses on the lead number of a numbered title and on the Mark-as-done line. Markdown has no colour, so this is the only path that writes it.
 - **The body editor is inside the task-editor wrapper.** A doc page has a second `.ql-editor` for its title, and on a short page the two can hold the same number of blocks. Select the body with `[data-test="task-editor"] .ql-editor`, falling back to `.ql-editor.ql-cls-checklist`.
 
@@ -381,6 +382,7 @@ The default way to write a new doc page. The MCP creates the page, the editor wr
 - `- []`, `- [ ]` and `- [x]` become checklist items, `- ` and `* ` bullets, `1. ` numbered items, and four leading spaces indent one level
 - `2\. **Title**` and `2 ) **Title**` keep their number as plain text, gray and regular weight, before the bold title
 - A checklist item that opens with `Mark as done`, such as `_Mark as done, if the criteria are met_` or `_Mark as done_`, becomes gray italic text, checked or not
+- A pipe table, a row such as `| Plan | Price |` followed by a `|---|---|` separator and more rows, becomes one table. Every row, the header included, becomes a plain row of cells, alignment colons are ignored, cell text takes the same bold, italic, code and link rules, and `\|` keeps a pipe inside a cell
 - `[[COLS]]` opens a side-by-side pair, `[[|]]` starts the right column and `[[/COLS]]` closes it. Each line between them, such as a `Code` label, a `[Figma](link)` label or an image, becomes one block in its column
 - An image with an `https` source renders from that URL. An image with any other source must be a bare png, jpg, gif or webp file name in the Aside session folder, which the program pastes as a file so ClickUp uploads it. A path or any other file is refused
 
@@ -417,20 +419,33 @@ The default way to write a new doc page. The MCP creates the page, the editor wr
         const marker = `[[IMG-${uploads.length + 1}]]`; uploads.push({ marker, file: src }); return hold(esc(marker));
       })
       .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, href) => hold(SAFE_HREF.test(href) ? `<a href="${esc(href)}">${esc(t)}</a>` : esc(t)))
-      .replace(/\\([\\`*_[\]().#-])/g, (m, c) => hold(esc(c)));
+      .replace(/\\([\\`*_[\]().#|-])/g, (m, c) => hold(esc(c)));
     s = esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^\w])_([^_]+)_(?=$|[^\w])/g, "$1<em>$2</em>");
     return s.replace(/\u0000(\d+)\u0000/g, (m, i) => keep[Number(i)]);
   };
 
-  // Each markdown line becomes one editor block. A blank line in the markdown becomes an empty block,
-  // except next to a divider, a spacer heading or a list, where the editor keeps no empty line.
+  // A pipe table is a row of cells, a |---| separator, then more rows. An escaped \| stays inside its cell.
+  const ROW = /^\s*\|.*\|\s*$/;
+  const SEPARATOR = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
+  const cells = (row) => row.trim().replace(/^\|/, "").replace(/(^|[^\\])\|$/, "$1").split(/(?<!\\)\|/).map((c) => c.trim());
+
+  // Each markdown line becomes one editor block, and a pipe table becomes one table block. A blank line in the
+  // markdown becomes an empty block, except next to a divider, a spacer heading, a table or a list, where the
+  // editor keeps no empty line of its own or, beside a table, adds one itself.
   const toBlocks = (lines) => {
     const blocks = []; let gap = false;
     const push = (b) => { b.gap = gap; gap = false; blocks.push(b); };
-    for (const line of lines) {
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
       let m;
       if (line.trim() === "") { gap = true; continue; }
-      if (DIVIDER.test(line.trim())) push({ k: "hr", h: "<hr>" });
+      if (ROW.test(line) && lines[i + 1] !== undefined && SEPARATOR.test(lines[i + 1]) && lines[i + 1].includes("-")) {
+        const rows = [cells(line)];
+        for (i += 2; i < lines.length && ROW.test(lines[i]); i++) rows.push(cells(lines[i]));
+        i--;
+        push({ k: "table", h: `<table><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${inline(c) || "<br>"}</td>`).join("")}</tr>`).join("")}</tbody></table>` });
+      }
+      else if (DIVIDER.test(line.trim())) push({ k: "hr", h: "<hr>" });
       else if (/^#{1,4}\s*$/.test(line.trim())) push({ k: "spacer", h: `<h${line.trim().length}><br></h${line.trim().length}>` });
       else if ((m = /^(#{1,4})\s+(.*)$/.exec(line))) push({ k: "h", h: `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>` });
       else if ((m = /^(\s*)[-*]\s+\[( |x|X)?\]\s+(.*)$/.exec(line))) {
@@ -454,7 +469,7 @@ The default way to write a new doc page. The MCP creates the page, the editor wr
     blocks.forEach((b, i) => {
       const prev = blocks[i - 1];
       if (b.k !== "li") flush();
-      const quiet = !prev || [b.k, prev.k].some((k) => k === "hr" || k === "spacer") || (b.k === "li" && prev.k !== "li");
+      const quiet = !prev || [b.k, prev.k].some((k) => k === "hr" || k === "spacer" || k === "table") || (b.k === "li" && prev.k !== "li");
       if (b.gap && !quiet) { flush(); html += wrap("<p><br></p>"); }
       if (b.k === "li") list.push(`<li data-list="${b.list}"${b.indent ? ` class="ql-indent-${b.indent}"` : ""}>${b.h}</li>`);
       else html += wrap(b.k === "p" ? `<p>${b.h}</p>` : b.h);
@@ -486,16 +501,17 @@ The default way to write a new doc page. The MCP creates the page, the editor wr
       if (cols) cols[cols.side || 0].push(line); else flat.push(line);
     }
     emitFlat();
-    // An empty line next to a divider or a spacer heading shows as a double gap, so it is dropped there.
+    // An empty line next to a divider, a spacer heading or a table shows as a double gap, so it is dropped there.
+    // The editor writes one empty line on each side of a pasted table by itself.
     return out.map((o, i) => (i && o.cols ? "<p><br></p>" : "") + o.html + (o.cols && i < out.length - 1 ? "<p><br></p>" : "")).join("")
-      .replace(/<p><br><\/p>(?=<hr>|<h\d><br><\/h\d>)/g, "").replace(/(<hr>)<p><br><\/p>/g, "$1");
+      .replace(/<p><br><\/p>(?=<hr>|<h\d><br><\/h\d>|<table>)/g, "").replace(/(<hr>|<\/table>)<p><br><\/p>/g, "$1");
   };
 
   const html = toHtml(MD);
   // What the saved page must hold, counted from the HTML that is pasted.
   const count = (re) => (html.match(re) || []).length;
   const expected = { dividers: count(/<hr>/g), gray: count(/ql-color-grey/g),
-    checklist: count(/data-list="(un)?checked"/g), columns: count(/ql-layout-row-container/g) };
+    checklist: count(/data-list="(un)?checked"/g), columns: count(/ql-layout-row-container/g), tables: count(/<table>/g) };
   const call = async (title, code) => {
     const raw = JSON.stringify(await aside.aside_repl({ title, code }));
     const m = /RESULT ([A-Za-z0-9\-_.!~*'()%]+)/.exec(raw);
@@ -584,10 +600,11 @@ The default way to write a new doc page. The MCP creates the page, the editor wr
       return {
         blocks: kids.length,
         dividers: kids.filter((e) => e.tagName === "HR").length,
-        gaps: kids.filter((e, i) => kids[i - 1] && kids[i - 1].tagName === "HR" && e.textContent === "" && !e.querySelector("img")).length,
+        gaps: kids.filter((e, i) => kids[i - 1] && kids[i - 1].tagName === "HR" && e.textContent === "" && !e.querySelector("img") && !/^H\d$/.test(e.tagName)).length,
         columns: [...ed.querySelectorAll(".ql-layout-row-container")].map((row) => [...row.children].map((c) => c.querySelectorAll("img").length)),
         gray: ed.querySelectorAll(".ql-color-grey").length,
         checklist: ed.querySelectorAll('li[data-list="unchecked"], li[data-list="checked"]').length,
+        tables: ed.querySelectorAll(".ql-table-embed").length,
         leftovers: ed.textContent.match(new RegExp(marker, "g")) || [],
       };
     }, ${JSON.stringify(MARKER.source)});
@@ -598,9 +615,12 @@ The default way to write a new doc page. The MCP creates the page, the editor wr
   // The same normalizer runs in every program in this section, so a read-back compares the same way everywhere.
   // The markdown read-back drops colour and columns, so it checks the words only. ClickUp stores a pasted
   // image under a new attachment URL, so an image line counts as present when any image sits there.
+  // A table row compares by its cell text, because the read-back respaces the cells and drops bold inside them.
   const norm = (text) => text.split("\n").map((l) => l.replace(/[  ]+$/, "").replace(/^\s*[-*]\s+\[\s?\]\s+/, "- [ ] ").replace(/^(\* \* \*|- - -|---|\*\*\*|___)$/, "---"))
     .filter((l) => l.trim() !== "" && !/^\[\[[^\]]+\]\]$/.test(l.trim()) && !/^#{1,4}\s*$/.test(l.trim()))
-    .map((l) => l.replace(/\[(https?:[^\]\s]+)\]\(\1\)/g, "$1").replace(/!\[[^\]]*\]\([^)]*\)/g, "![](image)").replace(/^\s+/, ""));
+    .map((l) => l.replace(/\[(https?:[^\]\s]+)\]\(\1\)/g, "$1").replace(/!\[[^\]]*\]\([^)]*\)/g, "![](image)").replace(/^\s+/, ""))
+    .map((l) => !/^\|.*\|$/.test(l) ? l : /^\|[\s:|-]+\|$/.test(l) ? "|---|"
+      : "| " + l.slice(1, -1).split(/(?<!\\)\|/).map((c) => c.trim().replace(/\*\*([^*]+)\*\*/g, "$1")).join(" | ") + " |");
   const page = (await clickup_official.clickup_official_clickup_get_document_pages({ document_id: DOC, page_ids: [PAGE], content_format: "text/md" })).pages[0];
   // Counted, not a set: a page that kept one of two identical lines has lost a line.
   const missing = (sent, got) => { const left = new Map(); for (const l of got) left.set(l, (left.get(l) || 0) + 1); return sent.filter((l) => { const n = left.get(l) || 0; if (n > 0) left.set(l, n - 1); return n === 0; }); };
@@ -611,7 +631,7 @@ The default way to write a new doc page. The MCP creates the page, the editor wr
 })();
 ```
 
-The report names each stage. `open.placeholder: false` after four tries means the page never showed `[[BODY]]`: check the page ID and `open.login`. Under `verify`, `gaps` counts empty lines under a divider and must be 0, `columns` lists each saved row with the image count per column, `gray` counts gray runs and `leftovers` lists any placeholder or marker still on the page. `expected` holds the dividers, gray runs, checklist items and columns rows counted from the pasted HTML, and `mismatch` names each one the saved page does not match. `importDiff` lists the source lines missing from the markdown read-back, with images compared by position, because ClickUp stores each pasted image under a new attachment URL. An `uploads` entry with `refused` is a local image that was not a bare png, jpg, gif or webp file name in the Aside session folder, so it was never read and its marker stays on the page. A page with gaps, leftovers, a mismatch or an import diff is not delivered.
+The report names each stage. `open.placeholder: false` after four tries means the page never showed `[[BODY]]`: check the page ID and `open.login`. Under `verify`, `gaps` counts empty lines under a divider and must be 0, leaving out empty headings, which a source uses on purpose as spacers, `columns` lists each saved row with the image count per column, `gray` counts gray runs, `tables` counts tables and `leftovers` lists any placeholder or marker still on the page. `expected` holds the dividers, gray runs, checklist items, columns rows and tables counted from the pasted HTML, and `mismatch` names each one the saved page does not match. `importDiff` lists the source lines missing from the markdown read-back, with images compared by position, because ClickUp stores each pasted image under a new attachment URL, and table rows compared by cell text, because the read-back respaces the cells and drops bold inside them. An `uploads` entry with `refused` is a local image that was not a bare png, jpg, gif or webp file name in the Aside session folder, so it was never read and its marker stays on the page. A page with gaps, leftovers, a mismatch or an import diff is not delivered.
 
 When no browser tool is available, or the page opens on ClickUp's login screen, write the page with the markdown and run the routine under "Required after every page write" instead. That path keeps no colour, so say so in the report.
 
@@ -651,9 +671,12 @@ Every `clickup_create_document_page` or `clickup_update_document_page` call that
   // The same normalizer runs in every program in this section, so a read-back compares the same way everywhere.
   // The markdown read-back drops colour and columns, so it checks the words only. ClickUp stores a pasted
   // image under a new attachment URL, so an image line counts as present when any image sits there.
+  // A table row compares by its cell text, because the read-back respaces the cells and drops bold inside them.
   const norm = (text) => text.split("\n").map((l) => l.replace(/[  ]+$/, "").replace(/^\s*[-*]\s+\[\s?\]\s+/, "- [ ] ").replace(/^(\* \* \*|- - -|---|\*\*\*|___)$/, "---"))
     .filter((l) => l.trim() !== "" && !/^\[\[[^\]]+\]\]$/.test(l.trim()) && !/^#{1,4}\s*$/.test(l.trim()))
-    .map((l) => l.replace(/\[(https?:[^\]\s]+)\]\(\1\)/g, "$1").replace(/!\[[^\]]*\]\([^)]*\)/g, "![](image)").replace(/^\s+/, ""));
+    .map((l) => l.replace(/\[(https?:[^\]\s]+)\]\(\1\)/g, "$1").replace(/!\[[^\]]*\]\([^)]*\)/g, "![](image)").replace(/^\s+/, ""))
+    .map((l) => !/^\|.*\|$/.test(l) ? l : /^\|[\s:|-]+\|$/.test(l) ? "|---|"
+      : "| " + l.slice(1, -1).split(/(?<!\\)\|/).map((c) => c.trim().replace(/\*\*([^*]+)\*\*/g, "$1")).join(" | ") + " |");
   const gaps = (text) => (text.match(/(^|\n) \n/g) || []).length;
   // Returns the number of empty blocks under a divider and puts the caret in the first one.
   // -1 means no editor on the page, -2 means ClickUp showed its login screen.
@@ -745,9 +768,12 @@ A report with an `error` field means the Aside call failed before the editor pas
   // The same normalizer runs in every program in this section, so a read-back compares the same way everywhere.
   // The markdown read-back drops colour and columns, so it checks the words only. ClickUp stores a pasted
   // image under a new attachment URL, so an image line counts as present when any image sits there.
+  // A table row compares by its cell text, because the read-back respaces the cells and drops bold inside them.
   const norm = (text) => text.split("\n").map((l) => l.replace(/[  ]+$/, "").replace(/^\s*[-*]\s+\[\s?\]\s+/, "- [ ] ").replace(/^(\* \* \*|- - -|---|\*\*\*|___)$/, "---"))
     .filter((l) => l.trim() !== "" && !/^\[\[[^\]]+\]\]$/.test(l.trim()) && !/^#{1,4}\s*$/.test(l.trim()))
-    .map((l) => l.replace(/\[(https?:[^\]\s]+)\]\(\1\)/g, "$1").replace(/!\[[^\]]*\]\([^)]*\)/g, "![](image)").replace(/^\s+/, ""));
+    .map((l) => l.replace(/\[(https?:[^\]\s]+)\]\(\1\)/g, "$1").replace(/!\[[^\]]*\]\([^)]*\)/g, "![](image)").replace(/^\s+/, ""))
+    .map((l) => !/^\|.*\|$/.test(l) ? l : /^\|[\s:|-]+\|$/.test(l) ? "|---|"
+      : "| " + l.slice(1, -1).split(/(?<!\\)\|/).map((c) => c.trim().replace(/\*\*([^*]+)\*\*/g, "$1")).join(" | ") + " |");
   const gaps = (text) => (text.match(/(^|\n) \n/g) || []).length;
   const sleep = (ms) => B.chrome_devtools_live_evaluate_script(
     { function: `() => new Promise((r) => setTimeout(() => r(1), ${ms}))` });

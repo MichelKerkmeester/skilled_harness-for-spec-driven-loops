@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "packet_id": "mcp/mcp-tooling/clickup-figma/005-clickup-doc-table-support",
+  "spec_folder": "mcp/mcp-tooling/clickup-figma/005-clickup-doc-table-support",
+  "parent_id": "mcp/mcp-tooling/clickup-figma",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "clickup doc table support",
+      "clickup browser first writer markdown table support",
+      "clickup doc table support plan",
+      "clickup doc table support tasks",
+      "clickup doc table support implementation summary"
+    ],
+    "key_topics": [
+      "clickup",
+      "doc",
+      "table",
+      "support",
+      "browser",
+      "first",
+      "writer",
+      "markdown",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".skilled/skills/mcp-tooling/mcp-click-up/references/mcp-tools.md",
+      ".skilled/skills/mcp-tooling/mcp-click-up/SKILL.md",
+      ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.27.0.md",
+      "scratch/harness.cjs",
+      "scratch/table.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "mcp-tools.md",
+        "kind": "doc",
+        "path": ".skilled/skills/mcp-tooling/mcp-click-up/references/mcp-tools.md",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": ".skilled/skills/mcp-tooling/mcp-click-up/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "v1.2.27.0.md",
+        "kind": "doc",
+        "path": ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.27.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "harness.cjs",
+        "kind": "file",
+        "path": "scratch/harness.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "table.md",
+        "kind": "doc",
+        "path": "scratch/table.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "File Path",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Change Type",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Code Mode",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Extend",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Watch Set",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The \"Browser-first page write\" program in `mcp-click-up/references/mcp-tools.md` converts markdown to editor HTML line by line, and it has no rule for a pipe table",
+    "created_at": "2026-12-19T17:52:33Z",
+    "last_save_at": "2026-12-19T18:06:14.827Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:d7171e10c970eb4dfda2456b0223b01d97c65bc117a4fff1716dfd973edc2cbc",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f35a6052d1770b7647513738101cb24b529b0021db36dcb1addc448a4ccbee82",
+      "plan.md": "3fec8ccd857a1c8a8e4eb60f00b376192f6e18e00f733f6a9126722ef8071763",
+      "tasks.md": "21c183f3e80d9288e3404a0c79174a2dd4e2895dcb284c27f38c194f15c78444",
+      "implementation-summary.md": "c138309648107a61267269e0e154b225b94c5ba015a7e981ff038ffdf9ab7f6a"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
