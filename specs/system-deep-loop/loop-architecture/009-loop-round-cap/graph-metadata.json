@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/loop-architecture/009-loop-round-cap",
+  "spec_folder": "system-deep-loop/loop-architecture/009-loop-round-cap",
+  "parent_id": "system-deep-loop/loop-architecture",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "loop round cap",
+      "list loop round cap",
+      "graph loop round cap",
+      "attempts per unit cap",
+      "loop round cap plan",
+      "loop round cap tasks",
+      "loop round cap acceptance criteria",
+      "loop round cap goal",
+      "009-loop-round-cap operator decisions",
+      "loop round cap implementation summary"
+    ],
+    "key_topics": [
+      "loop",
+      "round",
+      "cap",
+      "list",
+      "graph",
+      "attempts",
+      "per",
+      "unit",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs",
+      ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
+      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/stop-values.md",
+      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/loop-contract/loop-shapes.md",
+      ".skilled/commands/deep/assets/deep-loop.yaml"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "loop.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "loop.test.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "loop-contract.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
+        "source": "derived"
+      },
+      {
+        "name": "stop-values.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/stop-values.md",
+        "source": "derived"
+      },
+      {
+        "name": "loop-shapes.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/loop-contract/loop-shapes.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-loop.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/deep/assets/deep-loop.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "File Path",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Change Type",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Single",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`/deep:loop` now asks the operator for a round cap and writes it into the Loop row, but `loop.cjs` reads that cap only for rotation loops",
+    "created_at": "2026-12-19T08:24:18Z",
+    "last_save_at": "2026-12-19T08:55:51.171Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:9338d99b1fb4b54f5b975fd09eb9e2c27d7a93dc6f8559626b544c2297135e83",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c2cfa32b8c95288e509691bedd4357f3595e241fdfd38366aaa7105f4ace2c0d",
+      "plan.md": "78430cb2196af73f68f69a8f18a923b183cefd33df2ab02f5143dbf4f2fe35e2",
+      "tasks.md": "3bc6598d1533bc1a30c84e7d0ff247a8077adc19d424250e3056441ad64850d8",
+      "decision-record.md": "87307fc67c38c99a95ba2bba040a774067e161e440980eed7eb64ba3f5dd58a1",
+      "implementation-summary.md": "659e0ea6b9f4b6782e3905ad81fd8dbc80b5859d4a51959c9672bca7ba00408b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

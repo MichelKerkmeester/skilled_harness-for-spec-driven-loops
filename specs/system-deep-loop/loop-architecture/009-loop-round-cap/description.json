@@ -1,0 +1,28 @@
+{
+  "level": "2",
+  "specFolder": "system-deep-loop/loop-architecture/009-loop-round-cap",
+  "description": "Enforce the Loop row round cap for list and graph loops in the deep-loop runner",
+  "keywords": [
+    "enforce",
+    "loop",
+    "row",
+    "round",
+    "cap",
+    "list",
+    "graph",
+    "loops",
+    "deep-loop",
+    "runner"
+  ],
+  "lastUpdated": "2026-12-19T08:29:08.757Z",
+  "specId": "009",
+  "folderSlug": "loop-round-cap",
+  "parentChain": [
+    "system-deep-loop",
+    "loop-architecture"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "19-12-26_09-29__scaffolded-the-round-cap-packet-at-level-2-with-a.md"
+  ]
+}
