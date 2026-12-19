@@ -24,7 +24,13 @@ const {
   linkPiAgentDir,
   resolveQuotaPoolsSource,
 } = require('./lib/quota-pool-registry.cjs');
-const { copyBackIfNewer, pooledVibeEnv, seedVibeHome, vibeExportErrorText } = require('./lib/vibe-account-home.cjs');
+const {
+  copyBackIfNewer,
+  nativeVibeEnv,
+  resolveVibeNativeHome,
+  seedVibeHome,
+  vibeExportErrorText,
+} = require('./lib/vibe-account-home.cjs');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -99,12 +105,6 @@ function appendTail(tail, chunk) {
 // The env and args one attempt runs with: the pool's account and nothing that could
 // carry the call to another one.
 function attemptFor(executor, pool, args, env) {
-  if (executor.kind === VIBE_KIND) {
-    // The caller's own disposable home keeps its config, trust and hooks; only the
-    // account's sign-in is copied in.
-    seedVibeHome(pool.vibeHome, env.VIBE_HOME);
-    return { args, env: pooledVibeEnv(env, env.VIBE_HOME) };
-  }
   const childEnv = { ...env };
   if (executor.kind === 'cli-pi') {
     const agentDir = path.join(pool.dataHome, 'pi-agent');
@@ -158,6 +158,74 @@ function runAttempt(binary, args, env, stdinBuffer) {
   });
 }
 
+// One Vibe call on the one native account: seed the caller's disposable home from ~/.vibe,
+// run in file-store mode without a shell provider key, copy a newer token back and end the
+// call with a clear message when the plan limit is reached.
+async function runVibeCall(executor, args, env, stdinBuffer) {
+  const runHome = env.VIBE_HOME && String(env.VIBE_HOME).trim()
+    ? path.resolve(String(env.VIBE_HOME))
+    : '';
+  const nativeHome = path.resolve(resolveVibeNativeHome(env));
+  if (!runHome) {
+    process.stderr.write(`${LOG_PREFIX} a vibe run needs its own disposable VIBE_HOME\n`);
+    return 2;
+  }
+  if (runHome === nativeHome) {
+    process.stderr.write(`${LOG_PREFIX} a vibe run needs its own disposable VIBE_HOME, not its native home\n`);
+    return 2;
+  }
+  let childEnv;
+  try {
+    seedVibeHome(nativeHome, runHome);
+    childEnv = nativeVibeEnv(env, runHome);
+  } catch (error) {
+    process.stderr.write(`${LOG_PREFIX} ${error.message}\n`);
+    return 2;
+  }
+  const startedMs = Date.now();
+  const result = await runAttempt(executor.binary, args, childEnv, stdinBuffer);
+  try {
+    copyBackIfNewer(runHome, nativeHome);
+  } catch (error) {
+    process.stderr.write(`${LOG_PREFIX} vibe sign-in not copied back to the native home: ${error.message}\n`);
+  }
+  if (result.spawnError) {
+    process.stderr.write(`${LOG_PREFIX} cannot run ${executor.binary}: ${result.spawnError.message}\n`);
+    return result.code;
+  }
+  // Vibe can exit 0 after a run that did not finish, so only its export record names
+  // the outcome.
+  const vibeExport = readVibeExport(args, startedMs);
+  if (result.code === 0) {
+    if (!flagValue(args, '--output-dir')) {
+      process.stderr.write(`${LOG_PREFIX} cannot read the vibe outcome without --output-dir; trusting exit 0\n`);
+      return 0;
+    }
+    const finished = vibeExport
+      && typeof vibeExport === 'object'
+      && Number.isInteger(vibeExport.exit_code)
+      && vibeExport.exit_code === 0
+      && (vibeExport.outcome === undefined || vibeExport.outcome === 'finished');
+    if (finished) return 0;
+  }
+  // Vibe names how a headless run ended in its export record, so its error joins stderr.
+  const vibeText = vibeExportErrorText(vibeExport);
+  const refusalStderr = vibeText ? `${result.stderr}\n${vibeText}` : result.stderr;
+  const exhaustion = detectQuotaExhaustion(refusalStderr, result.code === 0 ? '' : result.stdout);
+  if (exhaustion && exhaustion.kind === 'quota') {
+    process.stderr.write(
+      `${LOG_PREFIX} vibe usage limit reached, ending the run without account rotation `
+        + '(sign in again with VIBE_TOKEN_STORE=file vibe --setup when the plan resets)\n',
+    );
+    return result.code !== 0 ? result.code : 1;
+  }
+  if (result.code === 0) {
+    const exportExit = vibeExport && Number.isInteger(vibeExport.exit_code) ? vibeExport.exit_code : null;
+    return exportExit !== null && exportExit !== 0 ? exportExit : 1;
+  }
+  return result.code;
+}
+
 // Accounts not known to be exhausted go first, in declared order. When every account is
 // marked, the one whose hold ends first gets one try, since a mark can be stale.
 function orderCandidates(candidates, registry, state) {
@@ -172,15 +240,16 @@ function orderCandidates(candidates, registry, state) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Run one OpenCode, pi or Vibe call on the first declared account with quota left, moving
- * to the next declared account when one reports its usage limit.
+ * Run one OpenCode or pi call on the first declared account with quota left, moving to
+ * the next declared account when one reports its usage limit. A Vibe call runs on the one
+ * native sign-in instead and ends on a usage limit without rotating accounts.
  *
  * A model no pool declares runs unchanged. Output streams through as it arrives, so a
  * call that fails on its limit part-way has already printed what it printed before the
  * retry.
  *
  * @param {string[]} argv - `<opencode|pi|vibe>` then the CLI's own args.
- * @param {Object} [env] - Environment for pools, state and the child.
+ * @param {Object} [env] - Environment for pools, the native Vibe home and the child.
  * @returns {Promise<number>} The exit code to leave with.
  */
 async function main(argv, env = process.env) {
@@ -191,6 +260,9 @@ async function main(argv, env = process.env) {
     return 2;
   }
   const stdinBuffer = readStdinIfPiped();
+  if (executor.kind === VIBE_KIND) {
+    return runVibeCall(executor, args, env, stdinBuffer);
+  }
   const model = modelOf(args);
 
   let registry = null;
@@ -207,72 +279,25 @@ async function main(argv, env = process.env) {
     return plain.code;
   }
 
-  // A pooled Vibe run seeds the caller's home, so a missing home would seed nothing the run
-  // reads and a home that is the pool's own would hand the run the stored sign-in itself.
-  if (executor.kind === VIBE_KIND) {
-    const home = env.VIBE_HOME ? path.resolve(env.VIBE_HOME) : '';
-    if (!home || candidates.some((pool) => pool.vibeHome === home)) {
-      process.stderr.write(`${LOG_PREFIX} a pooled vibe run needs its own disposable VIBE_HOME, not unset and not a pool home\n`);
-      return 2;
-    }
-  }
-
   const ordered = orderCandidates(candidates, registry, state);
   let last = null;
   for (const [position, pool] of ordered.entries()) {
     const attempt = attemptFor(executor, pool, args, env);
-    const startedMs = Date.now();
     last = await runAttempt(executor.binary, attempt.args, attempt.env, stdinBuffer);
-    // A refreshed sign-in carries a new refresh token, so the pool keeps the newest one
-    // whatever the attempt's outcome.
-    if (executor.kind === VIBE_KIND) {
-      try {
-        copyBackIfNewer(env.VIBE_HOME, pool.vibeHome);
-      } catch (error) {
-        process.stderr.write(`${LOG_PREFIX} vibe sign-in not copied back to its pool: ${error.message}\n`);
-      }
-    }
     if (last.spawnError) {
       process.stderr.write(`${LOG_PREFIX} cannot run ${executor.binary}: ${last.spawnError.message}\n`);
       return last.code;
     }
-    // Vibe can exit 0 after a run that did not finish, so only its export record names
-    // the outcome.
-    let vibeExport = null;
-    if (executor.kind === VIBE_KIND) {
-      vibeExport = readVibeExport(args, startedMs);
-      if (last.code === 0) {
-        if (!flagValue(args, '--output-dir')) {
-          process.stderr.write(`${LOG_PREFIX} cannot read the vibe outcome without --output-dir; trusting exit 0\n`);
-          return 0;
-        }
-        const finished = vibeExport
-          && typeof vibeExport === 'object'
-          && Number.isInteger(vibeExport.exit_code)
-          && vibeExport.exit_code === 0
-          && (vibeExport.outcome === undefined || vibeExport.outcome === 'finished');
-        if (finished) return 0;
-      }
-    }
     // Pi's exit code is no availability signal, so a clean pi exit still has its stderr
     // read. A clean OpenCode exit is trusted: its answer text may quote a limit message.
-    if (last.code === 0 && executor.kind !== 'cli-pi' && executor.kind !== VIBE_KIND) return 0;
-    // Vibe names how a headless run ended in its export record, so its error joins stderr.
-    const vibeText = executor.kind === VIBE_KIND ? vibeExportErrorText(vibeExport) : '';
-    const refusalStderr = vibeText ? `${last.stderr}\n${vibeText}` : last.stderr;
-    const exhaustion = detectQuotaExhaustion(refusalStderr, last.code === 0 ? '' : last.stdout);
-    if (last.code === 0 && executor.kind !== VIBE_KIND && (!exhaustion || exhaustion.kind !== 'quota')) return 0;
-    if (!exhaustion || exhaustion.kind !== 'quota') {
-      if (executor.kind === VIBE_KIND && last.code === 0) {
-        const exportExit = vibeExport && Number.isInteger(vibeExport.exit_code) ? vibeExport.exit_code : null;
-        return exportExit !== null && exportExit !== 0 ? exportExit : 1;
-      }
-      return last.code;
-    }
+    if (last.code === 0 && executor.kind !== 'cli-pi') return 0;
+    const exhaustion = detectQuotaExhaustion(last.stderr, last.code === 0 ? '' : last.stdout);
+    if (last.code === 0 && (!exhaustion || exhaustion.kind !== 'quota')) return 0;
+    if (!exhaustion || exhaustion.kind !== 'quota') return last.code;
     const nowMs = Date.now();
     const untilMs = exhaustedUntilMs({
-      resetAtMs: parseQuotaResetAt(refusalStderr, last.stdout, nowMs),
-      text: `${refusalStderr}\n${last.stdout}`,
+      resetAtMs: parseQuotaResetAt(last.stderr, last.stdout, nowMs),
+      text: `${last.stderr}\n${last.stdout}`,
       nowMs,
     });
     registry.markPoolExhausted(pool, untilMs);
@@ -283,7 +308,6 @@ async function main(argv, env = process.env) {
     );
   }
   process.stderr.write(`${LOG_PREFIX} no account with quota left for ${baseModel(model)}\n`);
-  if (last && executor.kind === VIBE_KIND && last.code === 0) return 1;
   return last ? last.code : 1;
 }
 

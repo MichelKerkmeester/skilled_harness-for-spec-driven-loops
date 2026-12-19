@@ -1200,7 +1200,6 @@ describe('executor-audit: cli-mistral-vibe environment filter', () => {
         VIBE_HOME: 'must-drop',
         OPENAI_API_KEY: 'wrong-provider',
       },
-      { mistralSignInKey: () => null },
     );
 
     expect(nextEnv).toMatchObject({
@@ -1213,28 +1212,17 @@ describe('executor-audit: cli-mistral-vibe environment filter', () => {
     expect(nextEnv).not.toHaveProperty('VIBE_HOME');
   });
 
-  it('prefers the sign-in key over an API key inherited from the parent', () => {
-    const nextEnv = buildExecutorDispatchEnv(
-      executor,
-      { PATH: '/usr/bin', MISTRAL_API_KEY: 'api-key' },
-      { mistralSignInKey: () => 'signin-key' },
-    );
+  it('does not inject a keychain sign-in key when the parent carries no provider key', () => {
+    const nextEnv = buildExecutorDispatchEnv(executor, { PATH: '/usr/bin' });
 
-    expect(nextEnv.MISTRAL_API_KEY).toBe('signin-key');
+    expect(nextEnv).not.toHaveProperty('MISTRAL_API_KEY');
     expect(nextEnv[CLI_DISPATCH_STACK_ENV]).toBe('cli-mistral-vibe');
   });
 
-  it('supplies the sign-in key when the parent carries no provider key', () => {
-    const nextEnv = buildExecutorDispatchEnv(
-      executor,
-      { PATH: '/usr/bin' },
-      { mistralSignInKey: () => 'signin-key' },
-    );
+  it('keeps only the provider key the parent carries and never leaks it to another kind', () => {
+    const fromParent = buildExecutorDispatchEnv(executor, { PATH: '/usr/bin', MISTRAL_API_KEY: 'api-key' });
+    expect(fromParent.MISTRAL_API_KEY).toBe('api-key');
 
-    expect(nextEnv.MISTRAL_API_KEY).toBe('signin-key');
-  });
-
-  it('leaves the sign-in key off every other executor kind', () => {
     const piExecutor: ExecutorConfig = {
       kind: 'cli-pi',
       model: null,
@@ -1248,12 +1236,7 @@ describe('executor-audit: cli-mistral-vibe environment filter', () => {
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
-    const nextEnv = buildExecutorDispatchEnv(
-      piExecutor,
-      { PATH: '/usr/bin' },
-      { mistralSignInKey: () => 'signin-key' },
-    );
-
+    const nextEnv = buildExecutorDispatchEnv(piExecutor, { PATH: '/usr/bin', MISTRAL_API_KEY: 'api-key' });
     expect(nextEnv).not.toHaveProperty('MISTRAL_API_KEY');
   });
 });

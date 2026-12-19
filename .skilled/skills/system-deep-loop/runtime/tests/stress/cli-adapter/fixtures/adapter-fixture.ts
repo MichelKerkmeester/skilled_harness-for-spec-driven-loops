@@ -90,6 +90,15 @@ export function createAdapterShim(kind: AdapterKind, mode: string): AdapterShimF
     capturePath,
     pidPath,
   }), 'utf8');
+  if (kind === 'cli-mistral-vibe') {
+    const nativeHome = join(root, 'home', '.vibe');
+    mkdirSync(nativeHome, { recursive: true });
+    writeFileSync(join(nativeHome, 'oidc_tokens.json'), JSON.stringify({
+      entries: { 'cli-oidc:v1:tokens': JSON.stringify({ subject: 'native', expires_at: 1000 }) },
+    }), { mode: 0o600 });
+    writeFileSync(join(nativeHome, 'auth_mechanism.json'),
+      '{"mechanism":"oidc","ignore_shell_api_key":true}', { mode: 0o600 });
+  }
   copyFileSync(join(shimDir, SHIM_BY_KIND[kind]), join(binDir, BINARY_BY_KIND[kind]));
   copyFileSync(join(shimDir, 'adapter-shim-core.cjs'), join(binDir, 'adapter-shim-core.cjs'));
   // A re-export, not a copy: the helper loads the ledger schemas relative to its own

@@ -386,7 +386,7 @@ function commonlyAdmittedKeys(env: Record<string, string | undefined>): Set<stri
   let common: Set<string> | null = null;
   for (const kind of EXECUTOR_KINDS) {
     if (kind === 'native') continue;
-    const admitted = buildExecutorDispatchEnv({ kind } as ExecutorConfig, env, { mistralSignInKey: () => null });
+    const admitted = buildExecutorDispatchEnv({ kind } as ExecutorConfig, env);
     const keys = new Set(Object.keys(admitted).filter((key) => env[key] !== undefined));
     const previous: Set<string> | null = common;
     common = previous === null ? keys : new Set([...previous].filter((key: string) => keys.has(key)));
@@ -1548,7 +1548,7 @@ const LOGIN_FAILURE_PATTERN = /not logged in|not authenticated|please run \/logi
  */
 export function meteredKeysReaching(kind: string, env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string[] {
   if (kind === 'native') return [];
-  const admitted = buildExecutorDispatchEnv({ kind } as ExecutorConfig, env, { mistralSignInKey: () => null });
+  const admitted = buildExecutorDispatchEnv({ kind } as ExecutorConfig, env);
   return METERED_KEYS.filter((key) => {
     if (kind === 'cli-mistral-vibe' && key === 'MISTRAL_API_KEY' && platform === 'darwin') return false;
     const value = admitted[key];

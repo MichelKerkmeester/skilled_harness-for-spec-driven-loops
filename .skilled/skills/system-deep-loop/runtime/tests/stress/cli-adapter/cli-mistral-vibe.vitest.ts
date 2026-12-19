@@ -74,6 +74,13 @@ function createVibeFixture(): VibeFixture {
   mkdirSync(binDir, { recursive: true });
   mkdirSync(lineageDir, { recursive: true });
   mkdirSync(join(root, 'home'), { recursive: true });
+  const nativeHome = join(root, 'home', '.vibe');
+  mkdirSync(nativeHome, { recursive: true });
+  writeFileSync(join(nativeHome, 'oidc_tokens.json'), JSON.stringify({
+    entries: { 'cli-oidc:v1:tokens': JSON.stringify({ subject: 'native', expires_at: 1000 }) },
+  }), { mode: 0o600 });
+  writeFileSync(join(nativeHome, 'auth_mechanism.json'),
+    '{"mechanism":"oidc","ignore_shell_api_key":true}', { mode: 0o600 });
   copyFileSync(shimSource, join(binDir, 'vibe'));
   // A re-export, not a copy: the helper loads the ledger schemas relative to its own
   // folder and resolves tsx from the runtime, neither of which a temp bin dir has.

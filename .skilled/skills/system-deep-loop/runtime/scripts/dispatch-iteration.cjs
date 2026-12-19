@@ -110,6 +110,13 @@ const {
   withAgentPersona,
   writeRedactedLineageLog,
 } = require('./fanout-run.cjs');
+const {
+  VIBE_SHELL_KEY,
+  VIBE_SIGN_IN_ENV,
+  copyBackIfNewer,
+  resolveVibeNativeHome,
+  seedVibeHome,
+} = require('./lib/vibe-account-home.cjs');
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -848,6 +855,24 @@ function runMistralVibe(context) {
     throw error;
   }
   const { command, args, input, cwd, env, effectiveConfig } = built;
+  const nativeVibeHome = resolveVibeNativeHome(process.env);
+  try {
+    seedVibeHome(nativeVibeHome, env.VIBE_HOME);
+  } catch (error) {
+    removeVibeRunEntries(artifactDir);
+    throw error;
+  }
+  const dispatchEnv = {
+    ...env,
+    ...VIBE_SIGN_IN_ENV,
+    VIBE_SPEC_FOLDER: path.resolve(repoRoot, context.specFolder),
+    // The leaf has no user turn to answer the spec gate, so the gate is a no-op, as in fan-out.
+    SYSTEM_SPEC_GATE_DISABLED: '1',
+    AI_SESSION_CHILD: '1',
+    // The session-start hook's self-heal compiles into the checkout; the parent owns that.
+    SPECKIT_DIST_AUTO_REBUILD: '0',
+  };
+  delete dispatchEnv[VIBE_SHELL_KEY];
   // The step timeout equals the executor timeout, so the child gets a shorter one. An outer
   // kill while the child still runs would skip the finally block and strand the home.
   const dispatchTimeoutSeconds = Math.max(Math.ceil(timeoutSeconds / 2), timeoutSeconds - 30);
@@ -868,23 +893,20 @@ function runMistralVibe(context) {
       sessionId: context.sessionId,
       envGrant: context.envGrant,
       focusDigest: context.focusDigest ?? undefined,
-      // The env filter replaces an inherited VIBE_HOME, so the builder's home and the
-      // absolute packet path the session-start hook reads ride in after it.
-      dispatchEnv: {
-        ...env,
-        VIBE_SPEC_FOLDER: path.resolve(repoRoot, context.specFolder),
-        // The leaf has no user turn to answer the spec gate, so the gate is a no-op, as in fan-out.
-        SYSTEM_SPEC_GATE_DISABLED: '1',
-        AI_SESSION_CHILD: '1',
-        // The session-start hook's self-heal compiles into the checkout; the parent owns that.
-        SPECKIT_DIST_AUTO_REBUILD: '0',
-      },
+      // The env filter replaces an inherited VIBE_HOME, so the builder's home, the file-store
+      // switches and the absolute packet path the session-start hook reads ride in after it.
+      dispatchEnv,
       // Vibe can exit 0 after a denied tool call left the run unfinished, so the export
       // record decides, never the exit code alone.
       completionCheck: (exitCode) => validateVibeCompletion(exitCode, artifactDir),
       echoStdout: false,
     }, artifactDir, context.iteration);
   } finally {
+    try {
+      copyBackIfNewer(env.VIBE_HOME, nativeVibeHome);
+    } catch (error) {
+      process.stderr.write(`[dispatch-iteration] vibe sign-in not copied back to the native home: ${error.message}\n`);
+    }
     removeVibeRunEntries(artifactDir);
   }
   reportWriteContainment({

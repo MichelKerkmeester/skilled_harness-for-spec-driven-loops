@@ -203,35 +203,6 @@ const EXECUTOR_ENV_DENY_KEYS_BY_KIND: Partial<Record<ExecutorKind, readonly stri
 // name that says which credential it is can be reported without the value behind it.
 const CREDENTIAL_ENV_KEY_PATTERN = /(?:API_?KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE_KEY)/i;
 
-// Two separate Mistral budgets stand behind one variable name: a key minted by the Vibe
-// browser sign-in bills the Vibe budget, and any other Mistral key bills the API budget.
-// A lineage otherwise inherits whichever key the operator's shell carries, so the sign-in
-// key is read from the keychain and taking it keeps the dispatch on the budget it belongs to.
-let cachedMistralSignInKey: string | null | undefined;
-
-/**
- * Read the Mistral Vibe API key from the macOS keychain once per process and cache it; null off macOS
- * or when the keychain holds no key.
- */
-export function readMistralVibeSignInKey(): string | null {
-  if (cachedMistralSignInKey !== undefined) {
-    return cachedMistralSignInKey;
-  }
-  if (process.platform !== 'darwin') {
-    cachedMistralSignInKey = null;
-    return cachedMistralSignInKey;
-  }
-
-  const result = spawnSync(
-    '/usr/bin/security',
-    ['find-generic-password', '-s', 'ai.mistral.vibe', '-a', 'MISTRAL_API_KEY', '-w'],
-    { encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'] },
-  );
-  const stdout = result.status === 0 && typeof result.stdout === 'string' ? result.stdout.trim() : '';
-  cachedMistralSignInKey = stdout !== '' ? stdout : null;
-  return cachedMistralSignInKey;
-}
-
 type RunAuditedExecutorCommandInput = {
   command: string;
   args: string[];
@@ -1184,18 +1155,16 @@ export function formatRecursionGuardRefusal(
  * Build the environment for a dispatched executor.
  *
  * Filters the parent environment to only include allowed keys per executor kind
- * and appends the current kind to the dispatch stack. A cli-mistral-vibe lineage
- * prefers the Vibe sign-in key over the MISTRAL_API_KEY the parent carries.
+ * and appends the current kind to the dispatch stack. Vibe runs on the native
+ * file-mode sign-in the runner seeds into its home, so no keychain key is added.
  *
  * @param config - Executor configuration.
  * @param parentEnv - Parent environment (defaults to process.env).
- * @param options - Replaceable lookups; mistralSignInKey stands in for the keychain read.
  * @returns Filtered environment with dispatch stack updated.
  */
 export function buildExecutorDispatchEnv(
   config: ExecutorConfig,
   parentEnv: Record<string, string | undefined> = process.env,
-  options: { mistralSignInKey?: () => string | null } = {},
 ): Record<string, string | undefined> {
   const kind = getExecutorKind(config);
   if (kind === 'native') {
@@ -1206,12 +1175,6 @@ export function buildExecutorDispatchEnv(
   for (const [key, value] of Object.entries(parentEnv)) {
     if (value !== undefined && isAllowedExecutorEnvKey(key, kind)) {
       nextEnv[key] = value;
-    }
-  }
-  if (kind === 'cli-mistral-vibe') {
-    const signInKey = (options.mistralSignInKey ?? readMistralVibeSignInKey)();
-    if (signInKey !== null && signInKey.trim() !== '') {
-      nextEnv.MISTRAL_API_KEY = signInKey;
     }
   }
   nextEnv[CLI_DISPATCH_STACK_ENV] = [...splitDispatchStack(parentEnv[CLI_DISPATCH_STACK_ENV]), kind].join(':');
@@ -1237,7 +1200,9 @@ export function describeDispatchEnvGrant(
   dispatchEnv: Record<string, string | undefined>,
   receiptKey: string,
 ): { keys: string[]; grantId: string } {
-  const keys = Object.keys(dispatchEnv).filter((key) => CREDENTIAL_ENV_KEY_PATTERN.test(key)).sort();
+  const keys = Object.keys(dispatchEnv)
+    .filter((key) => dispatchEnv[key] !== undefined && CREDENTIAL_ENV_KEY_PATTERN.test(key))
+    .sort();
   const material = JSON.stringify([kind, keys.map((key) => [key, dispatchEnv[key] ?? ''])]);
   return { keys, grantId: createHmac('sha256', receiptKey).update(material).digest('hex') };
 }
@@ -1656,6 +1621,9 @@ const DISPATCH_ENV_KEYS: Readonly<Partial<Record<ExecutorKind, readonly string[]
   // iteration also names its packet and the child markers.
   'cli-mistral-vibe': [
     'VIBE_HOME',
+    'VIBE_TOKEN_STORE',
+    'VIBE_TEST_DISABLE_KEYRING',
+    'VIBE_CLI_OIDC_ENABLED',
     'SPECKIT_DIST_AUTO_REBUILD',
     'VIBE_SPEC_FOLDER',
     'SYSTEM_SPEC_GATE_DISABLED',

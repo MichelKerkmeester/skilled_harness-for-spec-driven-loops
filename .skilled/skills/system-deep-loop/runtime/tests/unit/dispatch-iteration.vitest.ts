@@ -1005,6 +1005,13 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
     mkdirSync(binDir);
     mkdirSync(join(repo, '.skilled', 'agents'), { recursive: true });
     mkdirSync(packet);
+    const nativeHome = join(root, '.vibe');
+    mkdirSync(nativeHome, { recursive: true });
+    writeFileSync(join(nativeHome, 'oidc_tokens.json'), JSON.stringify({
+      entries: { 'cli-oidc:v1:tokens': JSON.stringify({ subject: 'native', expires_at: 1000 }) },
+    }), { mode: 0o600 });
+    writeFileSync(join(nativeHome, 'auth_mechanism.json'),
+      '{"mechanism":"oidc","ignore_shell_api_key":true}', { mode: 0o600 });
     writeFileSync(join(repo, '.skilled', 'agents', 'deep-research.md'), 'persona\n', 'utf8');
     writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
     writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
@@ -1020,7 +1027,7 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
         + "if (argv[0] === '--version') { process.stdout.write('vibe 3.2.4\\n'); process.exit(0); }\n"
         + "const flag = (name) => argv[argv.indexOf(name) + 1];\n"
         + "const env = {};\n"
-        + "for (const key of ['VIBE_HOME', 'VIBE_SPEC_FOLDER', 'AI_SESSION_CHILD', 'SYSTEM_SPEC_GATE_DISABLED', 'SPECKIT_DIST_AUTO_REBUILD']) env[key] = process.env[key] ?? null;\n"
+        + "for (const key of ['VIBE_HOME', 'VIBE_SPEC_FOLDER', 'AI_SESSION_CHILD', 'SYSTEM_SPEC_GATE_DISABLED', 'SPECKIT_DIST_AUTO_REBUILD', 'VIBE_TOKEN_STORE', 'VIBE_TEST_DISABLE_KEYRING', 'VIBE_CLI_OIDC_ENABLED']) env[key] = process.env[key] ?? null;\n"
         + `fs.writeFileSync(${JSON.stringify(seenPath)}, JSON.stringify({ argv, cwd: process.cwd(), env,\n`
         + "  prompt: fs.readFileSync(flag('--prompt-file'), 'utf8'),\n"
         + "  homeHadHooks: fs.existsSync(path.join(process.env.VIBE_HOME || '', 'hooks.toml')) }));\n"
@@ -1092,6 +1099,9 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
       AI_SESSION_CHILD: '1',
       SYSTEM_SPEC_GATE_DISABLED: '1',
       SPECKIT_DIST_AUTO_REBUILD: '0',
+      VIBE_TOKEN_STORE: 'file',
+      VIBE_TEST_DISABLE_KEYRING: '1',
+      VIBE_CLI_OIDC_ENABLED: '1',
     });
     expect(seen.env.VIBE_HOME).toBe(join(realpathSync(run.packet), 'vibe-home'));
     expect(readFileSync(join(run.root, 'state.jsonl'), 'utf8')).not.toContain('dispatch_failure');

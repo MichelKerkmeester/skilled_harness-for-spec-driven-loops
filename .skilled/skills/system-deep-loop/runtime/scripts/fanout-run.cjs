@@ -32,8 +32,10 @@ const {
 const { buildQuotaPoolRegistry, resolveQuotaPoolsSource } = require('./lib/quota-pool-registry.cjs');
 const {
   VIBE_SHELL_KEY,
+  VIBE_SIGN_IN_ENV,
   clearVibeSignIn,
   copyBackIfNewer,
+  resolveVibeNativeHome,
   seedVibeHome,
   vibeExportErrorText,
 } = require('./lib/vibe-account-home.cjs');
@@ -6153,7 +6155,11 @@ async function main() {
         // compiles into the checkout; parallel lineages would race that compile, so a
         // lineage keeps the warning and leaves the rebuild to the parent session.
         ...(lineage.kind === 'cli-mistral-vibe'
-          ? { VIBE_SPEC_FOLDER: path.resolve(process.cwd(), specFolder), SPECKIT_DIST_AUTO_REBUILD: '0' }
+          ? {
+            VIBE_SPEC_FOLDER: path.resolve(process.cwd(), specFolder),
+            SPECKIT_DIST_AUTO_REBUILD: '0',
+            ...VIBE_SIGN_IN_ENV,
+          }
           : {}),
         ...(resolvedClaudeConfigDir ? { CLAUDE_CONFIG_DIR: resolvedClaudeConfigDir } : {}),
       };
@@ -6199,15 +6205,14 @@ async function main() {
         : Object.fromEntries(Object.entries(kindFilteredEnv)
           .filter(([key]) => !admittedCredentials.has(key) || effectiveGrant.includes(key)));
       const dispatchEnv = { ...grantedEnv, ...(poolGrant ? poolGrant.extraEnv : {}), ...extraEnv };
-      // A Vibe account is its sign-in, copied into the lineage's own home on every attempt,
-      // so an attempt moved to another account starts with that account's sign-in. The grant
+      // Every Vibe lineage seeds its own fresh home from the one native sign-in. The grant
       // already keeps the provider key out; deleting it again keeps that true whatever the
       // kind filter admits later.
-      const vibeSeed = poolGrant && poolGrant.vibeHome && commandEnv && commandEnv.VIBE_HOME
-        ? { poolHome: poolGrant.vibeHome, runHome: commandEnv.VIBE_HOME }
+      const vibeSeed = lineage.kind === 'cli-mistral-vibe' && commandEnv && typeof commandEnv.VIBE_HOME === 'string'
+        ? { nativeHome: resolveVibeNativeHome(process.env), runHome: commandEnv.VIBE_HOME }
         : null;
       if (vibeSeed) {
-        seedVibeHome(vibeSeed.poolHome, vibeSeed.runHome);
+        seedVibeHome(vibeSeed.nativeHome, vibeSeed.runHome);
         delete dispatchEnv[VIBE_SHELL_KEY];
       }
       // A retry writes into the same output folder, so an export older than this attempt
@@ -6452,13 +6457,13 @@ async function main() {
         stopArtifactProgressPoller();
         stopProgressHeartbeat();
         stopStallWatchdog();
-        // A refresh during the run hands out a new refresh token, so the pool keeps the newest
-        // sign-in whatever the attempt's outcome.
+        // A refresh during the run hands out a new refresh token, so the native home keeps the
+        // newest sign-in whatever the attempt's outcome.
         if (vibeSeed) {
           try {
-            copyBackIfNewer(vibeSeed.runHome, vibeSeed.poolHome);
+            copyBackIfNewer(vibeSeed.runHome, vibeSeed.nativeHome);
           } catch (error) {
-            process.stderr.write(`[fanout-run] ${lineage.label}: vibe sign-in not copied back to its pool: ${error.message}\n`);
+            process.stderr.write(`[fanout-run] ${lineage.label}: vibe sign-in not copied back to the native home: ${error.message}\n`);
           }
           // The run home sits inside the lineage folder, which can be synced off the machine.
           try {
@@ -6659,9 +6664,14 @@ async function main() {
         const quotaExhaustion = !outputOverflow && !timedOut && !killedBySignal
           ? detectQuotaExhaustion(refusalStderr, savedStdout)
           : null;
+        const quotaDetail = quotaExhaustion
+          ? (lineage.kind === 'cli-mistral-vibe' && quotaExhaustion.kind === 'quota'
+            ? `vibe usage limit reached, ending the lineage without account rotation (${redactProviderText(quotaExhaustion.cause)})`
+            : `${quotaRefusalLabel(quotaExhaustion)} (${redactProviderText(quotaExhaustion.cause)})`)
+          : '';
         const failure = new Error(
           quotaExhaustion
-            ? `lineage ${lineage.label} ${reason}: ${quotaRefusalLabel(quotaExhaustion)} (${redactProviderText(quotaExhaustion.cause)})`
+            ? `lineage ${lineage.label} ${reason}: ${quotaDetail}`
             : `lineage ${lineage.label} ${reason}`,
         );
         failure.label = lineage.label;

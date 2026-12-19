@@ -127,7 +127,8 @@ describe('quota-pool-registry', () => {
   });
 
   it.each([
-    [[{ id: 'go-a', model: MODEL, credentialEnv: 'OPENCODE_API_KEY', dataHome: '/x' }], /go-a \(entry 0\): name exactly one of credentialEnv, dataHome or vibeHome/],
+    [[{ id: 'go-a', model: MODEL, credentialEnv: 'OPENCODE_API_KEY', dataHome: '/x' }], /go-a \(entry 0\): name exactly one of credentialEnv or dataHome/],
+    [[{ id: 'vibe-a', model: 'deepseek-flash', vibeHome: '/x' }], /vibe-a \(entry 0\): name exactly one of credentialEnv or dataHome/],
     [[{ id: 'go-a', model: MODEL, credentialEnv: 'OPENCODE_API_KEY', fallback: 'go-z' }], /fallback go-z is not a declared pool/],
     [[{ id: 'go-a', model: MODEL, credentialEnv: 'K_A' }, { id: 'go-a', model: MODEL, credentialEnv: 'K_B' }], /duplicate pool id/],
     [[
@@ -232,52 +233,16 @@ describe('quota-pool-registry', () => {
   });
 });
 
-function signedInVibeHome(signedIn = true): string {
-  const dir = mkdtempSync(join(tmpdir(), 'quota-pool-vibe-home-'));
-  tempDirs.push(dir);
-  if (signedIn) writeFileSync(join(dir, 'oidc_tokens.json'), '{}');
-  return dir;
-}
+describe('quota-pool-registry vibe exclusion', () => {
+  it('leaves a cli-mistral-vibe lineage out of every pool', () => {
+    const pools = buildQuotaPoolRegistry([{ id: 'go-a', model: 'deepseek-flash', credentialEnv: 'OPENCODE_API_KEY' }]);
 
-describe('quota-pool-registry vibe accounts', () => {
-  it('serves a vibe lineage only from vibe homes and never an opencode or pi lineage from one', () => {
-    const homeA = signedInVibeHome();
-    const homeB = signedInVibeHome();
-    const pools = buildQuotaPoolRegistry([
-      { id: 'vibe-a', model: 'deepseek-flash', vibeHome: homeA, fallback: 'vibe-b' },
-      { id: 'vibe-b', model: 'deepseek-flash', vibeHome: homeB },
-      { id: 'go-a', model: 'deepseek-flash', dataHome: loggedInDataHome() },
-    ]);
-
-    expect(pools.poolsForModel('deepseek-flash', 'cli-mistral-vibe').map((pool: { id: string }) => pool.id)).toEqual(['vibe-a', 'vibe-b']);
-    expect(pools.poolsForModel('deepseek-flash').map((pool: { id: string }) => pool.id)).toEqual(['go-a']);
-    expect(pools.poolsForModel('deepseek-flash', 'cli-pi')).toEqual([]);
-
+    expect(pools.poolsForModel('deepseek-flash', 'cli-mistral-vibe')).toEqual([]);
     const lineage: Record<string, unknown> = { label: 'v1', kind: 'cli-mistral-vibe', model: 'deepseek-flash' };
-    expect(pools.grantFor(lineage)).toEqual({
-      poolId: 'vibe-a',
-      grantId: 'vibe-home:vibe-a',
-      envGrant: [],
-      extraEnv: { VIBE_TOKEN_STORE: 'file', VIBE_TEST_DISABLE_KEYRING: '1', VIBE_CLI_OIDC_ENABLED: '1' },
-      vibeHome: homeA,
-    });
+    expect(pools.grantFor(lineage)).toBeNull();
     expect(pools.grantKeysFor(lineage)).toEqual([]);
-
-    const moved = pools.rerouteLineage(lineage);
-    expect(moved).toMatchObject({ applied: true, fromPool: 'vibe-a', toPool: 'vibe-b', grantId: 'vibe-home:vibe-b' });
-    expect(pools.grantFor(lineage).vibeHome).toBe(homeB);
-  });
-
-  it('refuses a vibe home with no sign-in and prints the sign-in command', () => {
-    const home = signedInVibeHome(false);
-    expect(() => buildQuotaPoolRegistry([{ id: 'vibe-a', model: 'deepseek-flash', vibeHome: home }]))
-      .toThrow(`env -u MISTRAL_API_KEY VIBE_TOKEN_STORE=file VIBE_TEST_DISABLE_KEYRING=1 VIBE_CLI_OIDC_ENABLED=1 VIBE_HOME=${home} vibe`);
-  });
-
-  it('refuses a pool naming a vibe home beside another credential source', () => {
-    expect(() => buildQuotaPoolRegistry([
-      { id: 'mixed', model: 'deepseek-flash', vibeHome: signedInVibeHome(), credentialEnv: 'MISTRAL_API_KEY' },
-    ])).toThrow(/exactly one of credentialEnv, dataHome or vibeHome/);
+    expect(pools.poolForLineage(lineage)).toBeNull();
+    expect(pools.rerouteLineage(lineage)).toEqual({ applied: false, reason: 'lineage sits in no quota pool' });
   });
 });
 
