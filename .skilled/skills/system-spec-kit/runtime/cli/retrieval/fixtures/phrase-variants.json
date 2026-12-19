@@ -1,5 +1,5 @@
 {
-  "manifestHash": "13f71999001283cdad3386f7be76bb4718dbb2539362e36237b56db92992718a",
+  "manifestHash": "fd84a0fa2bada8b2ee30d83ad0a49ded84207587d009325b0bfc657f53c8ff13",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -109,6 +109,9 @@
     ],
     "001 dead hook file removal operator decisions": [
       "001-dead-hook-file-removal operator decisions"
+    ],
+    "001 deep loop runtime fixes operator decisions": [
+      "001-deep-loop-runtime-fixes operator decisions"
     ],
     "001 deep research operator decisions": [
       "001-deep-research operator decisions"
@@ -2590,6 +2593,9 @@
     ],
     "008 review advisories operator decisions": [
       "008-review-advisories operator decisions"
+    ],
+    "008 root readme user value rewrite operator decisions": [
+      "008-root-readme-user-value-rewrite operator decisions"
     ],
     "008 router readme presentation alignment operator decisions": [
       "008-router-readme-presentation-alignment operator decisions"
@@ -18235,6 +18241,21 @@
     "bots runtime architecture": [
       "bots runtime architecture"
     ],
+    "bots runtime fixes": [
+      "bots runtime fixes"
+    ],
+    "bots runtime fixes acceptance criteria": [
+      "bots runtime fixes acceptance criteria"
+    ],
+    "bots runtime fixes implementation summary": [
+      "bots runtime fixes implementation summary"
+    ],
+    "bots runtime fixes plan": [
+      "bots runtime fixes plan"
+    ],
+    "bots runtime fixes tasks": [
+      "bots runtime fixes tasks"
+    ],
     "bots runtime library": [
       "bots runtime library"
     ],
@@ -18848,6 +18869,9 @@
     ],
     "bridge socket enoent reclaim": [
       "bridge socket ENOENT reclaim"
+    ],
+    "bridge spend mirror on renew": [
+      "bridge spend mirror on renew"
     ],
     "bridge subprocess smoke": [
       "bridge subprocess smoke"
@@ -39458,6 +39482,21 @@
     "deep loop runtime code readmes": [
       "deep-loop runtime code readmes"
     ],
+    "deep loop runtime fixes": [
+      "deep loop runtime fixes"
+    ],
+    "deep loop runtime fixes acceptance criteria": [
+      "deep loop runtime fixes acceptance criteria"
+    ],
+    "deep loop runtime fixes implementation summary": [
+      "deep loop runtime fixes implementation summary"
+    ],
+    "deep loop runtime fixes plan": [
+      "deep loop runtime fixes plan"
+    ],
+    "deep loop runtime fixes tasks": [
+      "deep loop runtime fixes tasks"
+    ],
     "deep loop runtime graph operations": [
       "deep-loop-runtime graph operations"
     ],
@@ -49551,6 +49590,9 @@
     ],
     "env reference date refresh 022": [
       "ENV_REFERENCE date refresh 022"
+    ],
+    "env reference drift guard shell": [
+      "env reference drift guard shell"
     ],
     "env reference feedback flags": [
       "ENV_REFERENCE feedback flags"
@@ -60796,6 +60838,21 @@
     ],
     "handover anchor tasks": [
       "handover anchor tasks"
+    ],
+    "handover and doc drift fixes": [
+      "handover and doc drift fixes"
+    ],
+    "handover and doc drift fixes acceptance criteria": [
+      "handover and doc drift fixes acceptance criteria"
+    ],
+    "handover and doc drift fixes implementation summary": [
+      "handover and doc drift fixes implementation summary"
+    ],
+    "handover and doc drift fixes plan": [
+      "handover and doc drift fixes plan"
+    ],
+    "handover and doc drift fixes tasks": [
+      "handover and doc drift fixes tasks"
     ],
     "handover and history deep review": [
       "handover and history deep review"
@@ -80002,6 +80059,9 @@
     "ntime": [
       "ntime"
     ],
+    "nudge first turn operator instruction": [
+      "nudge first turn operator instruction"
+    ],
     "nudge note lines": [
       "nudge note lines"
     ],
@@ -86398,6 +86458,9 @@
     "phase 1 dead hook file removal": [
       "phase 1 dead hook file removal"
     ],
+    "phase 1 deep loop runtime fixes": [
+      "phase 1 deep loop runtime fixes"
+    ],
     "phase 1 deep research": [
       "phase 1 deep research"
     ],
@@ -87616,6 +87679,9 @@
     "phase 2 authoring hubs": [
       "phase 2 authoring hubs"
     ],
+    "phase 2 bots runtime fixes": [
+      "phase 2 bots runtime fixes"
+    ],
     "phase 2 budget check": [
       "phase 2 budget check"
     ],
@@ -88603,6 +88669,9 @@
     "phase 3 skill binding through routers": [
       "phase 3 skill binding through routers"
     ],
+    "phase 3 spec kit validator fixes": [
+      "phase 3 spec kit validator fixes"
+    ],
     "phase 3 split upgrade legacy": [
       "phase 3 split upgrade legacy"
     ],
@@ -88884,6 +88953,9 @@
     ],
     "phase 4 guard hook": [
       "phase 4 guard hook"
+    ],
+    "phase 4 handover and doc drift fixes": [
+      "phase 4 handover and doc drift fixes"
     ],
     "phase 4 hook readme fold and rewrite": [
       "phase 4 hook readme fold and rewrite"
@@ -93401,6 +93473,9 @@
     ],
     "pooled sign test arm": [
       "pooled sign test arm"
+    ],
+    "pooled vibe sign in cleanup": [
+      "pooled vibe sign-in cleanup"
     ],
     "population pyramid categorical colour": [
       "population-pyramid categorical colour"
@@ -101593,6 +101668,9 @@
     "remediation packet rule": [
       "remediation packet rule"
     ],
+    "remediation phase parent spec": [
+      "remediation phase parent spec"
+    ],
     "remediation pipeline state": [
       "remediation pipeline state"
     ],
@@ -107098,6 +107176,9 @@
     "rewrite skill readmes": [
       "rewrite skill readmes"
     ],
+    "rewrite the root readme so every feature leads": [
+      "rewrite the root readme so every feature leads"
+    ],
     "rg fallback handler parity": [
       "rg fallback handler parity"
     ],
@@ -107554,6 +107635,21 @@
     ],
     "root readme update": [
       "root readme update"
+    ],
+    "root readme user value rewrite": [
+      "root readme user value rewrite"
+    ],
+    "root readme user value rewrite goal": [
+      "root readme user value rewrite goal"
+    ],
+    "root readme user value rewrite implementation summary": [
+      "root readme user value rewrite implementation summary"
+    ],
+    "root readme user value rewrite plan": [
+      "root readme user value rewrite plan"
+    ],
+    "root readme user value rewrite tasks": [
+      "root readme user value rewrite tasks"
     ],
     "root readme uses forced blank lines instead": [
       "root readme uses forced blank lines instead"
@@ -127355,6 +127451,21 @@
     "spec kit v4 timeline": [
       "spec kit v4 timeline"
     ],
+    "spec kit validator fixes": [
+      "spec kit validator fixes"
+    ],
+    "spec kit validator fixes acceptance criteria": [
+      "spec kit validator fixes acceptance criteria"
+    ],
+    "spec kit validator fixes implementation summary": [
+      "spec kit validator fixes implementation summary"
+    ],
+    "spec kit validator fixes plan": [
+      "spec kit validator fixes plan"
+    ],
+    "spec kit validator fixes tasks": [
+      "spec kit validator fixes tasks"
+    ],
     "spec kit version migration": [
       "spec kit version migration",
       "spec-kit version migration"
@@ -128797,6 +128908,9 @@
     ],
     "stale ccc executable": [
       "stale ccc executable"
+    ],
+    "stale chat tab inbox tab playbook": [
+      "stale chat tab inbox tab playbook"
     ],
     "stale checkout behind origin": [
       "stale checkout behind origin"
@@ -139326,6 +139440,9 @@
     ],
     "unprovisioned checker named failure": [
       "unprovisioned checker named failure"
+    ],
+    "unquoted touched files list": [
+      "unquoted touched-files list"
     ],
     "unreachable authority flip": [
       "unreachable authority flip"

@@ -1,5 +1,5 @@
 {
-  "corpusHash": "e11765f536ad83691dd29691ce7a8d9f1acd250fea6a47cb6034965c11cfce77",
+  "corpusHash": "4e7992ad6b8883a26efe43ff490b77fe4a0f678c7aefd7f8e7c480ecfbf0aab5",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31098,
+  "includedPathCount": 31131,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -15565,6 +15565,12 @@
     "specs/sk-doc/document-standards/007-changelog-spec-folder-at-bottom/plan.md",
     "specs/sk-doc/document-standards/007-changelog-spec-folder-at-bottom/spec.md",
     "specs/sk-doc/document-standards/007-changelog-spec-folder-at-bottom/tasks.md",
+    "specs/sk-doc/document-standards/008-root-readme-user-value-rewrite/decision-record.md",
+    "specs/sk-doc/document-standards/008-root-readme-user-value-rewrite/goal.md",
+    "specs/sk-doc/document-standards/008-root-readme-user-value-rewrite/implementation-summary.md",
+    "specs/sk-doc/document-standards/008-root-readme-user-value-rewrite/plan.md",
+    "specs/sk-doc/document-standards/008-root-readme-user-value-rewrite/spec.md",
+    "specs/sk-doc/document-standards/008-root-readme-user-value-rewrite/tasks.md",
     "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/001-routing-completeness/001-transport-and-baseline/acceptance-criteria.md",
     "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/001-routing-completeness/001-transport-and-baseline/goal.md",
     "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/001-routing-completeness/001-transport-and-baseline/implementation-summary.md",
@@ -19160,6 +19166,33 @@
     "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases/review/scope-sweep.md",
     "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases/spec.md",
     "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases/tasks.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/001-deep-loop-runtime-fixes/acceptance-criteria.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/001-deep-loop-runtime-fixes/decision-record.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/001-deep-loop-runtime-fixes/goal.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/001-deep-loop-runtime-fixes/implementation-summary.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/001-deep-loop-runtime-fixes/plan.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/001-deep-loop-runtime-fixes/spec.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/001-deep-loop-runtime-fixes/tasks.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/002-bots-runtime-fixes/acceptance-criteria.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/002-bots-runtime-fixes/goal.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/002-bots-runtime-fixes/implementation-summary.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/002-bots-runtime-fixes/plan.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/002-bots-runtime-fixes/spec.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/002-bots-runtime-fixes/tasks.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/003-spec-kit-validator-fixes/acceptance-criteria.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/003-spec-kit-validator-fixes/goal.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/003-spec-kit-validator-fixes/implementation-summary.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/003-spec-kit-validator-fixes/plan.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/003-spec-kit-validator-fixes/spec.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/003-spec-kit-validator-fixes/tasks.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/004-handover-and-doc-drift-fixes/acceptance-criteria.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/004-handover-and-doc-drift-fixes/goal.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/004-handover-and-doc-drift-fixes/implementation-summary.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/004-handover-and-doc-drift-fixes/plan.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/004-handover-and-doc-drift-fixes/spec.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/004-handover-and-doc-drift-fixes/tasks.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/goal.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/spec.md",
     "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/review-synthesis.md",
     "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/spec.md",
     "specs/system-deep-loop/runtime-concurrency/002-writer-lock-stale-reclaim-race/acceptance-criteria.md",
@@ -31122,7 +31155,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "13f71999001283cdad3386f7be76bb4718dbb2539362e36237b56db92992718a",
+  "manifestHash": "fd84a0fa2bada8b2ee30d83ad0a49ded84207587d009325b0bfc657f53c8ff13",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -36733,6 +36766,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/sk-doc/document-standards/008-root-readme-user-value-rewrite/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/sk-doc/document-standards/z_archive",
       "reason": "excluded directory"
     },
@@ -39162,6 +39199,22 @@
     },
     {
       "path": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/001-deep-loop-runtime-fixes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/002-bots-runtime-fixes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/003-spec-kit-validator-fixes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/004-handover-and-doc-drift-fixes/scratch",
       "reason": "excluded directory"
     },
     {
