@@ -84,4 +84,6 @@ and findings belong here.
 | Item | Note |
 |------|------|
 | Review runs through cli-claude-code | The operator bars Agent-tool workers, so the Opus 5.5 medium review runs as a CLI dispatch |
+| Overnight autonomy, 2026-12-19 22:40 | Operator: "continue autonomously untill perfection of sll open work, review, verification. Monitor actively so mothing stalls. Maximize parallization of deepseek flash 1224 max opencode go and mistral 5 flash max cli vibe. Dont wait for me to answer questions. Continue with recommended at decision points." Every later session takes the recommended option at each decision and records it here, splits disjoint work between DeepSeek (`opencode-go/deepseek-v4.1-flash#max`) and Mistral (`mistral-5-flash`), and keeps a close monitor on each worker. The grant ends when this packet is complete or the operator next speaks. |
+| Astra replaced for UI tasks | Astra hit its usage limit until 23:59, so Mistral built T012 to T022. That departs from D3 under the operator's executor answers for this session |
 <!-- /ANCHOR:log -->
