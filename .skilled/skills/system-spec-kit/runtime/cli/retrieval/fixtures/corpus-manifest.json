@@ -1,5 +1,5 @@
 {
-  "corpusHash": "374eaf7b4da368b43c54dea1655bbd574dd046509a446dd02f436c04088f0f6a",
+  "corpusHash": "e98dc2e7c8b04bb995d8d2893f5b5fb5fc1b3e9a199289411dd6055c94c363b8",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31157,
+  "includedPathCount": 31162,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -695,6 +695,7 @@
     ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.24.0.md",
     ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.25.0.md",
     ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.26.0.md",
+    ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.27.0.md",
     ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.3.0.md",
     ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.4.0.md",
     ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.5.0.md",
@@ -12184,6 +12185,10 @@
     "specs/mcp/mcp-tooling/clickup-figma/004-figma-console-mcp-code-mode/plan.md",
     "specs/mcp/mcp-tooling/clickup-figma/004-figma-console-mcp-code-mode/spec.md",
     "specs/mcp/mcp-tooling/clickup-figma/004-figma-console-mcp-code-mode/tasks.md",
+    "specs/mcp/mcp-tooling/clickup-figma/005-clickup-doc-table-support/implementation-summary.md",
+    "specs/mcp/mcp-tooling/clickup-figma/005-clickup-doc-table-support/plan.md",
+    "specs/mcp/mcp-tooling/clickup-figma/005-clickup-doc-table-support/spec.md",
+    "specs/mcp/mcp-tooling/clickup-figma/005-clickup-doc-table-support/tasks.md",
     "specs/mcp/mcp-tooling/mcp-obsidian/001-official-obsidian-cli/001-cli-versus-mcp/acceptance-criteria.md",
     "specs/mcp/mcp-tooling/mcp-obsidian/001-official-obsidian-cli/001-cli-versus-mcp/goal.md",
     "specs/mcp/mcp-tooling/mcp-obsidian/001-official-obsidian-cli/001-cli-versus-mcp/implementation-summary.md",
@@ -31181,7 +31186,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "cf4150e97da398e1166eea96e8b969a3727ad7ac4f9a1d3352794fd576041104",
+  "manifestHash": "42d2c05a2a8b4fbc815cd9d3b882376c122dabc6e3a3346495198fde6b7a290e",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -34261,6 +34266,10 @@
     },
     {
       "path": "specs/mcp/mcp-tooling/clickup-figma/004-figma-console-mcp-code-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/mcp/mcp-tooling/clickup-figma/005-clickup-doc-table-support/scratch",
       "reason": "excluded directory"
     },
     {

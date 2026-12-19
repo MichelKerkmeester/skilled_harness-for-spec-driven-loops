@@ -1,5 +1,5 @@
 {
-  "manifestHash": "cf4150e97da398e1166eea96e8b969a3727ad7ac4f9a1d3352794fd576041104",
+  "manifestHash": "42d2c05a2a8b4fbc815cd9d3b882376c122dabc6e3a3346495198fde6b7a290e",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -27155,6 +27155,9 @@
     "clickup auth failed": [
       "clickup auth failed"
     ],
+    "clickup browser first writer markdown table support": [
+      "clickup browser first writer markdown table support"
+    ],
     "clickup browser hub": [
       "clickup browser hub"
     ],
@@ -27235,6 +27238,21 @@
     ],
     "clickup doc page": [
       "clickup doc page"
+    ],
+    "clickup doc table browser first": [
+      "clickup doc table browser first"
+    ],
+    "clickup doc table support": [
+      "clickup doc table support"
+    ],
+    "clickup doc table support implementation summary": [
+      "clickup doc table support implementation summary"
+    ],
+    "clickup doc table support plan": [
+      "clickup doc table support plan"
+    ],
+    "clickup doc table support tasks": [
+      "clickup doc table support tasks"
     ],
     "clickup documents": [
       "clickup documents"
@@ -71618,6 +71636,9 @@
     "mcp click up 1 2 26 0": [
       "mcp-click-up 1.2.26.0"
     ],
+    "mcp click up 1 2 27 0": [
+      "mcp-click-up 1.2.27.0"
+    ],
     "mcp click up 1 2 3 0": [
       "mcp-click-up 1.2.3.0"
     ],
@@ -71743,6 +71764,9 @@
     ],
     "mcp click up v1 2 26 0": [
       "mcp-click-up v1.2.26.0"
+    ],
+    "mcp click up v1 2 27 0": [
+      "mcp-click-up v1.2.27.0"
     ],
     "mcp click up v1 2 3 0": [
       "mcp-click-up v1.2.3.0"
