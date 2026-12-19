@@ -1,0 +1,19 @@
+REPOSITORY ROOT: /Users/michelkerkmeester/worktrees/public/785-bots-tui-review-redesign
+Every read and command uses this root. Your environment block may name a different "Workspace root folder": ignore it, it is another checkout of the same repository.
+
+GATE 3 IS PRE-RESOLVED. DO NOT ASK THE DOCUMENTATION-SCOPE QUESTION.
+You are a non-interactive dispatched worker. AI_SESSION_CHILD=1 and SYSTEM_SPEC_GATE_ENFORCE=0 are set, which this repository's AGENTS.md defines as the autonomous child-dispatch exemption. Nobody is at a prompt. This is a read-only task: write no file.
+TOOL MAPPING: use your shell read-only: cat or sed -n to read, rg to search, find or ls to list, wc for counts. Run no other command.
+
+TASK
+You wrote a design review of the Skilled Bots terminal screen. It is at /Users/michelkerkmeester/worktrees/public/785-bots-tui-review-redesign/specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/scratch/review.md. Revisit its mockup 3, "Bots panel — triage and preview", and compare it with what the screen does today.
+
+The screen is the ratatui crate at .skilled/skills/system-skilled-bots/runtime/bots-tui. Today's frames are drawn as text in its design/mockups.md and tests/golden/*.txt. The panel is src/screens/bot_panel.rs and src/components/sidebar.rs, the page is src/screens/bot_page.rs, panel keys are in src/keys/shell.rs (Up and Down in the panel already show the selected bot on the page), and widths are in src/style/metrics.rs.
+
+Answer these, each with file:line evidence:
+1. Which parts of mockup 3 the screen already does, which it does differently, and which it lacks: the preview content (failure summary, schedule and next run, last-run steps, delivery), the "a" draft-a-question key, Enter to open a tab, the two-line rows, the panel header, and the four width tiers.
+2. Is a separate preview view needed, or can the existing page carry the preview? Name what breaks or is lost with each.
+3. Which of these to build, and why: (A) the page stays the preview and leads with an outcome block for a failed or waiting bot while the panel holds the keys, plus the "a" key; (B) a dedicated preview view that replaces the page while the panel holds the keys; (C) B plus the four width tiers. Keep the current dark palette and glyphs: the operator rejected the proposed palette.
+4. For your pick, list the concrete changes by file, in build order, small enough for one change per step.
+
+Keep the report under 700 words. End it with a line "FILES READ:" naming every file you opened.
