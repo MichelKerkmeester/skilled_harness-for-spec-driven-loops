@@ -1123,8 +1123,8 @@ fn ui_15_a_draft_equal_to_the_newest_line_is_not_stored_twice() {
     assert_eq!(state.chat_view.draft, "");
 }
 
-/// A window scrolled up counts the messages below it on its last row, under a blank row, and the
-/// count goes away at the bottom of the transcript.
+/// A window scrolled up counts the messages whose first line is still below it on its last row,
+/// under a blank row, and the count goes away at the bottom of the transcript.
 #[test]
 fn ui_11_a_scrolled_window_counts_the_newer_messages_below_it() {
     let mut state = base(80, 24);
@@ -1172,17 +1172,31 @@ fn ui_11_a_scrolled_window_counts_the_newer_messages_below_it() {
         "the row under the transcript is blank: {frame:#?}"
     );
 
-    let drawn = frame
-        .iter()
-        .filter_map(|row| texts.iter().position(|text| row.contains(text.as_str())))
-        .max()
-        .expect("a message is drawn");
     let counted: usize = in_pane(marker)
         .split_whitespace()
         .nth(1)
         .and_then(|word| word.parse().ok())
         .expect("the marker counts the messages below the window");
-    assert_eq!(counted, texts.len() - drawn - 1, "{frame:#?}");
+    assert!(
+        frame
+            .iter()
+            .any(|row| texts.iter().any(|text| row.contains(text.as_str()))),
+        "no message text is drawn: {frame:#?}"
+    );
+    // The count names the messages whose first line is still below the window: a turn the window
+    // cuts between its head and its text counts as on screen, not below it.
+    let lines =
+        bots_tui::layout::chat::chat_lines(&state, bots_tui::layout::chat::chat_width(&state));
+    let end = lines.len() - state.chat_view.scroll_from_bottom;
+    let below = lines[end..]
+        .iter()
+        .filter(|line| matches!(line, bots_tui::layout::chat::ChatLine::Head(_)))
+        .count();
+    assert_eq!(counted, below, "{frame:#?}");
+    assert!(
+        below < texts.len(),
+        "the window never scrolled up: {frame:#?}"
+    );
 
     while state.chat_view.scroll_from_bottom > 0 {
         update(&mut state, Msg::Key(Key::PageDown));
@@ -1415,8 +1429,8 @@ fn ui_11_every_window_and_scroll_step_draws_a_message_text() {
             })
             .collect();
 
-        // A turn is its text and the facts line under it, so the sweep starts at the two rows a
-        // turn needs and a one-row window is left out of it.
+        // A turn is its head and its text, so the sweep starts at the two rows a turn needs and a
+        // one-row window is left out of it.
         for rows in 2..=8 {
             let mut drawn: Vec<String> = Vec::new();
             for s in 0..=(len + 2) {
@@ -1460,8 +1474,8 @@ fn ui_11_every_window_and_scroll_step_draws_a_message_text() {
                     assert!(s > 0, "{label} rows={rows}: a jump button at the bottom");
                 }
                 // A scroll kept from a smaller terminal must not draw a newer marker over a
-                // transcript that fits.
-                if len <= rows {
+                // transcript that fits with the divider's rows to spare.
+                if len + 2 <= rows {
                     assert!(
                         !window
                             .iter()

@@ -59,8 +59,6 @@ pub enum ChatLine {
     Text(TextLine),
     /// The head of the turn at this message index: its clock time and its speaker.
     Head(usize),
-    /// The muted facts line under the message at this index.
-    Meta(usize),
     /// The line under the newest human message while its send is in flight.
     Working,
     /// One line of the text of a send the CLI refused, drawn as the operator's own line.
@@ -508,12 +506,12 @@ pub fn chat_turn_lines(state: &State, index: usize, width: usize) -> Vec<TextLin
 
 /// Every display line of the page in time order, with the working line and the stale note after it.
 ///
-/// A turn is its head, its text lines and the facts line under them, and one blank line stands
-/// between two turns, so a reply never sits against the message above it. A run is its head row
-/// and the detail row under it where the read carries one, and runs in a row stand together under
-/// one blank; a question is a card of `CARD_LINES` under a blank of its own. A day line opens
-/// every day the page draws, the first one included, under a blank that sets it off from the page's
-/// top line, so the page always says which day its turns belong to.
+/// A turn is its head and its text lines, and one blank line stands between two turns, so a reply
+/// never sits against the message above it. A run is its head row and the detail row under it
+/// where the read carries one, and runs in a row stand together under one blank; a question is a
+/// card of `CARD_LINES` under a blank of its own. A day line opens every day the page draws, the
+/// first one included, under a blank that sets it off from the page's top line, so the page always
+/// says which day its turns belong to.
 pub fn chat_lines(state: &State, width: usize) -> Vec<ChatLine> {
     page_lines(state, &page_items(state), width)
 }
@@ -552,7 +550,6 @@ pub fn page_lines(state: &State, items: &[PageItem], width: usize) -> Vec<ChatLi
                         .into_iter()
                         .map(ChatLine::Text),
                 );
-                lines.push(ChatLine::Meta(*index));
                 last_was_run = false;
             }
             PageItem::Run(run) => {
@@ -753,12 +750,35 @@ fn entry_line(line: &ChatLine) -> bool {
         line,
         ChatLine::Text(_)
             | ChatLine::Head(_)
-            | ChatLine::Meta(_)
             | ChatLine::Event(..)
             | ChatLine::Card(..)
             | ChatLine::Receipt
             | ChatLine::Expired(_)
     )
+}
+
+/// The messages whose whole turn stands above the first drawn line at `start`: a turn counts once
+/// its last line — its last text line — stands above the window, so a turn the window cuts in half
+/// counts as on screen, not above it.
+fn turns_above(lines: &[ChatLine], start: usize) -> usize {
+    let mut count = 0;
+    let mut at = 0;
+    while at < start {
+        if matches!(lines[at], ChatLine::Head(_)) {
+            let mut end = at + 1;
+            while end < lines.len() && matches!(lines[end], ChatLine::Text(_)) {
+                end += 1;
+            }
+            if end > start {
+                break;
+            }
+            count += 1;
+            at = end;
+        } else {
+            at += 1;
+        }
+    }
+    count
 }
 
 /// The transcript's display lines holding the search text, as indexes into `chat_lines`, oldest
@@ -890,12 +910,18 @@ pub(super) fn chat_scrolled_room(rows: usize) -> (usize, bool) {
 ///
 /// A scrolled window hides its rows behind the markers, so its last step is the one that brings
 /// the first line to the top of the lines it draws. A window of three rows or fewer keeps the room
-/// its marker rows leave it.
+/// its marker rows leave it. A taller window whose transcript all but fills it still opens on its
+/// day divider with lines above the window, so those lines can be paged up to; only a transcript
+/// that fits with the divider's rows to spare takes no scroll.
 fn scroll_limit(rows: usize, len: usize) -> usize {
-    if len <= rows {
+    if rows > 3 {
+        if len + 2 <= rows {
+            0
+        } else {
+            len.saturating_sub(chat_scrolled_room(rows).0)
+        }
+    } else if len <= rows {
         0
-    } else if rows > 3 {
-        len.saturating_sub(chat_scrolled_room(rows).0)
     } else {
         len.saturating_sub(rows.saturating_sub(chat_marker_rows(rows)))
     }
@@ -914,34 +940,6 @@ fn earlier_row(earlier: usize, lines_above: usize) -> ChatLine {
     }
 }
 
-/// A window at rest that opens on the earlier marker, its blank and a day line folds the marker
-/// into the day's row: the marker's row becomes the blank under the page's top line, the day line
-/// carries the count of hidden lines at its right edge, and a blank closes the window where the
-/// day line stood, ahead of a jump marker at its end. The window keeps its rows, and the count
-/// stands on the day it hides rather than on a row of its own. A scrolled window keeps its marker
-/// row instead, so one notch of the wheel still moves the transcript by exactly one line.
-fn fold_day_marker(window: Vec<ChatLine>) -> Vec<ChatLine> {
-    let hidden = match window.first() {
-        Some(ChatLine::Earlier(_, lines)) => *lines,
-        Some(ChatLine::EarlierLines(lines)) => *lines,
-        _ => return window,
-    };
-    let day = match (window.get(1), window.get(2)) {
-        (Some(ChatLine::Blank), Some(ChatLine::Day(day))) => *day,
-        _ => return window,
-    };
-    let mut folded = Vec::with_capacity(window.len());
-    folded.push(ChatLine::Blank);
-    folded.push(ChatLine::DayMarked(day, hidden));
-    folded.extend(window.into_iter().skip(3));
-    let at = folded
-        .iter()
-        .rposition(|line| matches!(line, ChatLine::Newer(_) | ChatLine::Below(_)))
-        .unwrap_or(folded.len());
-    folded.insert(at, ChatLine::Blank);
-    folded
-}
-
 /// The lines a scrolled window draws: the marker for the lines above it, the blank under it, the
 /// last lines above the scroll position and the jump marker, with the blank above the marker where
 /// the window has the row.
@@ -954,12 +952,9 @@ fn scrolled_window(lines: &[ChatLine], rows: usize, scroll: usize) -> Vec<ChatLi
     let (room, blank) = chat_scrolled_room(rows);
     let end = lines.len() - scroll;
     let start = end - room;
-    // A message counts as above the window once its facts line, the last line of its turn, stands
-    // above the first line the window draws.
-    let earlier = lines[..start]
-        .iter()
-        .filter(|line| matches!(line, ChatLine::Meta(_)))
-        .count();
+    // A message counts as above the window once its whole turn stands above the first line the
+    // window draws.
+    let earlier = turns_above(lines, start);
     // A message counts as below the window only while its first line is still to come.
     let newer = lines[end..]
         .iter()
@@ -989,11 +984,11 @@ struct RestWindow {
 
 /// How a window of more than three rows cuts the transcript's tail at rest.
 ///
-/// A window at rest draws the transcript's end and fills every row it has: hidden text never sits
-/// behind blank rows, so the earlier marker and the blank under it take two rows and the last
-/// `rows - 2` display lines are cut by line, a turn starting above the window exactly as a scrolled
-/// window draws it. A transcript that fits its window, and a window of three rows or fewer, draw
-/// whole with no marker.
+/// A window at rest opens on the page's day divider, which carries the count of the lines above it
+/// at its right edge, and draws the lines under it down to the transcript's end, cut by line. A
+/// transcript that fits with the divider's own rows to spare — the blank that sets it off and the
+/// blank that closes the window — draws whole, its divider plain, with no count; one that all but
+/// fills the window cuts instead, so the page opens on its divider and says what it hides.
 ///
 /// While an open question card stands on the shown page the window keeps the card's own cut
 /// instead, so the card still draws from its head rather than line-cut like a turn.
@@ -1002,9 +997,9 @@ fn rest_window(lines: &[ChatLine], rows: usize, card_open: bool) -> RestWindow {
         return card_rest_window(lines, rows);
     }
     let len = lines.len();
-    // A transcript that fits its window, and a window of three rows or fewer, draw no marker and
-    // stop nowhere short of the end.
-    if rows <= 3 || len <= rows {
+    // A transcript that fits with the divider's rows to spare, and a window of three rows or
+    // fewer, draw no count and stop nowhere short of the end.
+    if rows <= 3 || len + 2 <= rows {
         return RestWindow {
             start: 0,
             end: len,
@@ -1033,9 +1028,9 @@ fn card_rest_window(lines: &[ChatLine], rows: usize) -> RestWindow {
         end: len,
         marker: false,
     };
-    // A transcript that fits its window, and a window of three rows or fewer, draw no marker and
-    // stop nowhere short of the end.
-    if rows <= 3 || len <= rows {
+    // A transcript that fits with the divider's rows to spare, and a window of three rows or
+    // fewer, draw no marker and stop nowhere short of the end.
+    if rows <= 3 || len + 2 <= rows {
         return RestWindow {
             start: 0,
             end: len,
@@ -1170,10 +1165,8 @@ fn card_window(
         return None;
     }
     let start = end.saturating_sub(room);
-    let above = lines[..start]
-        .iter()
-        .filter(|line| matches!(line, ChatLine::Meta(_)))
-        .count();
+    // A message counts as above the window once its whole turn stands above the first line drawn.
+    let above = turns_above(lines, start);
     let mut window = vec![earlier_row(above, start)];
     window.extend(lines[start..end].iter().cloned());
     if below {
@@ -1188,47 +1181,79 @@ fn card_window(
 
 /// The lines the transcript window draws at rest, top first.
 ///
-/// A window over a transcript longer than its rows fills every row: the earlier marker on its
-/// first row, the blank under it, then the last `rows - 2` display lines cut by line, so no blank
-/// padding row stands between the marker's blank and the first transcript line. The marker counts
-/// the display lines above the first drawn line and the messages whose facts line stands wholly
-/// above it. A transcript that fits its window draws whole with no marker.
+/// A cut window opens on the day line of the first day it draws: the divider carries the count of
+/// the lines above it at its right edge, so the count stands on the day it hides rather than on a
+/// marker row of its own, and the lines under it run to the cut's end. The rows the window has
+/// left over set the divider off with a blank above it and close the window with blanks under the
+/// last line, ahead of the marker that names the lines below. A transcript that fits with the
+/// divider's own rows to spare draws whole, its day line plain, with no count.
 ///
 /// While an open question card stands on the shown page the window keeps the card's own cut
 /// instead: whole entries are dropped from the top, and an entry too tall for the window draws
-/// from its start and stops short under the marker that names the lines below it.
+/// from its start and stops short under the marker that names the lines below it. A cut window
+/// whose rows reach no day line keeps the earlier marker row it always had, so the lines above
+/// still have a count somewhere.
 fn rest_lines(lines: &[ChatLine], rows: usize, card_open: bool) -> Vec<ChatLine> {
     let rest = rest_window(lines, rows, card_open);
-    let mut window = Vec::new();
-    if rest.marker {
-        // A message counts as above the window once its facts line, the last line of its turn,
-        // stands above the first line the window draws.
-        let above = lines[..rest.start]
-            .iter()
-            .filter(|line| matches!(line, ChatLine::Meta(_)))
-            .count();
-        window.push(earlier_row(above, rest.start));
-        window.push(ChatLine::Blank);
+    // Only the card's own cut stops short of the transcript's end, under an entry too tall for
+    // the window, and the marker that names the lines below it takes a row of its own.
+    let below = rest.end < lines.len();
+    if !rest.marker {
+        return lines[rest.start..rest.end].to_vec();
     }
+    // The window opens on the last day line that still leaves room for the lines under it: the
+    // divider of the first day the cut would draw, so no turn is cut out from under its head.
+    let low = rest.end.saturating_sub(rows - usize::from(below));
+    if low <= rest.start {
+        if let Some(at) = lines[low..=rest.start]
+            .iter()
+            .rposition(|line| matches!(line, ChatLine::Day(_)))
+        {
+            let anchor = low + at;
+            if let ChatLine::Day(day) = lines[anchor] {
+                let mut content = lines[anchor + 1..rest.end].to_vec();
+                let leftover = rows.saturating_sub(1 + content.len() + usize::from(below));
+                let mut window = Vec::with_capacity(rows);
+                if leftover > 0 {
+                    window.push(ChatLine::Blank);
+                }
+                window.push(ChatLine::DayMarked(day, anchor));
+                window.append(&mut content);
+                for _ in 1..leftover {
+                    window.push(ChatLine::Blank);
+                }
+                if below {
+                    window.push(ChatLine::Below(below_count(lines, rest.end)));
+                }
+                return window;
+            }
+        }
+    }
+    // No day line reaches: the window keeps the earlier marker row it always had, and a message
+    // counts as above it once its whole turn stands above the first line drawn.
+    let mut window = vec![
+        earlier_row(turns_above(lines, rest.start), rest.start),
+        ChatLine::Blank,
+    ];
     window.extend(lines[rest.start..rest.end].iter().cloned());
-    if rest.end < lines.len() {
-        // Only the card's own cut stops short of the transcript's end, under an entry too tall
-        // for the window.
-        let hidden = lines[rest.end..]
-            .iter()
-            .filter(|line| {
-                matches!(
-                    line,
-                    ChatLine::Text(_)
-                        | ChatLine::Head(_)
-                        | ChatLine::Event(..)
-                        | ChatLine::Card(..)
-                )
-            })
-            .count();
-        window.push(ChatLine::Below(hidden));
+    if below {
+        window.push(ChatLine::Below(below_count(lines, rest.end)));
     }
-    fold_day_marker(window)
+    window
+}
+
+/// The entries a window that stops short of the transcript's end hides below it: the count the
+/// marker under the window names.
+fn below_count(lines: &[ChatLine], end: usize) -> usize {
+    lines[end..]
+        .iter()
+        .filter(|line| {
+            matches!(
+                line,
+                ChatLine::Text(_) | ChatLine::Head(_) | ChatLine::Event(..) | ChatLine::Card(..)
+            )
+        })
+        .count()
 }
 
 /// The lines the transcript window draws, top first, never more than its rows.
@@ -1238,13 +1263,12 @@ fn rest_lines(lines: &[ChatLine], rows: usize, card_open: bool) -> Vec<ChatLine>
 /// so one step of the scroll moves the text by one line, under the marker for the messages left
 /// above and over the blank and the marker that jump back down.
 ///
-/// A window at rest taller than three rows fills every row the same way, so hidden text never sits
-/// behind blank rows: the earlier marker on its first row, the blank under it, then the last
-/// `rows - 2` display lines of the transcript cut by line, a turn starting above the window exactly
-/// as a scrolled window draws it. The marker counts the display lines above the first drawn line
-/// and the messages whose facts line stands wholly above it. A transcript that fits its window
-/// draws whole with no marker. While an open question card stands on the shown page the window at
-/// rest keeps the card's own cut instead, so the card still draws from its head.
+/// A window at rest taller than three rows opens on the day divider of the first day it draws,
+/// which carries the count of the lines above it at its right edge, and draws the lines under it
+/// down to the transcript's end, cut by line, the rows left over taking blanks. A transcript that
+/// fits with the divider's rows to spare draws whole, its divider plain, with no count. While an
+/// open question card stands on the shown page the window at rest keeps the card's own cut
+/// instead, so the card still draws from its head.
 ///
 /// A window of three rows or fewer keeps the path it always had, so its few rows stay with the
 /// conversation rather than with markers: it ends on a line of the conversation or a status line

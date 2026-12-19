@@ -460,7 +460,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
    NEEDS YOU  2          │
   ❯ ? hello         2m   │
        Ship the release? │
-    ? digest        9m   │     ↑ 12 lines above · PgUp · what changed on mai…
+    ? digest        9m   │     ↑ 10 lines above · PgUp · what changed on mai…
        Which channel?    │
                          │   ┌─ DECISION  1 of 2 ───────────────────────────┐
    FAILED  1             │   │ hello asks                    Expires in 23h │
@@ -497,15 +497,15 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
        error                        │
                                     │
    ▸ DONE  1                        │
+                                    │
+                                    │
                                     │   Today
                                     │
                                     │   21:02  You
                                     │          what changed on main since yesterday?
-                                    │          ada → hello · 11m ago
                                     │
                                     │   21:03  hello
-                                    │        ● Three merges: the lint fix, the changelog and the CI cache bump.
-                                    │          hello · 10m ago
+                                    │          Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
                                     │   ┌─ DECISION  1 of 2 ────────────────────────────────────────────────────────┐
                                     │   │ hello asks                                                 Expires in 23h │
@@ -575,15 +575,15 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
    ▸ DONE  1                        │
                                     │
                                     │
+                                    │
+                                    │
                                     │   Today
                                     │
                                     │   21:02  You
                                     │          what changed on main since yesterday?
-                                    │          ada → hello · 11m ago
                                     │
                                     │   21:03  hello
-                                    │        ● Three merges: the lint fix, the changelog and the CI cache bump.
-                                    │          hello · 10m ago
+                                    │          Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
                                     │   ┌─ DECISION ────────────────────────────────────────────────────────────────┐
                                     │   │ hello asks                                                 Expires in 23h │
@@ -609,21 +609,21 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  4               │    ? hello ×
  ────────────────────────┼
-   NEEDS YOU  2          │
-  ❯ ? hello         2m   │   Today
-       Ship the release? │
-    ? digest        9m   │   ┌─ DECISION  1 of 2 ───────────────────────────┐
-       Which channel?    │   │ hello asks                    Expires in 23h │
-                         │   │ Ship the release?                            │
-   FAILED  1             │   │                                              │
-    × nightly-repo… 4m   │   │   1  Approve once                            │
-       error             │   │   2  Approve and stop asking for send from   │
-                         │   │      hello until 22:14                       │
-   ▸ DONE  1             │   │   3  Deny                                    │
-                         │   │   4  Type an answer                          │
+   NEEDS YOU  2          │   Today                            PgUp  1 earlier
+  ❯ ? hello         2m   │
+       Ship the release? │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+    ? digest        9m   │   │ hello asks                    Expires in 23h │
+       Which channel?    │   │ Ship the release?                            │
+                         │   │                                              │
+   FAILED  1             │   │   1  Approve once                            │
+    × nightly-repo… 4m   │   │   2  Approve and stop asking for send from   │
+       error             │   │      hello until 22:14                       │
+                         │   │   3  Deny                                    │
+   ▸ DONE  1             │   │   4  Type an answer                          │
                          │   │                                              │
                          │   │ 1-4 picks a reply                            │
                          │   └──────────────────────────────────────────────┘
+                         │
                          │
                          │   ────────────────────────────────────────────────
                          │     Close the question to write to hello.
@@ -854,16 +854,16 @@ Too small · Ctrl+D exit
    NEEDS YOU  1          │
     ? digest        9m   │
        Which channel?    │
-                         │   Today
+                         │
    FAILED  1             │
-    × nightly-repo… 4m   │   21:02  You
-       error             │          what changed on main since yesterday?
-                         │          ada → hello · 11m ago
-   ▾ DONE  2             │
-  ❯ ✓ hello         2m   │   21:03  hello
-       awaiting-decision │        ● Three merges: the lint fix, the
-    ✓ archive       1h   │          changelog and the CI cache bump.
-       disabled          │          hello · 10m ago
+    × nightly-repo… 4m   │   Today
+       error             │
+                         │   21:02  You
+   ▾ DONE  2             │          what changed on main since yesterday?
+  ❯ ✓ hello         2m   │
+       awaiting-decision │   21:03  hello
+    ✓ archive       1h   │          Three merges: the lint fix, the
+       disabled          │          changelog and the CI cache bump.
                          │
                          │     ✓ Approved once for hello
                          │
@@ -900,15 +900,15 @@ Too small · Ctrl+D exit
                                     │
                                     │
                                     │
+                                    │
+                                    │
                                     │   Today
                                     │
                                     │   21:02  You
                                     │          what changed on main since yesterday?
-                                    │          ada → hello · 11m ago
                                     │
                                     │   21:03  hello
-                                    │        ● Three merges: the lint fix, the changelog and the CI cache bump.
-                                    │          hello · 10m ago
+                                    │          Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
                                     │     ✓ Approved once for hello
                                     │

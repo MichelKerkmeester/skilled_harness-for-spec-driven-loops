@@ -82,7 +82,6 @@ fn chat_line(
         ChatLine::Below(n) => scroll_marker::below_line(*n, width, look),
         ChatLine::Text(text) => turn::text_line(state, look, text, width),
         ChatLine::Head(index) => turn::head_line(state, look, *index, width),
-        ChatLine::Meta(index) => turn::meta_line(state, look, *index, width),
         ChatLine::Working => working_line::line(state, look, bot, width),
         ChatLine::FailedText(text) => turn::failed_text_line(text, look, width),
         ChatLine::FailedNote => match chat_failed_turn(state) {
@@ -944,7 +943,7 @@ pub fn composer_index_at(
 /// Builds the chat pane's body for whichever state its remote derives, with the composer's rows.
 /// What each drawn transcript row holds, by screen row, so a copy and a link read the message's
 /// own text: a text row names the column its text starts on and how it joins the row above, and a
-/// facts line or a marker, which a copy leaves out, holds `None`. Empty off a conversation.
+/// head or a marker, which a copy leaves out, holds `None`. Empty off a conversation.
 pub fn transcript_rows(
     state: &State,
     area: Rect,
@@ -972,7 +971,6 @@ pub fn transcript_rows(
             let kind = match line {
                 ChatLine::Text(text) => Some((from, text.join)),
                 ChatLine::Head(_)
-                | ChatLine::Meta(_)
                 | ChatLine::Earlier(..)
                 | ChatLine::EarlierLines(_)
                 | ChatLine::Newer(_)
@@ -1293,11 +1291,10 @@ mod tests {
     }
 
     /// Your turn opens on its head — the clock time and `You` — and its words stand on the turn's
-    /// band in the speaker's column, with who sent it and when on the row under it in the quiet
-    /// ink, and a reply opens on its own head and hangs its mark in the gap before its text, so
-    /// the two voices part by their heads, their marks and the band.
+    /// band in the speaker's column, and a reply opens on its own head with its words starting on
+    /// the same column, so the two voices part by their heads and the band.
     #[test]
-    fn your_line_stands_behind_the_bar_and_a_reply_behind_the_dot() {
+    fn your_line_stands_behind_the_bar_and_a_reply_on_its_own_head() {
         let (state, area) = state_at(140, 40);
         let look = look();
         let body = pane(&state, &look, area);
@@ -1312,11 +1309,11 @@ mod tests {
             drawn[top + 3],
             "       what changed on main since yesterday?"
         );
-        assert_eq!(drawn[top + 4], "       ada → hello · now");
-        assert_eq!(drawn[top + 6], "21:14  hello");
+        assert_eq!(drawn[top + 4], "");
+        assert_eq!(drawn[top + 5], "21:14  hello");
         assert_eq!(
-            drawn[top + 7],
-            "     ● Three merges: the lint fix, the changelog and the CI cache bump."
+            drawn[top + 6],
+            "       Three merges: the lint fix, the changelog and the CI cache bump."
         );
         let band = look.role(|roles| roles.turn_band);
         assert_eq!(
@@ -1330,14 +1327,9 @@ mod tests {
             "your words draw in the transcript's own ink on the band"
         );
         assert_eq!(
-            body.lines[top + 4].style,
-            look.role(|roles| roles.hint),
-            "who sent it and when draw in the quiet role"
-        );
-        assert_eq!(
-            body.lines[top + 7].spans[1].style,
+            body.lines[top + 6].spans[1].style,
             look.role(|roles| roles.turn_text),
-            "the reply's dot draws in the terminal's own foreground"
+            "the reply's words draw in the transcript's own ink"
         );
     }
 
@@ -1726,21 +1718,19 @@ mod tests {
         let drawn = rows(&body);
         // The titled frame's rule under the header takes one row of the body.
         assert_eq!(body.lines.len(), 33, "the rows the composer leaves");
-        for (at, row) in drawn.iter().enumerate().take(19) {
+        for (at, row) in drawn.iter().enumerate().take(21) {
             assert_eq!(row, "", "the empty row at {at}");
         }
-        assert_eq!(drawn[19], "Today");
-        assert_eq!(drawn[20], "");
-        assert_eq!(drawn[21], "21:14  You");
-        assert_eq!(drawn[22], "       what changed on main since yesterday?");
-        assert_eq!(drawn[23], "       ada → hello · now");
-        assert_eq!(drawn[24], "");
-        assert_eq!(drawn[25], "21:14  hello");
+        assert_eq!(drawn[21], "Today");
+        assert_eq!(drawn[22], "");
+        assert_eq!(drawn[23], "21:14  You");
+        assert_eq!(drawn[24], "       what changed on main since yesterday?");
+        assert_eq!(drawn[25], "");
+        assert_eq!(drawn[26], "21:14  hello");
         assert_eq!(
-            drawn[26],
-            "     ● Three merges: the lint fix, the changelog and the CI cache bump."
+            drawn[27],
+            "       Three merges: the lint fix, the changelog and the CI cache bump."
         );
-        assert_eq!(drawn[27], "       hello · now");
         assert_eq!(drawn[28], "");
         assert_eq!(drawn[29], "? hello asks · Decision");
         assert_eq!(drawn[30], "  Ship the release?");
@@ -1762,7 +1752,7 @@ mod tests {
             .iter()
             .position(|row| !row.is_empty())
             .expect("the newest turn draws");
-        assert_eq!(first, 6, "{drawn:#?}");
+        assert_eq!(first, 8, "{drawn:#?}");
         for (at, row) in drawn.iter().enumerate().take(first) {
             assert_eq!(row, "", "the empty row at {at}");
         }
@@ -1773,16 +1763,14 @@ mod tests {
             drawn[first + 3],
             "       what changed on main since yesterday?"
         );
-        assert_eq!(drawn[first + 4], "       ada → hello · now");
-        assert_eq!(drawn[first + 5], "");
-        assert_eq!(drawn[first + 6], "21:14  hello");
-        assert!(drawn[first + 7].contains("Three merges"), "{drawn:#?}");
+        assert_eq!(drawn[first + 4], "");
+        assert_eq!(drawn[first + 5], "21:14  hello");
+        assert!(drawn[first + 6].contains("Three merges"), "{drawn:#?}");
         assert!(
-            drawn[first + 8].contains("CI cache bump."),
+            drawn[first + 7].contains("CI cache bump."),
             "the reply wraps at the narrower page: {drawn:#?}"
         );
-        assert_eq!(drawn[first + 9], "       hello · now");
-        assert_eq!(drawn[first + 10], "", "the blank row above the composer");
+        assert_eq!(drawn[first + 8], "", "the blank row above the composer");
     }
 
     /// The open question draws once as a pinned card above the composer, and no separate ask row
@@ -1889,7 +1877,7 @@ mod tests {
         let drawn = rows(&body);
         assert_eq!(body.lines.len(), 6);
         assert!(
-            drawn[0].starts_with("  ↑ 12 lines above · PgUp"),
+            drawn[0].starts_with("  ↑ 10 lines above · PgUp"),
             "{drawn:#?}"
         );
         assert_eq!(drawn[1], "");

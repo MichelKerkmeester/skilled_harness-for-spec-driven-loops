@@ -219,40 +219,51 @@ fn vr_09_the_dark_operator_turn_stands_on_the_band() {
     }
 }
 
-/// The line under a reply is its facts line alone: the bot, the separator and an age, in the muted
-/// ink. A facts line that grew a clock time or a month would read differently on two days of one
-/// conversation, and one that lost its ink would stop telling a reply from the facts it carries.
+/// A reply's head row stands above its text: the clock time in the muted ink, two spaces, then the
+/// bot's name in the head ink, and no facts line follows the text. A head that lost its time ink
+/// would stop telling a reply's time from its words, and a facts line under the text would read as
+/// a second turn.
 #[test]
-fn vr_09_reply_metadata_is_one_muted_line_after_the_text() {
+fn vr_09_a_reply_head_carries_its_time_and_name_above_the_text() {
     let state = chat_state_at(140, 40, fresh_transcript());
     let look = Look::new(&SHEET, Tier::C256, false, false);
     let lines = body_lines(&state, &look);
-    let reply = lines
+    let text = lines
         .iter()
-        .position(|line| words(line).starts_with("     \u{25cf} "))
-        .expect("the reply is drawn");
-    let facts = lines.get(reply + 1).expect("the reply keeps a facts line");
-    let separator = look.glyph(|glyphs| glyphs.separator);
-    let drawn = words(facts);
-    assert_eq!(drawn.trim(), format!("{} {separator} now", support::HELLO));
-    // The transcript stands on the page, so a facts line takes the page's muted ink and no fill.
+        .position(|line| words(line).starts_with("       Three merges"))
+        .expect("the reply text is drawn");
+    let head = lines.get(text - 1).expect("the reply keeps a head row");
     assert_eq!(
-        facts.style,
-        look.role(|roles| roles.hint),
-        "the facts line takes the muted ink"
+        words(head).trim(),
+        format!("21:14  {}", support::HELLO),
+        "the head row names the time and the bot"
     );
+    let time = head
+        .spans
+        .iter()
+        .find(|span| span.content.contains("21:14"))
+        .expect("the head draws its time as one span");
+    assert_eq!(
+        time.style,
+        look.role(|roles| roles.row_meta),
+        "the head's time takes the muted ink"
+    );
+    let name = head
+        .spans
+        .iter()
+        .find(|span| span.content.contains(support::HELLO))
+        .expect("the head draws the bot's name as one span");
+    assert_eq!(
+        name.style,
+        look.role(|roles| roles.turn_head),
+        "the head's name takes the head ink"
+    );
+    // No facts line follows the text: the row under it is blank.
     assert!(
-        !drawn.contains(':'),
-        "the facts line names a clock time: {drawn:?}"
+        words(&lines[text + 1]).trim().is_empty(),
+        "a facts line follows the reply text: {:?}",
+        words(&lines[text + 1])
     );
-    for month in [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-    ] {
-        assert!(
-            !drawn.contains(month),
-            "the facts line names the month {month}: {drawn:?}"
-        );
-    }
 }
 
 /// The composer's prompt takes the typing weight while a draft is written and the resting weight
@@ -418,7 +429,15 @@ fn vr_09_newest_turn_meets_the_input_at_every_size() {
     // The page's title stands on the body's first row.
     let caption_of = |state: &State| usize::from(bots_tui::layout::frame::body_rect(state).y);
 
-    for (cols, rows) in [(140u16, 40u16), (80u16, 24u16), (46u16, 36u16)] {
+    for (cols, rows, newest) in [
+        (
+            140u16,
+            40u16,
+            "Three merges: the lint fix, the changelog and the CI cache bump.",
+        ),
+        (80u16, 24u16, "changelog and the CI cache bump."),
+        (46u16, 36u16, "changelog and the CI cache bump."),
+    ] {
         let mut state = chat_state_at(cols, rows, fresh_transcript());
         state.inbox.rows.clear();
         let drawn = draw_frame(&state, cols, rows);
@@ -430,8 +449,8 @@ fn vr_09_newest_turn_meets_the_input_at_every_size() {
         );
         assert_eq!(
             pane_row(&state, &drawn, newest_turn_row(&state, &drawn)).trim(),
-            format!("{} \u{b7} now", support::HELLO),
-            "the newest facts line is not the last turn row at {cols}x{rows}"
+            newest,
+            "the newest turn's text is not the last turn row at {cols}x{rows}"
         );
     }
 
@@ -440,8 +459,8 @@ fn vr_09_newest_turn_meets_the_input_at_every_size() {
     let drawn = draw_frame(&state, 140, 40);
     assert_eq!(
         pane_row(&state, &drawn, newest_turn_row(&state, &drawn)).trim(),
-        format!("{} \u{b7} now", support::HELLO),
-        "the newest facts line is not the last row above the ask"
+        "msg-14",
+        "the newest turn's text is not the last row above the ask"
     );
 }
 
@@ -498,8 +517,8 @@ fn vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row
     );
     assert_eq!(
         pane_row(&state, &drawn, rule - 2).trim(),
-        format!("{} \u{b7} now", support::HELLO),
-        "the newest facts line is not the transcript's last row: {drawn:#?}"
+        "Noted.",
+        "the newest turn's text is not the transcript's last row: {drawn:#?}"
     );
 
     let mut scrolled = chat_state_at(100, 30, turns_of_different_heights());
@@ -1801,6 +1820,21 @@ fn earlier_count(window: &[ChatLine]) -> usize {
         .unwrap_or(0)
 }
 
+/// The messages whose whole turn — its head and its text lines — stands above the line at
+/// `start`: the count an earlier marker names for the messages above a window.
+fn whole_turns_above(lines: &[ChatLine], start: usize) -> usize {
+    (0..start)
+        .filter(|at| matches!(lines[*at], ChatLine::Head(_)))
+        .filter(|at| {
+            let texts = lines[*at + 1..]
+                .iter()
+                .take_while(|line| matches!(line, ChatLine::Text(_)))
+                .count();
+            at + 1 + texts <= start
+        })
+        .count()
+}
+
 /// One notch of the wheel moves the scrolled transcript by exactly one line at every turn height:
 /// every row the window has is filled with the lines above the scroll position, cut by line rather
 /// than at the start of a turn, so the top of the pane never flips between a whole message and a
@@ -2362,14 +2396,15 @@ fn tx_26_a_window_at_rest_with_one_tall_turn_never_counts_zero_earlier() {
     );
 }
 
-/// A transcript longer than its window fills every row at rest: eighty-three display lines in a
+/// A transcript longer than its window fills every row at rest: sixty-three display lines in a
 /// twenty-row window draw the earlier marker, its blank, then the last eighteen lines cut by
-/// line, so no padding blank stands between the marker's blank and the first transcript line.
+/// line, so no padding blank stands between the marker's blank and the first transcript line. The
+/// transcript is one day long, so no day divider reaches the window and the marker row keeps the
+/// count of the lines above.
 #[test]
 fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
-    // Nineteen one-line replies and a last reply of two lines: 21 text lines, 20 facts lines and
-    // 20 heads, with a blank before each turn and the blank and day line that open the page, make
-    // 83 display lines.
+    // Nineteen one-line replies and a last reply of two lines: 21 text lines and 20 heads, with a
+    // blank before each turn and the blank and day line that open the page, make 63 display lines.
     let mut messages: Vec<Message> = (1..=19)
         .map(|at| {
             let mut one = message(Role::Bot, &format!("reply number {at}"), "bot");
@@ -2392,7 +2427,7 @@ fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
     assert_eq!(rows, 20, "the window holds {rows} rows at 120x28");
     assert_eq!(
         all.len(),
-        83,
+        63,
         "the transcript holds {} display lines",
         all.len()
     );
@@ -2415,12 +2450,9 @@ fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
         !matches!(window[2], ChatLine::Blank),
         "the row after the marker's blank is padding, not a transcript line: {window:?}"
     );
-    // The marker counts the hidden display lines and the messages whose facts line stands wholly
+    // The marker counts the hidden display lines and the messages whose whole turn stands wholly
     // above the first drawn line.
-    let above = all[..hidden]
-        .iter()
-        .filter(|line| matches!(line, ChatLine::Meta(_)))
-        .count();
+    let above = whole_turns_above(&all, hidden);
     assert_eq!(
         window[0],
         ChatLine::Earlier(above, hidden),
@@ -3488,11 +3520,8 @@ fn a_reply_taller_than_the_pane_says_more_is_below() {
         &all[hidden..],
         "the window does not draw the transcript's last lines: {window:?}"
     );
-    // The marker counts the hidden lines and the messages whose facts line stands wholly above.
-    let above = all[..hidden]
-        .iter()
-        .filter(|line| matches!(line, ChatLine::Meta(_)))
-        .count();
+    // The marker counts the hidden lines and the messages whose whole turn stands wholly above.
+    let above = whole_turns_above(&all, hidden);
     assert_eq!(
         window[0],
         ChatLine::Earlier(above, hidden),

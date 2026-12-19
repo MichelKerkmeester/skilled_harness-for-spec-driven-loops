@@ -24,22 +24,24 @@ fn chat_body_draws_the_first_message() {
         // The body band runs from the row under the pane's top rule to the row above its bottom one.
         let body = drawn[2..drawn.len() - 2].join("\n");
         assert!(
-            body.contains("ada \u{2192} hello \u{b7} "),
-            "the body draws the first turn's facts at {cols}x{rows}: {body}"
+            body.contains("21:02  You"),
+            "the body draws the first turn's head at {cols}x{rows}: {body}"
         );
         assert!(
             body.contains("       what changed on main since yesterday?"),
             "the body draws the first message at {cols}x{rows}: {body}"
         );
-        // The facts under a turn name its age, never a clock time; the time column lives on the
-        // turn's head above them.
-        let facts = body
-            .lines()
-            .find(|row| row.contains("ada \u{2192} hello \u{b7} "))
-            .unwrap_or_else(|| panic!("the body draws no facts at {cols}x{rows}: {body}"));
+        // The head above a turn carries its clock time, and no facts line follows the text: the
+        // row under the message is blank.
+        let body_rows: Vec<&str> = body.lines().collect();
+        let text = body_rows
+            .iter()
+            .position(|row| row.contains("what changed on main since yesterday?"))
+            .unwrap_or_else(|| panic!("the body draws no message at {cols}x{rows}: {body}"));
         assert!(
-            !facts.contains("21:02"),
-            "the facts name a clock time over a turn at {cols}x{rows}: {facts}"
+            body_rows[text + 1].trim().is_empty(),
+            "a facts line follows the first message at {cols}x{rows}: {:?}",
+            body_rows[text + 1]
         );
         assert!(
             !body.contains("phase 010"),

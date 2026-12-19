@@ -2587,16 +2587,16 @@ style 39:10-11 fg=Reset bg=Reset mod=BOLD
    BOTS  4               │    ? hello ×
  ────────────────────────┼
    NEEDS YOU  2          │
-  ❯ ? hello         2m   │   Today
+  ❯ ? hello         2m   │
        Ship the release? │
-    ? digest        9m   │   21:02  You
-       Which channel?    │          what changed on main since yesterday?
-                         │          ada → hello · 11m ago
-   FAILED  1             │
-    × nightly-repo… 4m   │   21:03  hello
-       error             │        ● Three merges: the lint fix, the
-                         │          changelog and the CI cache bump.
-   ▸ DONE  1             │          hello · 10m ago
+    ? digest        9m   │   Today
+       Which channel?    │
+                         │   21:02  You
+   FAILED  1             │          what changed on main since yesterday?
+    × nightly-repo… 4m   │
+       error             │   21:03  hello
+                         │          Three merges: the lint fix, the
+   ▸ DONE  1             │          changelog and the CI cache bump.
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -2624,31 +2624,29 @@ style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:29-33 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
 style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 7:29-35 fg=DarkGray bg=Reset mod=NONE
-style 7:36-38 fg=Reset bg=Reset mod=BOLD
+style 7:29-33 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:29-35 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:29-56 fg=Reset bg=Reset mod=DIM
+style 9:29-35 fg=DarkGray bg=Reset mod=NONE
+style 9:36-38 fg=Reset bg=Reset mod=BOLD
 style 10:3-8 fg=Red bg=Reset mod=BOLD
 style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:29-35 fg=Reset bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
 style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:29-35 fg=DarkGray bg=Reset mod=NONE
-style 11:36-40 fg=Reset bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
+style 12:29-35 fg=DarkGray bg=Reset mod=NONE
+style 12:36-40 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
 style 14:9-11 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:29-50 fg=Reset bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:29-29 fg=Red bg=Reset mod=BOLD
@@ -2694,15 +2692,15 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                                     │
                                     │
                                     │
+                                    │
+                                    │
                                     │   Today
                                     │
                                     │   21:02  You
                                     │          what changed on main since yesterday?
-                                    │          ada → hello · 11m ago
                                     │
                                     │   21:03  hello
-                                    │        ● Three merges: the lint fix, the changelog and the CI cache bump.
-                                    │          hello · 10m ago
+                                    │          Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
                                     │   ? hello asks · Decision                                      Expires in 23h
                                     │     Ship the release?
@@ -2755,22 +2753,20 @@ style 19:36-36 fg=DarkGray bg=Reset mod=DIM
 style 20:36-36 fg=DarkGray bg=Reset mod=DIM
 style 21:36-36 fg=DarkGray bg=Reset mod=DIM
 style 22:36-36 fg=DarkGray bg=Reset mod=DIM
-style 22:40-44 fg=Reset bg=Reset mod=BOLD
 style 23:36-36 fg=DarkGray bg=Reset mod=DIM
 style 24:36-36 fg=DarkGray bg=Reset mod=DIM
-style 24:40-46 fg=DarkGray bg=Reset mod=NONE
-style 24:47-49 fg=Reset bg=Reset mod=BOLD
+style 24:40-44 fg=Reset bg=Reset mod=BOLD
 style 25:36-36 fg=DarkGray bg=Reset mod=DIM
-style 25:40-46 fg=Reset bg=Reset mod=DIM
 style 26:36-36 fg=DarkGray bg=Reset mod=DIM
-style 26:40-67 fg=Reset bg=Reset mod=DIM
+style 26:40-46 fg=DarkGray bg=Reset mod=NONE
+style 26:47-49 fg=Reset bg=Reset mod=BOLD
 style 27:36-36 fg=DarkGray bg=Reset mod=DIM
+style 27:40-46 fg=Reset bg=Reset mod=DIM
 style 28:36-36 fg=DarkGray bg=Reset mod=DIM
-style 28:40-46 fg=DarkGray bg=Reset mod=NONE
-style 28:47-51 fg=Reset bg=Reset mod=BOLD
 style 29:36-36 fg=DarkGray bg=Reset mod=DIM
+style 29:40-46 fg=DarkGray bg=Reset mod=NONE
+style 29:47-51 fg=Reset bg=Reset mod=BOLD
 style 30:36-36 fg=DarkGray bg=Reset mod=DIM
-style 30:40-61 fg=Reset bg=Reset mod=DIM
 style 31:36-36 fg=DarkGray bg=Reset mod=DIM
 style 32:36-36 fg=DarkGray bg=Reset mod=DIM
 style 32:40-40 fg=Red bg=Reset mod=BOLD
@@ -3029,16 +3025,16 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               |    ! hello x
  ------------------------+
    NEEDS YOU  2          |
-  > ! hello         2m   |   Today
+  > ! hello         2m   |
        Ship the release? |
-    ! digest        9m   |   21:02  You
-       Which channel?    |          caf? ?
-                         |          ada > hello - 11m ago
-   FAILED  1             |
-    x nightly-re... 4m   |   21:03  hello
-       error             |        + Three merges: the lint fix, the
-                         |          changelog and the CI cache bump.
-   + DONE  1             |          hello - 10m ago
+    ! digest        9m   |   Today
+       Which channel?    |
+                         |   21:02  You
+   FAILED  1             |          caf? ?
+    x nightly-re... 4m   |
+       error             |   21:03  hello
+                         |          Three merges: the lint fix, the
+   + DONE  1             |          changelog and the CI cache bump.
                          |
                          |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
@@ -3066,31 +3062,29 @@ style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:29-33 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
 style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 7:29-35 fg=DarkGray bg=Reset mod=NONE
-style 7:36-38 fg=Reset bg=Reset mod=BOLD
+style 7:29-33 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:29-35 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:29-56 fg=Reset bg=Reset mod=DIM
+style 9:29-35 fg=DarkGray bg=Reset mod=NONE
+style 9:36-38 fg=Reset bg=Reset mod=BOLD
 style 10:3-8 fg=Red bg=Reset mod=BOLD
 style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:29-35 fg=Reset bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
 style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:29-35 fg=DarkGray bg=Reset mod=NONE
-style 11:36-40 fg=Reset bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
+style 12:29-35 fg=DarkGray bg=Reset mod=NONE
+style 12:36-40 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
 style 14:9-11 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:29-50 fg=Reset bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:29-29 fg=Red bg=Reset mod=BOLD
@@ -3140,16 +3134,16 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
    BOTS  4               |    ! hello x
  ------------------------+
    NEEDS YOU  2          |
-  > ! hello         2m   |   Today
+  > ! hello         2m   |
        Ship the release? |
-    ! digest        9m   |   21:02  You
-       Which channel?    |          caf? ?
-                         |          ada > hello - 11m ago
-   FAILED  1             |
-    x nightly-re... 4m   |   21:03  hello
-       error             |        + Three merges: the lint fix, the
-                         |          changelog and the CI cache bump.
-   + DONE  1             |          hello - 10m ago
+    ! digest        9m   |   Today
+       Which channel?    |
+                         |   21:02  You
+   FAILED  1             |          caf? ?
+    x nightly-re... 4m   |
+       error             |   21:03  hello
+                         |          Three merges: the lint fix, the
+   + DONE  1             |          changelog and the CI cache bump.
                          |
                          |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
@@ -3177,31 +3171,29 @@ style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:29-33 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
 style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 7:29-35 fg=DarkGray bg=Reset mod=NONE
-style 7:36-38 fg=Reset bg=Reset mod=BOLD
+style 7:29-33 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:29-35 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:29-56 fg=Reset bg=Reset mod=DIM
+style 9:29-35 fg=DarkGray bg=Reset mod=NONE
+style 9:36-38 fg=Reset bg=Reset mod=BOLD
 style 10:3-8 fg=Red bg=Reset mod=BOLD
 style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:29-35 fg=Reset bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
 style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:29-35 fg=DarkGray bg=Reset mod=NONE
-style 11:36-40 fg=Reset bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
+style 12:29-35 fg=DarkGray bg=Reset mod=NONE
+style 12:36-40 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
 style 14:9-11 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:29-50 fg=Reset bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:29-29 fg=Red bg=Reset mod=BOLD
@@ -3813,7 +3805,7 @@ cursor 5,5
 === sizes: the chat composer 30x10 color
  BOTS      Updated 0s ago
 ──  ? hello ×  ───────────────
-     ↑ 18 lines above · Pg…
+     ↑ 16 lines above · Pg…
 
      Ship the release?
      approve once · deny
@@ -3837,7 +3829,7 @@ cursor 5,7
 === sizes: the chat composer 40x12 color
  BOTS    2 need you  Updated 0s ago
 ──  ? hello ×  ─────────────────────────
-     ↑ 13 lines above · PgUp · what …
+     ↑ 11 lines above · PgUp · what …
 
 
    ? hello asks · Decision
@@ -3869,11 +3861,11 @@ cursor 5,9
 === sizes: the chat composer 60x16 color
  BOTS    2 need you                      Updated 0s ago
 ── BOTS  4 ─────────────────  ? hello ×  ───────────────────
-   NEEDS YOU  2          │     ↑ 11 lines above · PgUp ·…
+   NEEDS YOU  2          │     ↑ 9 lines above · PgUp · …
   ❯ ? hello         2m   │
-       Ship the release? │          changelog and the CI
-    ? digest        9m   │          cache bump.
-       Which channel?    │          hello · 10m ago
+       Ship the release? │          lint fix, the
+    ? digest        9m   │          changelog and the CI
+       Which channel?    │          cache bump.
                          │
    FAILED  1             │   ? hello asks · Decision
     × nightly-repo… 4m   │     Ship the release?
@@ -3894,6 +3886,7 @@ style 1:40-59 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Red bg=Reset mod=BOLD
 style 2:12-14 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
+style 2:56-56 fg=DarkGray bg=Reset mod=NONE
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:4-4 fg=Red bg=Reset mod=BOLD
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -3904,7 +3897,6 @@ style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:12-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:29-50 fg=Reset bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:3-8 fg=Red bg=Reset mod=BOLD
 style 8:9-11 fg=DarkGray bg=Reset mod=NONE
@@ -3939,16 +3931,16 @@ cursor 33,13
    BOTS  4               │    ? hello ×
  ────────────────────────┼
    NEEDS YOU  2          │
-  ❯ ? hello         2m   │   Today
+  ❯ ? hello         2m   │
        Ship the release? │
-    ? digest        9m   │   21:02  You
-       Which channel?    │          what changed on main since yesterday?
-                         │          ada → hello · 11m ago
-   FAILED  1             │
-    × nightly-repo… 4m   │   21:03  hello
-       error             │        ● Three merges: the lint fix, the
-                         │          changelog and the CI cache bump.
-   ▸ DONE  1             │          hello · 10m ago
+    ? digest        9m   │   Today
+       Which channel?    │
+                         │   21:02  You
+   FAILED  1             │          what changed on main since yesterday?
+    × nightly-repo… 4m   │
+       error             │   21:03  hello
+                         │          Three merges: the lint fix, the
+   ▸ DONE  1             │          changelog and the CI cache bump.
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -3976,31 +3968,29 @@ style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:29-33 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
 style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 7:29-35 fg=DarkGray bg=Reset mod=NONE
-style 7:36-38 fg=Reset bg=Reset mod=BOLD
+style 7:29-33 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:29-35 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:29-56 fg=Reset bg=Reset mod=DIM
+style 9:29-35 fg=DarkGray bg=Reset mod=NONE
+style 9:36-38 fg=Reset bg=Reset mod=BOLD
 style 10:3-8 fg=Red bg=Reset mod=BOLD
 style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:29-35 fg=Reset bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
 style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:29-35 fg=DarkGray bg=Reset mod=NONE
-style 11:36-40 fg=Reset bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
+style 12:29-35 fg=DarkGray bg=Reset mod=NONE
+style 12:36-40 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
 style 14:9-11 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:29-50 fg=Reset bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:29-29 fg=Red bg=Reset mod=BOLD
@@ -4030,16 +4020,16 @@ cursor 33,21
    BOTS  4               │    ? hello ×
  ────────────────────────┼
    NEEDS YOU  2          │
-  ❯ ? hello         2m   │   Today
+  ❯ ? hello         2m   │
        Ship the release? │
-    ? digest        9m   │   21:02  You
-       Which channel?    │          what changed on main since yesterday?
-                         │          ada → hello · 11m ago
-   FAILED  1             │
-    × nightly-repo… 4m   │   21:03  hello
-       error             │        ● Three merges: the lint fix, the
-                         │          changelog and the CI cache bump.
-   ▸ DONE  1             │          hello · 10m ago
+    ? digest        9m   │   Today
+       Which channel?    │
+                         │   21:02  You
+   FAILED  1             │          what changed on main since yesterday?
+    × nightly-repo… 4m   │
+       error             │   21:03  hello
+                         │          Three merges: the lint fix, the
+   ▸ DONE  1             │          changelog and the CI cache bump.
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
@@ -4067,31 +4057,29 @@ style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:29-33 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
 style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 7:29-35 fg=DarkGray bg=Reset mod=NONE
-style 7:36-38 fg=Reset bg=Reset mod=BOLD
+style 7:29-33 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:29-35 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:29-56 fg=Reset bg=Reset mod=DIM
+style 9:29-35 fg=DarkGray bg=Reset mod=NONE
+style 9:36-38 fg=Reset bg=Reset mod=BOLD
 style 10:3-8 fg=Red bg=Reset mod=BOLD
 style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:29-35 fg=Reset bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
 style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:29-35 fg=DarkGray bg=Reset mod=NONE
-style 11:36-40 fg=Reset bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
+style 12:29-35 fg=DarkGray bg=Reset mod=NONE
+style 12:36-40 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
 style 14:9-11 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:29-50 fg=Reset bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:29-29 fg=Red bg=Reset mod=BOLD
@@ -4121,16 +4109,16 @@ cursor 33,21
    BOTS  4               |    ! hello x
  ------------------------+
    NEEDS YOU  2          |
-  > ! hello         2m   |   Today
+  > ! hello         2m   |
        Ship the release? |
-    ! digest        9m   |   21:02  You
-       Which channel?    |          what changed on main since yesterday?
-                         |          ada > hello - 11m ago
-   FAILED  1             |
-    x nightly-re... 4m   |   21:03  hello
-       error             |        + Three merges: the lint fix, the
-                         |          changelog and the CI cache bump.
-   + DONE  1             |          hello - 10m ago
+    ! digest        9m   |   Today
+       Which channel?    |
+                         |   21:02  You
+   FAILED  1             |          what changed on main since yesterday?
+    x nightly-re... 4m   |
+       error             |   21:03  hello
+                         |          Three merges: the lint fix, the
+   + DONE  1             |          changelog and the CI cache bump.
                          |
                          |   ! hello asks - Decision         Expires in 23h
                          |     Ship the release?
@@ -4158,31 +4146,29 @@ style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:11-21 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:29-33 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:4-4 fg=Red bg=Reset mod=BOLD
 style 7:12-21 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 7:29-35 fg=DarkGray bg=Reset mod=NONE
-style 7:36-38 fg=Reset bg=Reset mod=BOLD
+style 7:29-33 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:29-35 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:29-56 fg=Reset bg=Reset mod=DIM
+style 9:29-35 fg=DarkGray bg=Reset mod=NONE
+style 9:36-38 fg=Reset bg=Reset mod=BOLD
 style 10:3-8 fg=Red bg=Reset mod=BOLD
 style 10:9-11 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:29-35 fg=Reset bg=Reset mod=DIM
 style 11:4-4 fg=Red bg=Reset mod=NONE
 style 11:19-21 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:29-35 fg=DarkGray bg=Reset mod=NONE
-style 11:36-40 fg=Reset bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
+style 12:29-35 fg=DarkGray bg=Reset mod=NONE
+style 12:36-40 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:5-8 fg=Green bg=Reset mod=BOLD
 style 14:9-11 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:29-50 fg=Reset bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:29-29 fg=Red bg=Reset mod=BOLD
@@ -4251,7 +4237,7 @@ cursor 5,5
 === composer: the rules at the six-row threshold 80x12 color
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ── BOTS  4 ─────────────────  ? hello ×  ───────────────────────────────────────
-   NEEDS YOU  2          │     ↑ 11 lines above · PgUp · what changed on mai…
+   NEEDS YOU  2          │     ↑ 9 lines above · PgUp · what changed on main…
   ❯ ? hello         2m   │
        Ship the release? │
     ? digest        9m   │   ? hello asks · Decision         Expires in 23h
@@ -4273,7 +4259,7 @@ style 1:40-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Red bg=Reset mod=BOLD
 style 2:12-14 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
-style 2:57-76 fg=DarkGray bg=Reset mod=NONE
+style 2:56-76 fg=DarkGray bg=Reset mod=NONE
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:4-4 fg=Red bg=Reset mod=BOLD
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -4304,7 +4290,7 @@ cursor 31,9
 === composer: the rules at the six-row threshold 80x12 ascii
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 -- BOTS  4 -----------------  ! hello x  ---------------------------------------
-   NEEDS YOU  2          |     ^ 11 lines above - PgUp - what changed on m...
+   NEEDS YOU  2          |     ^ 9 lines above - PgUp - what changed on ma...
   > ! hello         2m   |
        Ship the release? |
     ! digest        9m   |   ! hello asks - Decision         Expires in 23h
@@ -4326,7 +4312,7 @@ style 1:40-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Red bg=Reset mod=BOLD
 style 2:12-14 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
-style 2:57-76 fg=DarkGray bg=Reset mod=NONE
+style 2:56-76 fg=DarkGray bg=Reset mod=NONE
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:4-4 fg=Red bg=Reset mod=BOLD
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -4357,7 +4343,7 @@ cursor 31,9
 === composer: the rules at the six-row threshold 80x13 color
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ── BOTS  4 ─────────────────  ? hello ×  ───────────────────────────────────────
-   NEEDS YOU  2          │     ↑ 11 lines above · PgUp · what changed on mai…
+   NEEDS YOU  2          │     ↑ 9 lines above · PgUp · what changed on main…
   ❯ ? hello         2m   │
        Ship the release? │
     ? digest        9m   │   ? hello asks · Decision         Expires in 23h
@@ -4380,7 +4366,7 @@ style 1:40-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Red bg=Reset mod=BOLD
 style 2:12-14 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
-style 2:57-76 fg=DarkGray bg=Reset mod=NONE
+style 2:56-76 fg=DarkGray bg=Reset mod=NONE
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:4-4 fg=Red bg=Reset mod=BOLD
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -4415,7 +4401,7 @@ cursor 33,10
 === composer: the rules at the six-row threshold 80x13 ascii
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 -- BOTS  4 -----------------  ! hello x  ---------------------------------------
-   NEEDS YOU  2          |     ^ 11 lines above - PgUp - what changed on m...
+   NEEDS YOU  2          |     ^ 9 lines above - PgUp - what changed on ma...
   > ! hello         2m   |
        Ship the release? |
     ! digest        9m   |   ! hello asks - Decision         Expires in 23h
@@ -4438,7 +4424,7 @@ style 1:40-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-11 fg=Red bg=Reset mod=BOLD
 style 2:12-14 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
-style 2:57-76 fg=DarkGray bg=Reset mod=NONE
+style 2:56-76 fg=DarkGray bg=Reset mod=NONE
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:4-4 fg=Red bg=Reset mod=BOLD
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED

@@ -523,7 +523,7 @@ fn every_role() -> [Line<Role, Roles>; 59] {
 }
 
 /// Every glyph line of the sheet, destructured so a glyph the sheet gains fails to compile here.
-fn every_glyph() -> [Line<Glyph, Glyphs>; 30] {
+fn every_glyph() -> [Line<Glyph, Glyphs>; 28] {
     let Glyphs {
         needs_you,
         working,
@@ -536,12 +536,16 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 30] {
         focus_mark,
         overlay_mark,
         composer_prompt,
-        reply,
+        // The reply bullet no longer draws, so the sweep cannot see this glyph or its stand-in. A
+        // change that paints with it adds its line back.
+        reply: _,
         rule,
         divider,
         separator,
         nested,
-        arrow_to,
+        // The meta line's arrow no longer draws, so the sweep cannot see this glyph or its
+        // stand-in. A change that paints with it adds its line back.
+        arrow_to: _,
         arrow_up,
         arrow_down,
         ellipsis,
@@ -559,7 +563,7 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 30] {
         more_before,
         more_after,
     } = SHEET.glyphs;
-    let lines: [Line<Glyph, Glyphs>; 30] = [
+    let lines: [Line<Glyph, Glyphs>; 28] = [
         ("needs_you", needs_you, |glyphs| &mut glyphs.needs_you),
         ("working", working, |glyphs| &mut glyphs.working),
         ("scheduled", scheduled, |glyphs| &mut glyphs.scheduled),
@@ -575,12 +579,10 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 30] {
         ("composer_prompt", composer_prompt, |glyphs| {
             &mut glyphs.composer_prompt
         }),
-        ("reply", reply, |glyphs| &mut glyphs.reply),
         ("rule", rule, |glyphs| &mut glyphs.rule),
         ("divider", divider, |glyphs| &mut glyphs.divider),
         ("separator", separator, |glyphs| &mut glyphs.separator),
         ("nested", nested, |glyphs| &mut glyphs.nested),
-        ("arrow_to", arrow_to, |glyphs| &mut glyphs.arrow_to),
         ("arrow_up", arrow_up, |glyphs| &mut glyphs.arrow_up),
         ("arrow_down", arrow_down, |glyphs| &mut glyphs.arrow_down),
         ("ellipsis", ellipsis, |glyphs| &mut glyphs.ellipsis),

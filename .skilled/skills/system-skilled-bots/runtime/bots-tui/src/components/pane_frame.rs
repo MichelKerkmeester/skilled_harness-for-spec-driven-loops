@@ -9,6 +9,7 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
+use std::collections::{BTreeMap, HashMap};
 use std::num::NonZeroU16;
 
 use ratatui::backend::{Backend, ClearType, WindowSize};
@@ -17,6 +18,7 @@ use ratatui::layout::{Position, Rect, Size};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 use ratatui::Frame;
+use unicode_width::UnicodeWidthStr;
 
 use crate::layout::pane::geometry;
 use crate::style::look::{Look, Surface};
@@ -330,7 +332,19 @@ const LINK_END: &str = "\x1b\\";
 /// The bytes that close a web link.
 const LINK_CLOSE: &str = "\x1b]8;;\x1b\\";
 
-/// A backend that sends a web link once per run of cells instead of once per cell.
+/// A draw's cells as owned coordinates and contents, ready to send or rewrite.
+type Cells = Vec<(u16, u16, Cell)>;
+
+/// The display width of one buffer cell, honouring a forced width a link cell carries.
+fn cell_width(cell: &Cell) -> u16 {
+    match cell.diff_option {
+        CellDiffOption::ForcedWidth(width) => width.get(),
+        _ => u16::try_from(UnicodeWidthStr::width(cell.symbol())).unwrap_or(u16::MAX),
+    }
+}
+
+/// A backend that sends a web link once per run of cells instead of once per cell, and keeps the
+/// terminal's wide glyphs whole across a frame diff.
 ///
 /// The pane frame writes each link cell as a whole OSC 8 pair around its own character, so any
 /// subset of cells the diff redraws opens and closes on the right target. Sent as is, a full
@@ -338,19 +352,197 @@ const LINK_CLOSE: &str = "\x1b]8;;\x1b\\";
 /// This wrapper reads the cells of one draw and, where neighbouring cells on one row carry the
 /// same target, sends one open before the first, the bare characters and one close after the
 /// last. A run never crosses a draw, so every open still has its close in the same write.
+///
+/// A frame diff skips the column a wide glyph covers, because the terminal already carries its
+/// cursor past both columns. When a later frame puts a wide glyph on either half of a cell that
+/// was wide in the previous frame, or a wide cell's covered column changes owner, the terminal
+/// can blank the covered column of the glyph before it and the skipped cell is never drawn again.
+/// This wrapper keeps the screen it has written so far and rewrites every affected span from the
+/// rightmost cell to the leftmost, so each wide glyph is written after the writes that could
+/// clear its covered column.
 pub struct LinkRuns<B> {
     inner: B,
+    cells: HashMap<u16, BTreeMap<u16, Cell>>,
+    wide: HashMap<(u16, u16), (u16, u16)>,
 }
 
 impl<B> LinkRuns<B> {
     /// Wraps `inner`, the backend that writes to the terminal.
     pub fn new(inner: B) -> LinkRuns<B> {
-        LinkRuns { inner }
+        LinkRuns {
+            inner,
+            cells: HashMap::new(),
+            wide: HashMap::new(),
+        }
     }
 
     /// The wrapped backend.
     pub fn inner(&self) -> &B {
         &self.inner
+    }
+
+    /// Removes a wide span's ownership of every cell it covered.
+    fn drop_span(&mut self, leader: u16, width: u16, y: u16) {
+        for step in 0..width {
+            if let Some(column) = leader.checked_add(step) {
+                self.wide.remove(&(column, y));
+            }
+        }
+    }
+
+    /// Writes one cell into the wrapper's model of the screen, clearing any wide span the write
+    /// overlaps and recording the span a wide glyph covers.
+    fn put_cell(&mut self, x: u16, y: u16, cell: Cell) {
+        let width = cell_width(&cell).max(1);
+        let end = x.saturating_add(width.saturating_sub(1));
+        let mut lost: Vec<u16> = Vec::new();
+        for column in x..=end {
+            if let Some(&(leader, _)) = self.wide.get(&(column, y)) {
+                if !lost.contains(&leader) {
+                    lost.push(leader);
+                }
+            }
+        }
+        for leader in lost {
+            if let Some(&(_, old_width)) = self.wide.get(&(leader, y)) {
+                self.drop_span(leader, old_width, y);
+                if let Some(row) = self.cells.get_mut(&y) {
+                    row.remove(&leader);
+                }
+            }
+        }
+        let row = self.cells.entry(y).or_default();
+        if width > 1 {
+            for step in 1..width {
+                if let Some(column) = x.checked_add(step) {
+                    row.remove(&column);
+                }
+            }
+        }
+        row.insert(x, cell);
+        if width > 1 {
+            for step in 0..width {
+                if let Some(column) = x.checked_add(step) {
+                    self.wide.insert((column, y), (x, width));
+                }
+            }
+        }
+    }
+
+    /// Applies one frame's diff to the screen model and returns the cells to send: the unchanged
+    /// diff cells with the rewritten spans pulled aside, and the rewritten span cells in the
+    /// descending column order that restores every wide glyph's covered column.
+    fn plan(&mut self, updates: &[(u16, u16, Cell)]) -> (Cells, Cells) {
+        if updates.is_empty() {
+            return (Vec::new(), Vec::new());
+        }
+        let old_wide = self.wide.clone();
+        let mut seeds: HashMap<u16, Vec<(u16, u16)>> = HashMap::new();
+        for (x, y, cell) in updates {
+            let (x, y) = (*x, *y);
+            if let Some(&(leader, width)) = old_wide.get(&(x, y)) {
+                let end = leader.saturating_add(width).saturating_sub(1);
+                seeds.entry(y).or_default().push((leader, end));
+            }
+            let width = cell_width(cell).max(1);
+            if width > 1 {
+                let start = x.saturating_add(1);
+                let end = x.saturating_add(width).saturating_sub(1);
+                let changes_owner = (start..=end).any(|column| {
+                    old_wide
+                        .get(&(column, y))
+                        .is_some_and(|&owner| owner != (x, width))
+                });
+                if changes_owner {
+                    seeds.entry(y).or_default().push((x, end));
+                }
+            }
+        }
+        for (x, y, cell) in updates {
+            self.put_cell(*x, *y, cell.clone());
+        }
+        if seeds.is_empty() {
+            return (updates.to_vec(), Vec::new());
+        }
+        let new_wide = self.wide.clone();
+        let mut spans: HashMap<u16, Vec<(u16, u16)>> = HashMap::new();
+        for (&(x, y), &(leader, width)) in old_wide.iter().chain(new_wide.iter()) {
+            if x == leader {
+                let end = leader.saturating_add(width).saturating_sub(1);
+                spans.entry(y).or_default().push((leader, end));
+            }
+        }
+        for row in spans.values_mut() {
+            row.sort_unstable();
+            row.dedup();
+        }
+        let mut affected: HashMap<u16, Vec<(u16, u16)>> = HashMap::new();
+        for (y, mut current) in seeds {
+            if let Some(row_spans) = spans.get(&y) {
+                loop {
+                    let before = current.len();
+                    for &(start, end) in row_spans {
+                        let overlaps = current.iter().any(|&(a, b)| start <= b && end >= a);
+                        if overlaps && !current.contains(&(start, end)) {
+                            current.push((start, end));
+                        }
+                    }
+                    if current.len() == before {
+                        break;
+                    }
+                }
+            }
+            current.sort_unstable();
+            let mut merged: Vec<(u16, u16)> = Vec::new();
+            for (start, end) in current {
+                if let Some(last) = merged.last_mut() {
+                    if start <= last.1.saturating_add(1) {
+                        last.1 = last.1.max(end);
+                        continue;
+                    }
+                }
+                merged.push((start, end));
+            }
+            affected.insert(y, merged);
+        }
+        let mut normal = Vec::new();
+        for (x, y, cell) in updates {
+            let rewritten = affected.get(y).is_some_and(|row_spans| {
+                row_spans
+                    .iter()
+                    .any(|&(start, end)| *x >= start && *x <= end)
+            });
+            if !rewritten {
+                normal.push((*x, *y, cell.clone()));
+            }
+        }
+        let mut rewritten = Vec::new();
+        let mut rows: Vec<u16> = affected.keys().copied().collect();
+        rows.sort_unstable();
+        for y in rows {
+            if let Some(row_spans) = affected.get(&y) {
+                for &(start, end) in row_spans.iter().rev() {
+                    let mut x = end;
+                    loop {
+                        let covered = new_wide.get(&(x, y)).is_some_and(|&(leader, _)| leader < x);
+                        if !covered {
+                            let cell = self
+                                .cells
+                                .get(&y)
+                                .and_then(|row| row.get(&x))
+                                .cloned()
+                                .unwrap_or_default();
+                            rewritten.push((x, y, cell));
+                        }
+                        if x == start {
+                            break;
+                        }
+                        x -= 1;
+                    }
+                }
+            }
+        }
+        (normal, rewritten)
     }
 }
 
@@ -414,10 +606,22 @@ impl<B: Backend> Backend for LinkRuns<B> {
     where
         I: Iterator<Item = (u16, u16, &'a Cell)>,
     {
-        let cells: Vec<(u16, u16, &Cell)> = content.collect();
+        let updates: Cells = content.map(|(x, y, cell)| (x, y, cell.clone())).collect();
+        let (normal, rewritten) = self.plan(&updates);
+        let cells: Vec<(u16, u16, &Cell)> =
+            normal.iter().map(|(x, y, cell)| (*x, *y, cell)).collect();
         let sent = coalesce_links(&cells);
+        if rewritten.is_empty() {
+            return self
+                .inner
+                .draw(sent.iter().map(|(x, y, cell)| (*x, *y, cell)));
+        }
+        if !sent.is_empty() {
+            self.inner
+                .draw(sent.iter().map(|(x, y, cell)| (*x, *y, cell)))?;
+        }
         self.inner
-            .draw(sent.iter().map(|(x, y, cell)| (*x, *y, cell)))
+            .draw(rewritten.iter().map(|(x, y, cell)| (*x, *y, cell)))
     }
 
     fn append_lines(&mut self, n: u16) -> Result<(), Self::Error> {
@@ -441,10 +645,14 @@ impl<B: Backend> Backend for LinkRuns<B> {
     }
 
     fn clear(&mut self) -> Result<(), Self::Error> {
+        self.cells.clear();
+        self.wide.clear();
         self.inner.clear()
     }
 
     fn clear_region(&mut self, clear_type: ClearType) -> Result<(), Self::Error> {
+        self.cells.clear();
+        self.wide.clear();
         self.inner.clear_region(clear_type)
     }
 
@@ -475,6 +683,7 @@ mod tests {
     use ratatui::style::Color;
     use ratatui::text::Span;
     use ratatui::{Terminal, TerminalOptions, Viewport};
+    use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
     use crate::style::look::Tier;
     use crate::style::sheet::SHEET;
@@ -877,6 +1086,155 @@ mod tests {
         assert!(
             !sent[last..].contains("\x1b]8;;https"),
             "an open stands after the last close"
+        );
+    }
+
+    /// Writes one row of cells into the frame, marking every covered column as the diff's skip.
+    fn paint_row(frame: &mut Frame, area: Rect, cells: &[&str]) {
+        let buffer = frame.buffer_mut();
+        for (x, symbol) in cells.iter().enumerate() {
+            let column = u16::try_from(x).expect("the row fits a u16");
+            if column >= area.width {
+                break;
+            }
+            buffer[(column, 0)].set_symbol(symbol);
+        }
+        for x in 0..area.width {
+            let symbol = buffer[(x, 0)].symbol().to_string();
+            let width = UnicodeWidthStr::width(symbol.as_str());
+            for step in 1..width {
+                let next = x.saturating_add(u16::try_from(step).unwrap_or(u16::MAX));
+                if next < area.width {
+                    buffer[(next, 0)].set_diff_option(CellDiffOption::Skip);
+                }
+            }
+        }
+    }
+
+    /// Replays a stream of terminal bytes into one row, moving a cursor on each move sequence and
+    /// advancing it by each glyph's display width.
+    fn replay_row(cols: usize, bytes: &[u8]) -> String {
+        let mut cells: Vec<Option<String>> = vec![None; cols];
+        let mut x = 0usize;
+        let chars: Vec<char> = String::from_utf8_lossy(bytes).chars().collect();
+        let mut at = 0;
+        while at < chars.len() {
+            if chars[at] == '\u{1b}' && chars.get(at + 1) == Some(&'[') {
+                let mut end = at + 2;
+                while end < chars.len() && !('\u{40}'..='\u{7e}').contains(&chars[end]) {
+                    end += 1;
+                }
+                if chars.get(end) == Some(&'H') {
+                    let params: String = chars[at + 2..end].iter().collect();
+                    let mut parts = params.split(';');
+                    let _row = parts.next();
+                    x = parts
+                        .next()
+                        .and_then(|value| value.parse::<usize>().ok())
+                        .unwrap_or(1)
+                        .saturating_sub(1);
+                }
+                at = end + 1;
+                continue;
+            }
+            if chars[at] == '\u{1b}' {
+                at += 1;
+                continue;
+            }
+            let mut end = at;
+            while end < chars.len() && chars[end] != '\u{1b}' {
+                end += 1;
+            }
+            let run: String = chars[at..end].iter().collect();
+            let mut glyphs: Vec<(String, usize)> = Vec::new();
+            for c in run.chars() {
+                let joins = match glyphs.last() {
+                    Some((last, _)) => {
+                        last.ends_with('\u{200d}') || UnicodeWidthChar::width(c) == Some(0)
+                    }
+                    None => false,
+                };
+                match glyphs.last_mut() {
+                    Some((last, width)) if joins => {
+                        last.push(c);
+                        *width = UnicodeWidthStr::width(last.as_str()).max(1);
+                    }
+                    _ => glyphs.push((
+                        c.to_string(),
+                        UnicodeWidthChar::width(c).unwrap_or(0).max(1),
+                    )),
+                }
+            }
+            for (glyph, width) in glyphs {
+                if x >= cols {
+                    break;
+                }
+                let start = x;
+                if let Some(drawing) = cells[start].clone() {
+                    for step in 1..UnicodeWidthStr::width(drawing.as_str()).max(1) {
+                        if start + step < cols {
+                            cells[start + step] = Some(" ".to_string());
+                        }
+                    }
+                }
+                if cells[start].as_deref() == Some("") && start > 0 {
+                    cells[start - 1] = Some(" ".to_string());
+                }
+                let mut last = start;
+                for step in 0..width {
+                    let column = start + step;
+                    if column >= cols {
+                        break;
+                    }
+                    cells[column] = Some(if step == 0 {
+                        glyph.clone()
+                    } else {
+                        String::new()
+                    });
+                    last = column;
+                }
+                x = last + 1;
+            }
+            at = end;
+        }
+        cells
+            .into_iter()
+            .map(|cell| cell.unwrap_or_else(|| " ".to_string()))
+            .collect()
+    }
+
+    /// A frame that puts wide glyphs on odd columns half over the previous frame's even-column
+    /// wide glyphs rewrites the affected span, so the terminal ends with the frame's cells.
+    #[test]
+    fn a_half_overlapping_wide_row_keeps_every_cell_after_a_redraw() {
+        let area = Rect::new(0, 0, 17, 1);
+        let bytes = Arc::new(Mutex::new(Vec::new()));
+        let mut terminal = Terminal::with_options(
+            LinkRuns::new(CrosstermBackend::new(Sink(Arc::clone(&bytes)))),
+            TerminalOptions {
+                viewport: Viewport::Fixed(area),
+            },
+        )
+        .expect("the test terminal opens");
+        let first = [
+            "朝", " ", "会", " ", "漢", " ", "字", " ", "あ", " ", "い", " ", "う", " ", "え", " ",
+            " ",
+        ];
+        terminal
+            .draw(|frame| paint_row(frame, area, &first))
+            .expect("the first frame draws");
+        let second = [
+            "x", "朝", " ", "会", " ", "漢", " ", "字", " ", "あ", " ", "い", " ", "う", " ", "え",
+            " ",
+        ];
+        terminal
+            .draw(|frame| paint_row(frame, area, &second))
+            .expect("the second frame draws");
+        drop(terminal);
+        let held = bytes.lock().expect("the sink lock is not poisoned");
+        assert_eq!(
+            replay_row(usize::from(area.width), &held),
+            "x朝会漢字あいうえ"
         );
     }
 }
