@@ -10,7 +10,8 @@
     "sk-doc/document-standards/004-security-policy-alignment",
     "sk-doc/document-standards/005-root-readme-section-spacing",
     "sk-doc/document-standards/006-readme-template-conformance",
-    "sk-doc/document-standards/007-changelog-spec-folder-at-bottom"
+    "sk-doc/document-standards/007-changelog-spec-folder-at-bottom",
+    "sk-doc/document-standards/008-root-readme-user-value-rewrite"
   ],
   "manual": {
     "depends_on": [],

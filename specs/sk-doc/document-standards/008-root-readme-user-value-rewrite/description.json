@@ -1,0 +1,31 @@
+{
+  "specFolder": "sk-doc/document-standards/008-root-readme-user-value-rewrite",
+  "description": "Rewrite the root README so every feature leads with its use cases and user value, in a plain marketing voice that follows the Human Voice Rules",
+  "keywords": [
+    "rewrite",
+    "root",
+    "readme",
+    "every",
+    "feature",
+    "leads",
+    "cases",
+    "user",
+    "value",
+    "plain",
+    "marketing",
+    "voice",
+    "follows",
+    "human",
+    "rules"
+  ],
+  "lastUpdated": "2026-12-19T07:41:10.982Z",
+  "specId": "008",
+  "folderSlug": "root-readme-user-value-rewrite",
+  "parentChain": [
+    "sk-doc",
+    "document-standards"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

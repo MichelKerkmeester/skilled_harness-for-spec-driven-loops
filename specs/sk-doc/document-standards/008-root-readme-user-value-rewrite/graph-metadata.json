@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-doc/document-standards/008-root-readme-user-value-rewrite",
+  "spec_folder": "sk-doc/document-standards/008-root-readme-user-value-rewrite",
+  "parent_id": "sk-doc/document-standards",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "root readme user value rewrite",
+      "rewrite the root readme so every feature leads",
+      "root readme user value rewrite plan",
+      "root readme user value rewrite tasks",
+      "root readme user value rewrite goal",
+      "008-root-readme-user-value-rewrite operator decisions",
+      "root readme user value rewrite implementation summary"
+    ],
+    "key_topics": [
+      "root",
+      "readme",
+      "user",
+      "value",
+      "rewrite",
+      "every",
+      "feature",
+      "leads",
+      "plan",
+      "tasks",
+      "goal",
+      "008-root-readme-user-value-rewrite"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/changelog/skilled/v4.2.2.0.md",
+      "barter/ai-speckit/overlays/framework/changelog/skilled-coder/v4.2.2.0.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "v4.2.2.0.md",
+        "kind": "doc",
+        "path": ".skilled/changelog/skilled/v4.2.2.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Human Voice Rules",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Status Draft",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Deep Loops",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Every",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview One",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Other",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Watch Set",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "its",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The root `README.md` is the first page a visitor reads, and most of its feature sections describe internals: confidence floors, flag interactions, state files and exit codes",
+    "created_at": "2026-12-19T07:41:10Z",
+    "last_save_at": "2026-12-19T08:11:32.107Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:d971ac1dd7c8ec70ea0a3fcd6d13b50469bcf63d329a723cb21a334c64c9ac2e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "929c9889f0feedad2dfe27f2817484cd465494fa124406ef026172ef59e04e12",
+      "plan.md": "bd91930f7b202110f8c425e95981910c71c570b55aabe42a13ae73430099920c",
+      "tasks.md": "bc7cff5efa3d81e21ab75a58987d0863df8123f8869e9e2af73b3098cfc4f32a",
+      "decision-record.md": "2a4926074338d0e1ed26228890ffded1cd10918b97afb7011e2320ec73b9ef0a",
+      "implementation-summary.md": "8c157e35319d4b750fabdbe426c29d57ceddf1e8b97986158f8da5ec31237f41"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
