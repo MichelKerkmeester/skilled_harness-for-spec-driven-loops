@@ -15,6 +15,7 @@
       "phase 14 loop finish the review redesign",
       "loop finish the review redesign plan",
       "loop finish the review redesign tasks",
+      "finish the review redesign loop goal",
       "loop finish the review redesign implementation summary"
     ],
     "key_topics": [
@@ -25,11 +26,11 @@
       "phase",
       "plan",
       "tasks",
+      "goal",
       "implementation",
       "summary",
       "yourvaluehere",
-      "broken",
-      "missing"
+      "broken"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -37,6 +38,7 @@
       "spec.md",
       "plan.md",
       "tasks.md",
+      "goal.md",
       "implementation-summary.md"
     ],
     "entities": [
@@ -56,6 +58,12 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
         "source": "derived"
       },
       {
@@ -173,36 +181,31 @@
         "source": "derived"
       },
       {
-        "name": "Implementation Summary",
+        "name": "Decisions Frozen",
         "kind": "proper_noun",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "Spec Folder",
-        "kind": "proper_noun",
-        "path": "implementation-summary.md",
+        "path": "goal.md",
         "source": "derived"
       }
     ],
     "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
     "created_at": "2026-12-19T21:41:11Z",
-    "last_save_at": "2026-12-19T21:41:12.966Z",
+    "last_save_at": "2026-12-19T21:56:18.968Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
+      "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6c0c7e324310d4ad1b8482247e3c452b74d6497be8afb89f14c475a088f85c06",
+    "source_fingerprint": "sha256:8673dd3a2f71ad98a81da54aa133dd469fb89de40e41dbb2f3aa19f60cc595d2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "cc06aafa4e16b12ec61e944d7a48572bea8d0f68d64f114ca254a1a9f143e325",
       "plan.md": "cc19396a5baf802962893d9cd86d0a8319bc36fe98d5211a9415312ad4d4d1bf",
       "tasks.md": "517eca611cf5d13865183079abefaa26b90410181a7a4e0960ab4b7508524307",
-      "implementation-summary.md": "96e27104afeb362b8d4f584806425a7d84d0c53169ab2f50aa3f14d8a87ac4bd"
+      "implementation-summary.md": "69ba4e0ff2734155867769028d01d61b58102f0212a3f36a7d12313823872f24"
     },
     "last_active_child_id": null,
     "last_active_at": null
