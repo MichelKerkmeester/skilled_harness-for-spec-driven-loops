@@ -157,7 +157,13 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     let split = split_in(b.body, state, look.titles_rows());
     // The frame lays the rule under the header line across the whole width before the panes,
     // which set their titles on it, wherever the main pane keeps a row for its own rule.
-    let kept = crate::layout::palette::pane(state, overlay::split(split.main, state).0);
+    // The health sheet covers the whole pane and draws its own rule, so the frame's rule is
+    // judged by the pane under it; otherwise the column beside the sheet would lose its rule.
+    let under = overlay::split(split.main, state).0;
+    let kept = match state.health.is_some() {
+        true => under,
+        false => crate::layout::palette::pane(state, under),
+    };
     if look.titles_rows() {
         // A titled frame keeps the rule under the header line on a row of its own, above every
         // pane's title row.

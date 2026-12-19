@@ -2,8 +2,9 @@
 // MODULE: Health Page
 // ───────────────────────────────────────────────────────────────────
 
-//! The health page: the rule it docks under, its title, and a block for each bot that needs a look,
-//! a line for each listener that is down or its calm line, paged through the state's own scroll.
+//! The health page: the sheet that covers the main pane under its rule, its title, and a block for
+//! each bot that needs a look, a line for each listener that is down or its calm line, paged
+//! through the state's own scroll.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -71,7 +72,8 @@ pub fn row_line(row: &HealthRow, look: &Look) -> Line<'static> {
     }
 }
 
-/// Draws the health page at the bottom of the main pane, as tall as its title and rows.
+/// Draws the health sheet over the whole of the main pane: its rule on the first row, its title
+/// under that and its rows under the title, the rows left over blank on the raised surface.
 pub fn draw_health(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
     let placed = health(state, body);
     let rect = placed.panel;

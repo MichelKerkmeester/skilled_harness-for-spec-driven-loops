@@ -2,14 +2,15 @@
 // MODULE: Timeline Records
 // ───────────────────────────────────────────────────────────────────
 
-//! A run's detail opened from the page's runs, and the page's expired questions folded into one
-//! group, each drawn whole at the three sizes the layout must hold.
+//! A run's detail opened from the page's runs, the health and settings sheets over the page, and
+//! the page's expired questions folded into one group, each drawn whole at the sizes the layout
+//! must hold.
 
 use bots_tui::ids::{BotId, ItemId};
 use bots_tui::keys::Key;
 use bots_tui::model::{
     ItemEntry, ItemState, KeptTree, RunDelivery, RunDetail, RunEntry, RunExit, SinceApproval,
-    TimelineEntry, TimelinePayload,
+    StatusLastRun, StatusRow, TimelineEntry, TimelinePayload, Transcript,
 };
 use bots_tui::state::{Effect, Msg, Payload, Read, State};
 use bots_tui::update::update;
@@ -565,6 +566,79 @@ fn run_detail_draws_the_success_line_since_approval() {
             "{cols}x{rows}: the sheet never drew the success line:\n{seen}"
         );
         assert!(!seen.contains('…'), "{cols}x{rows}: a row was cut:\n{seen}");
+    }
+}
+
+/// The health and the settings sheets take the page's full height: on a tall frame whose page
+/// centres the welcome block, no row of the frame draws the block's words while either sheet is
+/// open, where a sheet docked to its content leaves the block on show above it.
+#[test]
+fn health_and_settings_sheets_cover_the_welcome_block() {
+    let (cols, rows) = (120, 40);
+    let mut state = opened(base(cols, rows));
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    // Two bots in the status read, `hello` with a failed last run an hour ago, so the welcome
+    // block draws its ready count and its last-run line.
+    state.status.rows.rows = vec![
+        StatusRow {
+            kind: "bot".to_string(),
+            bot_id: "hello".to_string(),
+            state: "ok".to_string(),
+            last_run: Some(StatusLastRun {
+                dispatched_at: Some("2026-11-25T20:14:04.000Z".to_string()),
+                exit_reason: Some("Upload timed out".to_string()),
+                exit_class: Some("environment".to_string()),
+                ..StatusLastRun::default()
+            }),
+            ..StatusRow::default()
+        },
+        StatusRow {
+            kind: "bot".to_string(),
+            bot_id: "digest".to_string(),
+            state: "ok".to_string(),
+            ..StatusRow::default()
+        },
+    ];
+    // An empty conversation lands, so the page centres the welcome block.
+    land(
+        &mut state,
+        Payload::Chat(Transcript {
+            version: 1,
+            conversation_id: "hello".to_string(),
+            messages: Vec::new(),
+        }),
+    );
+    let frame = draw_frame(&state, cols, rows, Options::default());
+    for words in ["bots ready", "Last run"] {
+        assert!(
+            frame.iter().any(|row| row.contains(words)),
+            "the fixture draws no {words:?} row:\n{}",
+            frame.join("\n")
+        );
+    }
+    // The health sheet, opened with its own key.
+    press(&mut state, Key::Alt('s'));
+    assert!(state.health.is_some(), "Alt+S opened no sheet");
+    let frame = draw_frame(&state, cols, rows, Options::default());
+    for row in &frame {
+        assert!(
+            !row.contains("bots ready") && !row.contains("Last run"),
+            "the health sheet left the welcome block on show: {row:?}"
+        );
+    }
+    press(&mut state, Key::Esc);
+    assert!(state.health.is_none(), "Esc left the health sheet open");
+    // The settings sheet, opened from its menu entry.
+    type_in_menu(&mut state, "settings");
+    press(&mut state, Key::Enter);
+    let open = state.health.as_ref().expect("settings opens the sheet");
+    assert!(open.settings, "the menu entry opened no settings sheet");
+    let frame = draw_frame(&state, cols, rows, Options::default());
+    for row in &frame {
+        assert!(
+            !row.contains("bots ready") && !row.contains("Last run"),
+            "the settings sheet left the welcome block on show: {row:?}"
+        );
     }
 }
 
