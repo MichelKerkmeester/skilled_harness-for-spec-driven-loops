@@ -1,0 +1,24 @@
+{
+  "level": "2",
+  "specFolder": "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/002-bots-runtime-fixes",
+  "description": "Phase 2: bots-runtime-fixes",
+  "keywords": [
+    "phase",
+    "bots-runtime-fixes"
+  ],
+  "lastUpdated": "2026-12-19T06:27:02.426Z",
+  "specId": "002",
+  "folderSlug": "bots-runtime-fixes",
+  "parentChain": [
+    "system-deep-loop",
+    "review-lineage",
+    "006-cross-phase-deep-review",
+    "004-remediation"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "19-12-26_06-49__planned-child-002-bots-runtime-fixes-the-operator.md",
+    "19-12-26_07-07__child-002-bots-runtime-fixes-plan-tasks-and.md",
+    "19-12-26_07-27__child-002-docs-closed-out-with-file-line-evidence.md"
+  ]
+}

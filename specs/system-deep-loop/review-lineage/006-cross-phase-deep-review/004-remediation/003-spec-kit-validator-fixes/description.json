@@ -1,0 +1,20 @@
+{
+  "specFolder": "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/003-spec-kit-validator-fixes",
+  "description": "Phase 3: spec-kit-validator-fixes",
+  "keywords": [
+    "phase",
+    "spec-kit-validator-fixes"
+  ],
+  "lastUpdated": "2026-12-19T04:29:19.998Z",
+  "specId": "003",
+  "folderSlug": "spec-kit-validator-fixes",
+  "parentChain": [
+    "system-deep-loop",
+    "review-lineage",
+    "006-cross-phase-deep-review",
+    "004-remediation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -156,8 +156,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | Pooled Vibe route for the workers | No worker can run if both accounts are spent | Fall back to inline implementation and record the deviation |
-| Risk | The hash-chain check rejects frames the real writer produces | High: every fan-out lane would lose its admission backing | The existing fan-out admission suite writes frames through the real gateway, so it fails if the check disagrees with the writer |
+| Dependency | DeepSeek route through the quota failover helper for the workers | No worker can run if every account is spent or a pool fails its check | Fall back to inline implementation and record the deviation |
+| Risk | The hash-chain check rejects frames the real writer produces | High: every fan-out lane would lose its admission backing | The admission suite writes hand-built chained frames, so it cannot catch a disagreement with the real writer. A scan of all 765 non-quarantine lineage ledgers under `specs/` found the new reader accepts every frame the HEAD reader accepts |
 | Risk | REQ-002 fails callers that pass no `--output-dir` | Med | With no `--output-dir` the export cannot be read, so the exit status stands and a warning is printed |
 <!-- /ANCHOR:risks -->
 

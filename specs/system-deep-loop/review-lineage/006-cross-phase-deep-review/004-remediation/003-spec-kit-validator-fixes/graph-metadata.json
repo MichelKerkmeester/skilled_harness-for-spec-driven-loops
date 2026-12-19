@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/003-spec-kit-validator-fixes",
+  "spec_folder": "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/003-spec-kit-validator-fixes",
+  "parent_id": "system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "spec kit validator fixes",
+      "phase 3 spec kit validator fixes",
+      "env reference drift guard shell",
+      "unquoted touched-files list",
+      "spec kit validator fixes plan",
+      "spec kit validator fixes tasks",
+      "spec kit validator fixes acceptance criteria",
+      "spec kit validator fixes implementation summary"
+    ],
+    "key_topics": [
+      "spec",
+      "kit",
+      "validator",
+      "phase",
+      "env",
+      "reference",
+      "drift",
+      "guard",
+      "shell",
+      "unquoted",
+      "touched-files",
+      "list"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+      ".skilled/skills/system-spec-kit/runtime/tests/env-reference-drift.vitest.ts",
+      ".skilled/skills/system-spec-kit/runtime/cli/spec/parallel-task-overlap.mjs",
+      ".skilled/skills/system-spec-kit/runtime/tests/parallel-task-overlap.vitest.ts",
+      "cli/validation/evidence-state-fingerprint.ts",
+      "tests/env-reference-drift.vitest.ts",
+      "cli/spec/parallel-task-overlap.mjs",
+      "cli/spec/validate.sh",
+      "cli/spec/create.sh",
+      "cli/rules/check-phase-map-status-drift.sh",
+      "cli/lib/parse-bool-flag.sh",
+      "cli/rules/check-canonical-save-shared.cjs"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "ENV-REFERENCE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        "source": "derived"
+      },
+      {
+        "name": "env-reference-drift.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-spec-kit/runtime/tests/env-reference-drift.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "parallel-task-overlap.mjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/spec/parallel-task-overlap.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "parallel-task-overlap.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-spec-kit/runtime/tests/parallel-task-overlap.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "evidence-state-fingerprint.ts",
+        "kind": "code",
+        "path": "cli/validation/evidence-state-fingerprint.ts",
+        "source": "derived"
+      },
+      {
+        "name": "validate.sh",
+        "kind": "script",
+        "path": "cli/spec/validate.sh",
+        "source": "derived"
+      },
+      {
+        "name": "create.sh",
+        "kind": "script",
+        "path": "cli/spec/create.sh",
+        "source": "derived"
+      },
+      {
+        "name": "check-phase-map-status-drift.sh",
+        "kind": "script",
+        "path": "cli/rules/check-phase-map-status-drift.sh",
+        "source": "derived"
+      },
+      {
+        "name": "parse-bool-flag.sh",
+        "kind": "script",
+        "path": "cli/lib/parse-bool-flag.sh",
+        "source": "derived"
+      },
+      {
+        "name": "check-canonical-save-shared.cjs",
+        "kind": "file",
+        "path": "cli/rules/check-canonical-save-shared.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`SPECKITEVIDENCESTATEFINGERPRINT` is read by `cli/validation/evidence-state-fingerprint.ts` but has no row in `ENV-REFERENCE.md`, so the drift guard fails on HEAD",
+    "created_at": "2026-12-19T04:29:19Z",
+    "last_save_at": "2026-12-19T06:48:51.285Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:64f237c387f6adba3680079c53c11c7804809feea91c2e86dacd7073f5a8c3ad",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8843bc1583e4ca2b2dbd987416fae0ace52e6d6bce98dbb52ff99dcb02337c3b",
+      "plan.md": "cf26743c819ba423447bae96f09b3c69c8251cfc09dd3d467549e04c3085dc15",
+      "tasks.md": "4de313b50ad67d77997676073e948a5ecc09118b508628435a5b2f7dd8874289",
+      "implementation-summary.md": "838aa0564c2695f49359858879786f9dced133b0a0c5db304c2d63575bc94ac5"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

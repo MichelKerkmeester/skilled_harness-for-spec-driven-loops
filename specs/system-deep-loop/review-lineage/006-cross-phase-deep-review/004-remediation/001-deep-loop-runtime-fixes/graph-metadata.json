@@ -35,7 +35,7 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -199,7 +199,7 @@
     ],
     "causal_summary": "A pooled Vibe fan-out lineage copies the pool's access and refresh token into `<lineage>/vibe-home/` and never removes it, so a live sign-in stays inside the cloud-synced checkout after the run",
     "created_at": "2026-12-19T04:29:17Z",
-    "last_save_at": "2026-12-19T05:31:36.320Z",
+    "last_save_at": "2026-12-19T06:48:18.394Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,12 +210,12 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7be5b00caf4d1be1bdf8e6afae846076a89782f6f89bace5342c4af282afa1aa",
+    "source_fingerprint": "sha256:50a11c8aa7c8db98c4815dd64cc728c9e039948252049efce6ab5003d4564f02",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "32b985dd25152f9d0fba5ec7fbc75d41bb3bf5f886a4bdf09992e85c8de1dc4a",
-      "plan.md": "8d308e2dbd4723abde96f33cc0cf05572838113827f849121b67d4905af2aa7e",
-      "tasks.md": "df1113724d8f7ec1d19e5a5df042d185276d322b2b55764c1a38c01330a46b27",
+      "spec.md": "df011ef838f9c8017337078afc10453e37d3b7fd6d7d2819bfbd449ae27c9b2d",
+      "plan.md": "3db143fed62db890a000c3c482519969e364d86eb176c0c25b19d1ba0fc15dc7",
+      "tasks.md": "35332907fcdb4779e2e0683c60454503a7f98e28ad409b4dfc96b701efb25fd2",
       "decision-record.md": "d39fa789decb8585a141db24da71438099192b589672792cfd93ca46e6389152",
       "implementation-summary.md": "1567cd60781434337639c44713f9f51e122bc5826304d793aac84d5a943369f3"
     },

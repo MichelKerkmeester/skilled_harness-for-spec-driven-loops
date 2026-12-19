@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 1: deep-loop-runtime-fixes"
-description: "Seven small fixes in the deep-loop runtime scripts, each written by a pooled mistral-5-flash worker and proven by a vitest case that fails before the fix."
+description: "Seven small fixes in the deep-loop runtime scripts, each written by a DeepSeek Flash max worker through the quota failover helper and proven by a vitest case that fails before the fix."
 trigger_phrases:
   - "deep loop runtime fixes plan"
 importance_tier: "important"
@@ -25,7 +25,7 @@ contextType: "implementation"
 | **Testing** | vitest, run from `.skilled/skills/system-deep-loop/runtime` |
 
 ### Overview
-The plan changes five runtime scripts under `.skilled/skills/system-deep-loop/runtime/scripts/`. Each fix is one brief to a pooled mistral-5-flash worker, and the orchestrator confirms each one with its vitest case and a revert check. The six deep-loop suites close the phase.
+The plan changes five runtime scripts under `.skilled/skills/system-deep-loop/runtime/scripts/`. Each fix is one brief to a DeepSeek Flash max worker through the quota failover helper, and the orchestrator confirms each one with its vitest case and a revert check. The six deep-loop suites close the phase.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -92,7 +92,7 @@ Setup records the 318-test baseline. Implementation lands the seven fixes with o
 | Test Type | Scope | Tools |
 |-----------|-------|-------|
 | Unit | One case per REQ-001 to REQ-007 | vitest |
-| Integration | The six deep-loop suites, fan-out admission with real gateway frames | vitest |
+| Integration | The six deep-loop suites, fan-out admission over hand-built chained frames, and a scan of every real lineage ledger under `specs/` | vitest, node |
 | Manual | Revert each fix and rerun its case to see it fail | git stash of one hunk, vitest |
 <!-- /ANCHOR:testing -->
 
