@@ -1,0 +1,17 @@
+Reviewed `goal.md`, `loop.md`, all seven protected verify scripts, the target frames, and the recorded golden frames.
+
+ITEM fix-pty-flake independent=yes covers=yes fails_on_wrong=yes
+ITEM fix-bots-column independent=yes covers=yes fails_on_wrong=yes
+ITEM fix-date-forms independent=yes covers=yes fails_on_wrong=yes
+ITEM fix-transcript-chrome independent=yes covers=no fails_on_wrong=no
+ITEM fix-run-detail-fullscreen independent=yes covers=no fails_on_wrong=no
+ITEM fix-preview-delivery independent=yes covers=yes fails_on_wrong=yes
+ITEM fix-done-tab-glyph independent=yes covers=yes fails_on_wrong=yes
+ITEM fix-panel-order independent=yes covers=yes fails_on_wrong=yes
+ITEM code-review independent=yes covers=yes fails_on_wrong=yes
+ITEM diff-list independent=yes covers=no fails_on_wrong=no
+ITEM retake independent=yes covers=yes fails_on_wrong=yes
+ITEM closeout independent=yes covers=yes fails_on_wrong=yes
+FLAW fix-transcript-chrome: it checks only that "Today" appears somewhere, not that the page opens with the divider, and it checks the turn bullet only in mockup 1, so mockup 2's `● ` bullet or a misplaced divider still passes.
+FLAW fix-run-detail-fullscreen: it checks only the `Since approval   2 of 3 runs done` string and not the other run record facts (ID, Duration, Cost), so a frame missing them still passes.
+FLAW diff-list: it only checks that each mockup heading exists and contains at least one bullet, not that every remaining difference is listed, so an incomplete or placeholder list still passes.

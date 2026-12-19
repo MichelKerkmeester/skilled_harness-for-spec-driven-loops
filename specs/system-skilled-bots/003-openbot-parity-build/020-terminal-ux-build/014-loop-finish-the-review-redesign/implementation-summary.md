@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "scaffold/014-loop-finish-the-review-redesign"
+    packet_pointer: "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign"
     last_updated_at: "2026-12-19T21:41:12Z"
     last_updated_by: "template-author"
     recent_action: "Initialize continuity block"

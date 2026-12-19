@@ -30,6 +30,24 @@ const barColumn = (n, text) => {
   return l === undefined ? -1 : Array.from(l).indexOf('│');
 };
 
+// The page column text of a frame row: everything right of the first panel separator.
+const pageText = (l) => {
+  const chars = Array.from(l);
+  const at = chars.findIndex((c) => c === '│' || c === '┼');
+  return at < 0 ? '' : chars.slice(at + 1).join('').trim();
+};
+// The first non-blank page row below the schedule line.
+const firstPageRowAfterSchedule = (n) => {
+  const f = frame(n);
+  const s = f.findIndex((l) => l.includes('Schedule '));
+  if (s < 0) return '';
+  for (const l of f.slice(s + 1)) {
+    const t = pageText(l);
+    if (t && !/^─+$/.test(t)) return t;
+  }
+  return '';
+};
+
 const cases = {
   'bots-column': [
     ['mockup 1 bots column separator sits at column 30', () => barColumn(1, 'BOTS  4') === 30],
@@ -43,15 +61,17 @@ const cases = {
   'transcript-chrome': [
     ['mockup 1 has no per-turn meta lines', () => !has(1, 'ada → archive') && !has(1, 'archive · now')],
     ['mockup 1 has no scroll marker row', () => !has(1, 'lines above')],
-    ['mockup 1 opens the page with the Today divider and PgUp', () => has(1, 'Today') && has(1, 'PgUp')],
-    ['mockup 1 draws no turn bullet', () => !has(1, '● ')],
-    ['mockup 2 shows the 09:12 You turn under Today', () => has(2, '09:12  You') && has(2, 'Today')],
+    ['mockup 1 page opens with the Today divider carrying PgUp and the earlier count', () => /^Today\b.*PgUp\s+\d+ earlier$/.test(firstPageRowAfterSchedule(1))],
+    ['mockup 1 and 2 draw no turn bullet', () => !has(1, '● ') && !has(2, '● ')],
+    ['mockup 2 page opens with the Today divider', () => /^Today\b/.test(firstPageRowAfterSchedule(2))],
+    ['mockup 2 shows the 09:12 You turn below Today', () => row(2, '09:12  You') > row(2, 'Today') && row(2, 'Today') >= 0],
     ['mockup 2 has no meta line or scroll marker', () => !has(2, 'hello · 1m ago') && !has(2, 'lines above')],
   ],
   'run-detail-fullscreen': [
     ['mockup 4 first row is the RUN DETAIL title', () => frame(4)[0].trimStart().startsWith('RUN DETAIL')],
     ['mockup 4 draws no bots panel', () => !has(4, 'NEEDS YOU') && !has(4, 'FAILED  1') && !has(4, 'DONE  ')],
-    ['mockup 4 keeps all three run record facts', () => has(4, 'Since approval   2 of 3 runs done')],
+    ['mockup 4 keeps the run id', () => has(4, 'ID         20261124T205000Z-aa11bb22')],
+    ['mockup 4 keeps all three run record facts on one row', () => frame(4).some((l) => /Duration\s+4\.2 min\s+Cost\s+\$0\.0123\s+Since approval\s+2 of 3 runs done/.test(l))],
   ],
   'preview-delivery': [
     ['mockup 3 draws the Delivery heading', () => frame(3).some((l) => /│\s+Delivery\s*$/.test(l))],
