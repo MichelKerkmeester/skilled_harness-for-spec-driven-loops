@@ -299,7 +299,7 @@ fn answer_line(
     // The page bands the whole row under a line that carries the selection fill, so on the
     // selected row the border takes the terminal's own ground back and the band stays inside it.
     let border = if selected {
-        border.bg(ratatui::style::Color::Reset)
+        border.patch(look.ground_style())
     } else {
         border
     };
@@ -534,12 +534,7 @@ mod tests {
         let edges = [drawn[4].spans.first(), drawn[4].spans.last()];
         for edge in edges.into_iter().flatten() {
             assert!(edge.content.contains('│'), "{:?}", drawn[4]);
-            assert_eq!(
-                edge.style.bg,
-                Some(ratatui::style::Color::Reset),
-                "{:?}",
-                drawn[4]
-            );
+            assert_eq!(edge.style.bg, look.ground_style().bg, "{:?}", drawn[4]);
         }
 
         let resting = on_card(&item, Phase::Idle, false);

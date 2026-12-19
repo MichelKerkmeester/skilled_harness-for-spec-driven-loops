@@ -976,6 +976,12 @@ impl Look {
         }
     }
 
+    /// The style that gives cells the terminal's own ground back, for a part drawn over a band it
+    /// must not sit on, such as a box's border on a banded row.
+    pub fn ground_style(&self) -> Style {
+        Style::new().bg(Color::Reset)
+    }
+
     /// The style for one role.
     ///
     /// The picker names the field, `|roles| roles.row`, so no lookup by string exists and a
