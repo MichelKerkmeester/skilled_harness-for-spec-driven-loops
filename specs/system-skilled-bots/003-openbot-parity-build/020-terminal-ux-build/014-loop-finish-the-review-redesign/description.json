@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign",
+  "description": "Phase 14: loop-finish-the-review-redesign",
+  "keywords": [
+    "phase",
+    "loop-finish-the-review-redesign"
+  ],
+  "lastUpdated": "2026-12-19T21:41:12.228Z",
+  "specId": "014",
+  "folderSlug": "loop-finish-the-review-redesign",
+  "parentChain": [
+    "system-skilled-bots",
+    "003-openbot-parity-build",
+    "020-terminal-ux-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

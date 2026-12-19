@@ -180,6 +180,7 @@ Rows before 020.012 name the crate at `.skilled/crates/bots-tui/`, where it live
 | 11 | `011-desktop-grade-look/` | Research, design and build of a look that reads like a dedicated desktop app, like the context repos' apps and Warp, while it stays a terminal app: one `/deep:research` run of 12 DeepSeek flash max iterations through `cli-pi`, a Fable 5.2 medium synthesis peer-reviewed by Opus medium, a design the operator approves and a build. The research and design write only its own folder, and its build is the crate unit after 020.010 cut 2 (Q108) | Complete |
 | 12 | `012-crate-move/` | The move of the `bots-tui` crate from `.skilled/crates/bots-tui/` to `.skilled/skills/system-skilled-bots/runtime/bots-tui/` as one rename commit, then every live path, the skill tools' ignores for the crate's `target/` and the open units' commands. It changes no drawn cell and no key, and it is the crate unit after 020.011 (Q109, Q134) | Complete |
 | 13 | `013-review-redesign-build/` | The build of the operator-approved review of the bots terminal screen: an explicit pick and review line before a question card sends, one focus treatment and a mode chip with ranked footer keys, a failure state for a failed read, stable two-line rows, a next-question cue, timeline backfill, outcome-first diagnostic sheets and date-style distant deadlines, all in the current palette and glyphs. It is the crate unit after 020.012 | Pending |
+| 14 | 014-loop-finish-the-review-redesign/ | [Phase 14 scope] | Pending |
 
 ### Phase Transition Rules
 
@@ -233,6 +234,7 @@ A file two or more children write, or that 019.003 and a 020 child could both wr
 | 007-composer-extras | 010-ui-architecture, cut 2 | No Unmet row and merged into `system-skilled-bots` (crate order, Q085) | `rg -c '\| Unmet \|' specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/007-composer-extras/acceptance-criteria.md` prints nothing |
 | 011-desktop-grade-look | 012-crate-move | No Unmet row and merged into `system-skilled-bots` (crate order, Q134) | `rg -c '\| Unmet \|' specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/011-desktop-grade-look/acceptance-criteria.md` prints nothing |
 | 012-crate-move | 013-review-redesign-build | No Unmet row and merged into `system-skilled-bots` (crate order) | `rg -c '\| Unmet \|' specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/012-crate-move/acceptance-criteria.md` prints nothing |
+| 013-review-redesign-build | 014-loop-finish-the-review-redesign | [Criteria TBD] | [Verification TBD] |
 
 ### Playbook gaps
 
