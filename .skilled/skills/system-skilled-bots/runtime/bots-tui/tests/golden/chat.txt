@@ -9782,15 +9782,10 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    ✗ nightly-report   4m ago │   ✗ run failed · git push rejected · r retry · a ask why                     1d ago
       Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │   ✗ run failed · git push rejected · r retry · a ask why                     1d ago
-                              │
                               │   ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ Today ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-                              │
+   ▸ Done 1                   │
                               │   ❯ what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
@@ -9799,12 +9794,17 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                               │
                               │   ◐ run working                                                              4m ago
                               │
-                              │   ? hello asks · Decision                                            Expires in 23h
-                              │     Ship the release?
-                              │     ❯ 1. Approve once
-                              │       2. Deny
-                              │       3. Type an answer…
-                              │     armed: Approve once · Enter sends it · Esc takes it back
+                              │   ┌─ DECISION  1 of 2 ──────────────────────────────────────────────────────────────┐
+                              │   │ hello asks                                                       Expires in 23h │
+                              │   │ Ship the release?                                                               │
+                              │   │                                                                                 │
+                              │   │ ❯ 1  Approve once                                                               │
+                              │   │   2  Deny                                                                       │
+                              │   │   3  Type an answer                                                             │
+                              │   │                                                                                 │
+                              │   │ REVIEW   Approve once for hello. Nothing sent yet.                              │
+                              │   │ Enter    Send approval once                                Esc    Change answer │
+                              │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
@@ -9836,57 +9836,75 @@ style 7:30-30 fg=DarkGray bg=Reset mod=DIM
 style 8:4-4 fg=Red bg=Reset mod=NONE
 style 8:20-28 fg=DarkGray bg=Reset mod=NONE
 style 8:30-30 fg=DarkGray bg=Reset mod=DIM
+style 8:34-34 fg=Red bg=Reset mod=NONE
+style 8:36-65 fg=Red bg=Reset mod=NONE
+style 8:66-68 fg=DarkGray bg=Reset mod=NONE
+style 8:70-78 fg=DarkGray bg=Reset mod=NONE
+style 8:80-87 fg=DarkGray bg=Reset mod=NONE
+style 8:109-114 fg=DarkGray bg=Reset mod=NONE
 style 9:6-11 fg=Red bg=Reset mod=NONE
 style 9:12-28 fg=DarkGray bg=Reset mod=NONE
 style 9:30-30 fg=DarkGray bg=Reset mod=DIM
 style 10:30-30 fg=DarkGray bg=Reset mod=DIM
+style 10:34-70 fg=DarkGray bg=Reset mod=DIM
+style 10:71-77 fg=DarkGray bg=Reset mod=NONE
+style 10:78-114 fg=DarkGray bg=Reset mod=DIM
 style 11:9-10 fg=DarkGray bg=Reset mod=NONE
 style 11:30-30 fg=DarkGray bg=Reset mod=DIM
 style 12:30-30 fg=DarkGray bg=Reset mod=DIM
+style 12:34-35 fg=Reset bg=Reset mod=DIM
 style 13:30-30 fg=DarkGray bg=Reset mod=DIM
-style 13:34-34 fg=Red bg=Reset mod=NONE
-style 13:36-65 fg=Red bg=Reset mod=NONE
-style 13:66-68 fg=DarkGray bg=Reset mod=NONE
-style 13:70-78 fg=DarkGray bg=Reset mod=NONE
-style 13:80-87 fg=DarkGray bg=Reset mod=NONE
-style 13:109-114 fg=DarkGray bg=Reset mod=NONE
+style 13:34-56 fg=Reset bg=Reset mod=DIM
 style 14:30-30 fg=DarkGray bg=Reset mod=DIM
 style 15:30-30 fg=DarkGray bg=Reset mod=DIM
-style 15:34-70 fg=DarkGray bg=Reset mod=DIM
-style 15:71-77 fg=DarkGray bg=Reset mod=NONE
-style 15:78-114 fg=DarkGray bg=Reset mod=DIM
 style 16:30-30 fg=DarkGray bg=Reset mod=DIM
+style 16:34-50 fg=Reset bg=Reset mod=DIM
 style 17:30-30 fg=DarkGray bg=Reset mod=DIM
-style 17:34-35 fg=Reset bg=Reset mod=DIM
 style 18:30-30 fg=DarkGray bg=Reset mod=DIM
-style 18:34-56 fg=Reset bg=Reset mod=DIM
+style 18:34-34 fg=Yellow bg=Reset mod=NONE
+style 18:109-114 fg=DarkGray bg=Reset mod=NONE
 style 19:30-30 fg=DarkGray bg=Reset mod=DIM
 style 20:30-30 fg=DarkGray bg=Reset mod=DIM
+style 20:34-116 fg=Red bg=Reset mod=BOLD
 style 21:30-30 fg=DarkGray bg=Reset mod=DIM
-style 21:34-50 fg=Reset bg=Reset mod=DIM
+style 21:34-35 fg=Red bg=Reset mod=BOLD
+style 21:36-45 fg=Reset bg=Reset mod=DIM
+style 21:101-114 fg=DarkGray bg=Reset mod=NONE
+style 21:115-116 fg=Red bg=Reset mod=BOLD
 style 22:30-30 fg=DarkGray bg=Reset mod=DIM
+style 22:34-35 fg=Red bg=Reset mod=BOLD
+style 22:36-52 fg=Reset bg=Reset mod=BOLD
+style 22:115-116 fg=Red bg=Reset mod=BOLD
 style 23:30-30 fg=DarkGray bg=Reset mod=DIM
-style 23:34-34 fg=Yellow bg=Reset mod=NONE
-style 23:109-114 fg=DarkGray bg=Reset mod=NONE
+style 23:34-35 fg=Red bg=Reset mod=BOLD
+style 23:115-116 fg=Red bg=Reset mod=BOLD
 style 24:30-30 fg=DarkGray bg=Reset mod=DIM
+style 24:34-35 fg=Red bg=Reset mod=BOLD
+style 24:36-114 fg=Reset bg=Reset mod=BOLD
+style 24:115-116 fg=Red bg=Reset mod=BOLD
 style 25:30-30 fg=DarkGray bg=Reset mod=DIM
-style 25:34-34 fg=Red bg=Reset mod=BOLD
-style 25:36-45 fg=Reset bg=Reset mod=BOLD
-style 25:46-48 fg=DarkGray bg=Reset mod=NONE
-style 25:49-56 fg=Red bg=Reset mod=BOLD
-style 25:101-114 fg=DarkGray bg=Reset mod=NONE
+style 25:34-35 fg=Red bg=Reset mod=BOLD
+style 25:38-44 fg=Reset bg=Reset mod=DIM
+style 25:115-116 fg=Red bg=Reset mod=BOLD
 style 26:30-30 fg=DarkGray bg=Reset mod=DIM
-style 26:36-52 fg=Reset bg=Reset mod=BOLD
+style 26:34-35 fg=Red bg=Reset mod=BOLD
+style 26:38-54 fg=Reset bg=Reset mod=DIM
+style 26:115-116 fg=Red bg=Reset mod=BOLD
 style 27:30-30 fg=DarkGray bg=Reset mod=DIM
-style 27:36-37 fg=Red bg=Reset mod=BOLD
-style 27:38-40 fg=Reset bg=Reset mod=DIM
-style 27:41-52 fg=Reset bg=Reset mod=BOLD
+style 27:34-35 fg=Red bg=Reset mod=BOLD
+style 27:115-116 fg=Red bg=Reset mod=BOLD
 style 28:30-30 fg=DarkGray bg=Reset mod=DIM
-style 28:38-40 fg=Reset bg=Reset mod=DIM
+style 28:34-41 fg=Red bg=Reset mod=BOLD
+style 28:115-116 fg=Red bg=Reset mod=BOLD
 style 29:30-30 fg=DarkGray bg=Reset mod=DIM
-style 29:38-40 fg=Reset bg=Reset mod=DIM
+style 29:34-35 fg=Red bg=Reset mod=BOLD
+style 29:36-40 fg=Reset bg=Reset mod=BOLD
+style 29:41-94 fg=Reset bg=Reset mod=DIM
+style 29:95-97 fg=Reset bg=Reset mod=BOLD
+style 29:98-114 fg=Reset bg=Reset mod=DIM
+style 29:115-116 fg=Red bg=Reset mod=BOLD
 style 30:30-30 fg=DarkGray bg=Reset mod=DIM
-style 30:36-91 fg=Reset bg=Reset mod=BOLD
+style 30:34-116 fg=Red bg=Reset mod=BOLD
 style 31:30-30 fg=DarkGray bg=Reset mod=DIM
 style 32:30-30 fg=DarkGray bg=Reset mod=DIM
 style 32:34-116 fg=DarkGray bg=Reset mod=DIM
@@ -9921,21 +9939,21 @@ style 35:112-116 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
     ? hello       2m ago │   ↻ every day at 09:00 · next run in 11h
-    ? digest      9m ago │     ↑ 6 lines above · PgUp · what changed on main…
+    ? digest      9m ago │     ↑ 10 lines above · PgUp · what changed on mai…
       Needs you · Which… │
-                         │   ● Three merges: the lint fix, the changelog and
-   Failed 1              │     the CI cache bump.
-    ✗ nightly-report 4m… │     hello · 10m ago
-      Failed · error · … │
                          │   ◐ run working                           4m ago
-   ▸ Done 1              │
-                         │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │     ❯ 1. Approve once
-                         │       2. Deny
-                         │       3. Type an answer…
-                         │     armed: Approve once · Enter sends it · Esc
-                         │     takes it back
+   Failed 1              │
+    ✗ nightly-report 4m… │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+      Failed · error · … │   │ hello asks                    Expires in 23h │
+                         │   │ Ship the release?                            │
+   ▸ Done 1              │   │                                              │
+                         │   │ ❯ 1  Approve once                            │
+                         │   │   2  Deny                                    │
+                         │   │   3  Type an answer                          │
+                         │   │                                              │
+                         │   │ REVIEW   Approve once for hello. Nothing se… │
+                         │   │ Enter Send approval once   Esc Change answer │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -9954,45 +9972,61 @@ style 3:29-29 fg=DarkGray bg=Reset mod=NONE
 style 4:4-4 fg=Red bg=Reset mod=BOLD
 style 4:12-23 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:56-76 fg=DarkGray bg=Reset mod=NONE
+style 4:57-76 fg=DarkGray bg=Reset mod=NONE
 style 5:6-14 fg=Red bg=Reset mod=BOLD
 style 5:15-23 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
+style 6:29-29 fg=Yellow bg=Reset mod=NONE
+style 6:69-74 fg=DarkGray bg=Reset mod=NONE
 style 7:9-10 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:4-4 fg=Red bg=Reset mod=NONE
 style 8:20-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:29-45 fg=Reset bg=Reset mod=DIM
+style 8:29-76 fg=Red bg=Reset mod=BOLD
 style 9:6-11 fg=Red bg=Reset mod=NONE
 style 9:12-23 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
+style 9:29-30 fg=Red bg=Reset mod=BOLD
+style 9:31-40 fg=Reset bg=Reset mod=DIM
+style 9:61-74 fg=DarkGray bg=Reset mod=NONE
+style 9:75-76 fg=Red bg=Reset mod=BOLD
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
-style 10:29-29 fg=Yellow bg=Reset mod=NONE
-style 10:69-74 fg=DarkGray bg=Reset mod=NONE
+style 10:29-30 fg=Red bg=Reset mod=BOLD
+style 10:31-47 fg=Reset bg=Reset mod=BOLD
+style 10:75-76 fg=Red bg=Reset mod=BOLD
 style 11:9-10 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
+style 11:29-30 fg=Red bg=Reset mod=BOLD
+style 11:75-76 fg=Red bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:29-29 fg=Red bg=Reset mod=BOLD
-style 12:31-40 fg=Reset bg=Reset mod=BOLD
-style 12:41-43 fg=DarkGray bg=Reset mod=NONE
-style 12:44-51 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=DarkGray bg=Reset mod=NONE
+style 12:29-30 fg=Red bg=Reset mod=BOLD
+style 12:31-74 fg=Reset bg=Reset mod=BOLD
+style 12:75-76 fg=Red bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
-style 13:31-47 fg=Reset bg=Reset mod=BOLD
+style 13:29-30 fg=Red bg=Reset mod=BOLD
+style 13:33-39 fg=Reset bg=Reset mod=DIM
+style 13:75-76 fg=Red bg=Reset mod=BOLD
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:31-32 fg=Red bg=Reset mod=BOLD
-style 14:33-35 fg=Reset bg=Reset mod=DIM
-style 14:36-47 fg=Reset bg=Reset mod=BOLD
+style 14:29-30 fg=Red bg=Reset mod=BOLD
+style 14:33-49 fg=Reset bg=Reset mod=DIM
+style 14:75-76 fg=Red bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
-style 15:33-35 fg=Reset bg=Reset mod=DIM
+style 15:29-30 fg=Red bg=Reset mod=BOLD
+style 15:75-76 fg=Red bg=Reset mod=BOLD
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
-style 16:33-35 fg=Reset bg=Reset mod=DIM
+style 16:29-36 fg=Red bg=Reset mod=BOLD
+style 16:75-76 fg=Red bg=Reset mod=BOLD
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
-style 17:31-72 fg=Reset bg=Reset mod=BOLD
+style 17:29-30 fg=Red bg=Reset mod=BOLD
+style 17:31-35 fg=Reset bg=Reset mod=BOLD
+style 17:36-57 fg=Reset bg=Reset mod=DIM
+style 17:58-60 fg=Reset bg=Reset mod=BOLD
+style 17:61-74 fg=Reset bg=Reset mod=DIM
+style 17:75-76 fg=Red bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
-style 18:31-43 fg=Reset bg=Reset mod=BOLD
+style 18:29-76 fg=Red bg=Reset mod=BOLD
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM
@@ -10019,21 +10053,21 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
 --------------------------------------------------------------------------------
    Needs you 2           |    ! hello x
     ! hello       2m ago |   r every day at 09:00 - next run in 11h
-    ! digest      9m ago |     ^ 6 lines above - PgUp - what changed on ma...
+    ! digest      9m ago |     ^ 10 lines above - PgUp - what changed on m...
       Needs you - Whi... |
-                         |   + Three merges: the lint fix, the changelog and
-   Failed 1              |     the CI cache bump.
-    x nightly-report ... |     hello - 10m ago
-      Failed - error ... |
                          |   * run working                           4m ago
-   + Done 1              |
-                         |   ! hello asks - Decision         Expires in 23h
-                         |     Ship the release?
-                         |     > 1. Approve once
-                         |       2. Deny
-                         |       3. Type an answer.
-                         |     armed: Approve once - Enter sends it - Esc
-                         |     takes it back
+   Failed 1              |
+    x nightly-report ... |   +- DECISION  1 of 2 ---------------------------+
+      Failed - error ... |   | hello asks                    Expires in 23h |
+                         |   | Ship the release?                            |
+   + Done 1              |   |                                              |
+                         |   | > 1  Approve once                            |
+                         |   |   2  Deny                                    |
+                         |   |   3  Type an answer                          |
+                         |   |                                              |
+                         |   | REVIEW   Approve once for hello. Nothing ... |
+                         |   | Enter Send approval once   Esc Change answer |
+                         |   +----------------------------------------------+
                          |
                          |   ------------------------------------------------
                          |     > Enter to type
@@ -10052,45 +10086,61 @@ style 3:29-29 fg=DarkGray bg=Reset mod=NONE
 style 4:4-4 fg=Red bg=Reset mod=BOLD
 style 4:12-23 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:56-76 fg=DarkGray bg=Reset mod=NONE
+style 4:57-76 fg=DarkGray bg=Reset mod=NONE
 style 5:6-14 fg=Red bg=Reset mod=BOLD
 style 5:15-23 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
+style 6:29-29 fg=Yellow bg=Reset mod=NONE
+style 6:69-74 fg=DarkGray bg=Reset mod=NONE
 style 7:9-10 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:4-4 fg=Red bg=Reset mod=NONE
 style 8:20-23 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:29-45 fg=Reset bg=Reset mod=DIM
+style 8:29-76 fg=Red bg=Reset mod=BOLD
 style 9:6-11 fg=Red bg=Reset mod=NONE
 style 9:12-23 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
+style 9:29-30 fg=Red bg=Reset mod=BOLD
+style 9:31-40 fg=Reset bg=Reset mod=DIM
+style 9:61-74 fg=DarkGray bg=Reset mod=NONE
+style 9:75-76 fg=Red bg=Reset mod=BOLD
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
-style 10:29-29 fg=Yellow bg=Reset mod=NONE
-style 10:69-74 fg=DarkGray bg=Reset mod=NONE
+style 10:29-30 fg=Red bg=Reset mod=BOLD
+style 10:31-47 fg=Reset bg=Reset mod=BOLD
+style 10:75-76 fg=Red bg=Reset mod=BOLD
 style 11:9-10 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
+style 11:29-30 fg=Red bg=Reset mod=BOLD
+style 11:75-76 fg=Red bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:29-29 fg=Red bg=Reset mod=BOLD
-style 12:31-40 fg=Reset bg=Reset mod=BOLD
-style 12:41-43 fg=DarkGray bg=Reset mod=NONE
-style 12:44-51 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=DarkGray bg=Reset mod=NONE
+style 12:29-30 fg=Red bg=Reset mod=BOLD
+style 12:31-74 fg=Reset bg=Reset mod=BOLD
+style 12:75-76 fg=Red bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
-style 13:31-47 fg=Reset bg=Reset mod=BOLD
+style 13:29-30 fg=Red bg=Reset mod=BOLD
+style 13:33-39 fg=Reset bg=Reset mod=DIM
+style 13:75-76 fg=Red bg=Reset mod=BOLD
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:31-32 fg=Red bg=Reset mod=BOLD
-style 14:33-35 fg=Reset bg=Reset mod=DIM
-style 14:36-47 fg=Reset bg=Reset mod=BOLD
+style 14:29-30 fg=Red bg=Reset mod=BOLD
+style 14:33-49 fg=Reset bg=Reset mod=DIM
+style 14:75-76 fg=Red bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
-style 15:33-35 fg=Reset bg=Reset mod=DIM
+style 15:29-30 fg=Red bg=Reset mod=BOLD
+style 15:75-76 fg=Red bg=Reset mod=BOLD
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
-style 16:33-35 fg=Reset bg=Reset mod=DIM
+style 16:29-36 fg=Red bg=Reset mod=BOLD
+style 16:75-76 fg=Red bg=Reset mod=BOLD
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
-style 17:31-72 fg=Reset bg=Reset mod=BOLD
+style 17:29-30 fg=Red bg=Reset mod=BOLD
+style 17:31-35 fg=Reset bg=Reset mod=BOLD
+style 17:36-57 fg=Reset bg=Reset mod=DIM
+style 17:58-60 fg=Reset bg=Reset mod=BOLD
+style 17:61-74 fg=Reset bg=Reset mod=DIM
+style 17:75-76 fg=Red bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
-style 18:31-43 fg=Reset bg=Reset mod=BOLD
+style 18:29-76 fg=Red bg=Reset mod=BOLD
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM
@@ -10117,21 +10167,21 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
     ? hello       2m ago │   ↻ every day at 09:00 · next run in 11h
-    ? digest      9m ago │     ↑ 6 lines above · PgUp · what changed on main…
+    ? digest      9m ago │     ↑ 10 lines above · PgUp · what changed on mai…
       Needs you · Which… │
-                         │   ● Three merges: the lint fix, the changelog and
-   Failed 1              │     the CI cache bump.
-    ✗ nightly-report 4m… │     hello · 10m ago
-      Failed · error · … │
                          │   ◐ run working                           4m ago
-   ▸ Done 1              │
-                         │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │     ❯ 1. Approve once
-                         │       2. Deny
-                         │       3. Type an answer…
-                         │     armed: Approve once · Enter sends it · Esc
-                         │     takes it back
+   Failed 1              │
+    ✗ nightly-report 4m… │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+      Failed · error · … │   │ hello asks                    Expires in 23h │
+                         │   │ Ship the release?                            │
+   ▸ Done 1              │   │                                              │
+                         │   │ ❯ 1  Approve once                            │
+                         │   │   2  Deny                                    │
+                         │   │   3  Type an answer                          │
+                         │   │                                              │
+                         │   │ REVIEW   Approve once for hello. Nothing se… │
+                         │   │ Enter Send approval once   Esc Change answer │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -10150,28 +10200,41 @@ style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
 style 7:25-25 fg=Reset bg=Reset mod=DIM
 style 8:25-25 fg=Reset bg=Reset mod=DIM
-style 8:29-45 fg=Reset bg=Reset mod=DIM
+style 8:29-76 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=Reset bg=Reset mod=DIM
+style 9:29-30 fg=Reset bg=Reset mod=BOLD
+style 9:31-40 fg=Reset bg=Reset mod=DIM
+style 9:75-76 fg=Reset bg=Reset mod=BOLD
 style 10:25-25 fg=Reset bg=Reset mod=DIM
+style 10:29-47 fg=Reset bg=Reset mod=BOLD
+style 10:75-76 fg=Reset bg=Reset mod=BOLD
 style 11:25-25 fg=Reset bg=Reset mod=DIM
+style 11:29-30 fg=Reset bg=Reset mod=BOLD
+style 11:75-76 fg=Reset bg=Reset mod=BOLD
 style 12:25-25 fg=Reset bg=Reset mod=DIM
-style 12:29-29 fg=Reset bg=Reset mod=BOLD
-style 12:31-40 fg=Reset bg=Reset mod=BOLD
-style 12:44-51 fg=Reset bg=Reset mod=BOLD
+style 12:29-76 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=Reset bg=Reset mod=DIM
-style 13:31-47 fg=Reset bg=Reset mod=BOLD
+style 13:29-30 fg=Reset bg=Reset mod=BOLD
+style 13:33-39 fg=Reset bg=Reset mod=DIM
+style 13:75-76 fg=Reset bg=Reset mod=BOLD
 style 14:25-25 fg=Reset bg=Reset mod=DIM
-style 14:31-32 fg=Reset bg=Reset mod=BOLD
-style 14:33-35 fg=Reset bg=Reset mod=DIM
-style 14:36-47 fg=Reset bg=Reset mod=BOLD
+style 14:29-30 fg=Reset bg=Reset mod=BOLD
+style 14:33-49 fg=Reset bg=Reset mod=DIM
+style 14:75-76 fg=Reset bg=Reset mod=BOLD
 style 15:25-25 fg=Reset bg=Reset mod=DIM
-style 15:33-35 fg=Reset bg=Reset mod=DIM
+style 15:29-30 fg=Reset bg=Reset mod=BOLD
+style 15:75-76 fg=Reset bg=Reset mod=BOLD
 style 16:25-25 fg=Reset bg=Reset mod=DIM
-style 16:33-35 fg=Reset bg=Reset mod=DIM
+style 16:29-36 fg=Reset bg=Reset mod=BOLD
+style 16:75-76 fg=Reset bg=Reset mod=BOLD
 style 17:25-25 fg=Reset bg=Reset mod=DIM
-style 17:31-72 fg=Reset bg=Reset mod=BOLD
+style 17:29-35 fg=Reset bg=Reset mod=BOLD
+style 17:36-57 fg=Reset bg=Reset mod=DIM
+style 17:58-60 fg=Reset bg=Reset mod=BOLD
+style 17:61-74 fg=Reset bg=Reset mod=DIM
+style 17:75-76 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=Reset bg=Reset mod=DIM
-style 18:31-43 fg=Reset bg=Reset mod=BOLD
+style 18:29-76 fg=Reset bg=Reset mod=BOLD
 style 19:25-25 fg=Reset bg=Reset mod=DIM
 style 20:25-25 fg=Reset bg=Reset mod=DIM
 style 20:29-76 fg=Reset bg=Reset mod=DIM
@@ -10217,7 +10280,7 @@ style 23:64-69 fg=Reset bg=Reset mod=DIM
                               │
                               │   ◐ run working                                                              4m ago
                               │
-                              │     ✓ Approved once · next: digest asks Which channel?
+                              │     ✓ Approved once for hello
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
@@ -10291,9 +10354,7 @@ style 28:34-34 fg=Yellow bg=Reset mod=NONE
 style 28:109-114 fg=DarkGray bg=Reset mod=NONE
 style 29:30-30 fg=DarkGray bg=Reset mod=DIM
 style 30:30-30 fg=DarkGray bg=Reset mod=DIM
-style 30:36-37 fg=Green bg=Reset mod=NONE
-style 30:38-50 fg=Reset bg=Reset mod=BOLD
-style 30:51-59 fg=DarkGray bg=Reset mod=NONE
+style 30:34-60 fg=Green bg=Reset mod=NONE
 style 31:30-30 fg=DarkGray bg=Reset mod=DIM
 style 32:30-30 fg=DarkGray bg=Reset mod=DIM
 style 32:34-116 fg=DarkGray bg=Reset mod=DIM
@@ -10338,7 +10399,7 @@ style 35:90-94 fg=DarkGray bg=Reset mod=NONE
                          │
                          │   ◐ run working                           4m ago
                          │
-                         │     ✓ Approved once · next: digest asks Which cha…
+                         │     ✓ Approved once for hello
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -10395,9 +10456,7 @@ style 16:29-29 fg=Yellow bg=Reset mod=NONE
 style 16:69-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
-style 18:31-32 fg=Green bg=Reset mod=NONE
-style 18:33-45 fg=Reset bg=Reset mod=BOLD
-style 18:46-54 fg=DarkGray bg=Reset mod=NONE
+style 18:29-55 fg=Green bg=Reset mod=NONE
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM
@@ -10440,7 +10499,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          |
                          |   * run working                           4m ago
                          |
-                         |     + Approved once - next: digest asks Which c...
+                         |     + Approved once for hello
                          |
                          |   ------------------------------------------------
                          |     > Enter to type
@@ -10496,9 +10555,7 @@ style 16:29-29 fg=Yellow bg=Reset mod=NONE
 style 16:69-74 fg=DarkGray bg=Reset mod=NONE
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
-style 18:31-32 fg=Green bg=Reset mod=NONE
-style 18:33-45 fg=Reset bg=Reset mod=BOLD
-style 18:46-54 fg=DarkGray bg=Reset mod=NONE
+style 18:29-55 fg=Green bg=Reset mod=NONE
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM
@@ -10541,7 +10598,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │
                          │   ◐ run working                           4m ago
                          │
-                         │     ✓ Approved once · next: digest asks Which cha…
+                         │     ✓ Approved once for hello
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -10574,7 +10631,6 @@ style 15:25-25 fg=Reset bg=Reset mod=DIM
 style 16:25-25 fg=Reset bg=Reset mod=DIM
 style 17:25-25 fg=Reset bg=Reset mod=DIM
 style 18:25-25 fg=Reset bg=Reset mod=DIM
-style 18:33-45 fg=Reset bg=Reset mod=BOLD
 style 19:25-25 fg=Reset bg=Reset mod=DIM
 style 20:25-25 fg=Reset bg=Reset mod=DIM
 style 20:29-76 fg=Reset bg=Reset mod=DIM

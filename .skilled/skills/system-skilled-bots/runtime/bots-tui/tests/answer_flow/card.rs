@@ -4,7 +4,7 @@
 
 //! The answer given on the bot page's card: an arrow rests the cursor on a row, the first `Enter`
 //! arms it and writes nothing, the second writes one answer keyed to the card's own item, and the
-//! receipt names what waits next.
+//! receipt names the bot that received it.
 
 use super::support::*;
 use bots_tui::app::App;
@@ -42,7 +42,7 @@ fn enter_twice_arms_then_sends_one_approval() {
         land(app, HELLO);
         assert_eq!(press(app, Key::Down), None);
         assert!(
-            frame_text(&draw(app)).contains("Enter arms Approve once"),
+            frame_text(&draw(app)).contains("❯ 1 Approve once"),
             "{:#?}",
             draw(app)
         );
@@ -52,7 +52,7 @@ fn enter_twice_arms_then_sends_one_approval() {
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
         assert_eq!(armed(app).as_deref(), Some(HELLO));
         assert!(
-            frame_text(&draw(app)).contains("armed: Approve once"),
+            frame_text(&draw(app)).contains("REVIEW Approve once"),
             "{:#?}",
             draw(app)
         );
@@ -274,10 +274,10 @@ fn composer_never_answers() {
     });
 }
 
-/// A landed answer leaves a receipt naming the next waiting question, and the answered bot stays
+/// A landed answer leaves a receipt naming the answered bot, and that bot stays
 /// shown, so the selection follows it out of the group of bots that need you.
 #[test]
-fn receipt_names_next_and_the_bot_stays_shown() {
+fn receipt_names_the_bot_and_keeps_the_next_question() {
     flow("af-card-receipt", "ok", |app, fx| {
         land(app, HELLO);
         press(app, Key::Down);
@@ -299,10 +299,9 @@ fn receipt_names_next_and_the_bot_stays_shown() {
             Some("digest")
         );
         let text = frame_text(&draw(app));
-        assert!(text.contains("Approved once"), "{text}");
-        assert!(text.contains("next: digest asks"), "{text}");
+        assert!(text.contains("✓ Approved once for hello"), "{text}");
 
-        // The key the receipt names goes there.
+        // The next-waiting key goes there.
         land(app, DIGEST);
     });
 }
@@ -399,7 +398,7 @@ fn the_card_outlasts_a_conversation_that_lands_after_it(cols: u16, rows: u16) {
                 "the pinned card draws at {cols}x{rows}: {drawn:#?}"
             );
             assert!(
-                text.contains(" asks \u{b7} "),
+                text.contains("hello asks"),
                 "the card's head draws at {cols}x{rows}: {drawn:#?}"
             );
             assert!(
@@ -490,7 +489,7 @@ fn the_cursor_stays_in_view_on_a_short_card(cols: u16, rows: u16) {
             }
             let drawn = draw_at(app, cols, rows);
             assert!(
-                drawn.iter().any(|row| row.contains("\u{276f} 2. Deny")),
+                drawn.iter().any(|row| row.contains("\u{276f} 2  Deny")),
                 "the cursor row draws at {cols}x{rows}: {drawn:#?}"
             );
 
@@ -502,12 +501,12 @@ fn the_cursor_stays_in_view_on_a_short_card(cols: u16, rows: u16) {
             assert!(
                 drawn
                     .iter()
-                    .any(|row| pane_part(row).contains("\u{276f} 2. Deny")),
+                    .any(|row| pane_part(row).contains("\u{276f} 2  Deny")),
                 "the armed reply draws at {cols}x{rows}: {drawn:#?}"
             );
             if rows >= 16 {
                 assert!(
-                    frame_text(&drawn).contains("armed: Deny"),
+                    frame_text(&drawn).contains("REVIEW Deny"),
                     "the armed status draws at {cols}x{rows}: {drawn:#?}"
                 );
             }

@@ -112,9 +112,7 @@ fn gone_class_refusal_moves_to_gone() {
             // The fixture's inbox read lists both items open again, so the header's count is the
             // fixture's and the status row is read above: the card is what this frame settles.
             let drawn = draw(app);
-            let mut skip = above_card(&drawn);
-            skip.push(23);
-            assert_frame("Decision overlay, gone", &drawn, &skip);
+            assert_gone_card(&drawn);
             // Only this case compares the wide frame, so the bots panel beside the page is part of it.
             assert_frame_at("Decision overlay, gone", 120, 40, &draw_wide(app), &[]);
 

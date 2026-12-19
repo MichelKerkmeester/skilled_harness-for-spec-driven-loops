@@ -57,6 +57,8 @@ fn card_row(drawn: &[String], line: &str) -> usize {
         .position(|row| {
             support::pane_part(row)
                 .trim()
+                .trim_matches('│')
+                .trim()
                 .trim_start_matches('\u{276f}')
                 .trim()
                 == line
@@ -68,7 +70,7 @@ fn card_row(drawn: &[String], line: &str) -> usize {
 fn page_flat(drawn: &[String]) -> String {
     let joined: String = drawn
         .iter()
-        .map(|row| support::pane_part(row).to_string())
+        .map(|row| support::pane_part(row).trim().trim_matches('│').to_string())
         .collect::<Vec<_>>()
         .join(" ");
     joined.split_whitespace().collect::<Vec<_>>().join(" ")
@@ -80,6 +82,8 @@ fn card_row_start(drawn: &[String], prefix: &str) -> usize {
         .iter()
         .position(|row| {
             support::pane_part(row)
+                .trim()
+                .trim_matches('│')
                 .trim()
                 .trim_start_matches('\u{276f}')
                 .trim()
@@ -509,24 +513,23 @@ fn io_31_the_prompt_offers_the_grant_as_row_two_and_waits_on_a_confirm_line() {
         open(app, HELLO);
 
         let drawn = draw(app);
-        let approve = card_row(&drawn, "1. Approve once");
-        let grant = card_row_start(&drawn, "2. Approve and stop asking for send from");
+        let approve = card_row(&drawn, "1  Approve once");
+        let grant = card_row_start(&drawn, "2  Approve and stop asking for send from");
         assert_eq!(
             grant,
             approve + 1,
             "the grant does not stand as row two: {drawn:#?}"
         );
         assert!(
-            page_flat(&drawn)
-                .contains("2. Approve and stop asking for send from hello until 22:14"),
+            page_flat(&drawn).contains("2 Approve and stop asking for send from hello until 22:14"),
             "the granted reply is not drawn whole: {drawn:#?}"
         );
-        let deny = card_row(&drawn, "3. Deny");
+        let deny = card_row(&drawn, "3  Deny");
         assert!(
             deny > grant,
             "the deny row does not follow the grant: {drawn:#?}"
         );
-        let typed = card_row(&drawn, "4. Type an answer\u{2026}");
+        let typed = card_row(&drawn, "4  Type an answer");
         assert!(
             typed > deny,
             "the typed row does not end the list: {drawn:#?}"
@@ -580,8 +583,8 @@ fn ui_30_only_a_decision_item_with_a_grant_draws_the_grant_row() {
             "{drawn:?}"
         );
         assert_eq!(
-            card_row(&drawn, "2. Deny"),
-            card_row(&drawn, "1. Approve once") + 1,
+            card_row(&drawn, "2  Deny"),
+            card_row(&drawn, "1  Approve once") + 1,
             "the decision item without a grant does not draw deny as row two: {drawn:#?}"
         );
         press(app, Key::Esc);
@@ -600,10 +603,9 @@ fn ui_30_only_a_decision_item_with_a_grant_draws_the_grant_row() {
 
         open(app, HELLO);
         let drawn = draw(app);
-        card_row_start(&drawn, "2. Approve and stop asking for send from");
+        card_row_start(&drawn, "2  Approve and stop asking for send from");
         assert!(
-            page_flat(&drawn)
-                .contains("2. Approve and stop asking for send from hello until 22:14"),
+            page_flat(&drawn).contains("2 Approve and stop asking for send from hello until 22:14"),
             "{drawn:#?}"
         );
 

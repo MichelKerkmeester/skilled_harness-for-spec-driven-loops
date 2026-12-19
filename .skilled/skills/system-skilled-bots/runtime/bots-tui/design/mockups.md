@@ -234,16 +234,16 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │
    Failed 1              │
     ✗ nightly-report 24s │
-      Failed · rerun wo… │
-                         │
-   ▸ Done 1              │
-                         │
-                         │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │       1. Approve once
-                         │       2. Deny
-                         │       3. Type an answer…
-                         │     1-3 picks a reply · Enter sends it
+      Failed · rerun wo… │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+                         │   │ hello asks                    Expires in 23h │
+   ▸ Done 1              │   │ Ship the release?                            │
+                         │   │                                              │
+                         │   │   1  Approve once                            │
+                         │   │   2  Deny                                    │
+                         │   │   3  Type an answer                          │
+                         │   │                                              │
+                         │   │ 1-3 picks a reply                            │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -279,16 +279,16 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │
-                              │
-                              │
-                              │
-                              │   ? hello asks · Decision                                            Expires in 23h
-                              │     Ship the release?
-                              │       1. Approve once
-                              │       2. Deny
-                              │       3. Type an answer…
-                              │     1-3 picks a reply · Enter sends it
+                              │   ┌─ DECISION  1 of 2 ──────────────────────────────────────────────────────────────┐
+                              │   │ hello asks                                                       Expires in 23h │
+                              │   │ Ship the release?                                                               │
+                              │   │                                                                                 │
+                              │   │   1  Approve once                                                               │
+                              │   │   2  Deny                                                                       │
+                              │   │   3  Type an answer                                                             │
+                              │   │                                                                                 │
+                              │   │ 1-3 picks a reply                                                               │
+                              │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
@@ -309,17 +309,17 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 24s │
-      Failed · rerun wo… │
-                         │
-   ▸ Done 1              │
-                         │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │       1. Approve once
-                         │       2. Deny
-                         │       3. Type an answer…
-                         │     typing · Enter arms your answer
-                         │     > ship it after the freeze
+    ✗ nightly-report 24s │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+      Failed · rerun wo… │   │ hello asks                    Expires in 23h │
+                         │   │ Ship the release?                            │
+   ▸ Done 1              │   │                                              │
+                         │   │   1  Approve once                            │
+                         │   │   2  Deny                                    │
+                         │   │   3  Type an answer                          │
+                         │   │                                              │
+                         │   │ Enter    Review answer                       │
+                         │   │ > ship it after the freeze                   │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -354,17 +354,17 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │
-                              │
-                              │
-                              │
-                              │   ? hello asks · Decision                                            Expires in 23h
-                              │     Ship the release?
-                              │       1. Approve once
-                              │       2. Deny
-                              │       3. Type an answer…
-                              │     typing · Enter arms your answer
-                              │     > ship it after the freeze
+                              │   ┌─ DECISION  1 of 2 ──────────────────────────────────────────────────────────────┐
+                              │   │ hello asks                                                       Expires in 23h │
+                              │   │ Ship the release?                                                               │
+                              │   │                                                                                 │
+                              │   │   1  Approve once                                                               │
+                              │   │   2  Deny                                                                       │
+                              │   │   3  Type an answer                                                             │
+                              │   │                                                                                 │
+                              │   │ Enter    Review answer                                                          │
+                              │   │ > ship it after the freeze                                                      │
+                              │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
@@ -386,16 +386,16 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │
    Failed 1              │
     ✗ nightly-report 24s │
-      Failed · rerun wo… │
-                         │
-   ▸ Done 1              │
-                         │
-                         │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │       1. Approve once
-                         │       2. Deny
-                         │       3. Type an answer…
-                         │     sending…  keys locked
+      Failed · rerun wo… │   ┌─ DECISION ───────────────────────────────────┐
+                         │   │ hello asks                    Expires in 23h │
+   ▸ Done 1              │   │ Ship the release?                            │
+                         │   │                                              │
+                         │   │   1  Approve once                            │
+                         │   │   2  Deny                                    │
+                         │   │   3  Type an answer                          │
+                         │   │                                              │
+                         │   │ Sending your answer to hello…                │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -431,16 +431,16 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │
-                              │
-                              │
-                              │
-                              │   ? hello asks · Decision                                            Expires in 23h
-                              │     Ship the release?
-                              │       1. Approve once
-                              │       2. Deny
-                              │       3. Type an answer…
-                              │     sending…  keys locked
+                              │   ┌─ DECISION ──────────────────────────────────────────────────────────────────────┐
+                              │   │ hello asks                                                       Expires in 23h │
+                              │   │ Ship the release?                                                               │
+                              │   │                                                                                 │
+                              │   │   1  Approve once                                                               │
+                              │   │   2  Deny                                                                       │
+                              │   │   3  Type an answer                                                             │
+                              │   │                                                                                 │
+                              │   │ Sending your answer to hello…                                                   │
+                              │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
@@ -459,19 +459,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
     ? hello       2m ago │   ↻ no schedule · runs when you ask
     ? digest      9m ago │
       Needs you · Which… │
-                         │   ❯ what changed on main since yesterday?
-   Failed 1              │     ada → hello · 11m ago
-    ✗ nightly-report 24s │
-      Failed · rerun wo… │   ● Three merges: the lint fix, the changelog and
-                         │     the CI cache bump.
-   ▸ Done 1              │     hello · 10m ago
                          │
-                         │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │     ❯ 1. Approve once
-                         │       2. Deny
-                         │       3. Type an answer…
-                         │     bots: answer-not-approver
+   Failed 1              │     ↑ 7 lines above · PgUp · what changed on main…
+    ✗ nightly-report 24s │
+      Failed · rerun wo… │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+                         │   │ hello asks                    Expires in 23h │
+   ▸ Done 1              │   │ Ship the release?                            │
+                         │   │                                              │
+                         │   │ ❯ 1  Approve once                            │
+                         │   │   2  Deny                                    │
+                         │   │   3  Type an answer                          │
+                         │   │                                              │
+                         │   │ bots: answer-not-approver                    │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -501,22 +501,22 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │
-                              │
-                              │
-                              │
                               │   ❯ what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            Expires in 23h
-                              │     Ship the release?
-                              │     ❯ 1. Approve once
-                              │       2. Deny
-                              │       3. Type an answer…
-                              │     bots: answer-not-approver
+                              │   ┌─ DECISION  1 of 2 ──────────────────────────────────────────────────────────────┐
+                              │   │ hello asks                                                       Expires in 23h │
+                              │   │ Ship the release?                                                               │
+                              │   │                                                                                 │
+                              │   │ ❯ 1  Approve once                                                               │
+                              │   │   2  Deny                                                                       │
+                              │   │   3  Type an answer                                                             │
+                              │   │                                                                                 │
+                              │   │ bots: answer-not-approver                                                       │
+                              │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
@@ -540,14 +540,14 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun wo… │
                          │
    ▾ Done 2              │
-    ✓ hello       2m ago │
-    ✓ archive     1h ago │
-      Done               │
-                         │
-                         │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │     none
-                         │     Answered elsewhere · Esc leaves the card
+    ✓ hello       2m ago │   ┌─ DECISION ───────────────────────────────────┐
+    ✓ archive     1h ago │   │ hello asks                    Expires in 23h │
+      Done               │   │ Ship the release?                            │
+                         │   │                                              │
+                         │   │ none                                         │
+                         │   │                                              │
+                         │   │ Answered elsewhere · Esc leaves the card     │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -579,20 +579,20 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │
-                              │
-                              │
-                              │
                               │   ❯ what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks · Decision                                            Expires in 23h
-                              │     Ship the release?
-                              │     none
-                              │     Answered elsewhere · Esc leaves the card
+                              │   ┌─ DECISION ──────────────────────────────────────────────────────────────────────┐
+                              │   │ hello asks                                                       Expires in 23h │
+                              │   │ Ship the release?                                                               │
+                              │   │                                                                                 │
+                              │   │ none                                                                            │
+                              │   │                                                                                 │
+                              │   │ Answered elsewhere · Esc leaves the card                                        │
+                              │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
@@ -612,18 +612,18 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
     ? digest      9m ago │
       Needs you · Which… │
                          │
-   Failed 1              │
-    ✗ nightly-report 24s │
-      Failed · rerun wo… │
-                         │
-   ▸ Done 1              │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │       1. Approve once
-                         │       2. Approve and stop asking for send from
-                         │          hello until 22:14
-                         │       3. Deny
-                         │       4. Type an answer…
-                         │     1-4 picks a reply · Enter sends it
+   Failed 1              │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+    ✗ nightly-report 24s │   │ hello asks                    Expires in 23h │
+      Failed · rerun wo… │   │ Ship the release?                            │
+                         │   │                                              │
+   ▸ Done 1              │   │   1  Approve once                            │
+                         │   │   2  Approve and stop asking for send from   │
+                         │   │      hello until 22:14                       │
+                         │   │   3  Deny                                    │
+                         │   │   4  Type an answer                          │
+                         │   │                                              │
+                         │   │ 1-4 picks a reply                            │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -658,17 +658,17 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │
-                              │
-                              │
-                              │
-                              │   ? hello asks · Decision                                            Expires in 23h
-                              │     Ship the release?
-                              │       1. Approve once
-                              │       2. Approve and stop asking for send from hello until 22:14
-                              │       3. Deny
-                              │       4. Type an answer…
-                              │     1-4 picks a reply · Enter sends it
+                              │   ┌─ DECISION  1 of 2 ──────────────────────────────────────────────────────────────┐
+                              │   │ hello asks                                                       Expires in 23h │
+                              │   │ Ship the release?                                                               │
+                              │   │                                                                                 │
+                              │   │   1  Approve once                                                               │
+                              │   │   2  Approve and stop asking for send from hello until 22:14                    │
+                              │   │   3  Deny                                                                       │
+                              │   │   4  Type an answer                                                             │
+                              │   │                                                                                 │
+                              │   │ 1-4 picks a reply                                                               │
+                              │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
@@ -689,17 +689,17 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
     ? digest      9m ago │
                          │
    Failed 1              │
-    ✗ nightly-report 24s │
-      Failed · rerun wo… │
-                         │
-   ▸ Done 1              │
-                         │   ? digest asks · Choice          Expires in 23h
-                         │     Which channel?
-                         │       1. email
-                         │       2. chat
-                         │       3. Deny
-                         │       4. Type an answer…
-                         │     1-4 picks a reply · Enter sends it
+    ✗ nightly-report 24s │   ┌─ QUESTION  2 of 2 ───────────────────────────┐
+      Failed · rerun wo… │   │ digest asks                   Expires in 23h │
+                         │   │ Which channel?                               │
+   ▸ Done 1              │   │                                              │
+                         │   │   1  email                                   │
+                         │   │   2  chat                                    │
+                         │   │   3  Deny                                    │
+                         │   │   4  Type an answer                          │
+                         │   │                                              │
+                         │   │ 1-4 picks a reply                            │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -734,17 +734,17 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │
-                              │
-                              │
-                              │
-                              │   ? digest asks · Choice                                             Expires in 23h
-                              │     Which channel?
-                              │       1. email
-                              │       2. chat
-                              │       3. Deny
-                              │       4. Type an answer…
-                              │     1-4 picks a reply · Enter sends it
+                              │   ┌─ QUESTION  2 of 2 ──────────────────────────────────────────────────────────────┐
+                              │   │ digest asks                                                      Expires in 23h │
+                              │   │ Which channel?                                                                  │
+                              │   │                                                                                 │
+                              │   │   1  email                                                                      │
+                              │   │   2  chat                                                                       │
+                              │   │   3  Deny                                                                       │
+                              │   │   4  Type an answer                                                             │
+                              │   │                                                                                 │
+                              │   │ 1-4 picks a reply                                                               │
+                              │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
@@ -865,7 +865,7 @@ Too small · Ctrl+D exit
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
-                         │     ✓ Approved once · next: digest asks Which cha…
+                         │     ✓ Approved once for hello
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -910,7 +910,7 @@ Too small · Ctrl+D exit
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │     ✓ Approved once · next: digest asks Which channel?
+                              │     ✓ Approved once for hello
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type

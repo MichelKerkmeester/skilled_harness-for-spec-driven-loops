@@ -2319,7 +2319,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the card after Alt+N",
         PHONE_LIMIT,
-        |rows| holds(rows, " asks \u{b7} ") && row_holds(rows, BAR_ROW, "Esc close"),
+        |rows| holds(rows, " asks ") && row_holds(rows, BAR_ROW, "Esc close"),
     );
     press(&mut session.keys, b"\x1b");
     // A lone Esc is one byte, so the pause keeps it out of the read that carries the next key, where

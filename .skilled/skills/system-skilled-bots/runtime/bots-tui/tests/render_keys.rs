@@ -3671,8 +3671,8 @@ fn waiting_desk() -> State {
 }
 
 /// Alt+N selects the next bot that needs you in the column's rank order, shows its page and opens
-/// its question's card, whose status names what Enter arms once an arrow rests the cursor on a
-/// row; a second press walks on to the next waiting bot.
+/// its question's card, whose cursor marks the reply an arrow selects. A second press
+/// walks on to the next waiting bot.
 #[test]
 fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
     let mut state = waiting_desk();
@@ -3693,11 +3693,11 @@ fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
     assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
     assert!(state.overlay_view.on_card);
     assert_eq!(state.overlay_view.armed, None);
-    // An arrow rests the cursor on the first row, so the status names what Enter would arm.
+    // An arrow rests the cursor on the first row, so its mark names what Enter would arm.
     press(&mut state, Key::Down);
     let drawn = draw(&state, 120, 40).join("\n");
     assert!(drawn.contains("Question i2?"), "{drawn}");
-    assert!(drawn.contains("Enter arms Approve once"), "{drawn}");
+    assert!(drawn.contains("❯ 1  Approve once"), "{drawn}");
 
     press(&mut state, Key::Alt('n'));
     assert_eq!(state.chat_view.bot, Some(BotId("gamma".to_string())));

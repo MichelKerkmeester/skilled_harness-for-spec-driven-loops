@@ -5342,16 +5342,16 @@ cursor 33,21
                          │
                          │
                          │
-                         │
-                         │
-                         │
-                         │
-                         │   ? hello asks · Decision
-                         │
-                         │       1. Approve once
-                         │       2. Deny
-                         │       3. Type an answer…
-                         │     1-3 picks a reply · Enter sends it
+                         │   ┌─ DECISION ───────────────────────────────────┐
+                         │   │ hello asks                                   │
+                         │   │                                              │
+                         │   │                                              │
+                         │   │   1  Approve once                            │
+                         │   │   2  Deny                                    │
+                         │   │   3  Type an answer                          │
+                         │   │                                              │
+                         │   │ 1-3 picks a reply                            │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -5369,23 +5369,38 @@ style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
+style 9:29-76 fg=Red bg=Reset mod=BOLD
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:29-30 fg=Red bg=Reset mod=BOLD
+style 10:31-40 fg=Reset bg=Reset mod=DIM
+style 10:75-76 fg=Red bg=Reset mod=BOLD
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
+style 11:29-30 fg=Red bg=Reset mod=BOLD
+style 11:75-76 fg=Red bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
+style 12:29-30 fg=Red bg=Reset mod=BOLD
+style 12:75-76 fg=Red bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
-style 13:29-29 fg=Red bg=Reset mod=BOLD
-style 13:31-40 fg=Reset bg=Reset mod=BOLD
-style 13:41-43 fg=DarkGray bg=Reset mod=NONE
-style 13:44-51 fg=Red bg=Reset mod=BOLD
+style 13:29-30 fg=Red bg=Reset mod=BOLD
+style 13:33-47 fg=Reset bg=Reset mod=DIM
+style 13:75-76 fg=Red bg=Reset mod=BOLD
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
+style 14:29-30 fg=Red bg=Reset mod=BOLD
+style 14:33-39 fg=Reset bg=Reset mod=DIM
+style 14:75-76 fg=Red bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
-style 15:33-35 fg=Reset bg=Reset mod=DIM
+style 15:29-30 fg=Red bg=Reset mod=BOLD
+style 15:33-49 fg=Reset bg=Reset mod=DIM
+style 15:75-76 fg=Red bg=Reset mod=BOLD
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
-style 16:33-35 fg=Reset bg=Reset mod=DIM
+style 16:29-30 fg=Red bg=Reset mod=BOLD
+style 16:75-76 fg=Red bg=Reset mod=BOLD
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
-style 17:33-35 fg=Reset bg=Reset mod=DIM
+style 17:29-30 fg=Red bg=Reset mod=BOLD
+style 17:31-47 fg=DarkGray bg=Reset mod=NONE
+style 17:75-76 fg=Red bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
-style 18:31-64 fg=Reset bg=Reset mod=DIM
+style 18:29-76 fg=Red bg=Reset mod=BOLD
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM
@@ -5420,17 +5435,17 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │
-                         │
-                         │
-                         │
-                         │   ? hello asks · Decision
-                         │
-                         │       1. a
-                         │       2. b
-                         │       3. Deny
-                         │       4. Type an answer…
-                         │     1-4 picks a reply · Enter sends it
+                         │   ┌─ QUESTION ───────────────────────────────────┐
+                         │   │ hello asks                                   │
+                         │   │                                              │
+                         │   │                                              │
+                         │   │   1  a                                       │
+                         │   │   2  b                                       │
+                         │   │   3  Deny                                    │
+                         │   │   4  Type an answer                          │
+                         │   │                                              │
+                         │   │ 1-4 picks a reply                            │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -5447,25 +5462,42 @@ style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
+style 8:29-76 fg=Red bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
+style 9:29-30 fg=Red bg=Reset mod=BOLD
+style 9:31-40 fg=Reset bg=Reset mod=DIM
+style 9:75-76 fg=Red bg=Reset mod=BOLD
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:29-30 fg=Red bg=Reset mod=BOLD
+style 10:75-76 fg=Red bg=Reset mod=BOLD
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
+style 11:29-30 fg=Red bg=Reset mod=BOLD
+style 11:75-76 fg=Red bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:29-29 fg=Red bg=Reset mod=BOLD
-style 12:31-40 fg=Reset bg=Reset mod=BOLD
-style 12:41-43 fg=DarkGray bg=Reset mod=NONE
-style 12:44-51 fg=Red bg=Reset mod=BOLD
+style 12:29-30 fg=Red bg=Reset mod=BOLD
+style 12:33-36 fg=Reset bg=Reset mod=DIM
+style 12:75-76 fg=Red bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
+style 13:29-30 fg=Red bg=Reset mod=BOLD
+style 13:33-36 fg=Reset bg=Reset mod=DIM
+style 13:75-76 fg=Red bg=Reset mod=BOLD
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:33-35 fg=Reset bg=Reset mod=DIM
+style 14:29-30 fg=Red bg=Reset mod=BOLD
+style 14:33-39 fg=Reset bg=Reset mod=DIM
+style 14:75-76 fg=Red bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
-style 15:33-35 fg=Reset bg=Reset mod=DIM
+style 15:29-30 fg=Red bg=Reset mod=BOLD
+style 15:33-49 fg=Reset bg=Reset mod=DIM
+style 15:75-76 fg=Red bg=Reset mod=BOLD
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
-style 16:33-35 fg=Reset bg=Reset mod=DIM
+style 16:29-30 fg=Red bg=Reset mod=BOLD
+style 16:75-76 fg=Red bg=Reset mod=BOLD
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
-style 17:33-35 fg=Reset bg=Reset mod=DIM
+style 17:29-30 fg=Red bg=Reset mod=BOLD
+style 17:31-47 fg=DarkGray bg=Reset mod=NONE
+style 17:75-76 fg=Red bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
-style 18:31-64 fg=Reset bg=Reset mod=DIM
+style 18:29-76 fg=Red bg=Reset mod=BOLD
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM
@@ -5500,17 +5532,17 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │
-                         │
-                         │
-                         │
-                         │   ? hello asks · Decision
-                         │
-                         │       1. Approve once
-                         │       2. Deny
-                         │       3. Type an answer…
-                         │     typing · Enter arms your answer
-                         │     >
+                         │   ┌─ DECISION ───────────────────────────────────┐
+                         │   │ hello asks                                   │
+                         │   │                                              │
+                         │   │                                              │
+                         │   │   1  Approve once                            │
+                         │   │   2  Deny                                    │
+                         │   │   3  Type an answer                          │
+                         │   │                                              │
+                         │   │ Enter    Review answer                       │
+                         │   │ >                                            │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -5527,24 +5559,41 @@ style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
+style 8:29-76 fg=Red bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
+style 9:29-30 fg=Red bg=Reset mod=BOLD
+style 9:31-40 fg=Reset bg=Reset mod=DIM
+style 9:75-76 fg=Red bg=Reset mod=BOLD
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:29-30 fg=Red bg=Reset mod=BOLD
+style 10:75-76 fg=Red bg=Reset mod=BOLD
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
+style 11:29-30 fg=Red bg=Reset mod=BOLD
+style 11:75-76 fg=Red bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:29-29 fg=Red bg=Reset mod=BOLD
-style 12:31-40 fg=Reset bg=Reset mod=BOLD
-style 12:41-43 fg=DarkGray bg=Reset mod=NONE
-style 12:44-51 fg=Red bg=Reset mod=BOLD
+style 12:29-30 fg=Red bg=Reset mod=BOLD
+style 12:33-47 fg=Reset bg=Reset mod=DIM
+style 12:75-76 fg=Red bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
+style 13:29-30 fg=Red bg=Reset mod=BOLD
+style 13:33-39 fg=Reset bg=Reset mod=DIM
+style 13:75-76 fg=Red bg=Reset mod=BOLD
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:33-35 fg=Reset bg=Reset mod=DIM
+style 14:29-30 fg=Red bg=Reset mod=BOLD
+style 14:33-49 fg=Reset bg=Reset mod=DIM
+style 14:75-76 fg=Red bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
-style 15:33-35 fg=Reset bg=Reset mod=DIM
+style 15:29-30 fg=Red bg=Reset mod=BOLD
+style 15:75-76 fg=Red bg=Reset mod=BOLD
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
-style 16:33-35 fg=Reset bg=Reset mod=DIM
+style 16:29-30 fg=Red bg=Reset mod=BOLD
+style 16:31-52 fg=Reset bg=Reset mod=DIM
+style 16:75-76 fg=Red bg=Reset mod=BOLD
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
-style 17:31-61 fg=Reset bg=Reset mod=DIM
+style 17:29-30 fg=Red bg=Reset mod=BOLD
+style 17:75-76 fg=Red bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
+style 18:29-76 fg=Red bg=Reset mod=BOLD
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM
@@ -5574,18 +5623,18 @@ style 23:68-72 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │
-                         │
-                         │
-                         │
-                         │   ? hello asks · Decision
-                         │
-                         │       1. a
-                         │       2. b
-                         │       3. Deny
-                         │       4. Type an answer…
-                         │     typing · Enter arms your answer
-                         │     >
+                         │   ┌─ QUESTION ───────────────────────────────────┐
+                         │   │ hello asks                                   │
+                         │   │                                              │
+                         │   │                                              │
+                         │   │   1  a                                       │
+                         │   │   2  b                                       │
+                         │   │   3  Deny                                    │
+                         │   │   4  Type an answer                          │
+                         │   │                                              │
+                         │   │ Enter    Review answer                       │
+                         │   │ >                                            │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -5601,26 +5650,45 @@ style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
+style 7:29-76 fg=Red bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
+style 8:29-30 fg=Red bg=Reset mod=BOLD
+style 8:31-40 fg=Reset bg=Reset mod=DIM
+style 8:75-76 fg=Red bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
+style 9:29-30 fg=Red bg=Reset mod=BOLD
+style 9:75-76 fg=Red bg=Reset mod=BOLD
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:29-30 fg=Red bg=Reset mod=BOLD
+style 10:75-76 fg=Red bg=Reset mod=BOLD
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:29-29 fg=Red bg=Reset mod=BOLD
-style 11:31-40 fg=Reset bg=Reset mod=BOLD
-style 11:41-43 fg=DarkGray bg=Reset mod=NONE
-style 11:44-51 fg=Red bg=Reset mod=BOLD
+style 11:29-30 fg=Red bg=Reset mod=BOLD
+style 11:33-36 fg=Reset bg=Reset mod=DIM
+style 11:75-76 fg=Red bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
+style 12:29-30 fg=Red bg=Reset mod=BOLD
+style 12:33-36 fg=Reset bg=Reset mod=DIM
+style 12:75-76 fg=Red bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
-style 13:33-35 fg=Reset bg=Reset mod=DIM
+style 13:29-30 fg=Red bg=Reset mod=BOLD
+style 13:33-39 fg=Reset bg=Reset mod=DIM
+style 13:75-76 fg=Red bg=Reset mod=BOLD
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:33-35 fg=Reset bg=Reset mod=DIM
+style 14:29-30 fg=Red bg=Reset mod=BOLD
+style 14:33-49 fg=Reset bg=Reset mod=DIM
+style 14:75-76 fg=Red bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
-style 15:33-35 fg=Reset bg=Reset mod=DIM
+style 15:29-30 fg=Red bg=Reset mod=BOLD
+style 15:75-76 fg=Red bg=Reset mod=BOLD
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
-style 16:33-35 fg=Reset bg=Reset mod=DIM
+style 16:29-30 fg=Red bg=Reset mod=BOLD
+style 16:31-52 fg=Reset bg=Reset mod=DIM
+style 16:75-76 fg=Red bg=Reset mod=BOLD
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
-style 17:31-61 fg=Reset bg=Reset mod=DIM
+style 17:29-30 fg=Red bg=Reset mod=BOLD
+style 17:75-76 fg=Red bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
+style 18:29-76 fg=Red bg=Reset mod=BOLD
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM

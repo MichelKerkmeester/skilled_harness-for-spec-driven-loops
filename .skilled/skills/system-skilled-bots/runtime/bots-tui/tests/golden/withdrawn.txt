@@ -749,15 +749,15 @@ style 13:42-47 fg=Reset bg=Reset mod=DIM
                          │
                          │
                          │
-                         │
-                         │
-                         │
-                         │
-                         │   ? hello asks · Decision
-                         │     Ship the withdrawn release?
-                         │     none
-                         │     Withdrawn · approval changed · takes no
-                         │     answer · Esc leaves the card
+                         │   ┌─ DECISION ───────────────────────────────────┐
+                         │   │ hello asks      Withdrawn · approval changed │
+                         │   │ Ship the withdrawn release?                  │
+                         │   │                                              │
+                         │   │ none                                         │
+                         │   │                                              │
+                         │   │ Withdrawn · approval changed · takes no      │
+                         │   │ answer · Esc leaves the card                 │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -778,22 +778,36 @@ style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:29-76 fg=Red bg=Reset mod=BOLD
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
+style 11:29-30 fg=Red bg=Reset mod=BOLD
+style 11:31-40 fg=Reset bg=Reset mod=DIM
+style 11:47-74 fg=DarkGray bg=Reset mod=NONE
+style 11:75-76 fg=Red bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
+style 12:29-30 fg=Red bg=Reset mod=BOLD
+style 12:31-57 fg=Reset bg=Reset mod=BOLD
+style 12:75-76 fg=Red bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
+style 13:29-30 fg=Red bg=Reset mod=BOLD
+style 13:75-76 fg=Red bg=Reset mod=BOLD
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:29-29 fg=Red bg=Reset mod=BOLD
-style 14:31-40 fg=Reset bg=Reset mod=BOLD
-style 14:41-43 fg=DarkGray bg=Reset mod=NONE
-style 14:44-51 fg=Red bg=Reset mod=BOLD
+style 14:29-30 fg=Red bg=Reset mod=BOLD
+style 14:31-34 fg=Reset bg=Reset mod=DIM
+style 14:75-76 fg=Red bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
-style 15:31-57 fg=Reset bg=Reset mod=BOLD
+style 15:29-30 fg=Red bg=Reset mod=BOLD
+style 15:75-76 fg=Red bg=Reset mod=BOLD
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
-style 16:31-34 fg=Reset bg=Reset mod=DIM
+style 16:29-30 fg=Red bg=Reset mod=BOLD
+style 16:31-69 fg=Reset bg=Reset mod=DIM
+style 16:75-76 fg=Red bg=Reset mod=BOLD
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
-style 17:31-69 fg=Reset bg=Reset mod=DIM
+style 17:29-30 fg=Red bg=Reset mod=BOLD
+style 17:31-58 fg=Reset bg=Reset mod=DIM
+style 17:75-76 fg=Red bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
-style 18:31-58 fg=Reset bg=Reset mod=DIM
+style 18:29-76 fg=Red bg=Reset mod=BOLD
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM
@@ -820,15 +834,15 @@ style 23:30-34 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │
-                         │
-                         │
-                         │
-                         │   ? hello asks · Decision
-                         │     Ship the withdrawn release?
-                         │     none
-                         │     Withdrawn · approval changed · takes no
-                         │     answer · Esc leaves the card
+                         │   ┌─ DECISION ───────────────────────────────────┐
+                         │   │ hello asks      Withdrawn · approval changed │
+                         │   │ Ship the withdrawn release?                  │
+                         │   │                                              │
+                         │   │ none                                         │
+                         │   │                                              │
+                         │   │ Withdrawn · approval changed · takes no      │
+                         │   │ answer · Esc leaves the card                 │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -851,22 +865,36 @@ style 7:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 8:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 9:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 10:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 10:29-76 fg=Indexed(173) bg=Reset mod=NONE
 style 11:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 11:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 11:31-40 fg=Indexed(145) bg=Reset mod=NONE
+style 11:47-74 fg=Indexed(245) bg=Reset mod=NONE
+style 11:75-76 fg=Indexed(173) bg=Reset mod=NONE
 style 12:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 12:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 12:31-57 fg=Indexed(255) bg=Reset mod=BOLD
+style 12:75-76 fg=Indexed(173) bg=Reset mod=NONE
 style 13:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 13:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 13:75-76 fg=Indexed(173) bg=Reset mod=NONE
 style 14:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 14:29-29 fg=Indexed(173) bg=Reset mod=NONE
-style 14:31-40 fg=Indexed(255) bg=Reset mod=BOLD
-style 14:41-43 fg=Indexed(245) bg=Reset mod=NONE
-style 14:44-51 fg=Indexed(173) bg=Reset mod=NONE
+style 14:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 14:31-34 fg=Indexed(145) bg=Reset mod=NONE
+style 14:75-76 fg=Indexed(173) bg=Reset mod=NONE
 style 15:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 15:31-57 fg=Indexed(255) bg=Reset mod=BOLD
+style 15:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 15:75-76 fg=Indexed(173) bg=Reset mod=NONE
 style 16:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 16:31-34 fg=Indexed(145) bg=Reset mod=NONE
+style 16:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 16:31-69 fg=Indexed(145) bg=Reset mod=NONE
+style 16:75-76 fg=Indexed(173) bg=Reset mod=NONE
 style 17:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 17:31-69 fg=Indexed(145) bg=Reset mod=NONE
+style 17:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 17:31-58 fg=Indexed(145) bg=Reset mod=NONE
+style 17:75-76 fg=Indexed(173) bg=Reset mod=NONE
 style 18:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 18:31-58 fg=Indexed(145) bg=Reset mod=NONE
+style 18:29-76 fg=Indexed(173) bg=Reset mod=NONE
 style 19:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 20:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 20:29-76 fg=Indexed(238) bg=Reset mod=NONE
@@ -893,15 +921,15 @@ style 23:30-34 fg=Indexed(245) bg=Reset mod=NONE
                          │
                          │
                          │
-                         │
-                         │
-                         │
-                         │
-                         │   ? hello asks · Decision
-                         │     Ship the withdrawn release?
-                         │     none
-                         │     Withdrawn · approval changed · takes no
-                         │     answer · Esc leaves the card
+                         │   ┌─ DECISION ───────────────────────────────────┐
+                         │   │ hello asks      Withdrawn · approval changed │
+                         │   │ Ship the withdrawn release?                  │
+                         │   │                                              │
+                         │   │ none                                         │
+                         │   │                                              │
+                         │   │ Withdrawn · approval changed · takes no      │
+                         │   │ answer · Esc leaves the card                 │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -924,22 +952,36 @@ style 7:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 8:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 9:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 10:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 10:29-76 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 11:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 11:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 11:31-40 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:47-74 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 11:75-76 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 12:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 12:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 12:31-57 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 12:75-76 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 13:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 13:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 13:75-76 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 14:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 14:29-29 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 14:31-40 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 14:41-43 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 14:44-51 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 14:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 14:31-34 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 14:75-76 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 15:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 15:31-57 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 15:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 15:75-76 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 16:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 16:31-34 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 16:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 16:31-69 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 16:75-76 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 17:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 17:31-69 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 17:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 17:31-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 17:75-76 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 18:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 18:31-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 18:29-76 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 19:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 20:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 20:29-76 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -966,15 +1008,15 @@ style 23:30-34 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                          │
                          │
                          │
-                         │
-                         │
-                         │
-                         │
-                         │   ? hello asks · Decision
-                         │     Ship the withdrawn release?
-                         │     none
-                         │     Withdrawn · approval changed · takes no
-                         │     answer · Esc leaves the card
+                         │   ┌─ DECISION ───────────────────────────────────┐
+                         │   │ hello asks      Withdrawn · approval changed │
+                         │   │ Ship the withdrawn release?                  │
+                         │   │                                              │
+                         │   │ none                                         │
+                         │   │                                              │
+                         │   │ Withdrawn · approval changed · takes no      │
+                         │   │ answer · Esc leaves the card                 │
+                         │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -992,21 +1034,34 @@ style 7:25-25 fg=Reset bg=Reset mod=DIM
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 10:25-25 fg=Reset bg=Reset mod=DIM
+style 10:29-76 fg=Reset bg=Reset mod=BOLD
 style 11:25-25 fg=Reset bg=Reset mod=DIM
+style 11:29-30 fg=Reset bg=Reset mod=BOLD
+style 11:31-40 fg=Reset bg=Reset mod=DIM
+style 11:75-76 fg=Reset bg=Reset mod=BOLD
 style 12:25-25 fg=Reset bg=Reset mod=DIM
+style 12:29-57 fg=Reset bg=Reset mod=BOLD
+style 12:75-76 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=Reset bg=Reset mod=DIM
+style 13:29-30 fg=Reset bg=Reset mod=BOLD
+style 13:75-76 fg=Reset bg=Reset mod=BOLD
 style 14:25-25 fg=Reset bg=Reset mod=DIM
-style 14:29-29 fg=Reset bg=Reset mod=BOLD
-style 14:31-40 fg=Reset bg=Reset mod=BOLD
-style 14:44-51 fg=Reset bg=Reset mod=BOLD
+style 14:29-30 fg=Reset bg=Reset mod=BOLD
+style 14:31-34 fg=Reset bg=Reset mod=DIM
+style 14:75-76 fg=Reset bg=Reset mod=BOLD
 style 15:25-25 fg=Reset bg=Reset mod=DIM
-style 15:31-57 fg=Reset bg=Reset mod=BOLD
+style 15:29-30 fg=Reset bg=Reset mod=BOLD
+style 15:75-76 fg=Reset bg=Reset mod=BOLD
 style 16:25-25 fg=Reset bg=Reset mod=DIM
-style 16:31-34 fg=Reset bg=Reset mod=DIM
+style 16:29-30 fg=Reset bg=Reset mod=BOLD
+style 16:31-69 fg=Reset bg=Reset mod=DIM
+style 16:75-76 fg=Reset bg=Reset mod=BOLD
 style 17:25-25 fg=Reset bg=Reset mod=DIM
-style 17:31-69 fg=Reset bg=Reset mod=DIM
+style 17:29-30 fg=Reset bg=Reset mod=BOLD
+style 17:31-58 fg=Reset bg=Reset mod=DIM
+style 17:75-76 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=Reset bg=Reset mod=DIM
-style 18:31-58 fg=Reset bg=Reset mod=DIM
+style 18:29-76 fg=Reset bg=Reset mod=BOLD
 style 19:25-25 fg=Reset bg=Reset mod=DIM
 style 20:25-25 fg=Reset bg=Reset mod=DIM
 style 20:29-76 fg=Reset bg=Reset mod=DIM
@@ -1022,14 +1077,14 @@ style 23:24-29 fg=Reset bg=Reset mod=DIM
  bots                                                     read 0s ago
 ────────────────────────────  ○ hello ×  ─────────────────────────────
    ▾ Idle 1              │
-    ○ hello              │
-                         │
-                         │   ? hello asks · Decision
-                         │     Ship the withdrawn release?
-                         │     none
-                         │     Withdrawn · approval changed ·
-                         │     takes no answer · Esc leaves the
-                         │     card
+    ○ hello              │   ┌─ DECISION ─────────────────────────┐
+                         │   │ hello asks                         │
+                         │   │ Ship the withdrawn release?        │
+                         │   │ none                               │
+                         │   │ Withdrawn · approval changed ·     │
+                         │   │ takes no answer · Esc leaves the   │
+                         │   │ card                               │
+                         │   └────────────────────────────────────┘
                          │
                          │   ──────────────────────────────────────
                          │     ❯ Enter to type
@@ -1044,22 +1099,33 @@ style 2:9-10 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 3:4-4 fg=DarkGray bg=Reset mod=NONE
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:29-66 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
+style 4:29-30 fg=Red bg=Reset mod=BOLD
+style 4:31-40 fg=Reset bg=Reset mod=DIM
+style 4:65-66 fg=Red bg=Reset mod=BOLD
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:29-29 fg=Red bg=Reset mod=BOLD
-style 5:31-40 fg=Reset bg=Reset mod=BOLD
-style 5:41-43 fg=DarkGray bg=Reset mod=NONE
-style 5:44-51 fg=Red bg=Reset mod=BOLD
+style 5:29-30 fg=Red bg=Reset mod=BOLD
+style 5:31-57 fg=Reset bg=Reset mod=BOLD
+style 5:65-66 fg=Red bg=Reset mod=BOLD
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:31-57 fg=Reset bg=Reset mod=BOLD
+style 6:29-30 fg=Red bg=Reset mod=BOLD
+style 6:31-34 fg=Reset bg=Reset mod=DIM
+style 6:65-66 fg=Red bg=Reset mod=BOLD
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 7:31-34 fg=Reset bg=Reset mod=DIM
+style 7:29-30 fg=Red bg=Reset mod=BOLD
+style 7:31-60 fg=Reset bg=Reset mod=DIM
+style 7:65-66 fg=Red bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:31-60 fg=Reset bg=Reset mod=DIM
+style 8:29-30 fg=Red bg=Reset mod=BOLD
+style 8:31-62 fg=Reset bg=Reset mod=DIM
+style 8:65-66 fg=Red bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:31-62 fg=Reset bg=Reset mod=DIM
+style 9:29-30 fg=Red bg=Reset mod=BOLD
+style 9:31-34 fg=Reset bg=Reset mod=DIM
+style 9:65-66 fg=Red bg=Reset mod=BOLD
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
-style 10:31-34 fg=Reset bg=Reset mod=DIM
+style 10:29-66 fg=Red bg=Reset mod=BOLD
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:29-66 fg=DarkGray bg=Reset mod=DIM
@@ -1079,14 +1145,14 @@ style 15:30-34 fg=DarkGray bg=Reset mod=NONE
  bots                                                     read 0s ago
 ────────────────────────────  ○ hello ×  ─────────────────────────────
    ▾ Idle 1              │
-    ○ hello              │
-                         │
-                         │   ? hello asks · Decision
-                         │     Ship the withdrawn release?
-                         │     none
-                         │     Withdrawn · approval changed ·
-                         │     takes no answer · Esc leaves the
-                         │     card
+    ○ hello              │   ┌─ DECISION ─────────────────────────┐
+                         │   │ hello asks                         │
+                         │   │ Ship the withdrawn release?        │
+                         │   │ none                               │
+                         │   │ Withdrawn · approval changed ·     │
+                         │   │ takes no answer · Esc leaves the   │
+                         │   │ card                               │
+                         │   └────────────────────────────────────┘
                          │
                          │   ──────────────────────────────────────
                          │     ❯ Enter to type
@@ -1103,22 +1169,33 @@ style 2:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 3:4-4 fg=Indexed(245) bg=Reset mod=NONE
 style 3:6-10 fg=Indexed(255) bg=Reset mod=NONE
 style 3:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 3:29-66 fg=Indexed(173) bg=Reset mod=NONE
 style 4:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 4:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 4:31-40 fg=Indexed(145) bg=Reset mod=NONE
+style 4:65-66 fg=Indexed(173) bg=Reset mod=NONE
 style 5:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 5:29-29 fg=Indexed(173) bg=Reset mod=NONE
-style 5:31-40 fg=Indexed(255) bg=Reset mod=BOLD
-style 5:41-43 fg=Indexed(245) bg=Reset mod=NONE
-style 5:44-51 fg=Indexed(173) bg=Reset mod=NONE
+style 5:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 5:31-57 fg=Indexed(255) bg=Reset mod=BOLD
+style 5:65-66 fg=Indexed(173) bg=Reset mod=NONE
 style 6:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 6:31-57 fg=Indexed(255) bg=Reset mod=BOLD
+style 6:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 6:31-34 fg=Indexed(145) bg=Reset mod=NONE
+style 6:65-66 fg=Indexed(173) bg=Reset mod=NONE
 style 7:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 7:31-34 fg=Indexed(145) bg=Reset mod=NONE
+style 7:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 7:31-60 fg=Indexed(145) bg=Reset mod=NONE
+style 7:65-66 fg=Indexed(173) bg=Reset mod=NONE
 style 8:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 8:31-60 fg=Indexed(145) bg=Reset mod=NONE
+style 8:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 8:31-62 fg=Indexed(145) bg=Reset mod=NONE
+style 8:65-66 fg=Indexed(173) bg=Reset mod=NONE
 style 9:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 9:31-62 fg=Indexed(145) bg=Reset mod=NONE
+style 9:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 9:31-34 fg=Indexed(145) bg=Reset mod=NONE
+style 9:65-66 fg=Indexed(173) bg=Reset mod=NONE
 style 10:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 10:31-34 fg=Indexed(145) bg=Reset mod=NONE
+style 10:29-66 fg=Indexed(173) bg=Reset mod=NONE
 style 11:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 12:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 12:29-66 fg=Indexed(238) bg=Reset mod=NONE
@@ -1138,14 +1215,14 @@ style 15:30-34 fg=Indexed(245) bg=Reset mod=NONE
  bots                                                     read 0s ago
 ────────────────────────────  ○ hello ×  ─────────────────────────────
    ▾ Idle 1              │
-    ○ hello              │
-                         │
-                         │   ? hello asks · Decision
-                         │     Ship the withdrawn release?
-                         │     none
-                         │     Withdrawn · approval changed ·
-                         │     takes no answer · Esc leaves the
-                         │     card
+    ○ hello              │   ┌─ DECISION ─────────────────────────┐
+                         │   │ hello asks                         │
+                         │   │ Ship the withdrawn release?        │
+                         │   │ none                               │
+                         │   │ Withdrawn · approval changed ·     │
+                         │   │ takes no answer · Esc leaves the   │
+                         │   │ card                               │
+                         │   └────────────────────────────────────┘
                          │
                          │   ──────────────────────────────────────
                          │     ❯ Enter to type
@@ -1162,22 +1239,33 @@ style 2:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 3:4-4 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 3:6-10 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 3:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 3:29-66 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 4:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 4:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 4:31-40 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 4:65-66 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 5:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 5:29-29 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 5:31-40 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 5:41-43 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 5:44-51 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 5:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 5:31-57 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 5:65-66 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 6:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 6:31-57 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 6:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 6:31-34 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 6:65-66 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 7:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 7:31-34 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 7:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 7:31-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 7:65-66 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 8:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 8:31-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 8:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 8:31-62 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 8:65-66 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 9:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 9:31-62 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 9:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 9:31-34 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 9:65-66 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 10:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 10:31-34 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 10:29-66 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 11:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 12:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 12:29-66 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -1197,14 +1285,14 @@ style 15:30-34 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
  bots                                                     read 0s ago
 ────────────────────────────  ○ hello ×  ─────────────────────────────
    ▾ Idle 1              │
-    ○ hello              │
-                         │
-                         │   ? hello asks · Decision
-                         │     Ship the withdrawn release?
-                         │     none
-                         │     Withdrawn · approval changed ·
-                         │     takes no answer · Esc leaves the
-                         │     card
+    ○ hello              │   ┌─ DECISION ─────────────────────────┐
+                         │   │ hello asks                         │
+                         │   │ Ship the withdrawn release?        │
+                         │   │ none                               │
+                         │   │ Withdrawn · approval changed ·     │
+                         │   │ takes no answer · Esc leaves the   │
+                         │   │ card                               │
+                         │   └────────────────────────────────────┘
                          │
                          │   ──────────────────────────────────────
                          │     ❯ Enter to type
@@ -1216,21 +1304,32 @@ style 1:29-39 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:40-69 fg=Reset bg=Reset mod=DIM
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 3:25-25 fg=Reset bg=Reset mod=DIM
+style 3:29-66 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
+style 4:29-30 fg=Reset bg=Reset mod=BOLD
+style 4:31-40 fg=Reset bg=Reset mod=DIM
+style 4:65-66 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
-style 5:29-29 fg=Reset bg=Reset mod=BOLD
-style 5:31-40 fg=Reset bg=Reset mod=BOLD
-style 5:44-51 fg=Reset bg=Reset mod=BOLD
+style 5:29-57 fg=Reset bg=Reset mod=BOLD
+style 5:65-66 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=Reset bg=Reset mod=DIM
-style 6:31-57 fg=Reset bg=Reset mod=BOLD
+style 6:29-30 fg=Reset bg=Reset mod=BOLD
+style 6:31-34 fg=Reset bg=Reset mod=DIM
+style 6:65-66 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=Reset bg=Reset mod=DIM
-style 7:31-34 fg=Reset bg=Reset mod=DIM
+style 7:29-30 fg=Reset bg=Reset mod=BOLD
+style 7:31-60 fg=Reset bg=Reset mod=DIM
+style 7:65-66 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=Reset bg=Reset mod=DIM
-style 8:31-60 fg=Reset bg=Reset mod=DIM
+style 8:29-30 fg=Reset bg=Reset mod=BOLD
+style 8:31-62 fg=Reset bg=Reset mod=DIM
+style 8:65-66 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=Reset bg=Reset mod=DIM
-style 9:31-62 fg=Reset bg=Reset mod=DIM
+style 9:29-30 fg=Reset bg=Reset mod=BOLD
+style 9:31-34 fg=Reset bg=Reset mod=DIM
+style 9:65-66 fg=Reset bg=Reset mod=BOLD
 style 10:25-25 fg=Reset bg=Reset mod=DIM
-style 10:31-34 fg=Reset bg=Reset mod=DIM
+style 10:29-66 fg=Reset bg=Reset mod=BOLD
 style 11:25-25 fg=Reset bg=Reset mod=DIM
 style 12:25-25 fg=Reset bg=Reset mod=DIM
 style 12:29-66 fg=Reset bg=Reset mod=DIM
@@ -1245,13 +1344,13 @@ style 15:24-29 fg=Reset bg=Reset mod=DIM
 === withdrawn: the card 60x14 color
  bots                                           read 0s ago
 ────────────────────────────  ○ hello ×  ───────────────────
-   ▾ Idle 1              │   ? hello asks · Decision
-    ○ hello              │     Ship the withdrawn
-                         │     release?
-                         │     none
-                         │     Withdrawn · approval
-                         │     changed · takes no answer
-                         │     · Esc leaves the card
+   ▾ Idle 1              │
+    ○ hello              │
+                         │   ┌─ DECISION ───────────────┐
+                         │   │ Ship the withdrawn       │
+                         │   │ release?                 │
+                         │   │ none                     │
+                         │     ↓ 5 more lines · Ctrl+O
                          │
                          │   ────────────────────────────
                          │     ❯ Enter to type
@@ -1264,23 +1363,23 @@ style 1:29-39 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:40-59 fg=DarkGray bg=Reset mod=DIM
 style 2:9-10 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
-style 2:29-29 fg=Red bg=Reset mod=BOLD
-style 2:31-40 fg=Reset bg=Reset mod=BOLD
-style 2:41-43 fg=DarkGray bg=Reset mod=NONE
-style 2:44-51 fg=Red bg=Reset mod=BOLD
 style 3:4-4 fg=DarkGray bg=Reset mod=NONE
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
-style 3:31-48 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:31-38 fg=Reset bg=Reset mod=BOLD
+style 4:29-56 fg=Red bg=Reset mod=BOLD
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:31-34 fg=Reset bg=Reset mod=DIM
+style 5:29-30 fg=Red bg=Reset mod=BOLD
+style 5:31-48 fg=Reset bg=Reset mod=BOLD
+style 5:55-56 fg=Red bg=Reset mod=BOLD
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:31-50 fg=Reset bg=Reset mod=DIM
+style 6:29-30 fg=Red bg=Reset mod=BOLD
+style 6:31-38 fg=Reset bg=Reset mod=BOLD
+style 6:55-56 fg=Red bg=Reset mod=BOLD
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
-style 7:31-55 fg=Reset bg=Reset mod=DIM
+style 7:29-30 fg=Red bg=Reset mod=BOLD
+style 7:31-34 fg=Reset bg=Reset mod=DIM
+style 7:55-56 fg=Red bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:31-51 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:29-56 fg=DarkGray bg=Reset mod=DIM
@@ -1299,13 +1398,13 @@ style 13:30-34 fg=DarkGray bg=Reset mod=NONE
 === withdrawn: the card 60x14 c256
  bots                                           read 0s ago
 ────────────────────────────  ○ hello ×  ───────────────────
-   ▾ Idle 1              │   ? hello asks · Decision
-    ○ hello              │     Ship the withdrawn
-                         │     release?
-                         │     none
-                         │     Withdrawn · approval
-                         │     changed · takes no answer
-                         │     · Esc leaves the card
+   ▾ Idle 1              │
+    ○ hello              │
+                         │   ┌─ DECISION ───────────────┐
+                         │   │ Ship the withdrawn       │
+                         │   │ release?                 │
+                         │   │ none                     │
+                         │     ↓ 5 more lines · Ctrl+O
                          │
                          │   ────────────────────────────
                          │     ❯ Enter to type
@@ -1319,24 +1418,25 @@ style 1:40-59 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-8 fg=Indexed(145) bg=Reset mod=NONE
 style 2:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 2:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 2:29-29 fg=Indexed(173) bg=Reset mod=NONE
-style 2:31-40 fg=Indexed(255) bg=Reset mod=BOLD
-style 2:41-43 fg=Indexed(245) bg=Reset mod=NONE
-style 2:44-51 fg=Indexed(173) bg=Reset mod=NONE
 style 3:4-4 fg=Indexed(245) bg=Reset mod=NONE
 style 3:6-10 fg=Indexed(255) bg=Reset mod=NONE
 style 3:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 3:31-48 fg=Indexed(255) bg=Reset mod=BOLD
 style 4:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 4:31-38 fg=Indexed(255) bg=Reset mod=BOLD
+style 4:29-56 fg=Indexed(173) bg=Reset mod=NONE
 style 5:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 5:31-34 fg=Indexed(145) bg=Reset mod=NONE
+style 5:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 5:31-48 fg=Indexed(255) bg=Reset mod=BOLD
+style 5:55-56 fg=Indexed(173) bg=Reset mod=NONE
 style 6:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 6:31-50 fg=Indexed(145) bg=Reset mod=NONE
+style 6:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 6:31-38 fg=Indexed(255) bg=Reset mod=BOLD
+style 6:55-56 fg=Indexed(173) bg=Reset mod=NONE
 style 7:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 7:31-55 fg=Indexed(145) bg=Reset mod=NONE
+style 7:29-30 fg=Indexed(173) bg=Reset mod=NONE
+style 7:31-34 fg=Indexed(145) bg=Reset mod=NONE
+style 7:55-56 fg=Indexed(173) bg=Reset mod=NONE
 style 8:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 8:31-51 fg=Indexed(145) bg=Reset mod=NONE
+style 8:29-53 fg=Indexed(255) bg=Reset mod=NONE
 style 9:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 10:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 10:29-56 fg=Indexed(238) bg=Reset mod=NONE
@@ -1355,13 +1455,13 @@ style 13:30-34 fg=Indexed(245) bg=Reset mod=NONE
 === withdrawn: the card 60x14 rgb
  bots                                           read 0s ago
 ────────────────────────────  ○ hello ×  ───────────────────
-   ▾ Idle 1              │   ? hello asks · Decision
-    ○ hello              │     Ship the withdrawn
-                         │     release?
-                         │     none
-                         │     Withdrawn · approval
-                         │     changed · takes no answer
-                         │     · Esc leaves the card
+   ▾ Idle 1              │
+    ○ hello              │
+                         │   ┌─ DECISION ───────────────┐
+                         │   │ Ship the withdrawn       │
+                         │   │ release?                 │
+                         │   │ none                     │
+                         │     ↓ 5 more lines · Ctrl+O
                          │
                          │   ────────────────────────────
                          │     ❯ Enter to type
@@ -1375,24 +1475,25 @@ style 1:40-59 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 2:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 2:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 2:29-29 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 2:31-40 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 2:41-43 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 2:44-51 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 3:4-4 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 3:6-10 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 3:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 3:31-48 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 4:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 4:31-38 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 4:29-56 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 5:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 5:31-34 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 5:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 5:31-48 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 5:55-56 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 6:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 6:31-50 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 6:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 6:31-38 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 6:55-56 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 7:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 7:31-55 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 7:29-30 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 7:31-34 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 7:55-56 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 8:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 8:31-51 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 8:29-53 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 9:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 10:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 10:29-56 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -1411,13 +1512,13 @@ style 13:30-34 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 === withdrawn: the card 60x14 mono
  bots                                           read 0s ago
 ────────────────────────────  ○ hello ×  ───────────────────
-   ▾ Idle 1              │   ? hello asks · Decision
-    ○ hello              │     Ship the withdrawn
-                         │     release?
-                         │     none
-                         │     Withdrawn · approval
-                         │     changed · takes no answer
-                         │     · Esc leaves the card
+   ▾ Idle 1              │
+    ○ hello              │
+                         │   ┌─ DECISION ───────────────┐
+                         │   │ Ship the withdrawn       │
+                         │   │ release?                 │
+                         │   │ none                     │
+                         │     ↓ 5 more lines · Ctrl+O
                          │
                          │   ────────────────────────────
                          │     ❯ Enter to type
@@ -1428,21 +1529,20 @@ style 1:0-28 fg=Reset bg=Reset mod=DIM
 style 1:29-39 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:40-59 fg=Reset bg=Reset mod=DIM
 style 2:25-25 fg=Reset bg=Reset mod=DIM
-style 2:29-29 fg=Reset bg=Reset mod=BOLD
-style 2:31-40 fg=Reset bg=Reset mod=BOLD
-style 2:44-51 fg=Reset bg=Reset mod=BOLD
 style 3:25-25 fg=Reset bg=Reset mod=DIM
-style 3:31-48 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
-style 4:31-38 fg=Reset bg=Reset mod=BOLD
+style 4:29-56 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
-style 5:31-34 fg=Reset bg=Reset mod=DIM
+style 5:29-48 fg=Reset bg=Reset mod=BOLD
+style 5:55-56 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=Reset bg=Reset mod=DIM
-style 6:31-50 fg=Reset bg=Reset mod=DIM
+style 6:29-38 fg=Reset bg=Reset mod=BOLD
+style 6:55-56 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=Reset bg=Reset mod=DIM
-style 7:31-55 fg=Reset bg=Reset mod=DIM
+style 7:29-30 fg=Reset bg=Reset mod=BOLD
+style 7:31-34 fg=Reset bg=Reset mod=DIM
+style 7:55-56 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=Reset bg=Reset mod=DIM
-style 8:31-51 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 10:25-25 fg=Reset bg=Reset mod=DIM
 style 10:29-56 fg=Reset bg=Reset mod=DIM

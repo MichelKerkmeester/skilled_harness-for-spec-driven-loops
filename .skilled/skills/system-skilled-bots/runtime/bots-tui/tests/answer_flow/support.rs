@@ -300,17 +300,21 @@ pub fn marker_count(drawn: &[String], glyph: char) -> Option<usize> {
     })
 }
 
-/// The rows above the question card's head row, which the card's own frame does not settle.
-///
-/// The card keeps whatever the page and the header were drawing above it, and a fixture's reads
-/// can change the counts there. Reading only the rows the card owns keeps each case's frame about
-/// the card rather than about the page behind it.
-pub fn above_card(drawn: &[String]) -> Vec<usize> {
-    let at = drawn
+/// The gone-item case owns the full snapshot. A refusal has a different sidebar
+/// beside the same card, so compare only the page without rewriting that snapshot.
+pub fn assert_gone_card(drawn: &[String]) {
+    let expected = frames::load_frame("Decision overlay, gone", "80x24");
+    let start = expected
         .iter()
-        .position(|row| row.contains(" asks \u{b7} "))
-        .unwrap_or_else(|| panic!("the frame draws no question card: {drawn:#?}"));
-    (0..at).collect()
+        .position(|row| row.contains("─ DECISION "))
+        .expect("the closed card title");
+    for row in start..23 {
+        assert_eq!(
+            pane_part(&drawn[row]),
+            pane_part(&expected[row]),
+            "closed card row {row}"
+        );
+    }
 }
 
 /// Compares the drawn rows against one 80x24 frame, leaving the skipped rows alone.

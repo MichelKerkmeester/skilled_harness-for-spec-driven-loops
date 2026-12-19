@@ -58,7 +58,15 @@ fn long_option() -> String {
 fn trimmed_row(drawn: &[String], line: &str) -> usize {
     drawn
         .iter()
-        .position(|row| pane_part(row).trim().trim_start_matches('\u{276f}').trim() == line)
+        .position(|row| {
+            pane_part(row)
+                .trim()
+                .trim_matches('│')
+                .trim()
+                .trim_start_matches('\u{276f}')
+                .trim()
+                == line
+        })
         .unwrap_or_else(|| panic!("no row draws {line:?}: {drawn:#?}"))
 }
 
@@ -98,11 +106,14 @@ fn ui_05_enter_twice_sends_nothing_and_a_digit_picks_the_shown_row() {
         );
 
         let drawn = draw(app);
-        let approve = trimmed_row(&drawn, "1. Approve once");
-        assert_eq!(trimmed_row(&drawn, "2. Deny"), approve + 1, "{drawn:#?}");
+        let approve = trimmed_row(&drawn, "1  Approve once");
+        assert_eq!(trimmed_row(&drawn, "2  Deny"), approve + 1, "{drawn:#?}");
         assert_eq!(
-            pane_part(&drawn[approve + 2]).trim(),
-            "3. Type an answer\u{2026}",
+            pane_part(&drawn[approve + 2])
+                .trim()
+                .trim_matches('│')
+                .trim(),
+            "3  Type an answer",
             "the typed row does not end the decision list: {drawn:#?}"
         );
         for label in [
@@ -131,9 +142,7 @@ fn ui_05_enter_twice_sends_nothing_and_a_digit_picks_the_shown_row() {
         assert_eq!(app.state.overlay_view.cursor, Some(1));
         let drawn = draw(app);
         assert!(
-            drawn
-                .iter()
-                .any(|row| row.trim_end().ends_with("\u{276f} 2. chat")),
+            drawn.iter().any(|row| row.contains("\u{276f} 2  chat")),
             "the cursor mark does not stand on the chosen reply: {drawn:#?}"
         );
 
@@ -161,7 +170,7 @@ fn ui_05_a_digit_on_a_hidden_row_moves_the_cursor_and_sends_nothing() {
         app.handle(Msg::Resize { cols: 80, rows: 18 });
         open(app, LONG);
         let drawn = draw_at(app, 80, 18);
-        assert!(!frame_text(&drawn).contains("9. option 9"), "{drawn:#?}");
+        assert!(!frame_text(&drawn).contains("9 option 9"), "{drawn:#?}");
 
         assert_eq!(press(app, Key::Char('9')), None, "the digit sends no quit");
         assert!(app.settle(SETTLE), "the digit sends nothing");
@@ -180,10 +189,10 @@ fn ui_03_a_choice_list_ends_with_type_an_answer_and_t_sends_a_typed_line_once() 
     flow("ui-03-type-row", "ok", |app, fx| {
         open(app, DIGEST);
         let drawn = draw(app);
-        let typed = trimmed_row(&drawn, "4. Type an answer\u{2026}");
+        let typed = trimmed_row(&drawn, "4  Type an answer");
         assert_eq!(
             typed,
-            trimmed_row(&drawn, "3. Deny") + 1,
+            trimmed_row(&drawn, "3  Deny") + 1,
             "the typed row does not end the choice list: {drawn:#?}"
         );
         assert!(drawn[23].contains("t type"), "{}", drawn[23]);
@@ -236,7 +245,7 @@ fn ui_04_a_long_question_with_twelve_options_pages_and_picks_the_last_option() {
         for word in long_question().split(' ') {
             assert!(text.contains(word), "{word} is not drawn");
         }
-        assert!(text.contains("12. option 12"), "{tall:#?}");
+        assert!(text.contains("12 option 12"), "{tall:#?}");
 
         press(app, Key::Up);
         press(app, Key::Up);
@@ -246,7 +255,7 @@ fn ui_04_a_long_question_with_twelve_options_pages_and_picks_the_last_option() {
         assert!(
             drawn
                 .iter()
-                .any(|row| row.contains("\u{276f} 12. option 12")),
+                .any(|row| row.contains("\u{276f} 12  option 12")),
             "{drawn:?}"
         );
 
@@ -360,7 +369,7 @@ fn io_01_a_400_character_question_draws_every_word_at_80_by_24_and_long_options_
         assert_ne!(first_tail, next_tail, "the long option takes one row");
         for row in &whole {
             let page = pane_part(row);
-            if page.contains("Type an answer\u{2026}") {
+            if page.contains("Type an answer") {
                 continue;
             }
             assert!(!page.contains('\u{2026}'), "{row}");

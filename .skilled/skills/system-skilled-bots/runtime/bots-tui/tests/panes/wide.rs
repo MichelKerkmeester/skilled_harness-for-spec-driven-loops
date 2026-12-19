@@ -450,7 +450,7 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
         "the card draws no question: {drawn:?}"
     );
     assert!(
-        drawn.iter().any(|row| row.contains("1. Approve once")),
+        drawn.iter().any(|row| row.contains("1  Approve once")),
         "the card draws no first reply: {drawn:?}"
     );
     assert_whole_footer(&drawn, rows, "Enter arm", "Esc close");
