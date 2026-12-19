@@ -7,7 +7,7 @@ trigger_phrases:
   - "route fallback"
   - "quota pool fallback"
   - "fail-fast model routing"
-version: 1.4.5.0
+version: 1.4.6.0
 ---
 
 # Fallback router
@@ -28,11 +28,11 @@ The router looks a failed model up in a registry and returns either a fallback t
 
 One runtime caller uses it today: the fan-out runner, when a lineage stops on a `quota` failure. The registry comes from the fan-out config's `quotaPools` list, built by `scripts/lib/quota-pool-registry.cjs`. Each pool is one account with one credential source, an environment key (`credentialEnv`) or an OpenCode data home (`dataHome`, passed to the child as `XDG_DATA_HOME`). A rerouted lineage keeps its model, moves to the fallback pool, holds only that pool's credential and writes a `quota_reroute` ledger row naming both pools and the grant id. It reroutes once. With no second pool it fails with the router's `no separate-pool fallback configured` reason.
 
-A config that names no `quotaPools` key takes the operator's default pools file, `$HOME/.local/share/opencode-pools/quota-pools.json`, and the runner names that file on stderr when it loads pools from it. `DEEP_LOOP_QUOTA_POOLS_FILE` names another file, and an empty value turns the default off. A config's own `quotaPools`, an empty list included, always wins over the file. A data-home pool covers `cli-opencode` lineages, because a data home switches an OpenCode client's account and other kinds reach the same model ids with their own keys. A data home counts as logged in when its `opencode/opencode.db` holds a credential row, which is where OpenCode 2 keeps a login, or when it holds an older `opencode/auth.json`. A pool also covers `cli-pi` lineages when its data home holds a `pi-agent/auth.json` with that account's key, because pi reads its provider keys from its agent folder and ignores an env key. A pi child on that account runs with `PI_CODING_AGENT_DIR` set to that folder, whose other entries link to the operator's `~/.pi/agent`. A pool with a `vibeHome` instead holds one signed-in Vibe account and covers only `cli-mistral-vibe` lineages on its model alias. Its home must hold `oidc_tokens.json`, or the run refuses to start and prints the sign-in command. Each attempt copies that sign-in into the lineage's own `VIBE_HOME`, runs with the file token store, no keychain fallback and no `MISTRAL_API_KEY`, and copies a refreshed sign-in back. A Vibe refusal is read from the attempt's own `export.json`, so a usage-limit code or a 402 budget body counts as a `quota` failure.
+A config that names no `quotaPools` key takes the operator's default pools file, `$HOME/.local/share/opencode-pools/quota-pools.json`, and the runner names that file on stderr when it loads pools from it. `DEEP_LOOP_QUOTA_POOLS_FILE` names another file, and an empty value turns the default off. A config's own `quotaPools`, an empty list included, always wins over the file. A data-home pool covers `cli-opencode` lineages, because a data home switches an OpenCode client's account and other kinds reach the same model ids with their own keys. A data home counts as logged in when its `opencode/opencode.db` holds a credential row, which is where OpenCode 2 keeps a login, or when it holds an older `opencode/auth.json`. A pool also covers `cli-pi` lineages when its data home holds a `pi-agent/auth.json` with that account's key, because pi reads its provider keys from its agent folder and ignores an env key. A pi child on that account runs with `PI_CODING_AGENT_DIR` set to that folder, whose other entries link to the operator's `~/.pi/agent`. Vibe is not a pool kind: `vibeHome` is refused by the registry, and every `cli-mistral-vibe` lineage and single Vibe dispatch seeds its own fresh `VIBE_HOME` from the native sign-in in `~/.vibe` (overridable with `VIBE_NATIVE_HOME` for tests), runs with `VIBE_TOKEN_STORE=file`, `VIBE_TEST_DISABLE_KEYRING=1`, `VIBE_CLI_OIDC_ENABLED=1` and no `MISTRAL_API_KEY`, and copies a newer token back under the writer lock. A Vibe refusal is read from the attempt's own `export.json`, so a usage-limit code or a 402 budget body counts as a `quota` failure, and a usage limit ends the run with a clear message instead of rotating to another account.
 
 Exhaustion is remembered per account. A `quota` failure marks the lineage's account in `$HOME/.local/share/opencode-pools/exhausted.json` until the reset the provider stated, else for six hours, and writes a `quota_account_exhausted` ledger row. A new lineage then starts on the first pool whose account is not marked, or on the first pool when every account is marked, and a reroute never targets a marked account. `DEEP_LOOP_QUOTA_STATE_FILE` names another file, and an empty value keeps the marks in memory.
 
-A single dispatch reaches the same pools through `scripts/quota-failover-run.cjs`. It takes `opencode`, `pi` or `vibe` and then the CLI's own arguments. It runs the call on the first pool for the named model whose account is not marked. When every account is marked, the one whose hold ends first gets a single try, because a mark can be stale. On a usage-limit failure it marks that account and retries on the next pool. It strips `OPENCODE_API_KEY` and adds `--standalone` for an OpenCode data-home pool. A model no pool declares runs unchanged. It does not call the router, and no other failure class reroutes.
+A single dispatch reaches the same pools through `scripts/quota-failover-run.cjs`. It takes `opencode`, `pi` or `vibe` and then the CLI's own arguments. For `opencode` and `pi` it runs the call on the first pool for the named model whose account is not marked. When every account is marked, the one whose hold ends first gets a single try, because a mark can be stale. On a usage-limit failure it marks that account and retries on the next pool. It strips `OPENCODE_API_KEY` and adds `--standalone` for an OpenCode data-home pool. A model no pool declares runs unchanged. The `vibe` form does not read the pools: it seeds the caller's disposable `VIBE_HOME` from `~/.vibe`, runs the call in file-store mode and ends on a usage limit without rotation. It does not call the router, and no other failure class reroutes.
 
 ---
 
@@ -46,8 +46,8 @@ A single dispatch reaches the same pools through `scripts/quota-failover-run.cjs
 | `scripts/lib/quota-pool-registry.cjs` | Runtime | Builds the registry from `quotaPools`, grants each pool's credential and applies a reroute. |
 | `scripts/fanout-run.cjs` | Runtime | Calls the registry on a `quota` failure, marks the account, narrows the child env and writes the `quota_reroute` row. |
 | `scripts/lib/quota-account-state.cjs` | Runtime | Shared exhausted-account marks and the reset or default hold each mark keeps. |
-| `scripts/quota-failover-run.cjs` | Runtime | Runs one OpenCode, pi or Vibe call on the first account with quota left and retries on the next. |
-| `scripts/lib/vibe-account-home.cjs` | Runtime | Seeds a Vibe run from a pool account's sign-in, copies a refreshed one back and reads a Vibe export error. |
+| `scripts/quota-failover-run.cjs` | Runtime | Runs one OpenCode or pi call on the first account with quota left and retries on the next. Runs one Vibe call on the native sign-in seeded from `~/.vibe` and ends a usage limit without rotation. |
+| `scripts/lib/vibe-account-home.cjs` | Runtime | Seeds a Vibe run from the native sign-in files, copies a newer token back under the writer lock, gives the file-store env and reads a Vibe export error. |
 
 ### Validation And Tests
 
@@ -57,8 +57,8 @@ A single dispatch reaches the same pools through `scripts/quota-failover-run.cjs
 | `tests/unit/quota-pool-registry.vitest.ts` | Automated test | Registry build, grants, one-hop reroute and malformed pool lists. |
 | `tests/unit/fanout-run.vitest.ts` | Automated test | End-to-end reroute through the runner with a stub executor. |
 | `tests/unit/quota-account-state.vitest.ts` | Automated test | Shared marks, holds and the reset pi prints. |
-| `tests/unit/quota-failover-run.vitest.ts` | Automated test | Single-dispatch failover with stub `opencode`, `pi` and `vibe` binaries. |
-| `tests/unit/fanout-run.vitest.ts` | Automated test | A Vibe lineage moved to the second signed-in account, and a stale export from the first attempt that never counts as the second attempt's refusal. |
+| `tests/unit/quota-failover-run.vitest.ts` | Automated test | Single-dispatch failover with stub `opencode` and `pi` binaries, and Vibe native sign-in seeding, copy-back, missing sign-in and usage-limit end cases. |
+| `tests/unit/vibe-account-home.vitest.ts` | Automated test | Native sign-in resolution, seeding, copy-back lock and file-store env. |
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "VIB-CLI-001 -- First-turn print-mode run"
 description: "This scenario validates that a keyed Vibe print-mode turn on the deepseek-flash alias finishes and writes an export.json outcome record with exit_code 0 and outcome finished."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # VIB-CLI-001 -- First-turn print-mode run
@@ -38,7 +38,7 @@ A Vibe turn prints its reply to stdout and writes no exit code there. `--output 
 ### Recommended Orchestration Process
 
 1. Confirm `command -v vibe` and `vibe --version </dev/null` prints `vibe 3.2.1`.
-2. Confirm `MISTRAL_API_KEY` is exported in the child's environment, by name only.
+2. Confirm the native sign-in files `~/.vibe/oidc_tokens.json` and `~/.vibe/auth_mechanism.json` exist, and seed them into `$VIBE_HOME`. Run with `VIBE_TOKEN_STORE=file`, `VIBE_TEST_DISABLE_KEYRING=1` and `VIBE_CLI_OIDC_ENABLED=1`, and no `MISTRAL_API_KEY`.
 3. Create one scratch folder outside the checkout and a disposable home inside it.
 4. Copy `$REPO/.vibe/config.toml` into the home, so the roster row and `allowed_models` are present, and render the repository hooks into it with `render-home-hooks.cjs`.
 5. Run the dispatch and keep stdout, stderr and the exit code apart.

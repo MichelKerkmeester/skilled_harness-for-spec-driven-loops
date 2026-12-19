@@ -23,7 +23,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Complete |
+| **Status** | Superseded by 007-vibe-native-sign-in |
 | **Created** | 2026-12-18 |
 | **Branch** | `worktrees/782-vibe-account-pools` |
 | **Parent Spec** | ../spec.md |

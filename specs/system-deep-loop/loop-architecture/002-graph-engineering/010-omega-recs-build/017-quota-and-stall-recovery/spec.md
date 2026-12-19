@@ -119,7 +119,8 @@ Audit trail only. Each child's `plan.md` holds the detail.
 | 3 | 003-quota-pool-registry-and-account-switch/ | Quota-pool registry, first runtime caller for `resolveFallback`, one OpenCode data home per Go account with a one-source grant | Complete |
 | 4 | 004-stall-watchdog-evidence-check/ | Read-only check of recorded `stall_detected` warnings. Result: No-go on kill-and-requeue, 160 of 264 warned lineages later completed | Complete |
 | 5 | 005-account-failover-dispatch/ | Shared exhausted-account marks and a single-dispatch failover helper, so opencode, pi and fan-out calls move to the next OpenCode Go account with quota left | Complete |
-| 6 | 006-vibe-account-pools/ | Vibe accounts in the quota pools: each pool home holds one file-mode sign-in, seeded into a run's own home per attempt, so fan-out and single Vibe calls move to the next signed-in account on a usage limit | Complete |
+| 6 | 006-vibe-account-pools/ | Vibe accounts in the quota pools: each pool home holds one file-mode sign-in, seeded into a run's own home per attempt, so fan-out and single Vibe calls move to the next signed-in account on a usage limit | Superseded by 007 |
+| 7 | 007-vibe-native-sign-in/ | Replace Vibe account pools with the native file-mode sign-in: seed every Vibe run home from `~/.vibe`, copy a newer token back under the writer lock, end a usage limit with no rotation and remove Vibe from the quota pools | Complete |
 
 ### Phase Transition Rules
 
@@ -138,6 +139,7 @@ Audit trail only. Each child's `plan.md` holds the detail.
 | 003-quota-pool-registry-and-account-switch | 004-stall-watchdog-evidence-check | None. Phase 004 reads ledgers only and does not need 003 | Not applicable |
 | 004-stall-watchdog-evidence-check | 005-account-failover-dispatch | None. Phase 005 builds on 003's registry, not on 004 | Not applicable |
 | 005-account-failover-dispatch | 006-vibe-account-pools | The shared marks and `quota-failover-run.cjs` take a third executor | The 005 quota suites still pass beside the new Vibe cases |
+| 006-vibe-account-pools | 007-vibe-native-sign-in | The Vibe pool source is removed and every Vibe run seeds from the one native sign-in in `~/.vibe` | The Vibe native sign-in suites pass and a usage limit ends the run with no rotation |
 <!-- /ANCHOR:phase-map -->
 
 ---

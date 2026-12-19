@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/007-vibe-native-sign-in",
+  "spec_folder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/007-vibe-native-sign-in",
+  "parent_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "vibe native sign-in",
+      "vibe file-mode sign-in",
+      "VIBE_NATIVE_HOME",
+      "remove vibe account pools",
+      "vibe native sign-in plan",
+      "vibe native sign-in tasks",
+      "vibe native sign-in acceptance criteria",
+      "007-vibe-native-sign-in operator decisions",
+      "vibe native sign-in implementation summary"
+    ],
+    "key_topics": [
+      "vibe",
+      "native",
+      "sign-in",
+      "file-mode",
+      "remove",
+      "account",
+      "pools",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "007-vibe-native-sign-in"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/vibe-account-home.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs",
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-mistral-vibe.vitest.ts",
+      ".vibe/config.toml",
+      "scripts/README.md",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/vibe-account-home.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-pool-registry.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-failover-run.vitest.ts"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "vibe-account-home.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/vibe-account-home.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "quota-pool-registry.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "quota-failover-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch-iteration.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "executor-audit.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
+        "source": "derived"
+      },
+      {
+        "name": "cli-mistral-vibe.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-mistral-vibe.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "config.toml",
+        "kind": "file",
+        "path": ".vibe/config.toml",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "scripts/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "vibe-account-home.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/vibe-account-home.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "quota-pool-registry.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-pool-registry.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "quota-failover-run.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-failover-run.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Every Vibe",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Vibe",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Phase 006 added Vibe account pools with a `vibeHome` source, a second signed-in Vibe account and automatic failover between the two",
+    "created_at": "2026-12-19T10:00:00Z",
+    "last_save_at": "2026-12-19T10:02:01.682Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:d46cc6252e1c2c697f7a5221473c87e9c4aef096aa52308fb0e3b0084956e267",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0eb89ac01f4371ef76e7a448ebfd7c12bbda48a9b01df25129cadc8a39121607",
+      "plan.md": "38f754d525375dbed47fdf4202b2bb679992e800204b212907274d4d6c1edd63",
+      "tasks.md": "a8601541e35f0aff8e8c841ac5a358704f21cf10767f1357588404de3b62f70c",
+      "decision-record.md": "561401d04e90a4d2962601d8d7e0f3140f83e944b5c409902e3babf3f2395116",
+      "implementation-summary.md": "0ac1b02cdafbce3c98a60a573c5201933f83c47f07de72e418bb01b76ac18c32"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

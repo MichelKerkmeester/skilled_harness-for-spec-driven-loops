@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/007-vibe-native-sign-in",
+  "description": "Phase 7: vibe-native-sign-in",
+  "keywords": [
+    "phase",
+    "vibe-native-sign-in"
+  ],
+  "lastUpdated": "2026-12-19T10:00:00.000Z",
+  "specId": "007",
+  "folderSlug": "vibe-native-sign-in",
+  "parentChain": [
+    "system-deep-loop",
+    "loop-architecture",
+    "002-graph-engineering",
+    "010-omega-recs-build",
+    "017-quota-and-stall-recovery"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": []
+}

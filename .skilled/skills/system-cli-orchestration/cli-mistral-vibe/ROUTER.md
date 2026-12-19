@@ -6,7 +6,7 @@ trigger_phrases:
   - "cli-mistral-vibe routing"
 importance_tier: normal
 contextType: general
-version: 1.0.5.0
+version: 1.0.6.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -71,7 +71,7 @@ Run this probe before every dispatch, with `VIBE_HOME` already pointing at a dis
 ~~~bash
 command -v vibe || echo "Not installed. Install the pinned uv tool package mistral-vibe before dispatch."
 vibe --version </dev/null
-test -n "${MISTRAL_API_KEY:-}" || echo "MISTRAL_API_KEY is not exported; the mistral provider would fall back to browser sign-in."
+test -f "$HOME/.vibe/oidc_tokens.json" && test -f "$HOME/.vibe/auth_mechanism.json" || echo "No native Vibe sign-in in ~/.vibe. Sign in with: VIBE_TOKEN_STORE=file vibe --setup"
 ~~~
 
 The version must equal the pin recorded in [cli-reference.md](./references/cli-reference.md) section 1, and a fresh home must carry the roster row before `--model` can resolve.

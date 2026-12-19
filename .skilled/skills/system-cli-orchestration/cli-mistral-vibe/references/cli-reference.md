@@ -9,7 +9,7 @@ trigger_phrases:
   - "vibe prompt sources"
 importance_tier: important
 contextType: implementation
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # Mistral Vibe CLI - Print-Mode Command Reference
@@ -163,7 +163,7 @@ cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$
 
 `$TARGET_DIR` is a scratch directory outside any checkout, and the run wrote its file there under the default `accept-edits` policy with every guard loading (`export-add-dir-write.json`). A run that needs the shell adds `--auto-approve`, and without it a `bash` call is denied while the run still exits 0. When `$TARGET_DIR` is the checkout itself, start the run from a scratch folder inside the checkout and read the `--add-dir` gotcha in [../SKILL.md](../SKILL.md).
 
-`RUN_DIR` is a fresh temp directory and the dispatch never starts at the repository root. The chained render writes the repository hooks into the home with absolute paths: the project `.vibe/hooks.toml` loads only from a trusted project root, so a scratch-cwd run sees only the home copy. The `mistral` provider takes browser sign-in or `MISTRAL_API_KEY` (`research.md` section 4), so a dispatch passes the key in its own environment rather than relying on the operator's sign-in.
+`RUN_DIR` is a fresh temp directory and the dispatch never starts at the repository root. The chained render writes the repository hooks into the home with absolute paths: the project `.vibe/hooks.toml` loads only from a trusted project root, so a scratch-cwd run sees only the home copy. A dispatch runs on the native sign-in copied from `~/.vibe` into the run home (`oidc_tokens.json` and `auth_mechanism.json`) with `VIBE_TOKEN_STORE=file`, `VIBE_TEST_DISABLE_KEYRING=1` and `VIBE_CLI_OIDC_ENABLED=1`, and without `MISTRAL_API_KEY`. The deep-loop runners seed the run home, copy a newer token back to `~/.vibe` after the run and end a usage limit without rotation.
 
 The seven rules in the table are the ones [../hard-rules.json](../hard-rules.json) enforces, and a dispatch that breaks one breaks the packet's contract.
 

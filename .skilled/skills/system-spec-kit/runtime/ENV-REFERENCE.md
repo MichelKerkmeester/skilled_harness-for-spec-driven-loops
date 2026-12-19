@@ -424,6 +424,10 @@ Mistral Vibe configuration names are listed here without values. The dispatch ru
 | `MISTRAL_API_KEY` |
 | `MISTRAL_VIBE_SESSION_ROOT` |
 | `VIBE_HOME` |
+| `VIBE_NATIVE_HOME` |
+| `VIBE_TOKEN_STORE` |
+| `VIBE_TEST_DISABLE_KEYRING` |
+| `VIBE_CLI_OIDC_ENABLED` |
 | `VIBE_SPEC_FOLDER` |
 | `VIBE_SKILLS_SOURCE_DIR` |
 | `VIBE_SKILLS_OUTPUT_DIR` |
@@ -432,7 +436,7 @@ Mistral Vibe configuration names are listed here without values. The dispatch ru
 | `VIBE_AGENTS_SOURCE_DIR` |
 | `VIBE_AGENTS_OUTPUT_DIR` |
 
-`MISTRAL_API_KEY` is the Mistral provider key for Vibe and the `mistral` routes. Mistral bills the key from the Vibe browser sign-in, which macOS keeps in the keychain as `ai.mistral.vibe`, to the plan's Vibe budget, and any other key to the separate API budget. A `cli-mistral-vibe` fan-out lineage gets the sign-in key in this variable when the keychain holds one. `MISTRAL_VIBE_SESSION_ROOT` overrides the session root the save-time `sweep-vibe.mjs` reads, which defaults to `~/.vibe/logs/session`; a keyed or isolated run points it at its own `VIBE_HOME` tree so the sweep finds the journal it wrote. `VIBE_HOME` is Vibe's home override; a fan-out lineage sets its own. `VIBE_SPEC_FOLDER` names the packet whose goal slice the session-start hook injects, as a checkout-relative or absolute path; a fan-out lineage receives it as an absolute path. The six `VIBE_*_DIR` names are mirror-sync overrides read by the three generators under `.skilled/skills/system-spec-kit/runtime/cli/vibe/`: each source defaults to its `.skilled/` folder and each output to its `.vibe/` folder, and the generator tests point them at temporary folders.
+`MISTRAL_API_KEY` is the Mistral provider key for the `mistral` routes. Mistral bills a key minted by the Vibe browser sign-in to the plan's Vibe budget, and any other key to the separate API budget. A `cli-mistral-vibe` run uses the native file-mode sign-in in `~/.vibe` instead: the runner copies `~/.vibe/oidc_tokens.json` and `~/.vibe/auth_mechanism.json` into the fresh `VIBE_HOME` and keeps `MISTRAL_API_KEY` out of the child env. `VIBE_NATIVE_HOME` overrides the native home for tests. `VIBE_TOKEN_STORE=file`, `VIBE_TEST_DISABLE_KEYRING=1` and `VIBE_CLI_OIDC_ENABLED=1` are the file-store switches the runner sets on every Vibe child. `MISTRAL_VIBE_SESSION_ROOT` overrides the session root the save-time `sweep-vibe.mjs` reads, which defaults to `~/.vibe/logs/session`; a keyed or isolated run points it at its own `VIBE_HOME` tree so the sweep finds the journal it wrote. `VIBE_HOME` is Vibe's home override; a fan-out lineage sets its own. `VIBE_SPEC_FOLDER` names the packet whose goal slice the session-start hook injects, as a checkout-relative or absolute path; a fan-out lineage receives it as an absolute path. The six `VIBE_*_DIR` names are mirror-sync overrides read by the three generators under `.skilled/skills/system-spec-kit/runtime/cli/vibe/`: each source defaults to its `.skilled/` folder and each output to its `.vibe/` folder, and the generator tests point them at temporary folders.
 
 A Vibe lineage also receives `SPECKIT_DIST_AUTO_REBUILD=0`. Every lineage runs the session-start dist check, and that check's default self-heal compiles into the checkout, so sibling lineages starting together would race one build. With the switch off, the lineage keeps the staleness warning and the parent session keeps the rebuild. The switch never disables the check itself; [the hook kill-switches](#hook-kill-switches) carry its general meaning.
 
