@@ -6,7 +6,7 @@ trigger_phrases:
   - "dynamic loop mode"
   - "bounded verified loop"
   - "/deep:loop"
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # deep-loop
@@ -28,7 +28,7 @@ version: 1.0.8.0
 
 ### What It Does
 
-Use `/deep:loop` when a job needs more than one pass and a clear finish line. Fix a flaky test by reproducing it, trying a fix and rerunning the failing test until it passes. Or clean up every module in turn until a full round finds nothing serious or the round limit stops the run. You describe the situation and the `loop` mode builds a bounded work plan in the packet, phase child or goal that owns it. A step counts as done only when its check passes. The orchestrator dispatches ready items, and `loop.cjs record --run` verifies and records each result.
+Use `/deep:loop` when a job needs more than one pass and a clear finish line. Fix a flaky test by reproducing it, trying a fix and rerunning the failing test until it passes. Or clean up every module in turn until a full round finds nothing serious or the round limit stops the run. When one step hides its own repeating cycle, that cycle becomes a child loop, and the parent step finishes only when the child loop reports done. You describe the situation and the `loop` mode builds a bounded work plan in the packet, phase child or goal that owns it. A step counts as done only when its check passes. The orchestrator dispatches ready items, and `loop.cjs record --run` verifies and records each result.
 
 ---
 
