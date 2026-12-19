@@ -894,9 +894,7 @@ fn tx_08_a_finished_run_is_named_for_five_seconds() {
     );
     let drawn = draw_frame(&state, 80, 24, Options::default());
     assert!(
-        drawn
-            .iter()
-            .any(|row| row.contains("\u{2717} digest failed")),
+        drawn.iter().any(|row| row.contains("\u{d7} digest failed")),
         "the row names the run that failed: {drawn:#?}"
     );
 
@@ -999,7 +997,7 @@ fn tx_08_a_failed_run_draws_its_mark_in_the_failed_role() {
         .find(|y| row_at(&cells, *y, 80).contains("hello failed"))
         .expect("the failed run is named");
     let drawn_row = row_at(&cells, y, 80);
-    let mark_x = column_of(&drawn_row, "\u{2717}");
+    let mark_x = column_of(&drawn_row, "\u{d7}");
     let look = Look::new(&SHEET, Tier::C16, false, false);
     assert_role(&cells, (mark_x, y), look.role(|roles| roles.mark_failed));
     assert_role(
@@ -1051,14 +1049,14 @@ fn tx_08_a_failure_leads_the_line_when_a_done_run_reads_first() {
     );
     let cells = drawn_cells(&state, 80, 24, &Options::default());
     let y = (0..24)
-        .find(|y| row_at(&cells, *y, 80).contains("\u{2717} digest failed +2"))
+        .find(|y| row_at(&cells, *y, 80).contains("\u{d7} digest failed +2"))
         .unwrap_or_else(|| {
             let rows: Vec<String> = (0..24).map(|y| row_at(&cells, y, 80)).collect();
             panic!("the failure does not lead the line: {rows:#?}")
         });
     let drawn_row = row_at(&cells, y, 80);
     assert!(!drawn_row.contains("hello done"), "{drawn_row}");
-    let mark_x = column_of(&drawn_row, "\u{2717}");
+    let mark_x = column_of(&drawn_row, "\u{d7}");
     let look = Look::new(&SHEET, Tier::C16, false, false);
     assert_role(&cells, (mark_x, y), look.role(|roles| roles.mark_failed));
     assert_role(
@@ -1091,7 +1089,7 @@ fn tx_08_a_failure_leads_the_line_when_a_done_run_reads_first() {
     let rows: Vec<String> = (0..24).map(|y| row_at(&cells, y, 80)).collect();
     assert!(
         rows.iter()
-            .any(|line| line.contains("\u{2717} digest failed +3")),
+            .any(|line| line.contains("\u{d7} digest failed +3")),
         "the first failed run does not lead the line: {rows:#?}"
     );
 }
@@ -1159,10 +1157,10 @@ fn tx_08_a_failure_holds_the_line_for_its_five_seconds() {
     let (cells, rows) = rows_of(&state);
     let y = rows
         .iter()
-        .position(|row| row.contains("\u{2717} digest failed +1"))
+        .position(|row| row.contains("\u{d7} digest failed +1"))
         .unwrap_or_else(|| panic!("the failure did not hold the line: {rows:#?}"));
     assert!(!rows[y].contains("hello done"), "{}", rows[y]);
-    let mark_x = column_of(&rows[y], "\u{2717}");
+    let mark_x = column_of(&rows[y], "\u{d7}");
     let y = u16::try_from(y).expect("a row of the frame");
     let look = Look::new(&SHEET, Tier::C16, false, false);
     assert_role(&cells, (mark_x, y), look.role(|roles| roles.mark_failed));
@@ -1217,8 +1215,7 @@ fn tx_08_a_failure_holds_the_line_for_its_five_seconds() {
     land(&mut state, with(RunState::Failed, RunState::Failed));
     let (_, rows) = rows_of(&state);
     assert!(
-        rows.iter()
-            .any(|row| row.contains("\u{2717} weekly failed")),
+        rows.iter().any(|row| row.contains("\u{d7} weekly failed")),
         "the newer failure does not lead: {rows:#?}"
     );
     assert!(

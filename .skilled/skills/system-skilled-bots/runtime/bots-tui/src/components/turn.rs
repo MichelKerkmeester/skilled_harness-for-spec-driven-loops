@@ -410,7 +410,7 @@ mod tests {
             (
                 Role::Bot,
                 "failed: environment",
-                "\u{2717} ",
+                "\u{d7} ",
                 state_color(&look, &RunState::Failed),
             ),
             (

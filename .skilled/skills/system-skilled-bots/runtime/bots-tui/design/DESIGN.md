@@ -18,7 +18,7 @@ version: 1.2.0.0
 
 ## 1. OVERVIEW
 
-The dark page draws near-white `#f0f0f0` text on the terminal's own background and frames the screen with rules alone. Two full-width `#3f3f46` rules hold the body between the calm header line and the footer, and a `│` in the same grey parts the grouped bots panel from the page while the two stand side by side. The page carries the open-bot tabs above its timeline: the schedule line on top, the bot's turns, run events and question cards below, and the composer at the foot. Colour is rationed: Claude orange `#d77757` marks what waits on your answer, its glyph and its words alike; yellow `#facc15` marks a run at work, emerald `#10b981` a finished one and a red `✗` `#ef4444` a failed one. Secondary words take `#acacac` and times, meta and footer words the fainter `#8f8f8f`. The picked row stands on a soft `#2a2726` band with its name in bold and no mark in front of it, and only in the zone that holds the keys. No ink draws in the terminal's cyan or magenta, so nothing drifts toward purple.
+The dark page draws near-white `#f0f0f0` text on the terminal's own background and frames the screen with rules alone. Two full-width `#3f3f46` rules hold the body between the calm header line and the footer, and a `│` in the same grey parts the grouped bots panel from the page while the two stand side by side. The page carries the open-bot tabs above its timeline: the schedule line on top, the bot's turns, run events and question cards below, and the composer at the foot. Colour is rationed: Claude orange `#d77757` marks what waits on your answer, its glyph and its words alike; yellow `#facc15` marks a run at work, emerald `#10b981` a finished one and a red `×` `#ef4444` a failed one. Secondary words take `#acacac` and times, meta and footer words the fainter `#8f8f8f`. The picked row stands on a soft `#2a2726` band with its name in bold and no mark in front of it, and only in the zone that holds the keys. No ink draws in the terminal's cyan or magenta, so nothing drifts toward purple.
 
 This document covers the one sheet: `SHEET` in [`../src/style/sheet.rs`](../src/style/sheet.rs), which the system, dark and mono themes draw from.
 
@@ -54,6 +54,9 @@ Each row is one ink of the dark sheet. **Ink** is the field name in `Inks`. **He
 | Faint | `faint` | `#8f8f8f` | 245 | DARK_GRAY | Times, row meta, footer words, the read age |
 | Failed Dot | `failed_dot` | `#ef4444` | 203 | RED | The dot in front of a failed run |
 | Hover | `hover` | `#211e1d` | 234 | DEFAULT | The faint fill behind inline code |
+| Question Band | `question_band` | `#3a2a24` | 236 | DEFAULT | The band behind the REVIEW mode chip |
+| Card Surface | `card_surface` | `#211e1d` | 234 | DEFAULT | The surface a decision card draws on |
+| Error Surface | `error_surface` | `#221a1a` | 234 | DEFAULT | The surface an error outcome block draws on |
 
 The selection band is a surface, not an ink: the picked row stands on `#2a2726` (256 index 235) across the pane. The 16-colour tier draws in the reader's own palette, so it holds no orange and no band: what waits on you falls back to RED and tells itself from a failure by its `?` glyph and its weight, and the picked row draws in reverse video with no mark in front of it.
 
@@ -93,7 +96,7 @@ Each row names an element, the role in `Roles` it draws with, its ink and its we
 | Working mark and verb | `mark_working`, `working_verb` | `working` | regular |
 | Done mark | `mark_done` | `done` | regular |
 | Scheduled, stopped, recurring marks | `mark_scheduled`, `mark_stopped`, `mark_recurring` | `faint` inks | regular |
-| Failed mark | `mark_failed` | `failed_dot` | `✗` |
+| Failed mark | `mark_failed` | `failed_dot` | `×` |
 | Footer key | `footer_key` | `dim` | regular |
 | Footer words and read age | `footer` | `faint` | regular |
 | Hint | `hint` | `dim` | regular |

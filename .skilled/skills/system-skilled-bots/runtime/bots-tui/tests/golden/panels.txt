@@ -1381,7 +1381,7 @@ style 23:30-34 fg=DarkGray bg=Reset mod=NONE
    ──────────────────────────────────────────────────────────────────────────
      Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  Esc close  Tab bots  Ctrl+D exit        ✗ bots: answer-not-approver
+ Enter arm  Esc close  Tab bots  Ctrl+D exit        × bots: answer-not-approver
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-13 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -1465,7 +1465,7 @@ style 23:52-52 fg=Red bg=Reset mod=NONE
    ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
      Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit             ✗ bots: answer-not-approver
+ Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit             × bots: answer-not-approver
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:3-13 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -1529,7 +1529,7 @@ style 39:92-92 fg=Red bg=Reset mod=NONE
 
    Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  Esc close  Tab bots  Ctrl+D exit        ✗ bots: answer-not-approver
+ Enter arm  Esc close  Tab bots  Ctrl+D exit        × bots: answer-not-approver
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 1:3-13 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
@@ -1577,7 +1577,7 @@ style 11:52-52 fg=Red bg=Reset mod=NONE
    ──────────────────────────────────────────────────────────────────────────
      Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  Esc close  Tab bots  Ctrl+D exit        ✗ bots: answer-not-approver
+ Enter arm  Esc close  Tab bots  Ctrl+D exit        × bots: answer-not-approver
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:3-13 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -4193,7 +4193,7 @@ style 23:30-34 fg=DarkGray bg=Reset mod=NONE
                          │   ────────────────────────────────────────────────
                          │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  Esc close  Tab bots  Ctrl+D exit        ✗ bots: answer-not-approver
+ Enter arm  Esc close  Tab bots  Ctrl+D exit        × bots: answer-not-approver
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:9-10 fg=DarkGray bg=Reset mod=NONE
@@ -4282,7 +4282,7 @@ style 23:52-52 fg=Red bg=Reset mod=NONE
                          │   ────────────────────────────────────────────────
                          │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  Esc close  Tab bots  Ctrl+D exit        ✗ bots: answer-not-approver
+ Enter arm  Esc close  Tab bots  Ctrl+D exit        × bots: answer-not-approver
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:25-25 fg=Reset bg=Reset mod=DIM
@@ -5276,7 +5276,7 @@ style 23:60-64 fg=DarkGray bg=Reset mod=NONE
 
 
 ────────────────────────────────────────────────────────────────────────────────
- t type  Ctrl+D exit   ✗ bots-ui: answer timed out after 1s, it may have landed
+ t type  Ctrl+D exit   × bots-ui: answer timed out after 1s, it may have landed
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 3:24-54 fg=Reset bg=Reset mod=BOLD
@@ -5329,7 +5329,7 @@ style 23:23-23 fg=Red bg=Reset mod=NONE
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ↑↓ move  1-9 pick  Esc close  Enter pick  Ctrl+D exit         ✗ bots-ui: answer timed out after 1s, it may have landed
+ ↑↓ move  1-9 pick  Esc close  Enter pick  Ctrl+D exit         × bots-ui: answer timed out after 1s, it may have landed
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 10:44-74 fg=Reset bg=Reset mod=BOLD
@@ -5362,7 +5362,7 @@ style 39:63-63 fg=Red bg=Reset mod=NONE
 
 
 ────────────────────────────────────────────────────────────────────────────────
- t type  Ctrl+D exit   ✗ bots-ui: answer timed out after 1s, it may have landed
+ t type  Ctrl+D exit   × bots-ui: answer timed out after 1s, it may have landed
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 10:0-79 fg=DarkGray bg=Reset mod=DIM
 style 11:1-1 fg=Reset bg=Reset mod=DIM
@@ -5395,7 +5395,7 @@ style 11:23-23 fg=Red bg=Reset mod=NONE
 
 
 ────────────────────────────────────────────────────────────────────────────────
- t type  Ctrl+D exit   ✗ bots-ui: answer timed out after 1s, it may have landed
+ t type  Ctrl+D exit   × bots-ui: answer timed out after 1s, it may have landed
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 3:24-54 fg=Reset bg=Reset mod=BOLD
@@ -5464,7 +5464,7 @@ style 23:23-23 fg=Red bg=Reset mod=NONE
 
 
 ────────────────────────────────────────────────────────────────────────────────
- Ctrl+D exit           ✗ bots-ui: answer timed out after 1s, it may have landed
+ Ctrl+D exit           × bots-ui: answer timed out after 1s, it may have landed
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -5486,7 +5486,7 @@ style 23:23-23 fg=Red bg=Reset mod=NONE
 
 
 ────────────────────────────────────────────────────────────
-   ✗ bots-ui: answer timed out after 1s, it may have landed
+   × bots-ui: answer timed out after 1s, it may have landed
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 12:0-59 fg=DarkGray bg=Reset mod=DIM
 style 13:3-3 fg=Red bg=Reset mod=NONE
@@ -5515,7 +5515,7 @@ style 13:3-3 fg=Red bg=Reset mod=NONE
 
 
 ────────────────────────────────────────────────────────────────────────────────
- Ctrl+D exit           ✗ bots-ui: answer timed out after 1s, it may have landed
+ Ctrl+D exit           × bots-ui: answer timed out after 1s, it may have landed
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 22:0-79 fg=Reset bg=Reset mod=DIM

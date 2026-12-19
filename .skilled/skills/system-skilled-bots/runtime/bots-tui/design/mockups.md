@@ -82,7 +82,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which… │
                          │
    Failed 1              │                archive · 4 bots ready
-    ✗ nightly-report 24s │               ✓ Last run ended 1h ago
+    × nightly-report 24s │               ✓ Last run ended 1h ago
       Failed · rerun wo… │
                          │            type + Enter   send to archive
    ▾ Done 1              │            Tab            bots panel
@@ -111,7 +111,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▾ Done 1                   │
@@ -158,7 +158,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 24s │                    No bot chosen.
+    × nightly-report 24s │                    No bot chosen.
       Failed · rerun wo… │       Press Tab and pick one in the bots list.
                          │
    ▸ Done 1              │              Tab            bots panel
@@ -172,7 +172,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │
                          │
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  ? help  Ctrl+D exit   ✗ bots: status --json exited 1: index locked
+ Enter type  ? help  Ctrl+D exit   × bots: status --json exited 1: index locked
 ```
 
 **120x40**
@@ -187,7 +187,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
@@ -217,7 +217,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  / commands  ? help  Ctrl+D exit          ✗ bots: status --json exited 1: index locked
+ Enter type  Tab bots  ↑↓ scroll  / commands  ? help  Ctrl+D exit          × bots: status --json exited 1: index locked
 ```
 
 ### Decision overlay, idle
@@ -233,7 +233,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 24s │
+    × nightly-report 24s │
       Failed · rerun wo… │   ┌─ DECISION  1 of 2 ───────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
    ▸ Done 1              │   │ Ship the release?                            │
@@ -262,7 +262,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
@@ -309,7 +309,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 24s │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+    × nightly-report 24s │   ┌─ DECISION  1 of 2 ───────────────────────────┐
       Failed · rerun wo… │   │ hello asks                    Expires in 23h │
                          │   │ Ship the release?                            │
    ▸ Done 1              │   │                                              │
@@ -338,7 +338,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
@@ -385,7 +385,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 24s │
+    × nightly-report 24s │
       Failed · rerun wo… │   ┌─ DECISION ───────────────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
    ▸ Done 1              │   │ Ship the release?                            │
@@ -414,7 +414,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
@@ -461,7 +461,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which… │
                          │
    Failed 1              │     ↑ 7 lines above · PgUp · what changed on main…
-    ✗ nightly-report 24s │
+    × nightly-report 24s │
       Failed · rerun wo… │   ┌─ DECISION  1 of 2 ───────────────────────────┐
                          │   │ hello asks                    Expires in 23h │
    ▸ Done 1              │   │ Ship the release?                            │
@@ -476,7 +476,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   ────────────────────────────────────────────────
                          │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  Esc close  Tab bots  Ctrl+D exit        ✗ bots: answer-not-approver
+ Enter arm  Esc close  Tab bots  Ctrl+D exit        × bots: answer-not-approver
 ```
 
 **120x40**
@@ -490,7 +490,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
@@ -521,7 +521,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit             ✗ bots: answer-not-approver
+ Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit             × bots: answer-not-approver
 ```
 
 ### Decision overlay, gone
@@ -536,7 +536,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 24s │
+    × nightly-report 24s │
       Failed · rerun wo… │
                          │
    ▾ Done 2              │
@@ -566,7 +566,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
@@ -597,7 +597,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Esc close   Tab bots   Ctrl+D exit                                                   ✗ bots: item-answered-differently
+ Esc close   Tab bots   Ctrl+D exit                                                   × bots: item-answered-differently
 ```
 
 ### Decision overlay, grant present
@@ -613,7 +613,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which… │
                          │
    Failed 1              │   ┌─ DECISION  1 of 2 ───────────────────────────┐
-    ✗ nightly-report 24s │   │ hello asks                    Expires in 23h │
+    × nightly-report 24s │   │ hello asks                    Expires in 23h │
       Failed · rerun wo… │   │ Ship the release?                            │
                          │   │                                              │
    ▸ Done 1              │   │   1  Approve once                            │
@@ -642,7 +642,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
@@ -689,7 +689,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
     ? digest      9m ago │
                          │
    Failed 1              │
-    ✗ nightly-report 24s │   ┌─ QUESTION  2 of 2 ───────────────────────────┐
+    × nightly-report 24s │   ┌─ QUESTION  2 of 2 ───────────────────────────┐
       Failed · rerun wo… │   │ digest asks                   Expires in 23h │
                          │   │ Which channel?                               │
    ▸ Done 1              │   │                                              │
@@ -718,7 +718,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
     ? digest           9m ago │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
@@ -766,7 +766,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which… │                    No bot chosen.
                          │       Press Tab and pick one in the bots list.
    Failed 1              │
-    ✗ nightly-report 4m… │              Tab            bots panel
+    × nightly-report 4m… │              Tab            bots panel
       Failed · error · … │              ?              every key
                          │              / Ctrl+P       commands
    ▸ Done 1              │
@@ -795,7 +795,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -854,7 +854,7 @@ Too small · Ctrl+D exit
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 24s │
+    × nightly-report 24s │
       Failed · rerun wo… │
                          │
    ▾ Done 2              │
@@ -883,7 +883,7 @@ Too small · Ctrl+D exit
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▾ Done 2                   │

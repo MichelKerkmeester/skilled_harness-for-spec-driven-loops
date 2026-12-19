@@ -44,7 +44,7 @@ fn refusal_shows_stderr_and_keeps_item() {
             assert!(
                 draw(app)[23]
                     .trim_end()
-                    .ends_with("\u{2717} bots: answer-not-approver"),
+                    .ends_with("\u{d7} bots: answer-not-approver"),
                 "{:?}",
                 draw(app)[23]
             );
@@ -74,9 +74,7 @@ fn item_busy_refusal_keeps_the_overlay() {
             let overlay = app.state.overlay.as_ref().expect("the overlay stays open");
             assert_eq!(overlay.item_id, ItemId(HELLO.to_string()));
             assert!(
-                draw(app)[23]
-                    .trim_end()
-                    .ends_with("\u{2717} bots: item-busy"),
+                draw(app)[23].trim_end().ends_with("\u{d7} bots: item-busy"),
                 "{:?}",
                 draw(app)[23]
             );
@@ -105,7 +103,7 @@ fn gone_class_refusal_moves_to_gone() {
             assert!(
                 draw(app)[23]
                     .trim_end()
-                    .ends_with("\u{2717} bots: item-answered-differently"),
+                    .ends_with("\u{d7} bots: item-answered-differently"),
                 "{:?}",
                 draw(app)[23]
             );

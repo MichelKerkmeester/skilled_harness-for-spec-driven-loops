@@ -323,7 +323,7 @@ fn failed_turn_marks_the_failure_the_park_and_the_redaction() {
             .len(),
         12
     );
-    assert_drawn(&rows, "✗ failed: executor exited 1");
+    assert_drawn(&rows, "× failed: executor exited 1");
     assert_drawn(
         &rows,
         "? needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)",

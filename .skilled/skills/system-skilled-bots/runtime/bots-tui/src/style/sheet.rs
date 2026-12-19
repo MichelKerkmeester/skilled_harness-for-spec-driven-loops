@@ -53,6 +53,14 @@ pub const SHEET: Sheet = Sheet {
         failed_dot: tiers(RED, idx(203), hex("#ef4444")),
         // The faint fill behind inline code.
         hover: tiers(DEFAULT, idx(234), hex("#211e1d")),
+        // The band behind the question chip, the REVIEW mode's mark in the footer. The sixteen
+        // words hold no fill, so that tier draws no band and the chip's word and weight carry it.
+        question_band: tiers(DEFAULT, idx(236), hex("#3a2a24")),
+        // The surface a decision card draws on, a shade under the page so the card reads raised.
+        card_surface: tiers(DEFAULT, idx(234), hex("#211e1d")),
+        // The surface an error outcome block draws on, a shade under the page so the block reads
+        // raised and its reason reads as the page's own trouble.
+        error_surface: tiers(DEFAULT, idx(234), hex("#221a1a")),
     },
 
     // Roles: the ink a part is drawn in, then its weights.
@@ -132,7 +140,7 @@ pub const SHEET: Sheet = Sheet {
         scheduled: glyph("◌", "o"),
         done: glyph("✓", "+"),
         stopped: glyph("⊘", "-"),
-        failed: glyph("✗", "x"),
+        failed: glyph("×", "x"),
         recurring: glyph("↻", "r"),
         unknown: glyph("◇", "?"),
         focus_mark: glyph("❯", ">"),
@@ -593,6 +601,9 @@ mod tests {
             ("failed_dot", inks.failed_dot, 203, (0xef, 0x44, 0x44)),
             ("rule", inks.rule, 238, (0x3f, 0x3f, 0x46)),
             ("dash", inks.dash, 238, (0x3f, 0x3f, 0x46)),
+            ("question_band", inks.question_band, 236, (0x3a, 0x2a, 0x24)),
+            ("card_surface", inks.card_surface, 234, (0x21, 0x1e, 0x1d)),
+            ("error_surface", inks.error_surface, 234, (0x22, 0x1a, 0x1a)),
         ] {
             assert_eq!(ink.c256, Color::Indexed(c256), "{name} at 256 colours");
             assert_eq!(
@@ -654,6 +665,9 @@ mod tests {
             inks.faint,
             inks.failed_dot,
             inks.hover,
+            inks.question_band,
+            inks.card_surface,
+            inks.error_surface,
         ] {
             for word in [
                 Color::Cyan,

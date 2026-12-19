@@ -214,7 +214,7 @@ fn panel_glyph_and_word_name_each_state_at_every_tier() {
             ),
             (
                 "nightly-report",
-                "\u{2717}",
+                "\u{d7}",
                 "Failed",
                 look.role(|roles| roles.mark_failed),
             ),

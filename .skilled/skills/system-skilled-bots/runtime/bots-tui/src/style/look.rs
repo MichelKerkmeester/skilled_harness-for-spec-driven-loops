@@ -125,6 +125,12 @@ pub enum Ink {
     FailedDot,
     /// The faint fill behind inline code.
     Hover,
+    /// The band behind the question chip, where the REVIEW mode's mark draws.
+    QuestionBand,
+    /// The surface a decision card draws on.
+    CardSurface,
+    /// The surface an error outcome block draws on.
+    ErrorSurface,
 }
 
 /// One colour per ink, so a role names a meaning and the palette decides the value.
@@ -176,6 +182,13 @@ pub struct Inks {
     pub failed_dot: Colour,
     /// The faint fill behind inline code, none at the 16-colour tier.
     pub hover: Colour,
+    /// The band behind the question chip, none at the 16-colour tier, where the chip's word and
+    /// weight carry it alone.
+    pub question_band: Colour,
+    /// The surface a decision card draws on, none at the 16-colour tier.
+    pub card_surface: Colour,
+    /// The surface an error outcome block draws on, none at the 16-colour tier.
+    pub error_surface: Colour,
 }
 
 /// A plane a part draws on, from the frame's chrome to a raised panel.
@@ -706,6 +719,9 @@ impl Inks {
             Ink::Faint => self.faint,
             Ink::FailedDot => self.failed_dot,
             Ink::Hover => self.hover,
+            Ink::QuestionBand => self.question_band,
+            Ink::CardSurface => self.card_surface,
+            Ink::ErrorSurface => self.error_surface,
         }
     }
 }

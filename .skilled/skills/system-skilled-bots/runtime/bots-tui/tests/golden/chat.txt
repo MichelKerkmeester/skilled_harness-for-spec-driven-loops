@@ -8,7 +8,7 @@
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │                 hello · 4 bots ready
+    × nightly-report 4m… │                 hello · 4 bots ready
       Failed · error · … │              Loading the conversation.
                          │
    ▸ Done 1              │             type + Enter   send to hello
@@ -96,7 +96,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -238,7 +238,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │                 hello · 4 bots ready
+    × nightly-report 4m… │                 hello · 4 bots ready
       Failed · error · … │              Loading the conversation.
                          │
    ▸ Done 1              │             type + Enter   send to hello
@@ -390,7 +390,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -609,7 +609,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │
                          │
    ▸ Done 1              │
@@ -698,7 +698,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -844,7 +844,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │
                          │
    ▸ Done 1              │
@@ -1001,7 +1001,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -1225,7 +1225,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -1317,7 +1317,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -1466,7 +1466,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -1629,7 +1629,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -1859,7 +1859,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -1948,7 +1948,7 @@ cursor 33,21
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -2093,7 +2093,7 @@ cursor 5,5
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -2253,7 +2253,7 @@ cursor 33,21
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -2477,7 +2477,7 @@ cursor 38,37
       Needs you · Which… │     ada → hello · 11m ago
                          │
    Failed 1              │   ● Three merges: the lint fix, the changelog and
-    ✗ nightly-report 4m… │     the CI cache bump.
+    × nightly-report 4m… │     the CI cache bump.
       Failed · error · … │     hello · 10m ago
                          │
    ▸ Done 1              │   ❯ is the release ready?
@@ -2574,7 +2574,7 @@ cursor 33,21
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -2728,7 +2728,7 @@ cursor 5,5
       Needs you · Which… │     ada → hello · 11m ago
                          │
    Failed 1              │   ● Three merges: the lint fix, the changelog and
-    ✗ nightly-report 4m… │     the CI cache bump.
+    × nightly-report 4m… │     the CI cache bump.
       Failed · error · … │     hello · 10m ago
                          │
    ▸ Done 1              │   ❯ is the release ready?
@@ -2901,7 +2901,7 @@ cursor 33,21
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -3138,7 +3138,7 @@ cursor 38,37
       Needs you · Which… │
                          │   ● Three merges: the lint fix, the changelog and
    Failed 1              │     the CI cache bump.
-    ✗ nightly-report 4m… │     hello · 10m ago
+    × nightly-report 4m… │     hello · 10m ago
       Failed · error · … │
                          │   ❯ is the release ready?
    ▸ Done 1              │     ada → hello · 2m ago
@@ -3233,7 +3233,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -3385,7 +3385,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │   ● Three merges: the lint fix, the changelog and
    Failed 1              │     the CI cache bump.
-    ✗ nightly-report 4m… │     hello · 10m ago
+    × nightly-report 4m… │     hello · 10m ago
       Failed · error · … │
                          │   ❯ is the release ready?
    ▸ Done 1              │     ada → hello · 2m ago
@@ -3554,7 +3554,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -3790,7 +3790,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │   ❯ what changed on main since yesterday?
    Failed 1              │     ada → hello · 11m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    ▸ Done 1              │     hello · 10m ago
@@ -3884,7 +3884,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -4035,7 +4035,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │   ❯ what changed on main since yesterday?
    Failed 1              │     ada → hello · 11m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    ▸ Done 1              │     hello · 10m ago
@@ -4202,7 +4202,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -4436,18 +4436,18 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    Failed 1              │     hello · 10m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ is the release ready?
                          │     ada → hello · 2m ago
    ▸ Done 1              │
-                         │   ✗ failed: executor exited 1
+                         │   × failed: executor exited 1
                          │     hello · 1m ago
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
-                         │   ✗ bots: chat --message exited 1: … · Enter type
+                         │   × bots: chat --message exited 1: … · Enter type
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -4533,7 +4533,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -4553,14 +4553,14 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago
                               │
-                              │   ✗ failed: executor exited 1
+                              │   × failed: executor exited 1
                               │     hello · 1m ago
                               │
                               │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
-                              │   ✗ bots: chat --message exited 1: executor exited 1 · Enter type
+                              │   × bots: chat --message exited 1: executor exited 1 · Enter type
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -4664,7 +4664,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
 
    ❯ Enter to type
 ────────────────────────
- ✗ bots: chat --messag…
+ × bots: chat --messag…
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:12-22 fg=DarkGray bg=Reset mod=NONE
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
@@ -4685,18 +4685,18 @@ style 7:1-1 fg=Red bg=Reset mod=NONE
       Needs you · Which… │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    Failed 1              │     hello · 10m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ is the release ready?
                          │     ada → hello · 2m ago
    ▸ Done 1              │
-                         │   ✗ failed: executor exited 1
+                         │   × failed: executor exited 1
                          │     hello · 1m ago
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
-                         │   ✗ bots: chat --message exited 1: … · Enter type
+                         │   × bots: chat --message exited 1: … · Enter type
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -4854,7 +4854,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -4874,14 +4874,14 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago
                               │
-                              │   ✗ failed: executor exited 1
+                              │   × failed: executor exited 1
                               │     hello · 1m ago
                               │
                               │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
-                              │   ✗ bots: chat --message exited 1: executor exited 1 · Enter type
+                              │   × bots: chat --message exited 1: executor exited 1 · Enter type
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -5093,7 +5093,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    Failed 1              │     hello · 10m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ where is the release token kept?
                          │     ada → hello · 1m ago
    ▸ Done 1              │
@@ -5187,7 +5187,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -5339,7 +5339,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    Failed 1              │     hello · 10m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ where is the release token kept?
                          │     ada → hello · 1m ago
    ▸ Done 1              │
@@ -5505,7 +5505,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -5741,7 +5741,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │   ❯ what changed on main since yesterday?
    Failed 1              │     ada → hello · 11m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    ▸ Done 1              │     hello · 10m ago
@@ -5835,7 +5835,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -5986,7 +5986,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │   ❯ what changed on main since yesterday?
    Failed 1              │     ada → hello · 11m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    ▸ Done 1              │     hello · 10m ago
@@ -6153,7 +6153,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -6387,7 +6387,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │   ❯ what changed on main since yesterday?
    Failed 1              │     ada → hello · 11m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    ▸ Done 1              │     hello · 10m ago
@@ -6398,7 +6398,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
                          │
                          │     Messages from the last successful read stay o…
                          │
-                         │   ✗ bots: chat --transcript --json exi… · r retry
+                         │   × bots: chat --transcript --json exi… · r retry
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -6481,7 +6481,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -6508,7 +6508,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │
                               │     Messages from the last successful read stay on screen.
                               │
-                              │   ✗ bots: chat --transcript --json exited 1: conversation file unreadable · r retry
+                              │   × bots: chat --transcript --json exited 1: conversation file unreadable · r retry
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -6608,7 +6608,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
 
    ❯ Enter to type
 ────────────────────────
- ✗ bots: chat --transc…
+ × bots: chat --transc…
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:12-22 fg=DarkGray bg=Reset mod=NONE
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
@@ -6627,7 +6627,7 @@ style 7:1-1 fg=Red bg=Reset mod=NONE
       Needs you · Which… │
                          │   ❯ what changed on main since yesterday?
    Failed 1              │     ada → hello · 11m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    ▸ Done 1              │     hello · 10m ago
@@ -6638,7 +6638,7 @@ style 7:1-1 fg=Red bg=Reset mod=NONE
                          │
                          │     Messages from the last successful read stay o…
                          │
-                         │   ✗ bots: chat --transcript --json exi… · r retry
+                         │   × bots: chat --transcript --json exi… · r retry
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -6792,7 +6792,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -6819,7 +6819,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                               │
                               │     Messages from the last successful read stay on screen.
                               │
-                              │   ✗ bots: chat --transcript --json exited 1: conversation file unreadable · r retry
+                              │   × bots: chat --transcript --json exited 1: conversation file unreadable · r retry
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -7024,7 +7024,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │                 Could not load hello
+    × nightly-report 4m… │                 Could not load hello
       Failed · error · … │   bots: chat --transcript --json exited 1: conver…
                          │            r Retry · d Technical details
    ▸ Done 1              │
@@ -7111,7 +7111,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -7231,7 +7231,7 @@ style 39:90-94 fg=DarkGray bg=Reset mod=NONE
 
    ❯ Enter to type
 ────────────────────────
- ✗ bots: chat --transc…
+ × bots: chat --transc…
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 1:3-13 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
@@ -7249,7 +7249,7 @@ style 7:1-1 fg=Red bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │                 Could not load hello
+    × nightly-report 4m… │                 Could not load hello
       Failed · error · … │   bots: chat --transcript --json exited 1: conver…
                          │            r Retry · d Technical details
    ▸ Done 1              │
@@ -7400,7 +7400,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -7687,7 +7687,7 @@ style 23:69-73 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -7779,7 +7779,7 @@ cursor 33,21
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -7868,7 +7868,7 @@ cursor 34,21
       Needs you · Which… │
                          │
    Failed 1              │   ❯ what changed on main since yesterday?
-    ✗ nightly-report 4m… │     ada → hello · 11m ago
+    × nightly-report 4m… │     ada → hello · 11m ago
       Failed · error · … │
                          │   ● Three merges: the lint fix, the changelog and
    ▸ Done 1              │     the CI cache bump.
@@ -7963,7 +7963,7 @@ cursor 33,21
       Needs you · Which… │
                          │
    Failed 1              │   ❯ what changed on main since yesterday?
-    ✗ nightly-report 4m… │     ada → hello · 11m ago
+    × nightly-report 4m… │     ada → hello · 11m ago
       Failed · error · … │
                          │   ● Three merges: the lint fix, the changelog and
    ▸ Done 1              │     the CI cache bump.
@@ -8058,7 +8058,7 @@ cursor 33,21
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │
                          │   ❯ what changed on main since yesterday?
    ▸ Done 1              │     ada → hello · 11m ago
@@ -8151,7 +8151,7 @@ cursor 33,21
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -8240,7 +8240,7 @@ cursor 36,21
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -8329,7 +8329,7 @@ cursor 35,21
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -8421,7 +8421,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │  /
                          │
    Failed 1              │    run            bots run -- hello
-    ✗ nightly-report 4m… │    stop           bots stop -- hello
+    × nightly-report 4m… │    stop           bots stop -- hello
       Failed · error · … │    pause          bots pause -- hello
                          │    resume         bots resume -- hello
    ▸ Done 1              │    enable         bots enable -- hello
@@ -8516,7 +8516,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -8686,7 +8686,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -8778,7 +8778,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │     ↑ 7 lines above · PgUp · what changed on main…
                          │
    Failed 1              │   ? hello asks · Decision         Expires in 23h
-    ✗ nightly-report 4m… │     Ship the release?
+    × nightly-report 4m… │     Ship the release?
       Failed · error · … │     approve once · deny
                          │
    ▸ Done 1              │   ────────────────────────────────────────────────
@@ -8851,7 +8851,7 @@ style 14:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │     the CI cache bump.
                          │     hello · 10m ago
    Failed 1              │
-    ✗ nightly-report 4m… │   ? hello asks · Decision         Expires in 23h
+    × nightly-report 4m… │   ? hello asks · Decision         Expires in 23h
       Failed · error · … │     Ship the release?
                          │     approve once · deny
    ▸ Done 1              │
@@ -8927,7 +8927,7 @@ style 15:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    Failed 1              │     hello · 10m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
    ▸ Done 1              │     approve once · deny
@@ -9006,7 +9006,7 @@ style 16:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -9014,7 +9014,7 @@ style 16:74-78 fg=DarkGray bg=Reset mod=NONE
                               │
                               │
                               │
-                              │   ✗ run failed · git push rejected · r retry · a ask why                     1d ago
+                              │   × run failed · git push rejected · r retry · a ask why                     1d ago
                               │
                               │   ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ Today ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
                               │
@@ -9140,7 +9140,7 @@ style 35:90-94 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │     ↑ 4 lines above · PgUp
                          │
    Failed 1              │   ❯ what changed on main since yesterday?
-    ✗ nightly-report 4m… │     ada → hello · 11m ago
+    × nightly-report 4m… │     ada → hello · 11m ago
       Failed · error · … │
                          │   ● Three merges: the lint fix, the changelog and
    ▸ Done 1              │     the CI cache bump.
@@ -9330,7 +9330,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │     ↑ 4 lines above · PgUp
                          │
    Failed 1              │   ❯ what changed on main since yesterday?
-    ✗ nightly-report 4m… │     ada → hello · 11m ago
+    × nightly-report 4m… │     ada → hello · 11m ago
       Failed · error · … │
                          │   ● Three merges: the lint fix, the changelog and
    ▸ Done 1              │     the CI cache bump.
@@ -9401,7 +9401,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -9525,7 +9525,7 @@ style 35:90-94 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -9713,7 +9713,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -9784,7 +9784,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │   ✗ run failed · git push rejected · r retry · a ask why                     1d ago
+    × nightly-report   4m ago │   × run failed · git push rejected · r retry · a ask why                     1d ago
       Failed · error · envir… │
                               │   ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ Today ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
    ▸ Done 1                   │
@@ -9945,7 +9945,7 @@ style 35:112-116 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │   ◐ run working                           4m ago
    Failed 1              │
-    ✗ nightly-report 4m… │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+    × nightly-report 4m… │   ┌─ DECISION  1 of 2 ───────────────────────────┐
       Failed · error · … │   │ hello asks                    Expires in 23h │
                          │   │ Ship the release?                            │
    ▸ Done 1              │   │                                              │
@@ -10173,7 +10173,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │   ◐ run working                           4m ago
    Failed 1              │
-    ✗ nightly-report 4m… │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+    × nightly-report 4m… │   ┌─ DECISION  1 of 2 ───────────────────────────┐
       Failed · error · … │   │ hello asks                    Expires in 23h │
                          │   │ Ship the release?                            │
    ▸ Done 1              │   │                                              │
@@ -10259,7 +10259,7 @@ style 23:64-69 fg=Reset bg=Reset mod=DIM
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▾ Done 2                   │
@@ -10270,7 +10270,7 @@ style 23:64-69 fg=Reset bg=Reset mod=DIM
                               │
                               │
                               │
-                              │   ✗ run failed · git push rejected · r retry · a ask why                     1d ago
+                              │   × run failed · git push rejected · r retry · a ask why                     1d ago
                               │
                               │   ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ Today ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
                               │
@@ -10388,9 +10388,9 @@ style 35:90-94 fg=DarkGray bg=Reset mod=NONE
    Needs you 1           │    ✓ hello ×
     ? digest      9m ago │   ↻ every day at 09:00 · next run in 11h
       Needs you · Which… │
-                         │   ✗ run failed · git push rejected · r retry · a …
+                         │   × run failed · git push rejected · r retry · a …
    Failed 1              │
-    ✗ nightly-report 4m… │   ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ Today ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+    × nightly-report 4m… │   ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ Today ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       Failed · error · … │
                          │   ❯ what changed on main since yesterday?
    ▾ Done 2              │     ada → hello · 11m ago
@@ -10587,9 +10587,9 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
    Needs you 1           │    ✓ hello ×
     ? digest      9m ago │   ↻ every day at 09:00 · next run in 11h
       Needs you · Which… │
-                         │   ✗ run failed · git push rejected · r retry · a …
+                         │   × run failed · git push rejected · r retry · a …
    Failed 1              │
-    ✗ nightly-report 4m… │   ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ Today ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+    × nightly-report 4m… │   ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ Today ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       Failed · error · … │
                          │   ❯ what changed on main since yesterday?
    ▾ Done 2              │     ada → hello · 11m ago
@@ -10848,7 +10848,7 @@ style 23:1-61 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │   ● The plan
                          │     ◦ first step
    Failed 1              │     ◦ second step
-    ✗ nightly-report 4m… │     fn main() {
+    × nightly-report 4m… │     fn main() {
       Failed · error · … │         let s = "hi"; // greet
                          │     }
    ▸ Done 1              │     -old
@@ -10950,7 +10950,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │   ● The plan
                          │     ◦ first step
    Failed 1              │     ◦ second step
-    ✗ nightly-report 4m… │     fn main() {
+    × nightly-report 4m… │     fn main() {
       Failed · error · … │         let s = "hi"; // greet
                          │     }
    ▸ Done 1              │     -old
@@ -11027,7 +11027,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -11119,7 +11119,7 @@ cursor 33,21
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -11208,7 +11208,7 @@ cursor 35,21
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -11297,7 +11297,7 @@ cursor 36,21
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -11481,7 +11481,7 @@ cursor 33,21
       Needs you · Which channel? │
                                  │
    Failed 1                      │
-    ✗ nightly-report      4m ago │
+    × nightly-report      4m ago │
       Failed · error · environm… │
                                  │
    ▸ Done 1                      │   ❯ what changed on main since yesterday?
@@ -11588,7 +11588,7 @@ cursor 86,27
       Needs you · Which… │
                          │   ● Three merges: the lint fix, the changelog and
    Failed 1              │     the CI cache bump.
-    ✗ nightly-report 4m… │     hello · 10m ago
+    × nightly-report 4m… │     hello · 10m ago
       Failed · error · … │
                          │   ❯ is the release ready?
    ▸ Done 1              │     ada → hello · 2m ago
@@ -11792,7 +11792,7 @@ cursor 86,27
       Needs you · Which channel? │
                                  │
    Failed 1                      │
-    ✗ nightly-report      4m ago │
+    × nightly-report      4m ago │
       Failed · error · environm… │
                                  │
    ▸ Done 1                      │
@@ -11808,7 +11808,7 @@ cursor 86,27
                                  │     approve once · deny
                                  │
                                  │   ❯ @digest summarize the open review threads
-                                 │     ✗ Not sent: the bots listener is not running      back in the input · Enter sends it again
+                                 │     × Not sent: the bots listener is not running      back in the input · Enter sends it again
                                  │
                                  │   ────────────────────────────────────────────────────────────────────────────────────────────
                                  │     ❯ @digest summarize the open review threads
@@ -11895,7 +11895,7 @@ cursor 82,27
       Needs you · Which… │
                          │   ❯ what changed on main since yesterday?
    Failed 1              │     ada → hello · 11m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    ▸ Done 1              │     hello · 10m ago
@@ -11905,7 +11905,7 @@ cursor 82,27
                          │     approve once · deny
                          │
                          │   ❯ @digest summarize the open review threads
-                         │     ✗ Not sent: the bots listener is not running
+                         │     × Not sent: the bots listener is not running
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ @digest summarize the open review threads
@@ -12089,7 +12089,7 @@ cursor 82,27
       Needs you · Which… │     ↑ 21 lines above · PgUp · msg-07
                          │
    Failed 1              │   ● msg-08
-    ✗ nightly-report 4m… │     hello · now
+    × nightly-report 4m… │     hello · now
       Failed · error · … │
                          │   ❯ msg-09
    ▸ Done 1              │     ada → hello · now
@@ -12183,7 +12183,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │   ❯ first line
-    ✗ nightly-report 4m… │     ada → hello · now
+    × nightly-report 4m… │     ada → hello · now
       Failed · error · … │
                          │   ● reply
    ▸ Done 1              │     hello · now
@@ -12277,7 +12277,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │     ada → hello · now
                          │
    Failed 1              │   ● reply
-    ✗ nightly-report 4m… │     hello · now
+    × nightly-report 4m… │     hello · now
       Failed · error · … │
                          │   ❯ second line
    ▸ Done 1              │     ada → hello · now · no reply yet
@@ -12373,7 +12373,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │     ada → hello · now
                          │
    Failed 1              │   ● reply
-    ✗ nightly-report 4m… │     hello · now
+    × nightly-report 4m… │     hello · now
       Failed · error · … │
                          │   ❯ second line
    ▸ Done 1              │     ada → hello · now
@@ -12468,7 +12468,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │
                          │
    ▸ Done 1              │
@@ -12559,7 +12559,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │
                          │   ❯ msg-01
    ▸ Done 1              │     ada → hello · now
@@ -12651,7 +12651,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │   ❯ msg-01
-    ✗ nightly-report 4m… │     ada → hello · now
+    × nightly-report 4m… │     ada → hello · now
       Failed · error · … │
                          │   ● msg-02
    ▸ Done 1              │     hello · now
@@ -12745,7 +12745,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │     ada → hello · now
                          │
    Failed 1              │   ● msg-02
-    ✗ nightly-report 4m… │     hello · now
+    × nightly-report 4m… │     hello · now
       Failed · error · … │
                          │   ❯ msg-03
    ▸ Done 1              │     ada → hello · now
@@ -12840,7 +12840,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │     ↑ 6 lines above · PgUp · msg-01
                          │
    Failed 1              │   ❯ msg-03
-    ✗ nightly-report 4m… │     ada → hello · now
+    × nightly-report 4m… │     ada → hello · now
       Failed · error · … │
                          │   ● msg-04
    ▸ Done 1              │     hello · now
@@ -12935,7 +12935,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │     ↑ 9 lines above · PgUp · msg-03
                          │
    Failed 1              │   ● msg-04
-    ✗ nightly-report 4m… │     hello · now
+    × nightly-report 4m… │     hello · now
       Failed · error · … │
                          │   ❯ msg-05
    ▸ Done 1              │     ada → hello · now
@@ -13029,7 +13029,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │   ● alphaword w0000 w0001 w0002 w0003 w0004 w0005
    Failed 1              │     w0006 w0007 w0008 w0009 w0010 w0011 w0012
-    ✗ nightly-report 4m… │     w0013 w0014 w0015 w0016 w0017 w0018 w0019
+    × nightly-report 4m… │     w0013 w0014 w0015 w0016 w0017 w0018 w0019
       Failed · error · … │     w0020 w0021 w0022 w0023 w0024 w0025 w0026
                          │     w0027 w0028 w0029z omegaword
    ▸ Done 1              │     hello · now

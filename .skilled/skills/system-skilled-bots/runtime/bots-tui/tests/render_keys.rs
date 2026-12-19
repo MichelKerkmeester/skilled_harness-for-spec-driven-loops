@@ -871,7 +871,7 @@ fn header_keeps_the_count_on_error() {
     assert!(drawn[0].ends_with("status failed"), "{}", drawn[0]);
     assert!(!drawn[0].contains("3 bots"), "{}", drawn[0]);
     assert!(
-        drawn[23].ends_with("\u{2717} bots: index locked"),
+        drawn[23].ends_with("\u{d7} bots: index locked"),
         "{}",
         drawn[23]
     );
@@ -887,7 +887,7 @@ fn status_row_draws_first_stderr_line() {
     });
     let drawn = draw(&state, 80, 24);
     assert!(
-        drawn[23].ends_with("\u{2717} bots: index locked"),
+        drawn[23].ends_with("\u{d7} bots: index locked"),
         "{}",
         drawn[23]
     );
@@ -899,7 +899,7 @@ fn status_row_draws_first_stderr_line() {
 fn status_row_is_blank_without_error() {
     let drawn = draw(&shell(80, 24), 80, 24);
     assert!(drawn[23].ends_with("Ctrl+D exit"), "{}", drawn[23]);
-    assert!(!drawn[23].contains('\u{2717}'), "{}", drawn[23]);
+    assert!(!drawn[23].contains('\u{d7}'), "{}", drawn[23]);
 }
 
 /// The status row replaces control characters so a payload cannot move the cursor.
@@ -912,7 +912,7 @@ fn status_row_strips_control_characters() {
     });
     let drawn = draw(&state, 80, 24);
     assert!(
-        drawn[23].ends_with("\u{2717} bots: bad?[2Jvalue"),
+        drawn[23].ends_with("\u{d7} bots: bad?[2Jvalue"),
         "{}",
         drawn[23]
     );
@@ -967,12 +967,12 @@ fn ui_29_the_status_row_names_the_working_count_and_the_read_age() {
     let buffer = drawn_buffer(&state, 80, 24);
     let row: String = (0..80).map(|x| buffer[(x, 23)].symbol()).collect();
     assert!(
-        row.trim_end().ends_with("\u{2717} bots: activity failed"),
+        row.trim_end().ends_with("\u{d7} bots: activity failed"),
         "{row}"
     );
     let mark = row
         .chars()
-        .position(|c| c == '\u{2717}')
+        .position(|c| c == '\u{d7}')
         .and_then(|at| u16::try_from(at).ok())
         .expect("the failure mark is drawn");
     assert_eq!(buffer[(mark, 23)].fg, theme.colors().error);
@@ -984,7 +984,7 @@ fn ui_29_the_status_row_names_the_working_count_and_the_read_age() {
     state.chat.last_ok_at = None;
     let drawn = draw(&state, 80, 24);
     assert!(!drawn[0].contains("read "), "{}", drawn[0]);
-    assert!(!drawn[23].contains('\u{2717}'), "{}", drawn[23]);
+    assert!(!drawn[23].contains('\u{d7}'), "{}", drawn[23]);
 }
 
 /// The menu lists each command once with its own line, and every entry is drawn in the panel.

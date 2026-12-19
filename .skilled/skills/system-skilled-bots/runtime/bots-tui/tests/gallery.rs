@@ -302,6 +302,11 @@ fn every_ink() -> [Line<Colour, Inks>; 22] {
         faint,
         failed_dot,
         hover,
+        // Fills no role reads yet: no drawn state moves under them, so the reach sweep cannot see
+        // them. The change that paints with one adds its line to the array below.
+        question_band: _,
+        card_surface: _,
+        error_surface: _,
     } = SHEET.colors;
     let lines: [Line<Colour, Inks>; 22] = [
         ("text", text, |inks| &mut inks.text),

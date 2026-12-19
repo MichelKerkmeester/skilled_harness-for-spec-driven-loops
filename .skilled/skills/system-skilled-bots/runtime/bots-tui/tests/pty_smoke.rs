@@ -2305,7 +2305,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the paged page with no failure in the status row",
         PHONE_LIMIT,
-        |rows| row_holds(rows, BAR_ROW, "Enter type") && !row_holds(rows, BAR_ROW, "\u{2717}"),
+        |rows| row_holds(rows, BAR_ROW, "Enter type") && !row_holds(rows, BAR_ROW, "\u{d7}"),
     );
 
     // Alt+N, sent as Esc then the letter, puts the next waiting question in front of the reader as

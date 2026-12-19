@@ -141,6 +141,14 @@ fn assert_strip_drawn(state: &State, drawn: &[String], names: &[&str], at: &str)
         if c != CLOSE {
             continue;
         }
+        // A mark that opens a tab is its state glyph, and a failed run's glyph reads the same as
+        // the close mark: it stands before its tab's name, where a close mark stands after one.
+        let after = text[index + c.len_utf8()..].trim_start();
+        let opening = after.split(' ').next().unwrap_or("");
+        let opening = opening.strip_suffix('\u{2026}').unwrap_or(opening);
+        if !opening.is_empty() && names.iter().any(|name| name.starts_with(opening)) {
+            continue;
+        }
         closes += 1;
         let before = &text[..index];
         let before = before.strip_suffix(' ').unwrap_or_else(|| {

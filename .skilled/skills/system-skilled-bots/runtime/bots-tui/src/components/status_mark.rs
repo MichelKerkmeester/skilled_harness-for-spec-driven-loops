@@ -91,7 +91,7 @@ mod tests {
         assert_eq!(marker(&RunState::Working, &ascii), "*");
         assert_eq!(marker(&RunState::Done, &unicode), "\u{2713}");
         assert_eq!(marker(&RunState::Done, &ascii), "+");
-        assert_eq!(marker(&RunState::Failed, &unicode), "\u{2717}");
+        assert_eq!(marker(&RunState::Failed, &unicode), "\u{d7}");
         assert_eq!(marker(&RunState::Failed, &ascii), "x");
         assert_eq!(marker(&RunState::NeedsYou, &unicode), "?");
         assert_eq!(marker(&RunState::NeedsYou, &ascii), "!");

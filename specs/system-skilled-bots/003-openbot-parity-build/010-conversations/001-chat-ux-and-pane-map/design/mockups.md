@@ -109,7 +109,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │                 hello · 4 bots ready
+    × nightly-report 4m… │                 hello · 4 bots ready
       Failed · error · … │              Loading the conversation.
                          │
    ▸ Done 1              │             type + Enter   send to hello
@@ -138,7 +138,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -185,7 +185,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │
                          │
    ▸ Done 1              │
@@ -214,7 +214,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -261,7 +261,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -290,7 +290,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -337,7 +337,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -366,7 +366,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -413,7 +413,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which… │     ada → hello · 11m ago
                          │
    Failed 1              │   ● Three merges: the lint fix, the changelog and
-    ✗ nightly-report 4m… │     the CI cache bump.
+    × nightly-report 4m… │     the CI cache bump.
       Failed · error · … │     hello · 10m ago
                          │
    ▸ Done 1              │   ❯ is the release ready?
@@ -442,7 +442,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -489,7 +489,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which… │
                          │   ● Three merges: the lint fix, the changelog and
    Failed 1              │     the CI cache bump.
-    ✗ nightly-report 4m… │     hello · 10m ago
+    × nightly-report 4m… │     hello · 10m ago
       Failed · error · … │
                          │   ❯ is the release ready?
    ▸ Done 1              │     ada → hello · 2m ago
@@ -518,7 +518,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -565,7 +565,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which… │
                          │   ❯ what changed on main since yesterday?
    Failed 1              │     ada → hello · 11m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    ▸ Done 1              │     hello · 10m ago
@@ -594,7 +594,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -641,18 +641,18 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which… │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    Failed 1              │     hello · 10m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ is the release ready?
                          │     ada → hello · 2m ago
    ▸ Done 1              │
-                         │   ✗ failed: executor exited 1
+                         │   × failed: executor exited 1
                          │     hello · 1m ago
                          │
                          │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
                          │     approve once · deny
                          │
-                         │   ✗ bots: chat --message exited 1: … · Enter type
+                         │   × bots: chat --message exited 1: … · Enter type
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -670,7 +670,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -690,14 +690,14 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago
                               │
-                              │   ✗ failed: executor exited 1
+                              │   × failed: executor exited 1
                               │     hello · 1m ago
                               │
                               │   ? hello asks · Decision                                            Expires in 23h
                               │     Ship the release?
                               │     approve once · deny
                               │
-                              │   ✗ bots: chat --message exited 1: executor exited 1 · Enter type
+                              │   × bots: chat --message exited 1: executor exited 1 · Enter type
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -717,7 +717,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which… │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    Failed 1              │     hello · 10m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ where is the release token kept?
                          │     ada → hello · 1m ago
    ▸ Done 1              │
@@ -746,7 +746,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -793,7 +793,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which… │
                          │   ❯ what changed on main since yesterday?
    Failed 1              │     ada → hello · 11m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    ▸ Done 1              │     hello · 10m ago
@@ -822,7 +822,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -869,7 +869,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which… │
                          │   ❯ what changed on main since yesterday?
    Failed 1              │     ada → hello · 11m ago
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
    ▸ Done 1              │     hello · 10m ago
@@ -880,7 +880,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │
                          │     Messages from the last successful read stay o…
                          │
-                         │   ✗ bots: chat --transcript --json exi… · r retry
+                         │   × bots: chat --transcript --json exi… · r retry
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -898,7 +898,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -925,7 +925,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │     Messages from the last successful read stay on screen.
                               │
-                              │   ✗ bots: chat --transcript --json exited 1: conversation file unreadable · r retry
+                              │   × bots: chat --transcript --json exited 1: conversation file unreadable · r retry
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -945,7 +945,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │                 Could not load hello
+    × nightly-report 4m… │                 Could not load hello
       Failed · error · … │   bots: chat --transcript --json exited 1: conver…
                          │            r Retry · d Technical details
    ▸ Done 1              │
@@ -974,7 +974,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │

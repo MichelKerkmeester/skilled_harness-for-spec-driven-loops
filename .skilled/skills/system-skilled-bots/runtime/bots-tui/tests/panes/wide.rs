@@ -59,7 +59,7 @@ const DIVIDER: usize = 35;
 const WORKING: char = '\u{25d0}';
 
 /// The glyph of a run that failed on the dark page.
-const FAILED: char = '\u{2717}';
+const FAILED: char = '\u{d7}';
 
 /// A last run dispatched seven days before the fixture instant, with the exit a case names.
 fn run(class: Option<&str>, reason: Option<&str>) -> StatusLastRun {

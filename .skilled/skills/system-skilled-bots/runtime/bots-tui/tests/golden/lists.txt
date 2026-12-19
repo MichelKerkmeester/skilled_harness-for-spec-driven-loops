@@ -9,7 +9,7 @@
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 24s │                    No bot chosen.
+    × nightly-report 24s │                    No bot chosen.
       Failed · rerun wo… │       Press Tab and pick one in the bots list.
                          │
    ▸ Done 1              │              Tab            bots panel
@@ -92,7 +92,7 @@ style 23:69-73 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
@@ -224,7 +224,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 24s │                    No bot chosen.
+    × nightly-report 24s │                    No bot chosen.
       Failed · rerun wo… │       Press Tab and pick one in the bots list.
                          │
    ▸ Done 1              │              Tab            bots panel
@@ -368,7 +368,7 @@ style 23:69-73 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
@@ -576,7 +576,7 @@ style 39:75-79 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │                    No bot chosen.
+    × nightly-report 4m… │                    No bot chosen.
       Failed · error · … │       Press Tab and pick one in the bots list.
                          │
    ▸ Done 1              │              Tab            bots panel
@@ -659,7 +659,7 @@ style 23:69-73 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -791,7 +791,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │                    No bot chosen.
+    × nightly-report 4m… │                    No bot chosen.
       Failed · error · … │       Press Tab and pick one in the bots list.
                          │
    ▸ Done 1              │              Tab            bots panel
@@ -935,7 +935,7 @@ style 23:69-73 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -1137,7 +1137,7 @@ style 39:75-79 fg=DarkGray bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │
                          │
    ▸ Done 3              │
@@ -1211,7 +1211,7 @@ style 23:69-73 fg=DarkGray bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 3                   │
@@ -1334,7 +1334,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │
                          │
    ▸ Done 3              │
@@ -1465,7 +1465,7 @@ style 23:69-73 fg=DarkGray bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 3                   │
@@ -1666,7 +1666,7 @@ style 39:75-79 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 24s │                    No bot chosen.
+    × nightly-report 24s │                    No bot chosen.
       Failed · rerun wo… │       Press Tab and pick one in the bots list.
                          │
    ▸ Done 1              │              Tab            bots panel
@@ -1680,7 +1680,7 @@ style 39:75-79 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  ? help  Ctrl+D exit   ✗ bots: status --json exited 1: index locked
+ Enter type  ? help  Ctrl+D exit   × bots: status --json exited 1: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:66-78 fg=Red bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -1743,7 +1743,7 @@ style 23:35-35 fg=Red bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
@@ -1773,7 +1773,7 @@ style 23:35-35 fg=Red bg=Reset mod=NONE
                               │
                               │
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  / commands  ? help  Ctrl+D exit          ✗ bots: status --json exited 1: index locked
+ Enter type  Tab bots  ↑↓ scroll  / commands  ? help  Ctrl+D exit          × bots: status --json exited 1: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:106-118 fg=Red bg=Reset mod=NONE
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
@@ -1856,7 +1856,7 @@ style 39:75-75 fg=Red bg=Reset mod=NONE
 
 
 ────────────────────────
- ✗ bots: status --json…
+ × bots: status --json…
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:10-22 fg=Red bg=Reset mod=NONE
 style 1:0-23 fg=DarkGray bg=Reset mod=DIM
@@ -1873,7 +1873,7 @@ style 7:1-1 fg=Red bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 24s │                    No bot chosen.
+    × nightly-report 24s │                    No bot chosen.
       Failed · rerun wo… │       Press Tab and pick one in the bots list.
                          │
    ▸ Done 1              │              Tab            bots panel
@@ -1887,7 +1887,7 @@ style 7:1-1 fg=Red bg=Reset mod=NONE
                          │
                          │
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  ? help  Ctrl+D exit   ✗ bots: status --json exited 1: index locked
+ Enter type  ? help  Ctrl+D exit   × bots: status --json exited 1: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:25-25 fg=Reset bg=Reset mod=DIM
@@ -2007,7 +2007,7 @@ style 23:35-35 fg=Red bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
@@ -2037,7 +2037,7 @@ style 23:35-35 fg=Red bg=Reset mod=NONE
                               │
                               │
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  / commands  ? help  Ctrl+D exit          ✗ bots: status --json exited 1: index locked
+ Enter type  Tab bots  ↑↓ scroll  / commands  ? help  Ctrl+D exit          × bots: status --json exited 1: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=Reset bg=Reset mod=DIM
 style 2:30-30 fg=Reset bg=Reset mod=DIM
@@ -2214,7 +2214,7 @@ style 39:75-75 fg=Red bg=Reset mod=NONE
       Needs you · Which… │                    No bot chosen.
                          │       Press Tab and pick one in the bots list.
    Failed 1              │
-    ✗ nightly-report 4m… │              Tab            bots panel
+    × nightly-report 4m… │              Tab            bots panel
       Failed · error · … │              ?              every key
                          │              / Ctrl+P       commands
    ▸ Done 1              │
@@ -2298,7 +2298,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -2432,7 +2432,7 @@ style 7:18-22 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │                    No bot chosen.
                          │       Press Tab and pick one in the bots list.
    Failed 1              │
-    ✗ nightly-report 4m… │              Tab            bots panel
+    × nightly-report 4m… │              Tab            bots panel
       Failed · error · … │              ?              every key
                          │              / Ctrl+P       commands
    ▸ Done 1              │
@@ -2578,7 +2578,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -2787,7 +2787,7 @@ style 39:77-81 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -2879,7 +2879,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -3110,7 +3110,7 @@ style 23:69-73 fg=DarkGray bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────
    Failed 1              │
-    ✗ nightly-report 24s │
+    × nightly-report 24s │
       Failed · rerun wo… │
                          │
    ▸ Scheduled 1         │
@@ -3802,7 +3802,7 @@ style 11:27-31 fg=DarkGray bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │
                          │          No bot chosen.
    ▸ Done 3              │   Press Tab and pick one in t…
@@ -3856,7 +3856,7 @@ style 15:48-52 fg=DarkGray bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │
                          │
    ▸ Done 3              │
@@ -3934,7 +3934,7 @@ style 23:69-73 fg=DarkGray bg=Reset mod=NONE
 
 
 ────────────────────────
- ✗ bots: status --json…
+ × bots: status --json…
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:10-22 fg=Red bg=Reset mod=NONE
 style 1:0-23 fg=DarkGray bg=Reset mod=DIM
@@ -3951,7 +3951,7 @@ style 7:1-1 fg=Red bg=Reset mod=NONE
 
 
 ──────────────────────────────
- ✗ bots: status --json exite…
+ × bots: status --json exite…
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:16-28 fg=Red bg=Reset mod=NONE
 style 1:0-29 fg=DarkGray bg=Reset mod=DIM
@@ -3970,7 +3970,7 @@ style 9:1-1 fg=Red bg=Reset mod=NONE
        / Ctrl+P       commands
 
 ────────────────────────────────────────
- ✗ bots: status --json exited 1: index…
+ × bots: status --json exited 1: index…
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:26-38 fg=Red bg=Reset mod=NONE
 style 1:0-39 fg=DarkGray bg=Reset mod=DIM
@@ -3986,7 +3986,7 @@ style 11:1-1 fg=Red bg=Reset mod=NONE
  bots                                         status failed
 ────────────────────────────────────────────────────────────
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │
                          │          No bot chosen.
    ▸ Done 3              │   Press Tab and pick one in t…
@@ -3998,7 +3998,7 @@ style 11:1-1 fg=Red bg=Reset mod=NONE
                          │
                          │
 ────────────────────────────────────────────────────────────
- Ctrl+D exit   ✗ bots: status --json exited 1: index locked
+ Ctrl+D exit   × bots: status --json exited 1: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:46-58 fg=Red bg=Reset mod=NONE
 style 1:0-59 fg=DarkGray bg=Reset mod=DIM
@@ -4034,7 +4034,7 @@ style 15:15-15 fg=Red bg=Reset mod=NONE
  bots                                                             status failed
 ────────────────────────────────────────────────────────────────────────────────
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │
                          │
    ▸ Done 3              │
@@ -4054,7 +4054,7 @@ style 15:15-15 fg=Red bg=Reset mod=NONE
                          │
                          │
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  ? help  Ctrl+D exit   ✗ bots: status --json exited 1: index locked
+ Enter type  ? help  Ctrl+D exit   × bots: status --json exited 1: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:66-78 fg=Red bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -4194,7 +4194,7 @@ cursor 5,9
       Needs you · Which… │
                          │     ↑ 9 lines above · PgUp · …
    Failed 1              │
-    ✗ nightly-report 4m… │   ? hello asks · Decision
+    × nightly-report 4m… │   ? hello asks · Decision
       Failed · error · … │     Ship the release?
                          │     approve once · deny
    ▸ Done 1              │
@@ -4263,7 +4263,7 @@ cursor 33,13
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -4352,7 +4352,7 @@ cursor 33,21
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -4690,7 +4690,7 @@ cursor 31,9
       Needs you · Which… │   ? hello asks · Decision         Expires in 23h
                          │     Ship the release?
    Failed 1              │     approve once · deny
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ────────────────────────────────────────────────
     ↓ 1 more             │     ❯ zq7
 ────────────────────────────────────────────────────────────────────────────────
@@ -4844,7 +4844,7 @@ style 7:15-19 fg=DarkGray bg=Reset mod=NONE
                          │
     ↓ 3 more             │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- ? help  Ctrl+D exit    ✗ bots: chat --transcript --json exited 1: index locked
+ ? help  Ctrl+D exit    × bots: chat --transcript --json exited 1: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:68-78 fg=DarkGray bg=Reset mod=NONE
 style 1:0-28 fg=DarkGray bg=Reset mod=DIM
@@ -6013,7 +6013,7 @@ style 23:69-73 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  ? help  Ctrl+D exit      ✗ bots: index locked
+ Enter type  Tab bots  ↑↓ scroll  ? help  Ctrl+D exit      × bots: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:66-78 fg=Red bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -6079,7 +6079,7 @@ style 23:59-59 fg=Red bg=Reset mod=NONE
                          │
                          │
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  ? help  Ctrl+D exit      ✗ bots: index locked
+ Enter type  Tab bots  ↑↓ scroll  ? help  Ctrl+D exit      × bots: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:9-10 fg=DarkGray bg=Reset mod=NONE
@@ -6145,7 +6145,7 @@ style 23:59-59 fg=Red bg=Reset mod=NONE
                          │
                          │
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  ? help  Ctrl+D exit      ✗ bots: bad?[2Jvalue
+ Enter type  Tab bots  ↑↓ scroll  ? help  Ctrl+D exit      × bots: bad?[2Jvalue
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:9-10 fg=DarkGray bg=Reset mod=NONE
@@ -6280,7 +6280,7 @@ style 23:69-73 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  ? help  Ctrl+D exit   ✗ bots: activity failed
+ Enter type  Tab bots  ↑↓ scroll  ? help  Ctrl+D exit   × bots: activity failed
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:9-10 fg=DarkGray bg=Reset mod=NONE
@@ -10311,7 +10311,7 @@ C
                          │
                          │
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  ? help  Ctrl+D exit      ✗ bots: index locked
+ Enter type  Tab bots  ↑↓ scroll  ? help  Ctrl+D exit      × bots: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:71-78 fg=Yellow bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -10378,7 +10378,7 @@ style 23:59-59 fg=Red bg=Reset mod=NONE
                          │
                          │
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  ? help  Ctrl+D exit      ✗ bots: index locked
+ Enter type  Tab bots  ↑↓ scroll  ? help  Ctrl+D exit      × bots: index locked
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:25-25 fg=Reset bg=Reset mod=DIM

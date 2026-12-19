@@ -9,7 +9,7 @@
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 24s │                    No bot chosen.
+    × nightly-report 24s │                    No bot chosen.
       Failed · rerun wo… │       Press Tab and pick one in the bots list.
                          │
    ▸ Done 1              │              Tab            bots panel
@@ -101,7 +101,7 @@ style 23:69-73 fg=Indexed(245) bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
@@ -225,7 +225,7 @@ style 39:75-79 fg=Indexed(245) bg=Reset mod=NONE
       Needs you · Which channel?   │
                                    │
    Failed 1                        │
-    ✗ nightly-report           24s │
+    × nightly-report           24s │
       Failed · rerun working       │
                                    │
    ▸ Done 1                        │
@@ -350,7 +350,7 @@ style 39:75-79 fg=Indexed(245) bg=Reset mod=NONE
       Needs you · Which channel?
 
    Failed 1
-    ✗ nightly-report                    24s
+    × nightly-report                    24s
       Failed · rerun working
 
    ▸ Done 1
@@ -507,7 +507,7 @@ style 7:15-19 fg=Indexed(245) bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 24s │                    No bot chosen.
+    × nightly-report 24s │                    No bot chosen.
       Failed · rerun wo… │       Press Tab and pick one in the bots list.
                          │
    ▸ Done 1              │              Tab            bots panel
@@ -599,7 +599,7 @@ style 23:69-73 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report      24s │
+    × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
@@ -723,7 +723,7 @@ style 39:75-79 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
       Needs you · Which channel?   │
                                    │
    Failed 1                        │
-    ✗ nightly-report           24s │
+    × nightly-report           24s │
       Failed · rerun working       │
                                    │
    ▸ Done 1                        │
@@ -848,7 +848,7 @@ style 39:75-79 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
       Needs you · Which channel?
 
    Failed 1
-    ✗ nightly-report                    24s
+    × nightly-report                    24s
       Failed · rerun working
 
    ▸ Done 1
@@ -1004,7 +1004,7 @@ style 7:15-19 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -1105,7 +1105,7 @@ style 23:74-78 fg=Indexed(245) bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -1239,7 +1239,7 @@ style 39:90-94 fg=Indexed(245) bg=Reset mod=NONE
       Needs you · Which channel?   │
                                    │
    Failed 1                        │
-    ✗ nightly-report        4m ago │
+    × nightly-report        4m ago │
       Failed · error · environment │
                                    │
    ▸ Done 1                        │
@@ -1536,7 +1536,7 @@ style 7:15-19 fg=Indexed(245) bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -1637,7 +1637,7 @@ style 23:74-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -1771,7 +1771,7 @@ style 39:90-94 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
       Needs you · Which channel?   │
                                    │
    Failed 1                        │
-    ✗ nightly-report        4m ago │
+    × nightly-report        4m ago │
       Failed · error · environment │
                                    │
    ▸ Done 1                        │
@@ -2068,7 +2068,7 @@ style 7:15-19 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -2167,7 +2167,7 @@ cursor 33,21
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -2297,7 +2297,7 @@ cursor 38,37
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -2396,7 +2396,7 @@ cursor 33,21
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -3902,7 +3902,7 @@ style 39:1-61 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -4001,7 +4001,7 @@ cursor 33,21
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
@@ -4131,7 +4131,7 @@ cursor 38,37
       Needs you · Which… │
                          │
    Failed 1              │
-    ✗ nightly-report 4m… │
+    × nightly-report 4m… │
       Failed · error · … │   ❯ what changed on main since yesterday?
                          │     ada → hello · 11m ago
    ▸ Done 1              │
@@ -4230,7 +4230,7 @@ cursor 33,21
       Needs you · Which chan… │
                               │
    Failed 1                   │
-    ✗ nightly-report   4m ago │
+    × nightly-report   4m ago │
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
