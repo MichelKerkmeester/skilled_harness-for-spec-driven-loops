@@ -2790,7 +2790,6 @@ fn tx_26_a_drag_selects_transcript_text_and_a_key_clears_it() {
     for (cols, rows) in [(80u16, 24u16), (120, 40)] {
         let mut state = chat_in("rows", cols, rows);
         state.mouse = true;
-        update(&mut state, Msg::Key(Key::Esc));
         let (x, y) = cell_of(&state, "Three merges");
         update(&mut state, Msg::Click { column: x, row: y });
         update(
@@ -2884,7 +2883,6 @@ fn tx_26_a_drag_selects_transcript_text_and_a_key_clears_it() {
 fn tx_26_a_double_click_selects_a_word_and_a_triple_click_its_line() {
     let mut state = chat_in("rows", 80, 24);
     state.mouse = true;
-    update(&mut state, Msg::Key(Key::Esc));
     let (x, y) = cell_of(&state, "merges");
     update(
         &mut state,
@@ -2938,7 +2936,6 @@ fn tx_26_a_release_and_ctrl_shift_c_copy_the_selection() {
     );
     let mut state = chat_in("rows", 80, 24);
     state.mouse = true;
-    update(&mut state, Msg::Key(Key::Esc));
     let none = update(&mut state, Msg::Key(Key::CopySelection));
     assert!(none.is_empty());
     assert!(
@@ -3267,7 +3264,6 @@ fn tx_26_a_drag_over_wrapped_turns_copies_the_message_text() {
 fn tx_26_a_read_that_moves_the_text_under_a_selection_clears_it() {
     let mut state = chat_in("rows", 80, 24);
     state.mouse = true;
-    update(&mut state, Msg::Key(Key::Esc));
     let (x, y) = cell_of(&state, "Three merges");
     update(&mut state, Msg::Click { column: x, row: y });
     update(

@@ -26,7 +26,7 @@ use crate::text::printable;
 
 /// The schedule in words: the summary the read carries, `Scheduled` when only a next fire is
 /// known, and `On demand` for a bot that runs only when asked.
-fn schedule_summary(schedule: &ScheduleEntry) -> String {
+pub(crate) fn schedule_summary(schedule: &ScheduleEntry) -> String {
     let summary = schedule
         .summary
         .as_deref()
@@ -42,7 +42,7 @@ fn schedule_summary(schedule: &ScheduleEntry) -> String {
 /// The next fire in the operator's own clock: the clock alone on the same day, the date with it
 /// on another, or a question mark when the read carries a time that does not parse. Absent when
 /// no next fire is known.
-fn next_when(state: &State, schedule: &ScheduleEntry) -> Option<String> {
+pub(crate) fn next_when(state: &State, schedule: &ScheduleEntry) -> Option<String> {
     let at = schedule.next_fire_at.as_deref()?;
     Some(match parse_utc(at) {
         Some(at) => short_date(state.now, at, state.local_offset),
@@ -132,7 +132,7 @@ pub fn schedule_line(
 
 /// The left spans, then blanks, then the right spans ending on the line's last column, or nothing
 /// when the right part is empty or the two would come within four columns of each other.
-fn right_aligned(
+pub(crate) fn right_aligned(
     left: Vec<Span<'static>>,
     right: Vec<Span<'static>>,
     width: usize,

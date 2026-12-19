@@ -16,7 +16,7 @@ use crate::model::{ItemEntry, Role};
 use crate::state::{
     chat_held_step_words, chat_queued_line, file_list_matches, history_matches, is_notice,
     local_day, page_item_at, page_items, page_schedule, page_unread, ChatFailed, ChatMode,
-    NoticeKey, Overlay, PageItem, PaneState, Source, State, StatusLine,
+    NoticeKey, Overlay, PageItem, PaneState, Source, State, StatusLine, Zone,
 };
 use crate::style::metrics::{COMPOSER_FRAMED_ROWS, COMPOSER_MAX_ROWS};
 use crate::text::draft::wrap_draft;
@@ -129,10 +129,31 @@ pub fn chat_composer_framed(state: &State) -> bool {
     state.body_rows() >= COMPOSER_FRAMED_ROWS && state.chat_view.bot.is_some()
 }
 
+/// Whether the bots panel holds the keys, so the page draws as the panel's preview of the shown
+/// bot: the panel's zone holds them, no sheet, menu or prompt is open and the chat rests.
+///
+/// The health sheet is not counted. The preview's delivery row reads the run detail that sheet
+/// holds, and while the sheet is open it covers the whole page and takes every click, so counting
+/// it here would leave the row no state to draw in; the page column reads the preview whenever
+/// the panel's zone holds the keys.
+pub fn panel_holds_keys(state: &State) -> bool {
+    !state.too_small()
+        && state.overlay.is_none()
+        && state.palette.is_none()
+        && state.help.is_none()
+        && !state.chat_detail
+        && state.chat_view.mode == ChatMode::Main
+        && state.zone == Zone::Panel
+}
+
 /// The rows the page draws above its timeline: the schedule line once the bot's timeline has read,
 /// and the line that names a source it could not read. None under a bare composer, where every row
-/// the body has goes to the conversation.
+/// the body has goes to the conversation. While the panel holds the keys the page leads with its
+/// preview title line instead, one row whatever the schedule and unread lines would take.
 pub fn chat_top_rows(state: &State) -> usize {
+    if state.chat_view.bot.is_some() && panel_holds_keys(state) {
+        return 1;
+    }
     if !chat_composer_framed(state) {
         return 0;
     }

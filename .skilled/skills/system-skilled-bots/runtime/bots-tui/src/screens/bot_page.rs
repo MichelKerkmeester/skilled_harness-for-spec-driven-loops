@@ -12,11 +12,14 @@
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 
+use crate::components::clip_spans;
 use crate::components::composer::{chat_composer_block, draft_start};
 use crate::components::empty_state::note_line;
 use crate::components::pane_frame::{list_rect, row_at, Body, Composer};
 use crate::components::question_card::{card_line, receipt_line};
-use crate::components::schedule_line::{schedule_line, unread_line};
+use crate::components::schedule_line::{
+    next_when, right_aligned, schedule_line, schedule_summary, unread_line,
+};
 use crate::components::scroll_marker;
 use crate::components::timeline_event::{day_line, day_line_marked, event_line, expired_line};
 use crate::components::turn;
@@ -27,16 +30,18 @@ use crate::layout::chat::{
     chat_composer_framed, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width,
     chat_failed_turn, chat_file_list_rows, chat_held_step, chat_notice, chat_notice_row,
     chat_search_line, chat_top_rows, chat_transcript_rows, chat_window, chat_window_rows,
-    file_list_window, page_holds_card, page_receipt, rename_line, viewer_lines, viewer_max,
-    viewer_rows, viewer_width, ChatLine, SPEAKER_COLUMN,
+    file_list_window, page_holds_card, page_receipt, panel_holds_keys, rename_line, viewer_lines,
+    viewer_max, viewer_rows, viewer_width, ChatLine, SPEAKER_COLUMN,
 };
 use crate::layout::pane::geometry;
 use crate::state::{
-    chat_held, chat_held_step_words, chat_queued_line, file_list_matches, notice_key_label,
-    page_has_events, page_items, page_schedule, page_stale, page_unread, refusal_of, refusal_words,
-    shown_timeline, NoticeKey, PageItem, PaneState, State,
+    bot_name, chat_held, chat_held_step_words, chat_queued_line, file_list_matches,
+    notice_key_label, page_has_events, page_items, page_schedule, page_stale, page_unread, preview,
+    refusal_of, refusal_words, shown_timeline, NoticeKey, PageItem, PaneState, Preview,
+    PreviewOutcome, State, Step,
 };
-use crate::style::look::Look;
+use crate::style::look::{role, Ink, Look, Role};
+use crate::text::age::age;
 use crate::text::draft::{draft_caret, draft_index_at};
 use crate::text::{clip, printable};
 
@@ -130,6 +135,322 @@ pub fn top_lines(state: &State, look: &Look, width: usize) -> Vec<Line<'static>>
     lines
 }
 
+/// The preview's title line: `PREVIEW` in the secondary bold ink, three spaces, the bot's name in
+/// the primary bold ink, and `Enter Open tab` at the right, the key in bold primary ink and its
+/// label in secondary ink. The right part gives way first at a narrow width and the left clips
+/// with the ellipsis, so the line never wraps.
+fn preview_title(state: &State, look: &Look, bot: &BotId, width: usize) -> Line<'static> {
+    let left = vec![
+        Span::styled("PREVIEW", look.role(|roles| roles.day_heading)),
+        Span::raw("   "),
+        Span::styled(
+            printable(&bot_name(state, &bot.0)),
+            look.role(|roles| roles.pane_title_focus),
+        ),
+    ];
+    let right = vec![
+        Span::styled("Enter", look.role(|roles| roles.footer_key_primary)),
+        Span::styled(" Open tab", look.role(|roles| roles.footer_key_secondary)),
+    ];
+    right_aligned(left.clone(), right, width)
+        .unwrap_or_else(|| clip_spans(left, width, look.glyph(|glyphs| glyphs.ellipsis)))
+}
+
+/// The preview's lines for a bot the page leads with its outcome: the title line, then the outcome
+/// block, the schedule, the last run's steps, the delivery and the keys that act on them, with one
+/// blank row between the groups that draw and no row for a group that is absent.
+fn preview_lines(
+    state: &State,
+    look: &Look,
+    bot: &BotId,
+    preview: &Preview,
+    width: usize,
+) -> Vec<Line<'static>> {
+    let mut groups: Vec<Vec<Line<'static>>> = vec![vec![preview_title(state, look, bot, width)]];
+    if let Some(outcome) = &preview.outcome {
+        groups.push(outcome_lines(state, look, outcome, width));
+        groups.push(schedule_rows(state, look, width));
+        if !preview.steps.is_empty() {
+            let mut last_run = vec![heading_line(look, "Last run", width)];
+            last_run.extend(step_lines(look, &preview.steps, width));
+            groups.push(last_run);
+        }
+        if let Some(delivery) = &preview.delivery {
+            groups.push(vec![
+                heading_line(look, "Delivery", width),
+                delivery_line(look, delivery, width),
+            ]);
+        }
+        groups.push(ask_lines(state, look, bot, outcome, width));
+        groups.push(vec![enter_line(look, width)]);
+    }
+    let mut lines = Vec::new();
+    for group in groups.into_iter().filter(|group| !group.is_empty()) {
+        if !lines.is_empty() {
+            lines.push(Line::from(""));
+        }
+        lines.extend(group);
+    }
+    lines
+}
+
+/// The outcome block: a failed run's `×` and its reason in the failure ink on the error surface,
+/// then the consequence indented two spaces in secondary ink on the same surface; or a waiting
+/// question's `?` and its words in the question ink on the question surface, then when it was
+/// asked indented two spaces in secondary ink, absent when the payload names no instant.
+fn outcome_lines(
+    state: &State,
+    look: &Look,
+    outcome: &PreviewOutcome,
+    width: usize,
+) -> Vec<Line<'static>> {
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    match outcome {
+        PreviewOutcome::Failed {
+            reason,
+            consequence,
+        } => {
+            let band = role(Ink::Error).on(Ink::ErrorSurface);
+            let quiet = role(Ink::Dim).on(Ink::ErrorSurface);
+            vec![
+                banded_line(
+                    look,
+                    vec![
+                        Span::styled(
+                            format!("{} ", look.glyph(|glyphs| glyphs.failed)),
+                            look.role(|_| band),
+                        ),
+                        Span::styled(printable(reason), look.role(|_| band)),
+                    ],
+                    band,
+                    width,
+                    ellipsis,
+                ),
+                banded_line(
+                    look,
+                    vec![Span::styled(
+                        format!("  {}", printable(consequence)),
+                        look.role(|_| quiet),
+                    )],
+                    quiet,
+                    width,
+                    ellipsis,
+                ),
+            ]
+        }
+        PreviewOutcome::Waiting { question, asked_at } => {
+            let band = role(Ink::NeedsYou).on(Ink::QuestionBand);
+            let quiet = role(Ink::Dim).on(Ink::QuestionBand);
+            let mut lines = vec![banded_line(
+                look,
+                vec![
+                    Span::styled(
+                        format!("{} ", look.glyph(|glyphs| glyphs.needs_you)),
+                        look.role(|_| band),
+                    ),
+                    Span::styled(printable(question), look.role(|_| band)),
+                ],
+                band,
+                width,
+                ellipsis,
+            )];
+            if let Some(at) = asked_at {
+                lines.push(banded_line(
+                    look,
+                    vec![Span::styled(
+                        format!("  Asked {}", age(state.now, at)),
+                        look.role(|_| quiet),
+                    )],
+                    quiet,
+                    width,
+                    ellipsis,
+                ));
+            }
+            lines
+        }
+    }
+}
+
+/// One line clipped to `width` and, where the look draws the band's surface, padded across the
+/// rest of the row with the surface's own style, so the row reads as one band from its first cell
+/// to its last. A `Paragraph` styles only the cells that hold a glyph, so the blanks carry it.
+fn banded_line(
+    look: &Look,
+    spans: Vec<Span<'static>>,
+    band: Role,
+    width: usize,
+    ellipsis: &str,
+) -> Line<'static> {
+    let mut line = clip_spans(spans, width, ellipsis);
+    if look.banded(|_| band) {
+        let drawn = line.width();
+        if drawn < width {
+            line.spans
+                .push(Span::styled(" ".repeat(width - drawn), look.role(|_| band)));
+        }
+    }
+    line
+}
+
+/// The preview's schedule rows: `Schedule` and, when a next fire is known, `Next run`, each label
+/// muted and padded to the same column with three spaces after it and its value in the primary
+/// ink, in the words the schedule line uses. No row draws while no timeline read is held.
+fn schedule_rows(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let Some(schedule) = page_schedule(state) else {
+        return Vec::new();
+    };
+    let label = look.role(|roles| roles.row_meta);
+    let value = look.role(|roles| roles.row);
+    let column = "Schedule".len().max("Next run".len());
+    let mut rows = Vec::new();
+    for (word, text) in [
+        ("Schedule", Some(schedule_summary(&schedule))),
+        ("Next run", next_when(state, &schedule)),
+    ] {
+        let Some(text) = text else {
+            continue;
+        };
+        rows.push(clip_spans(
+            vec![
+                Span::styled(format!("{word:<column$}   "), label),
+                Span::styled(text, value),
+            ],
+            width,
+            ellipsis,
+        ));
+    }
+    rows
+}
+
+/// The last run's steps, each `  HH:MM   <glyph> <words>`: the time muted, the glyph in its
+/// state's ink and a failed step's words with it in the failure ink, a finished step's words in
+/// the primary ink.
+fn step_lines(look: &Look, steps: &[Step], width: usize) -> Vec<Line<'static>> {
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    steps
+        .iter()
+        .map(|step| {
+            let (glyph, mark, words) = match step.ok {
+                true => (
+                    look.glyph(|glyphs| glyphs.done),
+                    look.role(|roles| roles.mark_done),
+                    look.role(|roles| roles.row),
+                ),
+                false => (
+                    look.glyph(|glyphs| glyphs.failed),
+                    look.role(|_| role(Ink::Error)),
+                    look.role(|_| role(Ink::Error)),
+                ),
+            };
+            clip_spans(
+                vec![
+                    Span::styled(
+                        format!("  {}   ", step.at),
+                        look.role(|roles| roles.row_meta),
+                    ),
+                    Span::styled(format!("{glyph} "), mark),
+                    Span::styled(printable(&step.words), words),
+                ],
+                width,
+                ellipsis,
+            )
+        })
+        .collect()
+}
+
+/// The delivery row: the held detail's words indented two spaces, in the success ink when the
+/// delivery is confirmed, the warning ink when it is not, and the muted ink for the third word the
+/// state derives, a run that asked for no update.
+fn delivery_line(look: &Look, delivery: &str, width: usize) -> Line<'static> {
+    let ink = match delivery {
+        "Delivery sent" => look.role(|roles| roles.mark_done),
+        "Delivery not confirmed." => look.role(|roles| roles.flag_stale),
+        _ => look.role(|roles| roles.row_meta),
+    };
+    clip_spans(
+        vec![Span::styled(format!("  {}", printable(delivery)), ink)],
+        width,
+        look.glyph(|glyphs| glyphs.ellipsis),
+    )
+}
+
+/// The preview's `a` line: ask the shown bot about its failed run, with the muted line that says
+/// what the key opens, or answer its waiting question, which carries no second line.
+fn ask_lines(
+    state: &State,
+    look: &Look,
+    bot: &BotId,
+    outcome: &PreviewOutcome,
+    width: usize,
+) -> Vec<Line<'static>> {
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let name = printable(&bot_name(state, &bot.0));
+    let (words, note) = match outcome {
+        PreviewOutcome::Failed { .. } => (
+            format!("Ask {name} what went wrong"),
+            Some("Opens a draft with the run ID and failure reason."),
+        ),
+        PreviewOutcome::Waiting { .. } => (format!("Answer {name}"), None),
+    };
+    let mut lines = vec![clip_spans(
+        vec![
+            Span::styled("a", look.role(|roles| roles.footer_key_primary)),
+            Span::raw("   "),
+            Span::styled(words, look.role(|roles| roles.footer_key_secondary)),
+        ],
+        width,
+        ellipsis,
+    )];
+    if let Some(note) = note {
+        lines.push(clip_spans(
+            vec![Span::styled(
+                format!("    {note}"),
+                look.role(|roles| roles.row_meta),
+            )],
+            width,
+            ellipsis,
+        ));
+    }
+    lines
+}
+
+/// The preview's last line: `Enter` opens the shown bot's timeline and run details.
+fn enter_line(look: &Look, width: usize) -> Line<'static> {
+    clip_spans(
+        vec![
+            Span::styled("Enter", look.role(|roles| roles.footer_key_primary)),
+            Span::raw("   "),
+            Span::styled(
+                "Open timeline and run details",
+                look.role(|roles| roles.footer_key_secondary),
+            ),
+        ],
+        width,
+        look.glyph(|glyphs| glyphs.ellipsis),
+    )
+}
+
+/// A preview section's heading, in the secondary bold ink.
+fn heading_line(look: &Look, words: &'static str, width: usize) -> Line<'static> {
+    clip_spans(
+        vec![Span::styled(words, look.role(|roles| roles.day_heading))],
+        width,
+        look.glyph(|glyphs| glyphs.ellipsis),
+    )
+}
+
+/// The shown bot's preview while the page draws its outcome block, which replaces the transcript,
+/// the welcome block and the rows above the composer, so none of their click targets is drawn.
+fn outcome_preview(state: &State) -> Option<Preview> {
+    let bot = state.chat_view.bot.as_ref()?;
+    if !panel_holds_keys(state) {
+        return None;
+    }
+    let read = preview(state, &bot.0);
+    read.outcome.is_some().then_some(read)
+}
+
 /// One timeline line the transcript does not draw itself: a day line, a run, a line of a
 /// question card or the receipt a card answer left, absent for every other line.
 pub fn timeline_line(
@@ -211,6 +532,10 @@ fn transcript_lines(
 /// `Some(false)` on the newer one, absent on every other cell.
 pub fn marker_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) -> Option<bool> {
     state.chat_view.bot.as_ref()?;
+    // The preview's outcome block replaces the transcript, so none of its markers is drawn.
+    if outcome_preview(state).is_some() {
+        return None;
+    }
     let (body, _) = chat_pane(state, look, area);
     let width = geometry(area).width;
     let rows = chat_window_rows(state);
@@ -338,6 +663,10 @@ fn read_failed_form(state: &State, bot: &BotId) -> Form {
 
 /// The welcome block's click target at one screen cell, absent on every other cell.
 pub fn welcome_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) -> Option<Target> {
+    // The preview's outcome block replaces the welcome block, so none of its targets is drawn.
+    if outcome_preview(state).is_some() {
+        return None;
+    }
     let (form, rows, head) = match state.chat_view.bot.as_ref() {
         Some(_) => (
             welcome_form(state)?,
@@ -430,6 +759,10 @@ pub fn notice_at(
     column: u16,
     row: u16,
 ) -> Option<NoticeKey> {
+    // The preview's outcome block draws no notice row, so none of its keys is drawn.
+    if outcome_preview(state).is_some() {
+        return None;
+    }
     let (body, _) = chat_pane(state, look, area);
     let width = geometry(area).width;
     let (_, range) = notice_line(state, look, width)?;
@@ -533,6 +866,10 @@ fn queued_row(state: &State, look: &Look, width: usize) -> Option<Line<'static>>
 
 /// Whether a click lands on the queued line's row.
 pub fn queued_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) -> bool {
+    // The preview's outcome block draws no queued line.
+    if outcome_preview(state).is_some() {
+        return false;
+    }
     chat_queued_line(state).is_some() && {
         let (body, _) = chat_pane(state, look, area);
         let mut keys: Vec<Option<()>> = vec![None; body.lines.len()];
@@ -608,6 +945,10 @@ pub fn transcript_rows(
     area: Rect,
 ) -> Vec<(u16, Option<(u16, crate::text::markdown::Join)>)> {
     if state.chat_view.bot.is_none() {
+        return Vec::new();
+    }
+    // The preview's outcome block draws no transcript rows, so a copy reads none of their text.
+    if outcome_preview(state).is_some() {
         return Vec::new();
     }
     if welcome_form(state).is_some() {
@@ -705,8 +1046,28 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
     // it costs the timeline no row. It names the open bots and nothing more: the shown bot's state
     // and question stand in its conversation and in the bots panel.
     let title = strip_line(state, look, area);
-    // The schedule line and the line naming a source that did not read stand above the timeline.
-    let top = top_lines(state, look, g.width);
+    // While the bots panel holds the keys the page is the panel's preview of the shown bot: a bot
+    // whose outcome needs the operator draws the preview's sections in place of the page, and any
+    // other bot keeps the page it draws today under the preview's title line.
+    let previewing = bot.filter(|_| panel_holds_keys(state));
+    if let Some(bot) = previewing {
+        let read = preview(state, &bot.0);
+        if read.outcome.is_some() {
+            return (
+                Body {
+                    title,
+                    lines: preview_lines(state, look, bot, &read, g.width),
+                },
+                None,
+            );
+        }
+    }
+    // The schedule line and the line naming a source that did not read stand above the timeline,
+    // replaced by the preview's title line while the panel holds the keys.
+    let top = match previewing {
+        Some(bot) => vec![preview_title(state, look, bot, g.width)],
+        None => top_lines(state, look, g.width),
+    };
     let head = top.len();
     let mut lines: Vec<Line<'static>> = Vec::new();
     let mut composer: Option<Composer> = None;
@@ -783,10 +1144,11 @@ mod tests {
     use crate::ids::ItemId;
     use crate::layout::frame::body_rect;
     use crate::model::{
-        InboxItem, ItemState, Message, Role, ScheduleEntry, StatusPayload, StatusRow,
-        TimelineEntry, TimelinePayload, Transcript,
+        InboxItem, ItemState, Message, MessageEntry, Role, RunDelivery, RunDetail, RunEntry,
+        ScheduleEntry, StatusLastRun, StatusPayload, StatusRow, TimelineEntry, TimelinePayload,
+        Transcript,
     };
-    use crate::state::{ChatMode, Remote, Shown, Size};
+    use crate::state::{ChatMode, Health, Remote, RunRead, Shown, Size, Zone};
     use crate::style::look::Tier;
     use crate::style::sheet::SHEET;
 
@@ -1085,6 +1447,103 @@ mod tests {
         assert!(
             head.is_some(),
             "a turn head carries its time before the speaker: {page:?}"
+        );
+    }
+
+    /// While the bots panel holds the keys the page leads with the PREVIEW title and draws the
+    /// selected bot's outcome, its last run and its delivery in that order.
+    #[test]
+    fn the_panel_preview_draws_the_title_outcome_last_run_and_delivery_in_order() {
+        let (mut state, _) = state_at(100, 40);
+        let run_id = "20261125T211004Z-5e1a8b39".to_string();
+        // The failed bot: its last run ended in the environment, its held timeline carries the
+        // run's steps, and the held run detail carries a delivery that was not confirmed.
+        state.status = Remote {
+            rows: StatusPayload {
+                rows: vec![StatusRow {
+                    kind: "bot".to_string(),
+                    bot_id: "nightly-report".to_string(),
+                    last_run: Some(StatusLastRun {
+                        run_id: Some(run_id.clone()),
+                        dispatched_at: Some("2026-11-25T21:10:04.000Z".to_string()),
+                        exit_reason: Some("Upload timed out".to_string()),
+                        exit_class: Some("environment".to_string()),
+                    }),
+                    ..StatusRow::default()
+                }],
+                ..StatusPayload::default()
+            },
+            last_ok_at: Some(0),
+            ..Remote::default()
+        };
+        state.chat_view.bot = Some(BotId("nightly-report".to_string()));
+        state.timelines.by_bot.insert(
+            "nightly-report".to_string(),
+            Shown {
+                payload: Some(TimelinePayload {
+                    bot_id: "nightly-report".to_string(),
+                    entries: vec![
+                        TimelineEntry::Message(MessageEntry {
+                            at: "2026-11-25T02:00:00.000Z".to_string(),
+                            run_id: Some(run_id.clone()),
+                            text: "Started on schedule".to_string(),
+                            ..MessageEntry::default()
+                        }),
+                        TimelineEntry::Message(MessageEntry {
+                            at: "2026-11-25T02:01:00.000Z".to_string(),
+                            run_id: Some(run_id.clone()),
+                            text: "Generated report".to_string(),
+                            ..MessageEntry::default()
+                        }),
+                        TimelineEntry::Run(RunEntry {
+                            at: "2026-11-25T02:02:00.000Z".to_string(),
+                            run_id: Some(run_id.clone()),
+                            state: "failed".to_string(),
+                            reason: Some("Upload timed out after 60s".to_string()),
+                            ..RunEntry::default()
+                        }),
+                    ],
+                    ..TimelinePayload::default()
+                }),
+                error: None,
+            },
+        );
+        state.health = Some(Health {
+            run: Some(RunRead {
+                run_id,
+                detail: Some(RunDetail {
+                    delivery: vec![RunDelivery {
+                        state: "not-attempted".to_string(),
+                        ..RunDelivery::default()
+                    }],
+                    ..RunDetail::default()
+                }),
+                error: None,
+            }),
+            ..Health::default()
+        });
+        state.zone = Zone::Panel;
+        let area = body_rect(&state);
+        let drawn = rows(&pane(&state, &look(), area));
+        let title = drawn
+            .iter()
+            .position(|row| row.contains("PREVIEW   nightly-report"))
+            .unwrap_or_else(|| panic!("no PREVIEW title row: {drawn:?}"));
+        let outcome = drawn
+            .iter()
+            .position(|row| row.starts_with("\u{d7} "))
+            .unwrap_or_else(|| panic!("no failed outcome row: {drawn:?}"));
+        let last_run = drawn
+            .iter()
+            .position(|row| row == "Last run")
+            .unwrap_or_else(|| panic!("no Last run heading: {drawn:?}"));
+        let delivery = drawn
+            .iter()
+            .position(|row| row == "Delivery")
+            .unwrap_or_else(|| panic!("no Delivery heading: {drawn:?}"));
+        assert!(
+            title < outcome && outcome < last_run && last_run < delivery,
+            "the preview draws the title, outcome, last run and delivery in order: {drawn:?}"
         );
     }
 
