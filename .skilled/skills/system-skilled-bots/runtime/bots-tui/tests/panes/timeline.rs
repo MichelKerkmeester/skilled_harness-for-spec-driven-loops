@@ -126,11 +126,13 @@ fn type_in_menu(state: &mut State, filter: &str) {
 }
 
 /// The run detail opens from the menu entry for the page's run and reads that run, then draws
-/// its reason, its times and its steps on the sheet at every size, with nothing cut at the right
-/// edge, and Esc closes it.
+/// its diagnosis, its fields, its steps and its record on the sheet, and Esc closes it, at every
+/// size. The sheet clips at narrow widths by design, so every phrase and the no-cut check are read
+/// on a frame wide enough to hold every row whole, and the narrow sizes read the section headings.
 #[test]
 fn run_detail_opens_from_the_menu_and_draws_reason_times_and_steps() {
-    for (cols, rows) in SIZES {
+    for (cols, rows) in std::iter::once((120, 40)).chain(SIZES) {
+        let wide = cols >= 120;
         let mut state = page_with(cols, rows, vec![failed_run()]);
         state.timelines.in_flight = false;
         type_in_menu(&mut state, "detail");
@@ -190,29 +192,64 @@ fn run_detail_opens_from_the_menu_and_draws_reason_times_and_steps() {
             press(&mut state, Key::PageDown);
         }
         let flat = seen.split_whitespace().collect::<Vec<_>>().join(" ");
-        for text in [
-            "Run 20261125T210404Z-e7d1c0a5",
-            "reason · timeout (budget)",
-            "ran past 30 minutes",
-            "started",
-            "10m ago",
-            "ran 30.0 min, cost $0.0123",
-            "steps · 4",
-            "started from schedule",
-            "delivery to ops on telegram sent",
-            "kept its tree at",
-            "/trees/hello-1",
-            "bots/hello-1",
-            "ended timeout (budget)",
-            "answer · 1 line",
-            "Partial notes before the timeout.",
-        ] {
+        if !wide {
+            for text in [
+                "RUN DETAIL",
+                "FAILED",
+                "WHAT HAPPENED",
+                "WHERE TO LOOK",
+                "RUN RECORD",
+            ] {
+                assert!(
+                    flat.contains(text),
+                    "{cols}x{rows}: the sheet never drew {text:?}:\n{seen}"
+                );
+            }
+        }
+        let phrases: &[&str] = if wide {
+            &[
+                "RUN DETAIL",
+                "FAILED",
+                "timeout (budget)",
+                "ran past 30 minutes",
+                "Local changes kept",
+                "2 files changed",
+                "Delivery sent",
+                "Telegram / ops",
+                "Answer",
+                "Partial notes before the timeout.",
+                "WHAT HAPPENED",
+                "started from schedule",
+                "delivery to ops on telegram sent",
+                "kept its tree at",
+                "ended timeout (budget)",
+                "WHERE TO LOOK",
+                "Tree",
+                "/trees/hello-1",
+                "Branch",
+                "bots/hello-1",
+                "Reason",
+                "Evidence",
+                "RUN RECORD",
+                "ID",
+                "20261125T210404Z-e7d1c0a5",
+                "Duration",
+                "30.0 min",
+                "Cost",
+                "$0.0123",
+            ]
+        } else {
+            &[]
+        };
+        for text in phrases {
             assert!(
                 flat.contains(text),
                 "{cols}x{rows}: the sheet never drew {text:?}:\n{seen}"
             );
         }
-        assert!(!seen.contains('…'), "{cols}x{rows}: a row was cut:\n{seen}");
+        if wide {
+            assert!(!seen.contains('…'), "{cols}x{rows}: a row was cut:\n{seen}");
+        }
 
         press(&mut state, Key::Esc);
         assert!(
@@ -512,7 +549,8 @@ fn withdrawn_questions_fold_beside_expired_with_both_counts() {
     );
 }
 
-/// The run detail sheet draws the since-approval success row with nothing clipped at every size.
+/// The run detail sheet draws the since-approval fact on the run record line with nothing clipped
+/// at a wide size; at narrow widths the facts line drops its rightmost pairs by design.
 #[test]
 fn run_detail_draws_the_success_line_since_approval() {
     let detail = RunDetail {
@@ -523,7 +561,7 @@ fn run_detail_draws_the_success_line_since_approval() {
         }),
         ..failed_detail()
     };
-    for (cols, rows) in SIZES {
+    for (cols, rows) in [(120, 40)] {
         let mut state = page_with(cols, rows, vec![failed_run()]);
         state.timelines.in_flight = false;
         type_in_menu(&mut state, "detail");
@@ -558,8 +596,8 @@ fn run_detail_draws_the_success_line_since_approval() {
         }
         let flat = seen.split_whitespace().collect::<Vec<_>>().join(" ");
         assert!(
-            flat.contains("since approval"),
-            "{cols}x{rows}: the sheet never drew since approval:\n{seen}"
+            flat.contains("Since approval"),
+            "{cols}x{rows}: the sheet never drew Since approval:\n{seen}"
         );
         assert!(
             flat.contains("2 of 2 runs done"),
@@ -567,6 +605,62 @@ fn run_detail_draws_the_success_line_since_approval() {
         );
         assert!(!seen.contains('…'), "{cols}x{rows}: a row was cut:\n{seen}");
     }
+}
+
+/// The run detail sheet at 100 columns leads with the diagnosis before the metadata: the title
+/// line draws `RUN DETAIL` first, then the `× FAILED` row, then the `WHAT HAPPENED`,
+/// `WHERE TO LOOK` and `RUN RECORD` sections in that order.
+#[test]
+fn run_detail_leads_with_the_diagnosis_before_the_sections() {
+    let (cols, rows) = (100, 40);
+    let mut state = page_with(cols, rows, vec![failed_run()]);
+    state.timelines.in_flight = false;
+    type_in_menu(&mut state, "detail");
+    press(&mut state, Key::Enter);
+    update(
+        &mut state,
+        Msg::RunShown {
+            run_id: "20261125T210404Z-e7d1c0a5".to_string(),
+            outcome: Ok(Read {
+                payload: Payload::Run(Box::new(failed_detail())),
+                warning: None,
+            }),
+        },
+    );
+    let main = bots_tui::layout::frame::body_rect(&state);
+    let mut seen = String::new();
+    for _ in 0..12 {
+        let drawn = draw_frame(&state, cols, rows, Options::default());
+        let page: String = drawn
+            .iter()
+            .map(|row| {
+                row.chars()
+                    .skip(usize::from(main.x))
+                    .take(usize::from(main.width))
+                    .collect::<String>()
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
+        seen.push_str(&page);
+        seen.push(' ');
+        press(&mut state, Key::PageDown);
+    }
+    let flat = seen.split_whitespace().collect::<Vec<_>>().join(" ");
+    let title = flat.find("RUN DETAIL").expect("the title draws RUN DETAIL");
+    let diagnosis = flat.find("FAILED").expect("the diagnosis draws FAILED");
+    let happened = flat
+        .find("WHAT HAPPENED")
+        .expect("the WHAT HAPPENED section draws");
+    let look = flat
+        .find("WHERE TO LOOK")
+        .expect("the WHERE TO LOOK section draws");
+    let record = flat
+        .find("RUN RECORD")
+        .expect("the RUN RECORD section draws");
+    assert!(
+        title < diagnosis && diagnosis < happened && happened < look && look < record,
+        "the sheet draws the title, diagnosis, WHAT HAPPENED, WHERE TO LOOK and RUN RECORD in order:\n{flat}"
+    );
 }
 
 /// The health and the settings sheets take the page's full height: on a tall frame whose page

@@ -79,7 +79,7 @@ pub(crate) use context::detail_open;
 use context::{cond_with, help_stack, stack_of};
 
 pub use health::{
-    health_rows, run_rows, settings_rows, Health, HealthRow, RunRead, Settings, CALM_LINE,
+    health_rows, run_rows, settings_rows, FieldInk, Health, HealthRow, RunRead, Settings, CALM_LINE,
 };
 
 pub use help::{help_groups, help_key_rows, help_lines, Help};

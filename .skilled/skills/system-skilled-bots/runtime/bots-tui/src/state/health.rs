@@ -98,6 +98,18 @@ impl Default for Settings {
     }
 }
 
+/// The ink a field's value draws in, named by meaning rather than colour, so the state layer
+/// stays free of the style sheet.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FieldInk {
+    /// The primary text ink.
+    Primary,
+    /// The literal ink, for a path or branch the operator can act on.
+    Literal,
+    /// The warning ink, for a delivery that was not confirmed.
+    Warning,
+}
+
 /// One row of the health page, before it is wrapped to the panel's width or styled.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum HealthRow {
@@ -126,6 +138,41 @@ pub enum HealthRow {
         /// The value the screen runs with.
         value: String,
     },
+    /// A section heading on the run detail sheet, in the secondary bold ink.
+    Section(&'static str),
+    /// A horizontal rule across the run detail sheet's width.
+    Rule,
+    /// The diagnosis headline: the failed or done glyph and word in the state ink bold, four
+    /// spaces, then the reason in the primary ink. A failure draws on the error band.
+    Diagnosis {
+        /// Whether the run ended cleanly.
+        ok: bool,
+        /// The reason or summary the payload carries.
+        reason: String,
+    },
+    /// The consequence under the diagnosis, indented two spaces in the secondary ink on the same
+    /// band.
+    Consequence(String),
+    /// One label-value row: the label muted and padded to the section's column, the value in its
+    /// ink.
+    Field {
+        /// The label, already padded to the section's column.
+        label: String,
+        /// The value the payload carries.
+        value: String,
+        /// The ink the value draws in.
+        ink: FieldInk,
+    },
+    /// One step under WHAT HAPPENED: the glyph in its state ink, then the words.
+    Step {
+        /// Whether the step succeeded.
+        ok: bool,
+        /// What the step says, in the words the payload carries.
+        text: String,
+    },
+    /// Several label-value pairs on one row, for the run record's facts line; items drop from the
+    /// right at narrow widths.
+    Facts(Vec<(String, String)>),
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -255,107 +302,19 @@ pub fn settings_rows(state: &State) -> Vec<HealthRow> {
     rows
 }
 
-/// One run's rows: why it ended, when it ran and what it cost, the steps it left a trace of, its
-/// answer, and the folder its evidence is in. A read still out or one that failed says so on a
-/// note row instead. Every string the payload carries passes through `printable` here.
-pub fn run_rows(state: &State, read: &RunRead) -> Vec<HealthRow> {
-    let Some(run) = read.detail.as_ref() else {
-        let note = match read.error.as_deref() {
-            Some(error) => format!("The run read failed: {error}"),
-            None => format!("Reading run {}.", read.run_id),
-        };
-        return vec![HealthRow::Note(printable(&note))];
-    };
-    let mut rows = vec![HealthRow::Setting {
-        name: "bot",
-        value: printable(&bot_name(state, &run.bot_id)),
-    }];
-    if let Some(since) = run.since_approval.as_ref() {
-        let total = since.done + since.failed;
-        let value = if total == 0 {
-            "no runs yet".to_string()
-        } else {
-            format!("{} of {total} runs done", since.done)
-        };
-        rows.push(HealthRow::Setting {
-            name: "since approval",
-            value,
-        });
+/// Whether a run's exit reads as a failure: a class the screen counts as failed, or an operator
+/// stop that was not a wait for a decision.
+fn exit_failed(run: &RunDetail) -> bool {
+    match run.exit.class.as_deref() {
+        Some("author" | "environment" | "hub" | "budget") => true,
+        Some("operator") => run.exit.reason != "awaiting-decision",
+        _ => false,
     }
-    // The heading row draws on one line, so it holds the reason's words alone and what the reason
-    // rests on wraps on the rows under it.
-    let exit = &run.exit;
-    let mut reason = match exit.reason.is_empty() {
-        true => "unknown".to_string(),
-        false => exit.reason.clone(),
-    };
-    if let Some(class) = exit.class.as_deref() {
-        reason.push_str(&format!(" ({class})"));
-    }
-    rows.push(HealthRow::Setting {
-        name: "reason",
-        value: printable(&reason),
-    });
-    if let Some(refusal) = exit.refusal.as_deref() {
-        rows.push(HealthRow::Detail(printable(&format!("refused {refusal}"))));
-    }
-    if let Some(detail) = exit.detail.as_deref() {
-        rows.push(HealthRow::Detail(printable(detail)));
-    }
-    rows.push(HealthRow::Gap);
-    let started = crate::text::age::when(state.now, &run.dispatched_at, state.local_offset)
-        .map_or_else(
-            || printable(&run.dispatched_at),
-            |(age, date)| format!("{date}, {age}"),
-        );
-    rows.push(HealthRow::Setting {
-        name: "started",
-        value: started,
-    });
-    let ran = match run.duration_minutes {
-        Some(minutes) => format!("ran {minutes:.1} min"),
-        None => "no run time was measured".to_string(),
-    };
-    let cost = match run.cost_usd {
-        Some(cost) => format!("cost ${cost:.4}"),
-        None => "no cost was measured".to_string(),
-    };
-    rows.push(HealthRow::Detail(format!("{ran}, {cost}")));
-    rows.push(HealthRow::Gap);
-    let steps = run_steps(run);
-    rows.push(HealthRow::Setting {
-        name: "steps",
-        value: steps.len().to_string(),
-    });
-    rows.extend(steps.into_iter().map(HealthRow::Detail));
-    rows.push(HealthRow::Gap);
-    let answer: Vec<&str> = run
-        .answer
-        .as_deref()
-        .map_or_else(Vec::new, |answer| answer.lines().collect());
-    rows.push(HealthRow::Setting {
-        name: "answer",
-        value: match answer.len() {
-            0 => "none".to_string(),
-            1 => "1 line".to_string(),
-            n => format!("{n} lines"),
-        },
-    });
-    rows.extend(
-        answer
-            .into_iter()
-            .map(|line| HealthRow::Detail(printable(line))),
-    );
-    if !run.run_folder.is_empty() {
-        rows.push(HealthRow::Gap);
-        rows.push(HealthRow::Detail("its evidence is in:".to_string()));
-        rows.push(HealthRow::Fix(printable(&run.run_folder)));
-    }
-    rows
 }
 
-/// Why a run ended, in words: the reason, its class, the refusal that ended it and what it rests on.
-fn exit_words(run: &RunDetail) -> String {
+/// Why a run ended, in words: the reason and its class, for the diagnosis headline and the Reason
+/// field.
+fn exit_reason(run: &RunDetail) -> String {
     let exit = &run.exit;
     let mut words = if exit.reason.is_empty() {
         "unknown".to_string()
@@ -365,44 +324,195 @@ fn exit_words(run: &RunDetail) -> String {
     if let Some(class) = exit.class.as_deref() {
         words.push_str(&format!(" ({class})"));
     }
-    if let Some(refusal) = exit.refusal.as_deref() {
-        words.push_str(&format!(", refused {refusal}"));
-    }
-    if let Some(detail) = exit.detail.as_deref() {
-        words.push_str(&format!(": {detail}"));
-    }
     words
 }
 
-/// The steps a run left a trace of, oldest first: where it started from, any request text an
-/// injection rule flagged, each delivery, the tree it kept and how it ended.
-fn run_steps(run: &RunDetail) -> Vec<String> {
-    let mut steps = vec![printable(&format!(
-        "started from {}",
-        if run.source.is_empty() {
-            "an unknown source"
-        } else {
-            run.source.as_str()
+/// One run's rows, diagnosis first: the outcome and its consequence on the error band, the local
+/// changes and delivery the run left, then what happened, where to look and the run record. A read
+/// still out or one that failed says so on a note row instead. Every string the payload carries
+/// passes through `printable` here, and a line whose data is not held is omitted.
+pub fn run_rows(_state: &State, read: &RunRead) -> Vec<HealthRow> {
+    let Some(run) = read.detail.as_ref() else {
+        let note = match read.error.as_deref() {
+            Some(error) => format!("The run read failed: {error}"),
+            None => format!("Reading run {}.", read.run_id),
+        };
+        return vec![HealthRow::Note(printable(&note))];
+    };
+    let failed = exit_failed(run);
+    let reason = exit_reason(run);
+    let mut rows = vec![HealthRow::Gap];
+    // The diagnosis leads: the outcome word and the reason, then what follows from it.
+    rows.push(HealthRow::Diagnosis {
+        ok: !failed,
+        reason: printable(&reason),
+    });
+    if let Some(detail) = run.exit.detail.as_deref() {
+        rows.push(HealthRow::Consequence(printable(detail)));
+    }
+    if let Some(refusal) = run.exit.refusal.as_deref() {
+        rows.push(HealthRow::Consequence(printable(&format!(
+            "refused {refusal}"
+        ))));
+    }
+    rows.push(HealthRow::Gap);
+    // What the run left behind: the local changes it kept and the delivery it sent.
+    let mut kept = Vec::new();
+    if let Some(tree) = run.worktree.as_ref() {
+        if let Some(stat) = tree.diff_stat.as_deref() {
+            kept.push(("Local changes kept", printable(stat), FieldInk::Primary));
         }
-    ))];
+    }
+    if let Some(delivery) = run.delivery.first() {
+        let sent = run.delivery.iter().all(|delivery| delivery.state == "sent");
+        let mut value = format!(
+            "{} / {}",
+            capitalized(&delivery.channel),
+            printable(&delivery.target)
+        );
+        if let Some(evidence) = delivery.evidence.as_deref() {
+            value.push_str(&format!(" / {}", printable(evidence)));
+        }
+        kept.push((
+            if sent { "Delivery sent" } else { "Delivery" },
+            value,
+            if sent {
+                FieldInk::Primary
+            } else {
+                FieldInk::Warning
+            },
+        ));
+    }
+    if let Some(answer) = run.answer.as_deref() {
+        let first = answer.lines().next().unwrap_or_default();
+        kept.push(("Answer", printable(first), FieldInk::Primary));
+    }
+    let column = kept
+        .iter()
+        .map(|(label, _, _)| label.len())
+        .max()
+        .unwrap_or(0);
+    let has_kept = !kept.is_empty();
+    for (label, value, ink) in kept {
+        rows.push(HealthRow::Field {
+            label: format!("{label:<column$}   "),
+            value,
+            ink,
+        });
+    }
+    if has_kept {
+        rows.push(HealthRow::Gap);
+    }
+    rows.push(HealthRow::Rule);
+    // What happened: each step the run left a trace of, with its outcome glyph.
+    rows.push(HealthRow::Section("WHAT HAPPENED"));
+    for (ok, text) in run_steps(run, failed) {
+        rows.push(HealthRow::Step { ok, text });
+    }
+    rows.push(HealthRow::Gap);
+    // Where to look: the tree and branch the run kept, and the reason it ended.
+    rows.push(HealthRow::Section("WHERE TO LOOK"));
+    let mut look = Vec::new();
+    if let Some(tree) = run.worktree.as_ref() {
+        look.push(("Tree", printable(&tree.path), FieldInk::Literal));
+        if let Some(branch) = tree.branch.as_deref() {
+            look.push(("Branch", printable(branch), FieldInk::Literal));
+        }
+    }
+    look.push(("Reason", printable(&reason), FieldInk::Primary));
+    if !run.run_folder.is_empty() {
+        look.push(("Evidence", printable(&run.run_folder), FieldInk::Literal));
+    }
+    let column = look
+        .iter()
+        .map(|(label, _, _)| label.len())
+        .max()
+        .unwrap_or(0);
+    for (label, value, ink) in look {
+        rows.push(HealthRow::Field {
+            label: format!("{label:<column$}   "),
+            value,
+            ink,
+        });
+    }
+    rows.push(HealthRow::Gap);
+    // The run record: the id, then the facts the payload measured on one line.
+    rows.push(HealthRow::Section("RUN RECORD"));
+    rows.push(HealthRow::Field {
+        label: format!("{:<column$}   ", "ID", column = "Duration".len()),
+        value: printable(&run.run_id),
+        ink: FieldInk::Primary,
+    });
+    let mut facts: Vec<(String, String)> = Vec::new();
+    if let Some(minutes) = run.duration_minutes {
+        facts.push(("Duration".to_string(), format!("{minutes:.1} min")));
+    }
+    if let Some(cost) = run.cost_usd {
+        facts.push(("Cost".to_string(), format!("${cost:.4}")));
+    }
+    if let Some(since) = run.since_approval.as_ref() {
+        let total = since.done + since.failed;
+        let value = if total == 0 {
+            "no runs yet".to_string()
+        } else {
+            format!("{} of {total} runs done", since.done)
+        };
+        facts.push(("Since approval".to_string(), value));
+    }
+    if !facts.is_empty() {
+        rows.push(HealthRow::Facts(facts));
+    }
+    rows
+}
+
+/// A word with its first letter uppercased, for a channel name that starts a value.
+fn capitalized(word: &str) -> String {
+    let mut chars = word.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+        None => String::new(),
+    }
+}
+
+/// The steps a run left a trace of, oldest first, each with whether it succeeded: where it started
+/// from, any request text an injection rule flagged, each delivery, the tree it kept and how it
+/// ended.
+fn run_steps(run: &RunDetail, failed: bool) -> Vec<(bool, String)> {
+    let mut steps = vec![(
+        true,
+        printable(&format!(
+            "started from {}",
+            if run.source.is_empty() {
+                "an unknown source"
+            } else {
+                run.source.as_str()
+            }
+        )),
+    )];
     for warning in &run.injection_warnings {
-        steps.push(printable(&format!(
-            "request text tripped {} ({}); nothing was refused",
-            warning.rule, warning.severity
-        )));
+        steps.push((
+            true,
+            printable(&format!(
+                "request text tripped {} ({}); nothing was refused",
+                warning.rule, warning.severity
+            )),
+        ));
     }
     for delivery in &run.delivery {
         let evidence = delivery
             .evidence
             .as_deref()
             .map_or_else(String::new, |evidence| format!(": {evidence}"));
-        steps.push(printable(&format!(
-            "delivery to {} on {} {}{evidence}",
-            delivery.target, delivery.channel, delivery.state
-        )));
+        steps.push((
+            delivery.state == "sent",
+            printable(&format!(
+                "delivery to {} on {} {}{evidence}",
+                delivery.target, delivery.channel, delivery.state
+            )),
+        ));
     }
     if run.no_update {
-        steps.push("sent no update, as the run asked".to_string());
+        steps.push((true, "sent no update, as the run asked".to_string()));
     }
     if let Some(tree) = run.worktree.as_ref() {
         let branch = tree
@@ -417,12 +527,22 @@ fn run_steps(run: &RunDetail) -> Vec<String> {
             .diff_stat
             .as_deref()
             .map_or_else(String::new, |stat| format!(": {stat}"));
-        steps.push(printable(&format!(
-            "kept its tree at {}{branch}{why}{changed}",
-            tree.path
-        )));
+        steps.push((
+            true,
+            printable(&format!(
+                "kept its tree at {}{branch}{why}{changed}",
+                tree.path
+            )),
+        ));
     }
-    steps.push(printable(&format!("ended {}", exit_words(run))));
+    let mut ended = exit_reason(run);
+    if let Some(refusal) = run.exit.refusal.as_deref() {
+        ended.push_str(&format!(", refused {refusal}"));
+    }
+    if let Some(detail) = run.exit.detail.as_deref() {
+        ended.push_str(&format!(": {detail}"));
+    }
+    steps.push((!failed, printable(&format!("ended {ended}"))));
     steps
 }
 
@@ -772,8 +892,18 @@ mod tests {
                 HealthRow::Detail(text)
                 | HealthRow::Fix(text)
                 | HealthRow::Listener(text)
-                | HealthRow::Note(text) => text.clone(),
-                HealthRow::Gap => String::new(),
+                | HealthRow::Note(text)
+                | HealthRow::Consequence(text) => text.clone(),
+                HealthRow::Section(words) => words.to_string(),
+                HealthRow::Diagnosis { reason, .. } => reason.clone(),
+                HealthRow::Field { label, value, .. } => format!("{label} {value}"),
+                HealthRow::Step { text, .. } => text.clone(),
+                HealthRow::Facts(pairs) => pairs
+                    .iter()
+                    .map(|(label, value)| format!("{label} {value}"))
+                    .collect::<Vec<_>>()
+                    .join(" "),
+                HealthRow::Gap | HealthRow::Rule => String::new(),
             })
             .collect();
         for line in &text {

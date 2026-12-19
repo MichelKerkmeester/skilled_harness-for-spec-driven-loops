@@ -1625,26 +1625,26 @@ style 13:11-13 fg=Reset bg=Reset mod=BOLD
  BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  1               │  ──────────────────────────────────────────────────
- ────────────────────────┼  Run 20261125T210404Z-e7d1c0a5
-   ▾ IDLE  1             │  bot · hello
-  ❯ ○ hello              │  since approval · 2 of 2 runs done
-                         │  reason · timeout (budget)
+ ────────────────────────┼  RUN DETAIL    hello    /    25 Nov 21:04
+   ▾ IDLE  1             │
+  ❯ ○ hello              │  × FAILED    timeout (budget)
                          │    ran past 30 minutes
                          │
-                         │  started · 21:04, 10m ago
-                         │    ran 30.0 min, cost $0.0123
+                         │    Delivery sent   Telegram / ops
+                         │    Answer          Partial notes before the timeou…
                          │
-                         │  steps · 3
-                         │    started from schedule
-                         │    delivery to ops on telegram sent
-                         │    ended timeout (budget): ran past 30 minutes
+                         │  ──────────────────────────────────────────────────
+                         │  WHAT HAPPENED
+                         │    ✓  started from schedule
+                         │    ✓  delivery to ops on telegram sent
+                         │    ×  ended timeout (budget): ran past 30 minutes
                          │
-                         │  answer · 1 line
-                         │    Partial notes before the timeout.
+                         │  WHERE TO LOOK
+                         │    Reason     timeout (budget)
+                         │    Evidence   /state/runs/20261125T210404Z-e7d1c0a5
                          │
-                         │    its evidence is in:
-                         │      /state/runs/20261125T210404Z-e7d1c0a5
-────────────────────────────────────────────────────────────────────────────────
+                         │  RUN RECORD
+                              ID         20261125T210404Z-e7d1c0a5
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:61-74 fg=DarkGray bg=Reset mod=NONE
@@ -1654,36 +1654,47 @@ style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:28-77 fg=Blue bg=Reset mod=BOLD
 style 3:1-25 fg=DarkGray bg=Reset mod=DIM
+style 3:28-37 fg=Reset bg=Reset mod=BOLD
+style 3:42-46 fg=Reset bg=Reset mod=BOLD
+style 3:51-51 fg=DarkGray bg=Reset mod=NONE
+style 3:56-67 fg=DarkGray bg=Reset mod=NONE
 style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:9-11 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:28-38 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:4-4 fg=DarkGray bg=Reset mod=NONE
 style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:28-60 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 5:28-39 fg=Red bg=Reset mod=BOLD
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:28-52 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
+style 8:28-45 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:28-51 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 9:28-45 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
+style 11:28-77 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:28-36 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 12:28-40 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
+style 13:30-32 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
+style 14:30-32 fg=Green bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
+style 15:30-75 fg=Red bg=Reset mod=NONE
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
-style 17:28-42 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 17:28-40 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
+style 18:28-40 fg=DarkGray bg=Reset mod=NONE
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
+style 19:28-40 fg=DarkGray bg=Reset mod=NONE
+style 19:41-77 fg=Green bg=Reset mod=NONE
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 21:25-25 fg=DarkGray bg=Reset mod=DIM
-style 22:0-79 fg=DarkGray bg=Reset mod=DIM
+style 21:28-37 fg=Reset bg=Reset mod=BOLD
+style 22:28-40 fg=DarkGray bg=Reset mod=NONE
 style 23:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:8-8 fg=Reset bg=Reset mod=BOLD
 
@@ -1691,26 +1702,26 @@ style 23:8-8 fg=Reset bg=Reset mod=BOLD
  BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  1               │  ──────────────────────────────────────────────────
- ────────────────────────┼  Run 20261125T210404Z-e7d1c0a5
-   ▾ IDLE  1             │  bot · hello
-  ❯ ○ hello              │  since approval · 2 of 2 runs done
-                         │  reason · timeout (budget)
+ ────────────────────────┼  RUN DETAIL    hello    /    25 Nov 21:04
+   ▾ IDLE  1             │
+  ❯ ○ hello              │  × FAILED    timeout (budget)
                          │    ran past 30 minutes
                          │
-                         │  started · 21:04, 10m ago
-                         │    ran 30.0 min, cost $0.0123
+                         │    Delivery sent   Telegram / ops
+                         │    Answer          Partial notes before the timeou…
                          │
-                         │  steps · 3
-                         │    started from schedule
-                         │    delivery to ops on telegram sent
-                         │    ended timeout (budget): ran past 30 minutes
+                         │  ──────────────────────────────────────────────────
+                         │  WHAT HAPPENED
+                         │    ✓  started from schedule
+                         │    ✓  delivery to ops on telegram sent
+                         │    ×  ended timeout (budget): ran past 30 minutes
                          │
-                         │  answer · 1 line
-                         │    Partial notes before the timeout.
+                         │  WHERE TO LOOK
+                         │    Reason     timeout (budget)
+                         │    Evidence   /state/runs/20261125T210404Z-e7d1c0a5
                          │
-                         │    its evidence is in:
-                         │      /state/runs/20261125T210404Z-e7d1c0a5
-────────────────────────────────────────────────────────────────────────────────
+                         │  RUN RECORD
+                              ID         20261125T210404Z-e7d1c0a5
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 0:61-74 fg=Indexed(245) bg=Reset mod=NONE
@@ -1720,12 +1731,14 @@ style 2:7-9 fg=Indexed(245) bg=Reset mod=NONE
 style 2:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 2:28-77 fg=Indexed(33) bg=Reset mod=BOLD
 style 3:1-25 fg=Indexed(238) bg=Reset mod=NONE
-style 3:28-56 fg=Indexed(145) bg=Reset mod=NONE
+style 3:28-37 fg=Indexed(145) bg=Reset mod=BOLD
+style 3:42-46 fg=Indexed(255) bg=Reset mod=BOLD
+style 3:51-51 fg=Indexed(245) bg=Reset mod=NONE
+style 3:56-67 fg=Indexed(245) bg=Reset mod=NONE
 style 4:3-4 fg=Indexed(145) bg=Reset mod=NONE
 style 4:5-8 fg=Indexed(145) bg=Reset mod=BOLD
 style 4:9-11 fg=Indexed(245) bg=Reset mod=NONE
 style 4:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 4:28-38 fg=Indexed(255) bg=Reset mod=BOLD
 style 5:2-2 fg=Indexed(255) bg=Indexed(235) mod=BOLD
 style 5:3-3 fg=Reset bg=Indexed(235) mod=NONE
 style 5:4-4 fg=Indexed(245) bg=Indexed(235) mod=NONE
@@ -1733,39 +1746,50 @@ style 5:5-5 fg=Reset bg=Indexed(235) mod=NONE
 style 5:6-10 fg=Indexed(255) bg=Indexed(235) mod=BOLD
 style 5:11-23 fg=Reset bg=Indexed(235) mod=NONE
 style 5:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 5:28-60 fg=Indexed(255) bg=Reset mod=BOLD
+style 5:28-39 fg=Indexed(203) bg=Indexed(234) mod=BOLD
+style 5:40-77 fg=Indexed(255) bg=Indexed(234) mod=NONE
 style 6:2-2 fg=Reset bg=Indexed(235) mod=NONE
 style 6:3-6 fg=Indexed(145) bg=Indexed(235) mod=NONE
 style 6:7-23 fg=Reset bg=Indexed(235) mod=NONE
 style 6:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 6:28-52 fg=Indexed(255) bg=Reset mod=BOLD
+style 6:28-77 fg=Indexed(145) bg=Indexed(234) mod=NONE
 style 7:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 7:28-48 fg=Indexed(255) bg=Reset mod=NONE
 style 8:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 8:28-45 fg=Indexed(245) bg=Reset mod=NONE
+style 8:46-59 fg=Indexed(255) bg=Reset mod=NONE
 style 9:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 9:28-51 fg=Indexed(255) bg=Reset mod=BOLD
+style 9:28-45 fg=Indexed(245) bg=Reset mod=NONE
+style 9:46-77 fg=Indexed(255) bg=Reset mod=NONE
 style 10:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 10:28-55 fg=Indexed(255) bg=Reset mod=NONE
 style 11:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 11:28-77 fg=Indexed(238) bg=Reset mod=NONE
 style 12:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 12:28-36 fg=Indexed(255) bg=Reset mod=BOLD
+style 12:28-40 fg=Indexed(145) bg=Reset mod=BOLD
 style 13:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 13:28-50 fg=Indexed(255) bg=Reset mod=NONE
+style 13:28-29 fg=Indexed(255) bg=Reset mod=NONE
+style 13:30-32 fg=Indexed(36) bg=Reset mod=NONE
+style 13:33-53 fg=Indexed(255) bg=Reset mod=NONE
 style 14:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 14:28-61 fg=Indexed(255) bg=Reset mod=NONE
+style 14:28-29 fg=Indexed(255) bg=Reset mod=NONE
+style 14:30-32 fg=Indexed(36) bg=Reset mod=NONE
+style 14:33-64 fg=Indexed(255) bg=Reset mod=NONE
 style 15:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 15:28-72 fg=Indexed(255) bg=Reset mod=NONE
+style 15:28-29 fg=Indexed(255) bg=Reset mod=NONE
+style 15:30-75 fg=Indexed(203) bg=Reset mod=NONE
 style 16:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 17:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 17:28-42 fg=Indexed(255) bg=Reset mod=BOLD
+style 17:28-40 fg=Indexed(145) bg=Reset mod=BOLD
 style 18:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 18:28-62 fg=Indexed(255) bg=Reset mod=NONE
+style 18:28-40 fg=Indexed(245) bg=Reset mod=NONE
+style 18:41-56 fg=Indexed(255) bg=Reset mod=NONE
 style 19:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 19:28-40 fg=Indexed(245) bg=Reset mod=NONE
+style 19:41-77 fg=Indexed(121) bg=Reset mod=NONE
 style 20:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 20:28-48 fg=Indexed(255) bg=Reset mod=NONE
 style 21:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 21:28-68 fg=Indexed(255) bg=Reset mod=NONE
-style 22:0-79 fg=Indexed(238) bg=Reset mod=NONE
+style 21:28-37 fg=Indexed(145) bg=Reset mod=BOLD
+style 22:28-40 fg=Indexed(245) bg=Reset mod=NONE
+style 22:41-65 fg=Indexed(255) bg=Reset mod=NONE
 style 23:0-4 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 23:8-8 fg=Indexed(255) bg=Reset mod=BOLD
 style 23:9-40 fg=Indexed(145) bg=Reset mod=NONE
@@ -1775,26 +1799,26 @@ style 23:45-58 fg=Indexed(145) bg=Reset mod=NONE
  BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  1               │  ──────────────────────────────────────────────────
- ────────────────────────┼  Run 20261125T210404Z-e7d1c0a5
-   ▾ IDLE  1             │  bot · hello
-  ❯ ○ hello              │  since approval · 2 of 2 runs done
-                         │  reason · timeout (budget)
+ ────────────────────────┼  RUN DETAIL    hello    /    25 Nov 21:04
+   ▾ IDLE  1             │
+  ❯ ○ hello              │  × FAILED    timeout (budget)
                          │    ran past 30 minutes
                          │
-                         │  started · 21:04, 10m ago
-                         │    ran 30.0 min, cost $0.0123
+                         │    Delivery sent   Telegram / ops
+                         │    Answer          Partial notes before the timeou…
                          │
-                         │  steps · 3
-                         │    started from schedule
-                         │    delivery to ops on telegram sent
-                         │    ended timeout (budget): ran past 30 minutes
+                         │  ──────────────────────────────────────────────────
+                         │  WHAT HAPPENED
+                         │    ✓  started from schedule
+                         │    ✓  delivery to ops on telegram sent
+                         │    ×  ended timeout (budget): ran past 30 minutes
                          │
-                         │  answer · 1 line
-                         │    Partial notes before the timeout.
+                         │  WHERE TO LOOK
+                         │    Reason     timeout (budget)
+                         │    Evidence   /state/runs/20261125T210404Z-e7d1c0a5
                          │
-                         │    its evidence is in:
-                         │      /state/runs/20261125T210404Z-e7d1c0a5
-────────────────────────────────────────────────────────────────────────────────
+                         │  RUN RECORD
+                              ID         20261125T210404Z-e7d1c0a5
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 0:61-74 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
@@ -1804,12 +1828,14 @@ style 2:7-9 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 2:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:28-77 fg=Rgb(68, 147, 248) bg=Reset mod=BOLD
 style 3:1-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 3:28-56 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 3:28-37 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
+style 3:42-46 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 3:51-51 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 3:56-67 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 4:3-4 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 4:5-8 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
 style 4:9-11 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 4:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 4:28-38 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 5:2-2 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
 style 5:3-3 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 5:4-4 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
@@ -1817,39 +1843,50 @@ style 5:5-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 5:6-10 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
 style 5:11-23 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 5:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 5:28-60 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 5:28-39 fg=Rgb(255, 101, 104) bg=Rgb(34, 26, 26) mod=BOLD
+style 5:40-77 fg=Rgb(240, 240, 240) bg=Rgb(34, 26, 26) mod=NONE
 style 6:2-2 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 6:3-6 fg=Rgb(172, 172, 172) bg=Rgb(42, 39, 38) mod=NONE
 style 6:7-23 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 6:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 6:28-52 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 6:28-77 fg=Rgb(172, 172, 172) bg=Rgb(34, 26, 26) mod=NONE
 style 7:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 7:28-48 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 8:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 8:28-45 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 8:46-59 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 9:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 9:28-51 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 9:28-45 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 9:46-77 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 10:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 10:28-55 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 11:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 11:28-77 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 12:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 12:28-36 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 12:28-40 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
 style 13:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 13:28-50 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 13:28-29 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 13:30-32 fg=Rgb(16, 185, 129) bg=Reset mod=NONE
+style 13:33-53 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 14:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 14:28-61 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 14:28-29 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 14:30-32 fg=Rgb(16, 185, 129) bg=Reset mod=NONE
+style 14:33-64 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 15:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 15:28-72 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 15:28-29 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 15:30-75 fg=Rgb(255, 101, 104) bg=Reset mod=NONE
 style 16:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 17:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 17:28-42 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 17:28-40 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
 style 18:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 18:28-62 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 18:28-40 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 18:41-56 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 19:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 19:28-40 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 19:41-77 fg=Rgb(134, 239, 172) bg=Reset mod=NONE
 style 20:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 20:28-48 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 21:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 21:28-68 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 22:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 21:28-37 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
+style 22:28-40 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 22:41-65 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 23:0-4 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 23:8-8 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 23:9-40 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
@@ -1859,26 +1896,26 @@ style 23:45-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
  BOTS                                                        Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    BOTS  1               │  ──────────────────────────────────────────────────
- ────────────────────────┼  Run 20261125T210404Z-e7d1c0a5
-   ▾ IDLE  1             │  bot · hello
-  ❯ ○ hello              │  since approval · 2 of 2 runs done
-                         │  reason · timeout (budget)
+ ────────────────────────┼  RUN DETAIL    hello    /    25 Nov 21:04
+   ▾ IDLE  1             │
+  ❯ ○ hello              │  × FAILED    timeout (budget)
                          │    ran past 30 minutes
                          │
-                         │  started · 21:04, 10m ago
-                         │    ran 30.0 min, cost $0.0123
+                         │    Delivery sent   Telegram / ops
+                         │    Answer          Partial notes before the timeou…
                          │
-                         │  steps · 3
-                         │    started from schedule
-                         │    delivery to ops on telegram sent
-                         │    ended timeout (budget): ran past 30 minutes
+                         │  ──────────────────────────────────────────────────
+                         │  WHAT HAPPENED
+                         │    ✓  started from schedule
+                         │    ✓  delivery to ops on telegram sent
+                         │    ×  ended timeout (budget): ran past 30 minutes
                          │
-                         │  answer · 1 line
-                         │    Partial notes before the timeout.
+                         │  WHERE TO LOOK
+                         │    Reason     timeout (budget)
+                         │    Evidence   /state/runs/20261125T210404Z-e7d1c0a5
                          │
-                         │    its evidence is in:
-                         │      /state/runs/20261125T210404Z-e7d1c0a5
-────────────────────────────────────────────────────────────────────────────────
+                         │  RUN RECORD
+                              ID         20261125T210404Z-e7d1c0a5
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
@@ -1886,53 +1923,53 @@ style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:28-77 fg=Reset bg=Reset mod=BOLD
 style 3:1-25 fg=Reset bg=Reset mod=DIM
+style 3:28-37 fg=Reset bg=Reset mod=BOLD
+style 3:42-46 fg=Reset bg=Reset mod=BOLD
 style 4:5-8 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
-style 4:28-38 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:25-25 fg=Reset bg=Reset mod=DIM
-style 5:28-60 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 5:28-39 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=Reset bg=Reset mod=DIM
-style 6:28-52 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:25-25 fg=Reset bg=Reset mod=DIM
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
-style 9:28-51 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 10:25-25 fg=Reset bg=Reset mod=DIM
 style 11:25-25 fg=Reset bg=Reset mod=DIM
+style 11:28-77 fg=Reset bg=Reset mod=DIM
 style 12:25-25 fg=Reset bg=Reset mod=DIM
-style 12:28-36 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 12:28-40 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=Reset bg=Reset mod=DIM
 style 14:25-25 fg=Reset bg=Reset mod=DIM
 style 15:25-25 fg=Reset bg=Reset mod=DIM
 style 16:25-25 fg=Reset bg=Reset mod=DIM
 style 17:25-25 fg=Reset bg=Reset mod=DIM
-style 17:28-42 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 17:28-40 fg=Reset bg=Reset mod=BOLD
 style 18:25-25 fg=Reset bg=Reset mod=DIM
 style 19:25-25 fg=Reset bg=Reset mod=DIM
 style 20:25-25 fg=Reset bg=Reset mod=DIM
 style 21:25-25 fg=Reset bg=Reset mod=DIM
-style 22:0-79 fg=Reset bg=Reset mod=DIM
+style 21:28-37 fg=Reset bg=Reset mod=BOLD
 style 23:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:8-8 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the run detail success line 70x16 color
  BOTS                                              Updated 0s ago
 ── BOTS  1 ───────────────────────────────────────────────────────────
-   ▾ IDLE  1             │  Run 20261125T210404Z-e7d1c0a5
-  ❯ ○ hello              │  bot · hello
-                         │  since approval · 2 of 2 runs done
-                         │  reason · timeout (budget)
+   ▾ IDLE  1             │  RUN DETAIL    hello    /    25 Nov 21:04
+  ❯ ○ hello              │
+                         │  × FAILED    timeout (budget)
                          │    ran past 30 minutes
                          │
-                         │  started · 21:04, 10m ago
-                         │    ran 30.0 min, cost $0.0123
+                         │    Delivery sent   Telegram / ops
+                         │    Answer          Partial notes before …
                          │
-                         │  steps · 3
-                         │    started from schedule
-                         │    delivery to ops on telegram sent
-                              ended timeout (budget): ran past 30
+                         │  ────────────────────────────────────────
+                         │  WHAT HAPPENED
+                         │    ✓  started from schedule
+                         │    ✓  delivery to ops on telegram sent
+                              ×  ended timeout (budget): ran past 3…
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:51-64 fg=DarkGray bg=Reset mod=NONE
@@ -1944,44 +1981,51 @@ style 1:68-69 fg=DarkGray bg=Reset mod=DIM
 style 2:5-8 fg=Reset bg=Reset mod=BOLD
 style 2:9-11 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
+style 2:28-37 fg=Reset bg=Reset mod=BOLD
+style 2:42-46 fg=Reset bg=Reset mod=BOLD
+style 2:51-51 fg=DarkGray bg=Reset mod=NONE
+style 2:56-67 fg=DarkGray bg=Reset mod=NONE
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:4-4 fg=DarkGray bg=Reset mod=NONE
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
-style 3:28-38 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
-style 4:28-60 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 4:28-39 fg=Red bg=Reset mod=BOLD
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:28-52 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
+style 7:28-45 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:28-51 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 8:28-45 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:28-67 fg=DarkGray bg=Reset mod=DIM
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:28-36 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 11:28-40 fg=Reset bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
+style 12:30-32 fg=Green bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
+style 13:30-32 fg=Green bg=Reset mod=NONE
+style 14:30-67 fg=Red bg=Reset mod=NONE
 style 15:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 15:8-8 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the run detail success line 70x16 c256
  BOTS                                              Updated 0s ago
 ── BOTS  1 ───────────────────────────────────────────────────────────
-   ▾ IDLE  1             │  Run 20261125T210404Z-e7d1c0a5
-  ❯ ○ hello              │  bot · hello
-                         │  since approval · 2 of 2 runs done
-                         │  reason · timeout (budget)
+   ▾ IDLE  1             │  RUN DETAIL    hello    /    25 Nov 21:04
+  ❯ ○ hello              │
+                         │  × FAILED    timeout (budget)
                          │    ran past 30 minutes
                          │
-                         │  started · 21:04, 10m ago
-                         │    ran 30.0 min, cost $0.0123
+                         │    Delivery sent   Telegram / ops
+                         │    Answer          Partial notes before …
                          │
-                         │  steps · 3
-                         │    started from schedule
-                         │    delivery to ops on telegram sent
-                              ended timeout (budget): ran past 30
+                         │  ────────────────────────────────────────
+                         │  WHAT HAPPENED
+                         │    ✓  started from schedule
+                         │    ✓  delivery to ops on telegram sent
+                              ×  ended timeout (budget): ran past 3…
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 0:51-64 fg=Indexed(245) bg=Reset mod=NONE
@@ -1995,7 +2039,10 @@ style 2:3-4 fg=Indexed(145) bg=Reset mod=NONE
 style 2:5-8 fg=Indexed(145) bg=Reset mod=BOLD
 style 2:9-11 fg=Indexed(245) bg=Reset mod=NONE
 style 2:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 2:28-56 fg=Indexed(145) bg=Reset mod=NONE
+style 2:28-37 fg=Indexed(145) bg=Reset mod=BOLD
+style 2:42-46 fg=Indexed(255) bg=Reset mod=BOLD
+style 2:51-51 fg=Indexed(245) bg=Reset mod=NONE
+style 2:56-67 fg=Indexed(245) bg=Reset mod=NONE
 style 3:2-2 fg=Indexed(255) bg=Indexed(235) mod=BOLD
 style 3:3-3 fg=Reset bg=Indexed(235) mod=NONE
 style 3:4-4 fg=Indexed(245) bg=Indexed(235) mod=NONE
@@ -2003,29 +2050,36 @@ style 3:5-5 fg=Reset bg=Indexed(235) mod=NONE
 style 3:6-10 fg=Indexed(255) bg=Indexed(235) mod=BOLD
 style 3:11-23 fg=Reset bg=Indexed(235) mod=NONE
 style 3:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 3:28-38 fg=Indexed(255) bg=Reset mod=BOLD
 style 4:2-2 fg=Reset bg=Indexed(235) mod=NONE
 style 4:3-6 fg=Indexed(145) bg=Indexed(235) mod=NONE
 style 4:7-23 fg=Reset bg=Indexed(235) mod=NONE
 style 4:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 4:28-60 fg=Indexed(255) bg=Reset mod=BOLD
+style 4:28-39 fg=Indexed(203) bg=Indexed(234) mod=BOLD
+style 4:40-67 fg=Indexed(255) bg=Indexed(234) mod=NONE
 style 5:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 5:28-52 fg=Indexed(255) bg=Reset mod=BOLD
+style 5:28-67 fg=Indexed(145) bg=Indexed(234) mod=NONE
 style 6:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 6:28-48 fg=Indexed(255) bg=Reset mod=NONE
 style 7:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 7:28-45 fg=Indexed(245) bg=Reset mod=NONE
+style 7:46-59 fg=Indexed(255) bg=Reset mod=NONE
 style 8:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 8:28-51 fg=Indexed(255) bg=Reset mod=BOLD
+style 8:28-45 fg=Indexed(245) bg=Reset mod=NONE
+style 8:46-67 fg=Indexed(255) bg=Reset mod=NONE
 style 9:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 9:28-55 fg=Indexed(255) bg=Reset mod=NONE
 style 10:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 10:28-67 fg=Indexed(238) bg=Reset mod=NONE
 style 11:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 11:28-36 fg=Indexed(255) bg=Reset mod=BOLD
+style 11:28-40 fg=Indexed(145) bg=Reset mod=BOLD
 style 12:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 12:28-50 fg=Indexed(255) bg=Reset mod=NONE
+style 12:28-29 fg=Indexed(255) bg=Reset mod=NONE
+style 12:30-32 fg=Indexed(36) bg=Reset mod=NONE
+style 12:33-53 fg=Indexed(255) bg=Reset mod=NONE
 style 13:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 13:28-61 fg=Indexed(255) bg=Reset mod=NONE
-style 14:28-64 fg=Indexed(255) bg=Reset mod=NONE
+style 13:28-29 fg=Indexed(255) bg=Reset mod=NONE
+style 13:30-32 fg=Indexed(36) bg=Reset mod=NONE
+style 13:33-64 fg=Indexed(255) bg=Reset mod=NONE
+style 14:28-29 fg=Indexed(255) bg=Reset mod=NONE
+style 14:30-67 fg=Indexed(203) bg=Reset mod=NONE
 style 15:0-4 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 15:8-8 fg=Indexed(255) bg=Reset mod=BOLD
 style 15:9-40 fg=Indexed(145) bg=Reset mod=NONE
@@ -2034,19 +2088,19 @@ style 15:45-58 fg=Indexed(145) bg=Reset mod=NONE
 === withdrawn: the run detail success line 70x16 rgb
  BOTS                                              Updated 0s ago
 ── BOTS  1 ───────────────────────────────────────────────────────────
-   ▾ IDLE  1             │  Run 20261125T210404Z-e7d1c0a5
-  ❯ ○ hello              │  bot · hello
-                         │  since approval · 2 of 2 runs done
-                         │  reason · timeout (budget)
+   ▾ IDLE  1             │  RUN DETAIL    hello    /    25 Nov 21:04
+  ❯ ○ hello              │
+                         │  × FAILED    timeout (budget)
                          │    ran past 30 minutes
                          │
-                         │  started · 21:04, 10m ago
-                         │    ran 30.0 min, cost $0.0123
+                         │    Delivery sent   Telegram / ops
+                         │    Answer          Partial notes before …
                          │
-                         │  steps · 3
-                         │    started from schedule
-                         │    delivery to ops on telegram sent
-                              ended timeout (budget): ran past 30
+                         │  ────────────────────────────────────────
+                         │  WHAT HAPPENED
+                         │    ✓  started from schedule
+                         │    ✓  delivery to ops on telegram sent
+                              ×  ended timeout (budget): ran past 3…
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 0:51-64 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
@@ -2060,7 +2114,10 @@ style 2:3-4 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 2:5-8 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
 style 2:9-11 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 2:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 2:28-56 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 2:28-37 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
+style 2:42-46 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 2:51-51 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 2:56-67 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 3:2-2 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
 style 3:3-3 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 3:4-4 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
@@ -2068,29 +2125,36 @@ style 3:5-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 3:6-10 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
 style 3:11-23 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 3:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 3:28-38 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 4:2-2 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 4:3-6 fg=Rgb(172, 172, 172) bg=Rgb(42, 39, 38) mod=NONE
 style 4:7-23 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 4:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 4:28-60 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 4:28-39 fg=Rgb(255, 101, 104) bg=Rgb(34, 26, 26) mod=BOLD
+style 4:40-67 fg=Rgb(240, 240, 240) bg=Rgb(34, 26, 26) mod=NONE
 style 5:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 5:28-52 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 5:28-67 fg=Rgb(172, 172, 172) bg=Rgb(34, 26, 26) mod=NONE
 style 6:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 6:28-48 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 7:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 7:28-45 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 7:46-59 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 8:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 8:28-51 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 8:28-45 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 8:46-67 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 9:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 9:28-55 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 10:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 10:28-67 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 11:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 11:28-36 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 11:28-40 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
 style 12:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 12:28-50 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 12:28-29 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 12:30-32 fg=Rgb(16, 185, 129) bg=Reset mod=NONE
+style 12:33-53 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 13:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 13:28-61 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 14:28-64 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 13:28-29 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 13:30-32 fg=Rgb(16, 185, 129) bg=Reset mod=NONE
+style 13:33-64 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 14:28-29 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 14:30-67 fg=Rgb(255, 101, 104) bg=Reset mod=NONE
 style 15:0-4 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 15:8-8 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 15:9-40 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
@@ -2099,19 +2163,19 @@ style 15:45-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 === withdrawn: the run detail success line 70x16 mono
  BOTS                                              Updated 0s ago
 ── BOTS  1 ───────────────────────────────────────────────────────────
-   ▾ IDLE  1             │  Run 20261125T210404Z-e7d1c0a5
-  ❯ ○ hello              │  bot · hello
-                         │  since approval · 2 of 2 runs done
-                         │  reason · timeout (budget)
+   ▾ IDLE  1             │  RUN DETAIL    hello    /    25 Nov 21:04
+  ❯ ○ hello              │
+                         │  × FAILED    timeout (budget)
                          │    ran past 30 minutes
                          │
-                         │  started · 21:04, 10m ago
-                         │    ran 30.0 min, cost $0.0123
+                         │    Delivery sent   Telegram / ops
+                         │    Answer          Partial notes before …
                          │
-                         │  steps · 3
-                         │    started from schedule
-                         │    delivery to ops on telegram sent
-                              ended timeout (budget): ran past 30
+                         │  ────────────────────────────────────────
+                         │  WHAT HAPPENED
+                         │    ✓  started from schedule
+                         │    ✓  delivery to ops on telegram sent
+                              ×  ended timeout (budget): ran past 3…
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-2 fg=Reset bg=Reset mod=DIM
@@ -2121,22 +2185,22 @@ style 1:28-67 fg=Reset bg=Reset mod=BOLD
 style 1:68-69 fg=Reset bg=Reset mod=DIM
 style 2:5-8 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
+style 2:28-37 fg=Reset bg=Reset mod=BOLD
+style 2:42-46 fg=Reset bg=Reset mod=BOLD
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:25-25 fg=Reset bg=Reset mod=DIM
-style 3:28-38 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 4:25-25 fg=Reset bg=Reset mod=DIM
-style 4:28-60 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 4:28-39 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
-style 5:28-52 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 6:25-25 fg=Reset bg=Reset mod=DIM
 style 7:25-25 fg=Reset bg=Reset mod=DIM
 style 8:25-25 fg=Reset bg=Reset mod=DIM
-style 8:28-51 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 10:25-25 fg=Reset bg=Reset mod=DIM
+style 10:28-67 fg=Reset bg=Reset mod=DIM
 style 11:25-25 fg=Reset bg=Reset mod=DIM
-style 11:28-36 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 11:28-40 fg=Reset bg=Reset mod=BOLD
 style 12:25-25 fg=Reset bg=Reset mod=DIM
 style 13:25-25 fg=Reset bg=Reset mod=DIM
 style 15:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -2145,17 +2209,17 @@ style 15:8-8 fg=Reset bg=Reset mod=BOLD
 === withdrawn: the run detail success line 60x14 color
  BOTS                                    Updated 0s ago
 ── BOTS  1 ─────────────────────────────────────────────────
-   ▾ IDLE  1             │  Run 20261125T210404Z-e7d1c0a5
-  ❯ ○ hello              │  bot · hello
-                         │  since approval · 2 of 2 runs
-                         │  done
-                         │  reason · timeout (budget)
+   ▾ IDLE  1             │  RUN DETAIL    hello    /    2…
+  ❯ ○ hello              │
+                         │  × FAILED    timeout (budget)
                          │    ran past 30 minutes
                          │
-                         │  started · 21:04, 10m ago
-                         │    ran 30.0 min, cost $0.0123
+                         │    Delivery sent   Telegram / …
+                         │    Answer          Partial not…
                          │
-                            steps · 3
+                         │  ──────────────────────────────
+                         │  WHAT HAPPENED
+                              ✓  started from schedule
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:41-54 fg=DarkGray bg=Reset mod=NONE
@@ -2167,39 +2231,45 @@ style 1:58-59 fg=DarkGray bg=Reset mod=DIM
 style 2:5-8 fg=Reset bg=Reset mod=BOLD
 style 2:9-11 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
+style 2:28-37 fg=Reset bg=Reset mod=BOLD
+style 2:42-46 fg=Reset bg=Reset mod=BOLD
+style 2:51-51 fg=DarkGray bg=Reset mod=NONE
+style 2:56-57 fg=DarkGray bg=Reset mod=NONE
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:4-4 fg=DarkGray bg=Reset mod=NONE
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
-style 3:28-38 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
+style 4:28-39 fg=Red bg=Reset mod=BOLD
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
-style 6:28-52 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
+style 7:28-45 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
+style 8:28-45 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:28-51 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:28-57 fg=DarkGray bg=Reset mod=DIM
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:28-36 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 11:28-40 fg=Reset bg=Reset mod=BOLD
+style 12:30-32 fg=Green bg=Reset mod=NONE
 style 13:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:8-8 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the run detail success line 60x14 c256
  BOTS                                    Updated 0s ago
 ── BOTS  1 ─────────────────────────────────────────────────
-   ▾ IDLE  1             │  Run 20261125T210404Z-e7d1c0a5
-  ❯ ○ hello              │  bot · hello
-                         │  since approval · 2 of 2 runs
-                         │  done
-                         │  reason · timeout (budget)
+   ▾ IDLE  1             │  RUN DETAIL    hello    /    2…
+  ❯ ○ hello              │
+                         │  × FAILED    timeout (budget)
                          │    ran past 30 minutes
                          │
-                         │  started · 21:04, 10m ago
-                         │    ran 30.0 min, cost $0.0123
+                         │    Delivery sent   Telegram / …
+                         │    Answer          Partial not…
                          │
-                            steps · 3
+                         │  ──────────────────────────────
+                         │  WHAT HAPPENED
+                              ✓  started from schedule
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 0:41-54 fg=Indexed(245) bg=Reset mod=NONE
@@ -2213,7 +2283,10 @@ style 2:3-4 fg=Indexed(145) bg=Reset mod=NONE
 style 2:5-8 fg=Indexed(145) bg=Reset mod=BOLD
 style 2:9-11 fg=Indexed(245) bg=Reset mod=NONE
 style 2:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 2:28-56 fg=Indexed(145) bg=Reset mod=NONE
+style 2:28-37 fg=Indexed(145) bg=Reset mod=BOLD
+style 2:42-46 fg=Indexed(255) bg=Reset mod=BOLD
+style 2:51-51 fg=Indexed(245) bg=Reset mod=NONE
+style 2:56-57 fg=Indexed(245) bg=Reset mod=NONE
 style 3:2-2 fg=Indexed(255) bg=Indexed(235) mod=BOLD
 style 3:3-3 fg=Reset bg=Indexed(235) mod=NONE
 style 3:4-4 fg=Indexed(245) bg=Indexed(235) mod=NONE
@@ -2221,25 +2294,29 @@ style 3:5-5 fg=Reset bg=Indexed(235) mod=NONE
 style 3:6-10 fg=Indexed(255) bg=Indexed(235) mod=BOLD
 style 3:11-23 fg=Reset bg=Indexed(235) mod=NONE
 style 3:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 3:28-38 fg=Indexed(255) bg=Reset mod=BOLD
 style 4:2-2 fg=Reset bg=Indexed(235) mod=NONE
 style 4:3-6 fg=Indexed(145) bg=Indexed(235) mod=NONE
 style 4:7-23 fg=Reset bg=Indexed(235) mod=NONE
 style 4:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 4:28-55 fg=Indexed(255) bg=Reset mod=NONE
+style 4:28-39 fg=Indexed(203) bg=Indexed(234) mod=BOLD
+style 4:40-57 fg=Indexed(255) bg=Indexed(234) mod=NONE
 style 5:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 5:28-31 fg=Indexed(255) bg=Reset mod=NONE
+style 5:28-57 fg=Indexed(145) bg=Indexed(234) mod=NONE
 style 6:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 6:28-52 fg=Indexed(255) bg=Reset mod=BOLD
 style 7:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 7:28-48 fg=Indexed(255) bg=Reset mod=NONE
+style 7:28-45 fg=Indexed(245) bg=Reset mod=NONE
+style 7:46-57 fg=Indexed(255) bg=Reset mod=NONE
 style 8:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 8:28-45 fg=Indexed(245) bg=Reset mod=NONE
+style 8:46-57 fg=Indexed(255) bg=Reset mod=NONE
 style 9:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 9:28-51 fg=Indexed(255) bg=Reset mod=BOLD
 style 10:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 10:28-55 fg=Indexed(255) bg=Reset mod=NONE
+style 10:28-57 fg=Indexed(238) bg=Reset mod=NONE
 style 11:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 12:28-36 fg=Indexed(255) bg=Reset mod=BOLD
+style 11:28-40 fg=Indexed(145) bg=Reset mod=BOLD
+style 12:28-29 fg=Indexed(255) bg=Reset mod=NONE
+style 12:30-32 fg=Indexed(36) bg=Reset mod=NONE
+style 12:33-53 fg=Indexed(255) bg=Reset mod=NONE
 style 13:0-4 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 13:8-8 fg=Indexed(255) bg=Reset mod=BOLD
 style 13:9-40 fg=Indexed(145) bg=Reset mod=NONE
@@ -2248,17 +2325,17 @@ style 13:45-58 fg=Indexed(145) bg=Reset mod=NONE
 === withdrawn: the run detail success line 60x14 rgb
  BOTS                                    Updated 0s ago
 ── BOTS  1 ─────────────────────────────────────────────────
-   ▾ IDLE  1             │  Run 20261125T210404Z-e7d1c0a5
-  ❯ ○ hello              │  bot · hello
-                         │  since approval · 2 of 2 runs
-                         │  done
-                         │  reason · timeout (budget)
+   ▾ IDLE  1             │  RUN DETAIL    hello    /    2…
+  ❯ ○ hello              │
+                         │  × FAILED    timeout (budget)
                          │    ran past 30 minutes
                          │
-                         │  started · 21:04, 10m ago
-                         │    ran 30.0 min, cost $0.0123
+                         │    Delivery sent   Telegram / …
+                         │    Answer          Partial not…
                          │
-                            steps · 3
+                         │  ──────────────────────────────
+                         │  WHAT HAPPENED
+                              ✓  started from schedule
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 0:41-54 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
@@ -2272,7 +2349,10 @@ style 2:3-4 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 2:5-8 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
 style 2:9-11 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 2:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 2:28-56 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 2:28-37 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
+style 2:42-46 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 2:51-51 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 2:56-57 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 3:2-2 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
 style 3:3-3 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 3:4-4 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
@@ -2280,25 +2360,29 @@ style 3:5-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 3:6-10 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
 style 3:11-23 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 3:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 3:28-38 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 4:2-2 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 4:3-6 fg=Rgb(172, 172, 172) bg=Rgb(42, 39, 38) mod=NONE
 style 4:7-23 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 4:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 4:28-55 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 4:28-39 fg=Rgb(255, 101, 104) bg=Rgb(34, 26, 26) mod=BOLD
+style 4:40-57 fg=Rgb(240, 240, 240) bg=Rgb(34, 26, 26) mod=NONE
 style 5:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 5:28-31 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 5:28-57 fg=Rgb(172, 172, 172) bg=Rgb(34, 26, 26) mod=NONE
 style 6:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 6:28-52 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 7:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 7:28-48 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 7:28-45 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 7:46-57 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 8:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 8:28-45 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 8:46-57 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 9:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 9:28-51 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 10:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 10:28-55 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 10:28-57 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 11:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 12:28-36 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 11:28-40 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
+style 12:28-29 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 12:30-32 fg=Rgb(16, 185, 129) bg=Reset mod=NONE
+style 12:33-53 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 13:0-4 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 13:8-8 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 13:9-40 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
@@ -2307,17 +2391,17 @@ style 13:45-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 === withdrawn: the run detail success line 60x14 mono
  BOTS                                    Updated 0s ago
 ── BOTS  1 ─────────────────────────────────────────────────
-   ▾ IDLE  1             │  Run 20261125T210404Z-e7d1c0a5
-  ❯ ○ hello              │  bot · hello
-                         │  since approval · 2 of 2 runs
-                         │  done
-                         │  reason · timeout (budget)
+   ▾ IDLE  1             │  RUN DETAIL    hello    /    2…
+  ❯ ○ hello              │
+                         │  × FAILED    timeout (budget)
                          │    ran past 30 minutes
                          │
-                         │  started · 21:04, 10m ago
-                         │    ran 30.0 min, cost $0.0123
+                         │    Delivery sent   Telegram / …
+                         │    Answer          Partial not…
                          │
-                            steps · 3
+                         │  ──────────────────────────────
+                         │  WHAT HAPPENED
+                              ✓  started from schedule
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-2 fg=Reset bg=Reset mod=DIM
@@ -2327,21 +2411,22 @@ style 1:28-57 fg=Reset bg=Reset mod=BOLD
 style 1:58-59 fg=Reset bg=Reset mod=DIM
 style 2:5-8 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
+style 2:28-37 fg=Reset bg=Reset mod=BOLD
+style 2:42-46 fg=Reset bg=Reset mod=BOLD
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:25-25 fg=Reset bg=Reset mod=DIM
-style 3:28-38 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 4:25-25 fg=Reset bg=Reset mod=DIM
+style 4:28-39 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
-style 6:28-52 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:25-25 fg=Reset bg=Reset mod=DIM
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
-style 9:28-51 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 10:25-25 fg=Reset bg=Reset mod=DIM
+style 10:28-57 fg=Reset bg=Reset mod=DIM
 style 11:25-25 fg=Reset bg=Reset mod=DIM
-style 12:28-36 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 11:28-40 fg=Reset bg=Reset mod=BOLD
 style 13:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:8-8 fg=Reset bg=Reset mod=BOLD
 

@@ -678,6 +678,19 @@ pub const fn role(ink: Ink) -> Role {
     }
 }
 
+/// The run detail sheet's diagnosis headline for a failed run: the failure ink bold on the error
+/// surface, so the outcome reads as the page's own trouble.
+pub const DIAGNOSIS_FAILED: Role = role(Ink::Error).on(Ink::ErrorSurface).bold();
+
+/// The run detail sheet's diagnosis headline for a clean run: the done ink bold.
+pub const DIAGNOSIS_DONE: Role = role(Ink::Done).bold();
+
+/// The reason beside a failed diagnosis headline, in the primary ink on the error surface.
+pub const DIAGNOSIS_REASON: Role = role(Ink::Text).on(Ink::ErrorSurface);
+
+/// The consequence under a failed diagnosis, in the secondary ink on the error surface.
+pub const DIAGNOSIS_CONSEQUENCE: Role = role(Ink::Dim).on(Ink::ErrorSurface);
+
 /// A role with no ink of its own, which patches the colours of what it lies on.
 pub const fn on_top() -> Role {
     Role {

@@ -214,6 +214,25 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
                     );
                 }
             }
+            // The run detail sheet's rows draw as single lines clipped to the width; the facts
+            // line drops its rightmost pairs until what is left fits.
+            HealthRow::Facts(pairs) => {
+                let fits = |kept: &[(String, String)]| -> bool {
+                    let text: String = kept
+                        .iter()
+                        .map(|(label, value)| format!("{label}   {value}"))
+                        .collect::<Vec<_>>()
+                        .join("       ");
+                    UnicodeWidthStr::width(format!("  {text}").as_str()) <= width
+                };
+                let mut kept = pairs;
+                while !kept.is_empty() && !fits(&kept) {
+                    kept.pop();
+                }
+                if !kept.is_empty() {
+                    rows.push(HealthRow::Facts(kept));
+                }
+            }
             other => rows.push(other),
         }
     }
