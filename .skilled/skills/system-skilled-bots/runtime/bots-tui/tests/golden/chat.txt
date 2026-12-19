@@ -8873,7 +8873,7 @@ style 16:10-14 fg=Reset bg=Reset mod=BOLD
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    BOTS  4                          │    ? hello ×
- ───────────────────────────────────┼   Schedule   every day at 09:00   Next 26 Nov 09:00             e Edit  p Pause
+ ───────────────────────────────────┼   Schedule   every day at 09:00   Next Tomorrow 09:00           e Edit  p Pause
    NEEDS YOU  2                     │
   ❯ ? hello                    2m   │
        Ship the release?            │
@@ -9254,7 +9254,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    BOTS  4                          │    ? hello ×
- ───────────────────────────────────┼   Schedule   every day at 09:00   Next 26 Nov 09:00             e Edit  p Pause
+ ───────────────────────────────────┼   Schedule   every day at 09:00   Next Tomorrow 09:00           e Edit  p Pause
    NEEDS YOU  2                     │     runs unavailable
   ❯ ? hello                    2m   │
        Ship the release?            │
@@ -9630,7 +9630,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    BOTS  4                          │    ? hello ×
- ───────────────────────────────────┼   Schedule   every day at 09:00   Next 26 Nov 09:00             e Edit  p Pause
+ ───────────────────────────────────┼   Schedule   every day at 09:00   Next Tomorrow 09:00           e Edit  p Pause
    NEEDS YOU  2                     │     ↑ 2 lines above · PgUp
   ❯ ? hello                    2m   │
        Ship the release?            │   20:50  × run failed · git push rejected · r retry · a ask why
@@ -10087,7 +10087,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
  BOTS    Alt+N Next question   1 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    BOTS  4                          │    hello ×
- ───────────────────────────────────┼   Schedule   every day at 09:00   Next 26 Nov 09:00             e Edit  p Pause
+ ───────────────────────────────────┼   Schedule   every day at 09:00   Next Tomorrow 09:00           e Edit  p Pause
    NEEDS YOU  1                     │
     ? digest                   9m   │
        Which channel?               │

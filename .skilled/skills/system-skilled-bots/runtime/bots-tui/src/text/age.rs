@@ -21,6 +21,9 @@ const MONTHS: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
+/// The three-letter English weekday names, starting on Sunday, to match the day count.
+const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
 // ───────────────────────────────────────────────────────────────────
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
@@ -152,9 +155,10 @@ fn civil(days: i64) -> (i64, usize, usize) {
 
 /// The local time of an instant, with the date only as far as the reader needs to place it.
 ///
-/// An instant on the same local day as `now` draws its clock alone. Another day of the same local
-/// year adds the day and the month, and any other day keeps the year too, so a line stays as short
-/// as the reader can still place it.
+/// An instant on the same local day as `now` draws its clock alone. Tomorrow draws `Tomorrow`
+/// and the clock, the next six days draw the weekday and the clock, and any other day of the same
+/// local year adds the day and the month, with the year too on another year, so a line stays as
+/// short as the reader can still place it.
 pub fn short_date(now: EpochMs, at: EpochMs, offset: fn(EpochMs) -> i64) -> String {
     let now_seconds = local_seconds(now, offset);
     let at_seconds = local_seconds(at, offset);
@@ -165,11 +169,20 @@ pub fn short_date(now: EpochMs, at: EpochMs, offset: fn(EpochMs) -> i64) -> Stri
         (second_of_day % 3_600) / 60
     );
     let day = at_seconds.div_euclid(86_400);
-    if day == now_seconds.div_euclid(86_400) {
+    let now_day = now_seconds.div_euclid(86_400);
+    if day == now_day {
         return clock;
     }
+    let ahead = day - now_day;
+    if ahead == 1 {
+        return format!("Tomorrow {clock}");
+    }
+    if (2..=6).contains(&ahead) {
+        let weekday = WEEKDAYS[(day + 4).rem_euclid(7) as usize];
+        return format!("{weekday} {clock}");
+    }
     let (year, month, day_of_month) = civil(day);
-    let (now_year, _, _) = civil(now_seconds.div_euclid(86_400));
+    let (now_year, _, _) = civil(now_day);
     if year == now_year {
         format!("{day_of_month} {} {clock}", MONTHS[month - 1])
     } else {
@@ -261,15 +274,27 @@ mod tests {
         );
     }
 
-    /// The date keeps only the part that places the day: the clock for today, the year for this
-    /// year and the whole date for another one.
+    /// The date keeps only the part that places the day: the clock for today, `Tomorrow` and the
+    /// weekday close by, and the day and month once the date is further out.
     #[test]
     fn short_date_keeps_only_the_part_that_places_the_day() {
         assert_eq!(short_date(NOW, at("2026-11-25T18:15:00Z"), utc), "18:15");
         assert_eq!(short_date(NOW, at("2026-11-25T23:30:00Z"), utc), "23:30");
         assert_eq!(
+            short_date(NOW, at("2026-11-26T09:00:00Z"), utc),
+            "Tomorrow 09:00"
+        );
+        assert_eq!(
+            short_date(NOW, at("2026-11-30T09:00:00Z"), utc),
+            "Mon 09:00"
+        );
+        assert_eq!(
             short_date(NOW, at("2026-12-01T00:15:00Z"), utc),
-            "1 Dec 00:15"
+            "Tue 00:15"
+        );
+        assert_eq!(
+            short_date(NOW, at("2026-12-02T00:15:00Z"), utc),
+            "2 Dec 00:15"
         );
         assert_eq!(
             short_date(NOW, at("2026-11-03T05:04:00Z"), utc),
@@ -281,6 +306,34 @@ mod tests {
         );
     }
 
+    /// One fixed clock reads today, tomorrow, the weekday range and a far date in the forms the
+    /// schedule lines draw.
+    #[test]
+    fn short_date_draws_today_tomorrow_weekday_and_far_dates() {
+        let now = at("2026-11-25T09:15:04Z");
+        assert_eq!(short_date(now, at("2026-11-25T18:15:00Z"), utc), "18:15");
+        assert_eq!(
+            short_date(now, at("2026-11-26T02:00:00Z"), utc),
+            "Tomorrow 02:00"
+        );
+        assert_eq!(
+            short_date(now, at("2026-11-27T02:00:00Z"), utc),
+            "Fri 02:00"
+        );
+        assert_eq!(
+            short_date(now, at("2026-12-01T02:00:00Z"), utc),
+            "Tue 02:00"
+        );
+        assert_eq!(
+            short_date(now, at("2026-12-02T02:00:00Z"), utc),
+            "2 Dec 02:00"
+        );
+        assert_eq!(
+            short_date(now, at("2027-01-02T02:00:00Z"), utc),
+            "2 Jan 2027 02:00"
+        );
+    }
+
     /// A zone moves an instant into another local day and another local year, so the same instant
     /// reads as today at UTC and as tomorrow one hour ahead of it.
     #[test]
@@ -288,10 +341,10 @@ mod tests {
         let now = at("2026-11-25T22:00:00Z");
         let late = at("2026-11-25T23:30:00Z");
         assert_eq!(short_date(now, late, utc), "23:30");
-        assert_eq!(short_date(now, late, plus_hour), "26 Nov 00:30");
+        assert_eq!(short_date(now, late, plus_hour), "Tomorrow 00:30");
 
         let eve = at("2026-12-31T23:30:00Z");
-        let before = at("2026-12-30T12:00:00Z");
+        let before = at("2026-12-20T12:00:00Z");
         assert_eq!(short_date(before, eve, utc), "31 Dec 23:30");
         assert_eq!(short_date(before, eve, plus_hour), "1 Jan 2027 00:30");
     }

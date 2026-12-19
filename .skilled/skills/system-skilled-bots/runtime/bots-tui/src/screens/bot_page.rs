@@ -303,10 +303,15 @@ fn schedule_rows(state: &State, look: &Look, width: usize) -> Vec<Line<'static>>
     let label = look.role(|roles| roles.row_meta);
     let value = look.role(|roles| roles.row);
     let column = "Schedule".len().max("Next run".len());
+    let utc = (state.local_offset)(state.now) == 0;
+    let next_run = next_when(state, &schedule).map(|when| match utc {
+        true => format!("{when} UTC"),
+        false => when,
+    });
     let mut rows = Vec::new();
     for (word, text) in [
         ("Schedule", Some(schedule_summary(&schedule))),
-        ("Next run", next_when(state, &schedule)),
+        ("Next run", next_run),
     ] {
         let Some(text) = text else {
             continue;

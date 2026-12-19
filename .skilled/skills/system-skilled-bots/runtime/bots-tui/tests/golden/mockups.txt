@@ -3,7 +3,7 @@
  BOTS    Alt+N Next question   2 need you                                        Updated 4s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────
    BOTS  4                    │    archive ×    ? hello ×   ? digest ×
- ─────────────────────────────┼   Schedule   Weekdays 09:00 UTC   Next 30 Nov 09:00
+ ─────────────────────────────┼   Schedule   Weekdays 09:00 UTC   Next Mon 09:00
    NEEDS YOU  2               │     ↑ 3 lines above · PgUp
     ? digest             3m   │
        Which channel?         │   09:00  ✓ run done
@@ -236,7 +236,7 @@ style 27:11-15 fg=Reset bg=Reset mod=BOLD
        Which channel?         │     Last run failed 12m ago. No retry in progress.
     ? hello              8m   │
        Ship the release?      │   Schedule   Daily 02:00 UTC
-                              │   Next run   26 Nov 02:00
+                              │   Next run   Tomorrow 02:00 UTC
    FAILED  1                  │
   ❯ × nightly-report    12m   │   Last run
        Upload timed out       │     02:00   ✓ Started on schedule

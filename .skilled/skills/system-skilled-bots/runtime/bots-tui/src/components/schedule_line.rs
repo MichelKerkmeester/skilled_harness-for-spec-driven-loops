@@ -220,7 +220,7 @@ mod tests {
         };
         let drawn = text(&schedule_line(&state(), &look, &schedule, true, None, 60));
         assert!(
-            drawn.starts_with("Schedule   every day at 03:00   Next 26 Nov 03:00"),
+            drawn.starts_with("Schedule   every day at 03:00   Next Tomorrow 03:00"),
             "{drawn:?}"
         );
         assert!(drawn.ends_with("stale"), "{drawn:?}");

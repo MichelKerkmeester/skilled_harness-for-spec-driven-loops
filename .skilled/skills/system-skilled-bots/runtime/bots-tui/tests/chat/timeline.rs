@@ -159,9 +159,9 @@ fn runs_unavailable_marks_the_page_and_keeps_the_turns() {
 /// names the failure where the timeline would draw.
 #[test]
 fn runs_unavailable_keeps_a_stale_page_and_names_a_first_failure() {
-    let mut state = page(120, 36);
+    let mut state = page(124, 36);
     land_show(&mut state, Err("bots-ui: show timed out after 10s"));
-    let frame = draw_frame(&state, 120, 36);
+    let frame = draw_frame(&state, 124, 36);
     let drawn = frame.join("\n");
     let schedule = row_of(&frame, "every day at 09:00").unwrap_or_else(|| panic!("{drawn}"));
     // The stale word stands in front of the schedule line's keys.
