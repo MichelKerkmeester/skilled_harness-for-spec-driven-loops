@@ -167,7 +167,7 @@ pub const SHEET: Sheet = Sheet {
         // icon: the faces draw the robot two cells wide in a one-cell slot, so its right half
         // was cut off in front of the bot's name.
         branch: icon("\u{e0a0}"),
-        turn_mark: glyph("❯", ">"),
+        turn_mark: glyph(" ", " "),
         dash: glyph("╌", "-"),
         tab_close: glyph("×", "x"),
         more_before: glyph("‹", "<"),

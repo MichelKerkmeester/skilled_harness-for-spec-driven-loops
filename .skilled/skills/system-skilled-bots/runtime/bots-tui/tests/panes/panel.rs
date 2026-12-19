@@ -125,9 +125,7 @@ fn reversed_words(buffer: &Buffer, cols: u16, rows: u16) -> Vec<String> {
     runs
 }
 
-/// At sixteen colours and in mono the one selection in the zone that holds the keys is the only
-/// name in reverse video: the page title names the shown bot in bold alone, side by side and
-/// stacked, so a focused panel shows one reversed name and a focused page none in its title.
+/// At sixteen colours and in mono both the picked name and the active tab stay reversed.
 #[test]
 fn one_reverse_video_name_at_low_colour() {
     // With no conversation yet the page draws the bot's welcome heading, and with one its turns.
@@ -173,8 +171,8 @@ fn one_reverse_video_name_at_low_colour() {
             let words = reversed_words(&draw(&state), cols, rows);
             assert_eq!(
                 words.len(),
-                1,
-                "{cols}x{rows} {tier:?} mono {mono}: the active tab alone reverses: {words:?}"
+                2,
+                "{cols}x{rows} {tier:?} mono {mono}: the panel pick and active tab reverse: {words:?}"
             );
             assert!(words[0].contains(&shown), "{words:?}");
         }
@@ -293,16 +291,21 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     let digest = name_row(&rows, "digest");
     let band = Color::Rgb(0x2a, 0x27, 0x26);
     assert_eq!(buffer[(PANEL.start as u16 + 2, digest as u16)].bg, band);
-    let name = PANEL.start + rows[digest].find("digest").unwrap();
+    let mark = &buffer[(PANEL.start as u16, digest as u16)];
+    assert_eq!(mark.symbol(), "❯");
+    assert!(mark.modifier.contains(Modifier::BOLD));
+    let name = PANEL.start + rows[digest].split_once("digest").unwrap().0.chars().count();
+    assert_eq!(mark.fg, buffer[(name as u16, digest as u16)].fg);
     assert!(buffer[(name as u16, digest as u16)]
         .modifier
         .contains(Modifier::BOLD));
 
-    // A click on the pane beside the panel hands the keys back, and the band leaves the panel.
+    // A click on the pane beside the panel hands the keys back, and the selection stays visible.
     update(&mut state, Msg::Click { column: 80, row: 5 });
     assert_eq!(state.zone, Zone::Pane);
     let buffer = cells(&state, &colour);
-    assert_ne!(buffer[(PANEL.start as u16 + 2, digest as u16)].bg, band);
+    assert_eq!(buffer[(PANEL.start as u16 + 2, digest as u16)].bg, band);
+    assert_eq!(buffer[(PANEL.start as u16, digest as u16 + 1)].bg, band);
 }
 
 /// On the bot page a click on a bot's line in the panel makes it the page's bot and asks for its

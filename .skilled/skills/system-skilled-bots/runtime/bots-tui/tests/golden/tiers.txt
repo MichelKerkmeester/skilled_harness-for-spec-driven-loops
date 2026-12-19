@@ -999,16 +999,16 @@ style 7:15-19 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
  bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
-    ? hello       2m ago │
+  ❯ ? hello       2m ago │
+      Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
                          │
    Failed 1              │
-    × nightly-report 4m… │
-      Failed · error · … │   ❯ what changed on main since yesterday?
-                         │     ada → hello · 11m ago
-   ▸ Done 1              │
-                         │   ● Three merges: the lint fix, the changelog and
+    × nightly-report 4m… │     what changed on main since yesterday?
+      Failed · error · … │     ada → hello · 11m ago
+                         │
+   ▸ Done 1              │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
@@ -1027,35 +1027,41 @@ style 2:3-11 fg=Indexed(145) bg=Reset mod=NONE
 style 2:12-13 fg=Indexed(245) bg=Reset mod=NONE
 style 2:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 2:29-39 fg=Indexed(255) bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 3:6-10 fg=Indexed(255) bg=Reset mod=NONE
-style 3:11-23 fg=Indexed(245) bg=Reset mod=NONE
+style 3:2-2 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:3-3 fg=Reset bg=Indexed(235) mod=NONE
+style 3:4-4 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 3:5-5 fg=Reset bg=Indexed(235) mod=NONE
+style 3:6-10 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:11-23 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 3:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 4:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 4:6-11 fg=Indexed(255) bg=Reset mod=NONE
-style 4:12-23 fg=Indexed(245) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Indexed(235) mod=NONE
+style 4:6-14 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 4:15-23 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 4:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 5:6-14 fg=Indexed(173) bg=Reset mod=NONE
-style 5:15-23 fg=Indexed(245) bg=Reset mod=NONE
+style 5:4-4 fg=Indexed(173) bg=Reset mod=NONE
+style 5:6-11 fg=Indexed(255) bg=Reset mod=NONE
+style 5:12-23 fg=Indexed(245) bg=Reset mod=NONE
 style 5:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 6:6-14 fg=Indexed(173) bg=Reset mod=NONE
+style 6:15-23 fg=Indexed(245) bg=Reset mod=NONE
 style 6:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 7:3-8 fg=Indexed(145) bg=Reset mod=NONE
-style 7:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 7:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 8:4-4 fg=Indexed(203) bg=Reset mod=NONE
-style 8:6-19 fg=Indexed(255) bg=Reset mod=NONE
-style 8:20-23 fg=Indexed(245) bg=Reset mod=NONE
+style 8:3-8 fg=Indexed(145) bg=Reset mod=NONE
+style 8:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 8:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 9:6-11 fg=Indexed(203) bg=Reset mod=NONE
-style 9:12-23 fg=Indexed(245) bg=Reset mod=NONE
+style 9:4-4 fg=Indexed(203) bg=Reset mod=NONE
+style 9:6-19 fg=Indexed(255) bg=Reset mod=NONE
+style 9:20-23 fg=Indexed(245) bg=Reset mod=NONE
 style 9:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 9:29-30 fg=Indexed(145) bg=Indexed(237) mod=NONE
 style 9:31-76 fg=Indexed(255) bg=Indexed(237) mod=NONE
+style 10:6-11 fg=Indexed(203) bg=Reset mod=NONE
+style 10:12-23 fg=Indexed(245) bg=Reset mod=NONE
 style 10:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 10:29-51 fg=Indexed(145) bg=Reset mod=NONE
-style 11:3-8 fg=Indexed(145) bg=Reset mod=NONE
-style 11:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 11:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 12:3-8 fg=Indexed(145) bg=Reset mod=NONE
+style 12:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 12:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 12:29-75 fg=Indexed(255) bg=Reset mod=NONE
 style 13:25-25 fg=Indexed(238) bg=Reset mod=NONE
@@ -1100,7 +1106,8 @@ style 23:74-78 fg=Indexed(245) bg=Reset mod=NONE
  bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
-    ? hello            2m ago │
+  ❯ ? hello            2m ago │
+      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -1122,8 +1129,7 @@ style 23:74-78 fg=Indexed(245) bg=Reset mod=NONE
                               │
                               │
                               │
-                              │
-                              │   ❯ what changed on main since yesterday?
+                              │     what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
@@ -1144,32 +1150,38 @@ style 2:3-11 fg=Indexed(145) bg=Reset mod=NONE
 style 2:12-13 fg=Indexed(245) bg=Reset mod=NONE
 style 2:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 2:34-44 fg=Indexed(255) bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 3:6-10 fg=Indexed(255) bg=Reset mod=NONE
-style 3:11-28 fg=Indexed(245) bg=Reset mod=NONE
+style 3:2-2 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:3-3 fg=Reset bg=Indexed(235) mod=NONE
+style 3:4-4 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 3:5-5 fg=Reset bg=Indexed(235) mod=NONE
+style 3:6-10 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:11-28 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 3:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 4:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 4:6-11 fg=Indexed(255) bg=Reset mod=NONE
-style 4:12-28 fg=Indexed(245) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Indexed(235) mod=NONE
+style 4:6-14 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 4:15-28 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 4:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 5:6-14 fg=Indexed(173) bg=Reset mod=NONE
-style 5:15-28 fg=Indexed(245) bg=Reset mod=NONE
+style 5:4-4 fg=Indexed(173) bg=Reset mod=NONE
+style 5:6-11 fg=Indexed(255) bg=Reset mod=NONE
+style 5:12-28 fg=Indexed(245) bg=Reset mod=NONE
 style 5:30-30 fg=Indexed(238) bg=Reset mod=NONE
+style 6:6-14 fg=Indexed(173) bg=Reset mod=NONE
+style 6:15-28 fg=Indexed(245) bg=Reset mod=NONE
 style 6:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 7:3-8 fg=Indexed(145) bg=Reset mod=NONE
-style 7:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 7:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 8:4-4 fg=Indexed(203) bg=Reset mod=NONE
-style 8:6-19 fg=Indexed(255) bg=Reset mod=NONE
-style 8:20-28 fg=Indexed(245) bg=Reset mod=NONE
+style 8:3-8 fg=Indexed(145) bg=Reset mod=NONE
+style 8:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 8:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 9:6-11 fg=Indexed(203) bg=Reset mod=NONE
-style 9:12-28 fg=Indexed(245) bg=Reset mod=NONE
+style 9:4-4 fg=Indexed(203) bg=Reset mod=NONE
+style 9:6-19 fg=Indexed(255) bg=Reset mod=NONE
+style 9:20-28 fg=Indexed(245) bg=Reset mod=NONE
 style 9:30-30 fg=Indexed(238) bg=Reset mod=NONE
+style 10:6-11 fg=Indexed(203) bg=Reset mod=NONE
+style 10:12-28 fg=Indexed(245) bg=Reset mod=NONE
 style 10:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 11:3-8 fg=Indexed(145) bg=Reset mod=NONE
-style 11:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 11:30-30 fg=Indexed(238) bg=Reset mod=NONE
+style 12:3-8 fg=Indexed(145) bg=Reset mod=NONE
+style 12:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 12:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 13:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 14:30-30 fg=Indexed(238) bg=Reset mod=NONE
@@ -1234,7 +1246,8 @@ style 39:90-94 fg=Indexed(245) bg=Reset mod=NONE
  bots                                                                                                                           read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                     │    ? hello ×
-    ? hello                 2m ago │
+  ❯ ? hello                 2m ago │
+      Needs you · Ship the releas… │
     ? digest                9m ago │
       Needs you · Which channel?   │
                                    │
@@ -1256,8 +1269,7 @@ style 39:90-94 fg=Indexed(245) bg=Reset mod=NONE
                                    │
                                    │
                                    │
-                                   │
-                                   │   ❯ what changed on main since yesterday?
+                                   │     what changed on main since yesterday?
                                    │     ada → hello · 11m ago
                                    │
                                    │   ● Three merges: the lint fix, the changelog and the CI cache bump.
@@ -1278,32 +1290,38 @@ style 2:3-11 fg=Indexed(145) bg=Reset mod=NONE
 style 2:12-13 fg=Indexed(245) bg=Reset mod=NONE
 style 2:35-35 fg=Indexed(238) bg=Reset mod=NONE
 style 2:39-49 fg=Indexed(255) bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 3:6-10 fg=Indexed(255) bg=Reset mod=NONE
-style 3:11-33 fg=Indexed(245) bg=Reset mod=NONE
+style 3:2-2 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:3-3 fg=Reset bg=Indexed(235) mod=NONE
+style 3:4-4 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 3:5-5 fg=Reset bg=Indexed(235) mod=NONE
+style 3:6-10 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:11-33 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 3:35-35 fg=Indexed(238) bg=Reset mod=NONE
-style 4:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 4:6-11 fg=Indexed(255) bg=Reset mod=NONE
-style 4:12-33 fg=Indexed(245) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Indexed(235) mod=NONE
+style 4:6-14 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 4:15-33 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 4:35-35 fg=Indexed(238) bg=Reset mod=NONE
-style 5:6-14 fg=Indexed(173) bg=Reset mod=NONE
-style 5:15-31 fg=Indexed(245) bg=Reset mod=NONE
+style 5:4-4 fg=Indexed(173) bg=Reset mod=NONE
+style 5:6-11 fg=Indexed(255) bg=Reset mod=NONE
+style 5:12-33 fg=Indexed(245) bg=Reset mod=NONE
 style 5:35-35 fg=Indexed(238) bg=Reset mod=NONE
+style 6:6-14 fg=Indexed(173) bg=Reset mod=NONE
+style 6:15-31 fg=Indexed(245) bg=Reset mod=NONE
 style 6:35-35 fg=Indexed(238) bg=Reset mod=NONE
-style 7:3-8 fg=Indexed(145) bg=Reset mod=NONE
-style 7:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 7:35-35 fg=Indexed(238) bg=Reset mod=NONE
-style 8:4-4 fg=Indexed(203) bg=Reset mod=NONE
-style 8:6-19 fg=Indexed(255) bg=Reset mod=NONE
-style 8:20-33 fg=Indexed(245) bg=Reset mod=NONE
+style 8:3-8 fg=Indexed(145) bg=Reset mod=NONE
+style 8:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 8:35-35 fg=Indexed(238) bg=Reset mod=NONE
-style 9:6-11 fg=Indexed(203) bg=Reset mod=NONE
-style 9:12-33 fg=Indexed(245) bg=Reset mod=NONE
+style 9:4-4 fg=Indexed(203) bg=Reset mod=NONE
+style 9:6-19 fg=Indexed(255) bg=Reset mod=NONE
+style 9:20-33 fg=Indexed(245) bg=Reset mod=NONE
 style 9:35-35 fg=Indexed(238) bg=Reset mod=NONE
+style 10:6-11 fg=Indexed(203) bg=Reset mod=NONE
+style 10:12-33 fg=Indexed(245) bg=Reset mod=NONE
 style 10:35-35 fg=Indexed(238) bg=Reset mod=NONE
-style 11:3-8 fg=Indexed(145) bg=Reset mod=NONE
-style 11:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 11:35-35 fg=Indexed(238) bg=Reset mod=NONE
+style 12:3-8 fg=Indexed(145) bg=Reset mod=NONE
+style 12:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 12:35-35 fg=Indexed(238) bg=Reset mod=NONE
 style 13:35-35 fg=Indexed(238) bg=Reset mod=NONE
 style 14:35-35 fg=Indexed(238) bg=Reset mod=NONE
@@ -1367,7 +1385,7 @@ style 39:90-94 fg=Indexed(245) bg=Reset mod=NONE
 === tiers: chat 46x36 c256
  bots                             read 0s ago
 ──────────────────────────────────────────────
-    ? hello           2m ago  Esc all bots
+  ❯ ? hello           2m ago  Esc all bots
       Needs you · Ship the release?
 ──────────────────────────────────────────────
     ? hello ×
@@ -1386,7 +1404,7 @@ style 39:90-94 fg=Indexed(245) bg=Reset mod=NONE
 
 
 
-   ❯ what changed on main since yesterday?
+     what changed on main since yesterday?
      ada → hello · 11m ago
 
    ● Three merges: the lint fix, the
@@ -1404,13 +1422,19 @@ style 39:90-94 fg=Indexed(245) bg=Reset mod=NONE
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 0:34-44 fg=Indexed(245) bg=Reset mod=NONE
 style 1:0-45 fg=Indexed(238) bg=Reset mod=NONE
-style 2:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 2:6-10 fg=Indexed(255) bg=Reset mod=NONE
-style 2:11-27 fg=Indexed(245) bg=Reset mod=NONE
-style 2:30-32 fg=Indexed(145) bg=Reset mod=NONE
-style 2:33-42 fg=Indexed(245) bg=Reset mod=NONE
-style 3:6-14 fg=Indexed(173) bg=Reset mod=NONE
-style 3:15-34 fg=Indexed(245) bg=Reset mod=NONE
+style 2:2-2 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 2:3-3 fg=Reset bg=Indexed(235) mod=NONE
+style 2:4-4 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 2:5-5 fg=Reset bg=Indexed(235) mod=NONE
+style 2:6-10 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 2:11-27 fg=Indexed(245) bg=Indexed(235) mod=NONE
+style 2:28-29 fg=Reset bg=Indexed(235) mod=NONE
+style 2:30-32 fg=Indexed(145) bg=Indexed(235) mod=NONE
+style 2:33-42 fg=Indexed(245) bg=Indexed(235) mod=NONE
+style 3:2-5 fg=Reset bg=Indexed(235) mod=NONE
+style 3:6-14 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 3:15-34 fg=Indexed(245) bg=Indexed(235) mod=NONE
+style 3:35-42 fg=Reset bg=Indexed(235) mod=NONE
 style 4:0-45 fg=Indexed(238) bg=Reset mod=NONE
 style 5:3-13 fg=Indexed(255) bg=Reset mod=BOLD | REVERSED
 style 21:3-4 fg=Indexed(145) bg=Indexed(237) mod=NONE
@@ -1443,10 +1467,10 @@ style 35:37-41 fg=Indexed(245) bg=Reset mod=NONE
  bots                                                                           read 0s ago
 ────────────────────────────  ? hello ×  ───────────────────────────────────────────────────
    Needs you 2           │
-    ? hello       2m ago │     ↑ 7 lines above · PgUp · what changed on main since yeste…
-    ? digest      9m ago │
-      Needs you · Which… │   ? hello asks · Decision                     Expires in 23h
-                         │     Ship the release?
+  ❯ ? hello       2m ago │     ↑ 7 lines above · PgUp · what changed on main since yeste…
+      Needs you · Ship … │
+    ? digest      9m ago │   ? hello asks · Decision                     Expires in 23h
+      Needs you · Which… │     Ship the release?
                          │     approve once · deny
                          │
     ↓ 2 more             │   ❯ Enter to type
@@ -1460,24 +1484,30 @@ style 1:40-91 fg=Indexed(238) bg=Reset mod=NONE
 style 2:3-11 fg=Indexed(145) bg=Reset mod=NONE
 style 2:12-13 fg=Indexed(245) bg=Reset mod=NONE
 style 2:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 3:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 3:6-10 fg=Indexed(255) bg=Reset mod=NONE
-style 3:11-23 fg=Indexed(245) bg=Reset mod=NONE
+style 3:2-2 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:3-3 fg=Reset bg=Indexed(235) mod=NONE
+style 3:4-4 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 3:5-5 fg=Reset bg=Indexed(235) mod=NONE
+style 3:6-10 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:11-23 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 3:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 3:29-55 fg=Indexed(255) bg=Reset mod=NONE
 style 3:56-88 fg=Indexed(245) bg=Reset mod=NONE
-style 4:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 4:6-11 fg=Indexed(255) bg=Reset mod=NONE
-style 4:12-23 fg=Indexed(245) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Indexed(235) mod=NONE
+style 4:6-14 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 4:15-23 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 4:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 5:6-14 fg=Indexed(173) bg=Reset mod=NONE
-style 5:15-23 fg=Indexed(245) bg=Reset mod=NONE
+style 5:4-4 fg=Indexed(173) bg=Reset mod=NONE
+style 5:6-11 fg=Indexed(255) bg=Reset mod=NONE
+style 5:12-23 fg=Indexed(245) bg=Reset mod=NONE
 style 5:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 5:29-29 fg=Indexed(173) bg=Reset mod=NONE
 style 5:31-40 fg=Indexed(255) bg=Reset mod=BOLD
 style 5:41-43 fg=Indexed(245) bg=Reset mod=NONE
 style 5:44-51 fg=Indexed(173) bg=Reset mod=NONE
 style 5:73-86 fg=Indexed(245) bg=Reset mod=NONE
+style 6:6-14 fg=Indexed(173) bg=Reset mod=NONE
+style 6:15-23 fg=Indexed(245) bg=Reset mod=NONE
 style 6:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 6:31-47 fg=Indexed(255) bg=Reset mod=BOLD
 style 7:25-25 fg=Indexed(238) bg=Reset mod=NONE
@@ -1531,16 +1561,16 @@ style 7:15-19 fg=Indexed(245) bg=Reset mod=NONE
  bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
-    ? hello       2m ago │
+  ❯ ? hello       2m ago │
+      Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
                          │
    Failed 1              │
-    × nightly-report 4m… │
-      Failed · error · … │   ❯ what changed on main since yesterday?
-                         │     ada → hello · 11m ago
-   ▸ Done 1              │
-                         │   ● Three merges: the lint fix, the changelog and
+    × nightly-report 4m… │     what changed on main since yesterday?
+      Failed · error · … │     ada → hello · 11m ago
+                         │
+   ▸ Done 1              │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
@@ -1559,35 +1589,41 @@ style 2:3-11 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 2:12-13 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 2:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:29-39 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 3:6-10 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 3:11-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 3:2-2 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:3-3 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:4-4 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 3:5-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:6-10 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:11-23 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 3:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 4:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 4:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 4:12-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 4:6-14 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 4:15-23 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 4:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 5:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 5:15-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 5:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 5:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 5:12-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 5:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 6:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 6:15-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 6:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 7:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 7:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 7:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 8:4-4 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
-style 8:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 8:20-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 8:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 8:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 8:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 9:6-11 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
-style 9:12-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 9:4-4 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
+style 9:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 9:20-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 9:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 9:29-30 fg=Rgb(172, 172, 172) bg=Rgb(55, 55, 55) mod=NONE
 style 9:31-76 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=NONE
+style 10:6-11 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
+style 10:12-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 10:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 10:29-51 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 11:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 12:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 12:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 12:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 12:29-75 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 13:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -1632,7 +1668,8 @@ style 23:74-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
  bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
-    ? hello            2m ago │
+  ❯ ? hello            2m ago │
+      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -1654,8 +1691,7 @@ style 23:74-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                               │
                               │
                               │
-                              │
-                              │   ❯ what changed on main since yesterday?
+                              │     what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
@@ -1676,32 +1712,38 @@ style 2:3-11 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 2:12-13 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 2:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:34-44 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 3:6-10 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 3:11-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 3:2-2 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:3-3 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:4-4 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 3:5-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:6-10 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:11-28 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 3:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 4:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 4:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 4:12-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 4:6-14 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 4:15-28 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 4:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 5:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 5:15-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 5:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 5:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 5:12-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 5:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 6:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 6:15-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 6:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 7:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 7:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 7:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 8:4-4 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
-style 8:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 8:20-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 8:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 8:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 8:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 9:6-11 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
-style 9:12-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 9:4-4 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
+style 9:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 9:20-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 9:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 10:6-11 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
+style 10:12-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 10:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 11:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 11:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 12:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 12:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 12:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 13:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 14:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -1766,7 +1808,8 @@ style 39:90-94 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
  bots                                                                                                                           read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                     │    ? hello ×
-    ? hello                 2m ago │
+  ❯ ? hello                 2m ago │
+      Needs you · Ship the releas… │
     ? digest                9m ago │
       Needs you · Which channel?   │
                                    │
@@ -1788,8 +1831,7 @@ style 39:90-94 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
                                    │
                                    │
                                    │
-                                   │
-                                   │   ❯ what changed on main since yesterday?
+                                   │     what changed on main since yesterday?
                                    │     ada → hello · 11m ago
                                    │
                                    │   ● Three merges: the lint fix, the changelog and the CI cache bump.
@@ -1810,32 +1852,38 @@ style 2:3-11 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 2:12-13 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 2:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:39-49 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 3:6-10 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 3:11-33 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 3:2-2 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:3-3 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:4-4 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 3:5-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:6-10 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:11-33 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 3:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 4:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 4:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 4:12-33 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 4:6-14 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 4:15-33 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 4:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 5:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 5:15-31 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 5:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 5:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 5:12-33 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 5:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 6:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 6:15-31 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 6:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 7:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 7:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 7:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 8:4-4 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
-style 8:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 8:20-33 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 8:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 8:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 8:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 9:6-11 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
-style 9:12-33 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 9:4-4 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
+style 9:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 9:20-33 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 9:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 10:6-11 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
+style 10:12-33 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 10:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 11:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 11:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 12:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 12:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 12:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 13:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 14:35-35 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -1899,7 +1947,7 @@ style 39:90-94 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 === tiers: chat 46x36 rgb
  bots                             read 0s ago
 ──────────────────────────────────────────────
-    ? hello           2m ago  Esc all bots
+  ❯ ? hello           2m ago  Esc all bots
       Needs you · Ship the release?
 ──────────────────────────────────────────────
     ? hello ×
@@ -1918,7 +1966,7 @@ style 39:90-94 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 
 
 
-   ❯ what changed on main since yesterday?
+     what changed on main since yesterday?
      ada → hello · 11m ago
 
    ● Three merges: the lint fix, the
@@ -1936,13 +1984,19 @@ style 39:90-94 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 0:34-44 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:0-45 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 2:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 2:6-10 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 2:11-27 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 2:30-32 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 2:33-42 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 3:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 3:15-34 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 2:2-2 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 2:3-3 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 2:4-4 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 2:5-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 2:6-10 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 2:11-27 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
+style 2:28-29 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 2:30-32 fg=Rgb(172, 172, 172) bg=Rgb(42, 39, 38) mod=NONE
+style 2:33-42 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
+style 3:2-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:6-14 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 3:15-34 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
+style 3:35-42 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
 style 4:0-45 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 5:3-13 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD | REVERSED
 style 21:3-4 fg=Rgb(172, 172, 172) bg=Rgb(55, 55, 55) mod=NONE
@@ -1975,10 +2029,10 @@ style 35:37-41 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
  bots                                                                           read 0s ago
 ────────────────────────────  ? hello ×  ───────────────────────────────────────────────────
    Needs you 2           │
-    ? hello       2m ago │     ↑ 7 lines above · PgUp · what changed on main since yeste…
-    ? digest      9m ago │
-      Needs you · Which… │   ? hello asks · Decision                     Expires in 23h
-                         │     Ship the release?
+  ❯ ? hello       2m ago │     ↑ 7 lines above · PgUp · what changed on main since yeste…
+      Needs you · Ship … │
+    ? digest      9m ago │   ? hello asks · Decision                     Expires in 23h
+      Needs you · Which… │     Ship the release?
                          │     approve once · deny
                          │
     ↓ 2 more             │   ❯ Enter to type
@@ -1992,24 +2046,30 @@ style 1:40-91 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:3-11 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 2:12-13 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 2:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 3:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 3:6-10 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 3:11-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 3:2-2 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:3-3 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:4-4 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 3:5-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:6-10 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:11-23 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 3:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 3:29-55 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 3:56-88 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-style 4:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 4:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 4:12-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 4:6-14 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 4:15-23 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 4:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 5:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 5:15-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 5:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 5:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 5:12-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 5:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 5:29-29 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 5:31-40 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 5:41-43 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 5:44-51 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 5:73-86 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 6:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 6:15-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 6:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 6:31-47 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 7:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -2063,16 +2123,16 @@ style 7:15-19 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
  bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
-    ? hello       2m ago │
+  ❯ ? hello       2m ago │
+      Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
                          │
    Failed 1              │
-    × nightly-report 4m… │
-      Failed · error · … │   ❯ what changed on main since yesterday?
-                         │     ada → hello · 11m ago
-   ▸ Done 1              │
-                         │   ● Three merges: the lint fix, the changelog and
+    × nightly-report 4m… │     what changed on main since yesterday?
+      Failed · error · … │     ada → hello · 11m ago
+                         │
+   ▸ Done 1              │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
@@ -2091,35 +2151,41 @@ style 2:3-11 fg=Indexed(145) bg=Reset mod=NONE
 style 2:12-13 fg=Indexed(245) bg=Reset mod=NONE
 style 2:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 2:29-39 fg=Indexed(255) bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 3:6-10 fg=Indexed(255) bg=Reset mod=NONE
-style 3:11-23 fg=Indexed(245) bg=Reset mod=NONE
+style 3:2-2 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:3-3 fg=Reset bg=Indexed(235) mod=NONE
+style 3:4-4 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 3:5-5 fg=Reset bg=Indexed(235) mod=NONE
+style 3:6-10 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:11-23 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 3:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 4:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 4:6-11 fg=Indexed(255) bg=Reset mod=NONE
-style 4:12-23 fg=Indexed(245) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Indexed(235) mod=NONE
+style 4:6-14 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 4:15-23 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 4:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 5:6-14 fg=Indexed(173) bg=Reset mod=NONE
-style 5:15-23 fg=Indexed(245) bg=Reset mod=NONE
+style 5:4-4 fg=Indexed(173) bg=Reset mod=NONE
+style 5:6-11 fg=Indexed(255) bg=Reset mod=NONE
+style 5:12-23 fg=Indexed(245) bg=Reset mod=NONE
 style 5:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 6:6-14 fg=Indexed(173) bg=Reset mod=NONE
+style 6:15-23 fg=Indexed(245) bg=Reset mod=NONE
 style 6:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 7:3-8 fg=Indexed(145) bg=Reset mod=NONE
-style 7:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 7:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 8:4-4 fg=Indexed(203) bg=Reset mod=NONE
-style 8:6-19 fg=Indexed(255) bg=Reset mod=NONE
-style 8:20-23 fg=Indexed(245) bg=Reset mod=NONE
+style 8:3-8 fg=Indexed(145) bg=Reset mod=NONE
+style 8:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 8:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 9:6-11 fg=Indexed(203) bg=Reset mod=NONE
-style 9:12-23 fg=Indexed(245) bg=Reset mod=NONE
+style 9:4-4 fg=Indexed(203) bg=Reset mod=NONE
+style 9:6-19 fg=Indexed(255) bg=Reset mod=NONE
+style 9:20-23 fg=Indexed(245) bg=Reset mod=NONE
 style 9:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 9:29-30 fg=Indexed(145) bg=Indexed(237) mod=NONE
 style 9:31-76 fg=Indexed(255) bg=Indexed(237) mod=NONE
+style 10:6-11 fg=Indexed(203) bg=Reset mod=NONE
+style 10:12-23 fg=Indexed(245) bg=Reset mod=NONE
 style 10:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 10:29-51 fg=Indexed(145) bg=Reset mod=NONE
-style 11:3-8 fg=Indexed(145) bg=Reset mod=NONE
-style 11:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 11:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 12:3-8 fg=Indexed(145) bg=Reset mod=NONE
+style 12:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 12:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 12:29-75 fg=Indexed(255) bg=Reset mod=NONE
 style 13:25-25 fg=Indexed(238) bg=Reset mod=NONE
@@ -2162,7 +2228,8 @@ cursor 33,21
  bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
-    ? hello            2m ago │
+  ❯ ? hello            2m ago │
+      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -2184,8 +2251,7 @@ cursor 33,21
                               │
                               │
                               │
-                              │
-                              │   ❯ what changed on main since yesterday?
+                              │     what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
@@ -2206,32 +2272,38 @@ style 2:3-11 fg=Indexed(145) bg=Reset mod=NONE
 style 2:12-13 fg=Indexed(245) bg=Reset mod=NONE
 style 2:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 2:34-44 fg=Indexed(255) bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 3:6-10 fg=Indexed(255) bg=Reset mod=NONE
-style 3:11-28 fg=Indexed(245) bg=Reset mod=NONE
+style 3:2-2 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:3-3 fg=Reset bg=Indexed(235) mod=NONE
+style 3:4-4 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 3:5-5 fg=Reset bg=Indexed(235) mod=NONE
+style 3:6-10 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:11-28 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 3:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 4:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 4:6-11 fg=Indexed(255) bg=Reset mod=NONE
-style 4:12-28 fg=Indexed(245) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Indexed(235) mod=NONE
+style 4:6-14 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 4:15-28 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 4:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 5:6-14 fg=Indexed(173) bg=Reset mod=NONE
-style 5:15-28 fg=Indexed(245) bg=Reset mod=NONE
+style 5:4-4 fg=Indexed(173) bg=Reset mod=NONE
+style 5:6-11 fg=Indexed(255) bg=Reset mod=NONE
+style 5:12-28 fg=Indexed(245) bg=Reset mod=NONE
 style 5:30-30 fg=Indexed(238) bg=Reset mod=NONE
+style 6:6-14 fg=Indexed(173) bg=Reset mod=NONE
+style 6:15-28 fg=Indexed(245) bg=Reset mod=NONE
 style 6:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 7:3-8 fg=Indexed(145) bg=Reset mod=NONE
-style 7:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 7:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 8:4-4 fg=Indexed(203) bg=Reset mod=NONE
-style 8:6-19 fg=Indexed(255) bg=Reset mod=NONE
-style 8:20-28 fg=Indexed(245) bg=Reset mod=NONE
+style 8:3-8 fg=Indexed(145) bg=Reset mod=NONE
+style 8:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 8:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 9:6-11 fg=Indexed(203) bg=Reset mod=NONE
-style 9:12-28 fg=Indexed(245) bg=Reset mod=NONE
+style 9:4-4 fg=Indexed(203) bg=Reset mod=NONE
+style 9:6-19 fg=Indexed(255) bg=Reset mod=NONE
+style 9:20-28 fg=Indexed(245) bg=Reset mod=NONE
 style 9:30-30 fg=Indexed(238) bg=Reset mod=NONE
+style 10:6-11 fg=Indexed(203) bg=Reset mod=NONE
+style 10:12-28 fg=Indexed(245) bg=Reset mod=NONE
 style 10:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 11:3-8 fg=Indexed(145) bg=Reset mod=NONE
-style 11:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 11:30-30 fg=Indexed(238) bg=Reset mod=NONE
+style 12:3-8 fg=Indexed(145) bg=Reset mod=NONE
+style 12:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 12:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 13:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 14:30-30 fg=Indexed(238) bg=Reset mod=NONE
@@ -2292,16 +2364,16 @@ cursor 38,37
  bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
-    ? hello       2m ago │
+  ❯ ? hello       2m ago │
+      Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
                          │
    Failed 1              │
-    × nightly-report 4m… │
-      Failed · error · … │   ❯ what changed on main since yesterday?
-                         │     ada → hello · 11m ago
-   ▸ Done 1              │
-                         │   ● Three merges: the lint fix, the changelog and
+    × nightly-report 4m… │     what changed on main since yesterday?
+      Failed · error · … │     ada → hello · 11m ago
+                         │
+   ▸ Done 1              │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
@@ -2320,35 +2392,41 @@ style 2:3-11 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 2:12-13 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 2:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:29-39 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 3:6-10 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 3:11-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 3:2-2 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:3-3 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:4-4 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 3:5-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:6-10 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:11-23 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 3:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 4:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 4:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 4:12-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 4:6-14 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 4:15-23 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 4:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 5:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 5:15-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 5:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 5:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 5:12-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 5:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 6:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 6:15-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 6:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 7:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 7:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 7:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 8:4-4 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
-style 8:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 8:20-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 8:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 8:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 8:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 9:6-11 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
-style 9:12-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 9:4-4 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
+style 9:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 9:20-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 9:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 9:29-30 fg=Rgb(172, 172, 172) bg=Rgb(55, 55, 55) mod=NONE
 style 9:31-76 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=NONE
+style 10:6-11 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
+style 10:12-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 10:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 10:29-51 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 11:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 12:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 12:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 12:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 12:29-75 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 13:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -2391,7 +2469,8 @@ cursor 33,21
  bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
-    ? hello            2m ago │
+  ❯ ? hello            2m ago │
+      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -2413,8 +2492,7 @@ cursor 33,21
                               │
                               │
                               │
-                              │
-                              │   ❯ what changed on main since yesterday?
+                              │     what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
@@ -2435,32 +2513,38 @@ style 2:3-11 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 2:12-13 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 2:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:34-44 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 3:6-10 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 3:11-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 3:2-2 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:3-3 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:4-4 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 3:5-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:6-10 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:11-28 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 3:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 4:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 4:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 4:12-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 4:6-14 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 4:15-28 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 4:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 5:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 5:15-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 5:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 5:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 5:12-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 5:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 6:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 6:15-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 6:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 7:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 7:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 7:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 8:4-4 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
-style 8:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 8:20-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 8:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 8:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 8:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 9:6-11 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
-style 9:12-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 9:4-4 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
+style 9:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 9:20-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 9:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 10:6-11 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
+style 10:12-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 10:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 11:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 11:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 12:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 12:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 12:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 13:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 14:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -3696,7 +3780,7 @@ style 39:33-37 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 === tiers: transcript viewer 80x24 c256
  bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
- ❯ what changed on main since yesterday?
+   what changed on main since yesterday?
    ada → hello · 11m ago
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
@@ -3738,7 +3822,7 @@ style 23:1-61 fg=Indexed(245) bg=Reset mod=NONE
 === tiers: transcript viewer 120x40 c256
  bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ what changed on main since yesterday?
+   what changed on main since yesterday?
    ada → hello · 11m ago
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
@@ -3796,7 +3880,7 @@ style 39:1-61 fg=Indexed(245) bg=Reset mod=NONE
 === tiers: transcript viewer 80x24 rgb
  bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
- ❯ what changed on main since yesterday?
+   what changed on main since yesterday?
    ada → hello · 11m ago
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
@@ -3838,7 +3922,7 @@ style 23:1-61 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 === tiers: transcript viewer 120x40 rgb
  bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ what changed on main since yesterday?
+   what changed on main since yesterday?
    ada → hello · 11m ago
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
@@ -3897,16 +3981,16 @@ style 39:1-61 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
  bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
-    ? hello       2m ago │
+  ❯ ? hello       2m ago │
+      Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
                          │
    Failed 1              │
-    × nightly-report 4m… │
-      Failed · error · … │   ❯ what changed on main since yesterday?
-                         │     ada → hello · 11m ago
-   ▸ Done 1              │
-                         │   ● Three merges: the lint fix, the changelog and
+    × nightly-report 4m… │     what changed on main since yesterday?
+      Failed · error · … │     ada → hello · 11m ago
+                         │
+   ▸ Done 1              │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
@@ -3925,35 +4009,41 @@ style 2:3-11 fg=Indexed(145) bg=Reset mod=NONE
 style 2:12-13 fg=Indexed(245) bg=Reset mod=NONE
 style 2:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 2:29-39 fg=Indexed(255) bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 3:6-10 fg=Indexed(255) bg=Reset mod=NONE
-style 3:11-23 fg=Indexed(245) bg=Reset mod=NONE
+style 3:2-2 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:3-3 fg=Reset bg=Indexed(235) mod=NONE
+style 3:4-4 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 3:5-5 fg=Reset bg=Indexed(235) mod=NONE
+style 3:6-10 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:11-23 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 3:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 4:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 4:6-11 fg=Indexed(255) bg=Reset mod=NONE
-style 4:12-23 fg=Indexed(245) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Indexed(235) mod=NONE
+style 4:6-14 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 4:15-23 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 4:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 5:6-14 fg=Indexed(173) bg=Reset mod=NONE
-style 5:15-23 fg=Indexed(245) bg=Reset mod=NONE
+style 5:4-4 fg=Indexed(173) bg=Reset mod=NONE
+style 5:6-11 fg=Indexed(255) bg=Reset mod=NONE
+style 5:12-23 fg=Indexed(245) bg=Reset mod=NONE
 style 5:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 6:6-14 fg=Indexed(173) bg=Reset mod=NONE
+style 6:15-23 fg=Indexed(245) bg=Reset mod=NONE
 style 6:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 7:3-8 fg=Indexed(145) bg=Reset mod=NONE
-style 7:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 7:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 8:4-4 fg=Indexed(203) bg=Reset mod=NONE
-style 8:6-19 fg=Indexed(255) bg=Reset mod=NONE
-style 8:20-23 fg=Indexed(245) bg=Reset mod=NONE
+style 8:3-8 fg=Indexed(145) bg=Reset mod=NONE
+style 8:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 8:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 9:6-11 fg=Indexed(203) bg=Reset mod=NONE
-style 9:12-23 fg=Indexed(245) bg=Reset mod=NONE
+style 9:4-4 fg=Indexed(203) bg=Reset mod=NONE
+style 9:6-19 fg=Indexed(255) bg=Reset mod=NONE
+style 9:20-23 fg=Indexed(245) bg=Reset mod=NONE
 style 9:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 9:29-30 fg=Indexed(145) bg=Indexed(237) mod=NONE
 style 9:31-76 fg=Indexed(255) bg=Indexed(237) mod=NONE
+style 10:6-11 fg=Indexed(203) bg=Reset mod=NONE
+style 10:12-23 fg=Indexed(245) bg=Reset mod=NONE
 style 10:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 10:29-51 fg=Indexed(145) bg=Reset mod=NONE
-style 11:3-8 fg=Indexed(145) bg=Reset mod=NONE
-style 11:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 11:25-25 fg=Indexed(238) bg=Reset mod=NONE
+style 12:3-8 fg=Indexed(145) bg=Reset mod=NONE
+style 12:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 12:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 12:29-75 fg=Indexed(255) bg=Reset mod=NONE
 style 13:25-25 fg=Indexed(238) bg=Reset mod=NONE
@@ -3996,7 +4086,8 @@ cursor 33,21
  bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
-    ? hello            2m ago │
+  ❯ ? hello            2m ago │
+      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -4018,8 +4109,7 @@ cursor 33,21
                               │
                               │
                               │
-                              │
-                              │   ❯ what changed on main since yesterday?
+                              │     what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
@@ -4040,32 +4130,38 @@ style 2:3-11 fg=Indexed(145) bg=Reset mod=NONE
 style 2:12-13 fg=Indexed(245) bg=Reset mod=NONE
 style 2:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 2:34-44 fg=Indexed(255) bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 3:6-10 fg=Indexed(255) bg=Reset mod=NONE
-style 3:11-28 fg=Indexed(245) bg=Reset mod=NONE
+style 3:2-2 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:3-3 fg=Reset bg=Indexed(235) mod=NONE
+style 3:4-4 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 3:5-5 fg=Reset bg=Indexed(235) mod=NONE
+style 3:6-10 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 3:11-28 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 3:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 4:4-4 fg=Indexed(173) bg=Reset mod=NONE
-style 4:6-11 fg=Indexed(255) bg=Reset mod=NONE
-style 4:12-28 fg=Indexed(245) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Indexed(235) mod=NONE
+style 4:6-14 fg=Indexed(173) bg=Indexed(235) mod=NONE
+style 4:15-28 fg=Indexed(245) bg=Indexed(235) mod=NONE
 style 4:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 5:6-14 fg=Indexed(173) bg=Reset mod=NONE
-style 5:15-28 fg=Indexed(245) bg=Reset mod=NONE
+style 5:4-4 fg=Indexed(173) bg=Reset mod=NONE
+style 5:6-11 fg=Indexed(255) bg=Reset mod=NONE
+style 5:12-28 fg=Indexed(245) bg=Reset mod=NONE
 style 5:30-30 fg=Indexed(238) bg=Reset mod=NONE
+style 6:6-14 fg=Indexed(173) bg=Reset mod=NONE
+style 6:15-28 fg=Indexed(245) bg=Reset mod=NONE
 style 6:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 7:3-8 fg=Indexed(145) bg=Reset mod=NONE
-style 7:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 7:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 8:4-4 fg=Indexed(203) bg=Reset mod=NONE
-style 8:6-19 fg=Indexed(255) bg=Reset mod=NONE
-style 8:20-28 fg=Indexed(245) bg=Reset mod=NONE
+style 8:3-8 fg=Indexed(145) bg=Reset mod=NONE
+style 8:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 8:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 9:6-11 fg=Indexed(203) bg=Reset mod=NONE
-style 9:12-28 fg=Indexed(245) bg=Reset mod=NONE
+style 9:4-4 fg=Indexed(203) bg=Reset mod=NONE
+style 9:6-19 fg=Indexed(255) bg=Reset mod=NONE
+style 9:20-28 fg=Indexed(245) bg=Reset mod=NONE
 style 9:30-30 fg=Indexed(238) bg=Reset mod=NONE
+style 10:6-11 fg=Indexed(203) bg=Reset mod=NONE
+style 10:12-28 fg=Indexed(245) bg=Reset mod=NONE
 style 10:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 11:3-8 fg=Indexed(145) bg=Reset mod=NONE
-style 11:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 11:30-30 fg=Indexed(238) bg=Reset mod=NONE
+style 12:3-8 fg=Indexed(145) bg=Reset mod=NONE
+style 12:9-10 fg=Indexed(245) bg=Reset mod=NONE
 style 12:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 13:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 14:30-30 fg=Indexed(238) bg=Reset mod=NONE
@@ -4126,16 +4222,16 @@ cursor 38,37
  bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
-    ? hello       2m ago │
+  ❯ ? hello       2m ago │
+      Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
                          │
    Failed 1              │
-    × nightly-report 4m… │
-      Failed · error · … │   ❯ what changed on main since yesterday?
-                         │     ada → hello · 11m ago
-   ▸ Done 1              │
-                         │   ● Three merges: the lint fix, the changelog and
+    × nightly-report 4m… │     what changed on main since yesterday?
+      Failed · error · … │     ada → hello · 11m ago
+                         │
+   ▸ Done 1              │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
@@ -4154,35 +4250,41 @@ style 2:3-11 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 2:12-13 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 2:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:29-39 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 3:6-10 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 3:11-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 3:2-2 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:3-3 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:4-4 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 3:5-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:6-10 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:11-23 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 3:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 4:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 4:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 4:12-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 4:6-14 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 4:15-23 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 4:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 5:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 5:15-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 5:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 5:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 5:12-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 5:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 6:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 6:15-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 6:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 7:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 7:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 7:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 8:4-4 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
-style 8:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 8:20-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 8:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 8:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 8:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 9:6-11 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
-style 9:12-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 9:4-4 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
+style 9:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 9:20-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 9:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 9:29-30 fg=Rgb(172, 172, 172) bg=Rgb(55, 55, 55) mod=NONE
 style 9:31-76 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=NONE
+style 10:6-11 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
+style 10:12-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 10:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 10:29-51 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 11:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 12:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 12:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 12:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 12:29-75 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 13:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -4225,7 +4327,8 @@ cursor 33,21
  bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
-    ? hello            2m ago │
+  ❯ ? hello            2m ago │
+      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -4247,8 +4350,7 @@ cursor 33,21
                               │
                               │
                               │
-                              │
-                              │   ❯ what changed on main since yesterday?
+                              │     what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
@@ -4269,32 +4371,38 @@ style 2:3-11 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 2:12-13 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 2:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 2:34-44 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD | REVERSED
-style 3:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 3:6-10 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 3:11-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 3:2-2 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:3-3 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:4-4 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 3:5-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 3:6-10 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 3:11-28 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 3:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 4:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 4:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 4:12-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 4:2-5 fg=Reset bg=Rgb(42, 39, 38) mod=NONE
+style 4:6-14 fg=Rgb(215, 119, 87) bg=Rgb(42, 39, 38) mod=NONE
+style 4:15-28 fg=Rgb(143, 143, 143) bg=Rgb(42, 39, 38) mod=NONE
 style 4:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 5:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
-style 5:15-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 5:4-4 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 5:6-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 5:12-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 5:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 6:6-14 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
+style 6:15-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 6:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 7:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 7:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 7:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 8:4-4 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
-style 8:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 8:20-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 8:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 8:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 8:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 9:6-11 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
-style 9:12-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
+style 9:4-4 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
+style 9:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 9:20-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 9:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 10:6-11 fg=Rgb(239, 68, 68) bg=Reset mod=NONE
+style 10:12-28 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 10:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 11:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 11:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 12:3-8 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 12:9-10 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 12:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 13:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 14:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE

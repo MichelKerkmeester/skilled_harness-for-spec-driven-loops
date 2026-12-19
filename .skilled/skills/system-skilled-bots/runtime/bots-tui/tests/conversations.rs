@@ -259,7 +259,7 @@ fn long_wrapped_wraps_every_long_paragraph_inside_the_pane() {
     // row under the paragraph's first row. A renderer that cut the row instead would lose them.
     for (first, carried) in [
         (
-            "❯ Morning. Release week for 2.14.0 starts today",
+            "  Morning. Release week for 2.14.0 starts today",
             "queue, docs, and everything still blocking sign-off.",
         ),
         (
@@ -333,7 +333,7 @@ fn failed_turn_marks_the_failure_the_park_and_the_redaction() {
     assert_drawn(&rows, "deploy-token]");
     let resent = rows_with(
         &rows,
-        "❯ good. now deploy the payments service to staging so I can demo the refund flow",
+        "  good. now deploy the payments service to staging so I can demo the refund flow",
     );
     assert_eq!(resent.len(), 2, "the failed line and its resend both draw");
 }
@@ -356,7 +356,7 @@ fn empty_reply_draws_a_placeholder_for_both_blank_replies() {
         2,
         "the empty reply and the whitespace-only reply each draw one placeholder"
     );
-    assert_drawn(&rows, "❯ any flaky tests left in the last CI run?");
+    assert_drawn(&rows, "  any flaky tests left in the last CI run?");
 }
 
 // ───────────────────────────────────────────────────────────────────

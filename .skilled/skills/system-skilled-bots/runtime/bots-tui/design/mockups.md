@@ -86,8 +86,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun wo… │
                          │            type + Enter   send to archive
    ▾ Done 1              │            Tab            bots panel
-    ✓ archive     1h ago │            ?              every key
-                         │            / Ctrl+P       commands
+  ❯ ✓ archive     1h ago │            ?              every key
+      Done               │            / Ctrl+P       commands
                          │
                          │
                          │
@@ -115,8 +115,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun working  │
                               │
    ▾ Done 1                   │
-    ✓ archive          1h ago │
-                              │
+  ❯ ✓ archive          1h ago │
+      Done                    │
                               │
                               │                                 archive · 4 bots ready
                               │                                 ✓ Last run ended 1h ago
@@ -228,16 +228,16 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  bots
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
-    ? hello       2m ago │
+  ❯ ? hello       2m ago │
+      Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
                          │
    Failed 1              │
-    × nightly-report 24s │
-      Failed · rerun wo… │   ┌─ DECISION  1 of 2 ───────────────────────────┐
-                         │   │ hello asks                    Expires in 23h │
-   ▸ Done 1              │   │ Ship the release?                            │
-                         │   │                                              │
+    × nightly-report 24s │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+      Failed · rerun wo… │   │ hello asks                    Expires in 23h │
+                         │   │ Ship the release?                            │
+   ▸ Done 1              │   │                                              │
                          │   │   1  Approve once                            │
                          │   │   2  Deny                                    │
                          │   │   3  Type an answer                          │
@@ -257,7 +257,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  bots
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
-    ? hello            2m ago │
+  ❯ ? hello            2m ago │
+      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -266,7 +267,6 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
-                              │
                               │
                               │
                               │
@@ -304,16 +304,16 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  bots
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
-    ? hello       2m ago │
+  ❯ ? hello       2m ago │
+      Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
                          │
-   Failed 1              │
-    × nightly-report 24s │   ┌─ DECISION  1 of 2 ───────────────────────────┐
-      Failed · rerun wo… │   │ hello asks                    Expires in 23h │
-                         │   │ Ship the release?                            │
-   ▸ Done 1              │   │                                              │
-                         │   │   1  Approve once                            │
+   Failed 1              │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+    × nightly-report 24s │   │ hello asks                    Expires in 23h │
+      Failed · rerun wo… │   │ Ship the release?                            │
+                         │   │                                              │
+   ▸ Done 1              │   │   1  Approve once                            │
                          │   │   2  Deny                                    │
                          │   │   3  Type an answer                          │
                          │   │                                              │
@@ -333,7 +333,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  bots
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
-    ? hello            2m ago │
+  ❯ ? hello            2m ago │
+      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -342,7 +343,6 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
-                              │
                               │
                               │
                               │
@@ -380,16 +380,16 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  bots
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
-    ? hello       2m ago │
+  ❯ ? hello       2m ago │
+      Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
                          │
    Failed 1              │
-    × nightly-report 24s │
-      Failed · rerun wo… │   ┌─ DECISION ───────────────────────────────────┐
-                         │   │ hello asks                    Expires in 23h │
-   ▸ Done 1              │   │ Ship the release?                            │
-                         │   │                                              │
+    × nightly-report 24s │   ┌─ DECISION ───────────────────────────────────┐
+      Failed · rerun wo… │   │ hello asks                    Expires in 23h │
+                         │   │ Ship the release?                            │
+   ▸ Done 1              │   │                                              │
                          │   │   1  Approve once                            │
                          │   │   2  Deny                                    │
                          │   │   3  Type an answer                          │
@@ -409,7 +409,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  bots
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
-    ? hello            2m ago │
+  ❯ ? hello            2m ago │
+      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -418,7 +419,6 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
-                              │
                               │
                               │
                               │
@@ -456,16 +456,16 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
-    ? hello       2m ago │   ↻ no schedule · runs when you ask
+  ❯ ? hello       2m ago │   ↻ no schedule · runs when you ask
+      Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
-                         │
-   Failed 1              │     ↑ 7 lines above · PgUp · what changed on main…
-    × nightly-report 24s │
-      Failed · rerun wo… │   ┌─ DECISION  1 of 2 ───────────────────────────┐
-                         │   │ hello asks                    Expires in 23h │
-   ▸ Done 1              │   │ Ship the release?                            │
-                         │   │                                              │
+                         │     ↑ 7 lines above · PgUp · what changed on main…
+   Failed 1              │
+    × nightly-report 24s │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+      Failed · rerun wo… │   │ hello asks                    Expires in 23h │
+                         │   │ Ship the release?                            │
+   ▸ Done 1              │   │                                              │
                          │   │ ❯ 1  Approve once                            │
                          │   │   2  Deny                                    │
                          │   │   3  Type an answer                          │
@@ -485,7 +485,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
-    ? hello            2m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause
+  ❯ ? hello            2m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause
+      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -500,8 +501,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │
-                              │   ❯ what changed on main since yesterday?
+                              │     what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
@@ -540,10 +540,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun wo… │
                          │
    ▾ Done 2              │
-    ✓ hello       2m ago │   ┌─ DECISION ───────────────────────────────────┐
-    ✓ archive     1h ago │   │ hello asks                    Expires in 23h │
-      Done               │   │ Ship the release?                            │
-                         │   │                                              │
+  ❯ ✓ hello       2m ago │   ┌─ DECISION ───────────────────────────────────┐
+      Done               │   │ hello asks                    Expires in 23h │
+    ✓ archive     1h ago │   │ Ship the release?                            │
+      Done               │   │                                              │
                          │   │ none                                         │
                          │   │                                              │
                          │   │ Answered elsewhere · Esc leaves the card     │
@@ -561,7 +561,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
-    ? hello            2m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause
+  ❯ ? hello            2m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause
+      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -578,8 +579,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │
-                              │   ❯ what changed on main since yesterday?
+                              │     what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
@@ -608,16 +608,16 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  bots
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
-    ? hello       2m ago │
+  ❯ ? hello       2m ago │
+      Needs you · Ship … │
     ? digest      9m ago │
       Needs you · Which… │
-                         │
-   Failed 1              │   ┌─ DECISION  1 of 2 ───────────────────────────┐
-    × nightly-report 24s │   │ hello asks                    Expires in 23h │
-      Failed · rerun wo… │   │ Ship the release?                            │
-                         │   │                                              │
-   ▸ Done 1              │   │   1  Approve once                            │
-                         │   │   2  Approve and stop asking for send from   │
+                         │   ┌─ DECISION  1 of 2 ───────────────────────────┐
+   Failed 1              │   │ hello asks                    Expires in 23h │
+    × nightly-report 24s │   │ Ship the release?                            │
+      Failed · rerun wo… │   │                                              │
+                         │   │   1  Approve once                            │
+   ▸ Done 1              │   │   2  Approve and stop asking for send from   │
                          │   │      hello until 22:14                       │
                          │   │   3  Deny                                    │
                          │   │   4  Type an answer                          │
@@ -637,7 +637,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  bots
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Needs you 2                │    ? hello ×
-    ? hello            2m ago │
+  ❯ ? hello            2m ago │
+      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -646,7 +647,6 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
-                              │
                               │
                               │
                               │
@@ -686,14 +686,14 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
    Needs you 2           │    ? hello ×   ? digest ×
     ? hello       2m ago │
       Needs you · Ship … │
-    ? digest      9m ago │
+  ❯ ? digest      9m ago │
+      Needs you · Which… │
                          │
-   Failed 1              │
-    × nightly-report 24s │   ┌─ QUESTION  2 of 2 ───────────────────────────┐
-      Failed · rerun wo… │   │ digest asks                   Expires in 23h │
-                         │   │ Which channel?                               │
-   ▸ Done 1              │   │                                              │
-                         │   │   1  email                                   │
+   Failed 1              │   ┌─ QUESTION  2 of 2 ───────────────────────────┐
+    × nightly-report 24s │   │ digest asks                   Expires in 23h │
+      Failed · rerun wo… │   │ Which channel?                               │
+                         │   │                                              │
+   ▸ Done 1              │   │   1  email                                   │
                          │   │   2  chat                                    │
                          │   │   3  Deny                                    │
                          │   │   4  Type an answer                          │
@@ -715,14 +715,14 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
    Needs you 2                │    ? hello ×   ? digest ×
     ? hello            2m ago │
       Needs you · Ship the r… │
-    ? digest           9m ago │
+  ❯ ? digest           9m ago │
+      Needs you · Which chan… │
                               │
    Failed 1                   │
     × nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
-                              │
                               │
                               │
                               │
@@ -858,10 +858,10 @@ Too small · Ctrl+D exit
       Failed · rerun wo… │
                          │
    ▾ Done 2              │
-    ✓ hello       2m ago │   ❯ what changed on main since yesterday?
-    ✓ archive     1h ago │     ada → hello · 11m ago
-      Done               │
-                         │   ● Three merges: the lint fix, the changelog and
+  ❯ ✓ hello       2m ago │     what changed on main since yesterday?
+      Done · Ship the r… │     ada → hello · 11m ago
+    ✓ archive     1h ago │
+      Done               │   ● Three merges: the lint fix, the changelog and
                          │     the CI cache bump.
                          │     hello · 10m ago
                          │
@@ -887,7 +887,8 @@ Too small · Ctrl+D exit
       Failed · rerun working  │
                               │
    ▾ Done 2                   │
-    ✓ hello            2m ago │
+  ❯ ✓ hello            2m ago │
+      Done · Ship the releas… │
     ✓ archive          1h ago │
       Done                    │
                               │
@@ -903,8 +904,7 @@ Too small · Ctrl+D exit
                               │
                               │
                               │
-                              │
-                              │   ❯ what changed on main since yesterday?
+                              │     what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.

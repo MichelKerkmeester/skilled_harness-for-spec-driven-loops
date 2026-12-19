@@ -558,10 +558,10 @@ fn tabs_close_last_leaves_the_choose_a_bot_page() {
     assert!(drawn.contains("No bot chosen"), "{drawn}");
 }
 
-/// The active bot's panel row is one line and an open background tab keeps its subtitle, the
+/// The active and background bots both keep their panel subtitles, the
 /// headings keep their counts, and each click lands on the row drawn there.
 #[test]
-fn panel_tab_active_row_drops_its_subtitle() {
+fn panel_tab_active_row_keeps_its_subtitle() {
     let mut state = world(120, 32);
     open_all(&mut state, &["hello", "digest"]);
     let laid = entries(&state, 24);
@@ -569,10 +569,10 @@ fn panel_tab_active_row_drops_its_subtitle() {
         .iter()
         .position(|entry| *entry == Entry::Name("digest".to_string()))
         .expect("digest is listed");
-    assert_ne!(
+    assert_eq!(
         laid.get(digest + 1),
         Some(&Entry::News("digest".to_string())),
-        "the open bot takes one line"
+        "the open bot keeps its second line"
     );
     let hello = laid
         .iter()
@@ -595,7 +595,7 @@ fn panel_tab_active_row_drops_its_subtitle() {
         .position(|row| row.contains("? digest") && !row.contains(CLOSE))
         .expect("the panel draws digest");
     assert!(
-        !drawn[digest_row + 1].contains("Which channel"),
+        drawn[digest_row + 1].contains("Needs you · Which chan…"),
         "{:?}",
         drawn[digest_row + 1]
     );

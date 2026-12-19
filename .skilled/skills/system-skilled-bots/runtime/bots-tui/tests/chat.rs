@@ -100,12 +100,12 @@ fn body_lines(state: &State, look: &Look) -> Vec<Line<'static>> {
     chat_pane(state, look, body_rect(state)).0.lines
 }
 
-/// The first line of the operator's turn, as the dark page draws it behind its mark.
+/// The first line of the operator's turn, with its two-column inset.
 fn turn_line(state: &State, look: &Look) -> Line<'static> {
-    turn_line_marked(state, look, "\u{276f} ")
+    turn_line_marked(state, look, "  ")
 }
 
-/// The first line of the operator's turn behind the mark a sheet gives it.
+/// The first line of the operator's turn with the given prefix.
 fn turn_line_marked(state: &State, look: &Look, mark: &str) -> Line<'static> {
     body_lines(state, look)
         .into_iter()

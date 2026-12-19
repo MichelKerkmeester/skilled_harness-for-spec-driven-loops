@@ -910,7 +910,7 @@ mod tests {
         let first = rows(&body).into_iter().find(|row| !row.is_empty());
         assert_eq!(
             first.as_deref(),
-            Some("\u{276f} what changed on main since yesterday?")
+            Some("  what changed on main since yesterday?")
         );
     }
 
@@ -927,7 +927,7 @@ mod tests {
             .iter()
             .position(|row| !row.is_empty())
             .expect("the transcript draws a turn");
-        assert_eq!(drawn[top], "❯ what changed on main since yesterday?");
+        assert_eq!(drawn[top], "  what changed on main since yesterday?");
         assert_eq!(drawn[top + 1], "  ada → hello · now");
         assert_eq!(
             drawn[top + 3],
@@ -1100,7 +1100,7 @@ mod tests {
         let drawn = rows(&body);
         let at = drawn
             .iter()
-            .position(|row| row == &format!("\u{276f} {text}"))
+            .position(|row| row == &format!("  {text}"))
             .unwrap_or_else(|| panic!("no failed turn: {drawn:#?}"));
         let under = &drawn[at + 1];
         assert!(
@@ -1172,7 +1172,7 @@ mod tests {
         for (at, row) in drawn.iter().enumerate().take(23) {
             assert_eq!(row, "", "the empty row at {at}");
         }
-        assert_eq!(drawn[23], "❯ what changed on main since yesterday?");
+        assert_eq!(drawn[23], "  what changed on main since yesterday?");
         assert_eq!(drawn[24], "  ada → hello · now");
         assert_eq!(
             drawn[26],
@@ -1203,7 +1203,7 @@ mod tests {
         for (at, row) in drawn.iter().enumerate().take(first) {
             assert_eq!(row, "", "the empty row at {at}");
         }
-        assert_eq!(drawn[first], "❯ what changed on main since yesterday?");
+        assert_eq!(drawn[first], "  what changed on main since yesterday?");
         assert_eq!(drawn[first + 1], "  ada → hello · now");
         assert_eq!(drawn[first + 2], "");
         assert!(drawn[first + 3].contains("Three merges"), "{drawn:#?}");

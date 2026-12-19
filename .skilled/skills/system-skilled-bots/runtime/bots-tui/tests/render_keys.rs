@@ -3670,6 +3670,23 @@ fn waiting_desk() -> State {
     state
 }
 
+#[test]
+fn open_question_has_one_selection_mark_in_each_pane() {
+    let mut state = waiting_desk();
+    press(&mut state, Key::Alt('n'));
+    press(&mut state, Key::Down);
+    assert!(state.overlay_view.on_card);
+    let frame = drawn_buffer(&state, 120, 40);
+    let split = bots_tui::layout::frame::state_split(&state);
+    let marks = |area: ratatui::layout::Rect| {
+        area.positions()
+            .filter(|pos| frame[*pos].symbol() == "❯")
+            .count()
+    };
+    assert_eq!(marks(split.sidebar.expect("bots panel")), 1);
+    assert_eq!(marks(split.main), 1);
+}
+
 /// Alt+N selects the next bot that needs you in the column's rank order, shows its page and opens
 /// its question's card, whose cursor marks the reply an arrow selects. A second press
 /// walks on to the next waiting bot.

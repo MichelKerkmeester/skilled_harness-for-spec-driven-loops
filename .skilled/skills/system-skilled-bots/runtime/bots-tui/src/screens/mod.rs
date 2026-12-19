@@ -398,8 +398,7 @@ fn draw_sidebar(frame: &mut Frame, column: Option<Rect>, state: &State, look: &L
     // carries its own count, so no title stands above them. A shorter frame keeps the top rule
     // bare, with the groups under it.
     let area = bot_panel::list_rect(pane, look.titles_rows());
-    // The panel groups every bot once and keeps the shown bot in view, its band drawn only while
-    // the panel holds the keys.
+    // The panel groups every bot once and keeps the shown bot in view.
     let lines = bot_panel::lines(
         state,
         look,
@@ -448,14 +447,15 @@ fn draw_stacked_panel(
             &crate::keys::Key::Esc,
             &crate::state::cond(state),
         ) == Some(crate::keys::Action::CollapsePage);
-        let lines = bot_panel::strip_lines(state, look, width, gives_list_back);
+        let text = Rect::new(text.x - 1, text.y, text.width + 1, text.height);
+        let lines = bot_panel::strip_lines(state, look, width + 1, gives_list_back);
         crate::components::pane_frame::band(frame, text, &lines, look);
         frame.render_widget(Paragraph::new(lines), text);
         return;
     }
     let title = bot_panel::title(state, look);
     let rows = text.height.saturating_sub(1);
-    let list = Rect::new(text.x, text.y.saturating_add(1), text.width, rows);
+    let list = Rect::new(text.x - 1, text.y.saturating_add(1), text.width + 1, rows);
     // A titled frame names the panel on its own first row, and a shorter one sets the count on
     // the rule under the header line, a blank at each side of it.
     if look.titles_rows() {
@@ -466,7 +466,7 @@ fn draw_stacked_panel(
     } else {
         rule::title_on_rule(frame, (text.x, pane.y), text.width, &title, false, look);
     }
-    let lines = bot_panel::lines(state, look, width, usize::from(rows));
+    let lines = bot_panel::lines(state, look, width + 1, usize::from(rows));
     crate::components::pane_frame::band(frame, list, &lines, look);
     frame.render_widget(Paragraph::new(lines), list);
 }

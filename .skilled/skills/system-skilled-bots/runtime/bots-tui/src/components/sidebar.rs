@@ -476,6 +476,11 @@ pub fn panel_name_line(
         false => look.role(|roles| roles.row),
     };
     let mut spans = vec![
+        if picked {
+            Span::styled(look.glyph(|glyphs| glyphs.focus_mark), name_style)
+        } else {
+            Span::raw(" ")
+        },
         Span::raw(" "),
         Span::styled(glyph, ink),
         Span::raw(" "),
@@ -483,7 +488,7 @@ pub fn panel_name_line(
     ];
     if let Some(age) = panel_age(&news, unseen(state, row)) {
         // One blank is kept at least, so the age never runs into the name it belongs to.
-        let used = 3 + UnicodeWidthStr::width(name.as_str()) + UnicodeWidthStr::width(age.as_str());
+        let used = 4 + UnicodeWidthStr::width(name.as_str()) + UnicodeWidthStr::width(age.as_str());
         let gap = width.saturating_sub(used).max(1);
         spans.push(Span::styled(
             format!("{}{age}", " ".repeat(gap)),
