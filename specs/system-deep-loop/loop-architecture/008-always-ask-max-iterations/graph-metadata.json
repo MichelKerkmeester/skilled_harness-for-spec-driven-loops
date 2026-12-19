@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/loop-architecture/008-always-ask-max-iterations",
+  "spec_folder": "system-deep-loop/loop-architecture/008-always-ask-max-iterations",
+  "parent_id": "system-deep-loop/loop-architecture",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "always ask max iterations",
+      "deep loop setup always asks for a max",
+      "always ask max iterations plan",
+      "always ask max iterations tasks",
+      "always ask max iterations acceptance criteria",
+      "always ask max iterations implementation summary"
+    ],
+    "key_topics": [
+      "always",
+      "ask",
+      "max",
+      "iterations",
+      "deep",
+      "loop",
+      "setup",
+      "asks",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/commands/deep/assets/deep-research-presentation.txt",
+      ".skilled/commands/deep/research.md",
+      ".skilled/commands/deep/assets/deep-research.yaml",
+      ".skilled/commands/deep/loop.md",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/stop-decision-yaml-contract.vitest.ts",
+      ".skilled/commands/deep/review.md",
+      ".skilled/commands/deep/assets/deep-review-presentation.txt",
+      ".skilled/commands/deep/assets/deep-loop-presentation.txt"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-presentation.txt",
+        "kind": "file",
+        "path": ".skilled/commands/deep/assets/deep-research-presentation.txt",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/deep/assets/deep-research.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "loop.md",
+        "kind": "doc",
+        "path": ".skilled/commands/deep/loop.md",
+        "source": "derived"
+      },
+      {
+        "name": "stop-decision-yaml-contract.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/stop-decision-yaml-contract.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": ".skilled/commands/deep/review.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review-presentation.txt",
+        "kind": "file",
+        "path": ".skilled/commands/deep/assets/deep-review-presentation.txt",
+        "source": "derived"
+      },
+      {
+        "name": "deep-loop-presentation.txt",
+        "kind": "file",
+        "path": ".skilled/commands/deep/assets/deep-loop-presentation.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement When",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Every",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Max Iterations",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Setup",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "When `--max-iterations` is absent, `/deep:research` and `/deep:review` fill the cap from a default (10 and 7), and under `:auto` they never ask",
+    "created_at": "2026-12-19T01:52:25Z",
+    "last_save_at": "2026-12-19T02:24:59.803Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f39d4fefffc433c17b4245345cd984d4c9e72977892548797049dce0fa3b28b9",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c533d0390652e79ecc0ddbc2e95f2449ed85a7f01d411c00d0f4e73ff7e41d8f",
+      "plan.md": "a6689b00498bf81f08767f7f3c75ca3d5ceab8188bc265ca546a624cff33c775",
+      "tasks.md": "67f7160c474fe696c5a453125b912866286428bcd57377bfd2e93fb00fb026d5",
+      "implementation-summary.md": "dd4e95df3bbadabe1a39fcc26f1abcf95e89b168a661d9a52b08bd2c57d9435b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

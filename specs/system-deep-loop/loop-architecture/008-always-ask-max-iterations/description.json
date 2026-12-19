@@ -1,0 +1,25 @@
+{
+  "level": "2",
+  "specFolder": "system-deep-loop/loop-architecture/008-always-ask-max-iterations",
+  "description": "Deep-loop setup always asks for a max iteration limit",
+  "keywords": [
+    "deep-loop",
+    "setup",
+    "always",
+    "asks",
+    "max",
+    "iteration",
+    "limit"
+  ],
+  "lastUpdated": "2026-12-19T02:24:59.803Z",
+  "specId": "008",
+  "folderSlug": "always-ask-max-iterations",
+  "parentChain": [
+    "system-deep-loop",
+    "loop-architecture"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "19-12-26_03-24__implemented-the-always-ask-iteration-cap-for-deep.md"
+  ]
+}
