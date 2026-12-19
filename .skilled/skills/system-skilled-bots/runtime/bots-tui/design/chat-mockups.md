@@ -109,13 +109,13 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     ? digest      9m ago │
       Needs you · Which… │
                          │
-   Failed 1              │                 hello · 4 bots ready
-    × nightly-report 4m… │              Loading the conversation.
-      Failed · error · … │
-                         │             type + Enter   send to hello
-   ▸ Done 1              │             Tab            bots panel
-                         │             ?              every key
-                         │             / Ctrl+P       commands
+   Failed 1              │
+    × nightly-report 4m… │
+      Failed · error · … │                 hello · 4 bots ready
+                         │              Loading the conversation.
+   ▸ Done 1              │
+                         │
+                         │
                          │
                          │
                          │
@@ -146,13 +146,13 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │
+                              │
+                              │
                               │                                  hello · 4 bots ready
                               │                                Loading the conversation.
                               │
-                              │                              type + Enter   send to hello
-                              │                              Tab            bots panel
-                              │                              ?              every key
-                              │                              / Ctrl+P       commands
+                              │
+                              │
                               │
                               │
                               │

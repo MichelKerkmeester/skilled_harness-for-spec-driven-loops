@@ -1295,9 +1295,12 @@ mod tests {
             .unwrap_or_else(|| panic!("the block names the bot: {drawn:#?}"));
         assert!(heading > 2 && heading < 20, "{drawn:#?}");
         assert!(
-            drawn.iter().any(
-                |row| row.contains("type + Enter") && row.trim_end().ends_with("send to hello")
-            ),
+            drawn.iter().any(|row| row.contains("No run yet")),
+            "{drawn:#?}"
+        );
+        // The block shows the bot's last run instead of the key lines the footer already lists.
+        assert!(
+            drawn.iter().all(|row| !row.contains("type + Enter")),
             "{drawn:#?}"
         );
         assert!(drawn.iter().all(|row| !row.contains("Alt+N")));

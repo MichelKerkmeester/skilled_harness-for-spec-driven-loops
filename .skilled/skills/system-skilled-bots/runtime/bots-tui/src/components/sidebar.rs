@@ -17,7 +17,9 @@ use crate::components::activity_row::{reason, working_age};
 use crate::components::clip_spans;
 use crate::components::status_mark::{marker, state_color};
 use crate::model::{calm_state_word, parse_utc, InboxItem, ItemState, RunState, StatusRow};
-use crate::state::{bot_name, bots_by_attention, run_failed, unseen, working_row, Group, State};
+use crate::state::{
+    bot_name, bots_by_attention, group_of, run_failed, unseen, working_row, Group, State,
+};
 use crate::style::look::{Look, Surface};
 use crate::text::age::age;
 use crate::text::printable;
@@ -528,6 +530,15 @@ pub fn panel_news_line(
         spans.push(Span::styled(detail, detail_ink));
     }
     clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
+}
+
+/// The words of a bot's second panel line past its group word: what `panel_news_line` draws
+/// after `Done · `, `Failed · ` or `Needs you · `, absent where the group word says it all. A
+/// surface that shows the same news outside the panel reuses these words rather than rewording
+/// them.
+pub(crate) fn panel_news_text(state: &State, look: &Look, row: &StatusRow) -> Option<String> {
+    let news = news(state, row);
+    panel_detail(state, look, row, group_of(state, row), &news)
 }
 
 /// A bot's second line while the panel lists what was answered: the newest answer in words and

@@ -783,8 +783,8 @@ fn id_a_list_read_for_a_title_fails_quietly_and_once() {
     );
 }
 
-/// The welcome block of an empty conversation names its bot by its alias, in the heading and on
-/// the line that says where a message goes.
+/// The welcome block of an empty conversation names its bot by its alias in the heading, the one
+/// line that names the bot now that the block draws no send line.
 #[test]
 fn id_the_welcome_block_names_the_alias() {
     let mut state = support::base(100, 30);
@@ -796,7 +796,6 @@ fn id_the_welcome_block_names_the_alias() {
     state.inbox.rows.clear();
     land_chat(&mut state, "chat-empty.json");
     let drawn = draw_frame(&state, 100, 30).join("\n");
-    assert!(drawn.contains("send to helper"), "{drawn}");
     assert!(drawn.contains("helper \u{b7} "), "{drawn}");
     assert!(!drawn.contains("send to hello"), "{drawn}");
 }

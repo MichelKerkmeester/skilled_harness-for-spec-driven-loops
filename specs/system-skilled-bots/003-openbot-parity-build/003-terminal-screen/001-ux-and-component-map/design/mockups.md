@@ -81,13 +81,13 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
     ? digest      9m ago │
       Needs you · Which… │
                          │
-   Failed 1              │                archive · 4 bots ready
-    × nightly-report 24s │               ✓ Last run ended 1h ago
+   Failed 1              │
+    × nightly-report 24s │
       Failed · rerun wo… │
-                         │            type + Enter   send to archive
-   ▾ Done 1              │            Tab            bots panel
-  ❯ ✓ archive     1h ago │            ?              every key
-      Done               │            / Ctrl+P       commands
+                         │                archive · 4 bots ready
+   ▾ Done 1              │               ✓ Last run ended 1h ago
+  ❯ ✓ archive     1h ago │
+      Done               │
                          │
                          │
                          │
@@ -118,13 +118,13 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
   ❯ ✓ archive          1h ago │
       Done                    │
                               │
+                              │
+                              │
+                              │
                               │                                 archive · 4 bots ready
                               │                                 ✓ Last run ended 1h ago
                               │
-                              │                             type + Enter   send to archive
-                              │                             Tab            bots panel
-                              │                             ?              every key
-                              │                             / Ctrl+P       commands
+                              │
                               │
                               │
                               │

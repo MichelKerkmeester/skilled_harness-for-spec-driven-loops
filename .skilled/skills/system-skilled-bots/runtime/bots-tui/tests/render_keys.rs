@@ -3031,13 +3031,12 @@ fn tx_26_the_welcome_block_draws_each_form() {
         let text = frame.join("\n");
         assert!(text.contains("Message hello"), "{cols}x{rows}:\n{text}");
         if tall {
-            for words in [
-                "hello · 1 bot ready",
-                "No run yet",
-                "send to hello",
-                "every key",
-            ] {
+            for words in ["hello · 1 bot ready", "No run yet"] {
                 assert!(text.contains(words), "{cols}x{rows} {words}:\n{text}");
+            }
+            // The ready block draws no key lines: the footer already lists the keys.
+            for words in ["send to hello", "type + Enter", "bots panel"] {
+                assert!(!text.contains(words), "{cols}x{rows} {words}:\n{text}");
             }
             // The block is centred: its heading stands clear of the pane's left edge.
             let (column, row) = cell_of(&frame, 2, "hello · 1 bot ready");
@@ -3112,11 +3111,15 @@ fn tx_26_the_welcome_block_draws_each_form() {
 }
 
 /// A click on a welcome key line runs its key: `Tab` gives the bots panel the keys, `?` opens help
-/// and the command line opens the menu, and a gap between the lines runs nothing.
+/// and the command line opens the menu, and a gap between the lines runs nothing. The lines stand
+/// on the form that keeps them, a page with no bot chosen: a chosen bot's block shows its last
+/// run instead of the keys.
 #[test]
 fn tx_26_a_click_on_a_welcome_key_line_runs_its_key() {
     for cols in [80u16, 100, 120, 140] {
-        let state = welcome_state(cols, 24);
+        let mut state = welcome_state(cols, 24);
+        state.chat_view.bot = None;
+        state.chat_view.mode = ChatMode::Main;
         let frame = draw(&state, cols, 24);
         assert!(frame.iter().any(|row| row.contains("any bot, row, button")));
 
@@ -3148,7 +3151,7 @@ fn tx_26_a_click_on_a_welcome_key_line_runs_its_key() {
         assert!(menu.palette.is_some(), "{cols}: commands opened nothing");
 
         let mut gap = state.clone();
-        let (column, keys_row) = cell_of(&frame, 2, "type + Enter");
+        let (column, keys_row) = cell_of(&frame, 2, "bots panel");
         click(&mut gap, column, keys_row - 1);
         assert_eq!(gap.zone, state.zone, "{cols}: a gap moved the keys");
         assert!(

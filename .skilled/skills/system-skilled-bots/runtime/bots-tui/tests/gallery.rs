@@ -1065,12 +1065,14 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
                 assert!(ask < drawn.prompt, "{case} at {cols}x{rows}: ask");
             }
             // The welcome block of an empty, loading or failed conversation stands above the
-            // composer and never on its row.
-            if let Some(welcome) = drawn
-                .rows
-                .iter()
-                .position(|row| row.contains("send to hello") || row.trim() == "? help")
-            {
+            // composer and never on its row: its heading, its loading or failure line, or the
+            // one line a short space folds it to.
+            if let Some(welcome) = drawn.rows.iter().position(|row| {
+                row.contains("bots ready")
+                    || row.contains("Loading the conversation.")
+                    || row.contains("Could not load")
+                    || row.trim() == "? help"
+            }) {
                 assert!(welcome < drawn.prompt, "{case} at {cols}x{rows}: welcome");
             }
             // A chat failure stands on the notice row right above the composer's top rule, or on

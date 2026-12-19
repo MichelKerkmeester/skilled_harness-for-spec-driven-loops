@@ -3,8 +3,8 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The welcome block the chat pane centres while the chosen bot's conversation holds no turn keeps
-//! the page inside the pane's rule, as the transcript it waits for does, its blank row and its key
-//! lines included. A mono screen keeps no fill, so the words alone carry the block.
+//! the page inside the pane's rule, as the transcript it waits for does, every row it draws
+//! included. A mono screen keeps no fill, so the words alone carry the block.
 
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
@@ -236,9 +236,9 @@ fn assert_mono(size: &str, state: &State, colour: &Buffer) {
 // 5. THE TEST
 // ───────────────────────────────────────────────────────────────────
 
-/// The welcome block keeps the page inside the pane's rule from its first word to its last key
-/// line, as the rows that centre it, the rows under it and the status bar do. A mono screen keeps
-/// no fill and adds no row, so the block alone carries its words.
+/// The welcome block keeps the page inside the pane's rule from its first word to its last, as
+/// the rows that centre it, the rows under it and the status bar do. A mono screen keeps no fill
+/// and adds no row, so the block alone carries its words.
 #[test]
 fn dl_17_welcome_block_stands_on_the_raised_pair() {
     for (cols, rows) in SIZES {
@@ -264,4 +264,18 @@ fn dl_17_welcome_block_stands_on_the_raised_pair() {
         assert_status(&size, status, &drawn);
         assert_mono(&size, &state, &drawn);
     }
+}
+
+/// A chosen bot with no conversation draws its last run in place of the generic key list: the
+/// last-run line stands, and no row offers the keys the footer already lists.
+#[test]
+fn dl_17_ready_welcome_draws_the_last_run_and_no_key_rows() {
+    let state = welcome_state(120, 40);
+    let drawn = draw_frame(&state, 120, 40, boxed());
+    let text = drawn.join("\n");
+    assert!(text.contains("Last run ended 2m ago"), "{text}");
+    assert!(
+        !drawn.iter().any(|row| row.contains("type + Enter")),
+        "{text}"
+    );
 }

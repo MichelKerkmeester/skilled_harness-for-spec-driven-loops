@@ -5156,13 +5156,13 @@ style 39:75-79 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
+                         │
+                         │
                          │                 hello · 0 bots ready
                          │              Loading the conversation.
                          │
-                         │             type + Enter   send to hello
-                         │             Tab            bots panel
-                         │             ?              every key
-                         │             / Ctrl+P       commands
+                         │
+                         │
                          │
                          │
                          │
@@ -5183,19 +5183,15 @@ style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:43-47 fg=Reset bg=Reset mod=BOLD
-style 8:48-62 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:40-64 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:43-47 fg=Reset bg=Reset mod=BOLD
+style 10:48-62 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:54-66 fg=DarkGray bg=Reset mod=NONE
+style 11:40-64 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:54-63 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
-style 13:54-62 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:54-61 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5232,13 +5228,13 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
+                         │
+                         │
                          │                 hello · 0 bots ready
                          │              Loading the conversation.
                          │
-                         │             type + Enter   send to hello
-                         │             Tab            bots panel
-                         │             ?              every key
-                         │             / Ctrl+P       commands
+                         │
+                         │
                          │
                          │
                          │
@@ -5259,19 +5255,15 @@ style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:43-47 fg=Reset bg=Reset mod=BOLD
-style 8:48-62 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:40-64 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:43-47 fg=Reset bg=Reset mod=BOLD
+style 10:48-62 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:54-66 fg=DarkGray bg=Reset mod=NONE
+style 11:40-64 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:54-63 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
-style 13:54-62 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:54-61 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5308,13 +5300,13 @@ cursor 33,21
                          │
                          │
                          │
+                         │
+                         │
                          │                 hello · 0 bots ready
                          │              Loading the conversation.
                          │
-                         │             type + Enter   send to hello
-                         │             Tab            bots panel
-                         │             ?              every key
-                         │             / Ctrl+P       commands
+                         │
+                         │
                          │
                          │
                          │
@@ -5335,19 +5327,15 @@ style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:43-47 fg=Reset bg=Reset mod=BOLD
-style 8:48-62 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:40-64 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:43-47 fg=Reset bg=Reset mod=BOLD
+style 10:48-62 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:54-66 fg=DarkGray bg=Reset mod=NONE
+style 11:40-64 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:54-63 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
-style 13:54-62 fg=DarkGray bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:54-61 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM

@@ -6339,10 +6339,10 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
+                         │
+                         │
                          │                 hello · 0 bots ready
                          │                      No run yet
-                         │
-                         │             type + Enter   send to hello
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
                          │
@@ -6367,13 +6367,12 @@ style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:43-47 fg=Reset bg=Reset mod=BOLD
-style 8:48-62 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:48-57 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:43-47 fg=Reset bg=Reset mod=BOLD
+style 10:48-62 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:54-66 fg=DarkGray bg=Reset mod=NONE
+style 11:48-57 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:29-76 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6469,10 +6468,10 @@ style 9:21-25 fg=DarkGray bg=Reset mod=NONE
                          |
                          |
                          |
+                         |
+                         |
                          |                 hello - 0 bots ready
                          |                      No run yet
-                         |
-                         |             type + Enter   send to hello
                          |   ------------------------------------------------
                          |     > Enter to type
                          |
@@ -6497,13 +6496,12 @@ style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:43-47 fg=Reset bg=Reset mod=BOLD
-style 8:48-62 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:48-57 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:43-47 fg=Reset bg=Reset mod=BOLD
+style 10:48-62 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:54-66 fg=DarkGray bg=Reset mod=NONE
+style 11:48-57 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:29-76 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7082,11 +7080,11 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
     ○                    │
       Idle · no run yet  │
     ○                    │
-      Idle · no run yet  │                 digest · 1 bot ready
-    ○                    │              Loading the conversation.
       Idle · no run yet  │
-  ❯ ○ digest             │            type + Enter   send to digest
-      Idle · no run yet  │            Tab            bots panel
+    ○                    │
+      Idle · no run yet  │                 digest · 1 bot ready
+  ❯ ○ digest             │              Loading the conversation.
+      Idle · no run yet  │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
                          │
@@ -7115,21 +7113,19 @@ style 7:4-4 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:6-22 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:43-48 fg=Reset bg=Reset mod=BOLD
-style 8:49-62 fg=DarkGray bg=Reset mod=NONE
 style 9:4-4 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:40-64 fg=DarkGray bg=Reset mod=NONE
 style 10:6-22 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:43-48 fg=Reset bg=Reset mod=BOLD
+style 10:49-62 fg=DarkGray bg=Reset mod=NONE
 style 11:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:4-4 fg=DarkGray bg=Reset mod=NONE
 style 11:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:53-66 fg=DarkGray bg=Reset mod=NONE
+style 11:40-64 fg=DarkGray bg=Reset mod=NONE
 style 12:6-22 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:53-62 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:29-76 fg=DarkGray bg=Reset mod=DIM
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7169,11 +7165,11 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
     ○                    │
       Idle · no run yet  │
     ○                    │
-      Idle · no run yet  │                 digest · 1 bot ready
-    ○                    │              Loading the conversation.
       Idle · no run yet  │
-  ❯ ○ digest             │            type + Enter   send to digest
-      Idle · no run yet  │            Tab            bots panel
+    ○                    │
+      Idle · no run yet  │                 digest · 1 bot ready
+  ❯ ○ digest             │              Loading the conversation.
+      Idle · no run yet  │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
                          │
@@ -7195,9 +7191,9 @@ style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
 style 7:25-25 fg=Reset bg=Reset mod=DIM
 style 8:25-25 fg=Reset bg=Reset mod=DIM
-style 8:43-48 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 10:25-25 fg=Reset bg=Reset mod=DIM
+style 10:43-48 fg=Reset bg=Reset mod=BOLD
 style 11:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:25-25 fg=Reset bg=Reset mod=DIM
@@ -7233,11 +7229,11 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
     .                    |
       Idle - no run yet  |
     .                    |
-      Idle - no run yet  |                 digest - 1 bot ready
-    .                    |              Loading the conversation.
       Idle - no run yet  |
-  > . digest             |            type + Enter   send to digest
-      Idle - no run yet  |            Tab            bots panel
+    .                    |
+      Idle - no run yet  |                 digest - 1 bot ready
+  > . digest             |              Loading the conversation.
+      Idle - no run yet  |
                          |   ------------------------------------------------
                          |     > Enter to type
                          |
@@ -7266,21 +7262,19 @@ style 7:4-4 fg=DarkGray bg=Reset mod=NONE
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:6-22 fg=DarkGray bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:43-48 fg=Reset bg=Reset mod=BOLD
-style 8:49-62 fg=DarkGray bg=Reset mod=NONE
 style 9:4-4 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:40-64 fg=DarkGray bg=Reset mod=NONE
 style 10:6-22 fg=DarkGray bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
+style 10:43-48 fg=Reset bg=Reset mod=BOLD
+style 10:49-62 fg=DarkGray bg=Reset mod=NONE
 style 11:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:4-4 fg=DarkGray bg=Reset mod=NONE
 style 11:6-11 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:53-66 fg=DarkGray bg=Reset mod=NONE
+style 11:40-64 fg=DarkGray bg=Reset mod=NONE
 style 12:6-22 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:53-62 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:29-76 fg=DarkGray bg=Reset mod=DIM
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7539,7 +7533,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │                digest · 0 bots ready
+                         │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
                          │
@@ -7566,8 +7560,6 @@ style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:42-47 fg=Reset bg=Reset mod=BOLD
-style 8:48-62 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-76 fg=DarkGray bg=Reset mod=DIM
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7611,7 +7603,7 @@ style 23:49-53 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │                digest · 0 bots ready
+                         │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
                          │
@@ -7637,7 +7629,6 @@ style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
 style 7:25-25 fg=Reset bg=Reset mod=DIM
 style 8:25-25 fg=Reset bg=Reset mod=DIM
-style 8:42-47 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 9:29-76 fg=Reset bg=Reset mod=DIM
 style 10:25-25 fg=Reset bg=Reset mod=DIM
@@ -7673,7 +7664,7 @@ style 23:43-48 fg=Reset bg=Reset mod=DIM
                          |
                          |
                          |
-                         |                digest - 0 bots ready
+                         |
                          |   ------------------------------------------------
                          |     > Enter to type
                          |
@@ -7700,8 +7691,6 @@ style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:42-47 fg=Reset bg=Reset mod=BOLD
-style 8:48-62 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-76 fg=DarkGray bg=Reset mod=DIM
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7766,7 +7755,7 @@ style 7:17-21 fg=DarkGray bg=Reset mod=NONE
                          │
                          │
                          │
-                         │                digest · 0 bots ready
+                         │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
                          │
@@ -7792,7 +7781,6 @@ style 5:25-25 fg=Reset bg=Reset mod=DIM
 style 6:25-25 fg=Reset bg=Reset mod=DIM
 style 7:25-25 fg=Reset bg=Reset mod=DIM
 style 8:25-25 fg=Reset bg=Reset mod=DIM
-style 8:42-47 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 9:29-76 fg=Reset bg=Reset mod=DIM
 style 10:25-25 fg=Reset bg=Reset mod=DIM
@@ -7828,7 +7816,7 @@ style 23:43-48 fg=Reset bg=Reset mod=DIM
                          |
                          |
                          |
-                         |                digest - 0 bots ready
+                         |
                          |   ------------------------------------------------
                          |     > Enter to type
                          |
@@ -7855,8 +7843,6 @@ style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
-style 8:42-47 fg=Reset bg=Reset mod=BOLD
-style 8:48-62 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-76 fg=DarkGray bg=Reset mod=DIM
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
