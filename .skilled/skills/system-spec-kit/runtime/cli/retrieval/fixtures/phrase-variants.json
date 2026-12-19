@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b5e3e60d217b6c41528a41210f2661c98ffc2dc93f08609dcbd5f6b04a0bfdf4",
+  "manifestHash": "2aafc6e2a493a50f033bcce6a1074d0741c1cc968e88717e376d81299cf1504c",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -12711,6 +12711,21 @@
     ],
     "alt t on inbox": [
       "alt t on inbox"
+    ],
+    "always ask max iterations": [
+      "always ask max iterations"
+    ],
+    "always ask max iterations acceptance criteria": [
+      "always ask max iterations acceptance criteria"
+    ],
+    "always ask max iterations implementation summary": [
+      "always ask max iterations implementation summary"
+    ],
+    "always ask max iterations plan": [
+      "always ask max iterations plan"
+    ],
+    "always ask max iterations tasks": [
+      "always ask max iterations tasks"
     ],
     "always current live branch": [
       "always current live branch",
@@ -35688,6 +35703,24 @@
     "cross packet standards": [
       "cross-packet standards"
     ],
+    "cross phase deep review phase parent spec": [
+      "cross phase deep review phase parent spec"
+    ],
+    "cross phase deep review since 2026 12 17": [
+      "cross phase deep review since 2026-12-17"
+    ],
+    "cross phase deep review synthesis": [
+      "cross phase deep review synthesis"
+    ],
+    "cross phase deep review wave 1": [
+      "cross phase deep review wave 1"
+    ],
+    "cross phase deep review wave 2": [
+      "cross phase deep review wave 2"
+    ],
+    "cross phase deep review wave 3": [
+      "cross phase deep review wave 3"
+    ],
     "cross platform embedding backend": [
       "cross-platform embedding backend"
     ],
@@ -39565,6 +39598,9 @@
     ],
     "deep loop scenario validation": [
       "deep loop scenario validation"
+    ],
+    "deep loop setup always asks for a max": [
+      "deep loop setup always asks for a max"
     ],
     "deep loop setup prompt": [
       "deep loop setup prompt"
@@ -106899,6 +106935,42 @@
     ],
     "review verdict script tasks": [
       "review verdict script tasks"
+    ],
+    "review wave 1 expansive review": [
+      "review wave 1 expansive review"
+    ],
+    "review wave 1 expansive review implementation summary": [
+      "review wave 1 expansive review implementation summary"
+    ],
+    "review wave 1 expansive review plan": [
+      "review wave 1 expansive review plan"
+    ],
+    "review wave 1 expansive review tasks": [
+      "review wave 1 expansive review tasks"
+    ],
+    "review wave 2 targeted follow": [
+      "review wave 2 targeted follow"
+    ],
+    "review wave 2 targeted follow implementation summary": [
+      "review wave 2 targeted follow implementation summary"
+    ],
+    "review wave 2 targeted follow plan": [
+      "review wave 2 targeted follow plan"
+    ],
+    "review wave 2 targeted follow tasks": [
+      "review wave 2 targeted follow tasks"
+    ],
+    "review wave 3 uncovered phases": [
+      "review wave 3 uncovered phases"
+    ],
+    "review wave 3 uncovered phases implementation summary": [
+      "review wave 3 uncovered phases implementation summary"
+    ],
+    "review wave 3 uncovered phases plan": [
+      "review wave 3 uncovered phases plan"
+    ],
+    "review wave 3 uncovered phases tasks": [
+      "review wave 3 uncovered phases tasks"
     ],
     "review wording fixes": [
       "review wording fixes"

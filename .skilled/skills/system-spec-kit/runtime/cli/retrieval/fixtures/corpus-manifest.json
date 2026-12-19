@@ -1,5 +1,5 @@
 {
-  "corpusHash": "3d29f53988836e6ac467d346e6f04160814b63449ada7dc7fb9e4b8b104f5f92",
+  "corpusHash": "b306237d61f7e81ab662f64bd15e4b7775859914d6302b111ab726b32b61fcc8",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31069,
+  "includedPathCount": 31097,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -19052,6 +19052,11 @@
     "specs/system-deep-loop/loop-architecture/007-bounded-re-review-loops/009-review-archive-retention/tasks.md",
     "specs/system-deep-loop/loop-architecture/007-bounded-re-review-loops/decision-record.md",
     "specs/system-deep-loop/loop-architecture/007-bounded-re-review-loops/spec.md",
+    "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/plan.md",
+    "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/spec.md",
+    "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/tasks.md",
     "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/001-review-gateway-iteration-record/acceptance-criteria.md",
     "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/001-review-gateway-iteration-record/implementation-summary.md",
     "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/001-review-gateway-iteration-record/plan.md",
@@ -19133,6 +19138,29 @@
     "specs/system-deep-loop/review-lineage/005-vibe-review-terminal-gates/plan.md",
     "specs/system-deep-loop/review-lineage/005-vibe-review-terminal-gates/spec.md",
     "specs/system-deep-loop/review-lineage/005-vibe-review-terminal-gates/tasks.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/001-review-wave-1-expansive-review/implementation-summary.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/001-review-wave-1-expansive-review/plan.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/001-review-wave-1-expansive-review/review/fanout-attribution.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/001-review-wave-1-expansive-review/review/review-report.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/001-review-wave-1-expansive-review/review/scope-sweep.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/001-review-wave-1-expansive-review/spec.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/001-review-wave-1-expansive-review/tasks.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow/implementation-summary.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow/plan.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow/review/fanout-attribution.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow/review/review-report.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow/review/scope-sweep.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow/spec.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow/tasks.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases/implementation-summary.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases/plan.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases/review/fanout-attribution.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases/review/review-report.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases/review/scope-sweep.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases/spec.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases/tasks.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/review-synthesis.md",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/spec.md",
     "specs/system-deep-loop/runtime-concurrency/002-writer-lock-stale-reclaim-race/acceptance-criteria.md",
     "specs/system-deep-loop/runtime-concurrency/002-writer-lock-stale-reclaim-race/implementation-summary.md",
     "specs/system-deep-loop/runtime-concurrency/002-writer-lock-stale-reclaim-race/plan.md",
@@ -31093,7 +31121,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "b5e3e60d217b6c41528a41210f2661c98ffc2dc93f08609dcbd5f6b04a0bfdf4",
+  "manifestHash": "2aafc6e2a493a50f033bcce6a1074d0741c1cc968e88717e376d81299cf1504c",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -39044,6 +39072,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-deep-loop/loop-architecture/z_archive",
       "reason": "excluded directory"
     },
@@ -39117,6 +39149,18 @@
     },
     {
       "path": "specs/system-deep-loop/review-lineage/005-vibe-review-terminal-gates/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/001-review-wave-1-expansive-review/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases/scratch",
       "reason": "excluded directory"
     },
     {
