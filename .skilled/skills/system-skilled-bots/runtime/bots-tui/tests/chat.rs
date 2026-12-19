@@ -27,8 +27,8 @@ use bots_tui::model::{ConversationSummary, Message, Role, StatusPayload, StatusR
 use bots_tui::screens;
 use bots_tui::screens::bot_page::chat_pane;
 use bots_tui::state::{
-    ChatError, ChatMode, ChatSending, Effect, FailKind, Msg, NoticeKey, Palette, Payload, Read,
-    Size, Source, State, StatusLine,
+    AnswerOk, ChatError, ChatMode, ChatSending, Effect, FailKind, Msg, NoticeKey, Palette, Payload,
+    Read, Scope, Size, Source, State, StatusLine,
 };
 use bots_tui::style::look::{Look, Tier};
 use bots_tui::style::sheet::SHEET;
@@ -772,6 +772,65 @@ fn ui_22_an_empty_draft_draws_the_hint_until_a_character_is_typed() {
     for row in &rows {
         assert!(!row.contains("Message hello"), "{row}");
     }
+}
+
+/// While the card holds the keys the composer gives way to the notice that the draft is kept, and
+/// the draft draws in the composer again once the answer lands.
+#[test]
+fn the_card_notice_keeps_the_draft_and_the_answer_landing_brings_it_back() {
+    let mut state = support::base(100, 30);
+    land_chat(&mut state, "chat-transcript.json");
+    update(&mut state, Msg::Key(Key::Enter));
+    for c in "half a thought".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
+    assert_eq!(state.chat_view.draft, "half a thought");
+
+    update(&mut state, Msg::Key(Key::Alt('n')));
+    assert!(state.overlay_view.on_card, "the card holds the keys");
+    let rows = draw_frame(&state, 100, 30);
+    let notice = rows
+        .iter()
+        .find(|row| row.contains("Draft saved for hello"))
+        .unwrap_or_else(|| panic!("no draft notice:\n{}", rows.join("\n")));
+    assert!(
+        notice.contains("Draft saved for hello. Close the question to resume writing."),
+        "{notice}"
+    );
+    assert!(
+        !notice.contains('❯'),
+        "a prompt glyph stands in front: {notice}"
+    );
+    assert_eq!(
+        state.chat_view.draft, "half a thought",
+        "the card cleared the draft"
+    );
+
+    update(&mut state, Msg::Key(Key::Char('y')));
+    update(&mut state, Msg::Key(Key::Enter));
+    let id = state
+        .overlay
+        .as_ref()
+        .expect("the card is sending")
+        .item_id
+        .clone();
+    update(
+        &mut state,
+        Msg::Answered {
+            id,
+            text: "approve".to_string(),
+            scope: Scope::Once,
+            outcome: Ok(AnswerOk { warning: None }),
+        },
+    );
+    assert!(state.overlay.is_none(), "the landed answer closes the card");
+    assert_eq!(state.chat_view.draft, "half a thought");
+    let rows = draw_frame(&state, 100, 30);
+    assert!(
+        rows.iter().any(|row| row.contains("❯ half a thought")),
+        "the draft is not back in the composer:\n{}",
+        rows.join("\n")
+    );
 }
 
 /// A chat tab state at 80x24 whose status lists the bots digest and hello, with no bot chosen.

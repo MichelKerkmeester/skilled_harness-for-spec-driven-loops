@@ -2539,7 +2539,7 @@ cursor 38,37
    └────────────────────────────────────────────────────────────────────────┘
 
    ──────────────────────────────────────────────────────────────────────────
-     ❯ Enter to type
+     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
@@ -2575,7 +2575,7 @@ style 17:75-76 fg=Indexed(173) bg=Reset mod=NONE
 style 18:3-76 fg=Indexed(173) bg=Reset mod=NONE
 style 20:3-76 fg=Indexed(238) bg=Reset mod=NONE
 style 21:3-4 fg=Indexed(238) bg=Reset mod=NONE
-style 21:5-19 fg=Indexed(145) bg=Reset mod=NONE
+style 21:5-41 fg=Indexed(145) bg=Reset mod=NONE
 style 21:75-76 fg=Indexed(238) bg=Reset mod=NONE
 style 22:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 23:1-5 fg=Indexed(145) bg=Reset mod=NONE
@@ -2633,7 +2633,7 @@ style 23:74-78 fg=Indexed(245) bg=Reset mod=NONE
    └────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 
    ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-     ❯ Enter to type
+     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter arm   ↑↓ move   1-9 pick   t type   n deny   y approve once   Esc close   Tab bots   Ctrl+D exit
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
@@ -2669,7 +2669,7 @@ style 33:115-116 fg=Indexed(173) bg=Reset mod=NONE
 style 34:3-116 fg=Indexed(173) bg=Reset mod=NONE
 style 36:3-116 fg=Indexed(238) bg=Reset mod=NONE
 style 37:3-4 fg=Indexed(238) bg=Reset mod=NONE
-style 37:5-19 fg=Indexed(145) bg=Reset mod=NONE
+style 37:5-41 fg=Indexed(145) bg=Reset mod=NONE
 style 37:115-116 fg=Indexed(238) bg=Reset mod=NONE
 style 38:0-119 fg=Indexed(238) bg=Reset mod=NONE
 style 39:1-5 fg=Indexed(145) bg=Reset mod=NONE
@@ -2713,7 +2713,7 @@ style 39:98-102 fg=Indexed(245) bg=Reset mod=NONE
    └────────────────────────────────────────────────────────────────────────┘
 
    ──────────────────────────────────────────────────────────────────────────
-     ❯ Enter to type
+     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
@@ -2749,7 +2749,7 @@ style 17:75-76 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 18:3-76 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 20:3-76 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 21:3-4 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 21:5-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 21:5-41 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 21:75-76 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 22:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 23:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
@@ -2807,7 +2807,7 @@ style 23:74-78 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
    └────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 
    ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-     ❯ Enter to type
+     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter arm   ↑↓ move   1-9 pick   t type   n deny   y approve once   Esc close   Tab bots   Ctrl+D exit
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
@@ -2843,7 +2843,7 @@ style 33:115-116 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 34:3-116 fg=Rgb(215, 119, 87) bg=Reset mod=NONE
 style 36:3-116 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 37:3-4 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 37:5-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 37:5-41 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 37:115-116 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 38:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 39:1-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE

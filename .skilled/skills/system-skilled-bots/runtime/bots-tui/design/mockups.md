@@ -246,7 +246,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit
 ```
@@ -291,7 +291,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+                              │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter arm   ↑↓ move   1-9 pick   t type   n deny   y approve once   Esc close   Tab bots   Ctrl+D exit
 ```
@@ -322,7 +322,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  Enter arm  type answer  Esc replies  Tab bots  Ctrl+C close  Ctrl+D exit
 ```
@@ -367,7 +367,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+                              │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter arm   type answer   Bksp delete   Esc replies   Tab bots   ←→ Home End move   Ctrl+C close   Ctrl+D exit
 ```
@@ -398,7 +398,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  Esc close   Tab bots   Ctrl+D exit
 ```
@@ -443,7 +443,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+                              │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Esc close   Tab bots   Ctrl+D exit
 ```
@@ -474,7 +474,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  Enter arm  Esc close  Tab bots  Ctrl+D exit        ✗ bots: answer-not-approver
 ```
@@ -519,7 +519,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+                              │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit             ✗ bots: answer-not-approver
 ```
@@ -550,7 +550,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  Esc close   Tab bots   Ctrl+D exit
 ```
@@ -595,7 +595,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+                              │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Esc close   Tab bots   Ctrl+D exit                                                   ✗ bots: item-answered-differently
 ```
@@ -626,7 +626,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit
 ```
@@ -671,7 +671,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+                              │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter arm   ↑↓ move   1-9 pick   t type   n deny   y approve once   Esc close   Tab bots   Ctrl+D exit
 ```
@@ -702,7 +702,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │     Close the question to write to digest.
 ────────────────────────────────────────────────────────────────────────────────
  Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit
 ```
@@ -747,7 +747,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+                              │     Close the question to write to digest.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter arm   ↑↓ move   1-9 pick   t type   n deny   Esc close   Tab bots   Ctrl+D exit
 ```

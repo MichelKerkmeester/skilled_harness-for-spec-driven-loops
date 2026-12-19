@@ -9807,7 +9807,7 @@ style 23:68-73 fg=Reset bg=Reset mod=DIM
                               │   └─────────────────────────────────────────────────────────────────────────────────┘
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+                              │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter send armed  ↑↓ move  1-9 pick  t type  n deny  y approve once  Esc disarm  Tab bots  Ctrl+C close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -9910,7 +9910,7 @@ style 32:30-30 fg=DarkGray bg=Reset mod=DIM
 style 32:34-116 fg=DarkGray bg=Reset mod=DIM
 style 33:30-30 fg=DarkGray bg=Reset mod=DIM
 style 33:34-35 fg=DarkGray bg=Reset mod=DIM
-style 33:36-50 fg=Reset bg=Reset mod=DIM
+style 33:36-72 fg=Reset bg=Reset mod=DIM
 style 33:115-116 fg=DarkGray bg=Reset mod=DIM
 style 34:0-119 fg=DarkGray bg=Reset mod=DIM
 style 35:1-5 fg=Reset bg=Reset mod=DIM
@@ -9956,7 +9956,7 @@ style 35:112-116 fg=DarkGray bg=Reset mod=NONE
                          │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  Enter send armed  ↑↓ move  Esc disarm  Tab bots  Ctrl+C close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -10032,7 +10032,7 @@ style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM
 style 21:25-25 fg=DarkGray bg=Reset mod=DIM
 style 21:29-30 fg=DarkGray bg=Reset mod=DIM
-style 21:31-45 fg=Reset bg=Reset mod=DIM
+style 21:31-67 fg=Reset bg=Reset mod=DIM
 style 21:75-76 fg=DarkGray bg=Reset mod=DIM
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-5 fg=Reset bg=Reset mod=DIM
@@ -10070,7 +10070,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                          |   +----------------------------------------------+
                          |
                          |   ------------------------------------------------
-                         |     > Enter to type
+                         |     Close the question to write to hello.
 --------------------------------------------------------------------------------
  Enter send armed  ^v move  Esc disarm  Tab bots  Ctrl+C close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -10146,7 +10146,7 @@ style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM
 style 21:25-25 fg=DarkGray bg=Reset mod=DIM
 style 21:29-30 fg=DarkGray bg=Reset mod=DIM
-style 21:31-45 fg=Reset bg=Reset mod=DIM
+style 21:31-67 fg=Reset bg=Reset mod=DIM
 style 21:75-76 fg=DarkGray bg=Reset mod=DIM
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-5 fg=Reset bg=Reset mod=DIM
@@ -10184,7 +10184,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                          │   └──────────────────────────────────────────────┘
                          │
                          │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │     Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  Enter send armed  ↑↓ move  Esc disarm  Tab bots  Ctrl+C close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -10239,7 +10239,7 @@ style 19:25-25 fg=Reset bg=Reset mod=DIM
 style 20:25-25 fg=Reset bg=Reset mod=DIM
 style 20:29-76 fg=Reset bg=Reset mod=DIM
 style 21:25-25 fg=Reset bg=Reset mod=DIM
-style 21:29-45 fg=Reset bg=Reset mod=DIM
+style 21:29-67 fg=Reset bg=Reset mod=DIM
 style 21:75-76 fg=Reset bg=Reset mod=DIM
 style 22:0-79 fg=Reset bg=Reset mod=DIM
 style 23:1-5 fg=Reset bg=Reset mod=DIM
