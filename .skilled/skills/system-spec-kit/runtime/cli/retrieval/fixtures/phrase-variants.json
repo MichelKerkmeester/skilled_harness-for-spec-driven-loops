@@ -1,5 +1,5 @@
 {
-  "manifestHash": "2aafc6e2a493a50f033bcce6a1074d0741c1cc968e88717e376d81299cf1504c",
+  "manifestHash": "13f71999001283cdad3386f7be76bb4718dbb2539362e36237b56db92992718a",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -2328,6 +2328,9 @@
     ],
     "008 agents md implementation summary": [
       "008-agents-md implementation summary"
+    ],
+    "008 always ask max iterations operator decisions": [
+      "008-always-ask-max-iterations operator decisions"
     ],
     "008 arc rerank": [
       "008 arc rerank"

@@ -1,5 +1,5 @@
 {
-  "corpusHash": "b306237d61f7e81ab662f64bd15e4b7775859914d6302b111ab726b32b61fcc8",
+  "corpusHash": "e11765f536ad83691dd29691ce7a8d9f1acd250fea6a47cb6034965c11cfce77",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31097,
+  "includedPathCount": 31098,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -19053,6 +19053,7 @@
     "specs/system-deep-loop/loop-architecture/007-bounded-re-review-loops/decision-record.md",
     "specs/system-deep-loop/loop-architecture/007-bounded-re-review-loops/spec.md",
     "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/decision-record.md",
     "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/implementation-summary.md",
     "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/plan.md",
     "specs/system-deep-loop/loop-architecture/008-always-ask-max-iterations/spec.md",
@@ -31121,7 +31122,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "2aafc6e2a493a50f033bcce6a1074d0741c1cc968e88717e376d81299cf1504c",
+  "manifestHash": "13f71999001283cdad3386f7be76bb4718dbb2539362e36237b56db92992718a",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
