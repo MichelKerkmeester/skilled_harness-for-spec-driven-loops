@@ -315,8 +315,6 @@ Each kind also has a `/create` command for when you want the workflow directly, 
 
 Fourteen skills ship with Skilled, and each one loads only when a task needs it. Eight are parent hubs that hold several modes each, 43 modes in all. The other six work on their own.
 
-&nbsp;
-
 ### Parent Hubs
 
 **[sk-code](.skilled/skills/sk-code/README.md)** writes, reviews and verifies code in the stack you are in. Use it when you want code that is checked before it is called done, a findings-first code review, a GitHub Actions fix or frontend work in CSS, HTML and the browser.
@@ -708,8 +706,6 @@ Live sync is on by default in the main checkout, and one switch turns it off. [O
 
 [AGENTS.md](AGENTS.md) holds the gates and behavior rules for every runtime. Codex reads it directly, and Claude Code reads it through a pointer in your `CLAUDE.md`. OpenCode keeps its permissions and its Code Mode setup in its own config file. Code Mode reads its providers from one provider config file.
 
-&nbsp;
-
 ### Environment Settings
 
 You can start without setting anything. Every setting has a default, and the [environment example](.env.example) lists them all with their purpose. The [hook switch example](.skilled/hooks/hook-flags.env.example) lists the switches that can also live in a file.
@@ -745,31 +741,21 @@ That promise covers memory, not every feature. Your AI runtime sends your prompt
 
 No. A skill loads only when a task needs it. The MCP and CLI skills need their own tools or keys before they can run.
 
-&nbsp;
-
 ### What happens if I skip the spec folder?
 
 You can, by picking option D when the gate asks. That work then leaves no record, so `/speckit:resume` and `/speckit:search` cannot find it later. A fix of a few characters in one file never triggers the question.
-
-&nbsp;
 
 ### What happens when a session runs out of context?
 
 On Claude Code, OpenCode or Pi started under the wrapper, it hands over to a fresh session and keeps going. Without the wrapper, it keeps a handoff note and returns to it after compaction. Codex and Vibe use their own compaction until you turn handover on. [Session Handover](#session-handover) has the detail.
 
-&nbsp;
-
 ### Can I use Skilled without the continuity features?
 
 Yes. Spec folders, the gates, the agents and the skills all work without `/speckit:save`. You lose the ability to pick up across sessions.
 
-&nbsp;
-
 ### How can I keep Skilled current after a new release?
 
 Run `/doctor:update check` to see what a release changes, then `/doctor:update apply` to bring it in. It can roll the update back. A project with a copied Skilled uses `/doctor:overlay repin` instead, which puts your customizations back on the new version. Afterwards, `/doctor:setup` runs the full health check.
-
-&nbsp;
 
 ### Why is the skill advisor not an MCP server?
 
