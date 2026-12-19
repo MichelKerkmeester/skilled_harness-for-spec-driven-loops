@@ -589,10 +589,9 @@ fn show_hello(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: 
         rows,
         "hello's waiting question",
         limit,
-        shows("Ship the release?"),
+        shows("Approve once"),
     );
     press(keys, b"\x1b");
-    std::thread::sleep(Duration::from_millis(250));
     wait_screen_from(
         output,
         0,
@@ -805,6 +804,45 @@ fn wait_frame_after(
             started.elapsed() < limit,
             "the screen never drew {text:?} within {limit:?}. Wrote:\n{}",
             String::from_utf8_lossy(&tail)
+        );
+        std::thread::sleep(POLL);
+    }
+}
+
+/// Waits until the screen holds `text` and `output` ends at the close of the frame that drew it,
+/// and returns that byte offset.
+///
+/// A frame is bracketed by the synchronized-output sequences, so a byte offset taken after only
+/// the text arrived can cut the frame in two.
+fn wait_complete_frame(
+    output: &Arc<Mutex<Vec<u8>>>,
+    from: usize,
+    text: &str,
+    limit: Duration,
+) -> usize {
+    let started = Instant::now();
+    loop {
+        let bytes = output
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if let Some(close) = bytes
+            .windows(8)
+            .rposition(|window| window == b"\x1b[?2026l")
+        {
+            let end = close + 8;
+            if end > from
+                && end == bytes.len()
+                && screen(&bytes).iter().any(|row| row.contains(text))
+            {
+                return end;
+            }
+        }
+        let drawn = screen(&bytes);
+        drop(bytes);
+        assert!(
+            started.elapsed() < limit,
+            "the screen never finished drawing {text:?} within {limit:?}. Last screen:\n{}",
+            drawn.join("\n")
         );
         std::thread::sleep(POLL);
     }
@@ -1120,9 +1158,33 @@ fn piped_screen_steps(dir: &Path, stdout_on_pipe: bool, steps: &[(&[u8], &str)])
         }
     }
 
-    // The first press draws the exit hint, and the second one leaves.
+    // The first press draws the exit hint, and the second one leaves once the hint is on screen.
     press(&mut keys, &[0x04]);
-    std::thread::sleep(Duration::from_millis(300));
+    let started = Instant::now();
+    loop {
+        let so_far = stdout
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .clone();
+        if screen(&so_far)
+            .iter()
+            .any(|row| row.contains("Second Ctrl+D quits"))
+        {
+            break;
+        }
+        if started.elapsed() >= limit {
+            // SAFETY: the pid is the child this test spawned and `SIGKILL` only ends it.
+            unsafe {
+                libc::kill(running.child.id() as libc::pid_t, libc::SIGKILL);
+            }
+            let _ = running.child.wait();
+            panic!(
+                "stdout never drew the exit hint within {limit:?} after Ctrl+D:\n{:#?}",
+                screen(&so_far)
+            );
+        }
+        std::thread::sleep(POLL);
+    }
     press(&mut keys, &[0x04]);
     let Some(status) = wait_exit(&mut running, limit) else {
         kill_and_fail(&mut running, "its second Ctrl+D")
@@ -2751,12 +2813,27 @@ fn interposer_passes_a_paste_with_escapes_whole() {
     let dir = case_dir("interposer-paste");
     let mut session = start_screen_env(&dir, COLS, ROWS, &[], &pinned_envs(), write_shim);
     open_hello_composer(&mut session);
-    let from = written(&session.output);
+    let from = wait_complete_frame(&session.output, 0, "Three merges", Duration::from_secs(10));
+    let dark = {
+        let bytes = session
+            .output
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        bytes[..from].to_vec()
+    };
     press(
         &mut session.keys,
         b"\x1b[200~one\x1b[?997;2ntwo\x1b[Bthree\x1b[201~z",
     );
-    let rows = wait_screen(&session.output, "three", Duration::from_secs(10));
+    let end = wait_complete_frame(&session.output, from, "three", Duration::from_secs(10));
+    let drawn = {
+        let bytes = session
+            .output
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        bytes[..end].to_vec()
+    };
+    let rows = screen(&drawn);
     let draft = rows
         .iter()
         .find(|row| row.contains("three"))
@@ -2766,8 +2843,8 @@ fn interposer_passes_a_paste_with_escapes_whole() {
         draft.contains("one") && draft.contains("two") && draft.contains("z"),
         "the paste or the key after it did not land whole: {draft:?}"
     );
-    let colours = colour_sgr(&after(&session.output, from));
-    let dark_colours = colour_sgr(&after(&session.output, 0)[..from]);
+    let colours = colour_sgr(&drawn[from..]);
+    let dark_colours = colour_sgr(&dark);
     assert!(
         colours.iter().all(|colour| dark_colours.contains(colour)),
         "a report inside a paste changed the frame's colours"
@@ -3051,8 +3128,9 @@ Three merges: the lint fix, the changelog and the CI cache bump.\n";
 const PRINT_STEPS: &[(&[u8], &str)] = &[
     (b"", "NEEDS YOU  2"),
     (b"\x1b", "Enter to type"),
-    (b"\x1bn", "Ship the release?"),
+    (b"\x1bn", "Approve once"),
     (b"\x1b", "Enter type"),
+    (b"", "Three merges"),
     (b"\x10", "Commands"),
     // One key per step, because a run of keys inside the paste window reads as a paste.
     (b"p", "/p "),
