@@ -94,8 +94,7 @@ pub use messages::{
 };
 
 pub use overlay::{
-    default_row, grant_expiry, list_rows, row_label, ListRow, Overlay, OverlayView, Phase, Receipt,
-    GRANT_HOURS,
+    grant_expiry, list_rows, row_label, ListRow, Overlay, OverlayView, Phase, Receipt, GRANT_HOURS,
 };
 
 pub use palette::{

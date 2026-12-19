@@ -772,10 +772,9 @@ fn card_status(state: &State, overlay: &Overlay) -> Option<(String, Ink)> {
             Ink::Quiet,
         ),
         Phase::Idle => {
-            let next = state
-                .overlay_view
-                .cursor
-                .or_else(|| crate::state::default_row(overlay));
+            // The status names only what the cursor rests on: a fresh card arms nothing, so it
+            // offers the pick rather than an Enter that would do nothing.
+            let next = state.overlay_view.cursor;
             match next.and_then(label) {
                 Some(what) => (format!("Enter arms {what}"), Ink::Quiet),
                 None => (

@@ -887,8 +887,8 @@ fn bot_page_runs_unavailable(cols: u16, rows: u16) -> State {
     state
 }
 
-/// The hello page with its question and a second bot's waiting, after the next-waiting key put
-/// the cursor on hello's card and the first Enter armed `Approve once`.
+/// The hello page with its question and a second bot's waiting, after the next-waiting key opened
+/// hello's card, an arrow rested the cursor on `Approve once` and the first Enter armed it.
 fn bot_page_card_armed(cols: u16, rows: u16) -> State {
     let mut state = bot_page_timeline(cols, rows);
     let ask = |id: &str, bot: &str, question: &str, at: &str, options: &[&str]| InboxItem {
@@ -918,6 +918,7 @@ fn bot_page_card_armed(cols: u16, rows: u16) -> State {
         ),
     ];
     update(&mut state, Msg::Key(Key::Alt('n')));
+    update(&mut state, Msg::Key(Key::Down));
     update(&mut state, Msg::Key(Key::Enter));
     state
 }

@@ -2,8 +2,9 @@
 // MODULE: Answer Flow Card Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! The answer given on the bot page's card: the first `Enter` arms and writes nothing, the second
-//! writes one answer keyed to the card's own item, and the receipt names what waits next.
+//! The answer given on the bot page's card: an arrow rests the cursor on a row, the first `Enter`
+//! arms it and writes nothing, the second writes one answer keyed to the card's own item, and the
+//! receipt names what waits next.
 
 use super::support::*;
 use bots_tui::app::App;
@@ -28,17 +29,18 @@ fn land(app: &mut App<'_, TestBackend>, id: &str) {
     assert_eq!(app.state.overlay_view.armed, None);
 }
 
-/// The item the card's first `Enter` armed, absent while nothing is armed.
+/// The item the card's `Enter` armed, absent while nothing is armed.
 fn armed(app: &App<'_, TestBackend>) -> Option<String> {
     app.state.overlay_view.armed.as_ref().map(|id| id.0.clone())
 }
 
-/// The first `Enter` arms `Approve once` and writes nothing; the second writes that one answer,
-/// and every answer key while it is out writes nothing more.
+/// An arrow rests the cursor on `Approve once`, the first `Enter` arms it and writes nothing; the
+/// second writes that one answer, and every answer key while it is out writes nothing more.
 #[test]
 fn enter_twice_arms_then_sends_one_approval() {
     flow("af-card-enter-twice", "ok", |app, fx| {
         land(app, HELLO);
+        assert_eq!(press(app, Key::Down), None);
         assert!(
             frame_text(&draw(app)).contains("Enter arms Approve once"),
             "{:#?}",
@@ -136,6 +138,7 @@ fn a_withdrawn_item_never_arms() {
         "refuse-item-withdrawn",
         |app, fx| {
             land(app, HELLO);
+            assert_eq!(press(app, Key::Down), None);
             assert_eq!(press(app, Key::Enter), None);
             assert_eq!(armed(app).as_deref(), Some(HELLO));
             assert_eq!(press(app, Key::Enter), None);
@@ -159,6 +162,7 @@ fn a_withdrawn_item_never_arms() {
 fn refresh_between_presses_never_answers_another_item() {
     flow("af-card-refresh-reorders", "ok", |app, fx| {
         land(app, HELLO);
+        assert_eq!(press(app, Key::Down), None);
         assert_eq!(press(app, Key::Enter), None);
         assert_eq!(armed(app).as_deref(), Some(HELLO));
         let mut rows = rows_without(app, HELLO);
@@ -181,6 +185,7 @@ fn refresh_between_presses_never_answers_another_item() {
 
     flow("af-card-refresh-closes", "ok", |app, fx| {
         land(app, HELLO);
+        assert_eq!(press(app, Key::Down), None);
         assert_eq!(press(app, Key::Enter), None);
         let rows = rows_without(app, HELLO);
         inject_inbox(app, rows);
@@ -204,6 +209,7 @@ fn refresh_between_presses_never_answers_another_item() {
 fn expired_while_armed_writes_nothing() {
     flow("af-card-expired-while-armed", "ok", |app, fx| {
         land(app, HELLO);
+        assert_eq!(press(app, Key::Down), None);
         assert_eq!(press(app, Key::Enter), None);
         assert_eq!(armed(app).as_deref(), Some(HELLO));
         let mut rows = app.state.inbox.rows.clone();
@@ -274,6 +280,7 @@ fn composer_never_answers() {
 fn receipt_names_next_and_the_bot_stays_shown() {
     flow("af-card-receipt", "ok", |app, fx| {
         land(app, HELLO);
+        press(app, Key::Down);
         press(app, Key::Enter);
         press(app, Key::Enter);
         assert!(app.settle(SETTLE), "the answer lands");

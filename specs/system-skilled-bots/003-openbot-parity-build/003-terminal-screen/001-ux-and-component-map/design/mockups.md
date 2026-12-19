@@ -243,7 +243,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │       1. Approve once
                          │       2. Deny
                          │       3. Type an answer…
-                         │     Enter arms Approve once
+                         │     1-3 picks a reply · Enter sends it
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -288,7 +288,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │       1. Approve once
                               │       2. Deny
                               │       3. Type an answer…
-                              │     Enter arms Approve once
+                              │     1-3 picks a reply · Enter sends it
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
@@ -623,7 +623,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │          hello until 22:14
                          │       3. Deny
                          │       4. Type an answer…
-                         │     Enter arms Approve once
+                         │     1-4 picks a reply · Enter sends it
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -668,7 +668,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │       2. Approve and stop asking for send from hello until 22:14
                               │       3. Deny
                               │       4. Type an answer…
-                              │     Enter arms Approve once
+                              │     1-4 picks a reply · Enter sends it
                               │
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type

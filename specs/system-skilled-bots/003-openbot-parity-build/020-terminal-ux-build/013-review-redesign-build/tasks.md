@@ -35,7 +35,7 @@ Every command runs from the worktree root. `C` is `.skilled/skills/system-skille
 
 - [x] T001 Record the crate baseline (`scratch/baseline-tests.txt`). Verify: the gate at `a4677d532ee` sums to 1,199 passed, 0 failed, 0 ignored. [VERIFIED_AT:a4677d532ee]
 - [x] T002 Render the four mockups to plain-text target frames with their ink legend (`scratch/mockup-frames.md`). Verify: `rg -c '^### Mockup' $M` prints 4. [VERIFIED_AT:a4677d532ee]
-- [ ] T003 Record the release `pty_smoke` baseline (`scratch/baseline-tests.txt`). Verify: `cargo test --release --locked --manifest-path $C/Cargo.toml --test pty_smoke` exits 0 and its count is appended to the file.
+- [x] T003 Record the release `pty_smoke` baseline (`scratch/baseline-tests.txt`). Verify: `cargo test --release --locked --manifest-path $C/Cargo.toml --test pty_smoke` exits 0 and its count is appended to the file. 35 passed, 0 failed. [VERIFIED_AT:dc0f3fddb44]
 <!-- /ANCHOR:phase-1 -->
 
 ---

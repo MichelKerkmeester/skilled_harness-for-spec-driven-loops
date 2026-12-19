@@ -73,12 +73,14 @@ fn frame_text(drawn: &[String]) -> String {
     joined.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// On the card the first `Enter` arms `Approve once` and writes nothing, `Esc` takes it back, and
-/// a digit arms the reply the card shows at that position for the `Enter` that sends it.
+/// On the card an arrow rests the cursor on `Approve once`, the first `Enter` arms it and writes
+/// nothing, `Esc` takes it back, and a digit arms the reply the card shows at that position for
+/// the `Enter` that sends it.
 #[test]
 fn ui_05_enter_twice_sends_nothing_and_a_digit_picks_the_shown_row() {
     flow("ui-05-enter-twice", "ok", |app, fx| {
         open(app, HELLO);
+        press(app, Key::Down);
         assert_eq!(
             press(app, Key::Enter),
             None,

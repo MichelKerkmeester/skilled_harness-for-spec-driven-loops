@@ -3670,9 +3670,9 @@ fn waiting_desk() -> State {
     state
 }
 
-/// Alt+N selects the next bot that needs you in the column's rank order, shows its page and puts
-/// the cursor on its question's card, whose status names what the first Enter arms; a second
-/// press walks on to the next waiting bot.
+/// Alt+N selects the next bot that needs you in the column's rank order, shows its page and opens
+/// its question's card, whose status names what Enter arms once an arrow rests the cursor on a
+/// row; a second press walks on to the next waiting bot.
 #[test]
 fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
     let mut state = waiting_desk();
@@ -3693,6 +3693,8 @@ fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
     assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
     assert!(state.overlay_view.on_card);
     assert_eq!(state.overlay_view.armed, None);
+    // An arrow rests the cursor on the first row, so the status names what Enter would arm.
+    press(&mut state, Key::Down);
     let drawn = draw(&state, 120, 40).join("\n");
     assert!(drawn.contains("Question i2?"), "{drawn}");
     assert!(drawn.contains("Enter arms Approve once"), "{drawn}");
@@ -3703,12 +3705,15 @@ fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
     assert!(drawn.contains("1-4 picks a reply"), "{drawn}");
 }
 
-/// On the card Enter arms and the footer then offers the send, Esc takes the arming back and the
-/// card stays open, and a second Esc leaves the card; the docked panel's Enter pick never binds.
+/// On the card an arrow rests the cursor on a row, Enter arms it and the footer then offers the
+/// send, Esc takes the arming back and the card stays open, and a second Esc leaves the card; the
+/// docked panel's Enter pick never binds.
 #[test]
 fn card_keys_arm_send_and_disarm() {
     let mut state = waiting_desk();
     press(&mut state, Key::Alt('n'));
+    // An arrow rests the cursor on the first row, so the Enter that follows has a row to arm.
+    press(&mut state, Key::Down);
     let stack = bots_tui::state::context_stack(&state);
     let resolve = |state: &State, key: Key| {
         keys::resolve(
@@ -3741,6 +3746,24 @@ fn card_keys_arm_send_and_disarm() {
     assert_eq!(state.overlay_view.armed, None);
     press(&mut state, Key::Esc);
     assert!(state.overlay.is_none(), "the second Esc leaves the card");
+}
+
+/// A fresh card rests its cursor on no row, so Enter arms nothing: neither of two presses writes
+/// an answer and nothing stays armed, so a stray double press approves nothing.
+#[test]
+fn a_fresh_card_ignores_two_enters() {
+    let mut state = waiting_desk();
+    press(&mut state, Key::Alt('n'));
+    for _ in 0..2 {
+        let effects = press(&mut state, Key::Enter);
+        assert!(
+            !effects
+                .iter()
+                .any(|effect| matches!(effect, Effect::Answer { .. })),
+            "{effects:?}"
+        );
+        assert_eq!(state.overlay_view.armed, None);
+    }
 }
 
 // ───────────────────────────────────────────────────────────────────

@@ -47,11 +47,9 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             let ask_on_card = on_card && card_shows(state, None, false);
             let cursor_on_card = on_card && card_shows(state, state.overlay_view.cursor, false);
             let confirm_on_card = on_card && card_shows(state, None, true);
-            // The reply the arming Enter would take: the cursor's, else the least-granting one.
-            let arm_row = state
-                .overlay_view
-                .cursor
-                .or_else(|| state.overlay.as_ref().and_then(crate::state::default_row));
+            // The reply the arming Enter would take: the cursor's row, and nothing while the
+            // cursor rests on no row, so a fresh card arms nothing.
+            let arm_row = state.overlay_view.cursor;
             let arm_row_on_card = on_card && card_shows(state, arm_row, false);
             // The page is paged with the prompt still in the state, so the card is measured at
             // the size it draws and the page can scroll up to its ask.
@@ -143,10 +141,7 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                         }
                     }
                     _ if answerable => {
-                        let row = state
-                            .overlay_view
-                            .cursor
-                            .or_else(|| crate::state::default_row(&overlay));
+                        let row = state.overlay_view.cursor;
                         match row
                             .and_then(|index| list_rows(&overlay).get(index).map(|r| (index, *r)))
                         {

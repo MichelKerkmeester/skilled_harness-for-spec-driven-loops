@@ -5351,7 +5351,7 @@ cursor 33,21
                          │       1. Approve once
                          │       2. Deny
                          │       3. Type an answer…
-                         │     Enter arms Approve once
+                         │     1-3 picks a reply · Enter sends it
                          │
                          │   ────────────────────────────────────────────────
                          │     ❯ Enter to type
@@ -5385,7 +5385,7 @@ style 16:33-35 fg=Reset bg=Reset mod=DIM
 style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 17:33-35 fg=Reset bg=Reset mod=DIM
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
-style 18:31-53 fg=Reset bg=Reset mod=DIM
+style 18:31-64 fg=Reset bg=Reset mod=DIM
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:29-76 fg=DarkGray bg=Reset mod=DIM
