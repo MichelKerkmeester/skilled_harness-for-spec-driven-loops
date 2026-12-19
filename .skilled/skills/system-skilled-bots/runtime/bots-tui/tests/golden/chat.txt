@@ -9069,10 +9069,10 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
 === chat: the transcript fixture 80x15 color
  bots                                                               read 0s ago
 ────────────────────────────  ? hello ×  ───────────────────────────────────────
-   Needs you 2           │
+   Needs you 2           │     ↑ 4 lines above · PgUp · what changed on main…
   ❯ ? hello       2m ago │
-      Needs you · Ship … │
-    ? digest      9m ago │     ↑ 7 lines above · PgUp · what changed on main…
+      Needs you · Ship … │     the CI cache bump.
+    ? digest      9m ago │     hello · 10m ago
       Needs you · Which… │
                          │   ? hello asks · Decision         Expires in 23h
    Failed 1              │     Ship the release?
@@ -9089,6 +9089,7 @@ style 1:29-39 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:40-79 fg=DarkGray bg=Reset mod=DIM
 style 2:12-13 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
+style 2:56-76 fg=DarkGray bg=Reset mod=NONE
 style 3:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:4-4 fg=Red bg=Reset mod=BOLD
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -9100,7 +9101,7 @@ style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:12-23 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:56-76 fg=DarkGray bg=Reset mod=NONE
+style 5:29-45 fg=Reset bg=Reset mod=DIM
 style 6:6-14 fg=Red bg=Reset mod=BOLD
 style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -9449,8 +9450,8 @@ style 35:90-94 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
   ❯ ? hello       2m ago │   ↻ every day at 09:00 · next run in 11h
-      Needs you · Ship … │
-    ? digest      9m ago │     ↑ 4 lines above · PgUp
+      Needs you · Ship … │     ↑ 3 lines above · PgUp
+    ? digest      9m ago │
       Needs you · Which… │
                          │     what changed on main since yesterday?
    Failed 1              │     ada → hello · 11m ago
@@ -9548,8 +9549,8 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
 --------------------------------------------------------------------------------
    Needs you 2           |    ! hello x
   > ! hello       2m ago |   r every day at 09:00 - next run in 11h
-      Needs you - Shi... |
-    ! digest      9m ago |     ^ 4 lines above - PgUp
+      Needs you - Shi... |     ^ 3 lines above - PgUp
+    ! digest      9m ago |
       Needs you - Whi... |
                          |     what changed on main since yesterday?
    Failed 1              |     ada > hello - 11m ago
@@ -9647,8 +9648,8 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
   ❯ ? hello       2m ago │   ↻ every day at 09:00 · next run in 11h
-      Needs you · Ship … │
-    ? digest      9m ago │     ↑ 4 lines above · PgUp
+      Needs you · Ship … │     ↑ 3 lines above · PgUp
+    ? digest      9m ago │
       Needs you · Which… │
                          │     what changed on main since yesterday?
    Failed 1              │     ada → hello · 11m ago
@@ -12503,9 +12504,9 @@ cursor 82,27
  bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
-  ❯ ? hello       2m ago │
+  ❯ ? hello       2m ago │     ↑ 19 lines above · PgUp · msg-05
       Needs you · Ship … │
-    ? digest      9m ago │     ↑ 21 lines above · PgUp · msg-07
+    ? digest      9m ago │     ada → hello · now
       Needs you · Which… │
                          │   ● msg-08
    Failed 1              │     hello · now
@@ -12535,13 +12536,14 @@ style 3:4-4 fg=Red bg=Reset mod=BOLD
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:11-23 fg=DarkGray bg=Reset mod=NONE
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:57-62 fg=DarkGray bg=Reset mod=NONE
 style 4:6-14 fg=Red bg=Reset mod=BOLD
 style 4:15-23 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:12-23 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:57-62 fg=DarkGray bg=Reset mod=NONE
+style 5:29-47 fg=Reset bg=Reset mod=DIM
 style 6:6-14 fg=Red bg=Reset mod=BOLD
 style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -13286,9 +13288,9 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
  bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
-  ❯ ? hello       2m ago │
+  ❯ ? hello       2m ago │     ↑ 4 lines above · PgUp · msg-01
       Needs you · Ship … │
-    ? digest      9m ago │     ↑ 6 lines above · PgUp · msg-01
+    ? digest      9m ago │     hello · now
       Needs you · Which… │
                          │     msg-03
    Failed 1              │     ada → hello · now
@@ -13318,13 +13320,14 @@ style 3:4-4 fg=Red bg=Reset mod=BOLD
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:11-23 fg=DarkGray bg=Reset mod=NONE
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:56-61 fg=DarkGray bg=Reset mod=NONE
 style 4:6-14 fg=Red bg=Reset mod=BOLD
 style 4:15-23 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:12-23 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:56-61 fg=DarkGray bg=Reset mod=NONE
+style 5:29-41 fg=Reset bg=Reset mod=DIM
 style 6:6-14 fg=Red bg=Reset mod=BOLD
 style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -13385,9 +13388,9 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
  bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    Needs you 2           │    ? hello ×
-  ❯ ? hello       2m ago │
+  ❯ ? hello       2m ago │     ↑ 7 lines above · PgUp · msg-01
       Needs you · Ship … │
-    ? digest      9m ago │     ↑ 9 lines above · PgUp · msg-03
+    ? digest      9m ago │     ada → hello · now
       Needs you · Which… │
                          │   ● msg-04
    Failed 1              │     hello · now
@@ -13417,13 +13420,14 @@ style 3:4-4 fg=Red bg=Reset mod=BOLD
 style 3:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:11-23 fg=DarkGray bg=Reset mod=NONE
 style 3:25-25 fg=DarkGray bg=Reset mod=DIM
+style 3:56-61 fg=DarkGray bg=Reset mod=NONE
 style 4:6-14 fg=Red bg=Reset mod=BOLD
 style 4:15-23 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:4-4 fg=Red bg=Reset mod=BOLD
 style 5:12-23 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
-style 5:56-61 fg=DarkGray bg=Reset mod=NONE
+style 5:29-47 fg=Reset bg=Reset mod=DIM
 style 6:6-14 fg=Red bg=Reset mod=BOLD
 style 6:15-23 fg=DarkGray bg=Reset mod=NONE
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM

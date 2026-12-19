@@ -698,7 +698,7 @@ pub fn ask_scroll(state: &State) -> Option<usize> {
 }
 
 /// Whether a display line opens an entry of the page: a turn's first line, a run or a card's head.
-/// A window at rest is cut only at such a line, so no entry draws without its start.
+/// The card's own cut at rest opens only at such a line, so no entry draws without its start.
 fn opens_entry(line: &ChatLine) -> bool {
     matches!(
         line,
@@ -851,8 +851,8 @@ pub(super) fn chat_scrolled_room(rows: usize) -> (usize, bool) {
 /// The largest scroll a window of these rows takes over a transcript of this many lines.
 ///
 /// A scrolled window hides its rows behind the markers, so its last step is the one that brings
-/// the first line to the top of the lines it draws. A window a whole-turn cut draws in, three rows
-/// or fewer, keeps the room that cut leaves it.
+/// the first line to the top of the lines it draws. A window of three rows or fewer keeps the room
+/// its marker rows leave it.
 fn scroll_limit(rows: usize, len: usize) -> usize {
     if len <= rows {
         0
@@ -914,7 +914,8 @@ fn scrolled_window(lines: &[ChatLine], rows: usize, scroll: usize) -> Vec<ChatLi
 struct RestWindow {
     /// The first display line the window draws.
     start: usize,
-    /// The line past the last one it draws, the transcript's length in the common case.
+    /// The line past the last one it draws: the transcript's length under the line cut, and short
+    /// of it only under the card's own cut, which stops under an entry too tall for the window.
     end: usize,
     /// Whether the marker for the messages above stands over its lines.
     marker: bool,
@@ -922,11 +923,44 @@ struct RestWindow {
 
 /// How a window of more than three rows cuts the transcript's tail at rest.
 ///
-/// A window at rest draws the transcript's end. Under a last turn taller than the window it draws
-/// that turn from its own start instead and stops short, so the lines under it keep the marker that
-/// names them. A window whose cut would drop only status lines draws its last lines with no marker
-/// at all, since nothing of the conversation is left above it.
-fn rest_window(lines: &[ChatLine], rows: usize) -> RestWindow {
+/// A window at rest draws the transcript's end and fills every row it has: hidden text never sits
+/// behind blank rows, so the earlier marker and the blank under it take two rows and the last
+/// `rows - 2` display lines are cut by line, a turn starting above the window exactly as a scrolled
+/// window draws it. A transcript that fits its window, and a window of three rows or fewer, draw
+/// whole with no marker.
+///
+/// While an open question card stands on the shown page the window keeps the card's own cut
+/// instead, so the card still draws from its head rather than line-cut like a turn.
+fn rest_window(lines: &[ChatLine], rows: usize, card_open: bool) -> RestWindow {
+    if card_open {
+        return card_rest_window(lines, rows);
+    }
+    let len = lines.len();
+    // A transcript that fits its window, and a window of three rows or fewer, draw no marker and
+    // stop nowhere short of the end.
+    if rows <= 3 || len <= rows {
+        return RestWindow {
+            start: 0,
+            end: len,
+            marker: false,
+        };
+    }
+    RestWindow {
+        start: len - (rows - 2),
+        end: len,
+        marker: true,
+    }
+}
+
+/// How the window at rest cuts the transcript while an open question card stands on the shown
+/// page: the whole-entry cut the card always had.
+///
+/// A window at rest draws the transcript's end. Under a last entry taller than the window it draws
+/// that entry from its own start instead and stops short, so the lines under it keep the marker
+/// that names them and no card draws without its head. A window whose cut would drop only status
+/// lines draws its last lines with no marker at all, since nothing of the conversation is left
+/// above it.
+fn card_rest_window(lines: &[ChatLine], rows: usize) -> RestWindow {
     let len = lines.len();
     let tail = RestWindow {
         start: len.saturating_sub(rows),
@@ -942,27 +976,27 @@ fn rest_window(lines: &[ChatLine], rows: usize) -> RestWindow {
             marker: false,
         };
     }
-    let turns: Vec<usize> = lines
+    let entries: Vec<usize> = lines
         .iter()
         .enumerate()
         .filter(|(_, line)| opens_entry(line))
         .map(|(index, _)| index)
         .collect();
-    // The oldest turn whose lines all fit under the marker rows opens the window.
-    if let Some(at) = turns.iter().copied().find(|at| 2 + (len - at) <= rows) {
+    // The oldest entry whose lines all fit under the marker rows opens the window.
+    if let Some(at) = entries.iter().copied().find(|at| 2 + (len - at) <= rows) {
         return RestWindow {
             start: at,
             end: len,
             marker: true,
         };
     }
-    if turns
+    if entries
         .last()
         .is_some_and(|at| len - rows <= *at && !lines[at + rows - 2..len].iter().any(entry_line))
     {
         return tail;
     }
-    if let Some(at) = turns.last().copied() {
+    if let Some(at) = entries.last().copied() {
         return RestWindow {
             start: at,
             end: at + rows - 3,
@@ -1087,21 +1121,33 @@ fn card_window(
 }
 
 /// The lines the transcript window draws at rest, top first.
-fn rest_lines(lines: &[ChatLine], rows: usize) -> Vec<ChatLine> {
-    let rest = rest_window(lines, rows);
+///
+/// A window over a transcript longer than its rows fills every row: the earlier marker on its
+/// first row, the blank under it, then the last `rows - 2` display lines cut by line, so no blank
+/// padding row stands between the marker's blank and the first transcript line. The marker counts
+/// the display lines above the first drawn line and the messages whose facts line stands wholly
+/// above it. A transcript that fits its window draws whole with no marker.
+///
+/// While an open question card stands on the shown page the window keeps the card's own cut
+/// instead: whole entries are dropped from the top, and an entry too tall for the window draws
+/// from its start and stops short under the marker that names the lines below it.
+fn rest_lines(lines: &[ChatLine], rows: usize, card_open: bool) -> Vec<ChatLine> {
+    let rest = rest_window(lines, rows, card_open);
     let mut window = Vec::new();
     if rest.marker {
+        // A message counts as above the window once its facts line, the last line of its turn,
+        // stands above the first line the window draws.
         let above = lines[..rest.start]
             .iter()
             .filter(|line| matches!(line, ChatLine::Meta(_)))
             .count();
-        // A first turn taller than the window fills it from its own start, so nothing stands above
-        // that window and its first row is a blank rather than a count of nothing.
         window.push(earlier_row(above, rest.start));
         window.push(ChatLine::Blank);
     }
     window.extend(lines[rest.start..rest.end].iter().cloned());
     if rest.end < lines.len() {
+        // Only the card's own cut stops short of the transcript's end, under an entry too tall
+        // for the window.
         let hidden = lines[rest.end..]
             .iter()
             .filter(|line| {
@@ -1123,14 +1169,19 @@ fn rest_lines(lines: &[ChatLine], rows: usize) -> Vec<ChatLine> {
 /// so one step of the scroll moves the text by one line, under the marker for the messages left
 /// above and over the blank and the marker that jump back down.
 ///
-/// A window at rest, or one of three rows or fewer, is cut at the start of a turn instead: when
-/// the lines above its end do not fit, whole turns are dropped from the top and the marker and a
-/// blank take their place, so no turn is drawn without its mark. Such a window that does not fit
-/// its lines ends on a line of a turn, a working line or a stale note, so it never ends on a blank;
-/// a window whose cut would drop only status lines draws its last lines instead. A window whose
-/// only turn is taller than the window itself opens on two blank rows, because nothing stands
-/// above that turn's own start. The scroll stops where the first line reaches the top of the
-/// window, and a transcript that fits its window whole does not scroll at all.
+/// A window at rest taller than three rows fills every row the same way, so hidden text never sits
+/// behind blank rows: the earlier marker on its first row, the blank under it, then the last
+/// `rows - 2` display lines of the transcript cut by line, a turn starting above the window exactly
+/// as a scrolled window draws it. The marker counts the display lines above the first drawn line
+/// and the messages whose facts line stands wholly above it. A transcript that fits its window
+/// draws whole with no marker. While an open question card stands on the shown page the window at
+/// rest keeps the card's own cut instead, so the card still draws from its head.
+///
+/// A window of three rows or fewer keeps the path it always had, so its few rows stay with the
+/// conversation rather than with markers: it ends on a line of the conversation or a status line
+/// rather than on a blank, and a scrolled one draws the jump marker under its lines. The scroll
+/// stops where the first line reaches the top of the window, and a transcript that fits its window
+/// whole does not scroll at all.
 pub fn chat_window(state: &State, width: usize, rows: usize) -> Vec<ChatLine> {
     let lines = chat_lines(state, width);
     let len = lines.len();
@@ -1147,7 +1198,7 @@ pub fn chat_window(state: &State, width: usize, rows: usize) -> Vec<ChatLine> {
         return if scroll > 0 {
             scrolled_window(&lines, rows, scroll)
         } else {
-            rest_lines(&lines, rows)
+            rest_lines(&lines, rows, page_holds_card(state))
         };
     }
     // A window of three rows or fewer keeps the whole-turn cut and the scroll step it always had,
@@ -1202,9 +1253,10 @@ pub fn chat_max_scroll(state: &State) -> usize {
 /// keys and the wheel that move it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ChatScroll {
-    /// The display lines under the window at rest. They are the ones the marker under a turn too
-    /// tall for the window names, and the whole-transcript viewer owns them, so the scroll never
-    /// comes to rest among them.
+    /// The display lines under the window at rest. Under the line cut none stand under the window,
+    /// which always draws the transcript's end; under the card's own cut they are the lines the
+    /// marker under an entry too tall for the window names, and the whole-transcript viewer owns
+    /// them, so the scroll never comes to rest among them.
     pub base: usize,
     /// The scroll one line up from the window at rest makes.
     pub line: usize,
@@ -1216,20 +1268,19 @@ pub struct ChatScroll {
 
 /// The transcript window's scroll steps at the state's size.
 ///
-/// The scroll counts display lines up from the transcript's last line, while the window at rest
-/// stops short of that end under a turn too tall for it. The steps therefore count from the line
-/// that window really ends on, and a page keeps one line of the text in view, so the line the
-/// window drew before the key is the last one it draws after: no line of the conversation is a
-/// page away from the ones drawn.
+/// The scroll counts display lines up from the transcript's last line. Under the line cut the
+/// window at rest ends on that line; under the card's own cut it can stop short of it, and the
+/// steps then count from the line that window really ends on. A page keeps one line of the text in
+/// view, so the line the window drew before the key is the last one it draws after: no line of the
+/// conversation is a page away from the ones drawn.
 pub fn chat_scroll(state: &State) -> ChatScroll {
     let rows = chat_window_rows(state);
     let lines = chat_lines(state, chat_width(state));
     let len = lines.len();
-    let rest = rest_window(&lines, rows);
+    let rest = rest_window(&lines, rows, page_holds_card(state));
     let most = scroll_limit(rows, len);
     let base = len.saturating_sub(rest.end);
-    // A window of three rows or fewer takes no notice of a line its whole-turn cut leaves, so it
-    // keeps the page it always had.
+    // A window of three rows or fewer keeps the page it always had.
     let page = if rows > 3 {
         chat_scrolled_room(rows).0.saturating_sub(1).max(1)
     } else {

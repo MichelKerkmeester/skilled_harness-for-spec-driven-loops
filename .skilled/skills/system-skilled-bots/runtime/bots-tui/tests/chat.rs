@@ -445,7 +445,7 @@ fn vr_09_newest_turn_meets_the_input_at_every_size() {
 }
 
 /// A conversation of turns at four different heights, so a desktop window that cannot hold it
-/// drops whole turns and its last cut lands short of the rows it has to draw in.
+/// cuts the transcript by line and a turn starts above the window.
 fn turns_of_different_heights() -> Transcript {
     let messages = vec![
         message(Role::Human, "what changed on main since yesterday?", "ada"),
@@ -474,11 +474,10 @@ fn turns_of_different_heights() -> Transcript {
     }
 }
 
-/// A desktop window that cannot hold the whole conversation ends on the newest turn, not on a blank
-/// row: the rows its last whole-turn cut left over stand above its lines. A window scrolled up
-/// spends its last row on the marker that jumps back down, and a conversation that fits whole
-/// keeps its empty rows under its lines. The turns here stand at four heights, so the cut lands
-/// short of the rows the window has and a case that read the last turn drawn would miss the air.
+/// A desktop window that cannot hold the whole conversation ends on the newest line, not on a blank
+/// row: it fills every row it has, cutting the transcript by line under its earlier marker. A window
+/// scrolled up spends its last row on the marker that jumps back down, and a conversation that fits
+/// whole keeps its empty rows under its lines.
 #[test]
 fn vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row() {
     let mut state = chat_state_at(100, 30, turns_of_different_heights());
@@ -1806,8 +1805,8 @@ fn earlier_count(window: &[ChatLine]) -> usize {
 /// run of blank rows. The count above the window falls only as a message really leaves it, and the
 /// last notch reaches the first message's first line.
 ///
-/// The first notch is exempt from the one-line step alone: it is where the jump marker's rows
-/// appear, and the window at rest keeps the rows its whole-turn cut gives it.
+/// The window at rest stands outside the walk: unlike a notch it draws no jump marker, so the
+/// one-line step is read between the notches, from the second one on.
 #[test]
 fn tx_26_every_wheel_notch_moves_the_transcript_one_line() {
     let mut state = chat_state_at(100, 30, turns_at_four_heights());
@@ -1906,9 +1905,10 @@ fn run_at(all: &[ChatLine], rows: &[ChatLine]) -> usize {
 /// The transcript lines a window at rest draws, as a range of `chat_lines`, with the marker rows
 /// above them and the marker row under a turn too tall for the window left out.
 ///
-/// A window at rest opens either on its earlier marker and the blank under it, on the two blanks of
-/// a first turn taller than the window, or on a line of the conversation itself. It never opens on
-/// a blank of the conversation, since the transcript opens on a line of its first message.
+/// A window at rest opens on its earlier marker and the blank under it when the transcript runs
+/// past its rows, on the two blanks a first turn taller than the window draws under the card's own
+/// cut, or on a line of the conversation itself when the transcript fits. Under the line cut the
+/// first drawn line is whatever the cut lands on, a blank between turns included.
 fn rest_run(all: &[ChatLine], window: &[ChatLine]) -> std::ops::Range<usize> {
     let head = match window {
         [ChatLine::Earlier(..), ChatLine::Blank, ..]
@@ -1943,9 +1943,10 @@ fn assert_no_line_undrawn(all: &[ChatLine], frames: &[std::ops::Range<usize>], w
 /// the window drew before the key, so the reader walks the transcript a window at a time and never
 /// steps over a line.
 ///
-/// The page from the window at rest ends on the line that window opened on, since the window at
-/// rest keeps the rows its whole-turn cut leaves rather than filling every row it has. The last
-/// page stops at the top of the transcript and draws the lines left over.
+/// The page from the window at rest ends on the line that window opened on, and the walk back down
+/// stops at the window at rest, which draws the transcript's last lines under its earlier marker
+/// rather than a notch's rows. The last page stops at the top of the transcript and draws the lines
+/// left over.
 #[test]
 fn tx_26_page_up_and_down_leave_no_line_undrawn() {
     let mut state = chat_at_rest(100, 30, turns_at_four_heights());
@@ -2039,10 +2040,10 @@ fn tx_26_page_up_and_down_leave_no_line_undrawn() {
     assert_no_line_undrawn(&all, &down, "page down");
 }
 
-/// One Up on a reply taller than the window stays on the lines in view. The window at rest shows
-/// that reply from its start and names the lines under it, so the first Up opens the scrolled
-/// window over the same lines rather than on the ones the marker said were hidden, and one Down
-/// draws the window at rest again.
+/// One Up on a reply taller than the window stays on the lines in view. The window at rest draws
+/// the transcript's last lines, so the reply starts above it under the earlier marker that counts
+/// the hidden lines; the first Up opens the scrolled window one line up from the at-rest one, and
+/// one Down draws the window at rest again.
 #[test]
 fn tx_26_the_first_up_on_a_tall_reply_stays_on_the_lines_in_view() {
     let mut reply = String::from("# Handoff notes\n");
@@ -2066,22 +2067,26 @@ fn tx_26_the_first_up_on_a_tall_reply_stays_on_the_lines_in_view() {
     let all = bots_tui::layout::chat::chat_lines(&state, width);
     let before = bots_tui::layout::chat::chat_window(&state, width, rows);
     let rest = rest_run(&all, &before);
-    assert!(
-        matches!(before.last(), Some(ChatLine::Below(_))),
-        "the window at rest ends on the marker under a tall turn: {before:?}"
+    assert_eq!(
+        before.last(),
+        all.last(),
+        "the window at rest stops short of the transcript's end: {before:?}"
     );
-    assert!(rest.end < all.len(), "the reply hides lines below it");
-    let base = all.len() - rest.end;
+    assert_eq!(
+        rest.end,
+        all.len(),
+        "the window at rest leaves lines of the reply under it: {rest:?} of {all:?}"
+    );
     let drawn = draw_frame(&state, 80, 24).join("\n");
     assert!(
-        drawn.contains("more lines") && drawn.contains("Ctrl+O"),
-        "the window at rest names the lines under it:\n{drawn}"
+        drawn.contains("lines above") && drawn.contains("PgUp"),
+        "the window at rest names the lines hidden above it:\n{drawn}"
     );
 
     update(&mut state, Msg::Key(Key::Up));
     assert_eq!(
         state.chat_view.scroll_from_bottom,
-        base + 1,
+        bots_tui::layout::chat::chat_scroll(&state).line,
         "one Up from rest opens the scrolled window over the at-rest one"
     );
     let window = bots_tui::layout::chat::chat_window(&state, width, rows);
@@ -2089,14 +2094,14 @@ fn tx_26_the_first_up_on_a_tall_reply_stays_on_the_lines_in_view() {
     let at = run_at(&all, &lines);
     let frame = at..at + lines.len();
     assert!(
-        frame.start == rest.start || frame.start + 1 == rest.start,
+        frame.start == rest.start || frame.start == rest.start + 1,
         "one Up throws the window from the line {} to the line {}: {frame:?} of {rest:?}",
         rest.start,
         frame.start
     );
     assert!(
-        frame.end <= rest.end,
-        "one Up draws the lines the window at rest left under it: {frame:?} of {rest:?}"
+        frame.end + 1 == rest.end,
+        "one Up does not move the text up exactly one line: {frame:?} of {rest:?}"
     );
 
     update(&mut state, Msg::Key(Key::Down));
@@ -2152,8 +2157,8 @@ fn searched_line(state: &State) -> usize {
 }
 
 /// The line a search jump stands on is one of the lines the window draws, wherever in the
-/// transcript it lies, including among the lines a reply taller than the window leaves under it.
-/// `Down` and `Up` take the scroll off the searched line as they take it off any other line.
+/// transcript it lies, including inside a reply taller than the window. `Down` and `Up` take the
+/// scroll off the searched line one line at a time, as they take it off any other line.
 #[test]
 fn tx_26_a_search_hit_under_a_tall_reply_is_drawn() {
     let state = searched_tall_reply("line 38");
@@ -2204,19 +2209,28 @@ fn tx_26_a_search_hit_under_a_tall_reply_is_drawn() {
         drawn.join("\n")
     );
 
+    // Down and Up step the scroll off the searched line one line at a time, as they do from any
+    // other scrolled position: the window at rest draws the transcript's end, so no lines stand
+    // under it for a Down to skip over.
     let mut state = searched_tall_reply("line 38");
+    let jumped = state.chat_view.scroll_from_bottom;
+    assert!(
+        jumped > 1,
+        "the jump stands only {jumped} lines up from rest"
+    );
     update(&mut state, Msg::Key(Key::Down));
     assert_eq!(
-        state.chat_view.scroll_from_bottom, 0,
-        "one Down from a searched line goes back to rest"
+        state.chat_view.scroll_from_bottom,
+        jumped - 1,
+        "one Down from a searched line does not move one line toward rest"
     );
 
     let mut state = searched_tall_reply("line 38");
     update(&mut state, Msg::Key(Key::Up));
     assert_eq!(
         state.chat_view.scroll_from_bottom,
-        bots_tui::layout::chat::chat_scroll(&state).line,
-        "one Up from a searched line opens the scrolled window over the at-rest one"
+        jumped + 1,
+        "one Up from a searched line does not move one line up"
     );
 }
 
@@ -2287,8 +2301,9 @@ fn tx_26_a_scrolled_window_never_counts_zero_earlier_messages() {
     assert!(top.contains("PgUp"), "scroll {cut} draws {top:?}");
 }
 
-/// A window at rest whose only turn is taller than the window draws that turn from its start, so
-/// nothing is above it and its first row is a blank rather than a count of zero.
+/// A window at rest whose only turn is taller than the window draws the transcript's last lines,
+/// so the turn starts above it and the earlier marker names the hidden lines rather than counting
+/// zero earlier messages.
 #[test]
 fn tx_26_a_window_at_rest_with_one_tall_turn_never_counts_zero_earlier() {
     let lines: Vec<String> = (1..=24)
@@ -2308,10 +2323,26 @@ fn tx_26_a_window_at_rest_with_one_tall_turn_never_counts_zero_earlier() {
     let width = bots_tui::layout::chat::chat_width(&state);
     let window = bots_tui::layout::chat::chat_window(&state, width, rows);
     let all = bots_tui::layout::chat::chat_lines(&state, width);
-    assert_eq!(window[0], ChatLine::Blank, "the window opens on {window:?}");
     assert!(
-        window.contains(&all[0]),
-        "the turn is not drawn from its start: {window:?}"
+        all.len() > rows,
+        "the transcript holds {} lines in {rows} rows",
+        all.len()
+    );
+    let hidden = all.len() - (rows - 2);
+    assert_eq!(window.len(), rows, "the window pads its rows: {window:?}");
+    assert_eq!(
+        window[0],
+        ChatLine::EarlierLines(hidden),
+        "the window opens on {window:?}"
+    );
+    assert_eq!(
+        &window[2..],
+        &all[hidden..],
+        "the window does not draw the transcript's last lines: {window:?}"
+    );
+    assert!(
+        !window.contains(&all[0]),
+        "the turn is drawn from its start though it starts above the window: {window:?}"
     );
     let drawn = draw_frame(&state, 100, 30);
     assert!(
@@ -2321,7 +2352,75 @@ fn tx_26_a_window_at_rest_with_one_tall_turn_never_counts_zero_earlier() {
     );
     let look = Look::new(&SHEET, Tier::C256, false, false);
     let top = words(&body_lines(&state, &look)[0]);
-    assert!(top.trim().is_empty(), "the first row draws {top:?}");
+    assert!(
+        top.contains("above") && top.contains("PgUp"),
+        "the first row draws {top:?}"
+    );
+}
+
+/// A transcript longer than its window fills every row at rest: sixty display lines in a
+/// twenty-row window draw the earlier marker, its blank, then the last eighteen lines cut by
+/// line, so no padding blank stands between the marker's blank and the first transcript line.
+#[test]
+fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
+    // Nineteen one-line replies and a last reply of two lines: 21 text lines, 20 facts lines and
+    // the 19 blanks between the turns make 60 display lines.
+    let mut messages: Vec<Message> = (1..=19)
+        .map(|at| {
+            let mut one = message(Role::Bot, &format!("reply number {at}"), "bot");
+            one.id = format!("m-{at}");
+            one
+        })
+        .collect();
+    let mut last = message(Role::Bot, "reply number 20\nand one more line", "bot");
+    last.id = "m-20".to_string();
+    messages.push(last);
+    let transcript = Transcript {
+        version: 1,
+        conversation_id: support::HELLO.to_string(),
+        messages,
+    };
+    let state = chat_at_rest(120, 28, transcript);
+    let rows = bots_tui::layout::chat::chat_window_rows(&state);
+    let width = bots_tui::layout::chat::chat_width(&state);
+    let all = bots_tui::layout::chat::chat_lines(&state, width);
+    assert_eq!(rows, 20, "the window holds {rows} rows at 120x28");
+    assert_eq!(
+        all.len(),
+        60,
+        "the transcript holds {} display lines",
+        all.len()
+    );
+    let window = bots_tui::layout::chat::chat_window(&state, width, rows);
+    // The window fills every row: the earlier marker, its blank, then the transcript's last
+    // rows - 2 display lines.
+    assert_eq!(window.len(), rows, "the window pads its rows: {window:?}");
+    let hidden = all.len() - (rows - 2);
+    assert_eq!(
+        window[1],
+        ChatLine::Blank,
+        "the marker's blank is not the second row: {window:?}"
+    );
+    assert_eq!(
+        &window[2..],
+        &all[hidden..],
+        "a padding row stands before the first transcript line: {window:?}"
+    );
+    assert!(
+        !matches!(window[2], ChatLine::Blank),
+        "the row after the marker's blank is padding, not a transcript line: {window:?}"
+    );
+    // The marker counts the hidden display lines and the messages whose facts line stands wholly
+    // above the first drawn line.
+    let above = all[..hidden]
+        .iter()
+        .filter(|line| matches!(line, ChatLine::Meta(_)))
+        .count();
+    assert_eq!(
+        window[0],
+        ChatLine::Earlier(above, hidden),
+        "the marker miscounts the {hidden} hidden lines: {window:?}"
+    );
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -3349,8 +3448,9 @@ fn tx_18_a_turn_taller_than_the_pane_is_read_whole_in_the_viewer() {
     assert_eq!(seen.len(), 61, "{seen:?}");
 }
 
-/// A reply taller than the pane at 80x24 shows from its start and says on its last row that more of
-/// it is below, with the key that reads it whole, and the marker's row is one the reply gave up.
+/// A reply taller than the pane starts above the window at rest: the earlier marker counts the
+/// hidden lines and every row the window has draws a line of the conversation, so no blank row
+/// stands where earlier text is hidden.
 #[test]
 fn a_reply_taller_than_the_pane_says_more_is_below() {
     let text: Vec<String> = (1..=40).map(|at| format!("tall line {at:02}")).collect();
@@ -3359,23 +3459,41 @@ fn a_reply_taller_than_the_pane_says_more_is_below() {
         .messages
         .push(message(Role::Bot, &text.join("\n"), "bot"));
     let state = chat_at_rest(80, 24, transcript);
-    let rows = frame_and_cursor(&state, 80, 24).0;
-    let text = rows.join("\n");
-    assert!(text.contains("tall line 01"), "{text}");
-    let marker = rows
-        .iter()
-        .position(|row| row.contains("more lines") && row.contains("Ctrl+O"))
-        .unwrap_or_else(|| panic!("no more-below marker: {text}"));
-    let last_shown = rows
-        .iter()
-        .rposition(|row| row.contains("tall line "))
-        .unwrap_or_else(|| panic!("no reply line: {text}"));
-    assert_eq!(marker, last_shown + 1, "{text}");
-    // The marker counts the lines it hides.
-    let shown = rows.iter().filter(|row| row.contains("tall line ")).count();
+    let width = bots_tui::layout::chat::chat_width(&state);
+    let rows = bots_tui::layout::chat::chat_window_rows(&state);
+    let all = bots_tui::layout::chat::chat_lines(&state, width);
     assert!(
-        rows[marker].contains(&format!("{} more lines", 40 - shown)),
-        "{text}"
+        all.len() > rows,
+        "the transcript holds {} lines in {rows} rows",
+        all.len()
+    );
+    let window = bots_tui::layout::chat::chat_window(&state, width, rows);
+    let hidden = all.len() - (rows - 2);
+    // The window fills every row: the earlier marker, its blank, then the transcript's last lines.
+    assert_eq!(window.len(), rows, "the window pads its rows: {window:?}");
+    assert_eq!(window[1], ChatLine::Blank);
+    assert_eq!(
+        &window[2..],
+        &all[hidden..],
+        "the window does not draw the transcript's last lines: {window:?}"
+    );
+    // The marker counts the hidden lines and the messages whose facts line stands wholly above.
+    let above = all[..hidden]
+        .iter()
+        .filter(|line| matches!(line, ChatLine::Meta(_)))
+        .count();
+    assert_eq!(
+        window[0],
+        ChatLine::Earlier(above, hidden),
+        "the marker miscounts the hidden lines: {window:?}"
+    );
+    // The drawn frame shows the reply's end under the marker, not its start.
+    let drawn = frame_and_cursor(&state, 80, 24).0.join("\n");
+    assert!(!drawn.contains("tall line 01"), "{drawn}");
+    assert!(drawn.contains("tall line 40"), "{drawn}");
+    assert!(
+        drawn.contains(&format!("{hidden} lines above")),
+        "the marker does not count the {hidden} hidden lines:\n{drawn}"
     );
 }
 
