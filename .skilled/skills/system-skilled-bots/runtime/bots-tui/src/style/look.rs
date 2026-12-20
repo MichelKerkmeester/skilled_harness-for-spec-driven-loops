@@ -280,7 +280,9 @@ pub struct Roles {
     pub footer_mode_flat: Role,
     /// The footer's primary key, the first key the mode draws, in bold primary ink.
     pub footer_key_primary: Role,
-    /// The footer's other keys and every key's label, in secondary ink.
+    /// Regular weight keeps the other keys distinct from the first action.
+    pub footer_key_plain: Role,
+    /// Secondary ink keeps labels quieter than their keys.
     pub footer_key_secondary: Role,
     /// The title of a pane.
     pub pane_title: Role,

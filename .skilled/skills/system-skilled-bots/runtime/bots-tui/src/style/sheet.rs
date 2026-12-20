@@ -87,9 +87,9 @@ pub const SHEET: Sheet = Sheet {
         footer_mode: role(Text).bold().on(Band),
         footer_mode_review: role(Text).bold().on(QuestionBand),
         footer_mode_flat: role(Text).bold().reversed(),
-        // The mode's first key leads in bold primary ink, and every other key and label stays in
-        // the secondary ink, so the eye meets the key that acts first.
+        // Text ink separates keys from labels. Bold singles out the first action.
         footer_key_primary: role(Text).bold(),
+        footer_key_plain: role(Text),
         footer_key_secondary: role(Dim),
         pane_title: role(Dim),
         divider: role(Rule).dim16(),
@@ -324,7 +324,7 @@ mod tests {
     }
 
     /// Every role line of the sheet with its name, so a sweep cannot miss one.
-    fn every_role() -> [(&'static str, Role); 62] {
+    fn every_role() -> [(&'static str, Role); 63] {
         let Roles {
             app_title,
             flag_failed,
@@ -337,6 +337,7 @@ mod tests {
             footer_mode_review,
             footer_mode_flat,
             footer_key_primary,
+            footer_key_plain,
             footer_key_secondary,
             pane_title,
             divider,
@@ -401,6 +402,7 @@ mod tests {
             ("footer_mode_review", footer_mode_review),
             ("footer_mode_flat", footer_mode_flat),
             ("footer_key_primary", footer_key_primary),
+            ("footer_key_plain", footer_key_plain),
             ("footer_key_secondary", footer_key_secondary),
             ("pane_title", pane_title),
             ("divider", divider),

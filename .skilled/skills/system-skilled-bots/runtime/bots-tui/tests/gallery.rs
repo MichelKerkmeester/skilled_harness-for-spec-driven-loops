@@ -341,7 +341,7 @@ fn every_ink() -> [Line<Colour, Inks>; 22] {
 }
 
 /// Every role line of the sheet, destructured so a role the sheet gains fails to compile here.
-fn every_role() -> [Line<Role, Roles>; 59] {
+fn every_role() -> [Line<Role, Roles>; 60] {
     let Roles {
         app_title,
         flag_failed,
@@ -356,6 +356,7 @@ fn every_role() -> [Line<Role, Roles>; 59] {
         footer_mode_review,
         footer_mode_flat,
         footer_key_primary,
+        footer_key_plain,
         footer_key_secondary,
         pane_title,
         divider,
@@ -413,7 +414,7 @@ fn every_role() -> [Line<Role, Roles>; 59] {
         panel_dash: _,
         working_verb,
     } = SHEET.roles;
-    let lines: [Line<Role, Roles>; 59] = [
+    let lines: [Line<Role, Roles>; 60] = [
         ("app_title", app_title, |roles| &mut roles.app_title),
         ("flag_failed", flag_failed, |roles| &mut roles.flag_failed),
         ("flag_stale", flag_stale, |roles| &mut roles.flag_stale),
@@ -433,6 +434,9 @@ fn every_role() -> [Line<Role, Roles>; 59] {
         }),
         ("footer_key_primary", footer_key_primary, |roles| {
             &mut roles.footer_key_primary
+        }),
+        ("footer_key_plain", footer_key_plain, |roles| {
+            &mut roles.footer_key_plain
         }),
         ("footer_key_secondary", footer_key_secondary, |roles| {
             &mut roles.footer_key_secondary

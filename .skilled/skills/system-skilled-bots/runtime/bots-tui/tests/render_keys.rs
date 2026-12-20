@@ -640,9 +640,7 @@ fn chat_footer_draws_the_three_lines() {
     }
 }
 
-/// The status bar opens on its mode chip and leads with the mode's first key in bold primary
-/// ink, while every other key and every label stays in the one secondary ink, so the eye meets
-/// the key that acts first and no label reads heavier than its neighbour.
+/// Text ink makes every shortcut stand out from its label. Only the first key leads in bold.
 #[test]
 fn vr_05_footer_leads_with_its_chip_and_bold_first_key() {
     let mut state = State { ..shell(80, 24) };
@@ -657,10 +655,13 @@ fn vr_05_footer_leads_with_its_chip_and_bold_first_key() {
         look.role(|roles| roles.footer_mode_flat)
     };
     let primary = look.role(|roles| roles.footer_key_primary);
+    let plain = look.role(|roles| roles.footer_key_plain);
     let secondary = look.role(|roles| roles.footer_key_secondary);
     // The primary ink is the page's own text and the secondary ink its one quiet grey.
     let colors = Theme::new(&Options::default()).colors();
     assert_eq!(primary.fg, Some(colors.text), "the first key's ink");
+    assert_eq!(plain.fg, Some(colors.text), "the other keys' ink");
+    assert!(!plain.add_modifier.contains(Modifier::BOLD), "{plain:?}");
     assert_eq!(secondary.fg, Some(colors.dim), "the label ink");
     assert!(primary.add_modifier.contains(Modifier::BOLD), "{primary:?}");
     assert!(
@@ -716,6 +717,7 @@ fn vr_05_footer_leads_with_its_chip_and_bold_first_key() {
         for x in at..at + u16::try_from(label.len()).expect("a width") {
             let (want, part) = match (index == 0, x < at + split) {
                 (true, true) => (primary, "first key"),
+                (false, true) => (plain, "later key"),
                 _ => (secondary, "label"),
             };
             check(x, want, &format!("{label} {part}"));

@@ -82,10 +82,14 @@ style 22:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 23:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 23:10-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 23:15-19 fg=Indexed(145) bg=Reset mod=NONE
-style 23:24-31 fg=Indexed(145) bg=Reset mod=NONE
-style 23:36-44 fg=Indexed(145) bg=Reset mod=NONE
-style 23:49-58 fg=Indexed(145) bg=Reset mod=NONE
-style 23:63-68 fg=Indexed(145) bg=Reset mod=NONE
+style 23:24-26 fg=Indexed(255) bg=Reset mod=NONE
+style 23:27-31 fg=Indexed(145) bg=Reset mod=NONE
+style 23:36-37 fg=Indexed(255) bg=Reset mod=NONE
+style 23:38-44 fg=Indexed(145) bg=Reset mod=NONE
+style 23:49-49 fg=Indexed(255) bg=Reset mod=NONE
+style 23:50-58 fg=Indexed(145) bg=Reset mod=NONE
+style 23:63-63 fg=Indexed(255) bg=Reset mod=NONE
+style 23:64-68 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: the page 120x40 c256
  BOTS    Alt+N Next question   2 need you
@@ -202,10 +206,14 @@ style 38:0-119 fg=Indexed(238) bg=Reset mod=NONE
 style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 39:10-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 39:15-19 fg=Indexed(145) bg=Reset mod=NONE
-style 39:24-31 fg=Indexed(145) bg=Reset mod=NONE
-style 39:36-44 fg=Indexed(145) bg=Reset mod=NONE
-style 39:49-58 fg=Indexed(145) bg=Reset mod=NONE
-style 39:63-68 fg=Indexed(145) bg=Reset mod=NONE
+style 39:24-26 fg=Indexed(255) bg=Reset mod=NONE
+style 39:27-31 fg=Indexed(145) bg=Reset mod=NONE
+style 39:36-37 fg=Indexed(255) bg=Reset mod=NONE
+style 39:38-44 fg=Indexed(145) bg=Reset mod=NONE
+style 39:49-49 fg=Indexed(255) bg=Reset mod=NONE
+style 39:50-58 fg=Indexed(145) bg=Reset mod=NONE
+style 39:63-63 fg=Indexed(255) bg=Reset mod=NONE
+style 39:64-68 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: the page 140x40 c256
  BOTS    Alt+N Next question   2 need you
@@ -322,10 +330,14 @@ style 38:0-139 fg=Indexed(238) bg=Reset mod=NONE
 style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 39:10-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 39:15-19 fg=Indexed(145) bg=Reset mod=NONE
-style 39:24-31 fg=Indexed(145) bg=Reset mod=NONE
-style 39:36-44 fg=Indexed(145) bg=Reset mod=NONE
-style 39:49-58 fg=Indexed(145) bg=Reset mod=NONE
-style 39:63-68 fg=Indexed(145) bg=Reset mod=NONE
+style 39:24-26 fg=Indexed(255) bg=Reset mod=NONE
+style 39:27-31 fg=Indexed(145) bg=Reset mod=NONE
+style 39:36-37 fg=Indexed(255) bg=Reset mod=NONE
+style 39:38-44 fg=Indexed(145) bg=Reset mod=NONE
+style 39:49-49 fg=Indexed(255) bg=Reset mod=NONE
+style 39:50-58 fg=Indexed(145) bg=Reset mod=NONE
+style 39:63-63 fg=Indexed(255) bg=Reset mod=NONE
+style 39:64-68 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: the page 46x36 c256
  BOTS    Alt+N Next question   2 need you
@@ -404,8 +416,10 @@ style 34:0-45 fg=Indexed(238) bg=Reset mod=NONE
 style 35:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 35:10-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 35:15-19 fg=Indexed(145) bg=Reset mod=NONE
-style 35:24-31 fg=Indexed(145) bg=Reset mod=NONE
-style 35:36-44 fg=Indexed(145) bg=Reset mod=NONE
+style 35:24-26 fg=Indexed(255) bg=Reset mod=NONE
+style 35:27-31 fg=Indexed(145) bg=Reset mod=NONE
+style 35:36-37 fg=Indexed(255) bg=Reset mod=NONE
+style 35:38-44 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: the page 92x12 c256
  BOTS    Alt+N Next question   2 need you
@@ -459,10 +473,14 @@ style 10:0-91 fg=Indexed(238) bg=Reset mod=NONE
 style 11:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 11:10-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 11:15-19 fg=Indexed(145) bg=Reset mod=NONE
-style 11:24-31 fg=Indexed(145) bg=Reset mod=NONE
-style 11:36-44 fg=Indexed(145) bg=Reset mod=NONE
-style 11:49-58 fg=Indexed(145) bg=Reset mod=NONE
-style 11:63-68 fg=Indexed(145) bg=Reset mod=NONE
+style 11:24-26 fg=Indexed(255) bg=Reset mod=NONE
+style 11:27-31 fg=Indexed(145) bg=Reset mod=NONE
+style 11:36-37 fg=Indexed(255) bg=Reset mod=NONE
+style 11:38-44 fg=Indexed(145) bg=Reset mod=NONE
+style 11:49-49 fg=Indexed(255) bg=Reset mod=NONE
+style 11:50-58 fg=Indexed(145) bg=Reset mod=NONE
+style 11:63-63 fg=Indexed(255) bg=Reset mod=NONE
+style 11:64-68 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: the page 24x8 c256
  BOTS    2 need you
@@ -565,10 +583,14 @@ style 22:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 23:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 23:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 23:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:49-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:63-68 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:24-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:27-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:36-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:38-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:49-49 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:50-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:63-63 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:64-68 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: the page 120x40 rgb
  BOTS    Alt+N Next question   2 need you
@@ -685,10 +707,14 @@ style 38:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 39:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 39:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:49-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:63-68 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:24-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:27-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:36-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:38-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:49-49 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:50-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:63-63 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:64-68 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: the page 140x40 rgb
  BOTS    Alt+N Next question   2 need you
@@ -805,10 +831,14 @@ style 38:0-139 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 39:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 39:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:49-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:63-68 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:24-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:27-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:36-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:38-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:49-49 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:50-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:63-63 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:64-68 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: the page 46x36 rgb
  BOTS    Alt+N Next question   2 need you
@@ -887,8 +917,10 @@ style 34:0-45 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 35:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 35:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 35:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 35:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 35:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 35:24-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 35:27-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 35:36-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 35:38-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: the page 92x12 rgb
  BOTS    Alt+N Next question   2 need you
@@ -942,10 +974,14 @@ style 10:0-91 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 11:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 11:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 11:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:49-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:63-68 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:24-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 11:27-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:36-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 11:38-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:49-49 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 11:50-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:63-63 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 11:64-68 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: the page 24x8 rgb
  BOTS    2 need you
@@ -1072,10 +1108,14 @@ style 22:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 23:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 23:10-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 23:15-19 fg=Indexed(145) bg=Reset mod=NONE
-style 23:24-31 fg=Indexed(145) bg=Reset mod=NONE
-style 23:36-44 fg=Indexed(145) bg=Reset mod=NONE
-style 23:49-60 fg=Indexed(145) bg=Reset mod=NONE
-style 23:65-74 fg=Indexed(145) bg=Reset mod=NONE
+style 23:24-26 fg=Indexed(255) bg=Reset mod=NONE
+style 23:27-31 fg=Indexed(145) bg=Reset mod=NONE
+style 23:36-37 fg=Indexed(255) bg=Reset mod=NONE
+style 23:38-44 fg=Indexed(145) bg=Reset mod=NONE
+style 23:49-54 fg=Indexed(255) bg=Reset mod=NONE
+style 23:55-60 fg=Indexed(145) bg=Reset mod=NONE
+style 23:65-65 fg=Indexed(255) bg=Reset mod=NONE
+style 23:66-74 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: chat 120x40 c256
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
@@ -1215,10 +1255,14 @@ style 38:0-119 fg=Indexed(238) bg=Reset mod=NONE
 style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 39:10-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 39:15-19 fg=Indexed(145) bg=Reset mod=NONE
-style 39:24-31 fg=Indexed(145) bg=Reset mod=NONE
-style 39:36-44 fg=Indexed(145) bg=Reset mod=NONE
-style 39:49-60 fg=Indexed(145) bg=Reset mod=NONE
-style 39:65-74 fg=Indexed(145) bg=Reset mod=NONE
+style 39:24-26 fg=Indexed(255) bg=Reset mod=NONE
+style 39:27-31 fg=Indexed(145) bg=Reset mod=NONE
+style 39:36-37 fg=Indexed(255) bg=Reset mod=NONE
+style 39:38-44 fg=Indexed(145) bg=Reset mod=NONE
+style 39:49-54 fg=Indexed(255) bg=Reset mod=NONE
+style 39:55-60 fg=Indexed(145) bg=Reset mod=NONE
+style 39:65-65 fg=Indexed(255) bg=Reset mod=NONE
+style 39:66-74 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: chat 140x40 c256
  BOTS    Alt+N Next question   2 need you                                                                                Updated 0s ago
@@ -1358,10 +1402,14 @@ style 38:0-139 fg=Indexed(238) bg=Reset mod=NONE
 style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 39:10-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 39:15-19 fg=Indexed(145) bg=Reset mod=NONE
-style 39:24-31 fg=Indexed(145) bg=Reset mod=NONE
-style 39:36-44 fg=Indexed(145) bg=Reset mod=NONE
-style 39:49-60 fg=Indexed(145) bg=Reset mod=NONE
-style 39:65-74 fg=Indexed(145) bg=Reset mod=NONE
+style 39:24-26 fg=Indexed(255) bg=Reset mod=NONE
+style 39:27-31 fg=Indexed(145) bg=Reset mod=NONE
+style 39:36-37 fg=Indexed(255) bg=Reset mod=NONE
+style 39:38-44 fg=Indexed(145) bg=Reset mod=NONE
+style 39:49-54 fg=Indexed(255) bg=Reset mod=NONE
+style 39:55-60 fg=Indexed(145) bg=Reset mod=NONE
+style 39:65-65 fg=Indexed(255) bg=Reset mod=NONE
+style 39:66-74 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: chat 46x36 c256
  BOTS    2 need you        Updated 0s ago
@@ -1447,8 +1495,10 @@ style 34:0-45 fg=Indexed(238) bg=Reset mod=NONE
 style 35:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 35:10-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 35:15-19 fg=Indexed(145) bg=Reset mod=NONE
-style 35:24-31 fg=Indexed(145) bg=Reset mod=NONE
-style 35:36-44 fg=Indexed(145) bg=Reset mod=NONE
+style 35:24-26 fg=Indexed(255) bg=Reset mod=NONE
+style 35:27-31 fg=Indexed(145) bg=Reset mod=NONE
+style 35:36-37 fg=Indexed(255) bg=Reset mod=NONE
+style 35:38-44 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: chat 92x12 c256
  BOTS    Alt+N Next question   2 need you                                Updated 0s ago
@@ -1514,10 +1564,14 @@ style 10:0-91 fg=Indexed(238) bg=Reset mod=NONE
 style 11:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 11:10-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 11:15-19 fg=Indexed(145) bg=Reset mod=NONE
-style 11:24-31 fg=Indexed(145) bg=Reset mod=NONE
-style 11:36-44 fg=Indexed(145) bg=Reset mod=NONE
-style 11:49-60 fg=Indexed(145) bg=Reset mod=NONE
-style 11:65-74 fg=Indexed(145) bg=Reset mod=NONE
+style 11:24-26 fg=Indexed(255) bg=Reset mod=NONE
+style 11:27-31 fg=Indexed(145) bg=Reset mod=NONE
+style 11:36-37 fg=Indexed(255) bg=Reset mod=NONE
+style 11:38-44 fg=Indexed(145) bg=Reset mod=NONE
+style 11:49-54 fg=Indexed(255) bg=Reset mod=NONE
+style 11:55-60 fg=Indexed(145) bg=Reset mod=NONE
+style 11:65-65 fg=Indexed(255) bg=Reset mod=NONE
+style 11:66-74 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: chat 24x8 c256
  BOTS Updated 0s ago
@@ -1652,10 +1706,14 @@ style 22:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 23:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 23:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 23:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:49-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:65-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:24-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:27-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:36-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:38-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:49-54 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:55-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:65-65 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:66-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: chat 120x40 rgb
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
@@ -1795,10 +1853,14 @@ style 38:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 39:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 39:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:49-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:65-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:24-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:27-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:36-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:38-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:49-54 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:55-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:65-65 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:66-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: chat 140x40 rgb
  BOTS    Alt+N Next question   2 need you                                                                                Updated 0s ago
@@ -1938,10 +2000,14 @@ style 38:0-139 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 39:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 39:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:49-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:65-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:24-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:27-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:36-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:38-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:49-54 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:55-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:65-65 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:66-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: chat 46x36 rgb
  BOTS    2 need you        Updated 0s ago
@@ -2027,8 +2093,10 @@ style 34:0-45 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 35:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 35:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 35:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 35:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 35:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 35:24-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 35:27-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 35:36-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 35:38-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: chat 92x12 rgb
  BOTS    Alt+N Next question   2 need you                                Updated 0s ago
@@ -2094,10 +2162,14 @@ style 10:0-91 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 11:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 11:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 11:15-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:24-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:36-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:49-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 11:65-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:24-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 11:27-31 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:36-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 11:38-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:49-54 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 11:55-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:65-65 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 11:66-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: chat 24x8 rgb
  BOTS Updated 0s ago
@@ -2233,9 +2305,12 @@ style 22:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 23:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 23:10-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 23:15-28 fg=Indexed(145) bg=Reset mod=NONE
-style 23:33-47 fg=Indexed(145) bg=Reset mod=NONE
-style 23:52-60 fg=Indexed(145) bg=Reset mod=NONE
-style 23:65-72 fg=Indexed(145) bg=Reset mod=NONE
+style 23:33-38 fg=Indexed(255) bg=Reset mod=NONE
+style 23:39-47 fg=Indexed(145) bg=Reset mod=NONE
+style 23:52-54 fg=Indexed(255) bg=Reset mod=NONE
+style 23:55-60 fg=Indexed(145) bg=Reset mod=NONE
+style 23:65-67 fg=Indexed(255) bg=Reset mod=NONE
+style 23:68-72 fg=Indexed(145) bg=Reset mod=NONE
 cursor 42,21
 
 === tiers: chat composing 120x40 c256
@@ -2377,10 +2452,14 @@ style 38:0-119 fg=Indexed(238) bg=Reset mod=NONE
 style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 39:10-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 39:15-28 fg=Indexed(145) bg=Reset mod=NONE
-style 39:33-47 fg=Indexed(145) bg=Reset mod=NONE
-style 39:52-60 fg=Indexed(145) bg=Reset mod=NONE
-style 39:65-72 fg=Indexed(145) bg=Reset mod=NONE
-style 39:77-95 fg=Indexed(145) bg=Reset mod=NONE
+style 39:33-38 fg=Indexed(255) bg=Reset mod=NONE
+style 39:39-47 fg=Indexed(145) bg=Reset mod=NONE
+style 39:52-54 fg=Indexed(255) bg=Reset mod=NONE
+style 39:55-60 fg=Indexed(145) bg=Reset mod=NONE
+style 39:65-67 fg=Indexed(255) bg=Reset mod=NONE
+style 39:68-72 fg=Indexed(145) bg=Reset mod=NONE
+style 39:77-81 fg=Indexed(255) bg=Reset mod=NONE
+style 39:82-95 fg=Indexed(145) bg=Reset mod=NONE
 cursor 53,37
 
 === tiers: chat composing 80x24 rgb
@@ -2491,9 +2570,12 @@ style 22:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 23:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 23:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 23:15-28 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:33-47 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:52-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:65-72 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:33-38 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:39-47 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:52-54 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:55-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:65-67 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:68-72 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 cursor 42,21
 
 === tiers: chat composing 120x40 rgb
@@ -2635,10 +2717,14 @@ style 38:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 39:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 39:15-28 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:33-47 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:52-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:65-72 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:77-95 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:33-38 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:39-47 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:52-54 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:55-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:65-67 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:68-72 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:77-81 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:82-95 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 cursor 53,37
 
 === tiers: answer panel 80x24 c256
@@ -2714,10 +2800,14 @@ style 22:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 23:0-7 fg=Indexed(255) bg=Indexed(236) mod=BOLD
 style 23:11-15 fg=Indexed(255) bg=Reset mod=BOLD
 style 23:16-19 fg=Indexed(145) bg=Reset mod=NONE
-style 23:24-30 fg=Indexed(145) bg=Reset mod=NONE
-style 23:35-42 fg=Indexed(145) bg=Reset mod=NONE
-style 23:47-52 fg=Indexed(145) bg=Reset mod=NONE
-style 23:57-64 fg=Indexed(145) bg=Reset mod=NONE
+style 23:24-25 fg=Indexed(255) bg=Reset mod=NONE
+style 23:26-30 fg=Indexed(145) bg=Reset mod=NONE
+style 23:35-37 fg=Indexed(255) bg=Reset mod=NONE
+style 23:38-42 fg=Indexed(145) bg=Reset mod=NONE
+style 23:47-47 fg=Indexed(255) bg=Reset mod=NONE
+style 23:48-52 fg=Indexed(145) bg=Reset mod=NONE
+style 23:57-59 fg=Indexed(255) bg=Reset mod=NONE
+style 23:60-64 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: answer panel 120x40 c256
  BOTS
@@ -2808,10 +2898,14 @@ style 38:0-119 fg=Indexed(238) bg=Reset mod=NONE
 style 39:0-7 fg=Indexed(255) bg=Indexed(236) mod=BOLD
 style 39:11-15 fg=Indexed(255) bg=Reset mod=BOLD
 style 39:16-19 fg=Indexed(145) bg=Reset mod=NONE
-style 39:24-30 fg=Indexed(145) bg=Reset mod=NONE
-style 39:35-42 fg=Indexed(145) bg=Reset mod=NONE
-style 39:47-52 fg=Indexed(145) bg=Reset mod=NONE
-style 39:57-64 fg=Indexed(145) bg=Reset mod=NONE
+style 39:24-25 fg=Indexed(255) bg=Reset mod=NONE
+style 39:26-30 fg=Indexed(145) bg=Reset mod=NONE
+style 39:35-37 fg=Indexed(255) bg=Reset mod=NONE
+style 39:38-42 fg=Indexed(145) bg=Reset mod=NONE
+style 39:47-47 fg=Indexed(255) bg=Reset mod=NONE
+style 39:48-52 fg=Indexed(145) bg=Reset mod=NONE
+style 39:57-59 fg=Indexed(255) bg=Reset mod=NONE
+style 39:60-64 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: answer panel 80x24 rgb
  BOTS
@@ -2886,10 +2980,14 @@ style 22:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 23:0-7 fg=Rgb(240, 240, 240) bg=Rgb(58, 42, 36) mod=BOLD
 style 23:11-15 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 23:16-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:24-30 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:35-42 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:47-52 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:57-64 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:24-25 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:26-30 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:35-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:38-42 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:47-47 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:48-52 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:57-59 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:60-64 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: answer panel 120x40 rgb
  BOTS
@@ -2980,10 +3078,14 @@ style 38:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 39:0-7 fg=Rgb(240, 240, 240) bg=Rgb(58, 42, 36) mod=BOLD
 style 39:11-15 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 39:16-19 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:24-30 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:35-42 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:47-52 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:57-64 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:24-25 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:26-30 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:35-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:38-42 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:47-47 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:48-52 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:57-59 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:60-64 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: command menu 80x24 c256
  BOTS
@@ -3076,9 +3178,12 @@ style 22:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 23:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 23:10-11 fg=Indexed(255) bg=Reset mod=BOLD
 style 23:12-18 fg=Indexed(145) bg=Reset mod=NONE
-style 23:23-36 fg=Indexed(145) bg=Reset mod=NONE
-style 23:41-51 fg=Indexed(145) bg=Reset mod=NONE
-style 23:56-67 fg=Indexed(145) bg=Reset mod=NONE
+style 23:23-26 fg=Indexed(255) bg=Reset mod=NONE
+style 23:27-36 fg=Indexed(145) bg=Reset mod=NONE
+style 23:41-44 fg=Indexed(255) bg=Reset mod=NONE
+style 23:45-51 fg=Indexed(145) bg=Reset mod=NONE
+style 23:56-60 fg=Indexed(255) bg=Reset mod=NONE
+style 23:61-67 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: command menu 120x40 c256
  BOTS
@@ -3190,10 +3295,14 @@ style 38:0-119 fg=Indexed(238) bg=Reset mod=NONE
 style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 39:10-11 fg=Indexed(255) bg=Reset mod=BOLD
 style 39:12-18 fg=Indexed(145) bg=Reset mod=NONE
-style 39:23-36 fg=Indexed(145) bg=Reset mod=NONE
-style 39:41-51 fg=Indexed(145) bg=Reset mod=NONE
-style 39:56-67 fg=Indexed(145) bg=Reset mod=NONE
-style 39:72-80 fg=Indexed(145) bg=Reset mod=NONE
+style 39:23-26 fg=Indexed(255) bg=Reset mod=NONE
+style 39:27-36 fg=Indexed(145) bg=Reset mod=NONE
+style 39:41-44 fg=Indexed(255) bg=Reset mod=NONE
+style 39:45-51 fg=Indexed(145) bg=Reset mod=NONE
+style 39:56-60 fg=Indexed(255) bg=Reset mod=NONE
+style 39:61-67 fg=Indexed(145) bg=Reset mod=NONE
+style 39:72-74 fg=Indexed(255) bg=Reset mod=NONE
+style 39:75-80 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: command menu 80x24 rgb
  BOTS
@@ -3286,9 +3395,12 @@ style 22:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 23:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 23:10-11 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 23:12-18 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:23-36 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:41-51 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:56-67 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:23-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:27-36 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:41-44 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:45-51 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:56-60 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:61-67 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: command menu 120x40 rgb
  BOTS
@@ -3400,10 +3512,14 @@ style 38:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 39:10-11 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 39:12-18 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:23-36 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:41-51 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:56-67 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:72-80 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:23-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:27-36 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:41-44 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:45-51 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:56-60 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:61-67 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:72-74 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:75-80 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: help 80x24 c256
  BOTS
@@ -3481,8 +3597,10 @@ style 22:28-75 fg=Indexed(255) bg=Reset mod=NONE
 style 23:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 23:10-11 fg=Indexed(255) bg=Reset mod=BOLD
 style 23:12-18 fg=Indexed(145) bg=Reset mod=NONE
-style 23:23-33 fg=Indexed(145) bg=Reset mod=NONE
-style 23:38-48 fg=Indexed(145) bg=Reset mod=NONE
+style 23:23-27 fg=Indexed(255) bg=Reset mod=NONE
+style 23:28-33 fg=Indexed(145) bg=Reset mod=NONE
+style 23:38-43 fg=Indexed(255) bg=Reset mod=NONE
+style 23:44-48 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: help 120x40 c256
  BOTS
@@ -3606,8 +3724,10 @@ style 38:39-80 fg=Indexed(255) bg=Reset mod=NONE
 style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 39:10-11 fg=Indexed(255) bg=Reset mod=BOLD
 style 39:12-18 fg=Indexed(145) bg=Reset mod=NONE
-style 39:23-33 fg=Indexed(145) bg=Reset mod=NONE
-style 39:38-48 fg=Indexed(145) bg=Reset mod=NONE
+style 39:23-27 fg=Indexed(255) bg=Reset mod=NONE
+style 39:28-33 fg=Indexed(145) bg=Reset mod=NONE
+style 39:38-43 fg=Indexed(255) bg=Reset mod=NONE
+style 39:44-48 fg=Indexed(145) bg=Reset mod=NONE
 
 === tiers: help 80x24 rgb
  BOTS
@@ -3685,8 +3805,10 @@ style 22:28-75 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 23:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 23:10-11 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 23:12-18 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:23-33 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:38-48 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:23-27 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:28-33 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:38-43 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:44-48 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: help 120x40 rgb
  BOTS
@@ -3810,8 +3932,10 @@ style 38:39-80 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 39:10-11 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 39:12-18 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:23-33 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:38-48 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:23-27 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:28-33 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:38-43 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:44-48 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
 === tiers: transcript viewer 80x24 c256
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
@@ -4149,9 +4273,12 @@ style 22:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 23:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 23:10-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 23:15-28 fg=Indexed(145) bg=Reset mod=NONE
-style 23:33-47 fg=Indexed(145) bg=Reset mod=NONE
-style 23:52-60 fg=Indexed(145) bg=Reset mod=NONE
-style 23:65-72 fg=Indexed(145) bg=Reset mod=NONE
+style 23:33-38 fg=Indexed(255) bg=Reset mod=NONE
+style 23:39-47 fg=Indexed(145) bg=Reset mod=NONE
+style 23:52-54 fg=Indexed(255) bg=Reset mod=NONE
+style 23:55-60 fg=Indexed(145) bg=Reset mod=NONE
+style 23:65-67 fg=Indexed(255) bg=Reset mod=NONE
+style 23:68-72 fg=Indexed(145) bg=Reset mod=NONE
 cursor 42,21
 
 === tiers: composer 120x40 c256
@@ -4293,10 +4420,14 @@ style 38:0-119 fg=Indexed(238) bg=Reset mod=NONE
 style 39:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 39:10-14 fg=Indexed(255) bg=Reset mod=BOLD
 style 39:15-28 fg=Indexed(145) bg=Reset mod=NONE
-style 39:33-47 fg=Indexed(145) bg=Reset mod=NONE
-style 39:52-60 fg=Indexed(145) bg=Reset mod=NONE
-style 39:65-72 fg=Indexed(145) bg=Reset mod=NONE
-style 39:77-95 fg=Indexed(145) bg=Reset mod=NONE
+style 39:33-38 fg=Indexed(255) bg=Reset mod=NONE
+style 39:39-47 fg=Indexed(145) bg=Reset mod=NONE
+style 39:52-54 fg=Indexed(255) bg=Reset mod=NONE
+style 39:55-60 fg=Indexed(145) bg=Reset mod=NONE
+style 39:65-67 fg=Indexed(255) bg=Reset mod=NONE
+style 39:68-72 fg=Indexed(145) bg=Reset mod=NONE
+style 39:77-81 fg=Indexed(255) bg=Reset mod=NONE
+style 39:82-95 fg=Indexed(145) bg=Reset mod=NONE
 cursor 53,37
 
 === tiers: composer 80x24 rgb
@@ -4407,9 +4538,12 @@ style 22:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 23:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 23:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 23:15-28 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:33-47 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:52-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 23:65-72 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:33-38 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:39-47 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:52-54 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:55-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 23:65-67 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 23:68-72 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 cursor 42,21
 
 === tiers: composer 120x40 rgb
@@ -4551,9 +4685,13 @@ style 38:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 39:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 39:10-14 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 39:15-28 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:33-47 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:52-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:65-72 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 39:77-95 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:33-38 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:39-47 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:52-54 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:55-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:65-67 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:68-72 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 39:77-81 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 39:82-95 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 cursor 53,37
 

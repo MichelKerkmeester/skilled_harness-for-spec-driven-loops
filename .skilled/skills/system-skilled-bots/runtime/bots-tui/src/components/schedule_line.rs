@@ -74,7 +74,7 @@ pub fn schedule_line(
 ) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let label = look.role(|roles| roles.row_meta);
-    let words = look.role(|roles| roles.row);
+    let words = look.role(|roles| roles.footer_key_secondary);
     let left_plain = vec![
         Span::styled("Schedule", label),
         Span::raw("   "),
@@ -94,7 +94,6 @@ pub fn schedule_line(
     let mut keys = flag.clone();
     if let Some(verb) = pause {
         let key = look.role(|roles| roles.footer_key_primary);
-        let words = look.role(|roles| roles.footer_key_secondary);
         if stale {
             keys.push(Span::raw("   "));
         }
@@ -218,7 +217,16 @@ mod tests {
             summary: Some("every day at 03:00".to_string()),
             next_fire_at: Some("2026-11-26T03:00:00.000Z".to_string()),
         };
-        let drawn = text(&schedule_line(&state(), &look, &schedule, true, None, 60));
+        let line = schedule_line(&state(), &look, &schedule, true, None, 60);
+        let drawn = text(&line);
+        for value in ["every day at 03:00", "Tomorrow 03:00"] {
+            let span = line
+                .spans
+                .iter()
+                .find(|span| span.content == value)
+                .expect("a schedule value");
+            assert_eq!(span.style, look.role(|roles| roles.footer_key_secondary));
+        }
         assert!(
             drawn.starts_with("Schedule   every day at 03:00   Next Tomorrow 03:00"),
             "{drawn:?}"
