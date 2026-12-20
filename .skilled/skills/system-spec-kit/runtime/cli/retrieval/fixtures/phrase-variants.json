@@ -1,5 +1,5 @@
 {
-  "manifestHash": "1393e408a0ab928b60db12a0b8aee13e8aa381ac2dccf5795c7dd3d5ff4d7616",
+  "manifestHash": "e9bc828984de9db218344d9a76a0fc6ea9daa1625f70ac57a86ed1b136423132",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -13504,6 +13504,9 @@
     "approve a bot definition": [
       "approve a bot definition"
     ],
+    "approve all from bot": [
+      "approve all from bot"
+    ],
     "approved chain and step cap": [
       "approved chain and step cap"
     ],
@@ -14724,6 +14727,24 @@
     ],
     "ast chunking cocoindex": [
       "ast chunking cocoindex"
+    ],
+    "astra mockup fidelity": [
+      "astra mockup fidelity"
+    ],
+    "astra mockup fidelity acceptance criteria": [
+      "astra mockup fidelity acceptance criteria"
+    ],
+    "astra mockup fidelity goal": [
+      "astra mockup fidelity goal"
+    ],
+    "astra mockup fidelity implementation summary": [
+      "astra mockup fidelity implementation summary"
+    ],
+    "astra mockup fidelity plan": [
+      "astra mockup fidelity plan"
+    ],
+    "astra mockup fidelity tasks": [
+      "astra mockup fidelity tasks"
     ],
     "asymmetric damping anti pattern memory": [
       "asymmetric damping anti-pattern memory"
@@ -17854,6 +17875,24 @@
     "bot template fields": [
       "bot template fields"
     ],
+    "bot wide bypass": [
+      "bot wide bypass"
+    ],
+    "bot wide bypass acceptance criteria": [
+      "bot wide bypass acceptance criteria"
+    ],
+    "bot wide bypass goal": [
+      "bot wide bypass goal"
+    ],
+    "bot wide bypass implementation summary": [
+      "bot wide bypass implementation summary"
+    ],
+    "bot wide bypass plan": [
+      "bot wide bypass plan"
+    ],
+    "bot wide bypass tasks": [
+      "bot wide bypass tasks"
+    ],
     "bot working place": [
       "bot working place"
     ],
@@ -19314,6 +19353,9 @@
     "by angle research": [
       "by angle research"
     ],
+    "bypass grant": [
+      "bypass grant"
+    ],
     "bystander content assertion": [
       "bystander content assertion"
     ],
@@ -20212,6 +20254,9 @@
     ],
     "card router edits": [
       "card router edits"
+    ],
+    "card surface decision card": [
+      "card surface decision card"
     ],
     "card sync guard": [
       "card sync guard"
@@ -77549,6 +77594,12 @@
     "mockup gap followups tasks": [
       "mockup gap followups tasks"
     ],
+    "mockup side by side captures": [
+      "mockup side by side captures"
+    ],
+    "mockup visual fidelity": [
+      "mockup visual fidelity"
+    ],
     "mode": [
       "mode"
     ],
@@ -87597,6 +87648,9 @@
     ],
     "phase 17 architecture map": [
       "phase 17 architecture map"
+    ],
+    "phase 17 bot wide bypass": [
+      "phase 17 bot wide bypass"
     ],
     "phase 17 closure gate": [
       "phase 17 closure gate"
