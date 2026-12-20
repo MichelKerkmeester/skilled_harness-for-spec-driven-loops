@@ -1,5 +1,5 @@
 {
-  "manifestHash": "d00d89723409a739c5d25298d2efb86e7af7b63ef702a9841b67ac23a8a73af2",
+  "manifestHash": "59ddcb66262bc97d91a0d107cbcd475d5775f8448b934f9069546cdab2fd005e",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -31593,6 +31593,9 @@
     "compact wrapper ownership handoff": [
       "compact wrapper ownership handoff"
     ],
+    "compactattokens budget control": [
+      "compactAtTokens budget control"
+    ],
     "compactdirectresult minimalresults parity": [
       "compactdirectresult minimalresults parity"
     ],
@@ -33338,6 +33341,9 @@
     ],
     "context budget assembler": [
       "context budget assembler"
+    ],
+    "context budget executor": [
+      "context budget executor"
     ],
     "context compaction behavior rule": [
       "context compaction behavior rule"
@@ -50804,6 +50810,21 @@
     ],
     "executor config ts deep loop": [
       "executor-config.ts deep-loop"
+    ],
+    "executor context budget": [
+      "executor context budget"
+    ],
+    "executor context budget acceptance criteria": [
+      "executor context budget acceptance criteria"
+    ],
+    "executor context budget implementation summary": [
+      "executor context budget implementation summary"
+    ],
+    "executor context budget plan": [
+      "executor context budget plan"
+    ],
+    "executor context budget tasks": [
+      "executor context budget tasks"
     ],
     "executor delegation": [
       "executor delegation"
@@ -125626,6 +125647,9 @@
     "skipped validation report": [
       "skipped validation report"
     ],
+    "skipprojectcontext budget control": [
+      "skipProjectContext budget control"
+    ],
     "sla evaluator": [
       "sla evaluator"
     ],
@@ -137730,6 +137754,9 @@
     "tooling fixes tasks": [
       "tooling fixes tasks"
     ],
+    "tooloutputbytes budget control": [
+      "toolOutputBytes budget control"
+    ],
     "tools per mcp server": [
       "tools per mcp server"
     ],
@@ -140241,6 +140268,9 @@
     ],
     "upstream rebase spike summary": [
       "upstream rebase spike summary"
+    ],
+    "usage per step": [
+      "usage per step"
     ],
     "use claude code dispatch denied": [
       "use claude code dispatch denied"

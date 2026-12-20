@@ -1,5 +1,5 @@
 {
-  "corpusHash": "20bc261bec7e35f36108aa10761ba75f7cd9ed84a9fc882d416e570e79f4cee3",
+  "corpusHash": "0cb30b3ee542417369e3d4172e10b19cb04021839f4f7c029c4fb754d299db7f",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31206,
+  "includedPathCount": 31211,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -19095,6 +19095,11 @@
     "specs/system-deep-loop/loop-architecture/009-loop-round-cap/plan.md",
     "specs/system-deep-loop/loop-architecture/009-loop-round-cap/spec.md",
     "specs/system-deep-loop/loop-architecture/009-loop-round-cap/tasks.md",
+    "specs/system-deep-loop/loop-architecture/010-executor-context-budget/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/010-executor-context-budget/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/010-executor-context-budget/plan.md",
+    "specs/system-deep-loop/loop-architecture/010-executor-context-budget/spec.md",
+    "specs/system-deep-loop/loop-architecture/010-executor-context-budget/tasks.md",
     "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/001-review-gateway-iteration-record/acceptance-criteria.md",
     "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/001-review-gateway-iteration-record/implementation-summary.md",
     "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/001-review-gateway-iteration-record/plan.md",
@@ -31230,7 +31235,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "d00d89723409a739c5d25298d2efb86e7af7b63ef702a9841b67ac23a8a73af2",
+  "manifestHash": "59ddcb66262bc97d91a0d107cbcd475d5775f8448b934f9069546cdab2fd005e",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -39198,6 +39203,10 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/009-loop-round-cap/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/010-executor-context-budget/scratch",
       "reason": "excluded directory"
     },
     {
