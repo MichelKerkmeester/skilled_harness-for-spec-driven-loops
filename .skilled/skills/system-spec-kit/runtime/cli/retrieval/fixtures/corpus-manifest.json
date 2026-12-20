@@ -1,5 +1,5 @@
 {
-  "corpusHash": "e94f86835598604d43b7932b8d92863a7b48925de2eda0a8cf8c4c1e3cbf1770",
+  "corpusHash": "c06a3c16db3595e4a74e7ec9bf485481cefd9d0931dc3c2f39344bd086b474c9",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31193,
+  "includedPathCount": 31199,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -21258,6 +21258,12 @@
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/017-bot-wide-bypass/plan.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/017-bot-wide-bypass/spec.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/017-bot-wide-bypass/tasks.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/acceptance-criteria.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/goal.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/implementation-summary.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/plan.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/spec.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/tasks.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/goal.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/spec.md",
     "specs/system-skilled-bots/003-openbot-parity-build/contracts/README.md",
@@ -31217,7 +31223,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "e9bc828984de9db218344d9a76a0fc6ea9daa1625f70ac57a86ed1b136423132",
+  "manifestHash": "b5d7b04fbcdf3c360fab81c3d8c0905d27962ba490ee2775728c9493c40ebd01",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -40737,6 +40743,10 @@
     },
     {
       "path": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/017-bot-wide-bypass/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/scratch",
       "reason": "excluded directory"
     },
     {

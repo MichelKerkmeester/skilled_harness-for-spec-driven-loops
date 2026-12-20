@@ -1,5 +1,5 @@
 {
-  "manifestHash": "e9bc828984de9db218344d9a76a0fc6ea9daa1625f70ac57a86ed1b136423132",
+  "manifestHash": "b5d7b04fbcdf3c360fab81c3d8c0905d27962ba490ee2775728c9493c40ebd01",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -37437,6 +37437,9 @@
     "decision capture timeline": [
       "decision capture timeline"
     ],
+    "decision card pinned to bottom": [
+      "decision card pinned to bottom"
+    ],
     "decision carried by": [
       "DECISION_CARRIED_BY"
     ],
@@ -51978,6 +51981,9 @@
     ],
     "factory voyage drift warning": [
       "factory voyage drift warning"
+    ],
+    "faded screenshots": [
+      "faded screenshots"
     ],
     "fail before pass after": [
       "fail before pass after"
@@ -77594,6 +77600,21 @@
     "mockup gap followups tasks": [
       "mockup gap followups tasks"
     ],
+    "mockup pairs fidelity": [
+      "mockup pairs fidelity"
+    ],
+    "mockup pairs fidelity acceptance criteria": [
+      "mockup pairs fidelity acceptance criteria"
+    ],
+    "mockup pairs fidelity implementation summary": [
+      "mockup pairs fidelity implementation summary"
+    ],
+    "mockup pairs fidelity plan": [
+      "mockup pairs fidelity plan"
+    ],
+    "mockup pairs fidelity tasks": [
+      "mockup pairs fidelity tasks"
+    ],
     "mockup side by side captures": [
       "mockup side by side captures"
     ],
@@ -87744,6 +87765,9 @@
     ],
     "phase 18 json entry remove items": [
       "phase 18 json entry remove items"
+    ],
+    "phase 18 mockup pairs fidelity": [
+      "phase 18 mockup pairs fidelity"
     ],
     "phase 18 ollama lane off and daemon liveness": [
       "phase 18 ollama lane off and daemon liveness"
