@@ -1,5 +1,5 @@
 ---
-title: "Goal: Phase 16: astra-mockup-fidelity"
+title: "Goal: Make the bots screen look like the four approved Astra mockups"
 description: "The durable directive this packet executes against and the criteria that decide when it is done."
 trigger_phrases:
   - "astra mockup fidelity goal"
@@ -23,7 +23,7 @@ _memory:
     answered_questions: []
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
-# Goal: Phase 16: astra-mockup-fidelity
+# Goal: Make the bots screen look like the four approved Astra mockups
 
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
 <!-- GOAL_AUTHORING: .skilled/skills/sk-doc/sk-create-goal/SKILL.md -->
@@ -34,7 +34,7 @@ _memory:
 ## 1. DURABLE DIRECTIVE
 <!-- FILL: Write one sentence: what the packet is for, not how. GOOD: Keep only the newest n archives on request. WEAK: Improve the script. -->
 
-**Objective:** [One sentence. What this packet is for. Not how, not progress.]
+**Objective:** A reader who sets the bots screen beside the four approved mockups sees the same surfaces, bands, inks and density in the Claude palette, at the mockup size and in the published captures.
 
 ### Decisions
 
@@ -42,7 +42,8 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | [The decision, stated so a reader can tell whether work honors it] |
+| D1 | "Astra layout, Claude palette": canvas, panel and composer stay `#1F1F1F`; no separate panel, header or footer surfaces are added. |
+| D2 | Astra 6.3 through cli-codex at medium effort builds each change, one brief per change, and the orchestrator runs the full crate gate after each. |
 
 <!-- /ANCHOR:directive -->
 
@@ -53,9 +54,10 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 <!-- FILL: Write one command-checkable criterion per line. GOOD: `--keep 3` leaves 3 archives in `logs/archive` and exits 0. WEAK: The work is done. -->
 
-- [ ] [A check whose answer is an exit code, a count, or a named artifact]
-- [ ] [Another]
-- [ ] [Another]
+- [ ] `bash $G` prints `failed 0` with at least 1241 passed and exits 0.
+- [ ] `014/scratch/verify/retake.sh` prints `0 older than the last crate commit`.
+- [ ] A published pairs page shows each approved mockup beside the real screen at the mockup size.
+- [ ] `validate.sh <016> --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -72,11 +74,13 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| [Item] | [Pending/In Progress/Done] | [Command output, file:line, or artifact] |
+| T001-T003 | Done | Baseline 1241/0; card 64 columns on `#211e1d` (`b733a5f561a`) |
+| T004 | Done | Run detail band, delivery ink, rule ink (`88900ae8f85`), gate 1243/0 |
+| T005-T014 | Pending | - |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| [What diverged from the directive] | [Why, and what was done instead] |
+| None yet | - |
 <!-- /ANCHOR:log -->

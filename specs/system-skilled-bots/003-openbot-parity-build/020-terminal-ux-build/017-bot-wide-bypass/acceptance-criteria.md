@@ -1,5 +1,5 @@
 ---
-title: "Acceptance Criteria: Phase 17: bot-wide-bypass"
+title: "Acceptance Criteria: Approve all from one bot for a few hours"
 description: "The criteria this packet must satisfy before it may be closed, each one met, waived by a decision record, or superseded by one."
 trigger_phrases:
   - "bot wide bypass acceptance criteria"
@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "scaffold/017-bot-wide-bypass"
+    packet_pointer: "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/017-bot-wide-bypass"
     last_updated_at: "2026-12-20T07:31:09Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the acceptance criteria for this packet"
@@ -23,7 +23,7 @@ _memory:
     answered_questions: []
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: acceptance-criteria | v2.4 -->
-# Acceptance Criteria: Phase 17: bot-wide-bypass
+# Acceptance Criteria: Approve all from one bot for a few hours
 
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
 
@@ -37,9 +37,9 @@ _memory:
 ## 1. METADATA
 <!-- FILL: Fill the packet id, the level, the status and the date. GOOD: `004-rotate-logs-keep`. Level 1. Draft. 2026-10-24. WEAK: Packet TBD. -->
 
-**Packet:** [YOUR_VALUE_HERE: PACKET-ID]
-**Level:** [2/3/3+]
-**Status:** [YOUR_VALUE_HERE: Draft/In Progress/Complete]
+**Packet:** `017-bot-wide-bypass`
+**Level:** 2
+**Status:** In Progress
 **Date:** 2026-12-20
 <!-- /ANCHOR:metadata -->
 
@@ -53,7 +53,15 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given [YOUR_VALUE_HERE: context], When [YOUR_VALUE_HERE: action], Then [YOUR_VALUE_HERE: observable outcome] | [YOUR_VALUE_HERE: command, file:line, or artifact that proves it] | Unmet | - | - |
+| AC-001 | REQ-001 | Given a bypass written for 4 hours, When it is read before, at and after its end and when its file is future-dated or 25 hours long, Then only the in-window, well-formed read returns it and history holds issue, replace and revoke lines | Store vitest in `runtime/tests/state-root.vitest.ts` | Unmet | - | - |
+| AC-002 | REQ-002 | Given a live bypass, When option-free `other` and `write` questions park, Then the runner answers both; and When the run tripped a high injection rule, Then it parks | Runner vitest | Unmet | - | - |
+| AC-003 | REQ-003 | Given a live bypass, When a `send` question, `Deploy the build?` or an `[ACTION: merge]` token parks, Then each stays open with its nonce-bound approval | Runner vitest | Unmet | - | - |
+| AC-004 | REQ-004 | Given an open item, When `bots answer <item> approve --scope bypass --expires 4` runs from the terminal, Then the bypass is written and the item answered; and each refusal (chat surface, ungated item, choice question, NO, missing or 25 hours) writes nothing | Answer and CLI vitest | Unmet | - | - |
+| AC-005 | REQ-005 | Given a live bypass, When `bots grants list` and `--json` run and then `bots grants revoke <bot>.bypass`, Then the list shows kind `bypass` and the revoke removes it | CLI vitest | Unmet | - | - |
+| AC-006 | REQ-006 | Given an option-free, non-ungated decision item, When the card draws, Then it offers `Approve all from <bot>` with a 1, 4, 8 or 24 hour choice behind the confirm step | Crate golden and update tests | Unmet | - | - |
+| AC-007 | REQ-007 | Given a live bypass in the grants read, When the panel and bot page draw, Then both show `BYPASS` with its end in the warning ink, and the screen's grants list revokes it | Crate golden and update tests | Unmet | - | - |
+| AC-008 | REQ-008 | Given USER-GUIDE.md, When read, Then it describes the bypass scope, reach, refusals and revoke | `rg -n "scope bypass" USER-GUIDE.md` | Unmet | - | - |
+| AC-009 | REQ-002 | Given the final state, When the runtime vitest and the crate gate run, Then both report no failure with at least their baseline counts | `V` and `bash $G` | Unmet | - | - |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -81,7 +89,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 ## 3. CLOSURE STATEMENT
 <!-- FILL: Write Yes or No and one sentence. Name a criterion by its id only when it blocks closure. Never write a count of criteria or an id range, because every added row makes it wrong. GOOD: No. AC-002 is unmet. WEAK: All eight criteria AC-001 to AC-008 are met. -->
 
-**Closeable:** [YOUR_VALUE_HERE: Yes/No]
+**Closeable:** No
 
-[One sentence: what decides closure now. Name a criterion by id only when it blocks closure.]
+No. The build has not started, so every criterion is still open.
 <!-- /ANCHOR:closure -->

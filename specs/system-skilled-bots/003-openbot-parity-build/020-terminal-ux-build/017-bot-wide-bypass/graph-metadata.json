@@ -13,6 +13,8 @@
     "trigger_phrases": [
       "bot wide bypass",
       "phase 17 bot wide bypass",
+      "approve all from bot",
+      "bypass grant",
       "bot wide bypass plan",
       "bot wide bypass tasks",
       "bot wide bypass acceptance criteria",
@@ -24,24 +26,32 @@
       "wide",
       "bypass",
       "phase",
+      "approve",
+      "grant",
       "plan",
       "tasks",
       "acceptance",
       "criteria",
       "goal",
-      "implementation",
-      "summary",
-      "yourvaluehere"
+      "implementation"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/overlay.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/crate-gate.sh"
     ],
     "entities": [
       {
@@ -81,13 +91,61 @@
         "source": "derived"
       },
       {
+        "name": "state-root.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+        "source": "derived"
+      },
+      {
+        "name": "answer.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "overlay.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/overlay.rs",
+        "source": "derived"
+      },
+      {
+        "name": "bot_page.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
+        "name": "crate-gate.sh",
+        "kind": "script",
+        "path": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/crate-gate.sh",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Status Draft",
+        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -129,69 +187,21 @@
         "source": "derived"
       },
       {
-        "name": "Clean Architecture",
+        "name": "Overview The",
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
       },
       {
-        "name": "Key Components",
+        "name": "Pattern The",
         "kind": "proper_noun",
         "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Watch Set",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
         "source": "derived"
       }
     ],
-    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "causal_summary": "A standing grant names one bot and one action kind (`grantIdFor` in `runtime/lib/state-root.ts`), and the kind `other` is refused outright (`grant-kind-too-wide`)",
     "created_at": "2026-12-20T07:31:08Z",
-    "last_save_at": "2026-12-20T07:31:09.638Z",
+    "last_save_at": "2026-12-20T07:58:16.794Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,13 +212,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:bd719afe8b312db933068d92f85cb91a45f9138f61cd2aea9aa6ef8a474274f1",
+    "source_fingerprint": "sha256:7394d13e29ac0442bc02d293d7931b622dddd59b9b16f7f43da0fd195b826803",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3aac02d6cf1f5f51c29caa73bb29ae08365b6339417dd6ae76956828a5d6bc64",
-      "plan.md": "c8c230212698d076a182205307c7170d6447d6c0b297651568d4757f6b96f040",
-      "tasks.md": "6622f86202b6204b694e642c7460c772cc50dc9830fc138c9ba5b6c9552720aa",
-      "implementation-summary.md": "28c34a641e59854bb112eea282c84b7c11391c0435f80caec8ab464942c0c873"
+      "spec.md": "b8cfea90be369c490263c12f37f6c256e439ee0d7b43697067b42a048288aa62",
+      "plan.md": "495b70715771c5e3b5d38b5b7806da7994e3e5ae9f3967b342f8dd99c9e45c2c",
+      "tasks.md": "27a5843d7db095fb969ad5da297823ff7e43afa8356d275ced46783f50103b1f",
+      "implementation-summary.md": "2765d7543fafab3df9eb4090638f8fbbcd8b7f8406d5aaa4ddd9344239bc556d"
     },
     "last_active_child_id": null,
     "last_active_at": null

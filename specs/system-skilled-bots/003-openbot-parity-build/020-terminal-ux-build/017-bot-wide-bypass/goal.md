@@ -1,5 +1,5 @@
 ---
-title: "Goal: Phase 17: bot-wide-bypass"
+title: "Goal: Approve all from one bot for a few hours"
 description: "The durable directive this packet executes against and the criteria that decide when it is done."
 trigger_phrases:
   - "bot wide bypass goal"
@@ -23,7 +23,7 @@ _memory:
     answered_questions: []
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
-# Goal: Phase 17: bot-wide-bypass
+# Goal: Approve all from one bot for a few hours
 
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
 <!-- GOAL_AUTHORING: .skilled/skills/sk-doc/sk-create-goal/SKILL.md -->
@@ -34,7 +34,7 @@ _memory:
 ## 1. DURABLE DIRECTIVE
 <!-- FILL: Write one sentence: what the packet is for, not how. GOOD: Keep only the newest n archives on request. WEAK: Improve the script. -->
 
-**Objective:** [One sentence. What this packet is for. Not how, not progress.]
+**Objective:** One answer lets a trusted bot run unasked for up to 24 hours on everything but the four ungated kinds, shown on the screen while live and revocable like any grant.
 
 ### Decisions
 
@@ -42,7 +42,8 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | [The decision, stated so a reader can tell whether work honors it] |
+| D1 | "Bot-wide bypass (Recommended)": one grant per bot, a length choice up to 24 hours, revocable from the grants list, built in runtime, CLI and screen, with a BYPASS mark while live. |
+| D2 | "All but the four risky kinds (Recommended)": covers every kind including `other`; `send`, `merge`, `deploy` and `credentials` keep their nonce-bound approval. |
 
 <!-- /ANCHOR:directive -->
 
@@ -53,9 +54,10 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 <!-- FILL: Write one command-checkable criterion per line. GOOD: `--keep 3` leaves 3 archives in `logs/archive` and exits 0. WEAK: The work is done. -->
 
-- [ ] [A check whose answer is an exit code, a count, or a named artifact]
-- [ ] [Another]
-- [ ] [Another]
+- [ ] The runtime vitest reports no failed test with at least its baseline count.
+- [ ] `bash $G` prints `failed 0` and exits 0.
+- [ ] `rg -n "scope bypass" .skilled/skills/system-skilled-bots/USER-GUIDE.md` prints rows.
+- [ ] `validate.sh <017> --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -72,11 +74,12 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| [Item] | [Pending/In Progress/Done] | [Command output, file:line, or artifact] |
+| Spec docs | Done | spec, plan, tasks and AC written |
+| T001-T009 | Pending | - |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| [What diverged from the directive] | [Why, and what was done instead] |
+| None yet | - |
 <!-- /ANCHOR:log -->
