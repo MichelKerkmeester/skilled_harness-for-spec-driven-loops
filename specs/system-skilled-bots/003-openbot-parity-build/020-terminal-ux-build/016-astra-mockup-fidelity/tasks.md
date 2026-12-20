@@ -58,9 +58,9 @@ Every command runs from the worktree root. `C` is `.skilled/skills/system-skille
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T012 Run the crate gate from the final code state. Verify: `bash $G` prints `failed 0` with at least the baseline count and exits 0.
-- [ ] T013 Retake every published picture. Verify: `014/scratch/verify/retake.sh` prints `0 older than the last crate commit`.
-- [ ] T014 Show the operator the side-by-side pairs at the mockup size. Verify: the pairs page is published and linked.
+- [x] T012 Run the crate gate from the final code state. Verify: `bash $G` prints `failed 0` with at least the baseline count and exits 0. Evidence: Crate gate from the final code state `passed 1251 failed 0 test_rc=0`, exit 0, against baseline 1241. A later commit touched only DESIGN.md in the crate, and `design_md` passed 4 of 4. [VERIFIED_AT:c8e2ce98cae]
+- [x] T013 Retake every published picture. Verify: `014/scratch/verify/retake.sh` prints `0 older than the last crate commit`. Evidence: Both sets retaken from the final commit, desktop 129 and phone 16, each exit 0. `retake.sh` prints `0 older than the last crate commit` and exits 0. [VERIFIED_AT:ef7adeef131]
+- [x] T014 Show the operator the side-by-side pairs at the mockup size. Verify: the pairs page is published and linked. Evidence: Pairs page shown at https://claude.ai/artifact/CwJD8ruVXB1mbvSbjmnddR with the three open gaps listed. [VERIFIED_AT:ef7adeef131]
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -68,10 +68,10 @@ Every command runs from the worktree root. `C` is `.skilled/skills/system-skille
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed: the operator has the side-by-side pairs
-- [ ] Every row of `acceptance-criteria.md` is Met
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed: the operator has the side-by-side pairs
+- [x] Every row of `acceptance-criteria.md` is Met
 <!-- /ANCHOR:completion -->
 
 ---
@@ -115,10 +115,10 @@ A blocked task is marked `[B]` with the reason beside it, and after three failed
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `cargo fmt --check` and clippy with `-D warnings` exit 0 (inside `$G`)
-- [ ] CHK-011 [P0] No test target prints a failed test
-- [ ] CHK-012 [P1] The fill sweep stays green with the new surfaces
-- [ ] CHK-013 [P1] No code comment names a spec path, packet number or task id
+- [x] CHK-010 [P0] `cargo fmt --check` and clippy with `-D warnings` exit 0 (inside `$G`) [EVIDENCE: the crate gate runs fmt and clippy with -D warnings and exits 0]
+- [x] CHK-011 [P0] No test target prints a failed test [EVIDENCE: crate gate `passed 1251 failed 0`]
+- [x] CHK-012 [P1] The fill sweep stays green with the new surfaces [EVIDENCE: the fill sweep runs inside the crate gate, which printed failed 0]
+- [x] CHK-013 [P1] No code comment names a spec path, packet number or task id [EVIDENCE: the pre-commit comment hygiene gate passed on every commit]
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -126,10 +126,10 @@ A blocked task is marked `[B]` with the reason beside it, and after three failed
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met
-- [ ] CHK-021 [P0] Manual testing complete: side-by-side pairs read
-- [ ] CHK-022 [P1] Edge cases tested: a 200-column card, a bot with no conversation
-- [ ] CHK-023 [P1] Error scenarios validated: N/A, no error path changed
+- [x] CHK-020 [P0] All acceptance criteria met [EVIDENCE: every row of acceptance-criteria.md is Met]
+- [x] CHK-021 [P0] Manual testing complete: side-by-side pairs read [EVIDENCE: the operator has the pairs page at https://claude.ai/artifact/CwJD8ruVXB1mbvSbjmnddR]
+- [x] CHK-022 [P1] Edge cases tested: a 200-column card, a bot with no conversation [EVIDENCE: `card_surface_stops_at_the_frame_and_respects_the_colour_tier` draws a 200-column card that stops at column 63, and capture 122 shows digest with no conversation drawn under the schedule line (a picture, not a test)]
+- [x] CHK-023 [P1] Error scenarios validated: N/A, no error path changed [EVIDENCE: N/A, no error path changed]
 <!-- /ANCHOR:testing -->
 
 ---
@@ -137,13 +137,13 @@ A blocked task is marked `[B]` with the reason beside it, and after three failed
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
 
-- [ ] CHK-FIX-001 [P0] Each measured gap maps to a requirement (spec Measured Behavior to REQ-001 to REQ-009).
-- [ ] CHK-FIX-002 [P0] Same-class producers: every surface-painting component checked against the picture page.
-- [ ] CHK-FIX-003 [P0] Consumer inventory: goldens, gallery and sweep re-read.
-- [ ] CHK-FIX-004 [P0] N/A: no security, path, parser or redaction change.
-- [ ] CHK-FIX-005 [P1] Matrix axes: truecolor, 256, 16 colours, mono, ASCII.
-- [ ] CHK-FIX-006 [P1] N/A: no change reads process-wide state.
-- [ ] CHK-FIX-007 [P1] Evidence pinned to commits.
+- [x] CHK-FIX-001 [P0] Each measured gap maps to a requirement (spec Measured Behavior to REQ-001 to REQ-009). [EVIDENCE: each Measured Behavior row maps to REQ-001 to REQ-009]
+- [x] CHK-FIX-002 [P0] Same-class producers: every surface-painting component checked against the picture page. [EVIDENCE: the card, run detail, bot page, group heading, footer and schedule line were each checked against the picture page]
+- [x] CHK-FIX-003 [P0] Consumer inventory: goldens, gallery and sweep re-read. [EVIDENCE: goldens, gallery and fill sweep re-read and green in the crate gate]
+- [x] CHK-FIX-004 [P0] N/A: no security, path, parser or redaction change. [EVIDENCE: N/A, no security, path, parser or redaction change]
+- [x] CHK-FIX-005 [P1] Matrix axes: truecolor, 256, 16 colours, mono, ASCII. [EVIDENCE: the card surface test covers truecolor, 256, 16 colours, mono and ASCII; the tiers golden is green]
+- [x] CHK-FIX-006 [P1] N/A: no change reads process-wide state. [EVIDENCE: N/A, no change reads process-wide state]
+- [x] CHK-FIX-007 [P1] Evidence pinned to commits. [EVIDENCE: each AC row names the commit its evidence was observed at]
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -151,9 +151,9 @@ A blocked task is marked `[B]` with the reason beside it, and after three failed
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No hardcoded secrets: drawing and fixture data only
-- [ ] CHK-031 [P0] Input validation: N/A, no new input
-- [ ] CHK-032 [P1] N/A: no auth surface
+- [x] CHK-030 [P0] No hardcoded secrets: drawing and fixture data only [EVIDENCE: drawing and fixture data only]
+- [x] CHK-031 [P0] Input validation: N/A, no new input [EVIDENCE: N/A, no new input]
+- [x] CHK-032 [P1] N/A: no auth surface [EVIDENCE: N/A, no auth surface]
 <!-- /ANCHOR:security -->
 
 ---
@@ -161,9 +161,9 @@ A blocked task is marked `[B]` with the reason beside it, and after three failed
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Spec, plan and tasks name the same nine requirements
-- [ ] CHK-041 [P1] `DESIGN.md` describes the card width and surfaces
-- [ ] CHK-042 [P2] `terminal-screen.md` index lists the 100-column shots
+- [x] CHK-040 [P1] Spec, plan and tasks name the same nine requirements [EVIDENCE: spec, plan and tasks name REQ-001 to REQ-009]
+- [x] CHK-041 [P1] `DESIGN.md` describes the card width and surfaces [EVIDENCE: DESIGN.md names the `#211e1d` card surface, the `#221a1a` error surface and the 64-column card cap]
+- [x] CHK-042 [P2] `terminal-screen.md` index lists the 100-column shots [EVIDENCE: index.md lists shots 130 to 133 at 100 columns]
 <!-- /ANCHOR:docs -->
 
 ---
@@ -171,8 +171,8 @@ A blocked task is marked `[B]` with the reason beside it, and after three failed
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temp files in the session scratchpad only
-- [ ] CHK-051 [P1] `scratch/` holds only the briefs and reports
+- [x] CHK-050 [P1] Temp files in the session scratchpad only [EVIDENCE: temp output stayed in the session scratchpad and the capture temp roots]
+- [x] CHK-051 [P1] `scratch/` holds only the briefs and reports [EVIDENCE: `scratch/` holds only briefs and reports]
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -182,9 +182,9 @@ A blocked task is marked `[B]` with the reason beside it, and after three failed
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 12 | 2/12 |
-| P1 Items | 14 | 1/14 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 12 | 12/12 |
+| P1 Items | 14 | 14/14 |
+| P2 Items | 1 | 1/1 |
 
 **Verification Date**: 2026-12-20
 <!-- /ANCHOR:summary -->

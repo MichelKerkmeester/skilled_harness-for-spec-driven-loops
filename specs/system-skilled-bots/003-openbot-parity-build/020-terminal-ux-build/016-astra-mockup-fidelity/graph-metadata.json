@@ -36,7 +36,7 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -152,12 +152,6 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -177,6 +171,12 @@
       },
       {
         "name": "Claude Code",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -202,7 +202,7 @@
     ],
     "causal_summary": "The 013 build checked the mockups only as 100-column text frames, so colours, surfaces, band extents and widths were never compared with the approved pictures",
     "created_at": "2026-12-20T07:31:07Z",
-    "last_save_at": "2026-12-20T10:55:12.008Z",
+    "last_save_at": "2026-12-20T12:14:36.191Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,13 +213,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4a54063f280cd316fce7d65de1cb6fb58f9427bacfcd5007f250cb9a453e0e5c",
+    "source_fingerprint": "sha256:4c52b8adf34025d14feaac771232f2b42bf8c0e26ae953aaa8b10cb2e43ea45f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9d0089ea418ae3590574bd0c192d4c1c212475311ae1083215ba06ca73ae889e",
+      "spec.md": "da8b051437a71daf74da97423507ce5289501449ba0031322121c2a029942441",
       "plan.md": "48fcad311d1bcc8de813d4cc525d6698981a9b21ea746520b08c48f4172411c1",
-      "tasks.md": "880193107dfed8f6b579efc8ed733cc3308c9af1de4a6869f977c53a0be08a40",
-      "implementation-summary.md": "62066164c20d4a5bb72d057a4ef7f0c9d8d7d5ec3ea8e9892352ae72cd69e113"
+      "tasks.md": "6b1ffd84743da3778dba54cde0a913ccca208ebfbfddb4b50a0be2992d5628c0",
+      "implementation-summary.md": "2cc91deef44550cb93e33cfbf477dbe6954e97107569543bf7deb2383f04b7bb"
     },
     "last_active_child_id": null,
     "last_active_at": null
