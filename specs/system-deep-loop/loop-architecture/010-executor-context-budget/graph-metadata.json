@@ -52,13 +52,13 @@
       ".skilled/skills/system-deep-loop/runtime/tests/unit/context-budget.vitest.ts",
       ".skilled/skills/system-deep-loop/runtime/tests/unit/usage-per-step.vitest.ts",
       ".skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs",
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
+      ".skilled/commands/deep/assets/deep-research.yaml",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/dispatch-iteration.vitest.ts",
       ".skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl",
       ".skilled/skills/system-deep-loop/deep-review/assets/prompt-pack-iteration.md.tmpl",
-      ".skilled/skills/system-deep-loop/deep-research/SKILL.md",
-      ".skilled/skills/system-deep-loop/deep-review/SKILL.md",
-      ".skilled/agents/deep-research.md",
-      ".claude/agents/deep-research.md",
-      ".skilled/agents/deep-review.md"
+      ".skilled/skills/system-deep-loop/deep-research/SKILL.md"
     ],
     "entities": [
       {
@@ -140,6 +140,30 @@
         "source": "derived"
       },
       {
+        "name": "dispatch-iteration.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "executor-audit.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/deep/assets/deep-research.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch-iteration.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/dispatch-iteration.vitest.ts",
+        "source": "derived"
+      },
+      {
         "name": "prompt-pack-iteration.md.tmpl",
         "kind": "file",
         "path": ".skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl",
@@ -149,18 +173,6 @@
         "name": "SKILL.md",
         "kind": "doc",
         "path": ".skilled/skills/system-deep-loop/deep-research/SKILL.md",
-        "source": "derived"
-      },
-      {
-        "name": "deep-research.md",
-        "kind": "doc",
-        "path": ".skilled/agents/deep-research.md",
-        "source": "derived"
-      },
-      {
-        "name": "deep-review.md",
-        "kind": "doc",
-        "path": ".skilled/agents/deep-review.md",
         "source": "derived"
       },
       {
@@ -192,23 +204,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Purpose Cut",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Every executor the system-deep-loop runtime dispatches runs with its own default context handling, and the iteration briefs tell it to read files and state logs completely",
     "created_at": "2026-12-20T18:08:58Z",
-    "last_save_at": "2026-12-20T18:40:38.938Z",
+    "last_save_at": "2026-12-20T19:39:58.578Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,13 +218,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:dc0d41d9069b9193e6a3ae5f84c179e153763154eb12cb3603291d04a7816ad7",
+    "source_fingerprint": "sha256:69d5adbb3d5bb87b438203d95d0894edad7c6a1d2a90b2197f766f9ebf363b7c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fee60776d8c6b73990e57600775702767017bcda102e33d9518e0a4009ea1507",
-      "plan.md": "14f4f358472cb56dad51ff39edc05b9625341cc13a275c8e39b898306a460cbb",
-      "tasks.md": "cf9261a87a9dc16353249a097a7491aa83d7a4aef24fb1bafd133b823f865fa8",
-      "implementation-summary.md": "41d2783f0eddf9f72357d292028e33fd85cd7c609239e929c275321c7c9d67c5"
+      "spec.md": "1d9aa3278219d91db9542ff5f560df77309805eb8a1327ccb4a1aab3683438ee",
+      "plan.md": "b1a61d9a70a056250e5c66c85b80b4e411d92f4e2d16468b3aa3ca3288e5f344",
+      "tasks.md": "4a7ca3306744b77dc19a76f44816b303df415e4961f5cb76e5658ecee309784e",
+      "implementation-summary.md": "5a3c37bc32f9cc4385bbec209696bf1bcfbde1d97fde42391d138ff5a0664776"
     },
     "last_active_child_id": null,
     "last_active_at": null

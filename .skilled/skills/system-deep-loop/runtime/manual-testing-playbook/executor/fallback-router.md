@@ -1,7 +1,7 @@
 ---
 title: "DLR-003 -- Fallback router"
 description: "Manual validation scenario for Fallback router in the runtime/ skill."
-version: 1.4.4.0
+version: 1.4.5.0
 ---
 
 # DLR-003 -- Fallback router
@@ -48,9 +48,10 @@ This feature is a shared runtime primitive. If it drifts, both deep-review and d
 2. Inspect `tests/unit/fallback-router.vitest.ts` for the primary regression coverage.
 3. Run or inspect the matching test assertions for this feature.
 4. Run `npx vitest run tests/unit/quota-pool-registry.vitest.ts tests/unit/quota-account-state.vitest.ts tests/unit/quota-failover-run.vitest.ts` from `runtime/` and confirm it exits 0.
-5. Optional live check, only on a machine with two OpenCode Go accounts in `~/.local/share/opencode-pools/`: write a scratch pools file that lists the spent account first, then run `DEEP_LOOP_QUOTA_POOLS_FILE=<scratch file> DEEP_LOOP_QUOTA_STATE_FILE=<scratch state> node scripts/quota-failover-run.cjs opencode run -m opencode-go/deepseek-v4.1-flash "Reply with exactly: ok" </dev/null`. Expect a `[quota-failover] <pool> hit its usage limit` line, then `ok` and exit 0. Repeat with `pi -p ... --model opencode-go/deepseek-v4.1-flash --mode text --offline` when each data home holds `pi-agent/auth.json`. On a machine with the shared Vibe keychain sign-in `ai.mistral.vibe.oidc`, run `VIBE_HOME=<scratch home with the repo .vibe/config.toml> node scripts/quota-failover-run.cjs vibe -p "Reply with exactly: ok" --model deepseek-flash --output-dir <scratch out> --trust </dev/null` and expect `ok`, exit 0, no token file in the scratch home and no change to any token file in `~/.vibe`. A usage-limit export ends the run with a clear message and rotates no account.
-6. Capture the source lines, command output, or test assertions that prove the expected signals.
-7. Record PASS or FAIL with rationale; record SKIP only when a named sandbox blocker — an unavailable native module, a missing runtime dependency, or an unavailable external CLI credential — prevents the command from running.
+5. Confirm the failover budget channel: `rg -n 'DEEP_LOOP_CONTEXT_BUDGET' scripts/quota-failover-run.cjs` shows the env read, and `rg -n 'contextBudgetFromEnv' tests/unit/context-budget.vitest.ts` shows the failover budget cases. No dispatch path invokes the helper (`rg -ln 'quota-failover-run' scripts/ lib/ --glob '*.cjs' --glob '*.ts'` lists only the helper itself), so the env channel is set by the caller that wraps a single dispatch, not by the deep-loop dispatcher, which applies the budget directly through the shared command builder.
+6. Optional live check, only on a machine with two OpenCode Go accounts in `~/.local/share/opencode-pools/`: write a scratch pools file that lists the spent account first, then run `DEEP_LOOP_QUOTA_POOLS_FILE=<scratch file> DEEP_LOOP_QUOTA_STATE_FILE=<scratch state> node scripts/quota-failover-run.cjs opencode run -m opencode-go/deepseek-v4.1-flash "Reply with exactly: ok" </dev/null`. Expect a `[quota-failover] <pool> hit its usage limit` line, then `ok` and exit 0. Repeat with `pi -p ... --model opencode-go/deepseek-v4.1-flash --mode text --offline` when each data home holds `pi-agent/auth.json`. On a machine with the shared Vibe keychain sign-in `ai.mistral.vibe.oidc`, run `VIBE_HOME=<scratch home with the repo .vibe/config.toml> node scripts/quota-failover-run.cjs vibe -p "Reply with exactly: ok" --model deepseek-flash --output-dir <scratch out> --trust </dev/null` and expect `ok`, exit 0, no token file in the scratch home and no change to any token file in `~/.vibe`. A usage-limit export ends the run with a clear message and rotates no account. Set `DEEP_LOOP_CONTEXT_BUDGET='{"skipProjectContext":true}'` on any of these runs to see the budget applied per attempt, with a not-supported warning for a control the kind cannot honor.
+7. Capture the source lines, command output, or test assertions that prove the expected signals.
+8. Record PASS or FAIL with rationale; record SKIP only when a named sandbox blocker — an unavailable native module, a missing runtime dependency, or an unavailable external CLI credential — prevents the command from running.
 
 ### Expected Outcome
 

@@ -92,6 +92,7 @@ Each entry also carries a `journal` cross-check read from the session journal ne
 - Add an optional `contextBudget {compactAtTokens, toolOutputBytes, skipProjectContext}` block to the executor config, universal across kinds the way `governor` is.
 - Add `runtime/scripts/lib/context-budget.cjs`, which translates the budget per kind through only the controls the plan lists as known, and reports a control marked UNKNOWN as not supported.
 - Call the translation from every `LINEAGE_COMMAND_ADAPTERS` entry in `fanout-run.cjs` and from `attemptFor` in `quota-failover-run.cjs`, keeping the budget out of the invocation fingerprint.
+- Thread the budget through `dispatch-iteration.cjs`: one `--context-budget` JSON flag rendered by the research and review workflow YAMLs from `config.executor.contextBudget`, parsed into the dispatch context and carried on the lineage the shared `buildLineageCommand` receives, so every CLI kind's single-iteration command carries the budget on the surface its kind exposes. Native stays refused, and a null or absent budget leaves the built command byte-identical.
 - Add read and log rules (grep first, at most 80 lines per read, gates and diffs to a log, failure count then tail -40) to the research and review iteration templates, the fan-out CLI output contract, and the `@deep-research` and `@deep-review` agent definitions.
 - Write `handoff.md` from the failed attempt's last state on quota failover and start the next attempt by reading it, with the bare prompt as fallback.
 - Have research and review iterations read a reducer summary plus the last 50 JSONL rows instead of the whole state log, keeping open questions verbatim and a SOURCES ALREADY READ list.
@@ -100,7 +101,7 @@ Each entry also carries a `journal` cross-check read from the session journal ne
 ### Out of Scope
 
 - Live measurement on non-Vibe runtimes - no usage output is left there, so those executors report UNKNOWN.
-- Threading the budget through `dispatch-iteration.cjs` flags and the command workflow YAMLs - the fan-out config and the failover environment channel carry it in this packet.
+- Routing the single-iteration dispatch through `quota-failover-run.cjs` - no code path hands a dispatch off to the failover helper today (verified by grep across the runtime and by git history), so there is no handoff point to pass `DEEP_LOOP_CONTEXT_BUDGET` at; the env channel remains the interface for the operator-copied single-dispatch commands the cli-* docs document.
 - Changing any executor's default when no budget is set - a null budget renders byte-identical commands.
 
 ### Files to Change
@@ -119,6 +120,10 @@ Each entry also carries a `journal` cross-check read from the session journal ne
 | `.skilled/agents/deep-research.md` and `.claude/agents/deep-research.md` | Modify | Agent definition read rules and state reading |
 | `.skilled/agents/deep-review.md` and `.claude/agents/deep-review.md` | Modify | Same for review |
 | `runtime/tests/unit/context-budget.vitest.ts` | Create | Golden argv per kind, fingerprint invariance, failover budget and handoff |
+| `.skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs` | Modify | `--context-budget` flag, parser, lineage threading, claude dispatchEnv delivery |
+| `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts` | Modify | Budget env keys admitted to the post-filter dispatchEnv channel per kind |
+| `.skilled/commands/deep/assets/deep-research.yaml` and `deep-review.yaml` | Modify | Render `config.executor.contextBudget` into the dispatch args |
+| `runtime/tests/unit/dispatch-iteration.vitest.ts` | Modify | Flag contract, per-kind golden argv and env, null-budget byte-identical cases |
 | `runtime/tests/unit/usage-per-step.vitest.ts` | Create | Measurement script unit test with a small fixture |
 | `runtime/tests/fixtures/golden-research-default/*` and `golden-review-default/*` | Modify | Regenerated golden prompt-pack fixtures |
 | cli-* `references/cli-reference.md` and cli-mistral-vibe `references/guards-and-hooks.md` | Modify | Document the new controls per CLI |
@@ -134,7 +139,11 @@ Each entry also carries a `journal` cross-check read from the session journal ne
 .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs
 .skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs
 .skilled/skills/system-deep-loop/runtime/scripts/usage-per-step.cjs
+.skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs
 .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts
+.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts
+.skilled/commands/deep/assets/deep-research.yaml
+.skilled/commands/deep/assets/deep-review.yaml
 ```
 <!-- /ANCHOR:watch-set -->
 
@@ -164,6 +173,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-008 | `usage-per-step.cjs` prints steps, total input, cached input, output and average context per step as JSON for each export it is given, and reports UNKNOWN for any executor whose usage output it cannot read. |
 | REQ-009 | Native gets no budget flags because it inherits the parent session, and that is documented in the capabilities record and the cli docs. |
 | REQ-010 | The golden prompt-pack fixtures are regenerated and the prompt-rendering catalog and playbook entries describe the new constraint lines. |
+| REQ-011 | `dispatch-iteration.cjs` accepts the budget as one `--context-budget` JSON flag, threads it into the lineage the shared `buildLineageCommand` receives for every CLI kind, delivers env-surface controls to the child through the post-filter dispatch env channel, keeps native refused, and leaves the built command byte-identical when the budget is null or absent. |
+| REQ-012 | The research and review workflow YAMLs render `config.executor.contextBudget` into the dispatch args as one single-line JSON object when set and the literal `null` when unset, so a packet written before the key existed still dispatches. |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
 > which is the document that decides whether this packet may close.
@@ -177,6 +188,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - **SC-001**: `node runtime/scripts/usage-per-step.cjs` on the five baseline exports prints the measured numbers in the Measured Behavior block, with an empty `unknown` list for each.
 - **SC-002**: `npx vitest run tests/unit/context-budget.vitest.ts` passes, including the per-kind golden argv cases and the fingerprint invariance case.
 - **SC-003**: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-deep-loop/loop-architecture/010-executor-context-budget --strict` prints `RESULT: PASSED`.
+- **SC-004**: `npx vitest run tests/unit/dispatch-iteration.vitest.ts` passes, including the per-kind golden argv cases for the dispatch path and the null-budget byte-identical cases.
 <!-- /ANCHOR:success-criteria -->
 
 ---

@@ -1,7 +1,7 @@
 ---
 title: "DLR-001 -- Executor config"
 description: "Manual validation scenario for Executor config in the runtime/ skill."
-version: 1.4.0.4
+version: 1.4.0.5
 ---
 
 # DLR-001 -- Executor config
@@ -44,9 +44,9 @@ This feature is a shared runtime primitive. If it drifts, both deep-review and d
 
 ### Commands
 
-1. Inspect `lib/deep-loop/executor-config.ts` for the implementation contract.
+1. Inspect `lib/deep-loop/executor-config.ts` for the implementation contract, including the optional `contextBudget` block and each kind's `contextBudgetSurface` record.
 2. Inspect `tests/unit/executor-config.vitest.ts` for the primary regression coverage.
-3. Run or inspect the matching test assertions for this feature.
+3. Run or inspect the matching test assertions for this feature, including `tests/unit/context-budget.vitest.ts` for the per-kind translation and `tests/unit/dispatch-iteration.vitest.ts` for the single-iteration dispatch threading (the `--context-budget` flag, the per-kind golden argv and env cases, and the null-budget byte-identical cases).
 4. Capture the source lines, command output, or test assertions that prove the expected signals.
 5. Record PASS or FAIL with rationale; record SKIP only when a named sandbox blocker — an unavailable native module, a missing runtime dependency, or an unavailable external CLI credential — prevents the command from running.
 
@@ -77,12 +77,16 @@ Executor config matches the documented current reality, the source anchors are a
 | File | Role |
 |---|---|
 | `lib/deep-loop/executor-config.ts` | Schema, parsing, defaults, supported flags, sandbox and permission-mode normalization. |
+| `scripts/lib/context-budget.cjs` | Per-kind context budget translation and not-supported reporting. |
+| `scripts/dispatch-iteration.cjs` | Single-iteration dispatch; threads the budget flag into the shared command builder. |
 
 ### Validation
 
 | File | Role |
 |---|---|
 | `tests/unit/executor-config.vitest.ts` | Primary regression coverage for Executor config. |
+| `tests/unit/context-budget.vitest.ts` | Budget translation goldens and adapter wiring. |
+| `tests/unit/dispatch-iteration.vitest.ts` | Dispatch flag contract, per-kind golden argv and env, null-budget byte-identical cases. |
 
 ---
 

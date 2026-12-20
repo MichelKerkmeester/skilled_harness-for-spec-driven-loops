@@ -87,7 +87,10 @@ This is a feature, not a fix, but the change touches env precedence, schema boun
 | prompt pack templates | Render the iteration prompt | update: added READ AND LOG RULES and READ THE REDUCER SUMMARY constraint bullets | prompt-pack.vitest.ts, golden fixtures regenerated |
 | agent mirrors (.skilled, .claude) | Carry the agent instructions | update: invariant bullets and state reading steps | check-agent-mirror-sync.cjs --all prints OK |
 | cli reference docs | Document each executor CLI | update: appended CONTEXT BUDGET CONTROLS section per kind | manual review, version bumps per sk-doc rule |
-| dispatch-iteration.cjs and workflow YAMLs | Thread iteration config | not a consumer in this brief: deliberately not threaded, recorded as follow-up | none, out of scope |
+| dispatch-iteration.cjs singleIterationLineage | Builds the lineage every kind's command is built from | update: carries contextBudget from the new --context-budget JSON flag into the lineage the shared builder receives, null when absent | dispatch-iteration.vitest.ts flag contract and per-kind lineage cases |
+| dispatch-iteration.cjs buildClaudeDispatch | Delivers the claude command and its env | update: passes the builder's budget env as dispatchEnv so it reaches the child after the per-kind filter | dispatch-iteration.vitest.ts claude env case |
+| executor-audit.ts DISPATCH_ENV_KEYS | Admits post-filter dispatch env keys per kind | update: budget env keys added for cli-claude-code and cli-opencode | executor-audit suites, dispatch-iteration.vitest.ts env cases |
+| deep-research.yaml and deep-review.yaml cli_dispatch_args | Render the dispatch command line | update: renders --context-budget from config.executor.contextBudget as single-line JSON or literal null | executor-branch-contract.vitest.ts |
 
 Required inventories:
 - Same-class producers: `rg -n 'governor' runtime/lib/deep-loop/executor-config.ts` shows the pattern contextBudget follows.

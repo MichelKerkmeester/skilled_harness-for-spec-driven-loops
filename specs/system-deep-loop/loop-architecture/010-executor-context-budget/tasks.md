@@ -69,6 +69,20 @@ contextType: "general"
 
 ---
 
+<!-- ANCHOR:phase-4 -->
+## Phase 4: Dispatch threading (follow-up lane cbud2)
+
+- [x] T019 Add the `--context-budget` JSON flag, its parser and the lineage threading to `dispatch-iteration.cjs` (`$R/scripts/dispatch-iteration.cjs`). Verify: `cd $R && npx vitest run --no-coverage tests/unit/dispatch-iteration.vitest.ts -t 'context budget'` prints the flag contract and per-kind lineage cases passed. [EVIDENCE: 19 passed, exit 0; malformed and wrong-typed values exit 64 as usage errors]
+- [x] T020 Deliver env-surface budget controls to the child through the post-filter dispatch env channel (`$R/scripts/dispatch-iteration.cjs` buildClaudeDispatch, `$R/lib/deep-loop/executor-audit.ts` DISPATCH_ENV_KEYS). Verify: the claude and opencode env cases in `tests/unit/dispatch-iteration.vitest.ts` pass and the executor-audit suites stay green. [EVIDENCE: claude child env carries CLAUDE_CODE_AUTO_COMPACT_WINDOW, BASH_MAX_OUTPUT_LENGTH, CLAUDE_CODE_DISABLE_CLAUDE_MDS; opencode carries OPENCODE_DISABLE_PROJECT_CONFIG; 14 executor-audit files, 189 tests passed]
+- [x] T021 Render the budget flag in both workflow YAMLs (`.skilled/commands/deep/assets/deep-research.yaml`, `deep-review.yaml`). Verify: `cd $R && npx vitest run --no-coverage tests/unit/executor-branch-contract.vitest.ts` prints all passed and both files parse as YAML. [EVIDENCE: contract suite green, both YAMLs parse]
+- [x] T022 Add the golden argv tests per kind and the null-budget byte-identical cases (`$R/tests/unit/dispatch-iteration.vitest.ts`). Verify: `cd $R && npx vitest run --no-coverage tests/unit/dispatch-iteration.vitest.ts` prints 73 passed with only the pre-existing ancestry skips. [EVIDENCE: 73 passed, 3 skipped, 0 failed; codex and pi golden argv exact, claude and opencode env golden, vibe config-file golden]
+- [x] T023 Run the verification suites (`$R`). Verify: context-budget.vitest.ts, fanout-run.vitest.ts (257 passed), the executor-audit batch, `node --test` on `$R/../deep-loop/scripts/tests` (228 pass, 1 pre-existing symlink baseline failure, identical on pristine HEAD), and both mirror checks print PASS. [EVIDENCE: all result lines recorded in the lane summary at ~/muesli-recovery/lanes/cbud2-summary.md]
+- [x] T024 Record the failover-handoff finding: no code path hands a dispatch off to `quota-failover-run.cjs` (grep across the runtime and git history), so the `DEEP_LOOP_CONTEXT_BUDGET` env channel stays the interface for the operator-copied single-dispatch commands (`$P/spec.md`, `$P/implementation-summary.md`, `$R/feature-catalog/executor/fallback-router.md`, `$R/manual-testing-playbook/executor/fallback-router.md`). Verify: `rg -ln 'no code path hands' $P $R/feature-catalog $R/manual-testing-playbook` lists the recording files. [EVIDENCE: finding recorded in spec, implementation summary, catalog and playbook]
+- [x] T025 Validate the packet and write the lane summary (`$P`, `~/muesli-recovery/lanes/cbud2-summary.md`). Verify: `bash $S/validate.sh $P --strict` prints `RESULT: PASSED` and `git status` in the clone is clean. [EVIDENCE: recorded in the lane summary]
+<!-- /ANCHOR:phase-4 -->
+
+---
+
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 

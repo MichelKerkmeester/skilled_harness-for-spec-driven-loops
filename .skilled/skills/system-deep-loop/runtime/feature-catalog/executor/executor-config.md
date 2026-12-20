@@ -7,7 +7,7 @@ trigger_phrases:
   - "configure executor"
   - "permission-mode normalization"
   - "deep-loop dispatch configuration"
-version: 1.4.4.0
+version: 1.4.5.0
 ---
 
 # Executor config
@@ -26,7 +26,7 @@ This feature belongs to the executor group and is catalogued as F001 in the `run
 
 Schema, parsing, defaults, supported flags, sandbox and permission-mode normalization.
 
-`EXECUTOR_ADAPTER_CAPABILITIES` sits beside `EXECUTOR_KIND_FLAG_SUPPORT` and records, for each executor kind, its binary, prompt channel (argv, stdin or a prompt file), log format, effort surface, sandbox surface, question surface and resume. The question surface says what switches a kind's question tool off: a deny flag on the command, a permission key in its inline config, a native headless mode that never mounts the tool, a deny hook, a tool the kind does not ship, or none at all. `cli-claude-code` records `deny-flag` and passes `--disallowedTools AskUserQuestion`, `cli-opencode` records `permission-config` and denies the `question` permission in the inline config it writes under `workspace-write`, `cli-mistral-vibe` records `native-headless`, `cli-pi` records `absent` and every other kind records `none`. Resume is artifact resume for every kind: no builder passes a model-session resume flag. A table-driven conformance test (`tests/unit/executor-adapter-capabilities.vitest.ts`) checks each CLI kind's record against its fan-out command builder (binary, prompt channel, log format, resume, effort and sandbox surface), every kind's question surface against the record vocabulary and against the deny its builder emits, and the claude and codex records against the single-iteration dispatcher, so a builder that drifts from its record fails the test. The codex dispatcher case is skipped when the suite itself runs inside a codex session.
+`EXECUTOR_ADAPTER_CAPABILITIES` sits beside `EXECUTOR_KIND_FLAG_SUPPORT` and records, for each executor kind, its binary, prompt channel (argv, stdin or a prompt file), log format, effort surface, sandbox surface, question surface and resume. The question surface says what switches a kind's question tool off: a deny flag on the command, a permission key in its inline config, a native headless mode that never mounts the tool, a deny hook, a tool the kind does not ship, or none at all. `cli-claude-code` records `deny-flag` and passes `--disallowedTools AskUserQuestion`, `cli-opencode` records `permission-config` and denies the `question` permission in the inline config it writes under `workspace-write`, `cli-mistral-vibe` records `native-headless`, `cli-pi` records `absent` and every other kind records `none`. Resume is artifact resume for every kind: no builder passes a model-session resume flag. The schema also carries an optional `contextBudget {compactAtTokens, toolOutputBytes, skipProjectContext}` block, universal across kinds the way `governor` is and absent from `EXECUTOR_KIND_FLAG_SUPPORT` on purpose. Each kind's `contextBudgetSurface` record names the channel its controls ride: `flag` for codex and pi, `env` for claude and opencode, `config-file` for vibe, `inherited` for native. The fan-out runner and the single-iteration dispatcher both translate the budget through `runtime/scripts/lib/context-budget.cjs`: fan-out lineages carry it on the lineage config, and `dispatch-iteration.cjs` takes it as one `--context-budget` JSON flag that both workflow YAMLs render from `config.executor.contextBudget`, threading it into the same shared builder. A control a kind cannot honor is reported on stderr as not supported, never guessed, and a null budget leaves every built command byte-identical. A table-driven conformance test (`tests/unit/executor-adapter-capabilities.vitest.ts`) checks each CLI kind's record against its fan-out command builder (binary, prompt channel, log format, resume, effort and sandbox surface), every kind's question surface against the record vocabulary and against the deny its builder emits, and the claude and codex records against the single-iteration dispatcher, so a builder that drifts from its record fails the test. The codex dispatcher case is skipped when the suite itself runs inside a codex session.
 
 The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
 
@@ -39,6 +39,8 @@ The implementation is source-backed and covered by runtime-owned tests under `.s
 | File | Layer | Role |
 |---|---|---|
 | `lib/deep-loop/executor-config.ts` | Runtime | Schema, parsing, defaults, supported flags, sandbox and permission-mode normalization. |
+| `scripts/lib/context-budget.cjs` | Runtime | Per-kind context budget translation, config-file writer and not-supported reporting. |
+| `scripts/dispatch-iteration.cjs` | Runtime | Single-iteration dispatch; takes the budget as one JSON flag and threads it into the shared command builder. |
 
 ### Validation And Tests
 
@@ -46,6 +48,8 @@ The implementation is source-backed and covered by runtime-owned tests under `.s
 |---|---|---|
 | `tests/unit/executor-config.vitest.ts` | Automated test | Primary regression coverage for Executor config. |
 | `tests/unit/executor-adapter-capabilities.vitest.ts` | Automated test | Conformance of each kind's capability record to the builders. |
+| `tests/unit/context-budget.vitest.ts` | Automated test | Budget translation goldens, adapter wiring, fingerprint invariance, failover budget and handoff. |
+| `tests/unit/dispatch-iteration.vitest.ts` | Automated test | Dispatch flag contract, per-kind golden argv and env, null-budget byte-identical cases. |
 
 ---
 
