@@ -279,16 +279,16 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │
                                     │ Today
                                     │
-                                    │ ┌─ DECISION  2 of 2 ────────────────────────────────────────────────────────────┐
-                                    │ │ hello asks                                                     Expires in 23h │
-                                    │ │ Ship the release?                                                             │
-                                    │ │                                                                               │
-                                    │ │   1  Approve once                                                             │
-                                    │ │   2  Deny                                                                     │
-                                    │ │   3  Type an answer                                                           │
-                                    │ │                                                                               │
-                                    │ │ 1-3 picks a reply                                                             │
-                                    │ └───────────────────────────────────────────────────────────────────────────────┘
+                                    │ ┌─ DECISION  2 of 2 ───────────────────────────────────────────┐
+                                    │ │ hello asks                                    Expires in 23h │
+                                    │ │ Ship the release?                                            │
+                                    │ │                                                              │
+                                    │ │   1  Approve once                                            │
+                                    │ │   2  Deny                                                    │
+                                    │ │   3  Type an answer                                          │
+                                    │ │                                                              │
+                                    │ │ 1-3 picks a reply                                            │
+                                    │ └──────────────────────────────────────────────────────────────┘
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ Close the question to write to hello.
@@ -354,17 +354,17 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │
                                     │ Today
                                     │
-                                    │ ┌─ DECISION  2 of 2 ────────────────────────────────────────────────────────────┐
-                                    │ │ hello asks                                                     Expires in 23h │
-                                    │ │ Ship the release?                                                             │
-                                    │ │                                                                               │
-                                    │ │   1  Approve once                                                             │
-                                    │ │   2  Deny                                                                     │
-                                    │ │   3  Type an answer                                                           │
-                                    │ │                                                                               │
-                                    │ │ Enter    Review answer                                                        │
-                                    │ │ > ship it after the freeze                                                    │
-                                    │ └───────────────────────────────────────────────────────────────────────────────┘
+                                    │ ┌─ DECISION  2 of 2 ───────────────────────────────────────────┐
+                                    │ │ hello asks                                    Expires in 23h │
+                                    │ │ Ship the release?                                            │
+                                    │ │                                                              │
+                                    │ │   1  Approve once                                            │
+                                    │ │   2  Deny                                                    │
+                                    │ │   3  Type an answer                                          │
+                                    │ │                                                              │
+                                    │ │ Enter    Review answer                                       │
+                                    │ │ > ship it after the freeze                                   │
+                                    │ └──────────────────────────────────────────────────────────────┘
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ Close the question to write to hello.
@@ -431,16 +431,16 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │
                                     │ Today
                                     │
-                                    │ ┌─ DECISION ────────────────────────────────────────────────────────────────────┐
-                                    │ │ hello asks                                                     Expires in 23h │
-                                    │ │ Ship the release?                                                             │
-                                    │ │                                                                               │
-                                    │ │   1  Approve once                                                             │
-                                    │ │   2  Deny                                                                     │
-                                    │ │   3  Type an answer                                                           │
-                                    │ │                                                                               │
-                                    │ │ Sending your answer to hello…                                                 │
-                                    │ └───────────────────────────────────────────────────────────────────────────────┘
+                                    │ ┌─ DECISION ───────────────────────────────────────────────────┐
+                                    │ │ hello asks                                    Expires in 23h │
+                                    │ │ Ship the release?                                            │
+                                    │ │                                                              │
+                                    │ │   1  Approve once                                            │
+                                    │ │   2  Deny                                                    │
+                                    │ │   3  Type an answer                                          │
+                                    │ │                                                              │
+                                    │ │ Sending your answer to hello…                                │
+                                    │ └──────────────────────────────────────────────────────────────┘
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ Close the question to write to hello.
@@ -507,16 +507,16 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ 21:03  hello
                                     │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
-                                    │ ┌─ DECISION  2 of 2 ────────────────────────────────────────────────────────────┐
-                                    │ │ hello asks                                                     Expires in 23h │
-                                    │ │ Ship the release?                                                             │
-                                    │ │                                                                               │
-                                    │ │ ❯ 1  Approve once                                                             │
-                                    │ │   2  Deny                                                                     │
-                                    │ │   3  Type an answer                                                           │
-                                    │ │                                                                               │
-                                    │ │ bots: answer-not-approver                                                     │
-                                    │ └───────────────────────────────────────────────────────────────────────────────┘
+                                    │ ┌─ DECISION  2 of 2 ───────────────────────────────────────────┐
+                                    │ │ hello asks                                    Expires in 23h │
+                                    │ │ Ship the release?                                            │
+                                    │ │                                                              │
+                                    │ │ ❯ 1  Approve once                                            │
+                                    │ │   2  Deny                                                    │
+                                    │ │   3  Type an answer                                          │
+                                    │ │                                                              │
+                                    │ │ bots: answer-not-approver                                    │
+                                    │ └──────────────────────────────────────────────────────────────┘
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ Close the question to write to hello.
@@ -585,14 +585,14 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ 21:03  hello
                                     │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
-                                    │ ┌─ DECISION ────────────────────────────────────────────────────────────────────┐
-                                    │ │ hello asks                                                     Expires in 23h │
-                                    │ │ Ship the release?                                                             │
-                                    │ │                                                                               │
-                                    │ │ none                                                                          │
-                                    │ │                                                                               │
-                                    │ │ Answered elsewhere · Esc leaves the card                                      │
-                                    │ └───────────────────────────────────────────────────────────────────────────────┘
+                                    │ ┌─ DECISION ───────────────────────────────────────────────────┐
+                                    │ │ hello asks                                    Expires in 23h │
+                                    │ │ Ship the release?                                            │
+                                    │ │                                                              │
+                                    │ │ none                                                         │
+                                    │ │                                                              │
+                                    │ │ Answered elsewhere · Esc leaves the card                     │
+                                    │ └──────────────────────────────────────────────────────────────┘
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ Close the question to write to hello.
@@ -658,17 +658,17 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │
                                     │ Today
                                     │
-                                    │ ┌─ DECISION  2 of 2 ────────────────────────────────────────────────────────────┐
-                                    │ │ hello asks                                                     Expires in 23h │
-                                    │ │ Ship the release?                                                             │
-                                    │ │                                                                               │
-                                    │ │   1  Approve once                                                             │
-                                    │ │   2  Approve and stop asking for send from hello until 22:14                  │
-                                    │ │   3  Deny                                                                     │
-                                    │ │   4  Type an answer                                                           │
-                                    │ │                                                                               │
-                                    │ │ 1-4 picks a reply                                                             │
-                                    │ └───────────────────────────────────────────────────────────────────────────────┘
+                                    │ ┌─ DECISION  2 of 2 ───────────────────────────────────────────┐
+                                    │ │ hello asks                                    Expires in 23h │
+                                    │ │ Ship the release?                                            │
+                                    │ │                                                              │
+                                    │ │   1  Approve once                                            │
+                                    │ │   2  Approve and stop asking for send from hello until 22:14 │
+                                    │ │   3  Deny                                                    │
+                                    │ │   4  Type an answer                                          │
+                                    │ │                                                              │
+                                    │ │ 1-4 picks a reply                                            │
+                                    │ └──────────────────────────────────────────────────────────────┘
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ Close the question to write to hello.
@@ -734,17 +734,17 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │
                                     │ Today
                                     │
-                                    │ ┌─ QUESTION  1 of 2 ────────────────────────────────────────────────────────────┐
-                                    │ │ digest asks                                                    Expires in 23h │
-                                    │ │ Which channel?                                                                │
-                                    │ │                                                                               │
-                                    │ │   1  email                                                                    │
-                                    │ │   2  chat                                                                     │
-                                    │ │   3  Deny                                                                     │
-                                    │ │   4  Type an answer                                                           │
-                                    │ │                                                                               │
-                                    │ │ 1-4 picks a reply                                                             │
-                                    │ └───────────────────────────────────────────────────────────────────────────────┘
+                                    │ ┌─ QUESTION  1 of 2 ───────────────────────────────────────────┐
+                                    │ │ digest asks                                   Expires in 23h │
+                                    │ │ Which channel?                                               │
+                                    │ │                                                              │
+                                    │ │   1  email                                                   │
+                                    │ │   2  chat                                                    │
+                                    │ │   3  Deny                                                    │
+                                    │ │   4  Type an answer                                          │
+                                    │ │                                                              │
+                                    │ │ 1-4 picks a reply                                            │
+                                    │ └──────────────────────────────────────────────────────────────┘
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ Close the question to write to digest.

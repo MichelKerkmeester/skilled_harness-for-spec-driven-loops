@@ -54,6 +54,9 @@ const TYPING_MARK: usize = 2;
 /// The columns a question card's answer lines stand in from the page's text edge, under its head.
 pub const CARD_INDENT: usize = 2;
 
+/// Keep the question and its replies close together even on a wide page.
+pub const CARD_MAX_WIDTH: usize = 64;
+
 /// The dot between two parts of one fact line, which a sentence writes as a word and not as a
 /// glyph of the sheet.
 const SEPARATOR: &str = "\u{b7}";
@@ -632,7 +635,10 @@ pub fn view_size(state: &State, overlay: &Overlay) -> (usize, usize) {
 /// The columns a card's answer lines wrap to inside a page line of this width.
 pub fn card_width(page_width: usize) -> usize {
     let inset = if page_width <= 20 { 1 } else { CARD_INDENT };
-    page_width.saturating_sub(2 * inset).max(1)
+    page_width
+        .min(CARD_MAX_WIDTH)
+        .saturating_sub(2 * inset)
+        .max(1)
 }
 
 /// The card's answer lines at one width, under the head the card draws itself: the question

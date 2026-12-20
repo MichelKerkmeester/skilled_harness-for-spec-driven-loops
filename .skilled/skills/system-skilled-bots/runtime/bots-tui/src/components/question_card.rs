@@ -19,10 +19,12 @@ use ratatui::widgets::Widget;
 use crate::components::clip_spans;
 use crate::components::timeline_event::split_line;
 use crate::layout::chat::card_overlay;
-use crate::layout::overlay::{card_content, card_width, withdrawn_cause_words, Ink};
+use crate::layout::overlay::{
+    card_content, card_width, withdrawn_cause_words, Ink, CARD_MAX_WIDTH,
+};
 use crate::model::{parse_utc, ItemEntry, ItemState};
 use crate::state::{bot_name, Overlay, Receipt, State};
-use crate::style::look::{Look, Surface};
+use crate::style::look::{on_top, Ink as SheetInk, Look, Surface};
 use crate::text::age::{age_label, day_month};
 use crate::text::printable;
 
@@ -237,10 +239,18 @@ fn answer_line(
     if width < 4 {
         return Line::default();
     }
+    let page_width = width;
+    let width = page_width.min(CARD_MAX_WIDTH);
+    let surface = on_top().on(SheetInk::CardSurface);
+    let fill = look.banded(|_| surface).then(|| look.role(|_| surface));
     let inner = card_width(width);
     let content = card_content(state, overlay, inner);
     if row == 0 || row == content.lines.len() {
-        return card_rule(state, look, overlay, row == 0, width);
+        let mut rule = card_rule(state, look, overlay, row == 0, width);
+        if let Some(fill) = fill {
+            rule.style = rule.style.patch(fill);
+        }
+        return rule;
     }
     let at = row - 1;
     let cursor = state
@@ -296,17 +306,22 @@ fn answer_line(
         }
     }
     let pad = if inner + 2 == width { "" } else { " " };
-    // The page bands the whole row under a line that carries the selection fill, so on the
-    // selected row the border takes the terminal's own ground back and the band stays inside it.
-    let border = if selected {
-        border.patch(look.ground_style())
-    } else {
-        border
-    };
     line.spans
         .insert(0, Span::styled(format!("{edge}{pad}"), border));
     line.spans
         .push(Span::styled(format!("{pad}{edge}"), border));
+    if let Some(fill) = fill {
+        for span in &mut line.spans {
+            span.style = fill.patch(span.style);
+        }
+        // The page paints selection across the row. Restore the page after the right edge.
+        if selected && page_width > width {
+            line.spans.push(Span::styled(
+                " ".repeat(page_width - width),
+                look.ground_style(),
+            ));
+        }
+    }
     line
 }
 
@@ -501,6 +516,48 @@ mod tests {
             .collect()
     }
 
+    #[test]
+    fn card_surface_stops_at_the_frame_and_respects_the_colour_tier() {
+        use ratatui::style::Color;
+        use ratatui::widgets::Paragraph;
+
+        let item = card(&[], "");
+        let state = on_card(&item, Phase::Idle, true);
+        for (tier, mono, ascii, surface) in [
+            (Tier::Rgb, false, false, Color::Rgb(33, 30, 29)),
+            (Tier::C256, false, false, Color::Indexed(234)),
+            (Tier::C16, false, false, Color::Reset),
+            (Tier::Rgb, true, false, Color::Reset),
+            (Tier::Rgb, false, true, Color::Reset),
+        ] {
+            let look = Look::new(&SHEET, tier, mono, ascii);
+            for (width, edge) in [(200, 63), (48, 47), (20, 19)] {
+                for row in 0..crate::layout::chat::card_rows(&state, &item, width) {
+                    let line = card_line(&state, &look, "hello", &item, row, width);
+                    let area = Rect::new(0, 0, width as u16, 1);
+                    let mut buf = Buffer::empty(area);
+                    let selected = look.stands_on(&line, Surface::Selection);
+                    if selected {
+                        buf.set_style(area, look.surface_style(Surface::Selection));
+                    }
+                    Paragraph::new(line).render(area, &mut buf);
+                    assert_ne!(buf[(edge, 0)].symbol(), " ");
+                    for x in 0..area.width {
+                        let inset = if width <= 20 { 1 } else { 2 };
+                        let expected = if x > edge {
+                            Color::Reset
+                        } else if selected && (inset..=edge - inset).contains(&x) {
+                            look.fill(Surface::Selection).unwrap()
+                        } else {
+                            surface
+                        };
+                        assert_eq!(buf[(x, 0)].bg, expected, "row {row} column {x}");
+                    }
+                }
+            }
+        }
+    }
+
     /// The armed reply carries the mark and the selection band, and the status names what the
     /// next Enter sends. An unarmed card shows the range of reply keys.
     #[test]
@@ -509,7 +566,7 @@ mod tests {
         let mut armed = on_card(&item, Phase::Idle, true);
         armed.size.rows = 36;
         armed.size.cols = 120;
-        let drawn = card_text(&armed, &item, 70);
+        let drawn = card_text(&armed, &item, 64);
         let rows: Vec<String> = drawn.iter().map(text).collect();
         assert_eq!(rows[2].trim_matches('│').trim(), "Ship the release?");
         assert_eq!(rows[4].trim_matches('│').trim_end(), " ❯ 1  Approve once");
@@ -529,12 +586,11 @@ mod tests {
             "{:?}",
             drawn[4]
         );
-        // The page bands a selected line across its whole width, so both border cells of the
-        // selected row must carry their own ground or the band shows behind them.
+        let surface = look.role(|_| on_top().on(SheetInk::CardSurface));
         let edges = [drawn[4].spans.first(), drawn[4].spans.last()];
         for edge in edges.into_iter().flatten() {
             assert!(edge.content.contains('│'), "{:?}", drawn[4]);
-            assert_eq!(edge.style.bg, look.ground_style().bg, "{:?}", drawn[4]);
+            assert_eq!(edge.style.bg, surface.bg, "{:?}", drawn[4]);
         }
 
         let resting = on_card(&item, Phase::Idle, false);

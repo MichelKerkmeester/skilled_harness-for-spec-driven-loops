@@ -119,17 +119,17 @@ cursor 89,25
                               │ 09:13  hello
  FAILED  1                    │        Three merges: lint fix, changelog and CI cache update.
   × nightly-report      12m   │
-     Upload timed out         │ ┌─ DECISION  1 of 2 ──────────────────────────────────────────────┐
-                              │ │ hello asks                                       Expires in 12m │
- ▾ DONE  1                    │ │ Ship the release?                                               │
-  ✓ archive              1h   │ │                                                                 │
-                              │ │ ❯ 1  Approve once                                               │
-                              │ │   2  Deny                                                       │
-                              │ │   3  Type an answer                                             │
-                              │ │                                                                 │
-                              │ │ REVIEW   Approve once for hello. Nothing sent yet.              │
-                              │ │ Enter    Send approval once                Esc    Change answer │
-                              │ └─────────────────────────────────────────────────────────────────┘
+     Upload timed out         │ ┌─ DECISION  1 of 2 ───────────────────────────────────────────┐
+                              │ │ hello asks                                    Expires in 12m │
+ ▾ DONE  1                    │ │ Ship the release?                                            │
+  ✓ archive              1h   │ │                                                              │
+                              │ │ ❯ 1  Approve once                                            │
+                              │ │   2  Deny                                                    │
+                              │ │   3  Type an answer                                          │
+                              │ │                                                              │
+                              │ │ REVIEW   Approve once for hello. Nothing sent yet.           │
+                              │ │ Enter    Send approval once             Esc    Change answer │
+                              │ └──────────────────────────────────────────────────────────────┘
                               │
                               │ ───────────────────────────────────────────────────────────────────
                               │ Draft saved for hello. Close the question to resume writing.
@@ -172,50 +172,50 @@ style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-26 fg=DarkGray bg=Reset mod=NONE
 style 11:30-30 fg=DarkGray bg=Reset mod=DIM
 style 12:30-30 fg=DarkGray bg=Reset mod=DIM
-style 12:32-98 fg=Red bg=Reset mod=BOLD
+style 12:32-95 fg=Red bg=Reset mod=BOLD
 style 13:30-30 fg=DarkGray bg=Reset mod=DIM
 style 13:32-33 fg=Red bg=Reset mod=BOLD
 style 13:34-43 fg=Reset bg=Reset mod=DIM
-style 13:83-96 fg=Yellow bg=Reset mod=NONE
-style 13:97-98 fg=Red bg=Reset mod=BOLD
+style 13:80-93 fg=Yellow bg=Reset mod=NONE
+style 13:94-95 fg=Red bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
 style 14:7-9 fg=DarkGray bg=Reset mod=NONE
 style 14:30-30 fg=DarkGray bg=Reset mod=DIM
 style 14:32-33 fg=Red bg=Reset mod=BOLD
 style 14:34-50 fg=Reset bg=Reset mod=BOLD
-style 14:97-98 fg=Red bg=Reset mod=BOLD
+style 14:94-95 fg=Red bg=Reset mod=BOLD
 style 15:2-2 fg=Green bg=Reset mod=NONE
 style 15:11-26 fg=DarkGray bg=Reset mod=NONE
 style 15:30-30 fg=DarkGray bg=Reset mod=DIM
 style 15:32-33 fg=Red bg=Reset mod=BOLD
-style 15:97-98 fg=Red bg=Reset mod=BOLD
+style 15:94-95 fg=Red bg=Reset mod=BOLD
 style 16:30-30 fg=DarkGray bg=Reset mod=DIM
 style 16:32-33 fg=Red bg=Reset mod=BOLD
-style 16:34-96 fg=Reset bg=Reset mod=BOLD
-style 16:97-98 fg=Red bg=Reset mod=BOLD
+style 16:34-93 fg=Reset bg=Reset mod=BOLD
+style 16:94-95 fg=Red bg=Reset mod=BOLD
 style 17:30-30 fg=DarkGray bg=Reset mod=DIM
 style 17:32-33 fg=Red bg=Reset mod=BOLD
 style 17:36-42 fg=Reset bg=Reset mod=DIM
-style 17:97-98 fg=Red bg=Reset mod=BOLD
+style 17:94-95 fg=Red bg=Reset mod=BOLD
 style 18:30-30 fg=DarkGray bg=Reset mod=DIM
 style 18:32-33 fg=Red bg=Reset mod=BOLD
 style 18:36-52 fg=Reset bg=Reset mod=DIM
-style 18:97-98 fg=Red bg=Reset mod=BOLD
+style 18:94-95 fg=Red bg=Reset mod=BOLD
 style 19:30-30 fg=DarkGray bg=Reset mod=DIM
 style 19:32-33 fg=Red bg=Reset mod=BOLD
-style 19:97-98 fg=Red bg=Reset mod=BOLD
+style 19:94-95 fg=Red bg=Reset mod=BOLD
 style 20:30-30 fg=DarkGray bg=Reset mod=DIM
 style 20:32-39 fg=Red bg=Reset mod=BOLD
-style 20:97-98 fg=Red bg=Reset mod=BOLD
+style 20:94-95 fg=Red bg=Reset mod=BOLD
 style 21:30-30 fg=DarkGray bg=Reset mod=DIM
 style 21:32-33 fg=Red bg=Reset mod=BOLD
 style 21:34-38 fg=Reset bg=Reset mod=BOLD
-style 21:39-76 fg=Reset bg=Reset mod=DIM
-style 21:77-79 fg=Reset bg=Reset mod=BOLD
-style 21:80-96 fg=Reset bg=Reset mod=DIM
-style 21:97-98 fg=Red bg=Reset mod=BOLD
+style 21:39-73 fg=Reset bg=Reset mod=DIM
+style 21:74-76 fg=Reset bg=Reset mod=BOLD
+style 21:77-93 fg=Reset bg=Reset mod=DIM
+style 21:94-95 fg=Red bg=Reset mod=BOLD
 style 22:30-30 fg=DarkGray bg=Reset mod=DIM
-style 22:32-98 fg=Red bg=Reset mod=BOLD
+style 22:32-95 fg=Red bg=Reset mod=BOLD
 style 23:30-30 fg=DarkGray bg=Reset mod=DIM
 style 24:30-30 fg=DarkGray bg=Reset mod=DIM
 style 24:32-98 fg=DarkGray bg=Reset mod=DIM

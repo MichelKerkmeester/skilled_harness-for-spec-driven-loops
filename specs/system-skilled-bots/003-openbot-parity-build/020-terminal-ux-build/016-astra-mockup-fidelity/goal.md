@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "planning"
 _memory:
   continuity:
-    packet_pointer: "scaffold/016-astra-mockup-fidelity"
+    packet_pointer: "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/016-astra-mockup-fidelity"
     last_updated_at: "2026-12-20T07:31:08Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the durable directive"
