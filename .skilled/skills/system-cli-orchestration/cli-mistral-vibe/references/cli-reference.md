@@ -9,7 +9,7 @@ trigger_phrases:
   - "vibe prompt sources"
 importance_tier: important
 contextType: implementation
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # Mistral Vibe CLI - Print-Mode Command Reference
@@ -295,4 +295,10 @@ The runner also sets `SPECKIT_DIST_AUTO_REBUILD=0` for the lineage. Every Vibe l
 
 ## 11. CONTEXT BUDGET CONTROLS
 
-The deep-loop runtime carries a per-executor context budget into a Vibe dispatch through the lineage's own `VIBE_HOME` config file, never the operator's: `compactAtTokens` writes `auto_compact_threshold = <tokens>` and `toolOutputBytes` writes `max_output_bytes = <bytes>` under `[tools.bash]`, inserted so a key never lands inside a section it does not belong to. `skipProjectContext` is not supported: the `include_project_context` key is not confirmed in the Vibe source, so the runtime reports it as not supported.
+The deep-loop runtime carries a per-executor context budget into a Vibe dispatch through the lineage's own `VIBE_HOME` config file, never the operator's, inserted so a key never lands inside a section it does not belong to:
+
+- `compactAtTokens` writes top-level `auto_compact_threshold = <tokens>`. It fills every model row without its own threshold, which covers the repository's `deepseek-flash` and `mistral-5-flash` rows; a catalog row keeps its own (400000 on most). Vibe moves a value outside the window's range into it with a warning (on a 262144-token window the range starts at 50000).
+- `toolOutputBytes` writes `max_output_bytes = <bytes>` under `[tools.bash]` (default 16000). `read_file` has no such cap: Vibe reports `tools.read_file.max_read_bytes` as having no effect.
+- `skipProjectContext: true` writes top-level `include_project_context = false`, which drops the git context and the AGENTS.md section from the system prompt.
+
+Each key was confirmed by loading Vibe's effective config from a budgeted home. The deep-loop config templates turn a default budget on (`compactAtTokens` 160000, `toolOutputBytes` 16000, `skipProjectContext` null); `/deep:research` and `/deep:review` take `--context-budget=<json>` to change it and `--context-budget=off` to drop it.

@@ -10,7 +10,7 @@ trigger_phrases:
   - "pi api key"
 importance_tier: important
 contextType: implementation
-version: 1.5.7.0
+version: 1.5.8.0
 ---
 
 # Pi CLI - Complete Command Reference
@@ -246,4 +246,4 @@ Reasoning effort is a first-class flag independent of the model id: `--thinking 
 
 ## 14. CONTEXT BUDGET CONTROLS
 
-The deep-loop runtime can carry a per-executor context budget (`contextBudget` on the executor config) into a Pi dispatch. Pi honors exactly one control: `skipProjectContext: true` adds `--no-context-files`, which stops Pi loading its context files. `compactAtTokens` is not supported: Pi exposes `compaction.enabled` but no threshold control, and compaction stays off by deliberate default (`.pi/settings.json`), so the runtime reports the control as not supported and never flips the switch on a budget's behalf. `toolOutputBytes` is not supported: no output cap control is known. A control the runtime cannot honor is reported on stderr, never guessed.
+The deep-loop runtime can carry a per-executor context budget (`contextBudget` on the executor config) into a Pi dispatch. Pi honors exactly one control: `skipProjectContext: true` adds `--no-context-files`, which disables AGENTS.md and CLAUDE.md discovery. `compactAtTokens` is not supported: Pi compacts at the model window minus `compaction.reserveTokens`, read only from settings files, and compaction stays off by deliberate default (`.pi/settings.json`), so the runtime never flips the switch on a budget's behalf, the default budget included. `toolOutputBytes` is not supported: Pi's tool output caps (50KB, 2000 lines) are fixed constants with no setting, flag or environment variable. A control the runtime cannot honor is reported on stderr, never guessed. The deep-loop config templates turn a default budget on (`compactAtTokens` 160000, `toolOutputBytes` 16000, `skipProjectContext` null); `/deep:research` and `/deep:review` take `--context-budget=<json>` to change it and `--context-budget=off` to drop it.

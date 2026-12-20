@@ -1,6 +1,6 @@
 ---
 name: system-deep-loop
-version: 2.3.8.0
+version: 2.3.9.0
 description: "Routes research, review and loop modes through registry-selected packets."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task, WebFetch]
 ---
@@ -107,6 +107,7 @@ It provides executor config, prompt-pack, validation, atomic state, coverage-gra
 - **ALWAYS** keep exactly one `graph-metadata.json` (this hub's) so the advisor sees one skill identity, whether a mode is reached via `Skill(system-deep-loop)`, a `/deep:*` command, or an agent.
 - **ALWAYS** keep the root `ROUTER.md` `RESOURCE_MAP` in sync with `leaf-manifest.json` — the leaf sets dual-read to canonical typed pairs at the one contract boundary.
 - **ALWAYS** keep `Skill(system-deep-loop)` hub routing, the `/deep:*` commands, and the agent types as complementary surfaces over the same packets — never let one surface fork per-mode logic out of its packet.
+- **ALWAYS** translate the executor context budget (`contextBudget`: `compactAtTokens`, `toolOutputBytes`, `skipProjectContext`) only through `runtime/scripts/lib/context-budget.cjs`, which maps the controls each CLI exposes and reports the rest on stderr as not supported. The config templates turn a default budget on, `/deep:research` and `/deep:review` take `--context-budget=<json>|off`, and a `native` executor inherits its parent session's context handling.
 
 ### ⛔ NEVER
 - **NEVER** infer `runtimeLoopType` from `workflowMode` — read it from the registry (explicit `null` is load-bearing).

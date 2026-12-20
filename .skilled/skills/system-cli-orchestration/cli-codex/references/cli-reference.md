@@ -10,7 +10,7 @@ trigger_phrases:
   - "codex session resume fork"
 importance_tier: important
 contextType: implementation
-version: 1.9.5.0
+version: 1.9.6.0
 ---
 
 # Codex CLI - Complete Command Reference
@@ -568,4 +568,10 @@ codex exec resume "$FORK_ID" "Attempt the migration" \
 
 ## 15. CONTEXT BUDGET CONTROLS
 
-The deep-loop runtime carries a per-executor context budget into a Codex dispatch as `-c` config overrides on `codex exec`: `compactAtTokens` becomes `-c model_auto_compact_token_limit=<tokens>`, and `skipProjectContext: true` becomes `-c project_doc_max_bytes=0`. `toolOutputBytes` is not supported: the known output control `tool_output_token_limit` is denominated in tokens, not bytes, and the runtime never guesses a conversion. Unsupported controls are reported on stderr.
+The deep-loop runtime carries a per-executor context budget into a Codex dispatch as `-c` config overrides on `codex exec`, placed before the trailing `-`:
+
+- `compactAtTokens` becomes `-c model_auto_compact_token_limit=<tokens>`.
+- `toolOutputBytes` becomes `-c tool_output_token_limit=<ceil(bytes / 4)>`. Codex caps each tool result in approximate tokens (every installed model defaults to a 10000-token tokens-mode policy, see `codex debug models`), and the open-source Codex truncation code estimates four bytes per token, so 16000 bytes becomes 4000 tokens. The installed binary does not expose that ratio, so treat the converted cap as approximate.
+- `skipProjectContext: true` becomes `-c project_doc_max_bytes=0`, which drops the project AGENTS.md from the prompt (`codex debug prompt-input` shows it).
+
+Codex rejects an unknown `-c` key or a wrong value type, so all three keys are confirmed config fields. The deep-loop config templates turn a default budget on (`compactAtTokens` 160000, `toolOutputBytes` 16000, `skipProjectContext` null); `/deep:research` and `/deep:review` take `--context-budget=<json>` to change it and `--context-budget=off` to drop it.

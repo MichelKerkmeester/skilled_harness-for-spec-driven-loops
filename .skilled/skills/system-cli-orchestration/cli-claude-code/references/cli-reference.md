@@ -11,7 +11,7 @@ trigger_phrases:
   - "claude code troubleshooting"
 importance_tier: important
 contextType: implementation
-version: 1.5.3.0
+version: 1.5.4.0
 ---
 
 # Claude Code CLI - Complete Command Reference
@@ -411,4 +411,10 @@ claude -p "prompt" --output-format text 2>&1 &
 
 ## 14. CONTEXT BUDGET CONTROLS
 
-The deep-loop runtime carries a per-executor context budget into a Claude Code dispatch through environment variables, not flags: `compactAtTokens` sets `CLAUDE_CODE_AUTO_COMPACT_WINDOW=<tokens>`, `toolOutputBytes` sets `BASH_MAX_OUTPUT_LENGTH=<bytes>`, and `skipProjectContext: true` sets `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`. No `claude --bare` form is used anywhere; the environment variables are the supported channel.
+The deep-loop runtime carries a per-executor context budget into a Claude Code dispatch through environment variables and one `--settings` flag, never `claude --bare` (which breaks OAuth):
+
+- `compactAtTokens` sets `CLAUDE_CODE_AUTO_COMPACT_WINDOW=<tokens>`. Claude Code ignores a window below 100000 tokens, so a lower threshold sets the window to 100000 and `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` to the percentage of it that equals the threshold (60000 becomes 60).
+- `toolOutputBytes` appends `--settings '{"bashOutputMaxChars":<n>}'`. That setting sizes how much of a Bash result reaches the model inline (Claude Code clamps it to 4000 to 128000 characters and saves the rest to a file); `BASH_MAX_OUTPUT_LENGTH` only sizes the read-back window and is ignored once the setting is present, so the runtime does not set it.
+- `skipProjectContext: true` sets `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`, which skips every CLAUDE.md memory file, user and project alike.
+
+The budget flag stays out of the invocation fingerprint, and a null budget leaves the command byte-identical. The deep-loop config templates turn a default budget on (`compactAtTokens` 160000, `toolOutputBytes` 16000, `skipProjectContext` null); `/deep:research` and `/deep:review` take `--context-budget=<json>` to change it and `--context-budget=off` to drop it.

@@ -1,7 +1,7 @@
 ---
 title: "DLR-001 -- Executor config"
 description: "Manual validation scenario for Executor config in the runtime/ skill."
-version: 1.4.0.5
+version: 1.4.0.6
 ---
 
 # DLR-001 -- Executor config
@@ -44,7 +44,7 @@ This feature is a shared runtime primitive. If it drifts, both deep-review and d
 
 ### Commands
 
-1. Inspect `lib/deep-loop/executor-config.ts` for the implementation contract, including the optional `contextBudget` block and each kind's `contextBudgetSurface` record.
+1. Inspect `lib/deep-loop/executor-config.ts` for the implementation contract, including the optional `contextBudget` block, each kind's `contextBudgetSurfaces` list, and the root fan-out `contextBudget` that lineage entries without their own inherit (`inheritRootContextBudget`).
 2. Inspect `tests/unit/executor-config.vitest.ts` for the primary regression coverage.
 3. Run or inspect the matching test assertions for this feature, including `tests/unit/context-budget.vitest.ts` for the per-kind translation and `tests/unit/dispatch-iteration.vitest.ts` for the single-iteration dispatch threading (the `--context-budget` flag, the per-kind golden argv and env cases, and the null-budget byte-identical cases).
 4. Capture the source lines, command output, or test assertions that prove the expected signals.

@@ -1,7 +1,7 @@
 {
   "name": "system-deep-loop",
   "description": "Unified deep-loop parent hub: the single advisor-routable home for active workflows, routing to three modes: research (outward web+code iterative investigation \u2192 research/ artifacts), review (iterative review loop \u2192 P0/P1/P2 findings + verdict), and loop (bounded, verified goal-driven workflow execution). Research and review use nested runtime/ infrastructure; each mode keeps its own contract in its packet and is reachable through its /deep:* command where one is declared. The hub also owns the shared behavior benchmark runner for the DeepSeek V4.1 Flash legs (opencode-go-flash, vibe-flash, pi-opencode-go-flash), the --effort override, the outcome-key vault, isolation quarantine and BEHAVIOR_BENCH_PRIVATE_DIR.",
-  "version": "2.3.8.0",
+  "version": "2.3.9.0",
   "importance_tier": "high",
   "keywords": [
     "system-deep-loop",

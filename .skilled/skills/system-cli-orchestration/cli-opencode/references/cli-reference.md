@@ -10,7 +10,7 @@ trigger_phrases:
   - "opencode version drift"
 importance_tier: important
 contextType: implementation
-version: 1.4.36.0
+version: 1.4.37.0
 ---
 
 # OpenCode CLI - Complete Command Reference
@@ -369,4 +369,10 @@ This reference is pinned to OpenCode 2 at 2.3.2, the only supported version. If 
 
 ## 12. CONTEXT BUDGET CONTROLS
 
-The deep-loop runtime carries a per-executor context budget into an OpenCode dispatch through the environment: `skipProjectContext: true` sets `OPENCODE_DISABLE_PROJECT_CONFIG=1`. `compactAtTokens` and `toolOutputBytes` are not supported: no compaction control and no tool output cap are known for this executor, so the runtime reports both as not supported on stderr rather than guessing.
+The deep-loop runtime carries a per-executor context budget into an OpenCode dispatch through the environment of its `--standalone` run, the only server that reads the child environment:
+
+- `toolOutputBytes` merges `{"tool_output":{"max_bytes":<n>}}` into `OPENCODE_CONFIG_CONTENT`, beside any sandbox rules or inherited inline config. OpenCode caps shell, grep and generic tool output at `tool_output.max_bytes` (default 51200).
+- `skipProjectContext: true` sets `OPENCODE_DISABLE_PROJECT_CONFIG=1`, which skips both the project `opencode.json` and project instruction discovery (AGENTS.md); global config and the inline config still load.
+- `compactAtTokens` is not supported: OpenCode compacts at the model's window minus `compaction.buffer` (tokens or a percentage), with no absolute threshold, and the command builder does not know each model's window. The runtime reports it on stderr.
+
+The deep-loop config templates turn a default budget on (`compactAtTokens` 160000, `toolOutputBytes` 16000, `skipProjectContext` null); `/deep:research` and `/deep:review` take `--context-budget=<json>` to change it and `--context-budget=off` to drop it.

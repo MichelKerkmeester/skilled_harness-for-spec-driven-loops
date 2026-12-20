@@ -7,7 +7,7 @@ trigger_phrases:
   - "route fallback"
   - "quota pool fallback"
   - "fail-fast model routing"
-version: 1.4.8.0
+version: 1.4.9.0
 ---
 
 # Fallback router
@@ -34,7 +34,7 @@ Exhaustion is remembered per account. A `quota` failure marks the lineage's acco
 
 A single dispatch reaches the same pools through `scripts/quota-failover-run.cjs`. It takes `opencode`, `pi` or `vibe` and then the CLI's own arguments. For `opencode` and `pi` it runs the call on the first pool for the named model whose account is not marked. When every account is marked, the one whose hold ends first gets a single try, because a mark can be stale. On a usage-limit failure it marks that account and retries on the next pool. It strips `OPENCODE_API_KEY` and adds `--standalone` for an OpenCode data-home pool. A model no pool declares runs unchanged. The `vibe` form does not read the pools: it runs in the caller's disposable `VIBE_HOME` with no token-store switch, reads the shared keychain sign-in and ends on a usage limit without rotation. It does not call the router, and no other failure class reroutes.
 
-The failover helper reads an optional context budget from the `DEEP_LOOP_CONTEXT_BUDGET` environment variable (one JSON object) and applies it per executor kind in each attempt, reporting a control the kind cannot honor on stderr. No code path hands a dispatch off to this helper: the deep-loop single-iteration dispatcher (`scripts/dispatch-iteration.cjs`) builds and spawns the executor command itself and applies the budget directly through the shared command builder, and the workflow YAMLs invoke it directly. The env channel is therefore the interface for the operator-copied single-dispatch commands the cli-* docs document: a caller that wraps a call in `quota-failover-run.cjs` sets `DEEP_LOOP_CONTEXT_BUDGET` to the budget JSON so failover keeps the budget, and a missing or malformed value means no budget, never a guessed one.
+The failover helper reads an optional context budget from the `DEEP_LOOP_CONTEXT_BUDGET` environment variable (one JSON object) and applies it per executor kind in each attempt, reporting a control the kind cannot honor on stderr. No code path hands a dispatch off to this helper: the deep-loop single-iteration dispatcher (`scripts/dispatch-iteration.cjs`) builds and spawns the executor command itself and applies the budget directly through the shared command builder, and the workflow YAMLs invoke it directly. The env channel is therefore the interface for the operator-copied single-dispatch commands the cli-* docs document: a caller that wraps a call in `quota-failover-run.cjs` sets `DEEP_LOOP_CONTEXT_BUDGET` to the budget JSON so failover keeps the budget, and a missing or malformed value means no budget, never a guessed one. The budget reaches every path the helper runs: each pooled attempt, a call whose model has no pool (an OpenCode call gains `--standalone` so its private server reads the budget environment), and a Vibe call, whose budget is written into the config file of the call's own disposable home. An OpenCode output cap merges into the inherited `OPENCODE_CONFIG_CONTENT`, and an inherited value that is not a JSON object stops the call with exit 2 rather than being overwritten. A handoff file is written under `quota-handoffs/` beside the state file, named per process and time, so two calls that share a state file never read each other's state.
 
 ---
 
