@@ -443,15 +443,21 @@ pub fn on_revoked(
     }
 }
 
-/// Takes one run's detail read's reply onto the sheet that asked for it. A reply for a run the
-/// sheet no longer shows is dropped.
+/// Takes one run's detail read's reply onto every read that asked for it: the sheet that shows
+/// the run and the panel preview keeping it. A reply for a run no read holds is dropped.
 pub fn on_run_shown(state: &mut State, run_id: &str, outcome: Result<Read, ReadError>) {
-    let Some(read) = state
-        .health
-        .as_mut()
-        .and_then(|health| health.run.as_mut())
-        .filter(|read| read.run_id == run_id)
-    else {
+    fill_run_read(
+        state.health.as_mut().and_then(|health| health.run.as_mut()),
+        run_id,
+        &outcome,
+    );
+    fill_run_read(state.preview_run.as_mut(), run_id, &outcome);
+}
+
+/// Stores one run detail read's reply on a read that asked for it, when the read holds that run;
+/// a reply for another run is dropped.
+fn fill_run_read(read: Option<&mut RunRead>, run_id: &str, outcome: &Result<Read, ReadError>) {
+    let Some(read) = read.filter(|read| read.run_id == run_id) else {
         return;
     };
     match outcome {
@@ -459,11 +465,11 @@ pub fn on_run_shown(state: &mut State, run_id: &str, outcome: Result<Read, ReadE
             payload: Payload::Run(detail),
             ..
         }) => {
-            read.detail = Some(*detail);
+            read.detail = Some((**detail).clone());
             read.error = None;
         }
         Ok(_) => {}
-        Err(error) => read.error = Some(error.line),
+        Err(error) => read.error = Some(error.line.clone()),
     }
 }
 

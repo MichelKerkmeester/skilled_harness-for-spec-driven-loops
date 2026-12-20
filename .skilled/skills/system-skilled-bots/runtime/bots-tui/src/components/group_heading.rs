@@ -11,12 +11,53 @@
 use ratatui::text::{Line, Span};
 
 use crate::components::clip_spans;
+use crate::state::Group;
 use crate::style::look::{Look, Surface};
 use crate::text::printable;
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
+
+/// Panel headings use the group's state ink and keep the count quiet.
+pub(crate) fn panel_line(
+    group: Group,
+    count: usize,
+    open: bool,
+    width: usize,
+    look: &Look,
+) -> Line<'static> {
+    let ink = look.role(|roles| match group {
+        Group::NeedsYou => roles.mark_needs_you,
+        Group::Failed => roles.flag_failed,
+        Group::Working => roles.mark_working,
+        Group::Done => roles.mark_done,
+        Group::Scheduled | Group::Idle => roles.group_heading,
+    });
+    let mut spans = Vec::new();
+    if group.quiet() {
+        let mark = look.glyph(|glyphs| {
+            if open {
+                glyphs.fold_open
+            } else {
+                glyphs.fold_closed
+            }
+        });
+        spans.push(Span::styled(
+            format!("{mark} "),
+            look.role(|roles| roles.group_heading),
+        ));
+    }
+    spans.push(Span::styled(
+        group.title().to_ascii_uppercase(),
+        ink.patch(look.role(|roles| roles.row_band)),
+    ));
+    spans.push(Span::styled(
+        format!("  {count}"),
+        look.role(|roles| roles.row_meta),
+    ));
+    clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
+}
 
 /// The heading line a group draws above its own rows: its name in the heading's weight, then how
 /// many rows it holds in the quiet ink, so the name is what the eye lands on.

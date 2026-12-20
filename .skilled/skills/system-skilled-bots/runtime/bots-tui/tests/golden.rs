@@ -35,14 +35,15 @@ use bots_tui::ids::{BotId, ItemId, Surface};
 use bots_tui::keys::Key;
 use bots_tui::model::{
     parse_utc, ActivityGroup, ActivityRow, ConversationSummary, Grant, InboxItem, ItemEntry,
-    ItemState, ListenerRow, Message, Role, Routine, RunDetail, RunExit, RunState, SinceApproval,
-    StatusPayload, StatusRow, TimelineEntry, Transcript,
+    ItemState, KeptTree, ListenerRow, Message, MessageEntry, Role, Routine, RunDelivery, RunDetail,
+    RunEntry, RunExit, RunState, ScheduleEntry, SinceApproval, StatusLastRun, StatusPayload,
+    StatusRow, TimelineEntry, TimelinePayload, Transcript,
 };
 use bots_tui::screens;
 use bots_tui::state::{
-    AnswerError, AnsweredRow, ChatError, ChatMode, ChatSending, FailKind, Health, Msg, Outcome,
-    Overlay, Palette, Payload, Phase, Read, ReadError, Remote, RunRead, Scope, Size, Source, State,
-    StatusLine,
+    AnswerError, AnsweredRow, ChatError, ChatMode, ChatSending, FailKind, Group, Health, Msg,
+    Outcome, Overlay, Palette, Payload, Phase, Read, ReadError, Remote, RunRead, Scope, Shown,
+    Size, Source, State, StatusLine, Zone,
 };
 use bots_tui::style::look::{Colour, Surface as Plane, Tier};
 use bots_tui::style::sheet::SHEET;
@@ -887,8 +888,8 @@ fn bot_page_runs_unavailable(cols: u16, rows: u16) -> State {
     state
 }
 
-/// The hello page with its question and a second bot's waiting, after the next-waiting key put
-/// the cursor on hello's card and the first Enter armed `Approve once`.
+/// The hello page with its question and a second bot's waiting, after the next-waiting key opened
+/// hello's card, an arrow rested the cursor on `Approve once` and the first Enter armed it.
 fn bot_page_card_armed(cols: u16, rows: u16) -> State {
     let mut state = bot_page_timeline(cols, rows);
     let ask = |id: &str, bot: &str, question: &str, at: &str, options: &[&str]| InboxItem {
@@ -918,6 +919,7 @@ fn bot_page_card_armed(cols: u16, rows: u16) -> State {
         ),
     ];
     update(&mut state, Msg::Key(Key::Alt('n')));
+    update(&mut state, Msg::Key(Key::Down));
     update(&mut state, Msg::Key(Key::Enter));
     state
 }
@@ -2631,6 +2633,699 @@ fn withdrawn_entries() -> Vec<Entry> {
     ]
 }
 
+// The four mockup frames draw from fixture data built inline here. Each frame fixes its own
+// clock and zone offset and carries its own bots, questions, runs and times, so its ages and
+// clock times draw as its target frame draws them.
+
+/// One instant of a mockup frame, parsed so a bad literal fails loudly.
+fn mockup_at(text: &str) -> i64 {
+    parse_utc(text).expect("the mockup instant parses")
+}
+
+/// The zone offset the mockup frames draw their clock times in: UTC.
+fn mockup_utc(_: i64) -> i64 {
+    0
+}
+
+/// The zone offset the run detail frame draws its clock times in: one hour ahead of UTC.
+fn mockup_plus_hour(_: i64) -> i64 {
+    3_600
+}
+
+/// One bot row of a mockup world, with its last run when it has one.
+fn mockup_bot(id: &str, state: &str, run: Option<StatusLastRun>) -> StatusRow {
+    StatusRow {
+        kind: "bot".to_string(),
+        bot_id: id.to_string(),
+        state: state.to_string(),
+        last_run: run,
+        ..StatusRow::default()
+    }
+}
+
+/// One last run of a mockup bot.
+fn mockup_last_run(id: &str, at: &str, reason: &str, class: Option<&str>) -> StatusLastRun {
+    StatusLastRun {
+        run_id: Some(id.to_string()),
+        dispatched_at: Some(at.to_string()),
+        exit_reason: Some(reason.to_string()),
+        exit_class: class.map(str::to_string),
+    }
+}
+
+/// One waiting question of a mockup world.
+fn mockup_ask(
+    id: &str,
+    bot: &str,
+    question: &str,
+    at: &str,
+    expires: &str,
+    options: &[&str],
+) -> InboxItem {
+    InboxItem {
+        id: ItemId(id.to_string()),
+        bot_id: bot.to_string(),
+        question: question.to_string(),
+        state: ItemState::Open,
+        at: at.to_string(),
+        expires_at: expires.to_string(),
+        options: options.iter().map(|option| option.to_string()).collect(),
+        ..InboxItem::default()
+    }
+}
+
+/// One turn of a mockup conversation.
+fn mockup_message(role: Role, bot: &str, by: &str, text: &str, at: &str) -> Message {
+    Message {
+        id: format!("m-{at}"),
+        bot_id: bot.to_string(),
+        role,
+        text: text.to_string(),
+        at: at.to_string(),
+        run_id: None,
+        by: by.to_string(),
+    }
+}
+
+/// A state at one size with the clock and the zone offset fixed and the status and inbox reads
+/// landed from the rows given.
+fn mockup_base(
+    cols: u16,
+    rows: u16,
+    now: i64,
+    offset: fn(i64) -> i64,
+    bots: Vec<StatusRow>,
+    asks: Vec<InboxItem>,
+) -> State {
+    State {
+        size: Size { cols, rows },
+        now,
+        local_offset: offset,
+        status: Remote {
+            rows: StatusPayload {
+                rows: bots,
+                ..StatusPayload::default()
+            },
+            last_ok_at: Some(now),
+            ..Remote::default()
+        },
+        inbox: Remote {
+            rows: asks,
+            last_ok_at: Some(now),
+            ..Remote::default()
+        },
+        ..State::default()
+    }
+}
+
+/// Lands the conversation read of a mockup world: its turns, read four seconds before the
+/// frame's clock, so the header draws the read's age as the frame draws it.
+fn land_mockup_chat(state: &mut State, bot: &str, messages: Vec<Message>) {
+    state.chat = Remote {
+        rows: Transcript {
+            version: 1,
+            conversation_id: bot.to_string(),
+            messages,
+        },
+        last_ok_at: Some(state.now - 4_000),
+        ..Remote::default()
+    };
+}
+
+/// Lands one bot's `show` read as the timeline the page and the panel's preview draw from.
+fn land_mockup_show(state: &mut State, bot: &str, entries: Vec<TimelineEntry>) {
+    state.timelines.by_bot.insert(
+        bot.to_string(),
+        Shown {
+            payload: Some(TimelinePayload {
+                version: 1,
+                bot_id: bot.to_string(),
+                transcript: "ok".to_string(),
+                runs: "ok".to_string(),
+                items: "ok".to_string(),
+                truncated: false,
+                entries,
+            }),
+            error: None,
+        },
+    );
+}
+
+/// The main screen frame: the page holds the keys on archive's conversation, with its schedule
+/// line, the day's run and turns, and a draft in the composer, beside the panel that groups the
+/// four bots with the done group opened.
+fn mockup_main_screen(cols: u16, rows: u16) -> State {
+    let now = mockup_at("2026-11-25T09:15:04.000Z");
+    let mut state = mockup_base(
+        cols,
+        rows,
+        now,
+        mockup_utc,
+        vec![
+            mockup_bot(
+                "archive",
+                "ok",
+                Some(mockup_last_run(
+                    "20261125T081504Z-9d2c7e15",
+                    "2026-11-25T08:15:04.000Z",
+                    "completed",
+                    None,
+                )),
+            ),
+            mockup_bot(
+                "hello",
+                "held",
+                Some(mockup_last_run(
+                    "20261125T090704Z-7c1e9a40",
+                    "2026-11-25T09:07:04.000Z",
+                    "awaiting-decision",
+                    Some("operator"),
+                )),
+            ),
+            mockup_bot(
+                "digest",
+                "held",
+                Some(mockup_last_run(
+                    "20261125T091204Z-3f9d2b11",
+                    "2026-11-25T09:12:04.000Z",
+                    "awaiting-decision",
+                    Some("operator"),
+                )),
+            ),
+            mockup_bot(
+                "nightly-report",
+                "ok",
+                Some(mockup_last_run(
+                    "20261125T090304Z-5e1a8b39",
+                    "2026-11-25T09:03:04.000Z",
+                    "Upload timed out",
+                    Some("environment"),
+                )),
+            ),
+        ],
+        vec![
+            mockup_ask(
+                "20261125T090704Z-7c1e9a40",
+                "hello",
+                "Ship the release?",
+                "2026-11-25T09:07:04.000Z",
+                "2026-11-26T09:07:04.000Z",
+                &[],
+            ),
+            mockup_ask(
+                "20261125T091204Z-3f9d2b11",
+                "digest",
+                "Which channel?",
+                "2026-11-25T09:12:04.000Z",
+                "2026-11-26T09:12:04.000Z",
+                &["email", "chat"],
+            ),
+        ],
+    );
+    state.chat_view.bot = Some(BotId("archive".to_string()));
+    state.tabs.open = vec![
+        BotId("archive".to_string()),
+        BotId("hello".to_string()),
+        BotId("digest".to_string()),
+    ];
+    state.panel_open.push(Group::Done);
+    land_mockup_chat(
+        &mut state,
+        "archive",
+        vec![
+            mockup_message(
+                Role::Human,
+                "archive",
+                "ada",
+                "How did queue latency compare last week?",
+                "2026-11-25T09:14:00.000Z",
+            ),
+            mockup_message(
+                Role::Bot,
+                "archive",
+                "bot",
+                "Shadow traffic was faster at all three percentiles.\n\nPercentile      Legacy      Queue v2\np50             120 ms         96 ms\np95             410 ms        350 ms\np99             980 ms        890 ms\n\nWait for the canary results before calling this a win.",
+                "2026-11-25T09:15:00.000Z",
+            ),
+        ],
+    );
+    land_mockup_show(
+        &mut state,
+        "archive",
+        vec![
+            TimelineEntry::Schedule(ScheduleEntry {
+                summary: Some("Weekdays 09:00 UTC".to_string()),
+                next_fire_at: Some("2026-11-30T09:00:00.000Z".to_string()),
+            }),
+            TimelineEntry::Run(RunEntry {
+                // The event and the status read's dispatch are separate payloads, so the frame
+                // draws the event at 09:00 while the panel's age reads the 08:15:04 dispatch.
+                at: "2026-11-25T09:00:00.000Z".to_string(),
+                run_id: Some("20261125T081504Z-9d2c7e15".to_string()),
+                state: "done".to_string(),
+                actor: Some("schedule".to_string()),
+                reason: None,
+                detail: Some("Archived 18 files. No files skipped.".to_string()),
+                progress: None,
+            }),
+            // The run's final message, which the panel's news line reads for a done bot.
+            TimelineEntry::Message(MessageEntry {
+                at: "2026-11-25T09:00:12.000Z".to_string(),
+                run_id: Some("20261125T081504Z-9d2c7e15".to_string()),
+                role: Role::Bot,
+                text: "18 files archived".to_string(),
+                ..MessageEntry::default()
+            }),
+        ],
+    );
+    state.chat_view.mode = ChatMode::Typing;
+    state.chat_view.draft = "Summarize the canary results when ready.".to_string();
+    state.chat_view.caret = state.chat_view.draft.chars().count();
+    state
+}
+
+/// The pinned question frame: the page holds hello's conversation with its decision card open at
+/// the foot, the first reply picked and armed for review, and the draft kept aside named on the
+/// composer's row.
+fn mockup_pinned_question(cols: u16, rows: u16) -> State {
+    let now = mockup_at("2026-11-25T09:14:04.000Z");
+    let mut state = mockup_base(
+        cols,
+        rows,
+        now,
+        mockup_utc,
+        vec![
+            mockup_bot(
+                "archive",
+                "ok",
+                Some(mockup_last_run(
+                    "20261125T081404Z-9d2c7e15",
+                    "2026-11-25T08:14:04.000Z",
+                    "completed",
+                    None,
+                )),
+            ),
+            mockup_bot(
+                "hello",
+                "held",
+                Some(mockup_last_run(
+                    "20261125T090604Z-7c1e9a40",
+                    "2026-11-25T09:06:04.000Z",
+                    "awaiting-decision",
+                    Some("operator"),
+                )),
+            ),
+            mockup_bot(
+                "digest",
+                "held",
+                Some(mockup_last_run(
+                    "20261125T091104Z-3f9d2b11",
+                    "2026-11-25T09:11:04.000Z",
+                    "awaiting-decision",
+                    Some("operator"),
+                )),
+            ),
+            mockup_bot(
+                "nightly-report",
+                "ok",
+                Some(mockup_last_run(
+                    "20261125T090204Z-5e1a8b39",
+                    "2026-11-25T09:02:04.000Z",
+                    "Upload timed out",
+                    Some("environment"),
+                )),
+            ),
+        ],
+        vec![
+            mockup_ask(
+                "20261125T090604Z-7c1e9a40",
+                "hello",
+                "Ship the release?",
+                "2026-11-25T09:06:04.000Z",
+                "2026-11-25T09:26:04.000Z",
+                &[],
+            ),
+            mockup_ask(
+                "20261125T091104Z-3f9d2b11",
+                "digest",
+                "Which channel?",
+                "2026-11-25T09:11:04.000Z",
+                "2026-11-26T09:11:04.000Z",
+                &["email", "chat"],
+            ),
+        ],
+    );
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    state.tabs.open = vec![
+        BotId("archive".to_string()),
+        BotId("hello".to_string()),
+        BotId("digest".to_string()),
+    ];
+    state.panel_open.push(Group::Done);
+    land_mockup_chat(
+        &mut state,
+        "hello",
+        vec![
+            mockup_message(
+                Role::Human,
+                "hello",
+                "ada",
+                "What changed on main since yesterday?",
+                "2026-11-25T09:12:00.000Z",
+            ),
+            mockup_message(
+                Role::Bot,
+                "hello",
+                "bot",
+                "Three merges: lint fix, changelog and CI cache update.",
+                "2026-11-25T09:13:00.000Z",
+            ),
+        ],
+    );
+    land_mockup_show(
+        &mut state,
+        "hello",
+        vec![TimelineEntry::Schedule(ScheduleEntry {
+            summary: None,
+            next_fire_at: None,
+        })],
+    );
+    let item = state
+        .inbox
+        .rows
+        .iter()
+        .find(|item| item.bot_id == "hello")
+        .expect("hello waits on its question")
+        .clone();
+    state.overlay = Some(Overlay {
+        item_id: item.id.clone(),
+        options: item.options.clone(),
+        item,
+        phase: Phase::Idle,
+        buffer: String::new(),
+        caret: 0,
+        rerun: None,
+    });
+    state.overlay_view.on_card = true;
+    state.overlay_view.cursor = Some(0);
+    state.overlay_view.armed = state
+        .overlay
+        .as_ref()
+        .map(|overlay| overlay.item_id.clone());
+    state.chat_view.draft = "Summarize the canary results when ready.".to_string();
+    state
+}
+
+/// The bots panel preview frame: the panel holds the keys on the failed nightly-report bot, so
+/// the page leads with the preview of its outcome, schedule and last run's steps.
+fn mockup_bots_panel_preview(cols: u16, rows: u16) -> State {
+    let now = mockup_at("2026-11-25T02:14:04.000Z");
+    let run_id = "20261125T020204Z-5e1a8b39";
+    let mut state = mockup_base(
+        cols,
+        rows,
+        now,
+        mockup_utc,
+        vec![
+            mockup_bot(
+                "archive",
+                "ok",
+                Some(mockup_last_run(
+                    "20261125T011404Z-9d2c7e15",
+                    "2026-11-25T01:14:04.000Z",
+                    "completed",
+                    None,
+                )),
+            ),
+            mockup_bot(
+                "hello",
+                "held",
+                Some(mockup_last_run(
+                    "20261125T020604Z-7c1e9a40",
+                    "2026-11-25T02:06:04.000Z",
+                    "awaiting-decision",
+                    Some("operator"),
+                )),
+            ),
+            mockup_bot(
+                "digest",
+                "held",
+                Some(mockup_last_run(
+                    "20261125T021104Z-3f9d2b11",
+                    "2026-11-25T02:11:04.000Z",
+                    "awaiting-decision",
+                    Some("operator"),
+                )),
+            ),
+            mockup_bot(
+                "nightly-report",
+                "ok",
+                Some(mockup_last_run(
+                    run_id,
+                    "2026-11-25T02:02:04.000Z",
+                    "Upload timed out",
+                    Some("environment"),
+                )),
+            ),
+        ],
+        vec![
+            mockup_ask(
+                "20261125T020604Z-7c1e9a40",
+                "hello",
+                "Ship the release?",
+                "2026-11-25T02:06:04.000Z",
+                "2026-11-26T02:06:04.000Z",
+                &[],
+            ),
+            mockup_ask(
+                "20261125T021104Z-3f9d2b11",
+                "digest",
+                "Which channel?",
+                "2026-11-25T02:11:04.000Z",
+                "2026-11-26T02:11:04.000Z",
+                &["email", "chat"],
+            ),
+        ],
+    );
+    state.chat_view.bot = Some(BotId("nightly-report".to_string()));
+    state.zone = Zone::Panel;
+    state.tabs.open = vec![
+        BotId("archive".to_string()),
+        BotId("hello".to_string()),
+        BotId("digest".to_string()),
+    ];
+    state.panel_open.push(Group::Done);
+    land_mockup_chat(&mut state, "nightly-report", Vec::new());
+    // Archive's own read, which the panel's news line reads for a done bot.
+    land_mockup_show(
+        &mut state,
+        "archive",
+        vec![
+            TimelineEntry::Schedule(ScheduleEntry {
+                summary: Some("Weekdays 09:00 UTC".to_string()),
+                next_fire_at: Some("2026-11-25T09:00:00.000Z".to_string()),
+            }),
+            TimelineEntry::Run(RunEntry {
+                at: "2026-11-25T01:14:04.000Z".to_string(),
+                run_id: Some("20261125T011404Z-9d2c7e15".to_string()),
+                state: "done".to_string(),
+                actor: Some("schedule".to_string()),
+                reason: None,
+                detail: Some("Archived 18 files. No files skipped.".to_string()),
+                progress: None,
+            }),
+            TimelineEntry::Message(MessageEntry {
+                at: "2026-11-25T01:14:20.000Z".to_string(),
+                run_id: Some("20261125T011404Z-9d2c7e15".to_string()),
+                role: Role::Bot,
+                text: "18 files archived".to_string(),
+                ..MessageEntry::default()
+            }),
+        ],
+    );
+    land_mockup_show(
+        &mut state,
+        "nightly-report",
+        vec![
+            TimelineEntry::Schedule(ScheduleEntry {
+                summary: Some("Daily 02:00 UTC".to_string()),
+                next_fire_at: Some("2026-11-26T02:00:00.000Z".to_string()),
+            }),
+            TimelineEntry::Message(MessageEntry {
+                at: "2026-11-25T02:00:00.000Z".to_string(),
+                run_id: Some(run_id.to_string()),
+                role: Role::Bot,
+                text: "Started on schedule".to_string(),
+                ..MessageEntry::default()
+            }),
+            TimelineEntry::Message(MessageEntry {
+                at: "2026-11-25T02:01:00.000Z".to_string(),
+                run_id: Some(run_id.to_string()),
+                role: Role::Bot,
+                text: "Generated report".to_string(),
+                ..MessageEntry::default()
+            }),
+            TimelineEntry::Run(RunEntry {
+                at: "2026-11-25T02:02:00.000Z".to_string(),
+                run_id: Some(run_id.to_string()),
+                state: "failed".to_string(),
+                reason: Some("Upload timed out after 60s".to_string()),
+                ..RunEntry::default()
+            }),
+        ],
+    );
+    // The preview's own read of the last run, kept while the panel holds the keys: the run
+    // produced its report, and the delivery was not confirmed.
+    state.preview_run = Some(RunRead {
+        run_id: run_id.to_string(),
+        detail: Some(RunDetail {
+            run_id: run_id.to_string(),
+            bot_id: "nightly-report".to_string(),
+            delivery: vec![RunDelivery {
+                channel: "telegram".to_string(),
+                target: "ops".to_string(),
+                state: "failed".to_string(),
+                evidence: None,
+            }],
+            answer: Some("Report generated.".to_string()),
+            ..RunDetail::default()
+        }),
+        error: None,
+    });
+    state
+}
+
+/// The run detail frame: the sheet open on hello's failed run, leading with its diagnosis, then
+/// what happened, where to look and the run record.
+fn mockup_run_detail(cols: u16, rows: u16) -> State {
+    let now = mockup_at("2026-11-25T21:14:04.000Z");
+    let run_id = "20261124T205000Z-aa11bb22";
+    let mut state = mockup_base(
+        cols,
+        rows,
+        now,
+        mockup_plus_hour,
+        vec![
+            mockup_bot(
+                "archive",
+                "ok",
+                Some(mockup_last_run(
+                    "20261124T181404Z-9d2c7e15",
+                    "2026-11-24T18:14:04.000Z",
+                    "completed",
+                    None,
+                )),
+            ),
+            mockup_bot(
+                "digest",
+                "ok",
+                Some(mockup_last_run(
+                    "20261124T191404Z-3f9d2b11",
+                    "2026-11-24T19:14:04.000Z",
+                    "completed",
+                    None,
+                )),
+            ),
+            mockup_bot(
+                "hello",
+                "ok",
+                Some(mockup_last_run(
+                    run_id,
+                    "2026-11-24T20:50:00.000Z",
+                    "Git rejected the push",
+                    Some("environment"),
+                )),
+            ),
+            mockup_bot(
+                "nightly-report",
+                "ok",
+                Some(mockup_last_run(
+                    "20261124T200404Z-5e1a8b39",
+                    "2026-11-24T20:04:04.000Z",
+                    "completed",
+                    None,
+                )),
+            ),
+        ],
+        Vec::new(),
+    );
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    land_mockup_chat(&mut state, "hello", Vec::new());
+    state.health = Some(Health {
+        scroll: 0,
+        settings: false,
+        run: Some(RunRead {
+            run_id: run_id.to_string(),
+            detail: Some(RunDetail {
+                run_id: run_id.to_string(),
+                bot_id: "hello".to_string(),
+                source: "schedule".to_string(),
+                dispatched_at: "2026-11-24T20:50:00.000Z".to_string(),
+                exit: RunExit {
+                    reason: "Git rejected the push".to_string(),
+                    class: Some("environment".to_string()),
+                    detail: Some(
+                        "The remote branch changed while this run was working.".to_string(),
+                    ),
+                    refusal: None,
+                },
+                duration_minutes: Some(4.2),
+                cost_usd: Some(0.0123),
+                no_update: false,
+                delivery: vec![RunDelivery {
+                    channel: "telegram".to_string(),
+                    target: "ops".to_string(),
+                    state: "sent".to_string(),
+                    evidence: Some("message 4411".to_string()),
+                }],
+                run_folder: String::new(),
+                worktree: Some(KeptTree {
+                    path: "/trees/hello-aa11bb22".to_string(),
+                    branch: Some("bots/hello-aa11bb22".to_string()),
+                    kept_reason: Some("for inspection".to_string()),
+                    diff_stat: Some("2 files changed, 14 insertions".to_string()),
+                }),
+                answer: None,
+                since_approval: Some(SinceApproval {
+                    approved_at: "2026-11-24T20:00:00.000Z".to_string(),
+                    done: 2,
+                    failed: 1,
+                }),
+                injection_warnings: Vec::new(),
+            }),
+            error: None,
+        }),
+    });
+    state
+}
+
+/// The four mockup frames, each recorded once at its own size in colour, so each block
+/// can be diffed against its target frame.
+fn mockup_entries() -> Vec<Entry> {
+    vec![
+        state_entry(
+            "Mockup 1 Main screen",
+            &[(100, 28, Mode::Color)],
+            mockup_main_screen,
+        ),
+        state_entry(
+            "Mockup 2 Pinned question",
+            &[(100, 28, Mode::Color)],
+            mockup_pinned_question,
+        ),
+        state_entry(
+            "Mockup 3 Bots panel preview",
+            &[(100, 26, Mode::Color)],
+            mockup_bots_panel_preview,
+        ),
+        state_entry(
+            "Mockup 4 Run detail",
+            &[(100, 27, Mode::Color)],
+            mockup_run_detail,
+        ),
+    ]
+}
+
 /// The tier entries: the states a background fill would reach, drawn at the 256-colour and the
 /// truecolor tier because every other golden file draws at 16 colours where a fill is invisible.
 fn tiers_entries() -> Vec<Entry> {
@@ -2652,7 +3347,7 @@ fn tiers_entries() -> Vec<Entry> {
     ]
 }
 
-/// The four golden files, each with the entries that record it.
+/// The golden files, each with the entries that record it.
 fn golden_files() -> Vec<(&'static str, Vec<Entry>)> {
     vec![
         ("lists.txt", lists_entries()),
@@ -2660,6 +3355,7 @@ fn golden_files() -> Vec<(&'static str, Vec<Entry>)> {
         ("panels.txt", panels_entries()),
         ("tiers.txt", tiers_entries()),
         ("withdrawn.txt", withdrawn_entries()),
+        ("mockups.txt", mockup_entries()),
     ]
 }
 
@@ -2696,6 +3392,13 @@ fn golden_tiers() {
 #[test]
 fn golden_withdrawn_states() {
     check("withdrawn.txt", &withdrawn_entries());
+}
+
+/// Each mockup frame draws cell for cell as the golden file records it, so the frame can
+/// be diffed against its target.
+#[test]
+fn golden_mockups() {
+    check("mockups.txt", &mockup_entries());
 }
 
 /// Whatever a later change puts on a surface, the text over it must stay readable and no glyph may

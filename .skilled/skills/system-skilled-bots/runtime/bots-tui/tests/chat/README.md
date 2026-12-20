@@ -47,12 +47,12 @@ The eight look tests in the crate root, one line each:
 | Test | What it proves |
 |---|---|
 | `vr_09_the_dark_operator_turn_stands_on_the_band` | On the dark page the operator's turn stands on the `#373737` band across the pane's text width at 256 colours and truecolor, and mono drops the band. |
-| `vr_09_reply_metadata_is_one_muted_line_after_the_text` | A reply's facts line holds the bot, the separator and an age in the muted ink, with no clock time and no month. |
+| `vr_09_a_reply_head_carries_its_time_and_name_above_the_text` | A reply's head row holds its clock time in the muted ink and the bot's name in the head ink above the text, and no facts line follows the text. |
 | `vr_09_composer_mark_turns_bold_while_typing` | The composer's mark takes the typing weight while a draft is written and the resting weight when it is not, and both rules keep one weight. |
 | `vr_09_composer_is_one_bare_row_under_nine_body_rows` | A body of eight text rows gives the composer one bare row, and a body of nine gives it the two rules as well. |
 | `vr_09_folded_ask_draws_from_28_body_rows` | The folded ask stands above the composer's top rule beside the sidebar from 28 body rows, and a narrower body hands the same sentence to the status row. |
 | `vr_09_transcript_starts_at_the_top_on_a_desktop` | A desktop transcript that fits reads from the top, two rows under the caption, while a narrow or short body keeps its newest turn above the composer and a filled desktop window keeps that same bottom edge. |
-| `vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row` | A desktop window that cannot hold the whole conversation ends on the newest turn's facts line, with its empty rows above its lines, and a scrolled window spends that last row on the jump marker. |
+| `vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row` | A desktop window that cannot hold the whole conversation ends on the newest turn's last text row, with its empty rows above its lines, and a scrolled window spends that last row on the jump marker. |
 
 ---
 

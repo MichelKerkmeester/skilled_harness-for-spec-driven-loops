@@ -19,6 +19,7 @@ fn refusal_shows_stderr_and_keeps_item() {
         |app, fx| {
             open(app, HELLO);
             assert_eq!(press(app, Key::Char('y')), None);
+            assert_eq!(press(app, Key::Enter), None);
             assert!(app.settle(SETTLE));
 
             assert_eq!(
@@ -43,7 +44,7 @@ fn refusal_shows_stderr_and_keeps_item() {
             assert!(
                 draw(app)[23]
                     .trim_end()
-                    .ends_with("\u{2717} bots: answer-not-approver"),
+                    .ends_with("\u{d7} bots: answer-not-approver"),
                 "{:?}",
                 draw(app)[23]
             );
@@ -63,6 +64,7 @@ fn item_busy_refusal_keeps_the_overlay() {
         |app, fx| {
             open(app, HELLO);
             assert_eq!(press(app, Key::Char('y')), None);
+            assert_eq!(press(app, Key::Enter), None);
             assert!(app.settle(SETTLE));
 
             assert_eq!(
@@ -72,14 +74,13 @@ fn item_busy_refusal_keeps_the_overlay() {
             let overlay = app.state.overlay.as_ref().expect("the overlay stays open");
             assert_eq!(overlay.item_id, ItemId(HELLO.to_string()));
             assert!(
-                draw(app)[23]
-                    .trim_end()
-                    .ends_with("\u{2717} bots: item-busy"),
+                draw(app)[23].trim_end().ends_with("\u{d7} bots: item-busy"),
                 "{:?}",
                 draw(app)[23]
             );
 
             assert_eq!(press(app, Key::Char('y')), None);
+            assert_eq!(press(app, Key::Enter), None);
             assert!(app.settle(SETTLE));
             assert_eq!(answers(fx).len(), 2);
         },
@@ -95,22 +96,21 @@ fn gone_class_refusal_moves_to_gone() {
         |app, fx| {
             open(app, HELLO);
             assert_eq!(press(app, Key::Char('y')), None);
+            assert_eq!(press(app, Key::Enter), None);
             assert!(app.settle(SETTLE));
 
             assert_eq!(phase(app), Some(Phase::Gone));
             assert!(
                 draw(app)[23]
                     .trim_end()
-                    .ends_with("\u{2717} bots: item-answered-differently"),
+                    .ends_with("\u{d7} bots: item-answered-differently"),
                 "{:?}",
                 draw(app)[23]
             );
             // The fixture's inbox read lists both items open again, so the header's count is the
             // fixture's and the status row is read above: the card is what this frame settles.
             let drawn = draw(app);
-            let mut skip = above_card(&drawn);
-            skip.push(23);
-            assert_frame("Decision overlay, gone", &drawn, &skip);
+            assert_gone_card(&drawn);
             // Only this case compares the wide frame, so the bots panel beside the page is part of it.
             assert_frame_at("Decision overlay, gone", 120, 40, &draw_wide(app), &[]);
 

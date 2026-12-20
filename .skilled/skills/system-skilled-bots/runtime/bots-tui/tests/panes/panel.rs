@@ -21,8 +21,9 @@ use bots_tui::Options;
 /// The frame size every case reads the panel at.
 const SIZE: (u16, u16) = (140, 40);
 
-/// The panel's own columns: past the body's margin, up to its thin rule.
-const PANEL: std::ops::Range<usize> = 2..34;
+/// The panel's own columns: from the body's edge, where the selection mark stands, up to its thin
+/// rule.
+const PANEL: std::ops::Range<usize> = 0..40;
 
 /// The Activity tab at 140x40 with the status and inbox fixtures landed, the failed run of
 /// nightly-report not looked at yet.
@@ -91,14 +92,14 @@ fn panel_draws_a_failed_bot_that_asks_once_in_needs_you() {
             !text.is_empty() && !row.starts_with("  ")
         })
         .expect("a heading stands above the bot");
-    assert!(heading.trim_start().starts_with("Needs you"), "{rows:#?}");
+    assert!(heading.trim_start().starts_with("NEEDS YOU"), "{rows:#?}");
     assert!(
         !rows
             .iter()
-            .any(|row| row.trim_start().starts_with("Failed")),
+            .any(|row| row.trim_start().starts_with("FAILED")),
         "{rows:#?}"
     );
-    assert!(rows[at + 1].contains("Needs you"), "{rows:#?}");
+    assert!(rows[at + 1].contains("Retry the report?"), "{rows:#?}");
 }
 
 /// The runs of reverse-video cells that hold a letter or a digit, each as the text it draws. A
@@ -125,9 +126,8 @@ fn reversed_words(buffer: &Buffer, cols: u16, rows: u16) -> Vec<String> {
     runs
 }
 
-/// At sixteen colours and in mono the one selection in the zone that holds the keys is the only
-/// name in reverse video: the page title names the shown bot in bold alone, side by side and
-/// stacked, so a focused panel shows one reversed name and a focused page none in its title.
+/// At sixteen colours and in mono both the picked name and the active tab stay reversed, and the
+/// footer's mode chip takes reverse video where no band can draw.
 #[test]
 fn one_reverse_video_name_at_low_colour() {
     // With no conversation yet the page draws the bot's welcome heading, and with one its turns.
@@ -164,19 +164,21 @@ fn one_reverse_video_name_at_low_colour() {
             let words = reversed_words(&draw(&state), cols, rows);
             assert_eq!(
                 words.len(),
-                2,
-                "{cols}x{rows} {tier:?} mono {mono}: the panel's pick and the shown tab: {words:?}"
+                3,
+                "{cols}x{rows} {tier:?} mono {mono}: the panel's pick, the shown tab and the chip: {words:?}"
             );
             assert!(words.iter().any(|word| word.contains(&shown)), "{words:?}");
+            assert!(words.iter().any(|word| word == "BOTS"), "{words:?}");
 
             state.zone = Zone::Pane;
             let words = reversed_words(&draw(&state), cols, rows);
             assert_eq!(
                 words.len(),
-                1,
-                "{cols}x{rows} {tier:?} mono {mono}: the active tab alone reverses: {words:?}"
+                3,
+                "{cols}x{rows} {tier:?} mono {mono}: the panel pick, the active tab and the chip reverse: {words:?}"
             );
             assert!(words[0].contains(&shown), "{words:?}");
+            assert!(words.iter().any(|word| word == "WRITE"), "{words:?}");
         }
     }
 }
@@ -209,13 +211,13 @@ fn panel_glyph_and_word_name_each_state_at_every_tier() {
             (
                 "hello",
                 "?",
-                "Needs you",
+                "Ship the release?",
                 look.role(|roles| roles.mark_needs_you),
             ),
             (
                 "nightly-report",
-                "\u{2717}",
-                "Failed",
+                "\u{d7}",
+                "error",
                 look.role(|roles| roles.mark_failed),
             ),
         ] {
@@ -260,7 +262,7 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     let rows = panel_rows(&cells(&state, &colour));
     let done = rows
         .iter()
-        .position(|row| row.trim_start().starts_with("\u{25b8} Done"))
+        .position(|row| row.trim_start().starts_with("\u{25b8} DONE"))
         .expect("the Done group draws folded");
     update(
         &mut state,
@@ -274,7 +276,7 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     let rows = panel_rows(&cells(&state, &colour));
     assert!(
         rows.iter()
-            .any(|row| row.trim_start().starts_with("\u{25be} Done")),
+            .any(|row| row.trim_start().starts_with("\u{25be} DONE")),
         "{rows:#?}"
     );
 
@@ -293,16 +295,21 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     let digest = name_row(&rows, "digest");
     let band = Color::Rgb(0x2a, 0x27, 0x26);
     assert_eq!(buffer[(PANEL.start as u16 + 2, digest as u16)].bg, band);
-    let name = PANEL.start + rows[digest].find("digest").unwrap();
+    let mark = &buffer[(PANEL.start as u16, digest as u16)];
+    assert_eq!(mark.symbol(), "❯");
+    assert!(mark.modifier.contains(Modifier::BOLD));
+    let name = PANEL.start + rows[digest].split_once("digest").unwrap().0.chars().count();
+    assert_eq!(mark.fg, buffer[(name as u16, digest as u16)].fg);
     assert!(buffer[(name as u16, digest as u16)]
         .modifier
         .contains(Modifier::BOLD));
 
-    // A click on the pane beside the panel hands the keys back, and the band leaves the panel.
+    // A click on the pane beside the panel hands the keys back, and the selection stays visible.
     update(&mut state, Msg::Click { column: 80, row: 5 });
     assert_eq!(state.zone, Zone::Pane);
     let buffer = cells(&state, &colour);
-    assert_ne!(buffer[(PANEL.start as u16 + 2, digest as u16)].bg, band);
+    assert_eq!(buffer[(PANEL.start as u16 + 2, digest as u16)].bg, band);
+    assert_eq!(buffer[(PANEL.start as u16, digest as u16 + 1)].bg, band);
 }
 
 /// On the bot page a click on a bot's line in the panel makes it the page's bot and asks for its
@@ -358,6 +365,26 @@ fn click_stacked_lands_on_the_drawn_bot_and_the_strip_brings_the_list_back() {
     assert!(
         u16::try_from(digest).unwrap() < panel.bottom(),
         "{drawn:#?}"
+    );
+    // The list stops one short of the pane's last column, so a click there on digest's row
+    // lands on no bot and leaves the shown bot where it was.
+    let before = bots_tui::state::shown_bot(&state).map(str::to_string);
+    let effects = update(
+        &mut state,
+        Msg::Click {
+            column: panel.right() - 1,
+            row: u16::try_from(digest).unwrap(),
+        },
+    );
+    assert_eq!(
+        bots_tui::state::shown_bot(&state).map(str::to_string),
+        before
+    );
+    assert!(
+        !effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::FetchShow { .. })),
+        "{effects:?}"
     );
     update(
         &mut state,
@@ -427,7 +454,7 @@ fn esc_on_the_focused_strip_gives_the_list_back() {
     assert_eq!(state.zone, Zone::Panel);
     let drawn = draw_frame(&state, cols, rows, Options::default());
     assert!(
-        drawn.iter().any(|row| row.contains("Needs you"))
+        drawn.iter().any(|row| row.contains("NEEDS YOU  2"))
             && drawn.iter().any(|row| row.contains("? digest")),
         "the list draws its rows again: {drawn:#?}"
     );

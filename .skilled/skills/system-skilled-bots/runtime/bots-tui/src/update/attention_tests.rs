@@ -105,16 +105,16 @@ fn landed(state: &State) -> Option<(String, bool)> {
 fn alt_n_lands_on_the_next_waiting_bots_card() {
     let mut state = desk();
     press(&mut state, Key::Alt('n'));
-    assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
-    assert_eq!(landed(&state), Some(("i2".to_string(), true)));
-    assert_eq!(state.overlay_view.armed, None, "landing arms nothing");
-    press(&mut state, Key::Alt('n'));
     assert_eq!(state.chat_view.bot, Some(BotId("gamma".to_string())));
     assert_eq!(landed(&state), Some(("i1".to_string(), true)));
+    assert_eq!(state.overlay_view.armed, None, "landing arms nothing");
+    press(&mut state, Key::Alt('n'));
+    assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
+    assert_eq!(landed(&state), Some(("i2".to_string(), true)));
     press(&mut state, Key::Alt('n'));
     assert_eq!(
         landed(&state),
-        Some(("i2".to_string(), true)),
+        Some(("i1".to_string(), true)),
         "the walk wraps"
     );
 
@@ -131,7 +131,7 @@ fn alt_n_lands_on_the_next_waiting_bots_card() {
     typing.chat_view.draft = "half a line".to_string();
     press(&mut typing, Key::Alt('n'));
     assert!(typing.overlay.is_some());
-    assert_eq!(typing.chat_view.bot, Some(BotId("beta".to_string())));
+    assert_eq!(typing.chat_view.bot, Some(BotId("gamma".to_string())));
     assert!(typing.chat_view.draft.is_empty());
     crate::update::tabs::open_or_focus(&mut typing, "alpha");
     assert_eq!(typing.chat_view.draft, "half a line");
@@ -149,6 +149,8 @@ fn alt_n_lands_on_the_next_waiting_bots_card() {
 #[test]
 fn a_landed_card_answer_leaves_a_receipt_and_keeps_the_bot() {
     let mut state = desk();
+    // The walk goes longest-waiting first, so the key reaches beta's card on the second press.
+    press(&mut state, Key::Alt('n'));
     press(&mut state, Key::Alt('n'));
     assert_eq!(
         state.overlay.as_ref().map(|open| open.item_id.0.as_str()),
@@ -206,7 +208,8 @@ fn a_landed_card_answer_leaves_a_receipt_and_keeps_the_bot() {
     assert_eq!(under, Some((group, true)), "{entries:?}");
 }
 
-/// The bots column puts the bots with a waiting item first, newest item first, ahead of the rest.
+/// The bots column puts the bots with a waiting item first, the longest-waiting question first,
+/// ahead of the rest.
 #[test]
 fn the_bots_column_sorts_by_attention() {
     let state = desk();
@@ -214,7 +217,7 @@ fn the_bots_column_sorts_by_attention() {
         .into_iter()
         .map(|row| row.bot_id.as_str())
         .collect();
-    assert_eq!(order, ["beta", "gamma", "alpha"]);
+    assert_eq!(order, ["gamma", "beta", "alpha"]);
     let look = crate::style::look::Look::new(
         &crate::style::sheet::SHEET,
         crate::style::look::Tier::C16,
@@ -232,7 +235,7 @@ fn the_bots_column_sorts_by_attention() {
         .collect();
     let first = |name: &str| lines.iter().position(|line| line.contains(name));
     assert!(
-        first("beta") < first("gamma") && first("gamma") < first("alpha"),
+        first("gamma") < first("beta") && first("beta") < first("alpha"),
         "{lines:#?}"
     );
 }
@@ -242,23 +245,23 @@ fn the_bots_column_sorts_by_attention() {
 #[test]
 fn a_click_or_alt_j_k_selects_a_bot() {
     let mut state = desk();
-    // The column draws the count, a blank, then three rows per bot: beta, gamma, alpha.
+    // The column draws the count, a blank, then three rows per bot: gamma, beta, alpha.
     let body = crate::layout::frame::bands(ratatui::layout::Rect::new(0, 0, 140, 40)).body;
-    let gamma_row = body.y + 2 + 3;
+    let beta_row = body.y + 2 + 2 + 3;
     update(
         &mut state,
         Msg::Click {
             column: 6,
-            row: gamma_row,
+            row: beta_row,
         },
     );
-    assert_eq!(state.chat_view.bot, Some(BotId("gamma".to_string())));
+    assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
     press(&mut state, Key::Alt('j'));
     assert_eq!(state.chat_view.bot, Some(BotId("alpha".to_string())));
     press(&mut state, Key::Alt('j'));
     assert_eq!(
         state.chat_view.bot,
-        Some(BotId("beta".to_string())),
+        Some(BotId("gamma".to_string())),
         "wraps"
     );
     press(&mut state, Key::Alt('k'));
@@ -661,11 +664,11 @@ fn alt_n_keeps_a_half_typed_answer() {
     press(&mut state, Key::Alt('n'));
     assert_eq!(
         state.overlay.as_ref().map(|open| open.item_id.0.as_str()),
-        Some("i1")
+        Some("i2")
     );
     press(&mut state, Key::Alt('n'));
     let open = state.overlay.as_ref().expect("the prompt is open");
-    assert_eq!(open.item_id.0, "i2");
+    assert_eq!(open.item_id.0, "i1");
     assert_eq!(open.buffer, "ok", "the typed answer came back");
     assert_eq!(open.phase, Phase::Typing);
     assert_eq!(open.caret, 2);
@@ -745,13 +748,13 @@ fn a_menu_answer_lands_where_alt_n_would() {
 
     let mut state = desk();
     press(&mut state, Key::Ctrl('p'));
-    for c in "beta".chars() {
+    for c in "gamma".chars() {
         press(&mut state, Key::Char(c));
     }
     let listed = crate::state::palette_listed(&state);
     assert_eq!(
         listed.first().map(|entry| entry.command.clone()),
-        Some(Command::Answer(ItemId("i2".to_string()))),
+        Some(Command::Answer(ItemId("i1".to_string()))),
         "{listed:?}"
     );
     let effects = update(&mut state, Msg::Key(Key::Enter));
@@ -762,7 +765,7 @@ fn a_menu_answer_lands_where_alt_n_would() {
     assert_eq!(state.overlay_view.armed, None);
     assert_eq!(
         state.overlay.as_ref().map(|open| open.item_id.0.as_str()),
-        Some("i2")
+        Some("i1")
     );
 }
 
@@ -996,4 +999,27 @@ fn focus_unknown_and_focused_mark_the_shown_run_at_once() {
     new_run(&mut state, "beta", "r2");
     update(&mut state, Msg::Branch { name: None });
     assert!(reads_unseen(&state, "beta"));
+}
+
+/// A bot with an old question and a newer one ranks by the old one, so the waiting group lists
+/// the question that has waited longest first even when that bot also asked something since, and
+/// the next-waiting walk reaches that question first.
+#[test]
+fn a_bot_with_two_questions_ranks_by_its_oldest() {
+    let mut state = desk();
+    state.inbox.rows = vec![
+        open("a-new", "a", "2026-12-01T00:15:00.000Z"),
+        open("a-old", "a", "2026-12-01T00:01:00.000Z"),
+        open("b-mid", "b", "2026-12-01T00:08:00.000Z"),
+    ];
+    state.status.rows.rows = vec![bot("b", "r1"), bot("a", "r1")];
+    let order: Vec<String> = crate::state::bots_by_attention(&state)
+        .into_iter()
+        .map(|row| row.bot_id.clone())
+        .collect();
+    assert_eq!(order, ["a", "b"]);
+    let first = crate::state::waiting_walk(&state)
+        .first()
+        .map(|item| item.bot_id.clone());
+    assert_eq!(first.as_deref(), Some("a"));
 }

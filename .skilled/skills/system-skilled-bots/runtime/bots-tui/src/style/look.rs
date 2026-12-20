@@ -125,6 +125,12 @@ pub enum Ink {
     FailedDot,
     /// The faint fill behind inline code.
     Hover,
+    /// The band behind the question chip, where the REVIEW mode's mark draws.
+    QuestionBand,
+    /// The surface a decision card draws on.
+    CardSurface,
+    /// The surface an error outcome block draws on.
+    ErrorSurface,
 }
 
 /// One colour per ink, so a role names a meaning and the palette decides the value.
@@ -176,6 +182,13 @@ pub struct Inks {
     pub failed_dot: Colour,
     /// The faint fill behind inline code, none at the 16-colour tier.
     pub hover: Colour,
+    /// The band behind the question chip, none at the 16-colour tier, where the chip's word and
+    /// weight carry it alone.
+    pub question_band: Colour,
+    /// The surface a decision card draws on, none at the 16-colour tier.
+    pub card_surface: Colour,
+    /// The surface an error outcome block draws on, none at the 16-colour tier.
+    pub error_surface: Colour,
 }
 
 /// A plane a part draws on, from the frame's chrome to a raised panel.
@@ -259,12 +272,24 @@ pub struct Roles {
     pub pane_title_focus: Role,
     /// A key on the status bar, ahead of its quiet label.
     pub footer_key: Role,
+    /// The mode chip the footer opens with, on the band the operator's own turns stand on.
+    pub footer_mode: Role,
+    /// The mode chip while a question card holds the keys, on the question band.
+    pub footer_mode_review: Role,
+    /// The mode chip where no band can draw, which takes reverse video instead.
+    pub footer_mode_flat: Role,
+    /// The footer's primary key, the first key the mode draws, in bold primary ink.
+    pub footer_key_primary: Role,
+    /// The footer's other keys and every key's label, in secondary ink.
+    pub footer_key_secondary: Role,
     /// The title of a pane.
     pub pane_title: Role,
     /// The column between two panes.
     pub divider: Role,
     /// A heading over a group of rows.
     pub group_heading: Role,
+    /// The name of a day on the page, in bold secondary ink.
+    pub day_heading: Role,
     /// A row of a list.
     pub row: Role,
     /// A row's age and the muted second lines under it.
@@ -299,6 +324,8 @@ pub struct Roles {
     pub mark_unknown: Role,
     /// The words of a turn of the transcript.
     pub turn_text: Role,
+    /// The speaker a turn's head names, in bold primary ink.
+    pub turn_head: Role,
     /// The reason a chat send failed, on its row above the input.
     pub turn_failed: Role,
     /// The rounded frame around the chat input.
@@ -651,6 +678,19 @@ pub const fn role(ink: Ink) -> Role {
     }
 }
 
+/// The run detail sheet's diagnosis headline for a failed run: the failure ink bold on the error
+/// surface, so the outcome reads as the page's own trouble.
+pub const DIAGNOSIS_FAILED: Role = role(Ink::Error).on(Ink::ErrorSurface).bold();
+
+/// The run detail sheet's diagnosis headline for a clean run: the done ink bold.
+pub const DIAGNOSIS_DONE: Role = role(Ink::Done).bold();
+
+/// The reason beside a failed diagnosis headline, in the primary ink on the error surface.
+pub const DIAGNOSIS_REASON: Role = role(Ink::Text).on(Ink::ErrorSurface);
+
+/// The consequence under a failed diagnosis, in the secondary ink on the error surface.
+pub const DIAGNOSIS_CONSEQUENCE: Role = role(Ink::Dim).on(Ink::ErrorSurface);
+
 /// A role with no ink of its own, which patches the colours of what it lies on.
 pub const fn on_top() -> Role {
     Role {
@@ -706,6 +746,9 @@ impl Inks {
             Ink::Faint => self.faint,
             Ink::FailedDot => self.failed_dot,
             Ink::Hover => self.hover,
+            Ink::QuestionBand => self.question_band,
+            Ink::CardSurface => self.card_surface,
+            Ink::ErrorSurface => self.error_surface,
         }
     }
 }
@@ -973,6 +1016,22 @@ impl Look {
         match self.fill(surface) {
             Some(fill) => Style::new().bg(fill),
             None => Style::new(),
+        }
+    }
+
+    /// The style that gives cells the terminal's own ground back, for a part drawn over a band it
+    /// must not sit on, such as a box's border on a banded row.
+    pub fn ground_style(&self) -> Style {
+        Style::new().bg(Color::Reset)
+    }
+
+    /// Keep terminal reverse video in mono and supply both colours on colour terminals.
+    pub(crate) fn open_tab(&self) -> Style {
+        let style = self.role(|roles| roles.pane_title_focus.reversed());
+        if self.mono {
+            style
+        } else {
+            style.bg(self.tier.of(super::sheet::TAB_INK))
         }
     }
 

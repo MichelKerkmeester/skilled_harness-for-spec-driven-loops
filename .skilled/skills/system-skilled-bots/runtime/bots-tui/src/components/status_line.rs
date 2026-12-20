@@ -13,7 +13,7 @@
 use ratatui::style::Style;
 use unicode_width::UnicodeWidthStr;
 
-use crate::components::header::{read_label, right_text};
+use crate::components::header::{read_label, right_text, RoleName};
 use crate::components::status_mark::marker;
 use crate::layout::chat::{chat_notice, chat_status_key};
 use crate::model::RunState;
@@ -233,7 +233,7 @@ pub fn without_speaker(parts: Vec<(String, Style)>, room: usize) -> Vec<(String,
 /// still fits whole; a narrower bar keeps its keys and drops the age.
 fn read_parts(state: &State, look: &Look, width: usize) -> Option<Vec<(String, Style)>> {
     let label = read_label(state);
-    let held = label.is_empty() || right_text(state).0 == label;
+    let held = label.is_empty() || right_text(state).1 == RoleName::Quiet;
     if held {
         return None;
     }

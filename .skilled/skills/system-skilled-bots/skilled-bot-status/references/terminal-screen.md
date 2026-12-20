@@ -9,7 +9,7 @@ trigger_phrases:
   - "bots ui payloads"
 importance_tier: normal
 contextType: reference
-version: 2.0.0.0
+version: 2.0.1.0
 ---
 
 # Bots Terminal Screen
@@ -58,7 +58,7 @@ One key table feeds the status bar's keys, one payload feeds each pane and the d
 
 ## 2. KEY BINDINGS
 
-A key that is not in a table below is not bound, and a key that is in one is drawn in the frame that binds it. The label column is part of the binding rather than a caption added later.
+A key that is not in a table below is not bound. The label column is part of the binding rather than a caption added later, and many bound keys draw only in the help panel while the footer shows the keys of the current mode.
 
 ### The Eleven Contexts
 
@@ -118,19 +118,31 @@ A bracketed paste is one message and never a key. On the question card it is app
 | Key | Context | Action | Footer label |
 |-----|---------|--------|--------------|
 | `Up`, `Down` | card, overlay | Move the cursor one reply | `↑↓ move` |
-| `1` to `9` | card, overlay | Pick and arm the reply at that position; a second `Enter` sends it | `1-9 pick` |
-| `y` | card, overlay, no options | Approve once, after the card is armed | `y approve once` |
-| `n` | card, overlay | Deny | `n deny` |
+| `1` to `9` | card | Pick the reply at that position and move it into the `REVIEW` step | `1-9 pick` |
+| `1` to `9` | overlay, docked answer panel | Pick the reply at that position and send it, or open the grant's confirm line | `1-9 pick` |
+| `y` | card, no options | Pick the approve reply into the `REVIEW` step | `y approve once` |
+| `y` | overlay, no options | Approve once from the docked answer panel | `y approve once` |
+| `n` | card | Pick the deny reply into the `REVIEW` step | `n deny` |
+| `n` | overlay | Deny from the docked answer panel | `n deny` |
 | `t` | card, overlay | Start a typed answer | `t type` |
-| `Enter` | card | Arm the reply under the cursor; nothing is sent. A second `Enter` sends the armed reply while the card and reply draw whole | `Enter arm` / `Enter send` |
-| `Esc` | card | Step back one thing at a time: disarm, leave typing, then close the card | `Esc back` |
+| `Enter` | card, reply under the cursor | Move the reply under the cursor into the `REVIEW` step, while a fresh card with no cursor sends nothing | `Enter arm` |
+| `Enter` | card, `REVIEW` step | Send the reviewed reply while the card and reply draw whole | `Enter Send <action>` |
+| `Enter` | card typing | Move the typed answer into the `REVIEW` step | `Enter Review answer` |
+| `Esc` | card, `REVIEW` step | Take the pick back and change the answer | `Esc Change answer` |
+| `Esc` | card typing | Leave the typed answer for the reply list, keeping the words | `Esc replies` |
+| `Esc` | card, unarmed | Close the card | `Esc close` |
+| `Esc` | overlay, unarmed | Close the docked answer panel | `Esc close` |
 | `Esc` | overlay, confirm line | Go back to the list, writing nothing | `Esc back` |
+| `Enter` | overlay, reply under the cursor | Pick and send the highlighted reply | `Enter pick` |
 | `Enter` | overlay, confirm line | Send the standing grant while the confirm line draws whole | `Enter confirm` |
+| `Enter` | overlay, typing | Send the typed answer | `Enter send` |
 | `y` | palette, confirm line | Run the verb or grant revoke the confirm line names | `y run` |
 | any printable character | card typing, overlay typing | Append it to the typed answer | `type answer` |
 | `Backspace` | card typing, overlay typing | Delete the last character | `Bksp delete` |
-| `Tab` | card | Take back anything armed and give the keys to the panel | `Tab bots` |
+| `Tab` | card | Take back anything armed and give the keys to the panel | `Tab bots` / `Tab Back to bots` |
 | `Ctrl+C` | card, overlay | Close the prompt and write nothing | `Ctrl+C close` |
+
+On the card, picking an answer moves it into the `REVIEW` step: the card draws `REVIEW   <answer> for <bot>. Nothing sent yet.` with `Enter` on the left to send the reviewed reply and `Esc` on the right to change the answer. A fresh card rests its cursor on no reply, so two `Enter` presses on it send nothing. The docked answer panel keeps `y` and `n` as direct answers and also takes the numbered replies, the typed answer and the grant's confirm line.
 
 ### The Composer Keys
 
@@ -162,7 +174,7 @@ The help panel and the health page scroll with `Up`, `Down`, `PgUp` and `PgDn`; 
 
 ### The Footer
 
-The status bar holds one row of key labels at its left, read from the key table in table order and by priority, and one status line at its right. `Ctrl+D exit` is kept first, then `? help` and the selected row's own action, then the other close keys, and then the rest. Whole labels drop rather than wrap, and the bar ends blank when nothing needs saying. At its right end it says one thing per frame: the exit hint, a toast, the first line of a failure with its re-run command, the warning the header line could not hold, then a run that just finished.
+The status bar opens with a mode chip, `WRITE`, `REVIEW`, `BOTS` or `RUN`, padded by one blank on each side. `WRITE` means the page or the composer holds the keys, `BOTS` the bots panel, `REVIEW` a question card or docked answer panel, and `RUN` a run detail sheet. The chip is bold, drawn on a band where a band draws and in reverse video where none does, and `REVIEW` uses the question band. To the right of the chip the bar draws at most five keys for that mode, four blanks apart, with the mode's first key in bold primary ink and every later key and every words label in the secondary ink. The first label names the mode's main action, such as `Enter Send to <bot>` while typing, `Up/Down Move` in the panel, `Enter Send approval once` in review, or `a Draft a question about this run` in the run detail sheet, and the rest follow in the mode's own order. Whole labels drop from the right when the row is too narrow rather than wrap. Keys the table still binds but the footer no longer names, among them `n` deny, `Esc` close and `Ctrl+D` exit, stay live and appear in the help panel. When the status line needs room it is measured first and the keys take what it leaves, and a status too wide to stand beside the chip is dropped before any key. At its right end the bar says one thing per frame: the exit hint, a toast, the first line of a failure with its re-run command, the warning the header line could not hold, a run that just finished, or the read age the header line gave up, and nothing when none of those applies.
 
 ---
 
@@ -187,7 +199,7 @@ A glyph is shorthand for a state and is never the only thing that says which sta
 
 | Glyph | Unicode | `--ascii` | Where it draws |
 |-------|---------|-----------|----------------|
-| Prompt mark | `❯` | `>` | The composer and each line of the operator's turn on the chat page |
+| Prompt mark | `❯` | `>` | The composer's prompt, the picked reply on an open card and the bots panel's shown row |
 | Rule | `─` | `-` | The two screen rules, pane rules, the rule under the stacked panel, the composer's rules and the rule over a docked panel |
 | Dashed rule | `╌` | `-` | The rules around the asked text in a prompt |
 | Divider | `│` | a vertical bar | The rule between the bots panel and the page while side by side |
@@ -196,7 +208,7 @@ A glyph is shorthand for a state and is never the only thing that says which sta
 | Hidden tabs | `‹` `›` | `<` `>` | The count of tabs hidden at each end of a narrow tab row |
 | Nested mark | `⎿` | `\` | A command hung under the check it closes on the first-run page |
 | Separator | `·` | `-` | Between two parts of one line |
-| Arrow | `→` | `>` | Facts under a turn and the card's next-waiting line |
+| Arrow | `→` | `>` | Facts under a turn |
 | Arrows | `↑` `↓` | `^` `v` | The transcript's markers and the composer's hidden-row counts |
 | Ellipsis | `…` | `...` | The end of a line cut to its width |
 
@@ -223,7 +235,7 @@ The sheet names one colour per meaning and holds three values for it, and the ti
 
 `--mono` drops every colour and every background and keeps the weights, so the bold and the dim still say what the colour said. The binary also draws mono when `NO_COLOR` is set to a non-empty value, when `TERM` is `dumb` or when stdout is not a terminal. A mono frame is the same frame with the same glyphs and labels, which is the test of whether colour was carrying meaning.
 
-The active tab draws in reverse video in every tier, the selection band draws behind the picked row only in the zone that holds the keys, and a warning is its own words.
+The active tab draws in reverse video in every tier, the selection band draws behind the shown bot in the panel and the picked row or entry of an open card, prompt or menu, and a warning is its own words.
 
 Every runtime string passes through one sanitiser before it reaches a cell. Each control character and each bidirectional override is replaced, and ordinary Unicode is kept, so a payload cannot move the cursor or reorder a cell.
 
@@ -243,9 +255,9 @@ The frame splits into three bands. The header line takes the first row, the stat
 
 | Band | What it draws |
 |------|---------------|
-| Header line | The brand `bots` at the left and the read age or a warning flag at the right; no counts and no old surface tabs |
+| Header line | The brand `BOTS`, the waiting cue and count when a bot waits, and at the right the branch, the read age or a warning flag |
 | Body | The bots panel, the open-bot tabs, the shown bot's page, the pinned question card and any open sheet or panel |
-| Status bar | The keys of the focused zone at the left and one status line at the right |
+| Status bar | The mode chip and up to five keys of the mode at the left and one status line at the right |
 
 Nothing is drawn until the first resize arrives, so the frame before the loop knows its size stays empty.
 
@@ -255,29 +267,39 @@ On a terminal each drawn frame sits in a DEC mode 2026 bracket, so a wide redraw
 
 ### The Header Line
 
-The header line opens with ` bots` and carries the read age at its right edge, as `read 4s ago`, or a flag: `status failed` when the status read failed, `stale <n>m` when the index is stale, `listener down: <channels>` when a listener is down, or `2 waiting elsewhere` when other identities hold waits. A failure outranks a stale age. The panel's group headings carry the bot counts, so the header line repeats none of them. A line too narrow for its right-hand text drops it and the warning moves to the status bar.
+The header line opens with ` BOTS` in bold. While any bot waits on an answer it adds the next-waiting key and cue, `Alt+N Next question`, with the count `<n> need you` in the needs-you ink, and a narrow line drops the cue before the count. At its right edge it carries the checkout branch when one is read, then either the read age as `Updated 4s ago` or a warning flag in its place: `status failed` when the status read failed, `stale <age>` when the index is stale, or a `listener` flag naming each flagged state and its channels when a listener is credential-rejected, halted, down or degraded. With no flag, `<n> waiting elsewhere` in the needs-you ink takes the place of the read age when other identities hold waits. A failure outranks a stale age. A line too narrow for its right-hand text drops it and the warning moves to the status bar. The panel's group headings carry the bot counts, so the header line repeats none of them.
 
 ### The Open-Bot Tabs
 
-A row of open-bot tabs stands on the page's first row above the conversation, one tab per open bot in the order opened. Each tab carries only its state glyph, the bot's shown name and a `×` close mark; the active tab draws in reverse video in every tier, inactive tabs draw muted with their glyph in the group's ink. A narrow row draws a window of whole tabs around the active one and counts hidden tabs at the ends with `‹N` and `N›`; only a lone tab too wide for the row cuts its name with an ellipsis. `Ctrl+Left` and `Ctrl+Right` switch tabs and wrap, `Ctrl+W` closes the active tab outside text entry, a click on a tab shows that bot and a click on its close mark closes it. Tabs are session-local and never persisted; a successful board read that omits a bot closes its tab.
+A row of open-bot tabs stands on the page's first row above the conversation as the page's title row, one tab per open bot in the order opened. A tab carries a state glyph when its bot is in Needs you or Failed or a run just finished, then the bot's shown name and a `×` close mark. The active tab draws in reverse video in every tier with a blank cell on each side, while inactive tabs draw muted with their glyph in the group's ink. A narrow row draws a window of whole tabs around the active one and counts hidden tabs at the ends with `‹N` and `N›`, and only a lone tab too wide for the row cuts its name with an ellipsis. `Ctrl+Left` and `Ctrl+Right` switch tabs and wrap, `Ctrl+W` closes the active tab outside text entry, a click on a tab shows that bot and a click on its close mark closes it. Tabs are session-local and never persisted, and a successful board read that omits a bot closes its tab.
 
 ### The Bots Panel
 
-The panel lists every bot once under the heading of its most urgent group: Needs you, Failed and Working open, Scheduled, Done and Idle folded to a `▸` heading with a count until opened. Each background row takes two lines: its group glyph, name, alias when it has one and age, then its group word and what it asks for now. The active bot's row in the side-by-side panel stands on one line without its subtitle. From 60 columns the panel stands beside the page at a quarter of the inner width, between 25 and 40 columns including its right rule; below 60 columns it stacks above the page under a rule, keeping at least 8 rows while the page keeps at least 9, and the shown bot's expanded page leaves it the shown bot's two lines. The stacked panel keeps its `Bots N` title row; the side-by-side panel draws no title row because the brand already names the screen. A filter narrows the panel and names its text and hidden count on the title.
+The panel lists every bot once under the heading of its most urgent group. Each heading is upper case in the group's ink with its count in the quiet ink: `NEEDS YOU`, `FAILED`, `WORKING`, `SCHEDULED`, `DONE` and `IDLE`. Needs you, Failed and Working stand open, while Scheduled, Done and Idle fold to a `▸` heading until opened and draw `▾` when open. Every bot row takes two lines, the shown bot included: the first line carries the selection mark when the row is shown, the group glyph in the group's ink, the bot's shown name with its alias when it has one and the age of its news at the right edge, and the second line, indented under the name, carries what it asks or what its last run did, the question or count for Needs you, the failed reason or done step for Failed and Done, the schedule or working state for Scheduled and Working, and its state word for Idle. An answered filter turns the second line into the newest answer and the question it closed.
+
+The shown bot's row stands on the selection band in bold with its `❯` mark. From 60 columns the panel stands beside the page at a quarter of the inner width, between 25 and 40 columns including its right rule, and below 60 columns it stacks above the page under a rule, keeping at least 8 rows while the page keeps at least 9, and the shown bot's expanded page leaves it the shown bot's two lines. Both layouts draw the panel's title row as `BOTS  N`. While the panel holds the keys the title adds `   /   SELECT` with `SELECT` in the focused title ink. A filter follows the title with its word and hidden count after `·` separators, and a failed board read appends `· stale`.
 
 ### The Bot Page
 
-The page is one timeline newest at the bottom under the open-bot tabs. The schedule line sits on top with `e edit · p pause` at the right, then the operator's messages, the bot's replies, run events with day lines and open questions in time order. The operator's line opens on a grey `❯` with its words on the `#373737` band across the pane's text width, and a reply opens on a `●`. The shown bot's current open question is pinned once as a numbered question card at the bottom of the conversation above the composer, filtered out of the timeline above; the card arms the least-granting reply on the first `Enter` and sends on the second. Expired and withdrawn questions fold into one line on the page with their counts and a hint when the pane can hold it; a withdrawn card reads `Withdrawn` with its cause and takes no answer.
+The page is one timeline newest at the bottom under the open-bot tabs. While the bots panel holds the keys the page leads with a `PREVIEW   <bot>` title line, with `Enter Open tab` at its right while it fits. A bot that waits on a question or has a failed last run draws the preview in place of the page: the outcome block, the `Schedule` and `Next run` rows, a `Last run` heading over its steps, a `Delivery` heading and its line, the `a` line, and the final `Enter` line that opens the timeline and run details. The outcome block reads `? <question>` with `Asked <age>` under it for a waiting question, or `× <reason>` with the consequence under it for a failed run. The `a` line reads `Answer <bot>` for a waiting question or `Ask <bot> what went wrong` for a failed run. Any other bot draws its own page under the `PREVIEW` title line.
 
-The composer stands at the foot of the page between two plain rules with `❯` in front of the draft. Its top rule carries only hidden-row counts when one stands and names no bot; the placeholder inside reads `Message <bot>`. A short body drops the rules and draws one bare row.
+When the panel does not hold the keys the schedule line sits on top: `Schedule` and the summary (`On demand` when the bot runs only when asked), then `Next` and its time when a next fire is known, with `stale` at the right while the page holds an older read and `e Edit  p Pause` or `p Resume` at the right for a scheduled bot. A muted line under it names any source the page could not read, such as `timeline unavailable`, `runs unavailable` or `questions unavailable`. Then the operator's messages, the bot's replies, run events with day lines and open questions in time order. A turn opens on a head with its clock time in the quiet ink and the speaker in bold, `HH:MM  You` for the operator and `HH:MM  <bot>` for a reply. The operator's words stand on the `#373737` band across the pane's text width, and a reply's first line hangs its mark, `●` for a plain reply, before the text column. The facts line under a turn reads `<by> → <bot> · <age>`, with `· no reply yet` on an unanswered operator turn, or `<bot> · <age>` under a reply.
+
+The shown bot's current open question is pinned once as a read-only card of three lines at the bottom of the conversation above the composer, filtered out of the timeline above: `? <bot> asks · <kind>`, the question indented two spaces, and `approve once · deny` or the numbered options. The kind reads the item's own kind word when it has one, else `Decision` when the item offers no options or `Choice` when it does. At the head's right edge the deadline reads as a date such as `Expires 21 Dec` more than a day out, an hours or minutes countdown such as `Expires in 23h` within the day, or the same countdown in the stale ink within the hour, and `expired` once its time has passed. With the card open it draws inside a ruled box titled `DECISION N of M` or `QUESTION N of M`, with the replies numbered, the reply under the cursor marked and banded, and the status line saying what the next key does. Picking a reply moves it into the `REVIEW` step, `Enter` sends it and `Esc` changes the answer, and a fresh card rests on no reply so two `Enter` presses send nothing. Expired and withdrawn questions fold into one line on the page with their counts and the hint that opens them, and a withdrawn card reads `Withdrawn · <cause>` and takes no answer.
+
+When the bot's conversation holds no turns, the page draws its welcome block instead. A failed conversation read draws the failure state: `Could not load <bot>` in bold, the cause line the read came back with, and `r Retry · d Technical details` in the quiet ink, with no send offered.
+
+The composer stands at the foot of the page between two plain rules with `❯` in front of the draft. Its top rule carries only hidden-row counts and the word `stash` when one stands and names no bot. At rest the line reads `❯ Enter to type`, and while typing an empty draft it reads `❯   Message <bot>`. While the shown bot's question card holds the keys the composer gives way to a notice with no prompt glyph: `Close the question to write to <bot>.` when the draft is empty, else `Draft saved for <bot>. Close the question to resume writing.` A short body drops the rules and draws one bare row.
 
 ### The Status Bar
 
-The status bar's left end holds the keys of the focused zone in the quiet ink, at the priority order above. Its right end draws one of: the exit hint, a toast, the first line of a failure with its re-run command while it fits, the warning the header line could not hold, or a finished run (`✓ hello done` or `✗ hello failed` for five seconds, several runs counted as `+1`). With nothing to say its right end is blank.
+The status bar's left end holds the mode chip and up to five keys of that mode, the first key in bold primary ink and the rest in secondary ink, whole labels only. Its right end draws one of: the exit hint, a toast, the first line of a failure with its re-run command while it fits, the warning the header line could not hold, a finished run (`✓ hello done` or `✗ hello failed` for five seconds, several runs counted as `+1`), or the read age while the header line shows a flag or waits in another identity. With nothing to say its right end is blank.
 
 ### The Sheets and Panels
 
-The command menu, the help panel, the health page, the settings sheet, the run-detail sheet and the conversation fields dock under a rule at the bottom of the main pane. The health page, the settings sheet and one run's detail share one sheet: a rule, the bold title (`Health`, `Settings` or `Run <run-id>`), then a heading row per block with its rows under it, paged by its own rows. The run-detail sheet adds one `since approval` row above the exit reason, reading `<done> of <n> runs done` or `no runs yet`. Confirm lines wait on a second `Enter` or `y` until `Esc` steps back.
+The command menu, the help panel, the conversation fields and a docked answer panel dock under a rule at the bottom of the main pane. The health page, the settings sheet and one run's detail cover the main pane as a raised sheet under that rule: a rule across the pane, the title, then the rows, paged by the sheet's own scroll. The health page is titled `Health` and draws a block for each bot that needs a look, and the settings sheet is titled `Settings`.
+
+The run detail sheet is titled `RUN DETAIL` in the secondary bold ink, then the bot's name in bold, `/` muted and the run's start as its date and clock time (`25 Nov 21:04`), with `Esc Back to <bot>` at the right while it fits. Before the detail lands the title reads `RUN DETAIL    <run-id>` and the body reads `Reading run <run-id>.`, and a failed read reads `The run read failed: <error>`. Once it lands the sheet leads with the diagnosis: `✓ DONE    <reason>`, or `× FAILED    <reason>` on the error band with the consequence indented under it. Then come the fields the run left, such as `Local changes kept`, `Delivery sent` and `Answer`. Below a rule the sheet draws three sections in upper case: `WHAT HAPPENED` with a `✓` or `×` step on each line, `WHERE TO LOOK` with `Tree`, `Branch`, `Reason` and `Evidence` fields, and `RUN RECORD` with the `ID`, then the facts line holding `Duration`, `Cost` and `Since approval`, the last reading `<done> of <n> runs done` or `no runs yet`. Confirm lines wait on `Enter`, and the menu's confirm line also takes `y`, until `Esc` steps back.
 
 ### The Too-Small Screen
 
@@ -325,7 +347,7 @@ A merged refresh answers `inbox --json --with <names>` with one document carryin
 
 The screen polls every 5 seconds while something changes and every 10 once a poll found nothing new; a key pulls the next poll to at most 5 seconds away. The first poll asks for status alone to learn the own identity; later polls read the merged inbox, activity and status surfaces, the board in its own call and the shown bot's page and transcript.
 
-The question card answers in place: `1` to `9`, `y`/`n` or `t` picks a reply, the first `Enter` arms the least-granting reply, the second `Enter` sends it and returns a receipt, and `Alt+N` moves to the next waiting question focusing its bot's tab. A landed answer closes the card at once before the next inbox read. A send runs on the chat worker and lands in the bot's own conversation even if its tab was backgrounded. The write goes to `bots answer --scope <scope> --repo <checkout> -- <item-id> <text>`, with `--scope always --expires <hours>` for a grant.
+The question card answers in place: `1` to `9`, `y` or `n`, or `Enter` on the reply under the cursor moves a reply into the `REVIEW` step, `t` opens a typed answer, `Enter` on the reviewed answer sends it and returns a receipt, and `Esc` changes the answer. A fresh card rests on no reply, so two `Enter` presses on it send nothing. `Alt+N` moves to the next waiting question focusing its bot's tab. A landed answer closes the card at once before the next inbox read. A send runs on the chat worker and lands in the bot's own conversation even if its tab was backgrounded. The write goes to `bots answer --scope <scope> --repo <checkout> -- <item-id> <text>`, with `--scope always --expires <hours>` for a grant.
 
 ### Quitting
 

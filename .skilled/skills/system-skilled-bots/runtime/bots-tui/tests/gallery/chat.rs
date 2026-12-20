@@ -20,7 +20,7 @@ use bots_tui::components::composer::chat_composer_block;
 use bots_tui::components::highlight::code_spans;
 use bots_tui::components::markdown::md_spans;
 use bots_tui::components::scroll_marker::{below_line, earlier_line, newer_line};
-use bots_tui::components::turn::{meta_line, text_line};
+use bots_tui::components::turn::text_line;
 use bots_tui::components::welcome::{welcome_rows, Form};
 use bots_tui::components::working_line;
 use bots_tui::ids::Surface;
@@ -115,7 +115,7 @@ fn turn_state(messages: Vec<Message>) -> State {
 }
 
 /// One message of the fixture transcript, written by ada to the hello bot a week before the
-/// fixture instant, so a turn's facts line reads its age alone.
+/// fixture instant.
 fn message(role: Role, text: &str) -> Message {
     Message {
         id: String::new(),
@@ -128,10 +128,9 @@ fn message(role: Role, text: &str) -> Message {
     }
 }
 
-/// The whole head of one turn: every line its message wraps to and the facts line under it, at
-/// the area's own width.
+/// The whole head of one turn: every line its message wraps to, at the area's own width.
 fn turn_entry(name: &'static str, state: State, index: usize) -> Entry {
-    let rows = chat_turn_lines(&state, index, usize::from(LINE_COLS)).len() + 1;
+    let rows = chat_turn_lines(&state, index, usize::from(LINE_COLS)).len();
     entry(
         "turn",
         name,
@@ -139,11 +138,10 @@ fn turn_entry(name: &'static str, state: State, index: usize) -> Entry {
         u16::try_from(rows).expect("a turn fits the gallery's area"),
         move |frame, area, look| {
             let width = usize::from(area.width);
-            let mut drawn: Vec<Line<'static>> = chat_turn_lines(&state, index, width)
+            let drawn: Vec<Line<'static>> = chat_turn_lines(&state, index, width)
                 .iter()
                 .map(|text| text_line(&state, look, text, width))
                 .collect();
-            drawn.push(meta_line(&state, look, index, width));
             lines(frame, area, drawn);
         },
     )
@@ -397,7 +395,9 @@ fn welcome_entries() -> Vec<Entry> {
         ("loading", Form::Loading("hello".to_string()), 10),
         (
             "refused",
-            Form::Refused(vec!["No messages yet. The last read failed.".to_string()]),
+            Form::Refused(vec![
+                "Pick another bot in the bots list, or run /bots:create.".to_string(),
+            ]),
             10,
         ),
         ("no bot", Form::NoBots, 10),

@@ -56,7 +56,9 @@ use self::chat::{
 };
 use self::lists::{open_next_waiting, refresh_now, show_bot, show_bot_step};
 use self::overlay::{on_overlay_action, overlay_on_paste};
-use self::reads::{issue_fetch, issue_page_fetch, on_fetched, on_shown, refresh};
+use self::reads::{
+    issue_fetch, issue_page_fetch, issue_preview_run_fetch, on_fetched, on_shown, refresh,
+};
 use self::shell::{on_grants_listed, on_revoked, on_run_shown, on_shell_action, scroll_help};
 
 // ───────────────────────────────────────────────────────────────────
@@ -65,7 +67,9 @@ use self::shell::{on_grants_listed, on_revoked, on_run_shown, on_shell_action, s
 
 /// Reduces one message and returns the effects it asks for, then keeps the runs the operator has
 /// now seen: a status read counts the runs of bots it names for the first time as seen, and the bot
-/// the main pane shows never reads as unseen.
+/// the main pane shows never reads as unseen. While the panel holds the keys on the shown bot, the
+/// preview's own read of that bot's last run is issued too, so its delivery block draws without
+/// the health sheet open.
 pub fn update(state: &mut State, msg: Msg) -> Vec<Effect> {
     let status_read = matches!(
         msg,
@@ -74,13 +78,14 @@ pub fn update(state: &mut State, msg: Msg) -> Vec<Effect> {
             ..
         }
     );
-    let effects = reduce(state, msg);
+    let mut effects = reduce(state, msg);
     close_stale_rename(state);
     drop_stale_failed_turn(state);
     if status_read {
         crate::state::baseline_seen(state);
     }
     crate::state::note_seen(state);
+    effects.extend(issue_preview_run_fetch(state));
     effects
 }
 
@@ -645,7 +650,15 @@ fn panel_hit_at(state: &State, column: u16, row: u16) -> Option<Hit> {
             .then_some(Hit::List);
     }
     let rect = match split.stacked {
-        true => crate::layout::pane::inset(pane),
+        // The stacked list draws from the mark's column, one left of the pane, to one short of
+        // the pane's last column, so a click outside those columns lands on no bot.
+        true => {
+            let mut list = crate::layout::pane::inset(pane);
+            let end = pane.right().saturating_sub(1);
+            list.x = pane.x.saturating_sub(1);
+            list.width = end.saturating_sub(list.x);
+            list
+        }
         false => crate::screens::bot_panel::list_rect(pane, state.title_row()),
     };
     if !rect.contains(ratatui::layout::Position::new(column, row)) {
@@ -1259,6 +1272,68 @@ mod tests {
         assert!(
             !state.page_expanded,
             "Enter on the page itself expands nothing"
+        );
+    }
+
+    /// While the panel holds the keys on the shown bot, the preview's read of that bot's last run
+    /// is issued once and then kept: a further message asks for nothing while the read stands,
+    /// the keys on the page ask for nothing, and a landed reply fills the kept read.
+    #[test]
+    fn the_panel_preview_reads_its_last_runs_detail_once() {
+        let run_id = "20261201T000000Z-b";
+        let mut state = on_panel(80, 24);
+        state.status.rows.rows[1].last_run = Some(crate::model::StatusLastRun {
+            run_id: Some(run_id.to_string()),
+            ..crate::model::StatusLastRun::default()
+        });
+
+        let effects = update(&mut state, Msg::Branch { name: None });
+        assert_eq!(
+            effects,
+            vec![Effect::FetchRun {
+                run_id: run_id.to_string()
+            }]
+        );
+        assert_eq!(
+            state.preview_run.as_ref().map(|read| read.run_id.as_str()),
+            Some(run_id)
+        );
+
+        let effects = update(&mut state, Msg::Branch { name: None });
+        assert!(
+            effects.is_empty(),
+            "a held read is not asked again: {effects:?}"
+        );
+
+        state.zone = crate::state::Zone::Pane;
+        let effects = update(&mut state, Msg::Branch { name: None });
+        assert!(
+            effects.is_empty(),
+            "the page's keys ask for no read: {effects:?}"
+        );
+
+        state.zone = crate::state::Zone::Panel;
+        let effects = update(
+            &mut state,
+            Msg::RunShown {
+                run_id: run_id.to_string(),
+                outcome: Ok(crate::state::Read {
+                    payload: crate::state::Payload::Run(Box::default()),
+                    warning: None,
+                }),
+            },
+        );
+        assert!(
+            effects.is_empty(),
+            "a landed reply asks for nothing: {effects:?}"
+        );
+        assert!(
+            state
+                .preview_run
+                .as_ref()
+                .and_then(|read| read.detail.as_ref())
+                .is_some(),
+            "the landed reply fills the kept read"
         );
     }
 }

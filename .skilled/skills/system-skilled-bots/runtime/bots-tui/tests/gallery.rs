@@ -297,11 +297,18 @@ fn every_ink() -> [Line<Colour, Inks>; 22] {
         literal,
         added,
         rule,
-        dash,
+        // The day heading no longer draws dashed rules, so the one role reading this ink moves no
+        // cell. A change that paints with it adds its line to the array below.
+        dash: _,
         band,
         faint,
         failed_dot,
         hover,
+        question_band,
+        // Fills no role reads yet: no drawn state moves under them, so the reach sweep cannot see
+        // them. The change that paints with one adds its line to the array below.
+        card_surface: _,
+        error_surface: _,
     } = SHEET.colors;
     let lines: [Line<Colour, Inks>; 22] = [
         ("text", text, |inks| &mut inks.text),
@@ -321,8 +328,10 @@ fn every_ink() -> [Line<Colour, Inks>; 22] {
         ("literal", literal, |inks| &mut inks.literal),
         ("added", added, |inks| &mut inks.added),
         ("rule", rule, |inks| &mut inks.rule),
-        ("dash", dash, |inks| &mut inks.dash),
         ("band", band, |inks| &mut inks.band),
+        ("question_band", question_band, |inks| {
+            &mut inks.question_band
+        }),
         ("faint", faint, |inks| &mut inks.faint),
         ("failed_dot", failed_dot, |inks| &mut inks.failed_dot),
         ("hover", hover, |inks| &mut inks.hover),
@@ -332,7 +341,7 @@ fn every_ink() -> [Line<Colour, Inks>; 22] {
 }
 
 /// Every role line of the sheet, destructured so a role the sheet gains fails to compile here.
-fn every_role() -> [Line<Role, Roles>; 55] {
+fn every_role() -> [Line<Role, Roles>; 59] {
     let Roles {
         app_title,
         flag_failed,
@@ -340,10 +349,18 @@ fn every_role() -> [Line<Role, Roles>; 55] {
         pane_rule,
         pane_rule_focus,
         pane_title_focus,
-        footer_key,
+        // The panel screen's row hint and filter word read this role, and no gallery entry draws
+        // that screen, so the sweep cannot see it. An entry that draws one adds its line back.
+        footer_key: _,
+        footer_mode,
+        footer_mode_review,
+        footer_mode_flat,
+        footer_key_primary,
+        footer_key_secondary,
         pane_title,
         divider,
         group_heading,
+        day_heading,
         row,
         row_meta,
         tile,
@@ -360,6 +377,7 @@ fn every_role() -> [Line<Role, Roles>; 55] {
         mark_recurring,
         mark_unknown,
         turn_text,
+        turn_head,
         turn_failed,
         composer_frame,
         turn_bar,
@@ -370,7 +388,10 @@ fn every_role() -> [Line<Role, Roles>; 55] {
         note,
         status,
         status_failed,
-        footer,
+        // The panel screen's hint words, an overlay's key line and the status bar's whole-fit
+        // label read this role, and no gallery entry draws any of them. An entry that draws one
+        // adds its line back.
+        footer: _,
         panel,
         panel_rule,
         md_bold,
@@ -387,10 +408,12 @@ fn every_role() -> [Line<Role, Roles>; 55] {
         code_removed,
         row_picked,
         turn_band,
-        panel_dash,
+        // The day heading no longer draws dashed rules, this role's only draw. A change that
+        // paints with it adds its line to the array below.
+        panel_dash: _,
         working_verb,
     } = SHEET.roles;
-    let lines: [Line<Role, Roles>; 55] = [
+    let lines: [Line<Role, Roles>; 59] = [
         ("app_title", app_title, |roles| &mut roles.app_title),
         ("flag_failed", flag_failed, |roles| &mut roles.flag_failed),
         ("flag_stale", flag_stale, |roles| &mut roles.flag_stale),
@@ -401,12 +424,25 @@ fn every_role() -> [Line<Role, Roles>; 55] {
         ("pane_title_focus", pane_title_focus, |roles| {
             &mut roles.pane_title_focus
         }),
-        ("footer_key", footer_key, |roles| &mut roles.footer_key),
+        ("footer_mode", footer_mode, |roles| &mut roles.footer_mode),
+        ("footer_mode_review", footer_mode_review, |roles| {
+            &mut roles.footer_mode_review
+        }),
+        ("footer_mode_flat", footer_mode_flat, |roles| {
+            &mut roles.footer_mode_flat
+        }),
+        ("footer_key_primary", footer_key_primary, |roles| {
+            &mut roles.footer_key_primary
+        }),
+        ("footer_key_secondary", footer_key_secondary, |roles| {
+            &mut roles.footer_key_secondary
+        }),
         ("pane_title", pane_title, |roles| &mut roles.pane_title),
         ("divider", divider, |roles| &mut roles.divider),
         ("group_heading", group_heading, |roles| {
             &mut roles.group_heading
         }),
+        ("day_heading", day_heading, |roles| &mut roles.day_heading),
         ("row", row, |roles| &mut roles.row),
         ("row_meta", row_meta, |roles| &mut roles.row_meta),
         ("tile", tile, |roles| &mut roles.tile),
@@ -437,6 +473,7 @@ fn every_role() -> [Line<Role, Roles>; 55] {
             &mut roles.mark_unknown
         }),
         ("turn_text", turn_text, |roles| &mut roles.turn_text),
+        ("turn_head", turn_head, |roles| &mut roles.turn_head),
         ("turn_failed", turn_failed, |roles| &mut roles.turn_failed),
         ("composer_frame", composer_frame, |roles| {
             &mut roles.composer_frame
@@ -455,7 +492,6 @@ fn every_role() -> [Line<Role, Roles>; 55] {
         ("status_failed", status_failed, |roles| {
             &mut roles.status_failed
         }),
-        ("footer", footer, |roles| &mut roles.footer),
         ("panel", panel, |roles| &mut roles.panel),
         ("panel_rule", panel_rule, |roles| &mut roles.panel_rule),
         ("md_bold", md_bold, |roles| &mut roles.md_bold),
@@ -478,7 +514,6 @@ fn every_role() -> [Line<Role, Roles>; 55] {
         }),
         ("row_picked", row_picked, |roles| &mut roles.row_picked),
         ("turn_band", turn_band, |roles| &mut roles.turn_band),
-        ("panel_dash", panel_dash, |roles| &mut roles.panel_dash),
         ("working_verb", working_verb, |roles| {
             &mut roles.working_verb
         }),
@@ -488,7 +523,7 @@ fn every_role() -> [Line<Role, Roles>; 55] {
 }
 
 /// Every glyph line of the sheet, destructured so a glyph the sheet gains fails to compile here.
-fn every_glyph() -> [Line<Glyph, Glyphs>; 31] {
+fn every_glyph() -> [Line<Glyph, Glyphs>; 28] {
     let Glyphs {
         needs_you,
         working,
@@ -501,12 +536,16 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 31] {
         focus_mark,
         overlay_mark,
         composer_prompt,
-        reply,
+        // The reply bullet no longer draws, so the sweep cannot see this glyph or its stand-in. A
+        // change that paints with it adds its line back.
+        reply: _,
         rule,
         divider,
         separator,
         nested,
-        arrow_to,
+        // The meta line's arrow no longer draws, so the sweep cannot see this glyph or its
+        // stand-in. A change that paints with it adds its line back.
+        arrow_to: _,
         arrow_up,
         arrow_down,
         ellipsis,
@@ -517,12 +556,14 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 31] {
         fold_open,
         branch,
         turn_mark,
-        dash,
+        // The day heading no longer draws dashed rules, so the sweep cannot see this glyph or its
+        // stand-in. A change that paints with it adds its line back.
+        dash: _,
         tab_close,
         more_before,
         more_after,
     } = SHEET.glyphs;
-    let lines: [Line<Glyph, Glyphs>; 31] = [
+    let lines: [Line<Glyph, Glyphs>; 28] = [
         ("needs_you", needs_you, |glyphs| &mut glyphs.needs_you),
         ("working", working, |glyphs| &mut glyphs.working),
         ("scheduled", scheduled, |glyphs| &mut glyphs.scheduled),
@@ -538,12 +579,10 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 31] {
         ("composer_prompt", composer_prompt, |glyphs| {
             &mut glyphs.composer_prompt
         }),
-        ("reply", reply, |glyphs| &mut glyphs.reply),
         ("rule", rule, |glyphs| &mut glyphs.rule),
         ("divider", divider, |glyphs| &mut glyphs.divider),
         ("separator", separator, |glyphs| &mut glyphs.separator),
         ("nested", nested, |glyphs| &mut glyphs.nested),
-        ("arrow_to", arrow_to, |glyphs| &mut glyphs.arrow_to),
         ("arrow_up", arrow_up, |glyphs| &mut glyphs.arrow_up),
         ("arrow_down", arrow_down, |glyphs| &mut glyphs.arrow_down),
         ("ellipsis", ellipsis, |glyphs| &mut glyphs.ellipsis),
@@ -554,7 +593,6 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 31] {
         ("fold_open", fold_open, |glyphs| &mut glyphs.fold_open),
         ("branch", branch, |glyphs| &mut glyphs.branch),
         ("turn_mark", turn_mark, |glyphs| &mut glyphs.turn_mark),
-        ("dash", dash, |glyphs| &mut glyphs.dash),
         ("tab_close", tab_close, |glyphs| &mut glyphs.tab_close),
         ("more_before", more_before, |glyphs| &mut glyphs.more_before),
         ("more_after", more_after, |glyphs| &mut glyphs.more_after),
@@ -1060,12 +1098,14 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
                 assert!(ask < drawn.prompt, "{case} at {cols}x{rows}: ask");
             }
             // The welcome block of an empty, loading or failed conversation stands above the
-            // composer and never on its row.
-            if let Some(welcome) = drawn
-                .rows
-                .iter()
-                .position(|row| row.contains("send to hello") || row.trim() == "? help")
-            {
+            // composer and never on its row: its heading, its loading or failure line, or the
+            // one line a short space folds it to.
+            if let Some(welcome) = drawn.rows.iter().position(|row| {
+                row.contains("bots ready")
+                    || row.contains("Loading the conversation.")
+                    || row.contains("Could not load")
+                    || row.trim() == "? help"
+            }) {
                 assert!(welcome < drawn.prompt, "{case} at {cols}x{rows}: welcome");
             }
             // A chat failure stands on the notice row right above the composer's top rule, or on
@@ -1162,7 +1202,7 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
                 .collect();
             // Nothing of the composer ever lands on the top bar.
             assert!(
-                frame_rows[0].starts_with(" bots") && !frame_rows[0].contains('\u{276f}'),
+                frame_rows[0].starts_with(" BOTS") && !frame_rows[0].contains('\u{276f}'),
                 "the {panel} at {cols}x{rows} drew over the top bar:\n{}",
                 frame_rows.join("\n")
             );

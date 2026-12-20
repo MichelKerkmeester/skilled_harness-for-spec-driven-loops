@@ -153,20 +153,6 @@ pub fn list_rows(overlay: &Overlay) -> Vec<ListRow> {
     rows
 }
 
-/// The row the card's first `Enter` arms: the least-granting answer the item offers.
-///
-/// A decision arms `Approve once`, never the standing grant beside it, so one stray press can at
-/// worst approve one request after a second press. A choice arms nothing, because no reply of a
-/// bot's own list is less granting than another, so the operator picks one first.
-pub fn default_row(overlay: &Overlay) -> Option<usize> {
-    if !overlay.options.is_empty() {
-        return None;
-    }
-    list_rows(overlay)
-        .iter()
-        .position(|row| *row == ListRow::Approve)
-}
-
 /// The text one row draws. The grant row names the bot by `bot`, its alias with its id when it has
 /// one, and the end of the grant it would give, from the tick time, in the zone the state reads, so
 /// the operator meets the hour their own clock will show.
@@ -205,50 +191,6 @@ pub fn row_label(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    use crate::model::{Grant, ItemState};
-
-    /// An open decision item with a one-kind grant, so its list offers the grant as row two.
-    fn granting() -> Overlay {
-        let item = InboxItem {
-            id: ItemId("i1".to_string()),
-            bot_id: "hello".to_string(),
-            question: "Ship it?".to_string(),
-            state: ItemState::Open,
-            grants: Some(Grant {
-                kind: "send".to_string(),
-                rung: "kind".to_string(),
-            }),
-            ..InboxItem::default()
-        };
-        Overlay {
-            item_id: item.id.clone(),
-            options: Vec::new(),
-            item,
-            phase: Phase::Idle,
-            buffer: String::new(),
-            caret: 0,
-            rerun: None,
-        }
-    }
-
-    /// The armed default is `Approve once` even where the grant is offered, and a choice arms
-    /// nothing until a reply is picked.
-    #[test]
-    fn armed_default_is_approve_once_and_grant_never_default() {
-        let overlay = granting();
-        assert_eq!(
-            list_rows(&overlay)[1],
-            ListRow::Grant,
-            "the grant is offered"
-        );
-        let armed = default_row(&overlay).expect("a decision arms a row");
-        assert_eq!(list_rows(&overlay)[armed], ListRow::Approve);
-
-        let mut choice = granting();
-        choice.options = vec!["email".to_string(), "chat".to_string()];
-        assert_eq!(default_row(&choice), None);
-    }
 
     /// A standing grant given now ends one hour later, the shortest grant the runtime accepts.
     #[test]

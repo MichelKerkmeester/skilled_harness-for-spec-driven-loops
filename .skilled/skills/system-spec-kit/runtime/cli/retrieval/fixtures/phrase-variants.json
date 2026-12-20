@@ -1,5 +1,5 @@
 {
-  "manifestHash": "42d2c05a2a8b4fbc815cd9d3b882376c122dabc6e3a3346495198fde6b7a290e",
+  "manifestHash": "a288b6d7df026e2934e9177e234c5b7e1f76374e52ea3d3df31d9d28206ee935",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -3697,6 +3697,9 @@
     ],
     "013 resource map": [
       "013 resource map"
+    ],
+    "013 review redesign build operator decisions": [
+      "013-review-redesign-build operator decisions"
     ],
     "013 review resource map": [
       "013 review resource map"
@@ -18370,6 +18373,9 @@
     "bots terminal app ux research": [
       "bots terminal app ux research"
     ],
+    "bots terminal review redesign": [
+      "bots terminal review redesign"
+    ],
     "bots tui answer flow tests": [
       "bots-tui answer flow tests"
     ],
@@ -18423,6 +18429,9 @@
     ],
     "bots tui layout geometry": [
       "bots-tui layout geometry"
+    ],
+    "bots tui mode chip footer": [
+      "bots tui mode chip footer"
     ],
     "bots tui observations": [
       "bots tui observations"
@@ -54094,6 +54103,12 @@
     "finish hook dedup closeout": [
       "finish hook dedup closeout"
     ],
+    "finish review redesign loop": [
+      "finish review redesign loop"
+    ],
+    "finish the review redesign loop goal": [
+      "finish the review redesign loop goal"
+    ],
     "finished lineage reap": [
       "finished lineage reap"
     ],
@@ -69675,6 +69690,18 @@
     ],
     "loop final verify rollback row": [
       "loop final verify rollback row"
+    ],
+    "loop finish the review redesign": [
+      "loop finish the review redesign"
+    ],
+    "loop finish the review redesign implementation summary": [
+      "loop finish the review redesign implementation summary"
+    ],
+    "loop finish the review redesign plan": [
+      "loop finish the review redesign plan"
+    ],
+    "loop finish the review redesign tasks": [
+      "loop finish the review redesign tasks"
     ],
     "loop guard archive": [
       "loop guard archive"
@@ -87232,6 +87259,9 @@
     "phase 13 python advisor native and parity": [
       "phase 13 python advisor native and parity"
     ],
+    "phase 13 review redesign build": [
+      "phase 13 review redesign build"
+    ],
     "phase 13 root cause and ux research": [
       "phase 13 root cause and ux research"
     ],
@@ -87297,6 +87327,9 @@
     ],
     "phase 14 harden overlay engine from fable review": [
       "phase 14 harden overlay engine from fable review"
+    ],
+    "phase 14 loop finish the review redesign": [
+      "phase 14 loop finish the review redesign"
     ],
     "phase 14 overlay folder readmes": [
       "phase 14 overlay folder readmes"
@@ -96923,6 +96956,9 @@
     ],
     "question answering format": [
       "question answering format"
+    ],
+    "question card review state": [
+      "question card review state"
     ],
     "question conflict event": [
       "question_conflict event"
@@ -106731,6 +106767,24 @@
     ],
     "review record packet type": [
       "review record packet type"
+    ],
+    "review redesign build": [
+      "review redesign build"
+    ],
+    "review redesign build acceptance criteria": [
+      "review redesign build acceptance criteria"
+    ],
+    "review redesign build goal": [
+      "review redesign build goal"
+    ],
+    "review redesign build implementation summary": [
+      "review redesign build implementation summary"
+    ],
+    "review redesign build plan": [
+      "review redesign build plan"
+    ],
+    "review redesign build tasks": [
+      "review redesign build tasks"
     ],
     "review reducer fail closed": [
       "review reducer fail closed"

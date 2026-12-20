@@ -687,6 +687,16 @@ pub(super) fn chat_action(state: &mut State, action: Action) -> Vec<Effect> {
                 Vec::new()
             }
             Action::SendText => {
+                // A conversation whose last read failed takes no send: the line would go to a
+                // conversation the screen cannot read back, so the draft stays untouched and the
+                // notice names the failed read, with the key that reads it again on its row.
+                if state.chat.error.is_some() && !state.chat_view.draft.trim().is_empty() {
+                    state.last_error = Some(StatusLine {
+                        source: Source::Read(Surface::Chat),
+                        text: "Not sent: the last read failed".to_string(),
+                    });
+                    return Vec::new();
+                }
                 let (text, removed) = draft_for_send(state);
                 let Some(bot) = state.chat_view.bot.clone() else {
                     return Vec::new();
@@ -2195,7 +2205,8 @@ mod on_chat_action {
         }
     }
 
-    /// A window that cannot hold every line drops whole turns and marks how many it dropped.
+    /// A window that cannot hold every line fills every row with the transcript's last lines, cut
+    /// by line, and its earlier marker counts the lines hidden above it.
     #[test]
     fn window_drops_whole_turns_and_marks_them() {
         let mut state = state_on_chat();
@@ -2218,19 +2229,28 @@ mod on_chat_action {
         let rows = chat_window_rows(&state);
         assert_eq!(rows, 10);
         let window = chat_window(&state, chat_width(&state), rows);
-        assert_eq!(window[0], ChatLine::Earlier(3, 9));
+        // The marker and its blank take two rows and the last eight lines are cut by line, so the
+        // window fills all ten rows and the marker counts the eight lines hidden above it.
+        assert_eq!(window.len(), rows);
+        assert_eq!(window[0], ChatLine::Earlier(3, 8));
         assert_eq!(window[1], ChatLine::Blank);
+        // The cut lands by line, on the blank before the fourth turn, whose head draws under it.
+        assert_eq!(window[2], ChatLine::Blank);
+        assert!(
+            matches!(&window[3], ChatLine::Head(index) if *index == 3),
+            "{:?}",
+            window[3]
+        );
         assert!(
             matches!(
-                &window[2],
+                &window[4],
                 ChatLine::Text(TextLine { index: 3, line, first: true, .. }) if line == "m3"
             ),
             "{:?}",
-            window[2]
+            window[4]
         );
         assert_eq!(window[window.len() - 2], ChatLine::Blank);
         assert_eq!(window[window.len() - 1], ChatLine::Working);
-        assert!(window.len() <= rows);
     }
 
     /// The composer's rule and line cost the transcript their own rows, and the blank row above the

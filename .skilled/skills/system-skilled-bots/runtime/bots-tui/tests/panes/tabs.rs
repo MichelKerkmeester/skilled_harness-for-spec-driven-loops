@@ -141,6 +141,14 @@ fn assert_strip_drawn(state: &State, drawn: &[String], names: &[&str], at: &str)
         if c != CLOSE {
             continue;
         }
+        // A mark that opens a tab is its state glyph, and a failed run's glyph reads the same as
+        // the close mark: it stands before its tab's name, where a close mark stands after one.
+        let after = text[index + c.len_utf8()..].trim_start();
+        let opening = after.split(' ').next().unwrap_or("");
+        let opening = opening.strip_suffix('\u{2026}').unwrap_or(opening);
+        if !opening.is_empty() && names.iter().any(|name| name.starts_with(opening)) {
+            continue;
+        }
         closes += 1;
         let before = &text[..index];
         let before = before.strip_suffix(' ').unwrap_or_else(|| {
@@ -385,9 +393,9 @@ fn tabs_background_refusal_keeps_the_shown_history_index() {
     );
 }
 
-/// The strip draws a glyph, a name and a close mark per tab with the active tab reversed; a click
-/// on a tab shows it and a click on its close mark closes it, and the rule under the strip takes
-/// no click.
+/// The strip draws the open tab's state glyph alone, a name and a close mark per tab with the
+/// active tab reversed; a click on a tab shows it and a click on its close mark closes it, and
+/// the rule under the strip takes no click.
 #[test]
 fn click_tab_activates_and_closes() {
     let mut state = world(120, 32);
@@ -396,9 +404,17 @@ fn click_tab_activates_and_closes() {
     let y = strip_row(&drawn);
     let row = &drawn[y];
     let strip = row.split('\u{2502}').nth(1).unwrap_or(row);
-    for label in ["? digest \u{d7}", "? hello \u{d7}", "nightly-report \u{d7}"] {
+    for label in [
+        "digest \u{d7}",
+        "hello \u{d7}",
+        "\u{d7} nightly-report \u{d7}",
+    ] {
         assert!(strip.contains(label), "{label:?} on {strip:?}");
     }
+    assert!(
+        !strip.contains("? digest") && !strip.contains("? hello"),
+        "an inactive tab carries no state glyph: {strip:?}"
+    );
     assert!(
         !strip.contains("Needs you"),
         "a tab names no state word: {strip:?}"
@@ -419,6 +435,8 @@ fn click_tab_activates_and_closes() {
     assert_eq!(active(&state).as_deref(), Some("hello"));
     let drawn = draw_frame(&state, 120, 32, Options::default());
     let row = &drawn[y];
+    assert!(row.contains("? hello \u{d7}"), "{row:?}");
+    assert!(!row.contains("? digest"), "{row:?}");
     let digest = column_of(row, "digest").expect("the tab draws");
     let close = digest + u16::try_from("digest ".len()).expect("fits");
     assert_eq!(row.chars().nth(usize::from(close)), Some(CLOSE));
@@ -479,7 +497,7 @@ fn click_tab_on_titled_frame_matches_the_drawn_strip() {
         let mut probe = world(cols, rows);
         let pane_width =
             bots_tui::layout::pane::geometry(bots_tui::layout::frame::body_rect(&probe)).width;
-        let room = pane_width.saturating_sub(13);
+        let room = pane_width.saturating_sub(9);
         let first = "a".repeat(room / 2);
         let second = "b".repeat(room - room / 2);
         add_bot(&mut probe, &first);
@@ -550,10 +568,36 @@ fn tabs_close_last_leaves_the_choose_a_bot_page() {
     assert!(drawn.contains("No bot chosen"), "{drawn}");
 }
 
-/// The active bot's panel row is one line and an open background tab keeps its subtitle, the
+/// Each age ends three cells before the divider, even beside a clipped alias.
+#[test]
+fn narrow_panel_keeps_each_age_beside_its_name() {
+    let mut state = world(80, 24);
+    open_all(&mut state, &["archive"]);
+    state
+        .aliases
+        .insert("hello".into(), "hello-with-a-long-name".into());
+    let drawn = draw_frame(&state, 80, 24, Options::default());
+    for (name, age) in [
+        ("? hello-with-a-l…", "2m"),
+        ("? digest", "9m"),
+        ("× nightly-report", "4m"),
+        ("✓ archive", "1h"),
+    ] {
+        assert!(
+            drawn
+                .iter()
+                .any(|row| row.split_once('│').is_some_and(|(panel, _)| {
+                    panel.contains(name) && panel.ends_with(&format!(" {age}   "))
+                })),
+            "{name} {age}: {drawn:#?}"
+        );
+    }
+}
+
+/// The active and background bots both keep their panel subtitles, the
 /// headings keep their counts, and each click lands on the row drawn there.
 #[test]
-fn panel_tab_active_row_drops_its_subtitle() {
+fn panel_tab_active_row_keeps_its_subtitle() {
     let mut state = world(120, 32);
     open_all(&mut state, &["hello", "digest"]);
     let laid = entries(&state, 24);
@@ -561,10 +605,10 @@ fn panel_tab_active_row_drops_its_subtitle() {
         .iter()
         .position(|entry| *entry == Entry::Name("digest".to_string()))
         .expect("digest is listed");
-    assert_ne!(
+    assert_eq!(
         laid.get(digest + 1),
         Some(&Entry::News("digest".to_string())),
-        "the open bot takes one line"
+        "the open bot keeps its second line"
     );
     let hello = laid
         .iter()
@@ -587,7 +631,7 @@ fn panel_tab_active_row_drops_its_subtitle() {
         .position(|row| row.contains("? digest") && !row.contains(CLOSE))
         .expect("the panel draws digest");
     assert!(
-        !drawn[digest_row + 1].contains("Which channel"),
+        drawn[digest_row + 1].contains("     Which channel?"),
         "{:?}",
         drawn[digest_row + 1]
     );
@@ -596,13 +640,13 @@ fn panel_tab_active_row_drops_its_subtitle() {
         .position(|row| row.contains("? hello") && !row.contains(CLOSE))
         .expect("the panel draws hello");
     assert!(
-        drawn[hello_row + 1].contains("Needs you \u{b7} Ship"),
+        drawn[hello_row + 1].contains("     Ship the release?"),
         "{:?}",
         drawn[hello_row + 1]
     );
 }
 
-/// No size and no tier draws the counts on the top bar, the page header's state words, the
+/// Only the top bar carries the waiting cue. The page omits state words, the
 /// composer's bot label, a separate ask line or an Alt+N line; the page keeps one schedule line.
 #[test]
 fn deduped_chrome_at_every_size_and_tier() {
@@ -614,16 +658,24 @@ fn deduped_chrome_at_every_size_and_tier() {
             land_show(&mut state, "hello");
             let drawn = draw_frame(&state, cols, rows, opts);
             let at = format!("{cols}x{rows} {tier}");
-            assert!(!drawn[0].contains("need you"), "{at}: {}", drawn[0]);
+            assert!(drawn[0].contains("2 need you"), "{at}: {}", drawn[0]);
             assert!(!drawn[0].contains("working"), "{at}: {}", drawn[0]);
-            for row in &drawn {
+            for (index, row) in drawn.iter().enumerate() {
                 let page = row.split('\u{2502}').nth(1).unwrap_or("");
                 assert!(!row.contains("asks:"), "{at}: {row}");
-                assert!(!row.contains("Alt+N"), "{at}: {row}");
+                assert_eq!(
+                    row.contains("Alt+N"),
+                    index == 0 && cols >= 70,
+                    "{at}: {row}"
+                );
                 assert!(!page.contains("Needs you \u{b7}"), "{at}: {row}");
                 assert!(!page.contains("hello  Needs you"), "{at}: {row}");
                 assert!(!row.contains("\u{2500} hello \u{2500}"), "{at}: {row}");
-                assert!(!row.contains("Bots 4"), "{at}: {row}");
+                assert_eq!(
+                    row.contains("BOTS  4"),
+                    index == if rows >= 24 { 2 } else { 1 },
+                    "{at}: {row}"
+                );
             }
             let schedules = drawn
                 .iter()

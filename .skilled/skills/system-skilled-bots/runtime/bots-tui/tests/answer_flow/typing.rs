@@ -86,7 +86,9 @@ fn ui_20_the_answer_cursor_follows_the_caret() {
 
             for drawn in [&near, &far] {
                 assert!(
-                    drawn.iter().any(|row| pane_part(row).trim() == "> abc"),
+                    drawn
+                        .iter()
+                        .any(|row| pane_part(row).trim().trim_matches('│').trim() == "> abc"),
                     "the card's answer line: {drawn:#?}"
                 );
             }

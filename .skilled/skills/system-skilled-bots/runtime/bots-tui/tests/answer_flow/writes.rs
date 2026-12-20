@@ -8,7 +8,8 @@ use super::support::*;
 use bots_tui::ids::ItemId;
 use bots_tui::keys::Key;
 
-/// The deny key writes the deny scope and the approve key writes once, each with its own word.
+/// On the card the deny and approve keys pick into review, and the Enter that follows writes the
+/// deny scope or the once scope, each with its own word.
 #[test]
 fn argv_is_exactly_answer_id_text_scope() {
     flow(
@@ -22,6 +23,11 @@ fn argv_is_exactly_answer_id_text_scope() {
                 press(app, Key::Char('n')),
                 None,
                 "the deny key sends no quit"
+            );
+            assert_eq!(
+                press(app, Key::Enter),
+                None,
+                "the sending Enter sends no quit"
             );
             assert!(app.settle(SETTLE), "the deny lands");
             assert_eq!(answers(fx), vec![answer_line(fx, "deny", HELLO, "deny")]);
@@ -38,6 +44,11 @@ fn argv_is_exactly_answer_id_text_scope() {
                 press(app, Key::Char('y')),
                 None,
                 "the approve key sends no quit"
+            );
+            assert_eq!(
+                press(app, Key::Enter),
+                None,
+                "the sending Enter sends no quit"
             );
             assert!(app.settle(SETTLE), "the approve lands");
             assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "approve")]);

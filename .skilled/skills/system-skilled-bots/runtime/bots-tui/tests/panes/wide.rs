@@ -51,15 +51,15 @@ fn body_rows<'a>(drawn: &'a [String], last: usize) -> impl Iterator<Item = (usiz
 /// The bot every case below lists, and the only bot its status read names.
 const BOT: &str = "hello";
 
-/// The column the bots' divider draws in at 140 columns, where the column takes a quarter of the
-/// width.
-const DIVIDER: usize = 35;
+/// The column the bots' divider draws in at 140 columns, where three tenths of the width would
+/// pass the column's cap and the cap binds.
+const DIVIDER: usize = 40;
 
 /// The glyph of a bot at work, which no read too old to describe the screen may draw.
 const WORKING: char = '\u{25d0}';
 
 /// The glyph of a run that failed on the dark page.
-const FAILED: char = '\u{2717}';
+const FAILED: char = '\u{d7}';
 
 /// A last run dispatched seven days before the fixture instant, with the exit a case names.
 fn run(class: Option<&str>, reason: Option<&str>) -> StatusLastRun {
@@ -114,10 +114,10 @@ fn land_working(state: &mut State, age_ms: i64) {
     state.now = now;
 }
 
-/// The text the column of bots draws in one frame row: its cells from the one after the body's
-/// margin and the blank where a box's side once stood, up to its thin rule.
+/// The text the column of bots draws in one frame row: its cells from the body's edge, where the
+/// selection mark stands, up to its thin rule.
 fn column(row: &str) -> String {
-    row.chars().skip(2).take(DIVIDER - 2).collect()
+    row.chars().take(DIVIDER).collect()
 }
 
 /// The two lines the only bot draws, each read from the column's own cells and cut where its text
@@ -157,7 +157,7 @@ fn vr_14_sidebar_draws_from_60_columns_and_takes_no_key() {
     );
     let drawn = draw_frame(&narrow, below, 40, boxed());
     assert!(
-        drawn[TITLE].trim() == format!("Bots {bots}"),
+        drawn[TITLE].trim() == format!("BOTS  {bots}"),
         "{below} columns does not name the stacked bots: {:?}",
         drawn[TITLE]
     );
@@ -168,22 +168,21 @@ fn vr_14_sidebar_draws_from_60_columns_and_takes_no_key() {
         );
     }
 
-    // From that width the column draws its groups on its first rows and its divider on every
-    // body row, with no title of its own repeating the brand.
+    // The title rule meets the divider above the groups.
     for cols in [RULED_SIDEBAR_FROM, 140] {
         let state = frame_state("Page, every read landed", cols, 40);
         assert!(state.sidebar(), "{cols} columns draws the column of bots");
         let divider = usize::from(state.column_width());
         let drawn = draw_frame(&state, cols, 40, boxed());
         assert!(
-            drawn[TITLE].contains("Needs you 2") && !drawn[TITLE].contains("Bots 4"),
-            "the column at {cols} columns draws its groups without a panel title: {:?}",
+            drawn[TITLE + 2].contains("NEEDS YOU  2") && drawn[TITLE].contains("BOTS  4"),
+            "the column at {cols} columns draws its groups below the panel title: {:?}",
             drawn[TITLE]
         );
         for (y, row) in body_rows(&drawn, LAST_WIDE) {
             assert_eq!(
                 row.chars().nth(divider),
-                Some(BAR),
+                Some(if y == FIRST { '┼' } else { BAR }),
                 "the divider of row {y} at {cols} columns: {row:?}"
             );
         }
@@ -204,7 +203,7 @@ fn vr_14_sidebar_draws_from_60_columns_and_takes_no_key() {
     assert!(!bare.sidebar(), "a status read with no bot draws no column");
     let drawn = draw_frame(&bare, 140, 40, boxed());
     assert!(
-        !drawn[TITLE].contains(" Bots "),
+        !drawn[TITLE].contains(" BOTS "),
         "a status read with no bot draws the count: {:?}",
         drawn[TITLE]
     );
@@ -224,34 +223,22 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
     // Every exit that fails says so in the glyph and the word of the Failed group, with the reason
     // and the class the exit names.
     for (class, reason, words) in [
-        (
-            Some("author"),
-            Some("denied"),
-            " \u{b7} denied \u{b7} author",
-        ),
-        (
-            Some("environment"),
-            Some("error"),
-            " \u{b7} error \u{b7} environment",
-        ),
-        (Some("hub"), None, " \u{b7} hub"),
-        (Some("budget"), None, " \u{b7} budget"),
-        (
-            Some("operator"),
-            Some("crashed"),
-            " \u{b7} crashed \u{b7} operator",
-        ),
+        (Some("author"), Some("denied"), "denied"),
+        (Some("environment"), Some("error"), "error"),
+        (Some("hub"), None, "hub"),
+        (Some("budget"), None, "budget"),
+        (Some("operator"), Some("crashed"), "crashed"),
     ] {
         let state = one_bot(Some(run(class, reason)));
         let drawn = draw_frame(&state, 140, 40, Options::default());
         let (first, second) = bot_lines(&drawn);
         assert!(
-            first.starts_with(&format!("  {FAILED} {BOT}")) && first.ends_with("7d ago"),
+            first.starts_with(&format!("  {FAILED} {BOT}")) && first.ends_with("7d"),
             "the first line for the exit {class:?} and {reason:?}: {first:?}"
         );
         assert_eq!(
             second,
-            format!("    Failed{words}"),
+            format!("     {words}"),
             "the second line for the exit {class:?} and {reason:?}"
         );
     }
@@ -266,11 +253,14 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
         let drawn = draw_frame(&state, 140, 40, Options::default());
         let (first, second) = bot_lines(&drawn);
         assert!(
-            first.starts_with(&format!("  \u{2713} {BOT}")) && first.ends_with("7d ago"),
+            first.starts_with(&format!("  \u{2713} {BOT}")) && first.ends_with("7d"),
             "the first line for the exit {class:?} and {reason:?}: {first:?}"
         );
         assert_eq!(
-            second, "    Done",
+            second,
+            reason
+                .map(|text| format!("     {text}"))
+                .unwrap_or_default(),
             "the second line for the exit {class:?} and {reason:?}"
         );
     }
@@ -280,7 +270,7 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
     let drawn = draw_frame(&state, 140, 40, Options::default());
     assert_eq!(
         bot_lines(&drawn).1,
-        "    Idle \u{b7} no run yet",
+        "",
         "the second line of a bot with no run"
     );
 }
@@ -310,7 +300,7 @@ fn vr_14_sidebar_never_claims_work_from_an_old_read() {
             }
             assert_eq!(
                 bot_lines(&drawn).1,
-                "    Done",
+                "",
                 "the {read} Activity read leaves the last run on {tab:?}"
             );
         }
@@ -325,7 +315,7 @@ fn vr_14_sidebar_never_claims_work_from_an_old_read() {
             "a fresh Activity read marks the bot at work on {tab:?}: {first:?}"
         );
         assert_eq!(
-            second, "    Working",
+            second, "",
             "a fresh Activity read says the bot works on {tab:?}"
         );
     }
@@ -410,7 +400,7 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
             row_of(&drawn, &head).is_none(),
             "{heading} docks \"{head}\" in a frame too short for a dock"
         );
-        assert_whole_footer(&drawn, rows, "Tab bots", "? help");
+        assert_whole_footer(&drawn, rows, "Tab bots", "/ commands");
     }
 
     // The chat composer takes the body's last text row alone, with no rule above or below it, so
@@ -434,11 +424,13 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
             "the chat draws a rule over its bare composer on row {y}: {row:?}"
         );
     }
-    assert_whole_footer(&drawn, rows, "Tab bots", "? help");
+    assert_whole_footer(&drawn, rows, "Tab bots", "/ commands");
 
     // A card this short still reaches the reader with its question and its first reply.
     let mut approval = base(cols, rows);
     land(&mut approval, Payload::Inbox(inbox_fixture()));
+    // The walk goes longest-waiting first, so the key reaches hello's card on the second press.
+    press(&mut approval, Key::Alt('n'));
     press(&mut approval, Key::Alt('n'));
     assert!(
         approval.overlay.is_some() && approval.overlay_view.on_card,
@@ -450,10 +442,10 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
         "the card draws no question: {drawn:?}"
     );
     assert!(
-        drawn.iter().any(|row| row.contains("1. Approve once")),
+        drawn.iter().any(|row| row.contains("1  Approve once")),
         "the card draws no first reply: {drawn:?}"
     );
-    assert_whole_footer(&drawn, rows, "Enter arm", "Esc close");
+    assert_whole_footer(&drawn, rows, "Enter arm", "Tab bots");
 }
 
 /// Draws one state into a terminal the case owns and returns every row's cells, so a case can

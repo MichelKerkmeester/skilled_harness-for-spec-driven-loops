@@ -1,0 +1,33 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build",
+  "description": "On the pinned question card the first Enter arms Approve once and a second Enter sends it, while the composer under the card also says Enter",
+  "keywords": [
+    "pinned",
+    "question",
+    "card",
+    "first",
+    "enter",
+    "arms",
+    "approve",
+    "second",
+    "sends",
+    "while",
+    "composer",
+    "also",
+    "says"
+  ],
+  "lastUpdated": "2026-12-20T01:48:31.672Z",
+  "specId": "013",
+  "folderSlug": "review-redesign-build",
+  "parentChain": [
+    "system-skilled-bots",
+    "003-openbot-parity-build",
+    "020-terminal-ux-build"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "19-12-26_10-28__bound-folder-013-review-redesign-build-operator-c.md",
+    "19-12-26_11-00__resumed-speckit-complete-auto-for-the-bots.md"
+  ]
+}

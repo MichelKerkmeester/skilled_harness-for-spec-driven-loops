@@ -101,75 +101,75 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-    ? hello       2m ago │
-    ? digest      9m ago │
-      Needs you · Which… │
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼
+ NEEDS YOU  2            │
+  ? digest          9m   │
+     Which channel?      │
+❯ ? hello           2m   │
+     Ship the release?   │
                          │
-   Failed 1              │
-    ✗ nightly-report 4m… │                 hello · 4 bots ready
-      Failed · error · … │              Loading the conversation.
+ FAILED  1               │                 hello · 4 bots ready
+  × nightly-report  4m   │              Loading the conversation.
+     error               │
                          │
-   ▸ Done 1              │             type + Enter   send to hello
-                         │             Tab            bots panel
-                         │             ?              every key
-                         │             / Ctrl+P       commands
-                         │
-                         │
+ ▸ DONE  1               │
                          │
                          │
                          │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │
+                         │
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
-    ? hello            2m ago │
-    ? digest           9m ago │
-      Needs you · Which chan… │
-                              │
-   Failed 1                   │
-    ✗ nightly-report   4m ago │
-      Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │
-                              │
-                              │
-                              │                                  hello · 4 bots ready
-                              │                                Loading the conversation.
-                              │
-                              │                              type + Enter   send to hello
-                              │                              Tab            bots panel
-                              │                              ?              every key
-                              │                              / Ctrl+P       commands
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+ BOTS  4                            │  ? hello ×
+ ───────────────────────────────────┼
+ NEEDS YOU  2                       │
+  ? digest                     9m   │
+     Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
+                                    │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
+                                    │
+ ▸ DONE  1                          │
+                                    │
+                                    │
+                                    │
+                                    │                               hello · 4 bots ready
+                                    │                             Loading the conversation.
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, empty
@@ -177,75 +177,75 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-    ? hello       2m ago │
-    ? digest      9m ago │
-      Needs you · Which… │
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼
+ NEEDS YOU  2            │
+  ? digest          9m   │
+     Which channel?      │
+❯ ? hello           2m   │
+     Ship the release?   │
                          │
-   Failed 1              │
-    ✗ nightly-report 4m… │
-      Failed · error · … │
+ FAILED  1               │
+  × nightly-report  4m   │
+     error               │
                          │
-   ▸ Done 1              │
+ ▸ DONE  1               │ Today
                          │
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │
-                         │
-                         │   ? hello asks · Decision         expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
-                         │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
 
 ```text
- bots                                                                                                       read 0s ago
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
-    ? hello            2m ago │
-    ? digest           9m ago │
-      Needs you · Which chan… │
-                              │
-   Failed 1                   │
-    ✗ nightly-report   4m ago │
-      Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   ? hello asks · Decision                                            expires in 23h
-                              │     Ship the release?
-                              │     approve once · deny
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+ BOTS  4                            │  ? hello ×
+ ───────────────────────────────────┼
+ NEEDS YOU  2                       │
+  ? digest                     9m   │
+     Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
+                                    │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
+                                    │
+ ▸ DONE  1                          │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │ Today
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, loaded
@@ -253,75 +253,75 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-    ? hello       2m ago │
-    ? digest      9m ago │
-      Needs you · Which… │
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼
+ NEEDS YOU  2            │
+  ? digest          9m   │
+     Which channel?      │
+❯ ? hello           2m   │ Today
+     Ship the release?   │
+                         │ 21:02  You
+ FAILED  1               │        what changed on main since yesterday?
+  × nightly-report  4m   │
+     error               │ 21:03  hello
+                         │        Three merges: the lint fix, the changelog
+ ▸ DONE  1               │        and the CI cache bump.
                          │
-   Failed 1              │
-    ✗ nightly-report 4m… │
-      Failed · error · … │   ❯ what changed on main since yesterday?
-                         │     ada → hello · 11m ago
-   ▸ Done 1              │
-                         │   ● Three merges: the lint fix, the changelog and
-                         │     the CI cache bump.
-                         │     hello · 10m ago
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   ? hello asks · Decision         expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
-                         │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
 
 ```text
- bots                                                                                                       read 0s ago
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
-    ? hello            2m ago │
-    ? digest           9m ago │
-      Needs you · Which chan… │
-                              │
-   Failed 1                   │
-    ✗ nightly-report   4m ago │
-      Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   ❯ what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
-                              │
-                              │   ? hello asks · Decision                                            expires in 23h
-                              │     Ship the release?
-                              │     approve once · deny
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+ BOTS  4                            │  ? hello ×
+ ───────────────────────────────────┼
+ NEEDS YOU  2                       │
+  ? digest                     9m   │
+     Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
+                                    │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
+                                    │
+ ▸ DONE  1                          │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │ Today
+                                    │
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
+                                    │
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, composing
@@ -329,75 +329,75 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-    ? hello       2m ago │
-    ? digest      9m ago │
-      Needs you · Which… │
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼
+ NEEDS YOU  2            │
+  ? digest          9m   │
+     Which channel?      │
+❯ ? hello           2m   │ Today
+     Ship the release?   │
+                         │ 21:02  You
+ FAILED  1               │        what changed on main since yesterday?
+  × nightly-report  4m   │
+     error               │ 21:03  hello
+                         │        Three merges: the lint fix, the changelog
+ ▸ DONE  1               │        and the CI cache bump.
                          │
-   Failed 1              │
-    ✗ nightly-report 4m… │
-      Failed · error · … │   ❯ what changed on main since yesterday?
-                         │     ada → hello · 11m ago
-   ▸ Done 1              │
-                         │   ● Three merges: the lint fix, the changelog and
-                         │     the CI cache bump.
-                         │     hello · 10m ago
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   ? hello asks · Decision         expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
-                         │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ is the release ready?
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────
- Enter send   Ctrl+J new line   Esc leave   Tab bots   Ctrl+D exit
+ WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 ```
 
 **120x40**
 
 ```text
- bots                                                                                                       read 0s ago
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
-    ? hello            2m ago │
-    ? digest           9m ago │
-      Needs you · Which chan… │
-                              │
-   Failed 1                   │
-    ✗ nightly-report   4m ago │
-      Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   ❯ what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
-                              │
-                              │   ? hello asks · Decision                                            expires in 23h
-                              │     Ship the release?
-                              │     approve once · deny
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ is the release ready?
+ BOTS  4                            │  ? hello ×
+ ───────────────────────────────────┼
+ NEEDS YOU  2                       │
+  ? digest                     9m   │
+     Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
+                                    │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
+                                    │
+ ▸ DONE  1                          │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │ Today
+                                    │
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
+                                    │
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter send   Ctrl+J new line   Esc leave   Tab bots   Ctrl+D exit
+ WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
 ```
 
 ### Chat, sending
@@ -405,75 +405,75 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-    ? hello       2m ago │
-    ? digest      9m ago │   ❯ what changed on main since yesterday?
-      Needs you · Which… │     ada → hello · 11m ago
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼   ↑ 4 lines above · PgUp
+ NEEDS YOU  2            │
+  ? digest          9m   │        what changed on main since yesterday?
+     Which channel?      │
+❯ ? hello           2m   │ 21:03  hello
+     Ship the release?   │        Three merges: the lint fix, the changelog
+                         │        and the CI cache bump.
+ FAILED  1               │
+  × nightly-report  4m   │ 21:12  You
+     error               │        is the release ready?
                          │
-   Failed 1              │   ● Three merges: the lint fix, the changelog and
-    ✗ nightly-report 4m… │     the CI cache bump.
-      Failed · error · … │     hello · 10m ago
+ ▸ DONE  1               │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-   ▸ Done 1              │   ❯ is the release ready?
-                         │     ada → hello · 2m ago
+                         │ ⠦ hello · working… 3s · Esc to stop
                          │
-                         │   ? hello asks · Decision         expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
-                         │
-                         │   ⠦ hello · working… 3s · Esc to stop
-                         │
-                         │   ────────────────────────────────────────────────
-                         │     ❯
+                         │ ────────────────────────────────────────────────────
+                         │   ❯
 ────────────────────────────────────────────────────────────────────────────────
- Enter queue  Ctrl+J new line  Esc stop  ? every key  Tab bots  Ctrl+D exit
+ WRITE    Enter Queue    Ctrl+J New line    Esc Stop    Tab Bots
 ```
 
 **120x40**
 
 ```text
- bots                                                                                                       read 0s ago
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
-    ? hello            2m ago │
-    ? digest           9m ago │
-      Needs you · Which chan… │
-                              │
-   Failed 1                   │
-    ✗ nightly-report   4m ago │
-      Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   ❯ what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
-                              │
-                              │   ❯ is the release ready?
-                              │     ada → hello · 2m ago
-                              │
-                              │   ? hello asks · Decision                                            expires in 23h
-                              │     Ship the release?
-                              │     approve once · deny
-                              │
-                              │   ⠦ hello · working… 3s · Esc to stop
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯
+ BOTS  4                            │  ? hello ×
+ ───────────────────────────────────┼
+ NEEDS YOU  2                       │
+  ? digest                     9m   │
+     Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
+                                    │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
+                                    │
+ ▸ DONE  1                          │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │ Today
+                                    │
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
+                                    │
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │
+                                    │ 21:12  You
+                                    │        is the release ready?
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ ⠦ hello · working… 3s · Esc to stop
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter queue   Ctrl+J new line   Esc stop   ? every key   Tab bots   Ctrl+D exit
+ WRITE    Enter Queue    Ctrl+J New line    Esc Stop    Tab Bots    Alt+N Next question
 ```
 
 ### Chat, reply arrived
@@ -481,75 +481,75 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-    ? hello       2m ago │   ❯ what changed on main since yesterday?
-    ? digest      9m ago │     ada → hello · 11m ago
-      Needs you · Which… │
-                         │   ● Three merges: the lint fix, the changelog and
-   Failed 1              │     the CI cache bump.
-    ✗ nightly-report 4m… │     hello · 10m ago
-      Failed · error · … │
-                         │   ❯ is the release ready?
-   ▸ Done 1              │     ada → hello · 2m ago
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼   ↑ 5 lines above · PgUp · what changed on main sin…
+ NEEDS YOU  2            │
+  ? digest          9m   │
+     Which channel?      │ 21:03  hello
+❯ ? hello           2m   │        Three merges: the lint fix, the changelog
+     Ship the release?   │        and the CI cache bump.
                          │
-                         │   ● Yes. CI is green and the changelog is merged.
-                         │     hello · now
+ FAILED  1               │ 21:12  You
+  × nightly-report  4m   │        is the release ready?
+     error               │
+                         │ 21:14  hello
+ ▸ DONE  1               │        Yes. CI is green and the changelog is merged.
                          │
-                         │   ? hello asks · Decision         expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
 
 ```text
- bots                                                                                                       read 0s ago
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
-    ? hello            2m ago │
-    ? digest           9m ago │
-      Needs you · Which chan… │
-                              │
-   Failed 1                   │
-    ✗ nightly-report   4m ago │
-      Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   ❯ what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
-                              │
-                              │   ❯ is the release ready?
-                              │     ada → hello · 2m ago
-                              │
-                              │   ● Yes. CI is green and the changelog is merged.
-                              │     hello · now
-                              │
-                              │   ? hello asks · Decision                                            expires in 23h
-                              │     Ship the release?
-                              │     approve once · deny
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+ BOTS  4                            │  ? hello ×
+ ───────────────────────────────────┼
+ NEEDS YOU  2                       │
+  ? digest                     9m   │
+     Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
+                                    │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
+                                    │
+ ▸ DONE  1                          │
+                                    │
+                                    │
+                                    │
+                                    │ Today
+                                    │
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
+                                    │
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │
+                                    │ 21:12  You
+                                    │        is the release ready?
+                                    │
+                                    │ 21:14  hello
+                                    │        Yes. CI is green and the changelog is merged.
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, parked with its item id
@@ -557,75 +557,75 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-    ? hello       2m ago │
-    ? digest      9m ago │
-      Needs you · Which… │
-                         │   ❯ what changed on main since yesterday?
-   Failed 1              │     ada → hello · 11m ago
-    ✗ nightly-report 4m… │
-      Failed · error · … │   ● Three merges: the lint fix, the changelog and
-                         │     the CI cache bump.
-   ▸ Done 1              │     hello · 10m ago
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼
+ NEEDS YOU  2            │ Today                                PgUp  1 earlier
+  ? digest          9m   │
+     Which channel?      │ 21:02  You
+❯ ? hello           2m   │        what changed on main since yesterday?
+     Ship the release?   │
+                         │ 21:03  hello
+ FAILED  1               │        Three merges: the lint fix, the changelog
+  × nightly-report  4m   │        and the CI cache bump.
+     error               │
+                         │ 21:12  You
+ ▸ DONE  1               │        is the release ready?
                          │
-                         │   ❯ is the release ready?
-                         │     ada → hello · 2m ago
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   ? hello asks · Decision         expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
-                         │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
 
 ```text
- bots                                                                                                       read 0s ago
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
-    ? hello            2m ago │
-    ? digest           9m ago │
-      Needs you · Which chan… │
-                              │
-   Failed 1                   │
-    ✗ nightly-report   4m ago │
-      Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   ❯ what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
-                              │
-                              │   ❯ is the release ready?
-                              │     ada → hello · 2m ago
-                              │
-                              │   ? hello asks · Decision                                            expires in 23h
-                              │     Ship the release?
-                              │     approve once · deny
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+ BOTS  4                            │  ? hello ×
+ ───────────────────────────────────┼
+ NEEDS YOU  2                       │
+  ? digest                     9m   │
+     Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
+                                    │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
+                                    │
+ ▸ DONE  1                          │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │ Today
+                                    │
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
+                                    │
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │
+                                    │ 21:12  You
+                                    │        is the release ready?
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, failed with its reason
@@ -633,75 +633,75 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-    ? hello       2m ago │     ↑ 3 lines above · PgUp · what changed on main…
-    ? digest      9m ago │
-      Needs you · Which… │   ● Three merges: the lint fix, the changelog and
-                         │     the CI cache bump.
-   Failed 1              │     hello · 10m ago
-    ✗ nightly-report 4m… │
-      Failed · error · … │   ❯ is the release ready?
-                         │     ada → hello · 2m ago
-   ▸ Done 1              │
-                         │   ✗ failed: executor exited 1
-                         │     hello · 1m ago
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼   ↑ 6 lines above · PgUp · what changed on main sin…
+ NEEDS YOU  2            │
+  ? digest          9m   │ 21:03  hello
+     Which channel?      │        Three merges: the lint fix, the changelog
+❯ ? hello           2m   │        and the CI cache bump.
+     Ship the release?   │
+                         │ 21:12  You
+ FAILED  1               │        is the release ready?
+  × nightly-report  4m   │
+     error               │ 21:12  hello
+                         │      × failed: executor exited 1
+ ▸ DONE  1               │
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   ? hello asks · Decision         expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
-                         │
-                         │   ✗ bots: chat --message exited 1: … · Enter type
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ × bots: chat --message exited 1: exec… · Enter type
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
 
 ```text
- bots                                                                                                       read 0s ago
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
-    ? hello            2m ago │
-    ? digest           9m ago │
-      Needs you · Which chan… │
-                              │
-   Failed 1                   │
-    ✗ nightly-report   4m ago │
-      Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   ❯ what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
-                              │
-                              │   ❯ is the release ready?
-                              │     ada → hello · 2m ago
-                              │
-                              │   ✗ failed: executor exited 1
-                              │     hello · 1m ago
-                              │
-                              │   ? hello asks · Decision                                            expires in 23h
-                              │     Ship the release?
-                              │     approve once · deny
-                              │
-                              │   ✗ bots: chat --message exited 1: executor exited 1 · Enter type
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+ BOTS  4                            │  ? hello ×
+ ───────────────────────────────────┼
+ NEEDS YOU  2                       │
+  ? digest                     9m   │
+     Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
+                                    │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
+                                    │
+ ▸ DONE  1                          │
+                                    │
+                                    │
+                                    │ Today
+                                    │
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
+                                    │
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │
+                                    │ 21:12  You
+                                    │        is the release ready?
+                                    │
+                                    │ 21:12  hello
+                                    │      × failed: executor exited 1
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ × bots: chat --message exited 1: executor exited 1 · Enter type
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, redacted reply
@@ -709,75 +709,75 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-    ? hello       2m ago │     ↑ 3 lines above · PgUp · what changed on main…
-    ? digest      9m ago │
-      Needs you · Which… │   ● Three merges: the lint fix, the changelog and
-                         │     the CI cache bump.
-   Failed 1              │     hello · 10m ago
-    ✗ nightly-report 4m… │
-      Failed · error · … │   ❯ where is the release token kept?
-                         │     ada → hello · 1m ago
-   ▸ Done 1              │
-                         │   ● It is [redacted: release-token], kept in the
-                         │     vault.
-                         │     hello · now
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼   ↑ 6 lines above · PgUp · what changed on main sin…
+ NEEDS YOU  2            │
+  ? digest          9m   │ 21:03  hello
+     Which channel?      │        Three merges: the lint fix, the changelog
+❯ ? hello           2m   │        and the CI cache bump.
+     Ship the release?   │
+                         │ 21:12  You
+ FAILED  1               │        where is the release token kept?
+  × nightly-report  4m   │
+     error               │ 21:13  hello
+                         │        It is [redacted: release-token], kept in the
+ ▸ DONE  1               │        vault.
                          │
-                         │   ? hello asks · Decision         expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
 
 ```text
- bots                                                                                                       read 0s ago
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
-    ? hello            2m ago │
-    ? digest           9m ago │
-      Needs you · Which chan… │
-                              │
-   Failed 1                   │
-    ✗ nightly-report   4m ago │
-      Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   ❯ what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
-                              │
-                              │   ❯ where is the release token kept?
-                              │     ada → hello · 1m ago
-                              │
-                              │   ● It is [redacted: release-token], kept in the vault.
-                              │     hello · now
-                              │
-                              │   ? hello asks · Decision                                            expires in 23h
-                              │     Ship the release?
-                              │     approve once · deny
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+ BOTS  4                            │  ? hello ×
+ ───────────────────────────────────┼
+ NEEDS YOU  2                       │
+  ? digest                     9m   │
+     Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
+                                    │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
+                                    │
+ ▸ DONE  1                          │
+                                    │
+                                    │
+                                    │
+                                    │ Today
+                                    │
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
+                                    │
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │
+                                    │ 21:12  You
+                                    │        where is the release token kept?
+                                    │
+                                    │ 21:13  hello
+                                    │        It is [redacted: release-token], kept in the vault.
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, unanswered message
@@ -785,75 +785,75 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots                                                               read 0s ago
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-    ? hello       2m ago │
-    ? digest      9m ago │
-      Needs you · Which… │
-                         │   ❯ what changed on main since yesterday?
-   Failed 1              │     ada → hello · 11m ago
-    ✗ nightly-report 4m… │
-      Failed · error · … │   ● Three merges: the lint fix, the changelog and
-                         │     the CI cache bump.
-   ▸ Done 1              │     hello · 10m ago
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼
+ NEEDS YOU  2            │ Today                                PgUp  1 earlier
+  ? digest          9m   │
+     Which channel?      │ 21:02  You
+❯ ? hello           2m   │        what changed on main since yesterday?
+     Ship the release?   │
+                         │ 21:03  hello
+ FAILED  1               │        Three merges: the lint fix, the changelog
+  × nightly-report  4m   │        and the CI cache bump.
+     error               │
+                         │ 21:12  You
+ ▸ DONE  1               │        is the release ready?
                          │
-                         │   ❯ is the release ready?
-                         │     ada → hello · 2m ago · no reply yet
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   ? hello asks · Decision         expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
-                         │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
 
 ```text
- bots                                                                                                       read 0s ago
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
-    ? hello            2m ago │
-    ? digest           9m ago │
-      Needs you · Which chan… │
-                              │
-   Failed 1                   │
-    ✗ nightly-report   4m ago │
-      Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   ❯ what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
-                              │
-                              │   ❯ is the release ready?
-                              │     ada → hello · 2m ago · no reply yet
-                              │
-                              │   ? hello asks · Decision                                            expires in 23h
-                              │     Ship the release?
-                              │     approve once · deny
-                              │
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+ BOTS  4                            │  ? hello ×
+ ───────────────────────────────────┼
+ NEEDS YOU  2                       │
+  ? digest                     9m   │
+     Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
+                                    │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
+                                    │
+ ▸ DONE  1                          │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │ Today
+                                    │
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
+                                    │
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │
+                                    │ 21:12  You
+                                    │        is the release ready?
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, stale with the rows kept
@@ -861,75 +861,75 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots                                                               read 2m ago
+ BOTS    Alt+N Next question   2 need you                    Updated 2m ago
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-    ? hello       2m ago │
-    ? digest      9m ago │
-      Needs you · Which… │
-                         │   ❯ what changed on main since yesterday?
-   Failed 1              │     ada → hello · 11m ago
-    ✗ nightly-report 4m… │
-      Failed · error · … │   ● Three merges: the lint fix, the changelog and
-                         │     the CI cache bump.
-   ▸ Done 1              │     hello · 10m ago
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼
+ NEEDS YOU  2            │ Today                                PgUp  1 earlier
+  ? digest          9m   │
+     Which channel?      │ 21:02  You
+❯ ? hello           2m   │        what changed on main since yesterday?
+     Ship the release?   │
+                         │ 21:03  hello
+ FAILED  1               │        Three merges: the lint fix, the changelog
+  × nightly-report  4m   │        and the CI cache bump.
+     error               │
+                         │ ? hello asks · Decision             Expires in 23h
+ ▸ DONE  1               │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   ? hello asks · Decision         expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
+                         │   Messages from the last successful read stay on sc…
                          │
-                         │     Messages from the last successful read stay o…
-                         │
-                         │   ✗ bots: chat --transcript --json exi… · r retry
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ × bots: chat --transcript --json exited … · r retry
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
 
 ```text
- bots                                                                                                       read 2m ago
+ BOTS    Alt+N Next question   2 need you                                                            Updated 2m ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
-    ? hello            2m ago │
-    ? digest           9m ago │
-      Needs you · Which chan… │
-                              │
-   Failed 1                   │
-    ✗ nightly-report   4m ago │
-      Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   ❯ what changed on main since yesterday?
-                              │     ada → hello · 11m ago
-                              │
-                              │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-                              │     hello · 10m ago
-                              │
-                              │   ? hello asks · Decision                                            expires in 23h
-                              │     Ship the release?
-                              │     approve once · deny
-                              │
-                              │     Messages from the last successful read stay on screen.
-                              │
-                              │   ✗ bots: chat --transcript --json exited 1: conversation file unreadable · r retry
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+ BOTS  4                            │  ? hello ×
+ ───────────────────────────────────┼
+ NEEDS YOU  2                       │
+  ? digest                     9m   │
+     Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
+                                    │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
+                                    │
+ ▸ DONE  1                          │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │ Today
+                                    │
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
+                                    │
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │   Messages from the last successful read stay on screen.
+                                    │
+                                    │ × bots: chat --transcript --json exited 1: conversation file unreadab… · r retry
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ### Chat, load error with no rows
@@ -937,75 +937,75 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
-   Needs you 2           │    ? hello ×
-    ? hello       2m ago │
-    ? digest      9m ago │
-      Needs you · Which… │
-                         │
-   Failed 1              │
-    ✗ nightly-report 4m… │        No messages yet. The last read failed.
-      Failed · error · … │
-                         │              Tab            bots panel
-   ▸ Done 1              │              ?              every key
-                         │              / Ctrl+P       commands
-                         │
-                         │
-                         │
-                         │
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼
+ NEEDS YOU  2            │
+  ? digest          9m   │
+     Which channel?      │
+❯ ? hello           2m   │
+     Ship the release?   │                 Could not load hello
+                         │ bots: chat --transcript --json exited 1: conversati…
+ FAILED  1               │            r Retry · d Technical details
+  × nightly-report  4m   │
+     error               │              Tab            bots panel
+                         │              ?              every key
+ ▸ DONE  1               │              / Ctrl+P       commands
                          │
                          │
-                         │   ✗ bots: chat --transcript --json exi… · r retry
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │
+                         │
+                         │
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
 
 ```text
- bots
+ BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Needs you 2                │    ? hello ×
-    ? hello            2m ago │
-    ? digest           9m ago │
-      Needs you · Which chan… │
-                              │
-   Failed 1                   │
-    ✗ nightly-report   4m ago │
-      Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │
-                              │
-                              │
-                              │                         No messages yet. The last read failed.
-                              │
-                              │                                Tab            bots panel
-                              │                                ?              every key
-                              │                                / Ctrl+P       commands
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │   ✗ bots: chat --transcript --json exited 1: conversation file unreadable · r retry
-                              │   ───────────────────────────────────────────────────────────────────────────────────
-                              │     ❯ Enter to type
+ BOTS  4                            │  ? hello ×
+ ───────────────────────────────────┼
+ NEEDS YOU  2                       │
+  ? digest                     9m   │
+     Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
+                                    │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
+                                    │
+ ▸ DONE  1                          │
+                                    │
+                                    │                               Could not load hello
+                                    │       bots: chat --transcript --json exited 1: conversation file unreadable
+                                    │                           r Retry · d Technical details
+                                    │
+                                    │                             Tab            bots panel
+                                    │                             ?              every key
+                                    │                             / Ctrl+P       commands
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 ---

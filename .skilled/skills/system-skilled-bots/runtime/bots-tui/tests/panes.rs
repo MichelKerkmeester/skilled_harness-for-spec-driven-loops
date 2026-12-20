@@ -168,7 +168,7 @@ fn io_32_f113_no_frame_part_hides_between_24_by_8_and_80_by_24() {
             let state = base(cols, rows);
             let drawn = draw_frame(&state, cols, rows, Options::default());
             assert!(
-                drawn[0].starts_with(" bots"),
+                drawn[0].starts_with(" BOTS"),
                 "the header line hides its brand at {size} on the {tab:?} tab: {:?}",
                 drawn[0]
             );
@@ -196,7 +196,7 @@ fn io_32_f113_no_frame_part_hides_between_24_by_8_and_80_by_24() {
         );
         if bar.ends_with("status failed") {
             assert!(
-                bar.starts_with(" bots"),
+                bar.starts_with(" BOTS"),
                 "the bar drops the brand beside the flag at {size}: {bar:?}"
             );
         }
@@ -303,7 +303,7 @@ fn ui_25_the_ascii_composer_rules_and_the_bare_short_row() {
     let drawn = draw_frame(&state, 24, 8, boxed());
     let row = draft_row(&drawn);
     assert!(
-        drawn[row].starts_with("   \u{276f} zq7"),
+        drawn[row].starts_with(" \u{276f} zq7"),
         "the short body does not keep the bare composer row: {:?}",
         drawn[row]
     );
@@ -318,7 +318,7 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
     let drawn = draw_frame(&state, 59, 12, boxed());
     let row = draft_row(&drawn);
     assert!(
-        drawn[row].starts_with("   \u{276f} zq7"),
+        drawn[row].starts_with(" \u{276f} zq7"),
         "a body of eight rows does not keep the bare composer row: {:?}",
         drawn[row]
     );
@@ -330,7 +330,7 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
     let drawn = draw_frame(&state, 59, 15, boxed());
     let row = draft_row(&drawn);
     assert!(
-        drawn[row].starts_with("     \u{276f} zq7"),
+        drawn[row].starts_with("   \u{276f} zq7"),
         "a body of nine rows does not stand the composer between its rules: {:?}",
         drawn[row]
     );
@@ -374,7 +374,7 @@ fn io_32_f113_a_one_row_body_draws_no_pane_title() {
     state.size = Size { cols: 80, rows: 8 };
     let drawn = draw_frame(&state, 80, 8, Options::default());
     assert!(
-        drawn[5].trim_end().ends_with("   \u{276f} Enter to type"),
+        drawn[5].trim_end().ends_with(" \u{276f} Enter to type"),
         "the composer's row keeps a cell of the pane title beside it: {:?}",
         drawn[5]
     );
@@ -484,10 +484,10 @@ fn vr_03_the_header_line_stands_on_the_page() {
     };
     let cells = drawn_cells(&state, 140, 40, &colour);
     let top = row_at(&cells, 0, 140);
-    assert!(top.starts_with(" bots"), "{top:?}");
+    assert!(top.starts_with(" BOTS"), "{top:?}");
     assert!(
-        !top.contains("need you") && !top.contains("working") && !top.contains("failed"),
-        "the header repeats no count: {top:?}"
+        top.contains("2 need you") && !top.contains("working") && !top.contains("failed"),
+        "the header counts only waiting bots: {top:?}"
     );
     for x in 1..5 {
         assert!(
@@ -881,7 +881,7 @@ fn tx_08_a_finished_run_is_named_for_five_seconds() {
         "the name is gone five seconds on: {drawn:#?}"
     );
     assert!(
-        drawn.iter().any(|row| row.contains("Working 1")),
+        drawn.iter().any(|row| row.contains("WORKING  1")),
         "the panel names the working bot again: {drawn:#?}"
     );
 
@@ -894,9 +894,7 @@ fn tx_08_a_finished_run_is_named_for_five_seconds() {
     );
     let drawn = draw_frame(&state, 80, 24, Options::default());
     assert!(
-        drawn
-            .iter()
-            .any(|row| row.contains("\u{2717} digest failed")),
+        drawn.iter().any(|row| row.contains("\u{d7} digest failed")),
         "the row names the run that failed: {drawn:#?}"
     );
 
@@ -999,7 +997,7 @@ fn tx_08_a_failed_run_draws_its_mark_in_the_failed_role() {
         .find(|y| row_at(&cells, *y, 80).contains("hello failed"))
         .expect("the failed run is named");
     let drawn_row = row_at(&cells, y, 80);
-    let mark_x = column_of(&drawn_row, "\u{2717}");
+    let mark_x = column_of(&drawn_row, "\u{d7}");
     let look = Look::new(&SHEET, Tier::C16, false, false);
     assert_role(&cells, (mark_x, y), look.role(|roles| roles.mark_failed));
     assert_role(
@@ -1051,14 +1049,14 @@ fn tx_08_a_failure_leads_the_line_when_a_done_run_reads_first() {
     );
     let cells = drawn_cells(&state, 80, 24, &Options::default());
     let y = (0..24)
-        .find(|y| row_at(&cells, *y, 80).contains("\u{2717} digest failed +2"))
+        .find(|y| row_at(&cells, *y, 80).contains("\u{d7} digest failed +2"))
         .unwrap_or_else(|| {
             let rows: Vec<String> = (0..24).map(|y| row_at(&cells, y, 80)).collect();
             panic!("the failure does not lead the line: {rows:#?}")
         });
     let drawn_row = row_at(&cells, y, 80);
     assert!(!drawn_row.contains("hello done"), "{drawn_row}");
-    let mark_x = column_of(&drawn_row, "\u{2717}");
+    let mark_x = column_of(&drawn_row, "\u{d7}");
     let look = Look::new(&SHEET, Tier::C16, false, false);
     assert_role(&cells, (mark_x, y), look.role(|roles| roles.mark_failed));
     assert_role(
@@ -1091,7 +1089,7 @@ fn tx_08_a_failure_leads_the_line_when_a_done_run_reads_first() {
     let rows: Vec<String> = (0..24).map(|y| row_at(&cells, y, 80)).collect();
     assert!(
         rows.iter()
-            .any(|line| line.contains("\u{2717} digest failed +3")),
+            .any(|line| line.contains("\u{d7} digest failed +3")),
         "the first failed run does not lead the line: {rows:#?}"
     );
 }
@@ -1159,10 +1157,10 @@ fn tx_08_a_failure_holds_the_line_for_its_five_seconds() {
     let (cells, rows) = rows_of(&state);
     let y = rows
         .iter()
-        .position(|row| row.contains("\u{2717} digest failed +1"))
+        .position(|row| row.contains("\u{d7} digest failed +1"))
         .unwrap_or_else(|| panic!("the failure did not hold the line: {rows:#?}"));
     assert!(!rows[y].contains("hello done"), "{}", rows[y]);
-    let mark_x = column_of(&rows[y], "\u{2717}");
+    let mark_x = column_of(&rows[y], "\u{d7}");
     let y = u16::try_from(y).expect("a row of the frame");
     let look = Look::new(&SHEET, Tier::C16, false, false);
     assert_role(&cells, (mark_x, y), look.role(|roles| roles.mark_failed));
@@ -1217,8 +1215,7 @@ fn tx_08_a_failure_holds_the_line_for_its_five_seconds() {
     land(&mut state, with(RunState::Failed, RunState::Failed));
     let (_, rows) = rows_of(&state);
     assert!(
-        rows.iter()
-            .any(|row| row.contains("\u{2717} weekly failed")),
+        rows.iter().any(|row| row.contains("\u{d7} weekly failed")),
         "the newer failure does not lead: {rows:#?}"
     );
     assert!(

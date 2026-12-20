@@ -11,16 +11,19 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
+use ratatui::buffer::Buffer;
+use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
+use ratatui::widgets::Widget;
 
 use crate::components::clip_spans;
 use crate::components::timeline_event::split_line;
 use crate::layout::chat::card_overlay;
-use crate::layout::overlay::{card_content, card_width, withdrawn_cause_words, Ink, CARD_INDENT};
+use crate::layout::overlay::{card_content, card_width, withdrawn_cause_words, Ink};
 use crate::model::{parse_utc, ItemEntry, ItemState};
 use crate::state::{bot_name, Overlay, Receipt, State};
-use crate::style::look::Look;
-use crate::text::age::age_label;
+use crate::style::look::{Look, Surface};
+use crate::text::age::{age_label, day_month};
 use crate::text::printable;
 
 // ───────────────────────────────────────────────────────────────────
@@ -43,24 +46,44 @@ pub fn kind_word(card: &ItemEntry) -> String {
     }
 }
 
-/// How long the question stays answerable, or that it no longer is.
-fn expiry(state: &State, card: &ItemEntry) -> Option<(String, bool)> {
+/// The role the card head draws a deadline label in: the faint meta ink, or the stale flag once
+/// the deadline is within the hour.
+enum DeadlineRole {
+    Meta,
+    Stale,
+}
+
+/// How long the question stays answerable, or that it no longer is, and the role the label draws
+/// in. A deadline more than a day out reads as the date it falls on, one within the day as a
+/// countdown, and only one within the hour takes the stale flag.
+fn expiry(state: &State, card: &ItemEntry) -> Option<(String, DeadlineRole)> {
     if card.state == ItemState::Expired {
-        return Some(("expired".to_string(), false));
+        return Some(("expired".to_string(), DeadlineRole::Meta));
     }
     let until = parse_utc(&card.expires_at)?;
     if until <= state.now {
-        return Some(("expired".to_string(), false));
+        return Some(("expired".to_string(), DeadlineRole::Meta));
     }
-    Some((format!("expires {}", age_label(state.now, until)), true))
+    let left = until - state.now;
+    if left > 86_400_000 {
+        return Some((
+            format!(
+                "Expires {}",
+                day_month(state.now, until, state.local_offset)
+            ),
+            DeadlineRole::Meta,
+        ));
+    }
+    let role = if left < 3_600_000 {
+        DeadlineRole::Stale
+    } else {
+        DeadlineRole::Meta
+    };
+    Some((format!("Expires {}", age_label(state.now, until)), role))
 }
 
-/// One line of the card, the head at 0, the question at 1 and the answers at 2, the card's
-/// `CARD_LINES`.
-///
-/// At rest the card is read-only: its answers read as the choices the bot offers, and the head of
-/// the answer row names the key that opens the inbox. While the cursor is on the card every line
-/// under the head is the answer flow's, and the card takes `card_rows` lines.
+/// A read-only preview takes three lines. The active card uses the answer
+/// layout's measured rows beneath its title.
 pub fn card_line(
     state: &State,
     look: &Look,
@@ -72,9 +95,7 @@ pub fn card_line(
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let separator = look.glyph(|glyphs| glyphs.separator);
     if let Some(overlay) = card_overlay(state, card) {
-        if row > 0 {
-            return answer_line(state, look, overlay, row - 1, width);
-        }
+        return answer_line(state, look, overlay, card, row, width);
     }
     match row {
         0 => {
@@ -91,25 +112,7 @@ pub fn card_line(
                 Span::styled(format!(" {separator} "), look.role(|roles| roles.row_meta)),
                 Span::styled(kind_word(card), look.role(|roles| roles.mark_needs_you)),
             ];
-            let right = if card.state == ItemState::Withdrawn {
-                vec![Span::styled(
-                    format!(
-                        "Withdrawn {separator} {}",
-                        withdrawn_cause_words(card.withdrawn_cause.as_deref())
-                    ),
-                    look.role(|roles| roles.row_meta),
-                )]
-            } else {
-                match expiry(state, card) {
-                    Some((words, true)) => {
-                        vec![Span::styled(words, look.role(|roles| roles.flag_stale))]
-                    }
-                    Some((words, false)) => {
-                        vec![Span::styled(words, look.role(|roles| roles.row_meta))]
-                    }
-                    None => Vec::new(),
-                }
-            };
+            let right = deadline(state, look, card);
             split_line(left, right, width, ellipsis)
         }
         1 => clip_spans(
@@ -149,93 +152,176 @@ pub fn card_line(
     }
 }
 
-/// One answer line of the card the cursor is on, under its head: the question, a reply, the
-/// confirm, the status or the typed line, as the answer flow lays them out.
-///
-/// The cursor's reply carries the overlay mark in its indent, and an armed reply draws on the
-/// selection band, so the one answer a second `Enter` would send stands apart from the rest.
+fn deadline(state: &State, look: &Look, card: &ItemEntry) -> Vec<Span<'static>> {
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    if card.state == ItemState::Withdrawn {
+        vec![Span::styled(
+            format!(
+                "Withdrawn {separator} {}",
+                withdrawn_cause_words(card.withdrawn_cause.as_deref())
+            ),
+            look.role(|roles| roles.row_meta),
+        )]
+    } else {
+        match expiry(state, card) {
+            Some((words, DeadlineRole::Stale)) => {
+                vec![Span::styled(words, look.role(|roles| roles.flag_stale))]
+            }
+            Some((words, DeadlineRole::Meta)) => {
+                vec![Span::styled(words, look.role(|roles| roles.row_meta))]
+            }
+            None => Vec::new(),
+        }
+    }
+}
+
+/// The title follows the same order as the next-waiting key.
+fn card_rule(
+    state: &State,
+    look: &Look,
+    overlay: &Overlay,
+    top: bool,
+    width: usize,
+) -> Line<'static> {
+    let rule = look.glyph(|g| g.rule);
+    // Read the corners from the sheet's panel box, even though the timeline
+    // renders one line at a time and may scroll either edge out of view.
+    let area = Rect::new(0, 0, 2, 2);
+    let mut corners = Buffer::empty(area);
+    look.panel_box().render(area, &mut corners);
+    let y = u16::from(!top);
+    let (left, right) = if rule == "-" {
+        ("+", "+")
+    } else {
+        (corners[(0, y)].symbol(), corners[(1, y)].symbol())
+    };
+    let mut title = String::new();
+    if top {
+        let kind = if overlay.options.is_empty() {
+            "DECISION"
+        } else {
+            "QUESTION"
+        };
+        title = format!("{rule} {kind} ");
+        if overlay.item.state == ItemState::Open
+            && !matches!(
+                overlay.phase,
+                crate::state::Phase::Sending | crate::state::Phase::Gone
+            )
+        {
+            let waiting = crate::state::waiting_walk(state);
+            if let Some(index) = waiting.iter().position(|item| item.id == overlay.item_id) {
+                title.push_str(&format!(" {} of {} ", index + 1, waiting.len()));
+            } else if waiting.is_empty() {
+                title.push_str(" 1 of 1 ");
+            }
+        }
+    }
+    let title: String = title.chars().take(width - 2).collect();
+    let fill = rule.repeat(width.saturating_sub(2 + title.chars().count()));
+    Line::styled(
+        format!("{left}{title}{fill}{right}"),
+        look.role(|r| r.mark_needs_you),
+    )
+}
+
+/// Keep the band inside the frame, including on wrapped parts of the selected reply.
 fn answer_line(
     state: &State,
     look: &Look,
     overlay: &Overlay,
-    at: usize,
+    card: &ItemEntry,
+    row: usize,
     width: usize,
 ) -> Line<'static> {
-    let content = card_content(state, overlay, card_width(width));
-    let Some(line) = content.lines.get(at) else {
-        return Line::from("");
-    };
+    if width < 4 {
+        return Line::default();
+    }
+    let inner = card_width(width);
+    let content = card_content(state, overlay, inner);
+    if row == 0 || row == content.lines.len() {
+        return card_rule(state, look, overlay, row == 0, width);
+    }
+    let at = row - 1;
     let cursor = state
         .overlay_view
         .cursor
         .and_then(|index| content.rows.get(index).copied());
-    let on_cursor = cursor.is_some_and(|(start, end)| at >= start && at < end);
-    let first_of_cursor = cursor.is_some_and(|(start, _)| at == start);
-    let armed = on_cursor && state.overlay_view.armed.as_ref() == Some(&overlay.item_id);
-    let mut spans = vec![Span::raw(" ".repeat(CARD_INDENT))];
-    for (index, run) in line.runs.iter().enumerate() {
-        if index == 0 && first_of_cursor {
-            // The mark takes the columns the reply's number is indented by, as the panel puts it.
-            let mark = look.glyph(|glyphs| glyphs.overlay_mark);
-            let pad = " ".repeat(run.text.chars().count().saturating_sub(2));
-            spans.push(Span::styled(
-                format!("{pad}{mark} "),
-                look.role(|roles| roles.mark_needs_you),
-            ));
-            continue;
+    let selected = cursor.is_some_and(|(start, end)| (start..end).contains(&at));
+    let primary = look.role(|r| r.md_bold);
+    let border = look.role(|r| r.mark_needs_you);
+    let edge = look.glyph(|g| g.divider);
+    let ellipsis = look.glyph(|g| g.ellipsis);
+    let body = if at < content.question.0 {
+        let name = printable(&bot_name(state, &overlay.item.bot_id));
+        split_line(
+            vec![Span::styled(format!("{name} asks"), look.role(|r| r.hint))],
+            deadline(state, look, card),
+            inner + 2,
+            ellipsis,
+        )
+        .spans
+    } else {
+        let mut spans = Vec::new();
+        for (index, run) in content.lines[at].runs.iter().enumerate() {
+            if index == 0 && cursor.is_some_and(|(start, _)| at == start) {
+                spans.push(Span::styled(
+                    format!("{} ", look.glyph(|g| g.overlay_mark)),
+                    primary,
+                ));
+                continue;
+            }
+            let style = match run.ink {
+                _ if selected => primary,
+                Ink::Word => look.role(|r| r.row),
+                Ink::Strong => primary,
+                Ink::Quiet => look.role(|r| r.hint),
+                Ink::Muted => look.role(|r| r.row_meta),
+                Ink::Review => primary.patch(border),
+                Ink::Failed => look.role(|r| r.turn_failed),
+            };
+            spans.push(Span::styled(run.text.clone(), style));
         }
-        let style = match run.ink {
-            _ if armed && index + 1 == line.runs.len() => look.role(|roles| roles.row_band),
-            Ink::Word => look.role(|roles| roles.row),
-            Ink::Strong => look.role(|roles| roles.md_bold),
-            Ink::Quiet => look.role(|roles| roles.hint),
-            Ink::Failed => look.role(|roles| roles.turn_failed),
-        };
-        spans.push(Span::styled(run.text.clone(), style));
+        spans
+    };
+    let mut line = clip_spans(body, inner, ellipsis);
+    line.spans
+        .push(Span::raw(" ".repeat(inner.saturating_sub(line.width()))));
+    if selected {
+        let band = look
+            .surface_style(Surface::Selection)
+            .patch(look.role(|r| r.row_band));
+        for span in &mut line.spans {
+            span.style = span.style.patch(band);
+        }
     }
-    clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
+    let pad = if inner + 2 == width { "" } else { " " };
+    // The page bands the whole row under a line that carries the selection fill, so on the
+    // selected row the border takes the terminal's own ground back and the band stays inside it.
+    let border = if selected {
+        border.patch(look.ground_style())
+    } else {
+        border
+    };
+    line.spans
+        .insert(0, Span::styled(format!("{edge}{pad}"), border));
+    line.spans
+        .push(Span::styled(format!("{pad}{edge}"), border));
+    line
 }
 
-/// The receipt a landed card answer leaves on its bot's page: the decision in words, then the
-/// next item that waits on the operator, or that nothing else waits.
+/// A landed answer names the bot it reached.
 pub fn receipt_line(state: &State, look: &Look, receipt: &Receipt, width: usize) -> Line<'static> {
-    let separator = look.glyph(|glyphs| glyphs.separator);
-    let (mark, role) = match receipt.denied {
-        true => (
-            look.glyph(|glyphs| glyphs.stopped),
-            look.role(|roles| roles.mark_stopped),
-        ),
-        false => (
-            look.glyph(|glyphs| glyphs.done),
-            look.role(|roles| roles.mark_done),
-        ),
-    };
-    let mut spans = vec![
-        Span::raw(" ".repeat(CARD_INDENT)),
-        Span::styled(format!("{mark} "), role),
-        Span::styled(printable(&receipt.words), look.role(|roles| roles.md_bold)),
-    ];
-    match &receipt.next {
-        Some((bot, question)) => {
-            spans.push(Span::styled(
-                format!(" {separator} next: "),
-                look.role(|roles| roles.row_meta),
-            ));
-            spans.push(Span::styled(
-                format!(
-                    "{} asks {}",
-                    printable(&bot_name(state, bot)),
-                    printable(question)
-                ),
-                look.role(|roles| roles.row),
-            ));
-        }
-        None => spans.push(Span::styled(
-            format!(" {separator} nothing else waits on you"),
-            look.role(|roles| roles.row_meta),
-        )),
-    }
-    clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
+    let mark = look.glyph(|g| g.done);
+    let bot = printable(&bot_name(state, &receipt.bot));
+    clip_spans(
+        vec![Span::styled(
+            format!("  {mark} {} for {bot}", printable(&receipt.words)),
+            look.role(|r| r.mark_done),
+        )],
+        width,
+        look.glyph(|g| g.ellipsis),
+    )
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -245,6 +331,8 @@ pub fn receipt_line(state: &State, look: &Look, receipt: &Receipt, width: usize)
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    use ratatui::style::Style;
 
     use crate::ids::ItemId;
     use crate::layout::chat::CARD_LINES;
@@ -285,16 +373,63 @@ mod tests {
             .collect()
     }
 
+    /// The style the card head draws its deadline label in, so a case reads the ink beside the
+    /// words.
+    fn deadline_style(card: &ItemEntry, width: usize) -> Style {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let head = card_line(&state(), &look, "hello", card, 0, width);
+        head.spans
+            .iter()
+            .find(|span| span.content.starts_with("Expires") || span.content == "expired")
+            .map(|span| span.style)
+            .unwrap_or_else(|| panic!("the head draws no deadline label: {head:?}"))
+    }
+
     /// A decision names its kind, its question, its two answers and its expiry, with no key
     /// repeated on the answer row.
     #[test]
     fn question_card_draws_a_decision() {
         let drawn = lines(&card(&[], "2026-11-25T21:54:04.000Z"), 70);
         assert!(drawn[0].starts_with("? hello asks · Decision"), "{drawn:?}");
-        assert!(drawn[0].ends_with("expires in 40m"), "{drawn:?}");
+        assert!(drawn[0].ends_with("Expires in 40m"), "{drawn:?}");
         assert_eq!(drawn[1], "  Ship the release?");
         assert_eq!(drawn[2], "  approve once · deny");
         assert!(!drawn[2].contains("Alt+N"), "{drawn:?}");
+    }
+
+    /// A deadline more than a day out reads as the date it falls on, in the faint meta ink: a
+    /// distant question does not shout for attention it does not need yet.
+    #[test]
+    fn question_card_reads_a_distant_deadline_as_a_date() {
+        let item = card(&[], "2026-12-21T21:14:04.000Z");
+        let drawn = lines(&item, 70);
+        assert!(drawn[0].ends_with("Expires 21 Dec"), "{drawn:?}");
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        assert_eq!(deadline_style(&item, 70), look.role(|roles| roles.row_meta));
+    }
+
+    /// A deadline within the day reads as a countdown in hours, still in the faint meta ink.
+    #[test]
+    fn question_card_reads_a_deadline_within_the_day_as_hours() {
+        let item = card(&[], "2026-11-26T20:14:04.000Z");
+        let drawn = lines(&item, 70);
+        assert!(drawn[0].ends_with("Expires in 23h"), "{drawn:?}");
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        assert_eq!(deadline_style(&item, 70), look.role(|roles| roles.row_meta));
+    }
+
+    /// A deadline within the hour reads as a countdown in minutes and takes the stale flag, the
+    /// one deadline that needs the operator now.
+    #[test]
+    fn question_card_flags_a_deadline_within_the_hour() {
+        let item = card(&[], "2026-11-25T21:26:04.000Z");
+        let drawn = lines(&item, 70);
+        assert!(drawn[0].ends_with("Expires in 12m"), "{drawn:?}");
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        assert_eq!(
+            deadline_style(&item, 70),
+            look.role(|roles| roles.flag_stale)
+        );
     }
 
     /// A choice numbers its options, and a question past its expiry says it expired and offers no
@@ -367,39 +502,66 @@ mod tests {
     }
 
     /// The armed reply carries the mark and the selection band, and the status names what the
-    /// next Enter sends; the same card unarmed names what the first Enter arms.
+    /// next Enter sends. An unarmed card shows the range of reply keys.
     #[test]
     fn question_card_draws_the_armed_reply_and_its_status() {
         let item = card(&[], "2026-11-26T21:12:04.000Z");
-        let armed = on_card(&item, Phase::Idle, true);
+        let mut armed = on_card(&item, Phase::Idle, true);
+        armed.size.rows = 36;
+        armed.size.cols = 120;
         let drawn = card_text(&armed, &item, 70);
         let rows: Vec<String> = drawn.iter().map(text).collect();
-        assert_eq!(rows[1].trim_end(), "  Ship the release?");
-        assert_eq!(rows[2].trim_end(), "  ❯ 1. Approve once");
-        assert_eq!(rows[3].trim_end(), "    2. Deny");
+        assert_eq!(rows[2].trim_matches('│').trim(), "Ship the release?");
+        assert_eq!(rows[4].trim_matches('│').trim_end(), " ❯ 1  Approve once");
+        assert_eq!(rows[5].trim_matches('│').trim_end(), "   2  Deny");
         assert!(
             rows.iter()
-                .any(|row| row.contains("armed: Approve once · Enter sends it")),
+                .any(|row| row.contains("REVIEW   Approve once for hello. Nothing sent yet.")),
             "{rows:#?}"
         );
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
-        let band = look.role(|roles| roles.row_band);
+        let band = look.surface_style(Surface::Selection).bg;
         assert!(
-            drawn[2]
+            drawn[4]
                 .spans
                 .iter()
-                .any(|span| span.content == "Approve once" && span.style == band),
+                .any(|span| span.content == "Approve once" && span.style.bg == band),
             "{:?}",
-            drawn[2]
+            drawn[4]
         );
+        // The page bands a selected line across its whole width, so both border cells of the
+        // selected row must carry their own ground or the band shows behind them.
+        let edges = [drawn[4].spans.first(), drawn[4].spans.last()];
+        for edge in edges.into_iter().flatten() {
+            assert!(edge.content.contains('│'), "{:?}", drawn[4]);
+            assert_eq!(edge.style.bg, look.ground_style().bg, "{:?}", drawn[4]);
+        }
 
         let resting = on_card(&item, Phase::Idle, false);
         let rows: Vec<String> = card_text(&resting, &item, 70).iter().map(text).collect();
         assert!(
-            rows.iter()
-                .any(|row| row.contains("Enter arms Approve once")),
+            rows.iter().any(|row| row.contains("1-3 picks a reply")),
             "{rows:#?}"
         );
+    }
+
+    #[test]
+    fn choice_review_and_sending_name_the_selected_reply() {
+        let item = card(&["email", "chat"], "");
+        let mut state = on_card(&item, Phase::Idle, true);
+        state.overlay_view.cursor = Some(1);
+        let rows = card_text(&state, &item, 70);
+        assert!(text(&rows[0]).contains("QUESTION  1 of 1"));
+        assert!(rows
+            .iter()
+            .any(|line| text(line).contains("Enter    Send chat")));
+        state.overlay.as_mut().unwrap().phase = Phase::Sending;
+        state.overlay_view.armed = None;
+        let rows = card_text(&state, &item, 70);
+        assert!(rows
+            .iter()
+            .any(|line| text(line).contains("Sending chat to hello…")));
+        assert!(!rows.iter().any(|line| text(line).contains("REVIEW")));
     }
 
     /// A card whose item ran out says it expired, and another card's prompt leaves this one at rest.
@@ -419,10 +581,9 @@ mod tests {
         assert_eq!(card_text(&gone, &other, 70).len(), CARD_LINES);
     }
 
-    /// The receipt says what was decided and names the next waiting question, or says
-    /// nothing else waits; a denial takes the stopped mark.
+    /// Both approvals and denials receive a success mark once delivered.
     #[test]
-    fn receipt_line_names_the_next_question() {
+    fn receipt_line_names_the_bot() {
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
         let mut receipt = Receipt {
             bot: "hello".to_string(),
@@ -433,7 +594,7 @@ mod tests {
         };
         assert_eq!(
             text(&receipt_line(&state(), &look, &receipt, 90)).trim_end(),
-            "  ✓ Approved once · next: digest asks Which channel?"
+            "  ✓ Approved once for hello"
         );
         assert!(!text(&receipt_line(&state(), &look, &receipt, 90)).contains("Alt+N"));
         receipt.words = "Denied".to_string();
@@ -441,7 +602,7 @@ mod tests {
         receipt.next = None;
         assert_eq!(
             text(&receipt_line(&state(), &look, &receipt, 90)).trim_end(),
-            "  ⊘ Denied · nothing else waits on you"
+            "  ✓ Denied for hello"
         );
     }
 }

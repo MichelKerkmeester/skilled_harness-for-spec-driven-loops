@@ -8,6 +8,12 @@
 
 use super::look::*;
 
+/// The panel title rule meets the vertical divider here.
+pub const PANEL_JUNCTION: Glyph = glyph("┼", "+");
+
+/// Reverse video turns this background into the open tab's lettering.
+pub const TAB_INK: Colour = tiers(DEFAULT, idx(234), hex("#1f1f1f"));
+
 pub const SHEET: Sheet = Sheet {
     // Inks: the named colours every role draws in.
     // The dark page keeps its chrome neutral and spends colour on state alone, as the Orca agent
@@ -53,6 +59,14 @@ pub const SHEET: Sheet = Sheet {
         failed_dot: tiers(RED, idx(203), hex("#ef4444")),
         // The faint fill behind inline code.
         hover: tiers(DEFAULT, idx(234), hex("#211e1d")),
+        // The band behind the question chip, the REVIEW mode's mark in the footer. The sixteen
+        // words hold no fill, so that tier draws no band and the chip's word and weight carry it.
+        question_band: tiers(DEFAULT, idx(236), hex("#3a2a24")),
+        // The surface a decision card draws on, a shade under the page so the card reads raised.
+        card_surface: tiers(DEFAULT, idx(234), hex("#211e1d")),
+        // The surface an error outcome block draws on, a shade under the page so the block reads
+        // raised and its reason reads as the page's own trouble.
+        error_surface: tiers(DEFAULT, idx(234), hex("#221a1a")),
     },
 
     // Roles: the ink a part is drawn in, then its weights.
@@ -67,10 +81,21 @@ pub const SHEET: Sheet = Sheet {
         pane_rule_focus: role(Rule).dim16(),
         pane_title_focus: role(Text).bold(),
         footer_key: role(Dim).dim16(),
+        // The mode chip opens the footer on the band the operator's own turns stand on, and on the
+        // question band while a card holds the keys. Where no band can draw, at sixteen colours,
+        // under mono and in an ASCII frame, the chip takes reverse video instead.
+        footer_mode: role(Text).bold().on(Band),
+        footer_mode_review: role(Text).bold().on(QuestionBand),
+        footer_mode_flat: role(Text).bold().reversed(),
+        // The mode's first key leads in bold primary ink, and every other key and label stays in
+        // the secondary ink, so the eye meets the key that acts first.
+        footer_key_primary: role(Text).bold(),
+        footer_key_secondary: role(Dim),
         pane_title: role(Dim),
         divider: role(Rule).dim16(),
         // A group heading is secondary and regular, so the names under it lead.
         group_heading: role(Dim),
+        day_heading: role(Dim).bold(),
         row: role(Text),
         row_meta: role(Faint),
         tile: role(Dim),
@@ -87,6 +112,7 @@ pub const SHEET: Sheet = Sheet {
         mark_recurring: role(Recurring),
         mark_unknown: role(Unknown),
         turn_text: role(Text),
+        turn_head: role(Text).bold(),
         turn_failed: role(Error),
         composer_frame: role(Rule).dim16(),
         // The operator's turn opens on a grey mark, its words white on the band.
@@ -132,7 +158,7 @@ pub const SHEET: Sheet = Sheet {
         scheduled: glyph("◌", "o"),
         done: glyph("✓", "+"),
         stopped: glyph("⊘", "-"),
-        failed: glyph("✗", "x"),
+        failed: glyph("×", "x"),
         recurring: glyph("↻", "r"),
         unknown: glyph("◇", "?"),
         focus_mark: glyph("❯", ">"),
@@ -159,7 +185,7 @@ pub const SHEET: Sheet = Sheet {
         // icon: the faces draw the robot two cells wide in a one-cell slot, so its right half
         // was cut off in front of the bot's name.
         branch: icon("\u{e0a0}"),
-        turn_mark: glyph("❯", ">"),
+        turn_mark: glyph(" ", " "),
         dash: glyph("╌", "-"),
         tab_close: glyph("×", "x"),
         more_before: glyph("‹", "<"),
@@ -298,7 +324,7 @@ mod tests {
     }
 
     /// Every role line of the sheet with its name, so a sweep cannot miss one.
-    fn every_role() -> [(&'static str, Role); 55] {
+    fn every_role() -> [(&'static str, Role); 62] {
         let Roles {
             app_title,
             flag_failed,
@@ -307,9 +333,15 @@ mod tests {
             pane_rule_focus,
             pane_title_focus,
             footer_key,
+            footer_mode,
+            footer_mode_review,
+            footer_mode_flat,
+            footer_key_primary,
+            footer_key_secondary,
             pane_title,
             divider,
             group_heading,
+            day_heading,
             row,
             row_meta,
             tile,
@@ -326,6 +358,7 @@ mod tests {
             mark_recurring,
             mark_unknown,
             turn_text,
+            turn_head,
             turn_failed,
             composer_frame,
             turn_bar,
@@ -364,9 +397,15 @@ mod tests {
             ("pane_rule_focus", pane_rule_focus),
             ("pane_title_focus", pane_title_focus),
             ("footer_key", footer_key),
+            ("footer_mode", footer_mode),
+            ("footer_mode_review", footer_mode_review),
+            ("footer_mode_flat", footer_mode_flat),
+            ("footer_key_primary", footer_key_primary),
+            ("footer_key_secondary", footer_key_secondary),
             ("pane_title", pane_title),
             ("divider", divider),
             ("group_heading", group_heading),
+            ("day_heading", day_heading),
             ("row", row),
             ("row_meta", row_meta),
             ("tile", tile),
@@ -383,6 +422,7 @@ mod tests {
             ("mark_recurring", mark_recurring),
             ("mark_unknown", mark_unknown),
             ("turn_text", turn_text),
+            ("turn_head", turn_head),
             ("turn_failed", turn_failed),
             ("composer_frame", composer_frame),
             ("turn_bar", turn_bar),
@@ -593,6 +633,9 @@ mod tests {
             ("failed_dot", inks.failed_dot, 203, (0xef, 0x44, 0x44)),
             ("rule", inks.rule, 238, (0x3f, 0x3f, 0x46)),
             ("dash", inks.dash, 238, (0x3f, 0x3f, 0x46)),
+            ("question_band", inks.question_band, 236, (0x3a, 0x2a, 0x24)),
+            ("card_surface", inks.card_surface, 234, (0x21, 0x1e, 0x1d)),
+            ("error_surface", inks.error_surface, 234, (0x22, 0x1a, 0x1a)),
         ] {
             assert_eq!(ink.c256, Color::Indexed(c256), "{name} at 256 colours");
             assert_eq!(
@@ -654,6 +697,9 @@ mod tests {
             inks.faint,
             inks.failed_dot,
             inks.hover,
+            inks.question_band,
+            inks.card_surface,
+            inks.error_surface,
         ] {
             for word in [
                 Color::Cyan,

@@ -57,6 +57,8 @@ fn card_row(drawn: &[String], line: &str) -> usize {
         .position(|row| {
             support::pane_part(row)
                 .trim()
+                .trim_matches('│')
+                .trim()
                 .trim_start_matches('\u{276f}')
                 .trim()
                 == line
@@ -68,7 +70,7 @@ fn card_row(drawn: &[String], line: &str) -> usize {
 fn page_flat(drawn: &[String]) -> String {
     let joined: String = drawn
         .iter()
-        .map(|row| support::pane_part(row).to_string())
+        .map(|row| support::pane_part(row).trim().trim_matches('│').to_string())
         .collect::<Vec<_>>()
         .join(" ");
     joined.split_whitespace().collect::<Vec<_>>().join(" ")
@@ -80,6 +82,8 @@ fn card_row_start(drawn: &[String], prefix: &str) -> usize {
         .iter()
         .position(|row| {
             support::pane_part(row)
+                .trim()
+                .trim_matches('│')
                 .trim()
                 .trim_start_matches('\u{276f}')
                 .trim()
@@ -245,7 +249,7 @@ fn io_16_f105_a_timed_out_answer_names_the_command_to_re_run() {
     assert!(
         rows[23]
             .trim_end()
-            .ends_with("\u{2717} bots-ui: answer timed out after 1s, it may have landed"),
+            .ends_with("\u{d7} bots-ui: answer timed out after 1s, it may have landed"),
         "{:?}",
         rows[23]
     );
@@ -509,24 +513,23 @@ fn io_31_the_prompt_offers_the_grant_as_row_two_and_waits_on_a_confirm_line() {
         open(app, HELLO);
 
         let drawn = draw(app);
-        let approve = card_row(&drawn, "1. Approve once");
-        let grant = card_row_start(&drawn, "2. Approve and stop asking for send from");
+        let approve = card_row(&drawn, "1  Approve once");
+        let grant = card_row_start(&drawn, "2  Approve and stop asking for send from");
         assert_eq!(
             grant,
             approve + 1,
             "the grant does not stand as row two: {drawn:#?}"
         );
         assert!(
-            page_flat(&drawn)
-                .contains("2. Approve and stop asking for send from hello until 22:14"),
+            page_flat(&drawn).contains("2 Approve and stop asking for send from hello until 22:14"),
             "the granted reply is not drawn whole: {drawn:#?}"
         );
-        let deny = card_row(&drawn, "3. Deny");
+        let deny = card_row(&drawn, "3  Deny");
         assert!(
             deny > grant,
             "the deny row does not follow the grant: {drawn:#?}"
         );
-        let typed = card_row(&drawn, "4. Type an answer\u{2026}");
+        let typed = card_row(&drawn, "4  Type an answer");
         assert!(
             typed > deny,
             "the typed row does not end the list: {drawn:#?}"
@@ -556,7 +559,7 @@ fn io_31_the_prompt_offers_the_grant_as_row_two_and_waits_on_a_confirm_line() {
                 .contains("Approve this and stop asking for send from hello until 22:14?"),
             "{drawn:?}"
         );
-        for label in ["Enter confirm", "Esc back", "Ctrl+D exit"] {
+        for label in ["Enter confirm", "Esc back", "Tab bots"] {
             assert!(drawn[23].contains(label), "{label}: {}", drawn[23]);
         }
 
@@ -580,8 +583,8 @@ fn ui_30_only_a_decision_item_with_a_grant_draws_the_grant_row() {
             "{drawn:?}"
         );
         assert_eq!(
-            card_row(&drawn, "2. Deny"),
-            card_row(&drawn, "1. Approve once") + 1,
+            card_row(&drawn, "2  Deny"),
+            card_row(&drawn, "1  Approve once") + 1,
             "the decision item without a grant does not draw deny as row two: {drawn:#?}"
         );
         press(app, Key::Esc);
@@ -600,10 +603,9 @@ fn ui_30_only_a_decision_item_with_a_grant_draws_the_grant_row() {
 
         open(app, HELLO);
         let drawn = draw(app);
-        card_row_start(&drawn, "2. Approve and stop asking for send from");
+        card_row_start(&drawn, "2  Approve and stop asking for send from");
         assert!(
-            page_flat(&drawn)
-                .contains("2. Approve and stop asking for send from hello until 22:14"),
+            page_flat(&drawn).contains("2 Approve and stop asking for send from hello until 22:14"),
             "{drawn:#?}"
         );
 
@@ -651,14 +653,7 @@ fn ui_30_the_cursor_or_a_digit_opens_the_confirm_line_and_only_enter_sends() {
         assert_eq!(app.state.overlay_view.cursor, Some(1));
         assert_eq!(phase(app), Some(Phase::Idle));
         let drawn = draw(app);
-        for label in [
-            "Enter arm",
-            "↑↓ move",
-            "1-9 pick",
-            "t type",
-            "n deny",
-            "Esc close",
-        ] {
+        for label in ["Enter arm", "↑↓ move", "1-9 pick", "t type", "Tab bots"] {
             assert!(drawn[23].contains(label), "{label}: {}", drawn[23]);
         }
 
@@ -706,6 +701,7 @@ fn ui_30_no_letter_key_picks_the_grant_row() {
 
         press(app, Key::Esc);
         press(app, Key::Char('y'));
+        press(app, Key::Enter);
         assert!(app.settle(SETTLE), "the once answer lands");
         assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "approve")]);
     });
@@ -736,7 +732,9 @@ fn vr_10_approve_waits_until_the_ask_is_shown() {
     });
 }
 
-/// Paging a small screen brings the card's ask back into view, and `y` then sends the approval.
+/// Paging a small screen brings the card's ask back into view, and `y` then picks the approval
+/// into review; the Enter that follows sends it once the screen draws the reviewed row together
+/// with the ask, which the smallest screen cannot do.
 #[test]
 fn vr_10_paging_brings_the_ask_back_and_y_approves() {
     flow("vr-10-approve-after-paging", "ok", |app, fx| {
@@ -756,20 +754,31 @@ fn vr_10_paging_brings_the_ask_back_and_y_approves() {
             drawn.iter().any(|row| row.contains("freeze?")),
             "the ask is in the view: {drawn:?}"
         );
+        // The pick writes nothing, and at this size the reviewed row cannot stand in the window
+        // with the ask, so the send waits for a screen that draws both.
         press(app, Key::Char('y'));
+        assert!(
+            app.state.overlay_view.armed.is_some(),
+            "y picks the approval into review"
+        );
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+        app.handle(Msg::Resize { cols: 80, rows: 24 });
+        press(app, Key::Enter);
         assert!(app.settle(SETTLE), "the once answer lands");
         assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "approve")]);
     });
 }
 /// After a refusal the panel draws the refusal's own line under the replies, so the panel pages
 /// sooner than an idle one. Across phone and desktop widths, short heights and every page step,
-/// the `y` key may approve only while the drawn view holds the last line of the question.
+/// the approval `y` picks into review may be sent only while the drawn view holds the last line
+/// of the question.
 #[test]
 fn vr_10_a_refused_panel_never_approves_an_ask_out_of_view() {
     flow("vr-10-refused-sweep", "refuse-item-busy", |app, fx| {
         land_question(app, HELLO, "Ship it before the freeze?");
         open(app, HELLO);
         press(app, Key::Char('y'));
+        press(app, Key::Enter);
         assert!(app.settle(SETTLE), "the refusal lands");
         assert_eq!(
             phase(app),
@@ -788,7 +797,8 @@ fn vr_10_a_refused_panel_never_approves_an_ask_out_of_view() {
                     let drawn = draw_at(app, cols, rows);
                     let shown = drawn.iter().any(|row| row.contains("freeze?"));
                     let mut probe = app.state.clone();
-                    let effects = update(&mut probe, Msg::Key(Key::Char('y')));
+                    let mut effects = update(&mut probe, Msg::Key(Key::Char('y')));
+                    effects.extend(update(&mut probe, Msg::Key(Key::Enter)));
                     let approves = effects.iter().any(
                         |effect| matches!(effect, Effect::Answer { text, .. } if text == "approve"),
                     );

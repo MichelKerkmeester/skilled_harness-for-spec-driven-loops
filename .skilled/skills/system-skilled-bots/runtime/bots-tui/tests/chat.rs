@@ -27,8 +27,8 @@ use bots_tui::model::{ConversationSummary, Message, Role, StatusPayload, StatusR
 use bots_tui::screens;
 use bots_tui::screens::bot_page::chat_pane;
 use bots_tui::state::{
-    ChatError, ChatMode, ChatSending, Effect, FailKind, Msg, NoticeKey, Palette, Payload, Read,
-    Size, Source, State, StatusLine,
+    AnswerOk, ChatError, ChatMode, ChatSending, Effect, FailKind, Msg, NoticeKey, Palette, Payload,
+    Read, Scope, Size, Source, State, StatusLine,
 };
 use bots_tui::style::look::{Look, Tier};
 use bots_tui::style::sheet::SHEET;
@@ -100,12 +100,12 @@ fn body_lines(state: &State, look: &Look) -> Vec<Line<'static>> {
     chat_pane(state, look, body_rect(state)).0.lines
 }
 
-/// The first line of the operator's turn, as the dark page draws it behind its mark.
+/// The first line of the operator's turn, with its two-column inset.
 fn turn_line(state: &State, look: &Look) -> Line<'static> {
-    turn_line_marked(state, look, "\u{276f} ")
+    turn_line_marked(state, look, "  ")
 }
 
-/// The first line of the operator's turn behind the mark a sheet gives it.
+/// The first line of the operator's turn with the given prefix.
 fn turn_line_marked(state: &State, look: &Look, mark: &str) -> Line<'static> {
     body_lines(state, look)
         .into_iter()
@@ -219,40 +219,51 @@ fn vr_09_the_dark_operator_turn_stands_on_the_band() {
     }
 }
 
-/// The line under a reply is its facts line alone: the bot, the separator and an age, in the muted
-/// ink. A facts line that grew a clock time or a month would read differently on two days of one
-/// conversation, and one that lost its ink would stop telling a reply from the facts it carries.
+/// A reply's head row stands above its text: the clock time in the muted ink, two spaces, then the
+/// bot's name in the head ink, and no facts line follows the text. A head that lost its time ink
+/// would stop telling a reply's time from its words, and a facts line under the text would read as
+/// a second turn.
 #[test]
-fn vr_09_reply_metadata_is_one_muted_line_after_the_text() {
+fn vr_09_a_reply_head_carries_its_time_and_name_above_the_text() {
     let state = chat_state_at(140, 40, fresh_transcript());
     let look = Look::new(&SHEET, Tier::C256, false, false);
     let lines = body_lines(&state, &look);
-    let reply = lines
+    let text = lines
         .iter()
-        .position(|line| words(line).starts_with("\u{25cf} "))
-        .expect("the reply is drawn");
-    let facts = lines.get(reply + 1).expect("the reply keeps a facts line");
-    let separator = look.glyph(|glyphs| glyphs.separator);
-    let drawn = words(facts);
-    assert_eq!(drawn.trim(), format!("{} {separator} now", support::HELLO));
-    // The transcript stands on the page, so a facts line takes the page's muted ink and no fill.
+        .position(|line| words(line).starts_with("       Three merges"))
+        .expect("the reply text is drawn");
+    let head = lines.get(text - 1).expect("the reply keeps a head row");
     assert_eq!(
-        facts.style,
-        look.role(|roles| roles.hint),
-        "the facts line takes the muted ink"
+        words(head).trim(),
+        format!("21:14  {}", support::HELLO),
+        "the head row names the time and the bot"
     );
+    let time = head
+        .spans
+        .iter()
+        .find(|span| span.content.contains("21:14"))
+        .expect("the head draws its time as one span");
+    assert_eq!(
+        time.style,
+        look.role(|roles| roles.row_meta),
+        "the head's time takes the muted ink"
+    );
+    let name = head
+        .spans
+        .iter()
+        .find(|span| span.content.contains(support::HELLO))
+        .expect("the head draws the bot's name as one span");
+    assert_eq!(
+        name.style,
+        look.role(|roles| roles.turn_head),
+        "the head's name takes the head ink"
+    );
+    // No facts line follows the text: the row under it is blank.
     assert!(
-        !drawn.contains(':'),
-        "the facts line names a clock time: {drawn:?}"
+        words(&lines[text + 1]).trim().is_empty(),
+        "a facts line follows the reply text: {:?}",
+        words(&lines[text + 1])
     );
-    for month in [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-    ] {
-        assert!(
-            !drawn.contains(month),
-            "the facts line names the month {month}: {drawn:?}"
-        );
-    }
 }
 
 /// The composer's prompt takes the typing weight while a draft is written and the resting weight
@@ -354,7 +365,7 @@ fn vr_09_composer_is_one_bare_row_under_nine_body_rows() {
 }
 
 /// The open question draws as one pinned card at the foot of the page, never as a separate ask
-/// line, and the header repeats none of the counts.
+/// line, and only the header shows the next question key.
 #[test]
 fn vr_09_folded_ask_draws_from_16_body_rows() {
     for (cols, rows) in [(140u16, 39u16), (46, 38), (80, 24)] {
@@ -378,7 +389,8 @@ fn vr_09_folded_ask_draws_from_16_body_rows() {
             "{cols}x{rows}: the old folded ask is drawn:\n{text}"
         );
         assert!(
-            !text.contains("Alt+N"),
+            text.matches("Alt+N").count() == usize::from(cols != 46)
+                && !drawn[1..].join("\n").contains("Alt+N"),
             "{cols}x{rows}: the old ask row key is drawn:\n{text}"
         );
         assert_eq!(
@@ -393,7 +405,7 @@ fn vr_09_folded_ask_draws_from_16_body_rows() {
         );
     }
 
-    // A landscape phone's short body keeps the same card and repeats no count in the header.
+    // A landscape phone's short body keeps the same card and the waiting count.
     let state = chat_state_at(92, 12, fresh_transcript());
     assert!(state.body_rows() < 16, "92x12 leaves a short body");
     let drawn = draw_frame(&state, 92, 12);
@@ -404,8 +416,8 @@ fn vr_09_folded_ask_draws_from_16_body_rows() {
         );
     }
     assert!(
-        !drawn[0].contains("need you"),
-        "the header line counts a waiting bot: {:?}",
+        drawn[0].contains("2 need you"),
+        "the header line misses the waiting bots: {:?}",
         drawn[0]
     );
 }
@@ -417,7 +429,15 @@ fn vr_09_newest_turn_meets_the_input_at_every_size() {
     // The page's title stands on the body's first row.
     let caption_of = |state: &State| usize::from(bots_tui::layout::frame::body_rect(state).y);
 
-    for (cols, rows) in [(140u16, 40u16), (80u16, 24u16), (46u16, 36u16)] {
+    for (cols, rows, newest) in [
+        (
+            140u16,
+            40u16,
+            "Three merges: the lint fix, the changelog and the CI cache bump.",
+        ),
+        (80u16, 24u16, "and the CI cache bump."),
+        (46u16, 36u16, "changelog and the CI cache bump."),
+    ] {
         let mut state = chat_state_at(cols, rows, fresh_transcript());
         state.inbox.rows.clear();
         let drawn = draw_frame(&state, cols, rows);
@@ -429,8 +449,8 @@ fn vr_09_newest_turn_meets_the_input_at_every_size() {
         );
         assert_eq!(
             pane_row(&state, &drawn, newest_turn_row(&state, &drawn)).trim(),
-            format!("{} \u{b7} now", support::HELLO),
-            "the newest facts line is not the last turn row at {cols}x{rows}"
+            newest,
+            "the newest turn's text is not the last turn row at {cols}x{rows}"
         );
     }
 
@@ -439,13 +459,13 @@ fn vr_09_newest_turn_meets_the_input_at_every_size() {
     let drawn = draw_frame(&state, 140, 40);
     assert_eq!(
         pane_row(&state, &drawn, newest_turn_row(&state, &drawn)).trim(),
-        format!("{} \u{b7} now", support::HELLO),
-        "the newest facts line is not the last row above the ask"
+        "msg-14",
+        "the newest turn's text is not the last row above the ask"
     );
 }
 
 /// A conversation of turns at four different heights, so a desktop window that cannot hold it
-/// drops whole turns and its last cut lands short of the rows it has to draw in.
+/// cuts the transcript by line and a turn starts above the window.
 fn turns_of_different_heights() -> Transcript {
     let messages = vec![
         message(Role::Human, "what changed on main since yesterday?", "ada"),
@@ -474,11 +494,10 @@ fn turns_of_different_heights() -> Transcript {
     }
 }
 
-/// A desktop window that cannot hold the whole conversation ends on the newest turn, not on a blank
-/// row: the rows its last whole-turn cut left over stand above its lines. A window scrolled up
-/// spends its last row on the marker that jumps back down, and a conversation that fits whole
-/// keeps its empty rows under its lines. The turns here stand at four heights, so the cut lands
-/// short of the rows the window has and a case that read the last turn drawn would miss the air.
+/// A desktop window that cannot hold the whole conversation ends on the newest line, not on a blank
+/// row: it fills every row it has, cutting the transcript by line under its earlier marker. A window
+/// scrolled up spends its last row on the marker that jumps back down, and a conversation that fits
+/// whole keeps its empty rows under its lines.
 #[test]
 fn vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row() {
     let mut state = chat_state_at(100, 30, turns_of_different_heights());
@@ -498,8 +517,8 @@ fn vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row
     );
     assert_eq!(
         pane_row(&state, &drawn, rule - 2).trim(),
-        format!("{} \u{b7} now", support::HELLO),
-        "the newest facts line is not the transcript's last row: {drawn:#?}"
+        "Noted.",
+        "the newest turn's text is not the transcript's last row: {drawn:#?}"
     );
 
     let mut scrolled = chat_state_at(100, 30, turns_of_different_heights());
@@ -772,6 +791,66 @@ fn ui_22_an_empty_draft_draws_the_hint_until_a_character_is_typed() {
     for row in &rows {
         assert!(!row.contains("Message hello"), "{row}");
     }
+}
+
+/// While the card holds the keys the composer gives way to the notice that the draft is kept, and
+/// the draft draws in the composer again once the answer lands.
+#[test]
+fn the_card_notice_keeps_the_draft_and_the_answer_landing_brings_it_back() {
+    // The notice draws in full only where the page beside the column is wide enough for it.
+    let mut state = support::base(120, 30);
+    land_chat(&mut state, "chat-transcript.json");
+    update(&mut state, Msg::Key(Key::Enter));
+    for c in "half a thought".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
+    assert_eq!(state.chat_view.draft, "half a thought");
+
+    update(&mut state, Msg::Key(Key::Alt('n')));
+    assert!(state.overlay_view.on_card, "the card holds the keys");
+    let rows = draw_frame(&state, 120, 30);
+    let notice = rows
+        .iter()
+        .find(|row| row.contains("Draft saved for hello"))
+        .unwrap_or_else(|| panic!("no draft notice:\n{}", rows.join("\n")));
+    assert!(
+        notice.contains("Draft saved for hello. Close the question to resume writing."),
+        "{notice}"
+    );
+    assert!(
+        !notice.contains('❯'),
+        "a prompt glyph stands in front: {notice}"
+    );
+    assert_eq!(
+        state.chat_view.draft, "half a thought",
+        "the card cleared the draft"
+    );
+
+    update(&mut state, Msg::Key(Key::Char('y')));
+    update(&mut state, Msg::Key(Key::Enter));
+    let id = state
+        .overlay
+        .as_ref()
+        .expect("the card is sending")
+        .item_id
+        .clone();
+    update(
+        &mut state,
+        Msg::Answered {
+            id,
+            text: "approve".to_string(),
+            scope: Scope::Once,
+            outcome: Ok(AnswerOk { warning: None }),
+        },
+    );
+    assert!(state.overlay.is_none(), "the landed answer closes the card");
+    assert_eq!(state.chat_view.draft, "half a thought");
+    let rows = draw_frame(&state, 120, 30);
+    assert!(
+        rows.iter().any(|row| row.contains("❯ half a thought")),
+        "the draft is not back in the composer:\n{}",
+        rows.join("\n")
+    );
 }
 
 /// A chat tab state at 80x24 whose status lists the bots digest and hello, with no bot chosen.
@@ -1482,6 +1561,56 @@ fn chat_composer_draws_held_on_a_refusal_typing_cannot_fix() {
     }
 }
 
+/// A failed read draws the failure state in place of the empty conversation: the bot it could not
+/// load, the cause the read came back with, and the keys that act on it, with no send offered.
+#[test]
+fn chat_a_failed_read_draws_the_failure_state() {
+    for (cols, rows) in [(80u16, 24u16), (141, 40)] {
+        let mut state = chat_in("loading", cols, rows);
+        support::fail_chat(&mut state, support::UNREADABLE);
+        let (drawn, _) = frame_and_cursor(&state, cols, rows);
+        let all = drawn.join("\n");
+        assert!(
+            all.contains("Could not load hello"),
+            "{cols}x{rows}:\n{all}"
+        );
+        assert!(
+            all.contains("bots: chat --transcript --json exited 1"),
+            "{cols}x{rows}:\n{all}"
+        );
+        assert!(
+            all.contains("r Retry \u{b7} d Technical details"),
+            "{cols}x{rows}:\n{all}"
+        );
+        assert!(!all.contains("No messages yet"), "{cols}x{rows}:\n{all}");
+        assert!(!all.contains("send to hello"), "{cols}x{rows}:\n{all}");
+    }
+}
+
+/// A send typed on a page whose read failed writes no message: the draft stays in the composer and
+/// the notice row names the failed read, with the key that reads it again on the same row.
+#[test]
+fn chat_a_send_on_a_failed_read_writes_no_message() {
+    let mut state = chat_in("loading", 120, 40);
+    support::fail_chat(&mut state, support::UNREADABLE);
+    update(&mut state, Msg::Key(Key::Enter));
+    for c in "hi".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
+    let effects = update(&mut state, Msg::Key(Key::Enter));
+    assert!(
+        effects.is_empty(),
+        "a failed read sent a message: {effects:?}"
+    );
+    assert_eq!(state.chat_view.draft, "hi", "the draft is kept");
+    assert_eq!(state.chat_view.mode, ChatMode::Typing);
+    assert!(state.chat_view.sending.is_none(), "no send is out");
+    let (drawn, _) = frame_and_cursor(&state, 120, 40);
+    let all = drawn.join("\n");
+    assert!(all.contains("Not sent: the last read failed"), "{all}");
+    assert!(all.contains("r retry"), "{all}");
+}
+
 /// A draft whose last row fills the composer's width moves the caret to a new row, so the cursor
 /// stays drawn inside the body at a narrow width.
 #[test]
@@ -1691,14 +1820,29 @@ fn earlier_count(window: &[ChatLine]) -> usize {
         .unwrap_or(0)
 }
 
+/// The messages whose whole turn — its head and its text lines — stands above the line at
+/// `start`: the count an earlier marker names for the messages above a window.
+fn whole_turns_above(lines: &[ChatLine], start: usize) -> usize {
+    (0..start)
+        .filter(|at| matches!(lines[*at], ChatLine::Head(_)))
+        .filter(|at| {
+            let texts = lines[*at + 1..]
+                .iter()
+                .take_while(|line| matches!(line, ChatLine::Text(_)))
+                .count();
+            at + 1 + texts <= start
+        })
+        .count()
+}
+
 /// One notch of the wheel moves the scrolled transcript by exactly one line at every turn height:
 /// every row the window has is filled with the lines above the scroll position, cut by line rather
 /// than at the start of a turn, so the top of the pane never flips between a whole message and a
 /// run of blank rows. The count above the window falls only as a message really leaves it, and the
 /// last notch reaches the first message's first line.
 ///
-/// The first notch is exempt from the one-line step alone: it is where the jump marker's rows
-/// appear, and the window at rest keeps the rows its whole-turn cut gives it.
+/// The window at rest stands outside the walk: unlike a notch it draws no jump marker, so the
+/// one-line step is read between the notches, from the second one on.
 #[test]
 fn tx_26_every_wheel_notch_moves_the_transcript_one_line() {
     let mut state = chat_state_at(100, 30, turns_at_four_heights());
@@ -1797,9 +1941,10 @@ fn run_at(all: &[ChatLine], rows: &[ChatLine]) -> usize {
 /// The transcript lines a window at rest draws, as a range of `chat_lines`, with the marker rows
 /// above them and the marker row under a turn too tall for the window left out.
 ///
-/// A window at rest opens either on its earlier marker and the blank under it, on the two blanks of
-/// a first turn taller than the window, or on a line of the conversation itself. It never opens on
-/// a blank of the conversation, since the transcript opens on a line of its first message.
+/// A window at rest opens on its earlier marker and the blank under it when the transcript runs
+/// past its rows, on the two blanks a first turn taller than the window draws under the card's own
+/// cut, or on a line of the conversation itself when the transcript fits. Under the line cut the
+/// first drawn line is whatever the cut lands on, a blank between turns included.
 fn rest_run(all: &[ChatLine], window: &[ChatLine]) -> std::ops::Range<usize> {
     let head = match window {
         [ChatLine::Earlier(..), ChatLine::Blank, ..]
@@ -1834,9 +1979,10 @@ fn assert_no_line_undrawn(all: &[ChatLine], frames: &[std::ops::Range<usize>], w
 /// the window drew before the key, so the reader walks the transcript a window at a time and never
 /// steps over a line.
 ///
-/// The page from the window at rest ends on the line that window opened on, since the window at
-/// rest keeps the rows its whole-turn cut leaves rather than filling every row it has. The last
-/// page stops at the top of the transcript and draws the lines left over.
+/// The page from the window at rest ends on the line that window opened on, and the walk back down
+/// stops at the window at rest, which draws the transcript's last lines under its earlier marker
+/// rather than a notch's rows. The last page stops at the top of the transcript and draws the lines
+/// left over.
 #[test]
 fn tx_26_page_up_and_down_leave_no_line_undrawn() {
     let mut state = chat_at_rest(100, 30, turns_at_four_heights());
@@ -1930,10 +2076,10 @@ fn tx_26_page_up_and_down_leave_no_line_undrawn() {
     assert_no_line_undrawn(&all, &down, "page down");
 }
 
-/// One Up on a reply taller than the window stays on the lines in view. The window at rest shows
-/// that reply from its start and names the lines under it, so the first Up opens the scrolled
-/// window over the same lines rather than on the ones the marker said were hidden, and one Down
-/// draws the window at rest again.
+/// One Up on a reply taller than the window stays on the lines in view. The window at rest draws
+/// the transcript's last lines, so the reply starts above it under the earlier marker that counts
+/// the hidden lines; the first Up opens the scrolled window one line up from the at-rest one, and
+/// one Down draws the window at rest again.
 #[test]
 fn tx_26_the_first_up_on_a_tall_reply_stays_on_the_lines_in_view() {
     let mut reply = String::from("# Handoff notes\n");
@@ -1957,22 +2103,26 @@ fn tx_26_the_first_up_on_a_tall_reply_stays_on_the_lines_in_view() {
     let all = bots_tui::layout::chat::chat_lines(&state, width);
     let before = bots_tui::layout::chat::chat_window(&state, width, rows);
     let rest = rest_run(&all, &before);
-    assert!(
-        matches!(before.last(), Some(ChatLine::Below(_))),
-        "the window at rest ends on the marker under a tall turn: {before:?}"
+    assert_eq!(
+        before.last(),
+        all.last(),
+        "the window at rest stops short of the transcript's end: {before:?}"
     );
-    assert!(rest.end < all.len(), "the reply hides lines below it");
-    let base = all.len() - rest.end;
+    assert_eq!(
+        rest.end,
+        all.len(),
+        "the window at rest leaves lines of the reply under it: {rest:?} of {all:?}"
+    );
     let drawn = draw_frame(&state, 80, 24).join("\n");
     assert!(
-        drawn.contains("more lines") && drawn.contains("Ctrl+O"),
-        "the window at rest names the lines under it:\n{drawn}"
+        drawn.contains("lines above") && drawn.contains("PgUp"),
+        "the window at rest names the lines hidden above it:\n{drawn}"
     );
 
     update(&mut state, Msg::Key(Key::Up));
     assert_eq!(
         state.chat_view.scroll_from_bottom,
-        base + 1,
+        bots_tui::layout::chat::chat_scroll(&state).line,
         "one Up from rest opens the scrolled window over the at-rest one"
     );
     let window = bots_tui::layout::chat::chat_window(&state, width, rows);
@@ -1980,14 +2130,14 @@ fn tx_26_the_first_up_on_a_tall_reply_stays_on_the_lines_in_view() {
     let at = run_at(&all, &lines);
     let frame = at..at + lines.len();
     assert!(
-        frame.start == rest.start || frame.start + 1 == rest.start,
+        frame.start == rest.start || frame.start == rest.start + 1,
         "one Up throws the window from the line {} to the line {}: {frame:?} of {rest:?}",
         rest.start,
         frame.start
     );
     assert!(
-        frame.end <= rest.end,
-        "one Up draws the lines the window at rest left under it: {frame:?} of {rest:?}"
+        frame.end + 1 == rest.end,
+        "one Up does not move the text up exactly one line: {frame:?} of {rest:?}"
     );
 
     update(&mut state, Msg::Key(Key::Down));
@@ -2043,8 +2193,8 @@ fn searched_line(state: &State) -> usize {
 }
 
 /// The line a search jump stands on is one of the lines the window draws, wherever in the
-/// transcript it lies, including among the lines a reply taller than the window leaves under it.
-/// `Down` and `Up` take the scroll off the searched line as they take it off any other line.
+/// transcript it lies, including inside a reply taller than the window. `Down` and `Up` take the
+/// scroll off the searched line one line at a time, as they take it off any other line.
 #[test]
 fn tx_26_a_search_hit_under_a_tall_reply_is_drawn() {
     let state = searched_tall_reply("line 38");
@@ -2095,19 +2245,28 @@ fn tx_26_a_search_hit_under_a_tall_reply_is_drawn() {
         drawn.join("\n")
     );
 
+    // Down and Up step the scroll off the searched line one line at a time, as they do from any
+    // other scrolled position: the window at rest draws the transcript's end, so no lines stand
+    // under it for a Down to skip over.
     let mut state = searched_tall_reply("line 38");
+    let jumped = state.chat_view.scroll_from_bottom;
+    assert!(
+        jumped > 1,
+        "the jump stands only {jumped} lines up from rest"
+    );
     update(&mut state, Msg::Key(Key::Down));
     assert_eq!(
-        state.chat_view.scroll_from_bottom, 0,
-        "one Down from a searched line goes back to rest"
+        state.chat_view.scroll_from_bottom,
+        jumped - 1,
+        "one Down from a searched line does not move one line toward rest"
     );
 
     let mut state = searched_tall_reply("line 38");
     update(&mut state, Msg::Key(Key::Up));
     assert_eq!(
         state.chat_view.scroll_from_bottom,
-        bots_tui::layout::chat::chat_scroll(&state).line,
-        "one Up from a searched line opens the scrolled window over the at-rest one"
+        jumped + 1,
+        "one Up from a searched line does not move one line up"
     );
 }
 
@@ -2146,14 +2305,13 @@ fn tx_26_a_scrolled_window_never_counts_zero_earlier_messages() {
     // The last notch reaches the first line of the conversation, so nothing is above the window and
     // its first row stands blank in place of a marker that would page up to nowhere.
     let window = bots_tui::layout::chat::chat_window(&state, width, rows);
-    let all = bots_tui::layout::chat::chat_lines(&state, width);
     assert_eq!(
         window[0],
         ChatLine::Blank,
         "the last notch opens on a marker: {window:?}"
     );
     assert!(
-        window.contains(&all[0]),
+        window.contains(&ChatLine::Head(0)),
         "the first message's first line is not in the top window: {window:?}"
     );
     let look = Look::new(&SHEET, Tier::C256, false, false);
@@ -2169,17 +2327,21 @@ fn tx_26_a_scrolled_window_never_counts_zero_earlier_messages() {
         .find(|scroll| {
             state.chat_view.scroll_from_bottom = *scroll;
             let window = bots_tui::layout::chat::chat_window(&state, width, rows);
-            window[2] == all[1] && !window.contains(&all[0])
+            window
+                .iter()
+                .any(|line| matches!(line, ChatLine::Text(text) if text.index == 0))
+                && !window.contains(&ChatLine::Head(0))
         })
         .expect("no notch cuts inside the first message");
     state.chat_view.scroll_from_bottom = cut;
     let top = words(&body_lines(&state, &look)[0]);
-    assert!(top.contains("line above"), "scroll {cut} draws {top:?}");
+    assert!(top.contains("above"), "scroll {cut} draws {top:?}");
     assert!(top.contains("PgUp"), "scroll {cut} draws {top:?}");
 }
 
-/// A window at rest whose only turn is taller than the window draws that turn from its start, so
-/// nothing is above it and its first row is a blank rather than a count of zero.
+/// A window at rest whose only turn is taller than the window draws the transcript's last lines,
+/// so the turn starts above it and the earlier marker names the hidden lines rather than counting
+/// zero earlier messages.
 #[test]
 fn tx_26_a_window_at_rest_with_one_tall_turn_never_counts_zero_earlier() {
     let lines: Vec<String> = (1..=24)
@@ -2199,10 +2361,26 @@ fn tx_26_a_window_at_rest_with_one_tall_turn_never_counts_zero_earlier() {
     let width = bots_tui::layout::chat::chat_width(&state);
     let window = bots_tui::layout::chat::chat_window(&state, width, rows);
     let all = bots_tui::layout::chat::chat_lines(&state, width);
-    assert_eq!(window[0], ChatLine::Blank, "the window opens on {window:?}");
     assert!(
-        window.contains(&all[0]),
-        "the turn is not drawn from its start: {window:?}"
+        all.len() > rows,
+        "the transcript holds {} lines in {rows} rows",
+        all.len()
+    );
+    let hidden = all.len() - (rows - 2);
+    assert_eq!(window.len(), rows, "the window pads its rows: {window:?}");
+    assert_eq!(
+        window[0],
+        ChatLine::EarlierLines(hidden),
+        "the window opens on {window:?}"
+    );
+    assert_eq!(
+        &window[2..],
+        &all[hidden..],
+        "the window does not draw the transcript's last lines: {window:?}"
+    );
+    assert!(
+        !window.contains(&ChatLine::Head(0)),
+        "the turn is drawn from its start though it starts above the window: {window:?}"
     );
     let drawn = draw_frame(&state, 100, 30);
     assert!(
@@ -2212,7 +2390,74 @@ fn tx_26_a_window_at_rest_with_one_tall_turn_never_counts_zero_earlier() {
     );
     let look = Look::new(&SHEET, Tier::C256, false, false);
     let top = words(&body_lines(&state, &look)[0]);
-    assert!(top.trim().is_empty(), "the first row draws {top:?}");
+    assert!(
+        top.contains("above") && top.contains("PgUp"),
+        "the first row draws {top:?}"
+    );
+}
+
+/// A transcript longer than its window fills every row at rest: sixty-three display lines in a
+/// twenty-row window draw the earlier marker, its blank, then the last eighteen lines cut by
+/// line, so no padding blank stands between the marker's blank and the first transcript line. The
+/// transcript is one day long, so no day divider reaches the window and the marker row keeps the
+/// count of the lines above.
+#[test]
+fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
+    // Nineteen one-line replies and a last reply of two lines: 21 text lines and 20 heads, with a
+    // blank before each turn and the blank and day line that open the page, make 63 display lines.
+    let mut messages: Vec<Message> = (1..=19)
+        .map(|at| {
+            let mut one = message(Role::Bot, &format!("reply number {at}"), "bot");
+            one.id = format!("m-{at}");
+            one
+        })
+        .collect();
+    let mut last = message(Role::Bot, "reply number 20\nand one more line", "bot");
+    last.id = "m-20".to_string();
+    messages.push(last);
+    let transcript = Transcript {
+        version: 1,
+        conversation_id: support::HELLO.to_string(),
+        messages,
+    };
+    let state = chat_at_rest(120, 28, transcript);
+    let rows = bots_tui::layout::chat::chat_window_rows(&state);
+    let width = bots_tui::layout::chat::chat_width(&state);
+    let all = bots_tui::layout::chat::chat_lines(&state, width);
+    assert_eq!(rows, 20, "the window holds {rows} rows at 120x28");
+    assert_eq!(
+        all.len(),
+        63,
+        "the transcript holds {} display lines",
+        all.len()
+    );
+    let window = bots_tui::layout::chat::chat_window(&state, width, rows);
+    // The window fills every row: the earlier marker, its blank, then the transcript's last
+    // rows - 2 display lines.
+    assert_eq!(window.len(), rows, "the window pads its rows: {window:?}");
+    let hidden = all.len() - (rows - 2);
+    assert_eq!(
+        window[1],
+        ChatLine::Blank,
+        "the marker's blank is not the second row: {window:?}"
+    );
+    assert_eq!(
+        &window[2..],
+        &all[hidden..],
+        "a padding row stands before the first transcript line: {window:?}"
+    );
+    assert!(
+        !matches!(window[2], ChatLine::Blank),
+        "the row after the marker's blank is padding, not a transcript line: {window:?}"
+    );
+    // The marker counts the hidden display lines and the messages whose whole turn stands wholly
+    // above the first drawn line.
+    let above = whole_turns_above(&all, hidden);
+    assert_eq!(
+        window[0],
+        ChatLine::Earlier(above, hidden),
+        "the marker miscounts the {hidden} hidden lines: {window:?}"
+    );
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -2578,7 +2823,6 @@ fn tx_26_a_drag_selects_transcript_text_and_a_key_clears_it() {
     for (cols, rows) in [(80u16, 24u16), (120, 40)] {
         let mut state = chat_in("rows", cols, rows);
         state.mouse = true;
-        update(&mut state, Msg::Key(Key::Esc));
         let (x, y) = cell_of(&state, "Three merges");
         update(&mut state, Msg::Click { column: x, row: y });
         update(
@@ -2672,7 +2916,6 @@ fn tx_26_a_drag_selects_transcript_text_and_a_key_clears_it() {
 fn tx_26_a_double_click_selects_a_word_and_a_triple_click_its_line() {
     let mut state = chat_in("rows", 80, 24);
     state.mouse = true;
-    update(&mut state, Msg::Key(Key::Esc));
     let (x, y) = cell_of(&state, "merges");
     update(
         &mut state,
@@ -2726,7 +2969,6 @@ fn tx_26_a_release_and_ctrl_shift_c_copy_the_selection() {
     );
     let mut state = chat_in("rows", 80, 24);
     state.mouse = true;
-    update(&mut state, Msg::Key(Key::Esc));
     let none = update(&mut state, Msg::Key(Key::CopySelection));
     assert!(none.is_empty());
     assert!(
@@ -3055,7 +3297,6 @@ fn tx_26_a_drag_over_wrapped_turns_copies_the_message_text() {
 fn tx_26_a_read_that_moves_the_text_under_a_selection_clears_it() {
     let mut state = chat_in("rows", 80, 24);
     state.mouse = true;
-    update(&mut state, Msg::Key(Key::Esc));
     let (x, y) = cell_of(&state, "Three merges");
     update(&mut state, Msg::Click { column: x, row: y });
     update(
@@ -3163,10 +3404,16 @@ fn tx_18_the_viewer_reads_the_whole_transcript_and_restores_the_scroll() {
         assert!(text.contains("Esc/Ctrl+O close"), "{text}");
         update(&mut state, Msg::Key(Key::Home));
         let drawn = frame_and_cursor(&state, cols, rows).0;
-        // The viewer's first row stands under the rule the ruled frame lays beneath the tab strip.
+        // The viewer's first rows stand under the rule the ruled frame lays beneath the tab strip:
+        // the day's line, then the first turn from its head, so Home draws the first message at
+        // the top rather than scrolled past it.
+        let first = drawn
+            .iter()
+            .position(|row| row.contains("reply number 1"))
+            .unwrap_or_else(|| panic!("Home:\n{}", drawn.join("\n")));
         assert!(
-            drawn[2].contains("reply number 1"),
-            "Home:\n{}",
+            first < 8,
+            "Home draws the first message at row {first}:\n{}",
             drawn.join("\n")
         );
         update(&mut state, Msg::Key(Key::PageDown));
@@ -3174,9 +3421,13 @@ fn tx_18_the_viewer_reads_the_whole_transcript_and_restores_the_scroll() {
         update(&mut state, Msg::Key(Key::PageUp));
         update(&mut state, Msg::Key(Key::Up));
         let drawn = frame_and_cursor(&state, cols, rows).0;
+        let first = drawn
+            .iter()
+            .position(|row| row.contains("reply number 1"))
+            .unwrap_or_else(|| panic!("back at the top:\n{}", drawn.join("\n")));
         assert!(
-            drawn[2].contains("reply number 1"),
-            "back at the top:\n{}",
+            first < 8,
+            "back at the top draws the first message at row {first}:\n{}",
             drawn.join("\n")
         );
         update(&mut state, Msg::Key(Key::End));
@@ -3240,8 +3491,9 @@ fn tx_18_a_turn_taller_than_the_pane_is_read_whole_in_the_viewer() {
     assert_eq!(seen.len(), 61, "{seen:?}");
 }
 
-/// A reply taller than the pane at 80x24 shows from its start and says on its last row that more of
-/// it is below, with the key that reads it whole, and the marker's row is one the reply gave up.
+/// A reply taller than the pane starts above the window at rest: the earlier marker counts the
+/// hidden lines and every row the window has draws a line of the conversation, so no blank row
+/// stands where earlier text is hidden.
 #[test]
 fn a_reply_taller_than_the_pane_says_more_is_below() {
     let text: Vec<String> = (1..=40).map(|at| format!("tall line {at:02}")).collect();
@@ -3250,23 +3502,38 @@ fn a_reply_taller_than_the_pane_says_more_is_below() {
         .messages
         .push(message(Role::Bot, &text.join("\n"), "bot"));
     let state = chat_at_rest(80, 24, transcript);
-    let rows = frame_and_cursor(&state, 80, 24).0;
-    let text = rows.join("\n");
-    assert!(text.contains("tall line 01"), "{text}");
-    let marker = rows
-        .iter()
-        .position(|row| row.contains("more lines") && row.contains("Ctrl+O"))
-        .unwrap_or_else(|| panic!("no more-below marker: {text}"));
-    let last_shown = rows
-        .iter()
-        .rposition(|row| row.contains("tall line "))
-        .unwrap_or_else(|| panic!("no reply line: {text}"));
-    assert_eq!(marker, last_shown + 1, "{text}");
-    // The marker counts the lines it hides.
-    let shown = rows.iter().filter(|row| row.contains("tall line ")).count();
+    let width = bots_tui::layout::chat::chat_width(&state);
+    let rows = bots_tui::layout::chat::chat_window_rows(&state);
+    let all = bots_tui::layout::chat::chat_lines(&state, width);
     assert!(
-        rows[marker].contains(&format!("{} more lines", 40 - shown)),
-        "{text}"
+        all.len() > rows,
+        "the transcript holds {} lines in {rows} rows",
+        all.len()
+    );
+    let window = bots_tui::layout::chat::chat_window(&state, width, rows);
+    let hidden = all.len() - (rows - 2);
+    // The window fills every row: the earlier marker, its blank, then the transcript's last lines.
+    assert_eq!(window.len(), rows, "the window pads its rows: {window:?}");
+    assert_eq!(window[1], ChatLine::Blank);
+    assert_eq!(
+        &window[2..],
+        &all[hidden..],
+        "the window does not draw the transcript's last lines: {window:?}"
+    );
+    // The marker counts the hidden lines and the messages whose whole turn stands wholly above.
+    let above = whole_turns_above(&all, hidden);
+    assert_eq!(
+        window[0],
+        ChatLine::Earlier(above, hidden),
+        "the marker miscounts the hidden lines: {window:?}"
+    );
+    // The drawn frame shows the reply's end under the marker, not its start.
+    let drawn = frame_and_cursor(&state, 80, 24).0.join("\n");
+    assert!(!drawn.contains("tall line 01"), "{drawn}");
+    assert!(drawn.contains("tall line 40"), "{drawn}");
+    assert!(
+        drawn.contains(&format!("{hidden} lines above")),
+        "the marker does not count the {hidden} hidden lines:\n{drawn}"
     );
 }
 
@@ -3439,10 +3706,10 @@ fn tx_22_the_earlier_marker_names_the_operator_line_above_the_window() {
         let named = if cols >= 80 { "run triage 中" } else { "run" };
         assert!(top.contains(named), "{cols}: {top}");
         assert!(!top.contains("status of every"), "{cols}: only the newest");
-        // The clipped marker stays inside the pane's text columns, so the cell one in from the
-        // edge, where a box's side once stood, stays blank.
+        // The clipped marker stays inside the pane's text columns, so the body's margin column
+        // at the edge stays blank.
         assert_eq!(
-            top.chars().nth(usize::from(cols) - 2),
+            top.chars().nth(usize::from(cols) - 1),
             Some(' '),
             "{cols}: {top}"
         );
@@ -3583,7 +3850,7 @@ fn tx_06_enter_during_a_send_queues_the_draft_and_sends_it_when_the_send_returns
     let mut state = hello_sent();
     let drawn = draw_frame(&state, 80, 24).join("\n");
     assert!(
-        drawn.contains("Enter queue"),
+        drawn.contains("Enter Queue"),
         "the footer offers the queue:\n{drawn}"
     );
     type_text(&mut state, "next one");
@@ -3604,7 +3871,7 @@ fn tx_06_enter_during_a_send_queues_the_draft_and_sends_it_when_the_send_returns
         frame.join("\n")
     );
     assert!(
-        !frame.join("\n").contains("Enter queue"),
+        !frame.join("\n").contains("Enter Queue"),
         "one line at a time"
     );
     let look = Look::new(&SHEET, Tier::C256, true, false);
@@ -4396,7 +4663,7 @@ fn tx_16_a_phrase_split_by_a_soft_wrap_is_found_at_two_widths() {
         conversation_id: support::HELLO.to_string(),
         messages: vec![message(Role::Human, "ship the release date", "ada")],
     };
-    let mut narrow = chat_at_rest(26, 24, transcript.clone());
+    let mut narrow = chat_at_rest(27, 24, transcript.clone());
     let narrow_rows = message_text_rows(&narrow, 0);
     assert_eq!(
         narrow_rows
@@ -4451,7 +4718,7 @@ fn tx_16_a_single_space_matches_a_run_of_spaces_wrapped_or_not() {
         conversation_id: support::HELLO.to_string(),
         messages: vec![message(Role::Human, "ship the release  date", "ada")],
     };
-    let mut narrow = chat_at_rest(26, 24, transcript.clone());
+    let mut narrow = chat_at_rest(27, 24, transcript.clone());
     let narrow_rows = message_text_rows(&narrow, 0);
     assert_eq!(
         narrow_rows.len(),
@@ -4514,7 +4781,7 @@ fn tx_16_a_phrase_across_two_messages_or_a_hard_break_is_not_a_match() {
         conversation_id: support::HELLO.to_string(),
         messages: vec![message(Role::Human, "ship the release date", "ada")],
     };
-    let mut control = chat_at_rest(26, 24, control_transcript);
+    let mut control = chat_at_rest(27, 24, control_transcript);
     let rows = message_text_rows(&control, 0);
     assert_eq!(
         search_hits_for(&mut control, "release date"),
@@ -4532,7 +4799,7 @@ fn tx_16_a_phrase_split_inside_a_markdown_reply_is_found() {
         conversation_id: support::HELLO.to_string(),
         messages: vec![message(Role::Bot, "- note release date", "bot")],
     };
-    let mut state = chat_at_rest(26, 24, transcript);
+    let mut state = chat_at_rest(27, 24, transcript);
     let rows = message_text_rows(&state, 0);
     assert_eq!(
         rows.iter()
@@ -4582,7 +4849,7 @@ fn tx_16_a_word_cut_across_two_rows_is_found() {
 fn tx_16_a_split_match_reports_one_match_and_jumps_to_its_first_row() {
     let mut transcript = numbered_transcript(30);
     transcript.messages[2] = message(Role::Human, "ship the release date", "ada");
-    let mut state = chat_at_rest(26, 24, transcript);
+    let mut state = chat_at_rest(27, 24, transcript);
     let width = bots_tui::layout::chat::chat_width(&state);
     let all = bots_tui::layout::chat::chat_lines(&state, width);
     let release_row = all
@@ -4633,7 +4900,7 @@ fn tx_16_a_split_match_reports_one_match_and_jumps_to_its_first_row() {
         window.contains(&all[release_row]),
         "the jump leaves the first row of the split phrase out of the window"
     );
-    let drawn = frame_and_cursor(&state, 26, 24).0.join("\n");
+    let drawn = frame_and_cursor(&state, 31, 24).0.join("\n");
     assert!(
         drawn.contains("ship the release"),
         "the jump does not draw the row:\n{drawn}"
@@ -4983,16 +5250,16 @@ fn tx_28_a_file_past_the_first_200_is_found_by_its_name() {
 }
 
 /// While the file list holds the keys the footer offers none it takes for itself, so no `Enter
-/// send` or `Esc leave` stands under a list where `Enter` inserts and `Esc` closes.
+/// Send` or `Esc Leave` stands under a list where `Enter` inserts and `Esc` closes.
 #[test]
 fn tx_28_the_footer_offers_no_key_the_open_list_takes() {
     let mut state = typing_text("");
     let drawn = draw_frame(&state, 80, 24).join("\n");
-    assert!(drawn.contains("Enter send"), "{drawn}");
+    assert!(drawn.contains("Enter Send"), "{drawn}");
     update(&mut state, Msg::Key(Key::Char('@')));
     land_files(&mut state, &["a.rs"]);
     let drawn = draw_frame(&state, 80, 24).join("\n");
-    for label in ["Enter send", "Esc leave", "Ctrl+J new line"] {
+    for label in ["Enter Send", "Esc Leave", "Ctrl+J New line"] {
         assert!(!drawn.contains(label), "{label}:\n{drawn}");
     }
     assert!(drawn.contains("Enter insert"), "{drawn}");

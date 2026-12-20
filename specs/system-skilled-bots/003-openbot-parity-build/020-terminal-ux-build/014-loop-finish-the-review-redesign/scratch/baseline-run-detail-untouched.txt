@@ -1,0 +1,5 @@
+FAIL mockup 4 first row is the RUN DETAIL title
+FAIL mockup 4 draws no bots panel
+PASS mockup 4 keeps the run id
+FAIL mockup 4 keeps all three run record facts on one row
+exit=1

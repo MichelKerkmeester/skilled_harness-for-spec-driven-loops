@@ -78,7 +78,19 @@ pub(super) fn open_card(state: &mut State, id: ItemId) -> Vec<Effect> {
     }
     // The card takes the keys, so the page is the zone that holds them.
     state.zone = crate::state::Zone::Pane;
+    // The card holds the keys by itself, so opening it on the shown bot leaves the composer as it
+    // stood: a draft being written stays in the composer the notice stands in for and draws again
+    // once the card closes. A card on another bot takes that bot's own page as it left it.
+    let mode = state.chat_view.mode;
+    let shown = state
+        .chat_view
+        .bot
+        .as_ref()
+        .is_some_and(|shown| shown.0 == bot);
     let mut effects = super::chat::choose_chat_bot(state, BotId(bot));
+    if shown {
+        state.chat_view.mode = mode;
+    }
     effects.extend(super::overlay::open_prompt(state, &id, true));
     state.chat_view.scroll_from_bottom = 0;
     if state.overlay.is_some() {

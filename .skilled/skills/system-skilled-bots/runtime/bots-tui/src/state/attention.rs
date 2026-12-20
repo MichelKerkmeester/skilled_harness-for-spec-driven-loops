@@ -13,8 +13,10 @@ use std::cmp::Reverse;
 
 use crate::ids::{BotId, EpochMs, ItemId};
 use crate::model::{
-    parse_utc, ActivityRow, InboxItem, ItemState, RunState, StatusLastRun, StatusRow,
+    parse_utc, ActivityRow, InboxItem, ItemState, RunState, StatusLastRun, StatusRow, TimelineEntry,
 };
+use crate::text::age::{age, clock};
+use crate::text::printable;
 
 use super::{local_day, State};
 
@@ -188,6 +190,18 @@ pub fn unseen_count(state: &State) -> usize {
 /// the page shows.
 pub fn shown_bot(state: &State) -> Option<&str> {
     state.chat_view.bot.as_ref().map(|bot| bot.0.as_str())
+}
+
+/// The run id the panel's preview reads its delivery from: the shown bot's last run, empty when
+/// no bot is shown or its status row names no run.
+pub fn shown_last_run_id(state: &State) -> &str {
+    let Some(bot) = shown_bot(state) else {
+        return "";
+    };
+    bot_rows(state)
+        .find(|row| row.bot_id == bot)
+        .map(last_run_id)
+        .unwrap_or_default()
 }
 
 /// Sets the seen runs from status reads. The first read that lands counts every bot's last run as
@@ -456,11 +470,31 @@ fn newest_change(state: &State, row: &StatusRow) -> i64 {
         .unwrap_or(i64::MIN)
 }
 
-/// The bot rows of the status payload in attention order: by rank, then the newest change first,
-/// then the payload's own order, so the bot that needs the operator most stands at the top.
+/// The oldest question a bot row has waiting, else its newest change: the measure the group that
+/// waits sorts by, so a bot with an old question and a newer one ranks by the old one.
+fn longest_wait(state: &State, row: &StatusRow) -> i64 {
+    waiting_items(state)
+        .into_iter()
+        .filter(|item| item.bot_id == row.bot_id)
+        .filter_map(|item| parse_utc(&item.at))
+        .min()
+        .unwrap_or_else(|| newest_change(state, row))
+}
+
+/// The bot rows of the status payload in attention order: by rank, then the wait within the
+/// rank, then the payload's own order, so the bot that needs the operator most stands at the top.
+/// The group that waits lists the question that has waited longest first; every other group
+/// lists its newest change first.
 pub fn bots_by_attention(state: &State) -> Vec<&StatusRow> {
     let mut rows: Vec<&StatusRow> = bot_rows(state).collect();
-    rows.sort_by_key(|row| (group_of(state, row), Reverse(newest_change(state, row))));
+    rows.sort_by(|left, right| {
+        let left_group = group_of(state, left);
+        let right_group = group_of(state, right);
+        left_group.cmp(&right_group).then_with(|| match left_group {
+            Group::NeedsYou => longest_wait(state, left).cmp(&longest_wait(state, right)),
+            _ => newest_change(state, right).cmp(&newest_change(state, left)),
+        })
+    });
     rows
 }
 
@@ -584,6 +618,182 @@ fn failed_line(run_id: Option<&str>, reason: Option<&str>, detail: Option<&str>)
     format!("{run}{why}. What went wrong?")
 }
 
+/// What a bot's page leads with while the bots panel holds the keys and the page is its preview:
+/// a question waiting on the operator, or the last run's failure with what follows from it.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Outcome {
+    /// A question of the bot waits on an answer.
+    Waiting {
+        /// The question, in the words the payload carries.
+        question: String,
+        /// When it was asked, absent when the payload names no instant.
+        asked_at: Option<String>,
+    },
+    /// The bot's last run failed.
+    Failed {
+        /// Why the run ended, in the words the bots panel shows for a failed bot.
+        reason: String,
+        /// What follows from the failure: how long ago it was and whether a retry is at work.
+        consequence: String,
+    },
+}
+
+/// One step of the last run, as the preview's last-run block draws it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Step {
+    /// The step's clock time, HH:MM UTC, or a question mark when the instant does not parse.
+    pub at: String,
+    /// Whether the step succeeded.
+    pub ok: bool,
+    /// What the step says, in the words the payload carries.
+    pub words: String,
+}
+
+/// A bot's page as the bots panel's preview, read only from state the screen already holds.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Preview {
+    /// What the page leads with, absent when neither a question nor a failed run needs the operator.
+    pub outcome: Option<Outcome>,
+    /// The last run's steps, oldest first, empty when nothing held covers that run.
+    pub steps: Vec<Step>,
+    /// The last run's delivery line, absent when no run detail is held for it: what the run
+    /// produced when the detail names an answer, then whether the delivery is confirmed.
+    pub delivery: Option<String>,
+}
+
+/// The preview of one bot's page: its outcome, its last run's steps and its delivery. A waiting
+/// question wins over a failed run, and neither gives no outcome. The steps come from the bot's
+/// held timeline events for the last run and the delivery from the run detail the preview keeps
+/// for it, so nothing is read that the screen does not already hold and no step is invented.
+pub fn preview(state: &State, bot: &str) -> Preview {
+    let row = bot_rows(state).find(|row| row.bot_id == bot);
+    let run_id = row.map(last_run_id).unwrap_or_default();
+    Preview {
+        outcome: waiting_outcome(state, bot).or_else(|| failed_outcome(state, bot, row)),
+        steps: last_run_steps(state, bot, run_id),
+        delivery: last_run_delivery(state, run_id),
+    }
+}
+
+/// The outcome a waiting question gives: the newest question waiting on the bot.
+fn waiting_outcome(state: &State, bot: &str) -> Option<Outcome> {
+    let item = waiting_items(state)
+        .into_iter()
+        .rfind(|item| item.bot_id == bot)?;
+    Some(Outcome::Waiting {
+        question: printable(&item.question),
+        asked_at: parse_utc(&item.at).map(|_| item.at.clone()),
+    })
+}
+
+/// The outcome a failed last run gives: its reason and the consequence, which names a retry
+/// while one is at work on the bot.
+fn failed_outcome(state: &State, bot: &str, row: Option<&StatusRow>) -> Option<Outcome> {
+    let run = row?.last_run.as_ref().filter(|run| run_failed(run))?;
+    // The panel words a failed run's reason and class each through `printable` and joins them
+    // with its separator glyph. The preview keeps the reason's words alone, falling back to the
+    // class where the payload names no reason, so the words carry no tier's glyph and a surface
+    // that draws them anew never rewords them.
+    let reason = [run.exit_reason.as_deref(), run.exit_class.as_deref()]
+        .into_iter()
+        .flatten()
+        .map(|part| printable(part.trim()))
+        .find(|part| !part.is_empty())?;
+    let ago = age(state.now, run.dispatched_at.as_deref().unwrap_or_default());
+    let retry = match bot_working(state, bot) {
+        true => "Retry in progress.",
+        false => "No retry in progress.",
+    };
+    Some(Outcome::Failed {
+        reason,
+        consequence: format!("Last run failed {ago}. {retry}"),
+    })
+}
+
+/// The last run's steps from the bot's held timeline events for that run, in the payload's own
+/// order, which is oldest first: a run entry says how the run ended and a message the run wrote
+/// says what it produced. A run the payload names no id for, and one no held event covers, gives
+/// no steps.
+fn last_run_steps(state: &State, bot: &str, run_id: &str) -> Vec<Step> {
+    if run_id.is_empty() {
+        return Vec::new();
+    }
+    let Some(payload) = state
+        .timelines
+        .of(bot)
+        .and_then(|shown| shown.payload.as_ref())
+    else {
+        return Vec::new();
+    };
+    payload
+        .entries
+        .iter()
+        .filter_map(|entry| match entry {
+            TimelineEntry::Run(run) if run.run_id.as_deref() == Some(run_id) => {
+                let words = run
+                    .reason
+                    .as_deref()
+                    .map(|reason| printable(reason.trim()))
+                    .filter(|reason| !reason.is_empty())
+                    .unwrap_or_else(|| printable(&run.state));
+                Some(Step {
+                    at: clock(&run.at),
+                    ok: run.state == "done",
+                    words,
+                })
+            }
+            TimelineEntry::Message(message) if message.run_id.as_deref() == Some(run_id) => {
+                Some(Step {
+                    at: clock(&message.at),
+                    ok: true,
+                    words: printable(message.text.lines().next().unwrap_or_default()),
+                })
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+/// The last run's delivery line, from the run detail the preview keeps for that run: every
+/// delivery sent reads confirmed, any delivery not sent reads unconfirmed, and no delivery on a
+/// run that asked for no update reads as such. What the run produced leads the line when the
+/// detail names an answer, read by its first line as the run detail sheet reads it. A detail
+/// held for another run, or none held, gives nothing.
+fn last_run_delivery(state: &State, run_id: &str) -> Option<String> {
+    if run_id.is_empty() {
+        return None;
+    }
+    let read = state.preview_run.as_ref()?;
+    if read.run_id != run_id {
+        return None;
+    }
+    let detail = read.detail.as_ref()?;
+    let words = if detail.delivery.is_empty() {
+        detail
+            .no_update
+            .then(|| "No update requested.".to_string())?
+    } else {
+        let sent = detail
+            .delivery
+            .iter()
+            .all(|delivery| delivery.state == "sent");
+        match sent {
+            true => "Delivery sent".to_string(),
+            false => "Delivery not confirmed.".to_string(),
+        }
+    };
+    let produced = detail
+        .answer
+        .as_deref()
+        .and_then(|answer| answer.lines().next())
+        .map(str::trim)
+        .filter(|line| !line.is_empty());
+    Some(match produced {
+        Some(produced) => format!("{produced} {words}"),
+        None => words,
+    })
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 4. TESTS
 // ───────────────────────────────────────────────────────────────────
@@ -593,8 +803,11 @@ mod tests {
     use super::*;
 
     use crate::components::detail_block::is_open;
-    use crate::model::{Grant, InboxItem};
-    use crate::state::{open_count, AnsweredRow, Outcome, Remote};
+    use crate::model::{
+        Grant, InboxItem, MessageEntry, Role, RunDelivery, RunDetail, RunEntry, StatusPayload,
+        TimelineEntry, TimelinePayload,
+    };
+    use crate::state::{open_count, AnsweredRow, Outcome, PreviewOutcome, Remote, RunRead, Shown};
 
     fn item(id: &str, bot: &str, at: &str) -> InboxItem {
         InboxItem {
@@ -942,5 +1155,335 @@ mod tests {
             )),
             "{entries:?}"
         );
+    }
+
+    /// A status read holding one bot row.
+    fn status_with(row: StatusRow) -> Remote<StatusPayload> {
+        Remote {
+            rows: StatusPayload {
+                rows: vec![row],
+                ..StatusPayload::default()
+            },
+            last_ok_at: Some(1),
+            ..Remote::default()
+        }
+    }
+
+    /// A bot row whose last run failed with the given reason and class.
+    fn failed_row(
+        id: &str,
+        run_id: &str,
+        at: &str,
+        reason: Option<&str>,
+        class: &str,
+    ) -> StatusRow {
+        StatusRow {
+            kind: "bot".to_string(),
+            bot_id: id.to_string(),
+            last_run: Some(StatusLastRun {
+                run_id: Some(run_id.to_string()),
+                dispatched_at: Some(at.to_string()),
+                exit_reason: reason.map(str::to_string),
+                exit_class: Some(class.to_string()),
+            }),
+            ..StatusRow::default()
+        }
+    }
+
+    /// A failed bot's preview names the run's reason in the panel's words and the consequence,
+    /// with no steps while nothing held covers the run, and names a retry while one is at work.
+    #[test]
+    fn preview_a_failed_bot_names_its_reason_and_consequence() {
+        let now = parse_utc("2026-12-01T00:12:00Z").expect("the case writes an instant");
+        let mut state = State {
+            now,
+            status: status_with(failed_row(
+                "broke",
+                "20261201T000000Z-b",
+                "2026-12-01T00:00:00Z",
+                Some("Upload timed out"),
+                "environment",
+            )),
+            ..State::default()
+        };
+        let got = preview(&state, "broke");
+        assert_eq!(
+            got.outcome,
+            Some(PreviewOutcome::Failed {
+                reason: "Upload timed out".to_string(),
+                consequence: "Last run failed 12m ago. No retry in progress.".to_string(),
+            })
+        );
+        assert!(got.steps.is_empty());
+        assert_eq!(got.delivery, None);
+
+        // A working row in a fresh Activity read puts a retry at work on the bot.
+        state.activity = Remote {
+            rows: vec![crate::model::ActivityGroup {
+                rows: vec![ActivityRow {
+                    bot_id: "broke".to_string(),
+                    state: RunState::Working,
+                    ..ActivityRow::default()
+                }],
+                ..crate::model::ActivityGroup::default()
+            }],
+            last_ok_at: Some(now - 1_000),
+            ..Remote::default()
+        };
+        assert_eq!(
+            preview(&state, "broke").outcome,
+            Some(PreviewOutcome::Failed {
+                reason: "Upload timed out".to_string(),
+                consequence: "Last run failed 12m ago. Retry in progress.".to_string(),
+            })
+        );
+    }
+
+    /// A waiting bot's preview names its newest question, and the question wins over the same
+    /// bot's failed last run.
+    #[test]
+    fn preview_a_waiting_bot_names_its_newest_question() {
+        let mut state = with_inbox(vec![
+            item("q1", "asks", "2026-12-01T00:00:00Z"),
+            item("q2", "asks", "2026-12-01T00:05:00Z"),
+        ]);
+        state.status = status_with(failed_row(
+            "asks",
+            "20261201T000000Z-a",
+            "2026-12-01T00:00:00Z",
+            Some("Upload timed out"),
+            "environment",
+        ));
+        assert_eq!(
+            preview(&state, "asks").outcome,
+            Some(PreviewOutcome::Waiting {
+                question: "question q2".to_string(),
+                asked_at: Some("2026-12-01T00:05:00Z".to_string()),
+            })
+        );
+    }
+
+    /// A question whose time does not parse names no asked-at instant.
+    #[test]
+    fn preview_a_question_with_no_instant_names_no_asked_at() {
+        let state = with_inbox(vec![item("q", "asks", "soon")]);
+        assert_eq!(
+            preview(&state, "asks").outcome,
+            Some(PreviewOutcome::Waiting {
+                question: "question q".to_string(),
+                asked_at: None,
+            })
+        );
+    }
+
+    /// A bot with no waiting question and no failed run has no outcome, and a bot no status read
+    /// names has none either.
+    #[test]
+    fn preview_a_bot_with_neither_has_no_outcome() {
+        let state = State {
+            status: status_with(bot(
+                "calm",
+                Some(("20261201T000000Z-c", "2026-12-01T00:00:00Z", None)),
+            )),
+            ..State::default()
+        };
+        assert_eq!(
+            preview(&state, "calm"),
+            Preview {
+                outcome: None,
+                steps: Vec::new(),
+                delivery: None,
+            }
+        );
+        assert_eq!(preview(&state, "unknown").outcome, None);
+    }
+
+    /// The preview's kept run detail for the last run gives its delivery, and the bot's held
+    /// timeline events for that run give its steps: each message the run wrote and the run's own
+    /// end, oldest first, with an event of another run left out.
+    #[test]
+    fn preview_held_detail_and_events_give_delivery_and_steps() {
+        let run_id = "20261201T000000Z-b";
+        let mut state = State {
+            now: parse_utc("2026-12-01T00:12:00Z").expect("the case writes an instant"),
+            status: status_with(failed_row(
+                "broke",
+                run_id,
+                "2026-12-01T00:00:00Z",
+                Some("Upload timed out"),
+                "environment",
+            )),
+            ..State::default()
+        };
+        state.timelines.by_bot.insert(
+            "broke".to_string(),
+            Shown {
+                payload: Some(TimelinePayload {
+                    entries: vec![
+                        TimelineEntry::Message(MessageEntry {
+                            at: "2026-12-01T00:00:30Z".to_string(),
+                            role: Role::Bot,
+                            text: "Started on schedule".to_string(),
+                            run_id: Some(run_id.to_string()),
+                            ..MessageEntry::default()
+                        }),
+                        TimelineEntry::Message(MessageEntry {
+                            at: "2026-12-01T00:01:30Z".to_string(),
+                            role: Role::Bot,
+                            text: "Generated report".to_string(),
+                            run_id: Some(run_id.to_string()),
+                            ..MessageEntry::default()
+                        }),
+                        TimelineEntry::Run(RunEntry {
+                            at: "2026-12-01T00:02:00Z".to_string(),
+                            run_id: Some(run_id.to_string()),
+                            state: "failed".to_string(),
+                            reason: Some("Upload timed out after 60s".to_string()),
+                            ..RunEntry::default()
+                        }),
+                        TimelineEntry::Run(RunEntry {
+                            at: "2026-12-01T00:03:00Z".to_string(),
+                            run_id: Some("20261201T000300Z-x".to_string()),
+                            state: "done".to_string(),
+                            ..RunEntry::default()
+                        }),
+                    ],
+                    ..TimelinePayload::default()
+                }),
+                error: None,
+            },
+        );
+        state.preview_run = Some(RunRead {
+            run_id: run_id.to_string(),
+            detail: Some(RunDetail {
+                delivery: vec![RunDelivery {
+                    channel: "telegram".to_string(),
+                    target: "ops".to_string(),
+                    state: "failed".to_string(),
+                    evidence: None,
+                }],
+                ..RunDetail::default()
+            }),
+            error: None,
+        });
+        let got = preview(&state, "broke");
+        assert_eq!(
+            got.steps,
+            vec![
+                Step {
+                    at: "00:00".to_string(),
+                    ok: true,
+                    words: "Started on schedule".to_string(),
+                },
+                Step {
+                    at: "00:01".to_string(),
+                    ok: true,
+                    words: "Generated report".to_string(),
+                },
+                Step {
+                    at: "00:02".to_string(),
+                    ok: false,
+                    words: "Upload timed out after 60s".to_string(),
+                },
+            ]
+        );
+        assert_eq!(got.delivery, Some("Delivery not confirmed.".to_string()));
+    }
+
+    /// Every delivery sent reads confirmed, any delivery not sent reads unconfirmed, no delivery
+    /// on a run that asked for no update reads as such, an answer's first line leads the line as
+    /// what the run produced, and a detail kept for another run, still out, or absent gives
+    /// nothing.
+    #[test]
+    fn preview_delivery_reads_the_kept_detail() {
+        let run_id = "20261201T000000Z-b";
+        let mut state = State {
+            status: status_with(failed_row(
+                "broke",
+                run_id,
+                "2026-12-01T00:00:00Z",
+                Some("Upload timed out"),
+                "environment",
+            )),
+            ..State::default()
+        };
+        let sent = || RunDelivery {
+            channel: "telegram".to_string(),
+            target: "ops".to_string(),
+            state: "sent".to_string(),
+            evidence: None,
+        };
+        let read_with = |run_id: &str, detail: Option<RunDetail>| {
+            Some(RunRead {
+                run_id: run_id.to_string(),
+                detail,
+                error: None,
+            })
+        };
+        let detail_with = |delivery: Vec<RunDelivery>, no_update: bool| {
+            Some(RunDetail {
+                delivery,
+                no_update,
+                ..RunDetail::default()
+            })
+        };
+
+        state.preview_run = read_with(run_id, detail_with(vec![sent()], false));
+        assert_eq!(
+            preview(&state, "broke").delivery,
+            Some("Delivery sent".to_string())
+        );
+
+        state.preview_run = read_with(
+            run_id,
+            detail_with(
+                vec![
+                    sent(),
+                    RunDelivery {
+                        state: "not-attempted".to_string(),
+                        ..sent()
+                    },
+                ],
+                false,
+            ),
+        );
+        assert_eq!(
+            preview(&state, "broke").delivery,
+            Some("Delivery not confirmed.".to_string())
+        );
+
+        state.preview_run = read_with(run_id, detail_with(Vec::new(), true));
+        assert_eq!(
+            preview(&state, "broke").delivery,
+            Some("No update requested.".to_string())
+        );
+
+        state.preview_run = read_with(
+            run_id,
+            Some(RunDetail {
+                delivery: vec![RunDelivery {
+                    state: "failed".to_string(),
+                    ..sent()
+                }],
+                answer: Some("Report generated.\nThe upload timed out.".to_string()),
+                ..RunDetail::default()
+            }),
+        );
+        assert_eq!(
+            preview(&state, "broke").delivery,
+            Some("Report generated. Delivery not confirmed.".to_string())
+        );
+
+        state.preview_run = read_with(run_id, detail_with(Vec::new(), false));
+        assert_eq!(preview(&state, "broke").delivery, None);
+
+        state.preview_run = read_with(run_id, None);
+        assert_eq!(preview(&state, "broke").delivery, None);
+
+        state.preview_run = read_with("20261201T000300Z-x", detail_with(vec![sent()], false));
+        assert_eq!(preview(&state, "broke").delivery, None);
+
+        state.preview_run = None;
+        assert_eq!(preview(&state, "broke").delivery, None);
     }
 }

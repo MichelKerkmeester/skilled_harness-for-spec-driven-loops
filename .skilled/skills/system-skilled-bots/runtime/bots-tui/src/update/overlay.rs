@@ -47,11 +47,9 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             let ask_on_card = on_card && card_shows(state, None, false);
             let cursor_on_card = on_card && card_shows(state, state.overlay_view.cursor, false);
             let confirm_on_card = on_card && card_shows(state, None, true);
-            // The reply the arming Enter would take: the cursor's, else the least-granting one.
-            let arm_row = state
-                .overlay_view
-                .cursor
-                .or_else(|| state.overlay.as_ref().and_then(crate::state::default_row));
+            // The reply the arming Enter would take: the cursor's row, and nothing while the
+            // cursor rests on no row, so a fresh card arms nothing.
+            let arm_row = state.overlay_view.cursor;
             let arm_row_on_card = on_card && card_shows(state, arm_row, false);
             // The page is paged with the prompt still in the state, so the card is measured at
             // the size it draws and the page can scroll up to its ask.
@@ -102,6 +100,38 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             let armed = state.overlay_view.armed.as_ref() == Some(&id);
             let mut answer: Option<(String, Scope)> = None;
             match action {
+                // `y` on the card picks the approve row into review rather than sending it, so no
+                // single key answers a question the operator has not seen reviewed; an ask out of
+                // view brings the card back and arms nothing.
+                Action::ApproveOnce if listing && on_card && overlay.options.is_empty() => {
+                    if let Some(index) = list_rows(&overlay)
+                        .iter()
+                        .position(|row| *row == ListRow::Approve)
+                    {
+                        if ask_on_card {
+                            state.overlay_view.cursor = Some(index);
+                            state.overlay_view.armed = Some(id.clone());
+                            follow = true;
+                        } else {
+                            reveal = true;
+                        }
+                    }
+                }
+                // `n` on the card picks the deny row into review the same way.
+                Action::Deny if listing && on_card => {
+                    if let Some(index) = list_rows(&overlay)
+                        .iter()
+                        .position(|row| *row == ListRow::Deny)
+                    {
+                        if ask_on_card {
+                            state.overlay_view.cursor = Some(index);
+                            state.overlay_view.armed = Some(id.clone());
+                            follow = true;
+                        } else {
+                            reveal = true;
+                        }
+                    }
+                }
                 Action::Deny if listing => answer = Some(("deny".to_string(), Scope::Deny)),
                 Action::ApproveOnce if listing && overlay.options.is_empty() => {
                     // An approval given to a question the operator could not see is not an approval,
@@ -143,10 +173,7 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                         }
                     }
                     _ if answerable => {
-                        let row = state
-                            .overlay_view
-                            .cursor
-                            .or_else(|| crate::state::default_row(&overlay));
+                        let row = state.overlay_view.cursor;
                         match row
                             .and_then(|index| list_rows(&overlay).get(index).map(|r| (index, *r)))
                         {

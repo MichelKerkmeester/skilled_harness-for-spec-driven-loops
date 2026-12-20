@@ -254,7 +254,7 @@ fn no_removed_surface_survives_anywhere_in_the_design() {
         "header counts",
         "? n need you",
         "◐ n working",
-        "✗ n failed",
+        "× n failed",
         "list over detail",
         "detail_from",
         "stacked panel the shown bot keeps its two lines",

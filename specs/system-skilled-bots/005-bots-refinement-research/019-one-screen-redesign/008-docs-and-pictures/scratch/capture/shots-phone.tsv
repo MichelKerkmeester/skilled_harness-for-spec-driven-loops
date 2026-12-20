@@ -2,14 +2,14 @@
 02	phone-inbox	46	36	-	-	-	no	Message archive	wait Message archive
 03	phone-routines	46	36	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.
 04	phone-chat	46	36	status=file:status-one-bot.json	-	-	no	what changed on main since yesterday?	wait what changed on main since yesterday?
-05	phone-approval	46	36	inbox=fresh-expiry	-	-	no	Approve once	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1
+05	phone-approval	46	36	inbox=fresh-expiry	-	-	no	Approve once	wait Message archive ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key M-n ; wait hello asks ; pause 1
 06	phone-typing	46	36	-	-	-	no	❯ h	wait Message archive ; type h ; wait ❯ h
 07	phone-empty	46	36	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.
 08	wide-activity	92	12	-	-	-	no	Message archive	wait Message archive
 09	wide-inbox	92	12	-	-	-	no	Message archive	wait Message archive
 10	wide-routines	92	12	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.
-11	wide-chat	92	12	status=file:status-one-bot.json	-	-	no	what changed on main since yesterday?	wait what changed on main since yesterday?
-12	wide-approval	92	12	inbox=fresh-expiry	-	-	no	Approve once	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1
+11	wide-chat	92	12	status=file:status-one-bot.json	-	-	no	Three merges	wait Three merges
+12	wide-approval	92	12	inbox=fresh-expiry	-	-	no	2 of 2	wait Message archive ; pause 1 ; key M-n ; wait 1 of 2 ; pause 1 ; key M-n ; wait 2 of 2 ; pause 1
 13	wide-typing	92	12	-	-	-	no	❯ h	wait Message archive ; type h ; wait ❯ h
 14	wide-empty	92	12	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.
 15	phone-start	46	36	-	-	-	no	Message archive	wait Message archive

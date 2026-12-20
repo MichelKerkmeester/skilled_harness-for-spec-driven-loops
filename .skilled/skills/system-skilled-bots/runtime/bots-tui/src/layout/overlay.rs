@@ -73,6 +73,10 @@ pub enum Ink {
     Quiet,
     /// The status of a refused answer, which keeps the role a refused panel line draws in.
     Failed,
+    /// A card review heading.
+    Review,
+    /// A card hint or progress message.
+    Muted,
 }
 
 /// One run of a content line, in the role the panel draws it in.
@@ -378,11 +382,17 @@ fn replies(
             continue;
         }
         let bot = crate::state::bot_name_with_id(state, &overlay.item.bot_id);
-        let label = crate::state::row_label(overlay, *row, &bot, state.now, state.local_offset);
+        let card = state.overlay_view.on_card;
+        let label = if card && *row == ListRow::Type {
+            "Type an answer".to_string()
+        } else {
+            crate::state::row_label(overlay, *row, &bot, state.now, state.local_offset)
+        };
         // The reply the keys would send draws bold, and the panel puts the mark in the columns its
         // number is indented by.
         let ink = match state.overlay_view.cursor {
             Some(chosen) if chosen == index => Ink::Strong,
+            _ if card => Ink::Quiet,
             _ => Ink::Word,
         };
         for (at, piece) in wrap(&label, budget).into_iter().enumerate() {
@@ -393,7 +403,11 @@ fn replies(
                     ink: Ink::Word,
                 });
                 runs.push(Run {
-                    text: format!("{:>number$}. ", index + 1),
+                    text: if card {
+                        format!("{:>number$}  ", index + 1)
+                    } else {
+                        format!("{:>number$}. ", index + 1)
+                    },
                     ink: Ink::Quiet,
                 });
             } else {
@@ -617,7 +631,8 @@ pub fn view_size(state: &State, overlay: &Overlay) -> (usize, usize) {
 
 /// The columns a card's answer lines wrap to inside a page line of this width.
 pub fn card_width(page_width: usize) -> usize {
-    page_width.saturating_sub(CARD_INDENT).max(1)
+    let inset = if page_width <= 20 { 1 } else { CARD_INDENT };
+    page_width.saturating_sub(2 * inset).max(1)
 }
 
 /// The card's answer lines at one width, under the head the card draws itself: the question
@@ -641,11 +656,20 @@ pub fn card_content(state: &State, overlay: &Overlay, width: usize) -> Content {
 /// The card's answer lines, with the replies other than the typed row folded away when `fold`.
 fn card_content_folded(state: &State, overlay: &Overlay, width: usize, fold: bool) -> Content {
     let mut content = Content::default();
-    let question = printable(&overlay.item.question);
-    content
-        .lines
-        .extend(lines_of(&question, width, Ink::Strong));
-    content.question = (0, content.lines.len());
+    // Drop decoration before it pushes the first replies past the paging marker.
+    let room = crate::layout::chat::chat_window_rows(state);
+    let question = lines_of(&printable(&overlay.item.question), width, Ink::Strong);
+    let spaced = room >= question.len() + 11 && !fold;
+    let reply_room = if question.len() == 1 { 1 } else { 2 };
+    if room >= question.len() + 5 + reply_room {
+        content.lines.push(ContentLine::default());
+    }
+    let start = content.lines.len();
+    content.lines.extend(question);
+    content.question = (start, content.lines.len());
+    if spaced {
+        content.lines.push(ContentLine::default());
+    }
     if overlay.phase == Phase::Gone {
         content
             .lines
@@ -663,13 +687,16 @@ fn card_content_folded(state: &State, overlay: &Overlay, width: usize, fold: boo
             .lines
             .extend(lines_of(&format!("Re-run: {rerun}"), width, Ink::Word));
     }
-    if let Some((line, ink)) = card_status(state, overlay) {
-        content.lines.extend(lines_of(&line, width, ink));
+    if spaced {
+        content.lines.push(ContentLine::default());
     }
+    content.lines.extend(card_status(state, overlay, width));
     if overlay.phase == Phase::Typing || !overlay.buffer.is_empty() {
         let (value, _) = answer_value(&overlay.buffer, overlay.caret, width);
         content.lines.push(ContentLine::one(value, Ink::Word));
     }
+    // Bottom rule.
+    content.lines.push(ContentLine::default());
     content.room = content.lines.len();
     content
 }
@@ -718,86 +745,116 @@ fn item_withdrawn(state: &State, overlay: &Overlay) -> bool {
             .is_some_and(|item| item.state == ItemState::Withdrawn)
 }
 
+/// The answer and the action shared by the card and its footer.
+pub(crate) fn card_answer(state: &State, overlay: &Overlay) -> (String, String) {
+    let rows = crate::state::list_rows(overlay);
+    let bot = printable(&crate::state::bot_name(state, &overlay.item.bot_id));
+    let selected = if overlay.phase == Phase::Typing {
+        Some(ListRow::Type)
+    } else {
+        state
+            .overlay_view
+            .cursor
+            .and_then(|index| rows.get(index))
+            .copied()
+    };
+    let answer = match selected {
+        Some(ListRow::Type) | None if overlay.buffer.is_empty() => "your answer".to_string(),
+        Some(ListRow::Type) | None => printable(&overlay.buffer),
+        Some(row) => crate::state::row_label(overlay, row, &bot, state.now, state.local_offset),
+    };
+    let action = match selected {
+        Some(ListRow::Approve) => "Send approval once".to_string(),
+        Some(ListRow::Deny) => "Send denial".to_string(),
+        Some(ListRow::Grant) => "Confirm grant".to_string(),
+        _ => format!("Send {answer}"),
+    };
+    (answer, action)
+}
+
 /// The card's status line and its ink: what the next `Enter` does, what is armed, or why the card
 /// takes no answer.
-fn card_status(state: &State, overlay: &Overlay) -> Option<(String, Ink)> {
+fn card_status(state: &State, overlay: &Overlay, width: usize) -> Vec<ContentLine> {
+    let notice = |text: String, ink| lines_of(&text, width, ink);
     if grant_confirm_text(state, overlay).is_some() {
-        return Some((
+        return notice(
             format!("Enter confirms {SEPARATOR} Esc back {SEPARATOR} nothing is written yet"),
             Ink::Quiet,
-        ));
+        );
     }
     if item_withdrawn(state, overlay) {
         let cause = withdrawn_cause_words(withdrawn_cause_of(state, overlay).as_deref());
-        return Some((
+        return notice(
             format!(
                 "Withdrawn {SEPARATOR} {cause} {SEPARATOR} takes no answer {SEPARATOR} Esc leaves the card"
             ),
             Ink::Quiet,
-        ));
+        );
     }
     let ran_out = parse_utc(&overlay.item.expires_at).is_some_and(|until| until <= state.now);
     if ran_out && matches!(overlay.phase, Phase::Idle | Phase::Refused(_)) {
         // The keys refuse an item past its expiry, so the line never offers an Enter that cannot act.
-        return Some((
+        return notice(
             format!("Expired {SEPARATOR} takes no answer {SEPARATOR} Esc leaves the card"),
             Ink::Quiet,
-        ));
+        );
     }
     let armed = state.overlay_view.armed.as_ref() == Some(&overlay.item_id);
-    let bot = crate::state::bot_name_with_id(state, &overlay.item.bot_id);
-    let label = |index: usize| {
-        crate::state::list_rows(overlay)
-            .get(index)
-            .map(|row| crate::state::row_label(overlay, *row, &bot, state.now, state.local_offset))
-    };
-    let line = match &overlay.phase {
-        Phase::Idle | Phase::Refused(_) if armed => {
-            let what = state
-                .overlay_view
-                .cursor
-                .and_then(label)
-                .unwrap_or_default();
-            (
-                format!("armed: {what} {SEPARATOR} Enter sends it {SEPARATOR} Esc takes it back"),
-                Ink::Strong,
-            )
-        }
-        Phase::Typing if armed => (
-            format!("armed: your answer {SEPARATOR} Enter sends it {SEPARATOR} Esc takes it back"),
-            Ink::Strong,
-        ),
-        Phase::Typing => (
-            format!("typing {SEPARATOR} Enter arms your answer"),
-            Ink::Quiet,
-        ),
-        Phase::Idle => {
-            let next = state
-                .overlay_view
-                .cursor
-                .or_else(|| crate::state::default_row(overlay));
-            match next.and_then(label) {
-                Some(what) => (format!("Enter arms {what}"), Ink::Quiet),
-                None => (
-                    format!(
-                        "1-{} picks a reply {SEPARATOR} Enter sends it",
-                        crate::state::list_rows(overlay).len()
-                    ),
-                    Ink::Quiet,
-                ),
+    let bot = printable(&crate::state::bot_name(state, &overlay.item.bot_id));
+    let (answer, action) = card_answer(state, overlay);
+    match &overlay.phase {
+        Phase::Sending => vec![ContentLine::one(
+            format!("Sending {answer} to {bot}…"),
+            Ink::Muted,
+        )],
+        Phase::Idle | Phase::Refused(_) | Phase::Typing if armed => {
+            let run = |text: &str, ink| Run {
+                text: text.to_string(),
+                ink,
+            };
+            let gap = if width >= action.width() + 31 {
+                "    "
+            } else {
+                " "
+            };
+            let mut keys = vec![
+                run("Enter", Ink::Strong),
+                run(&format!("{gap}{action}"), Ink::Quiet),
+            ];
+            let back = format!("{gap}Change answer");
+            let used = "Enter".len() + gap.len() + action.width() + "Esc".len() + back.len();
+            if width >= used + 2 {
+                keys.push(run(&" ".repeat(width - used), Ink::Quiet));
+                keys.push(run("Esc", Ink::Strong));
+                keys.push(run(&back, Ink::Quiet));
             }
+            vec![
+                ContentLine {
+                    runs: vec![
+                        run("REVIEW", Ink::Review),
+                        run(
+                            &format!("   {answer} for {bot}. Nothing sent yet."),
+                            Ink::Word,
+                        ),
+                    ],
+                },
+                ContentLine { runs: keys },
+            ]
         }
-        Phase::Sending => ("sending\u{2026}  keys locked".to_string(), Ink::Quiet),
-        Phase::Refused(line) => (printable(line.lines().next().unwrap_or("")), Ink::Failed),
-        Phase::Gone => (
+        Phase::Typing => notice("Enter    Review answer".to_string(), Ink::Quiet),
+        Phase::Idle => vec![ContentLine::one(
+            format!("1-{} picks a reply", crate::state::list_rows(overlay).len()),
+            Ink::Muted,
+        )],
+        Phase::Refused(line) => notice(printable(line.lines().next().unwrap_or("")), Ink::Failed),
+        Phase::Gone => notice(
             format!(
                 "{} {SEPARATOR} Esc leaves the card",
                 card_gone_words(state, overlay)
             ),
             Ink::Quiet,
         ),
-    };
-    Some(line)
+    }
 }
 
 /// Lays out the prompt's content for the state's current size.

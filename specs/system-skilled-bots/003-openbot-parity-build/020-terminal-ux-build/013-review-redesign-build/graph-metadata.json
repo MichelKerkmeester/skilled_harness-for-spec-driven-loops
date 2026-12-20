@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build",
+  "spec_folder": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build",
+  "parent_id": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "review redesign build",
+      "phase 13 review redesign build",
+      "bots terminal review redesign",
+      "question card review state",
+      "bots tui mode chip footer",
+      "review redesign build plan",
+      "review redesign build tasks",
+      "review redesign build acceptance criteria",
+      "review redesign build goal",
+      "013-review-redesign-build operator decisions",
+      "review redesign build implementation summary"
+    ],
+    "key_topics": [
+      "review",
+      "redesign",
+      "phase",
+      "bots",
+      "terminal",
+      "question",
+      "card",
+      "state",
+      "tui",
+      "mode",
+      "chip",
+      "footer"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scratch/review.md",
+      "scratch/mockup-frames.md",
+      "scratch/baseline-tests.txt",
+      "scratch/t024-mockup-differences.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
+      "scratch/review-round-1.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "scratch/review.md",
+        "source": "derived"
+      },
+      {
+        "name": "mockup-frames.md",
+        "kind": "doc",
+        "path": "scratch/mockup-frames.md",
+        "source": "derived"
+      },
+      {
+        "name": "baseline-tests.txt",
+        "kind": "file",
+        "path": "scratch/baseline-tests.txt",
+        "source": "derived"
+      },
+      {
+        "name": "t024-mockup-differences.md",
+        "kind": "doc",
+        "path": "scratch/t024-mockup-differences.md",
+        "source": "derived"
+      },
+      {
+        "name": "terminal-screen.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
+        "source": "derived"
+      },
+      {
+        "name": "review-round-1.md",
+        "kind": "doc",
+        "path": "scratch/review-round-1.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement On",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Claude Code",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Elm",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "On the pinned question card the first Enter arms Approve once and a second Enter sends it, while the composer under the card also says Enter",
+    "created_at": "2026-12-19T09:25:15Z",
+    "last_save_at": "2026-12-20T01:50:00.979Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ebda16871840545ae60768de14b4470feae158611f2cfcf4168770a71128c716",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "17da3c1e75a7c5a985c8d52d7a877621169c008a1153f224c143f80726decf4b",
+      "plan.md": "9d497fbf8dd128aebe91c315596a522abae13ac5f2161db4905cca3a238b35e6",
+      "tasks.md": "90f7b160ed59a6d95a1e8df1195a50cf1c127a5b758cff42c387e7883e9cbc1b",
+      "decision-record.md": "af53666a015330b80cb8c50262f51ad79949b4e06167175f7bb6389e6a1537a9",
+      "implementation-summary.md": "e23a9372e19832743fd8f05ca4d8252468f4c39e80e80473f60518d2e340f604"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

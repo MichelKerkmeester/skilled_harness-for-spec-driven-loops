@@ -2,9 +2,10 @@
 // MODULE: Palette Layout
 // ───────────────────────────────────────────────────────────────────
 
-//! Where the command menu, the help panel and the health page dock in the main pane: the rows
-//! each of them draws, the entry and key windows they page through and the rows the pane above
-//! them keeps.
+//! Where the command menu, the help panel and the health page sit in the main pane: the rows each
+//! of them draws, the entry and key windows they page through and the rows the pane above them
+//! keeps. The menu and the help panel dock to the bottom under their rule; the health sheet covers
+//! the whole pane.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -36,14 +37,14 @@ const CONFIRM_GAP: usize = 1;
 // ───────────────────────────────────────────────────────────────────
 
 /// The health page at one main pane: the rectangle it draws in, its rows wrapped to the panel's
-/// width, and the rows under its title it shows at once.
+/// width, and the rows the sheet has under its title.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HealthPage {
     /// The panel's own rectangle, its rule on the first row and its title on the next.
     pub panel: Rect,
     /// Every row under the title, in draw order, each one cell row tall.
     pub rows: Vec<HealthRow>,
-    /// The rows of that list the panel shows at once under its title.
+    /// The rows the sheet has under its title, which its rows scroll through.
     pub room: usize,
 }
 
@@ -148,13 +149,22 @@ pub fn help(state: &State, main: Rect) -> Help {
 
 /// The health page at one main pane.
 ///
-/// The page is as tall as its title and rows, so a short page takes no row the pane above needs,
-/// and a page the pane does not hold pages through the state's own health scroll, its title kept.
+/// The sheet covers the whole of the main pane, so nothing of the page under it shows below a
+/// short sheet: its rule on the first row, its title under that and its rows under the title,
+/// the rows left over blank on the raised surface. A sheet with more rows than fit pages through
+/// the state's own health scroll, its title kept.
 pub fn health(state: &State, main: Rect) -> HealthPage {
     let rows = health_page_rows(state, usize::from(main.width.saturating_sub(PANEL_MARGIN)));
-    let content = u16::try_from(rows.len().saturating_add(1)).unwrap_or(u16::MAX);
-    let (_, panel) = dock(main, content);
-    let room = rows.len().min(under_rule(main).saturating_sub(1));
+    // A panel asking for the pane's own rows keeps none above it, so the sheet stands one column
+    // in from each side and covers the pane from its first row to its last.
+    let (_, panel) = dock(main, main.height);
+    let room = if state.run_sheet() {
+        // The run detail sheet holds its title above a rule and leaves its foot for the bottom rule.
+        let edges = 1usize + 2 * usize::from(rule_rows(main));
+        usize::from(main.height).saturating_sub(edges)
+    } else {
+        under_rule(main).saturating_sub(1)
+    };
     HealthPage { panel, rows, room }
 }
 
@@ -210,6 +220,25 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
                     );
                 }
             }
+            // The run detail sheet's rows draw as single lines clipped to the width; the facts
+            // line drops its rightmost pairs until what is left fits.
+            HealthRow::Facts(pairs) => {
+                let fits = |kept: &[(String, String)]| -> bool {
+                    let text: String = kept
+                        .iter()
+                        .map(|(label, value)| format!("{label}   {value}"))
+                        .collect::<Vec<_>>()
+                        .join("       ");
+                    UnicodeWidthStr::width(format!("  {text}").as_str()) <= width
+                };
+                let mut kept = pairs;
+                while !kept.is_empty() && !fits(&kept) {
+                    kept.pop();
+                }
+                if !kept.is_empty() {
+                    rows.push(HealthRow::Facts(kept));
+                }
+            }
             other => rows.push(other),
         }
     }
@@ -223,9 +252,11 @@ pub fn chat_input_drawn(state: &State) -> bool {
 
 /// The rectangle the command menu, help and the health page dock into at one main pane.
 ///
-/// On the page a body too short to keep the input under these panels gives them the rows
-/// above the input instead, so they take only the rows left, page their content there and never
-/// cover the input. Elsewhere, and on a body that keeps the input, they dock to the whole pane.
+/// On the page a body too short to keep the input under the menu or the help panel gives them the
+/// rows above the input instead, so they take only the rows left, page their content there and
+/// never cover the input. The health sheet covers the whole of this rectangle, the input's rows
+/// included, so it never gives the input its rows back. Elsewhere, and on a body that keeps the
+/// input, they dock to the whole pane.
 pub fn panels_main(state: &State, main: Rect) -> Rect {
     let open = state.palette.is_some() || state.help.is_some() || state.health.is_some();
     if !(chat_input_drawn(state) && open) {
@@ -238,10 +269,7 @@ pub fn panels_main(state: &State, main: Rect) -> Rect {
     if state.help.is_some() {
         kept = kept.min(help(state, main).panel.y.saturating_sub(main.y));
     }
-    if state.health.is_some() {
-        kept = kept.min(health(state, main).panel.y.saturating_sub(main.y));
-    }
-    if kept > 0 {
+    if state.health.is_some() || kept > 0 {
         return main;
     }
     above_input(state, main)
@@ -292,7 +320,8 @@ pub fn menu_entry_at(state: &State, column: u16, row: u16) -> Option<usize> {
 ///
 /// The answer panel is already taken off the rectangle the caller passes. The command menu and the
 /// help panel dock to the bottom of what is left, and the help panel draws over the menu, so the
-/// one that starts higher decides where the pane's own rows end.
+/// one that starts higher decides where the pane's own rows end. The health sheet covers the whole
+/// rectangle, so the pane keeps no row while it is open.
 pub fn pane(state: &State, main: Rect) -> Rect {
     // A panel docked above the Chat input leaves the pane every row, because it draws over the
     // transcript and the input keeps the bottom row.

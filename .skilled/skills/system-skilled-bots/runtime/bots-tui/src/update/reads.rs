@@ -9,7 +9,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 use crate::ids::{BotId, EpochMs, ItemId, Surface};
-use crate::layout::chat::{chat_lines, chat_max_scroll, chat_width};
+use crate::layout::chat::{chat_lines, chat_max_scroll, chat_width, panel_holds_keys};
 use crate::model::{
     parse_utc, ActivityGroup, ActivityRow, BoardRow, InboxItem, Role, Routine, RunState,
     StatusPayload, Transcript,
@@ -18,8 +18,8 @@ use crate::model::{
 use super::chat::off_rest_lines;
 use super::overlay::reconcile_overlay;
 use crate::state::{
-    finished_run, open_count, read_failure_text, Announced, Effect, Finished, Payload, Read,
-    ReadError, Remote, Source, State, StatusLine,
+    finished_run, open_count, read_failure_text, shown_last_run_id, Announced, Effect, Finished,
+    Payload, Read, ReadError, Remote, RunRead, Source, State, StatusLine,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -551,6 +551,33 @@ pub(super) fn issue_page_fetch(state: &mut State) -> Vec<Effect> {
     let mut effects: Vec<Effect> = issue_chat_fetch(state).into_iter().collect();
     effects.extend(issue_show_fetch(state, bot));
     effects
+}
+
+/// Issues the run detail read the panel's preview keeps for the shown bot's last run, when the
+/// panel holds the keys on it and no read of that run is held yet. The read is the one the health
+/// sheet issues, so the preview draws its delivery block without the sheet open. A read already
+/// held for the run — in flight, landed or failed — is kept and not asked again, and a run the
+/// status read names next replaces the one held.
+pub(super) fn issue_preview_run_fetch(state: &mut State) -> Vec<Effect> {
+    if !panel_holds_keys(state) {
+        return Vec::new();
+    }
+    let run_id = shown_last_run_id(state).to_string();
+    if run_id.is_empty() {
+        return Vec::new();
+    }
+    if state
+        .preview_run
+        .as_ref()
+        .is_some_and(|read| read.run_id == run_id)
+    {
+        return Vec::new();
+    }
+    state.preview_run = Some(RunRead {
+        run_id: run_id.clone(),
+        ..RunRead::default()
+    });
+    vec![Effect::FetchRun { run_id }]
 }
 
 /// Issues the timeline read of one bot, unless a read of that same bot is already out. A read of

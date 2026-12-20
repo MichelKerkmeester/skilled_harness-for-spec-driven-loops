@@ -1,0 +1,31 @@
+{
+  "level": "1",
+  "specFolder": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign",
+  "description": "The bots terminal screen draws frames that differ from the approved mockups, and the pty smoke harness flakes between runs",
+  "keywords": [
+    "bots",
+    "terminal",
+    "screen",
+    "draws",
+    "frames",
+    "differ",
+    "approved",
+    "mockups",
+    "pty",
+    "smoke",
+    "harness",
+    "flakes",
+    "between",
+    "runs"
+  ],
+  "lastUpdated": "2026-12-20T01:49:56.106Z",
+  "specId": "014",
+  "folderSlug": "loop-finish-the-review-redesign",
+  "parentChain": [
+    "system-skilled-bots",
+    "003-openbot-parity-build",
+    "020-terminal-ux-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

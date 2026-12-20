@@ -2,8 +2,9 @@
 // MODULE: Answer Flow Card Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! The answer given on the bot page's card: the first `Enter` arms and writes nothing, the second
-//! writes one answer keyed to the card's own item, and the receipt names what waits next.
+//! The answer given on the bot page's card: an arrow rests the cursor on a row, the first `Enter`
+//! arms it and writes nothing, the second writes one answer keyed to the card's own item, and the
+//! receipt names the bot that received it.
 
 use super::support::*;
 use bots_tui::app::App;
@@ -13,10 +14,10 @@ use bots_tui::model::{Grant, ItemState};
 use bots_tui::state::{Msg, Phase, Read};
 use ratatui::backend::TestBackend;
 
-/// Goes to the next waiting bot from the shared flow and checks the cursor landed on this item's
-/// card with nothing armed.
+/// Walks the next-waiting key to one item's card and checks the cursor landed there with nothing
+/// armed.
 fn land(app: &mut App<'_, TestBackend>, id: &str) {
-    assert_eq!(press(app, Key::Alt('n')), None);
+    select(app, id);
     assert!(app.settle(SETTLE), "the page reads land");
     let open = app
         .state
@@ -28,19 +29,20 @@ fn land(app: &mut App<'_, TestBackend>, id: &str) {
     assert_eq!(app.state.overlay_view.armed, None);
 }
 
-/// The item the card's first `Enter` armed, absent while nothing is armed.
+/// The item the card's `Enter` armed, absent while nothing is armed.
 fn armed(app: &App<'_, TestBackend>) -> Option<String> {
     app.state.overlay_view.armed.as_ref().map(|id| id.0.clone())
 }
 
-/// The first `Enter` arms `Approve once` and writes nothing; the second writes that one answer,
-/// and every answer key while it is out writes nothing more.
+/// An arrow rests the cursor on `Approve once`, the first `Enter` arms it and writes nothing; the
+/// second writes that one answer, and every answer key while it is out writes nothing more.
 #[test]
 fn enter_twice_arms_then_sends_one_approval() {
     flow("af-card-enter-twice", "ok", |app, fx| {
         land(app, HELLO);
+        assert_eq!(press(app, Key::Down), None);
         assert!(
-            frame_text(&draw(app)).contains("Enter arms Approve once"),
+            frame_text(&draw(app)).contains("❯ 1 Approve once"),
             "{:#?}",
             draw(app)
         );
@@ -50,7 +52,7 @@ fn enter_twice_arms_then_sends_one_approval() {
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
         assert_eq!(armed(app).as_deref(), Some(HELLO));
         assert!(
-            frame_text(&draw(app)).contains("armed: Approve once"),
+            frame_text(&draw(app)).contains("REVIEW Approve once"),
             "{:#?}",
             draw(app)
         );
@@ -123,7 +125,7 @@ fn a_withdrawn_item_never_arms() {
         assert!(text.contains("approval changed"), "{drawn:#?}");
         assert!(text.contains("Esc leaves the card"), "{drawn:#?}");
         let bar = drawn.last().cloned().unwrap_or_default();
-        for label in ["Enter arm", "Enter send", "1-9 pick", "t type", "n deny"] {
+        for label in ["Enter arm", "Enter Send", "1-9 pick", "t type", "n deny"] {
             assert!(
                 !bar.contains(label),
                 "{label} offered on a withdrawn item: {bar:?}"
@@ -136,6 +138,7 @@ fn a_withdrawn_item_never_arms() {
         "refuse-item-withdrawn",
         |app, fx| {
             land(app, HELLO);
+            assert_eq!(press(app, Key::Down), None);
             assert_eq!(press(app, Key::Enter), None);
             assert_eq!(armed(app).as_deref(), Some(HELLO));
             assert_eq!(press(app, Key::Enter), None);
@@ -159,6 +162,7 @@ fn a_withdrawn_item_never_arms() {
 fn refresh_between_presses_never_answers_another_item() {
     flow("af-card-refresh-reorders", "ok", |app, fx| {
         land(app, HELLO);
+        assert_eq!(press(app, Key::Down), None);
         assert_eq!(press(app, Key::Enter), None);
         assert_eq!(armed(app).as_deref(), Some(HELLO));
         let mut rows = rows_without(app, HELLO);
@@ -181,6 +185,7 @@ fn refresh_between_presses_never_answers_another_item() {
 
     flow("af-card-refresh-closes", "ok", |app, fx| {
         land(app, HELLO);
+        assert_eq!(press(app, Key::Down), None);
         assert_eq!(press(app, Key::Enter), None);
         let rows = rows_without(app, HELLO);
         inject_inbox(app, rows);
@@ -204,6 +209,7 @@ fn refresh_between_presses_never_answers_another_item() {
 fn expired_while_armed_writes_nothing() {
     flow("af-card-expired-while-armed", "ok", |app, fx| {
         land(app, HELLO);
+        assert_eq!(press(app, Key::Down), None);
         assert_eq!(press(app, Key::Enter), None);
         assert_eq!(armed(app).as_deref(), Some(HELLO));
         let mut rows = app.state.inbox.rows.clone();
@@ -268,12 +274,13 @@ fn composer_never_answers() {
     });
 }
 
-/// A landed answer leaves a receipt naming the next waiting question, and the answered bot stays
+/// A landed answer leaves a receipt naming the answered bot, and that bot stays
 /// shown, so the selection follows it out of the group of bots that need you.
 #[test]
-fn receipt_names_next_and_the_bot_stays_shown() {
+fn receipt_names_the_bot_and_keeps_the_next_question() {
     flow("af-card-receipt", "ok", |app, fx| {
         land(app, HELLO);
+        press(app, Key::Down);
         press(app, Key::Enter);
         press(app, Key::Enter);
         assert!(app.settle(SETTLE), "the answer lands");
@@ -292,10 +299,9 @@ fn receipt_names_next_and_the_bot_stays_shown() {
             Some("digest")
         );
         let text = frame_text(&draw(app));
-        assert!(text.contains("Approved once"), "{text}");
-        assert!(text.contains("next: digest asks"), "{text}");
+        assert!(text.contains("✓ Approved once for hello"), "{text}");
 
-        // The key the receipt names goes there.
+        // The next-waiting key goes there.
         land(app, DIGEST);
     });
 }
@@ -392,7 +398,7 @@ fn the_card_outlasts_a_conversation_that_lands_after_it(cols: u16, rows: u16) {
                 "the pinned card draws at {cols}x{rows}: {drawn:#?}"
             );
             assert!(
-                text.contains(" asks \u{b7} "),
+                text.contains("hello asks"),
                 "the card's head draws at {cols}x{rows}: {drawn:#?}"
             );
             assert!(
@@ -483,7 +489,7 @@ fn the_cursor_stays_in_view_on_a_short_card(cols: u16, rows: u16) {
             }
             let drawn = draw_at(app, cols, rows);
             assert!(
-                drawn.iter().any(|row| row.contains("\u{276f} 2. Deny")),
+                drawn.iter().any(|row| row.contains("\u{276f} 2  Deny")),
                 "the cursor row draws at {cols}x{rows}: {drawn:#?}"
             );
 
@@ -495,16 +501,16 @@ fn the_cursor_stays_in_view_on_a_short_card(cols: u16, rows: u16) {
             assert!(
                 drawn
                     .iter()
-                    .any(|row| pane_part(row).contains("\u{276f} 2. Deny")),
+                    .any(|row| pane_part(row).contains("\u{276f} 2  Deny")),
                 "the armed reply draws at {cols}x{rows}: {drawn:#?}"
             );
             if rows >= 16 {
                 assert!(
-                    frame_text(&drawn).contains("armed: Deny"),
+                    frame_text(&drawn).contains("REVIEW Deny"),
                     "the armed status draws at {cols}x{rows}: {drawn:#?}"
                 );
             }
-            assert!(footer_row.contains("Enter send armed"), "{footer_row:?}");
+            assert!(footer_row.contains("Enter Send denial"), "{footer_row:?}");
 
             // Paged away from the armed reply, the footer stops offering the send, and Enter
             // brings the reply back rather than send what the operator cannot see.
@@ -515,7 +521,7 @@ fn the_cursor_stays_in_view_on_a_short_card(cols: u16, rows: u16) {
                 "the page moved off the armed reply at {cols}x{rows}: {:#?}",
                 draw_at(app, cols, rows)
             );
-            assert!(!footer(app).contains("Enter send"), "{:?}", footer(app));
+            assert!(!footer(app).contains("Enter Send"), "{:?}", footer(app));
             assert_eq!(press(app, Key::Enter), None);
             assert!(answers(fx).is_empty(), "{:?}", answers(fx));
             assert_eq!(armed(app).as_deref(), Some(HELLO));
@@ -524,7 +530,7 @@ fn the_cursor_stays_in_view_on_a_short_card(cols: u16, rows: u16) {
                 "Enter brought the armed reply back at {cols}x{rows}: {:#?}",
                 draw_at(app, cols, rows)
             );
-            assert!(footer(app).contains("Enter send"), "{:?}", footer(app));
+            assert!(footer(app).contains("Enter Send"), "{:?}", footer(app));
 
             assert_eq!(press(app, Key::Enter), None);
             assert!(app.settle(SETTLE), "the answer lands");
@@ -660,7 +666,10 @@ fn card_pinned_once_at_the_bottom_and_alt_n_focuses_its_tab() {
         drawn
             .iter()
             .enumerate()
-            .filter(|(_, row)| row.contains(needle))
+            .filter(|(_, row)| {
+                row.split_once('│')
+                    .is_some_and(|(_, page)| page.contains(needle))
+            })
             .map(|(at, _)| at)
             .collect()
     };

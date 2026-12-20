@@ -43,6 +43,11 @@ fn quit_does_not_wait_for_answer() {
                 None,
                 "the approve key sends no quit"
             );
+            assert_eq!(
+                press(app, Key::Enter),
+                None,
+                "the sending Enter sends no quit"
+            );
             assert!(
                 wait_for_line(fx, "fixture-answer-started", Duration::from_secs(5)),
                 "{:?}",
@@ -101,7 +106,12 @@ fn quit_starts_a_queued_answer_detached() {
             assert_eq!(
                 press(app, Key::Char('y')),
                 None,
-                "the approve key queues the answer behind the running read"
+                "the approve key sends no quit"
+            );
+            assert_eq!(
+                press(app, Key::Enter),
+                None,
+                "the sending Enter queues the answer behind the running read"
             );
 
             let started = Instant::now();

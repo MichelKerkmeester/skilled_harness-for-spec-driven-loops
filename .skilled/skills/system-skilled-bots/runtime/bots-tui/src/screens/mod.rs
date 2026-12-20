@@ -143,6 +143,13 @@ fn draw_selection(frame: &mut Frame, state: &State, look: &Look) {
 fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     let look = theme.look();
     let b = crate::layout::frame::bands_titled(area, look.titles_rows());
+    if state.run_sheet() {
+        let status = status_line::bar_parts(state, &look, usize::from(b.footer.width), None);
+        footer_keys::draw(frame, b.footer, state, &look, &status);
+        let sheet = Rect::new(area.x, area.y, area.width, area.height.saturating_sub(1));
+        crate::components::health_page::draw_health(frame, sheet, state, &look);
+        return;
+    }
     // A bar too narrow to hold its own warning hands the flag back, and the status bar draws it.
     let overflow = header::draw_top_bar(frame, b.top, state, &look);
     // The status bar holds the keys at its left and the status line at its right, so the line is
@@ -157,7 +164,13 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     let split = split_in(b.body, state, look.titles_rows());
     // The frame lays the rule under the header line across the whole width before the panes,
     // which set their titles on it, wherever the main pane keeps a row for its own rule.
-    let kept = crate::layout::palette::pane(state, overlay::split(split.main, state).0);
+    // The health sheet covers the whole pane and draws its own rule, so the frame's rule is
+    // judged by the pane under it; otherwise the column beside the sheet would lose its rule.
+    let under = overlay::split(split.main, state).0;
+    let kept = match state.health.is_some() {
+        true => under,
+        false => crate::layout::palette::pane(state, under),
+    };
     if look.titles_rows() {
         // A titled frame keeps the rule under the header line on a row of its own, above every
         // pane's title row.
@@ -394,12 +407,24 @@ fn draw_sidebar(frame: &mut Frame, column: Option<Rect>, state: &State, look: &L
     // The column stands open on the page, its own cells where a box once stood, behind one thin
     // rule at its right edge that sets it off from the pane beside it on every screen.
     divider(frame, pane, look);
-    // The groups start on the column's first row: the brand names the screen and each heading
-    // carries its own count, so no title stands above them. A shorter frame keeps the top rule
-    // bare, with the groups under it.
     let area = bot_panel::list_rect(pane, look.titles_rows());
-    // The panel groups every bot once and keeps the shown bot in view, its band drawn only while
-    // the panel holds the keys.
+    let title = bot_panel::title(state, look);
+    let x = area.x + 1;
+    let width = area.width.saturating_sub(1);
+    if look.titles_rows() {
+        let caption = rule::caption_line(usize::from(width), &title, false, look);
+        frame.buffer_mut().set_line(x, pane.y, &caption, width);
+        let mut rule = look
+            .glyph(|glyphs| glyphs.rule)
+            .repeat(usize::from(pane.width.saturating_sub(1)));
+        rule.push_str(look.glyph(|_| crate::style::sheet::PANEL_JUNCTION));
+        frame
+            .buffer_mut()
+            .set_string(pane.x, pane.y + 1, rule, look.role(|roles| roles.pane_rule));
+    } else if area.y > pane.y {
+        rule::title_on_rule(frame, (x, pane.y), width, &title, false, look);
+    }
+    // The panel groups every bot once and keeps the shown bot in view.
     let lines = bot_panel::lines(
         state,
         look,
@@ -432,14 +457,18 @@ fn draw_stacked_panel(
     frame
         .buffer_mut()
         .set_line(body.x, rule_row, &line, body.width);
-    // The text keeps the columns the page under it keeps, so the two read as one page.
+    // The text keeps the columns the page under it keeps, so the two read as one page. The list
+    // starts one column further left, in the margin that holds the selection mark, and stops one
+    // short of the pane's edge, the way the side panel's list stops one short of its divider.
     let text = Rect::new(
-        pane.x.saturating_add(2),
+        pane.x,
         pane.y,
-        pane.width.saturating_sub(4),
+        pane.width.saturating_sub(1),
         pane.height.saturating_sub(1),
     );
     let width = usize::from(text.width);
+    let list_x = text.x.saturating_sub(1);
+    let list_width = text.right() - list_x;
     if state.page_over_panel() {
         // The strip names `Esc` only where that key gives the list back, not while an open
         // card, a filter or another nearer step takes it.
@@ -448,14 +477,15 @@ fn draw_stacked_panel(
             &crate::keys::Key::Esc,
             &crate::state::cond(state),
         ) == Some(crate::keys::Action::CollapsePage);
-        let lines = bot_panel::strip_lines(state, look, width, gives_list_back);
+        let text = Rect::new(list_x, text.y, list_width, text.height);
+        let lines = bot_panel::strip_lines(state, look, usize::from(list_width), gives_list_back);
         crate::components::pane_frame::band(frame, text, &lines, look);
         frame.render_widget(Paragraph::new(lines), text);
         return;
     }
     let title = bot_panel::title(state, look);
     let rows = text.height.saturating_sub(1);
-    let list = Rect::new(text.x, text.y.saturating_add(1), text.width, rows);
+    let list = Rect::new(list_x, text.y.saturating_add(1), list_width, rows);
     // A titled frame names the panel on its own first row, and a shorter one sets the count on
     // the rule under the header line, a blank at each side of it.
     if look.titles_rows() {
@@ -466,7 +496,7 @@ fn draw_stacked_panel(
     } else {
         rule::title_on_rule(frame, (text.x, pane.y), text.width, &title, false, look);
     }
-    let lines = bot_panel::lines(state, look, width, usize::from(rows));
+    let lines = bot_panel::lines(state, look, usize::from(list_width), usize::from(rows));
     crate::components::pane_frame::band(frame, list, &lines, look);
     frame.render_widget(Paragraph::new(lines), list);
 }
@@ -672,14 +702,15 @@ mod tests {
     /// the pane beside it, from that title row down to the rule above the status bar.
     #[test]
     fn the_bot_list_draws_no_box_and_stands_behind_one_rule() {
-        // The column takes a quarter of the width from column 1: 35 columns at 140, 30 at 120.
-        for (width, right) in [(140u16, 35usize), (120, 30)] {
+        // The column takes three tenths of the width from column 1 between its bounds: 40
+        // columns at 140, where the cap binds, and 36 at 120.
+        for (width, right) in [(140u16, 40usize), (120, 36)] {
             for screen in ["page"] {
                 let drawn = rows(&with_bots(width, 30), width, 30);
                 let cell = |y: usize, x: usize| drawn[y].chars().nth(x);
                 let row: String = drawn[2].chars().take(right).collect();
                 assert!(
-                    row.contains("Idle 2") && !row.contains("Bots 2"),
+                    row.contains("BOTS  2") && drawn[4].contains("IDLE  2"),
                     "the heading on {screen:?}: {}",
                     drawn[2]
                 );
@@ -688,7 +719,7 @@ mod tests {
                 for y in 2..28 {
                     assert_eq!(
                         cell(y, right),
-                        Some('│'),
+                        Some(if y == 3 { '┼' } else { '│' }),
                         "the rule at row {y} on {screen:?}"
                     );
                     assert_ne!(

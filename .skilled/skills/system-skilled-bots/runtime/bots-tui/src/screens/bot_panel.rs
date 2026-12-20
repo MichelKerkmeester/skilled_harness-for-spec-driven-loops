@@ -16,10 +16,10 @@
 use ratatui::text::{Line, Span};
 
 use crate::components::clip_spans;
-use crate::components::group_heading::{self, Fold};
+use crate::components::group_heading;
 use crate::components::sidebar;
 use crate::model::StatusRow;
-use crate::state::{bots_by_attention, group_of, panel_bots, shown_bot, Group, State, Zone};
+use crate::state::{bots_by_attention, group_of, panel_bots, shown_bot, Group, State};
 use crate::style::look::{Look, Surface};
 
 // ───────────────────────────────────────────────────────────────────
@@ -114,14 +114,9 @@ fn all_entries(state: &State) -> Vec<Entry> {
         if !open {
             continue;
         }
-        // The open bot's question and state stand in its tab and its conversation, so its row
-        // takes one line; every other bot keeps the line that says what it asks for now.
-        let shown = shown_bot(state);
         for row in rows {
             entries.push(Entry::Name(row.bot_id.clone()));
-            if shown != Some(row.bot_id.as_str()) {
-                entries.push(Entry::News(row.bot_id.clone()));
-            }
+            entries.push(Entry::News(row.bot_id.clone()));
         }
     }
     entries
@@ -170,7 +165,6 @@ pub fn entries(state: &State, rows: usize) -> Vec<Entry> {
             while end < all.len()
                 && end > start + 1
                 && match &all[end - 1] {
-                    // A one-line row, the open bot's, stands whole on its own.
                     Entry::Name(id) => all[end] == Entry::News(id.clone()),
                     Entry::Blank | Entry::Heading { open: true, .. } => true,
                     _ => false,
@@ -197,19 +191,17 @@ pub fn entries(state: &State, rows: usize) -> Vec<Entry> {
     }
 }
 
-/// The rows the panel's list draws in, inside the column's pane: from the pane's first row on a
-/// titled frame, where no title stands above the groups since the brand names the screen and the
-/// headings carry the counts, and under the pane's top rule on a shorter frame. The draw and the
-/// click read this one rectangle.
+/// Drawing and hit testing share the rows below the panel title and its rule.
 pub fn list_rect(pane: ratatui::layout::Rect, titled: bool) -> ratatui::layout::Rect {
-    let inset = crate::layout::pane::inset(pane);
+    let mut inset = crate::layout::pane::inset(pane);
+    // The selection mark stands in the page margin one column left of the pane, so the list
+    // reaches that column and stops one short of the divider, which keeps the age column where
+    // the pane's own width puts it.
+    inset.x = inset.x.saturating_sub(1);
+    inset.width = inset.width.saturating_sub(1);
     if titled && pane.height >= crate::layout::pane::RULED_FROM_ROWS {
-        return ratatui::layout::Rect::new(
-            inset.x,
-            pane.y,
-            inset.width,
-            inset.height.saturating_add(1),
-        );
+        inset.y += 1;
+        inset.height = inset.height.saturating_sub(1);
     }
     inset
 }
@@ -229,17 +221,15 @@ pub const COLLAPSE_HINT: (&str, &str) = ("Esc", " all bots");
 
 /// The shown bot's two lines while a narrow terminal's page holds the panel's rows: its name line,
 /// with the key that brings the list back at the right edge when `hint` holds, then what it asks
-/// for now. The bot stands on the band only while the panel holds the keys, as in the full panel.
+/// for now. The shown bot keeps its selection band when focus moves to the page.
 /// A state that shows no bot draws the panel's title alone.
 pub fn strip_lines(state: &State, look: &Look, width: usize, hint: bool) -> Vec<Line<'static>> {
     let bots = bots_by_attention(state);
     let row = shown_bot(state).and_then(|id| bots.iter().copied().find(|row| row.bot_id == id));
     let Some(row) = row else {
-        return vec![title(state, look)];
+        return vec![indented(title(state, look))];
     };
-    let focused = state.zone == Zone::Panel;
-    let banded = look.on(Surface::Selection);
-    let row_look = if focused { &banded } else { look };
+    let row_look = &look.on(Surface::Selection);
     let group = group_of(state, row);
     let (key, words) = COLLAPSE_HINT;
     let room = match hint {
@@ -251,7 +241,7 @@ pub fn strip_lines(state: &State, look: &Look, width: usize, hint: bool) -> Vec<
         row_look,
         row,
         group,
-        focused,
+        true,
         width.saturating_sub(room + 2 * usize::from(hint)),
     );
     let used = name.width();
@@ -267,7 +257,13 @@ pub fn strip_lines(state: &State, look: &Look, width: usize, hint: bool) -> Vec<
     }
     vec![
         name,
-        sidebar::panel_news_line(state, row_look, row, group, width),
+        indented(sidebar::panel_news_line(
+            state,
+            row_look,
+            row,
+            group,
+            width.saturating_sub(1),
+        )),
     ]
 }
 
@@ -275,6 +271,14 @@ pub fn strip_lines(state: &State, look: &Look, width: usize, hint: bool) -> Vec<
 /// on, marked stale while the board read failed, because its groups may then be out of date.
 pub fn title(state: &State, look: &Look) -> Line<'static> {
     let mut line = sidebar::title(state, look);
+    if crate::state::context_stack(state).first() == Some(&crate::keys::Context::Panel) {
+        line.spans
+            .push(Span::styled("   /   ", look.role(|roles| roles.pane_rule)));
+        line.spans.push(Span::styled(
+            "SELECT",
+            look.role(|roles| roles.pane_title_focus),
+        ));
+    }
     if let Some(filter) = state.panel_filter {
         let separator = look.glyph(|glyphs| glyphs.separator);
         let hidden = bots_by_attention(state).len() - panel_bots(state).len();
@@ -298,77 +302,78 @@ pub fn title(state: &State, look: &Look) -> Line<'static> {
     line
 }
 
-/// The panel's lines for a region `width` wide and `rows` tall. The shown bot stands on the band
-/// with its name in bold only while the panel holds the keys; otherwise it keeps its marked tile
-/// alone, so only one zone ever says where the keys act.
+fn indented(mut line: Line<'static>) -> Line<'static> {
+    line.spans.insert(0, Span::raw(" "));
+    line
+}
+
+/// The panel's lines for a region `width` wide and `rows` tall. The shown bot stays selected
+/// while the page holds the keys.
 pub fn lines(state: &State, look: &Look, width: usize, rows: usize) -> Vec<Line<'static>> {
     let shown = shown_bot(state);
-    let focused = state.zone == Zone::Panel;
     let banded = look.on(Surface::Selection);
     let meta = look.role(|roles| roles.row_meta);
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let bots = bots_by_attention(state);
     let row_of = |id: &str| bots.iter().copied().find(|row| row.bot_id == id);
+    let width = width.saturating_sub(1);
+    let draw = |entry| match entry {
+        Entry::Heading { group, count, open } => {
+            group_heading::panel_line(group, count, open, width, look)
+        }
+        Entry::Name(id) => match row_of(&id) {
+            Some(row) => {
+                let marked = shown == Some(id.as_str());
+                let row_look = if marked { &banded } else { look };
+                let group = group_of(state, row);
+                sidebar::panel_name_line(state, row_look, row, group, marked, width + 1)
+            }
+            None => Line::default(),
+        },
+        Entry::News(id) => match row_of(&id) {
+            Some(row) => {
+                let marked = shown == Some(id.as_str());
+                let row_look = if marked { &banded } else { look };
+                let group = group_of(state, row);
+                // An answered filter is the answered list, so each bot's second line says
+                // what was answered rather than what it asks now.
+                match state.panel_filter.filter(|filter| filter.answered()) {
+                    Some(filter) => {
+                        sidebar::panel_answered_line(state, row_look, row, filter, width)
+                    }
+                    None => sidebar::panel_news_line(state, row_look, row, group, width),
+                }
+            }
+            None => Line::default(),
+        },
+        Entry::Note(note) => clip_spans(
+            vec![Span::styled(format!(" {note}"), meta)],
+            width,
+            ellipsis,
+        ),
+        Entry::Blank => Line::default(),
+        Entry::Above(count) => clip_spans(
+            vec![Span::styled(
+                format!(" {} {count} more", look.glyph(|glyphs| glyphs.arrow_up)),
+                meta,
+            )],
+            width,
+            ellipsis,
+        ),
+        Entry::Below(count) => clip_spans(
+            vec![Span::styled(
+                format!(" {} {count} more", look.glyph(|glyphs| glyphs.arrow_down)),
+                meta,
+            )],
+            width,
+            ellipsis,
+        ),
+    };
     entries(state, rows)
         .into_iter()
         .map(|entry| match entry {
-            Entry::Heading { group, count, .. } if !group.quiet() => {
-                group_heading::line(group.title(), count, width, look)
-            }
-            Entry::Heading { group, count, open } => group_heading::fold_line(
-                group.title(),
-                count,
-                if open { Fold::Open } else { Fold::Closed },
-                width,
-                look,
-            ),
-            Entry::Name(id) => match row_of(&id) {
-                Some(row) => {
-                    let marked = shown == Some(id.as_str());
-                    let row_look = if marked && focused { &banded } else { look };
-                    let group = group_of(state, row);
-                    sidebar::panel_name_line(state, row_look, row, group, marked && focused, width)
-                }
-                None => Line::default(),
-            },
-            Entry::News(id) => match row_of(&id) {
-                Some(row) => {
-                    let marked = shown == Some(id.as_str());
-                    let row_look = if marked && focused { &banded } else { look };
-                    let group = group_of(state, row);
-                    // An answered filter is the answered list, so each bot's second line says
-                    // what was answered rather than what it asks now.
-                    match state.panel_filter.filter(|filter| filter.answered()) {
-                        Some(filter) => {
-                            sidebar::panel_answered_line(state, row_look, row, filter, width)
-                        }
-                        None => sidebar::panel_news_line(state, row_look, row, group, width),
-                    }
-                }
-                None => Line::default(),
-            },
-            Entry::Note(note) => clip_spans(
-                vec![Span::styled(format!(" {note}"), meta)],
-                width,
-                ellipsis,
-            ),
-            Entry::Blank => Line::default(),
-            Entry::Above(count) => clip_spans(
-                vec![Span::styled(
-                    format!(" {} {count} more", look.glyph(|glyphs| glyphs.arrow_up)),
-                    meta,
-                )],
-                width,
-                ellipsis,
-            ),
-            Entry::Below(count) => clip_spans(
-                vec![Span::styled(
-                    format!(" {} {count} more", look.glyph(|glyphs| glyphs.arrow_down)),
-                    meta,
-                )],
-                width,
-                ellipsis,
-            ),
+            Entry::Name(_) => draw(entry),
+            _ => indented(draw(entry)),
         })
         .collect()
 }
@@ -435,8 +440,8 @@ mod tests {
         assert!(matches!(window.last(), Some(Entry::Below(n)) if *n > 0));
         assert!(window.contains(&Entry::Name("b40".to_string())));
         assert!(
-            !window.contains(&Entry::News("b40".to_string())),
-            "the shown bot's row drops its subtitle"
+            window.contains(&Entry::News("b40".to_string())),
+            "the shown bot's row keeps its subtitle"
         );
         assert!(
             window

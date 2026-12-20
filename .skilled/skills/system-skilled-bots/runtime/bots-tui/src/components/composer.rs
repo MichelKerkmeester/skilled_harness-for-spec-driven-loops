@@ -29,17 +29,25 @@ use crate::text::{clip, printable};
 
 /// The words a composer line shows in place of a draft: `Enter to type` at rest and `Message` with
 /// the bot's name while typing, absent while a send is out because Enter is unbound until it
-/// lands. A held composer shows the refusal that holds it.
+/// lands. A held composer shows the refusal that holds it. While the open card holds the keys the
+/// composer gives way to the notice that the draft is kept, or to the way back to writing.
 fn chat_hint(state: &State) -> Option<String> {
-    if state.chat_view.mode != ChatMode::Typing {
-        return Some(chat_held(state).unwrap_or_else(|| "Enter to type".to_string()));
-    }
     let bot = state
         .chat_view
         .bot
         .as_ref()
         .map(|bot| printable(&crate::state::bot_name(state, &bot.0)))
         .unwrap_or_default();
+    if card_holds_keys(state) {
+        return Some(if state.chat_view.draft.is_empty() {
+            format!("Close the question to write to {bot}.")
+        } else {
+            format!("Draft saved for {bot}. Close the question to resume writing.")
+        });
+    }
+    if state.chat_view.mode != ChatMode::Typing {
+        return Some(chat_held(state).unwrap_or_else(|| "Enter to type".to_string()));
+    }
     state
         .chat_view
         .sending
@@ -47,16 +55,32 @@ fn chat_hint(state: &State) -> Option<String> {
         .then(|| format!("Message {bot}").trim_end().to_string())
 }
 
+/// Whether the open prompt answers on a card of the shown bot's page, so the card holds the keys
+/// and the composer gives way to the notice standing in for it.
+fn card_holds_keys(state: &State) -> bool {
+    let Some(overlay) = state.overlay.as_ref() else {
+        return false;
+    };
+    let Some(bot) = state.chat_view.bot.as_ref() else {
+        return false;
+    };
+    state.overlay_view.on_card && overlay.item.bot_id == bot.0
+}
+
 /// The one row an empty composer draws: the prompt, then the words for whoever holds the keys.
 ///
 /// At rest the prompt and the words share one muted weight, with the prompt's own space between
 /// them. While typing the prompt takes the typing weight, the caret holds the cell after that
-/// space and one more cell keeps the words off it, so the words never sit on a letter.
+/// space and one more cell keeps the words off it, so the words never sit on a letter. The card's
+/// notice draws the words alone in the hint ink, with no prompt glyph in front of them.
 fn chat_hint_row(state: &State, look: &Look, width: usize) -> Line<'static> {
     let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let hint = look.role(|roles| roles.hint);
     let words = chat_hint(state).unwrap_or_default();
+    if card_holds_keys(state) {
+        return Line::styled(clip(&words, width, ellipsis), hint);
+    }
     if state.chat_view.mode != ChatMode::Typing {
         return Line::styled(clip(&format!("{prompt} {words}"), width, ellipsis), hint);
     }
@@ -72,10 +96,11 @@ fn chat_hint_row(state: &State, look: &Look, width: usize) -> Line<'static> {
 
 /// The composer's rows and the row and column its caret sits at, inside the frame's sides.
 ///
-/// A composer at rest and one holding no draft draw the single row that says what Enter does. A
-/// draft draws its own rows: the framed composer draws as many as the body leaves room for, the
-/// first drawn row opening on the prompt and every row after it two spaces in so the prompt's own
-/// two columns stay clear, and the bare composer draws the one row the caret is on.
+/// A composer at rest, one holding no draft and one the open card's notice stands in for draw the
+/// single row that says what the keys do. A draft draws its own rows: the framed composer draws as
+/// many as the body leaves room for, the first drawn row opening on the prompt and every row after
+/// it two spaces in so the prompt's own two columns stay clear, and the bare composer draws the one
+/// row the caret is on.
 fn chat_composer(
     state: &State,
     look: &Look,
@@ -88,7 +113,10 @@ fn chat_composer(
     // The caret holds the first cell past the prompt and its own space, which is where the next
     // character lands whether the row draws a draft or the words that say what Enter does.
     let caret = UnicodeWidthStr::width(prompt) + 1;
-    if state.chat_view.mode != ChatMode::Typing || state.chat_view.draft.is_empty() {
+    if card_holds_keys(state)
+        || state.chat_view.mode != ChatMode::Typing
+        || state.chat_view.draft.is_empty()
+    {
         return (vec![chat_hint_row(state, look, width)], (0, caret));
     }
     if !framed {
@@ -312,9 +340,10 @@ mod tests {
     use ratatui::widgets::Paragraph;
     use ratatui::Terminal;
 
-    use crate::ids::BotId;
+    use crate::ids::{BotId, ItemId};
     use crate::layout::chat::chat_composer_framed;
-    use crate::state::Size;
+    use crate::model::{InboxItem, ItemState};
+    use crate::state::{Overlay, Phase, Size};
     use crate::style::look::Tier;
     use crate::style::sheet::SHEET;
 
@@ -357,6 +386,29 @@ mod tests {
     /// A draft of more rows than the composer draws, so its rules have rows to count.
     fn long_draft() -> String {
         "the release notes are ready and the three merges are on main ".repeat(8)
+    }
+
+    /// Puts the open prompt on the shown bot's card, so the card holds the keys.
+    fn card_open(state: &mut State) {
+        let item = InboxItem {
+            id: ItemId("q1".to_string()),
+            bot_id: "hello".to_string(),
+            question: "Ship the release?".to_string(),
+            state: ItemState::Open,
+            at: "2026-11-25T21:12:04.000Z".to_string(),
+            expires_at: "2026-11-26T21:12:04.000Z".to_string(),
+            ..InboxItem::default()
+        };
+        state.overlay = Some(Overlay {
+            item_id: item.id.clone(),
+            options: Vec::new(),
+            item,
+            phase: Phase::Idle,
+            buffer: String::new(),
+            caret: 0,
+            rerun: None,
+        });
+        state.overlay_view.on_card = true;
     }
 
     /// One composer row drawn into a row of its own, so a case can read its cells and their
@@ -489,6 +541,45 @@ mod tests {
             hint.add_modifier,
             "the cell of air"
         );
+    }
+
+    /// While the card holds the keys the composer gives way to the notice that the draft is kept,
+    /// or to the way back to writing when no draft stands. The notice draws in the hint ink with
+    /// no prompt glyph in front of it, whatever mode the composer stands in.
+    #[test]
+    fn composer_gives_way_to_the_draft_notice_while_the_card_holds_the_keys() {
+        for (mode, draft, words) in [
+            (ChatMode::Main, "", "Close the question to write to hello."),
+            (
+                ChatMode::Main,
+                "half a thought",
+                "Draft saved for hello. Close the question to resume writing.",
+            ),
+            (
+                ChatMode::Typing,
+                "half a thought",
+                "Draft saved for hello. Close the question to resume writing.",
+            ),
+        ] {
+            let mut state = state_with(TALL_ROWS, mode, draft);
+            card_open(&mut state);
+            assert_eq!(
+                chat_hint(&state).as_deref(),
+                Some(words),
+                "{mode:?} {draft:?}"
+            );
+            let block = chat_composer_block(&state, &look(), COLS.into(), true);
+            let row = text(&drawn(block.lines[0].clone(), COLS));
+            assert_eq!(row, format!("  {words}"), "{mode:?} {draft:?}");
+            assert!(!row.contains('❯'), "{mode:?} {draft:?}: {row}");
+            let hint = look().role(|roles| roles.hint);
+            let buffer = drawn(block.lines[0].clone(), COLS);
+            assert_eq!(
+                buffer[(2, 0)].modifier,
+                hint.add_modifier,
+                "the notice keeps the hint ink in {mode:?} {draft:?}"
+            );
+        }
     }
 
     /// A draft draws after a bold prompt with one space between them, and the caret follows the

@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign",
+  "spec_folder": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign",
+  "parent_id": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "loop finish the review redesign",
+      "phase 14 loop finish the review redesign",
+      "loop finish the review redesign plan",
+      "loop finish the review redesign tasks",
+      "finish the review redesign loop goal",
+      "loop finish the review redesign implementation summary"
+    ],
+    "key_topics": [
+      "loop",
+      "finish",
+      "review",
+      "redesign",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "bots",
+      "terminal"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/decisions.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/mockups.txt",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/pty_smoke.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/mockups.md",
+      "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/pane.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/schedule_line.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/health_page.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml",
+      "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/scratch/review-round-1.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "decisions.md",
+        "kind": "doc",
+        "path": "scratch/decisions.md",
+        "source": "derived"
+      },
+      {
+        "name": "mockups.txt",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/mockups.txt",
+        "source": "derived"
+      },
+      {
+        "name": "pty_smoke.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/pty_smoke.rs",
+        "source": "derived"
+      },
+      {
+        "name": "mockups.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/mockups.md",
+        "source": "derived"
+      },
+      {
+        "name": "frame.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs",
+        "source": "derived"
+      },
+      {
+        "name": "pane.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/pane.rs",
+        "source": "derived"
+      },
+      {
+        "name": "schedule_line.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/schedule_line.rs",
+        "source": "derived"
+      },
+      {
+        "name": "turn.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs",
+        "source": "derived"
+      },
+      {
+        "name": "health_page.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/health_page.rs",
+        "source": "derived"
+      },
+      {
+        "name": "health.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs",
+        "source": "derived"
+      },
+      {
+        "name": "tab_strip.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs",
+        "source": "derived"
+      },
+      {
+        "name": "sidebar.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs",
+        "source": "derived"
+      },
+      {
+        "name": "Cargo.toml",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml",
+        "source": "derived"
+      },
+      {
+        "name": "review-round-1.md",
+        "kind": "doc",
+        "path": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/scratch/review-round-1.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The bots terminal screen draws frames that differ from the approved mockups, and the pty smoke harness flakes between runs",
+    "created_at": "2026-12-19T21:41:11Z",
+    "last_save_at": "2026-12-20T01:50:54.334Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:cc5daf99ca6628314c90a21abbb77af42eee1ac0f1a94cb2c2eea05601b43c31",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "496369592e79038ea25da6d832164710216b8684dd3e7a5cc60844046588954c",
+      "plan.md": "9924b2fad3ef47c4e342ff987f40ce56a90bd8d7e71c8221319933916bdd6ed0",
+      "tasks.md": "85a75559942c9487143ebc93ea2f9ea9546e4f7df158e8228263d15f78ce9e48",
+      "implementation-summary.md": "c33a167ad2d1d00c5864d1951a94779c872f5b2b74100d3f48a7965eb7563afc"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

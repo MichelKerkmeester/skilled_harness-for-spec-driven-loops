@@ -19,7 +19,7 @@ use bots_tui::model::{
 use bots_tui::screens;
 use bots_tui::state::{
     ChatMode, ChatSending, Command, Effect, FailKind, Help, Msg, Overlay, Palette, Payload, Phase,
-    Read, ReadError, Remote, Size, Source, State, StatusLine, Verb,
+    Read, ReadError, Remote, Scope, Size, Source, State, StatusLine, Verb,
 };
 use bots_tui::style::Theme;
 use bots_tui::update::reads::on_fetched;
@@ -203,7 +203,7 @@ fn inbox_with_item() -> State {
 const SHELL_80X24: [(usize, &str); 4] = [
     (
         0,
-        " bots                                                               read 0s ago",
+        " BOTS                                                        Updated 0s ago",
     ),
     // The ruled frame lays one full-width rule under the tab strip and one over the footer.
     (
@@ -216,16 +216,16 @@ const SHELL_80X24: [(usize, &str); 4] = [
     ),
     (
         23,
-        " Enter type  Tab bots  ↑↓ scroll  / commands  ? help  t title  Ctrl+D exit",
+        " WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help",
     ),
 ];
 
-/// The shell bands at 120x40, the same rows at the taller size, where the bar's gap widens and the
-/// compact column of bots stands at the body's left.
+/// The shell bands at 120x40, the same rows at the taller size, where the compact column of bots
+/// stands at the body's left.
 const SHELL_120X40: [(usize, &str); 4] = [
     (
         0,
-        " bots                                                                                                       read 0s ago",
+        " BOTS                                                                                                Updated 0s ago",
     ),
     // The ruled frame lays one full-width rule under the tab strip and one over the footer, and
     // the compact column's thin rule stands between them.
@@ -233,7 +233,7 @@ const SHELL_120X40: [(usize, &str); 4] = [
     (38, "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────"),
     (
         39,
-        " Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit",
+        " WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help",
     ),
 ];
 
@@ -393,9 +393,8 @@ fn shell_snapshot_120x40() {
     }
 }
 
-/// The status bar follows the zone that holds the keys: the panel names `Enter open` and `Tab
-/// page`, the page names `Tab bots`, and neither names a tab key, while help and the exit key
-/// stand on both.
+/// The status bar follows the zone that holds the keys: the panel names `Enter Open` and
+/// `Up/Down Move`, the page names `Tab bots`, and neither names a tab key.
 #[test]
 fn footer_names_alt_1_4_brackets_help_ctrl_d() {
     for zone in [bots_tui::state::Zone::Panel, bots_tui::state::Zone::Pane] {
@@ -405,17 +404,19 @@ fn footer_names_alt_1_4_brackets_help_ctrl_d() {
         let drawn = draw(&state, 120, 40);
         let footer = drawn[39].clone();
         let named: &[&str] = match zone {
-            bots_tui::state::Zone::Panel => &["Enter open", "Tab page"],
-            _ => &["Tab bots"],
+            bots_tui::state::Zone::Panel => &[
+                "Enter Open",
+                "Up/Down Move",
+                "? Help",
+                "Alt+N Next question",
+            ],
+            _ => &["Tab bots", "Ctrl+W close", "/ commands"],
         };
-        for label in named.iter().chain(&["? help", "Ctrl+D exit"]) {
+        for label in named {
             assert!(
                 footer.contains(label),
                 "{zone:?} does not draw {label:?}:\n{footer}"
             );
-        }
-        if zone == bots_tui::state::Zone::Pane {
-            assert!(footer.contains("Ctrl+W close"), "{footer}");
         }
         for gone in ["Alt+1..4", "[ ]"] {
             assert!(!footer.contains(gone), "{zone:?} draws {gone:?}:\n{footer}");
@@ -429,9 +430,9 @@ fn footer_names_alt_1_4_brackets_help_ctrl_d() {
 #[test]
 fn the_panel_footer_names_only_the_enter_that_runs() {
     for (cols, rows, label, gone, action) in [
-        (59u16, 24u16, "Enter expand", "Enter open", "expand"),
-        (60, 24, "Enter open", "Enter expand", "open"),
-        (120, 40, "Enter open", "Enter expand", "open"),
+        (59u16, 24u16, "Enter expand", "Enter Open", "expand"),
+        (60, 24, "Enter Open", "Enter expand", "open"),
+        (120, 40, "Enter Open", "Enter expand", "open"),
     ] {
         let mut state = shell(cols, rows);
         state.chat_view.bot = Some(BotId("hello".to_string()));
@@ -567,6 +568,37 @@ fn ui_02_help_scrolls_when_it_does_not_fit() {
     );
 }
 
+#[test]
+fn footer_modes_at_one_hundred_columns() {
+    let mut write = shell(100, 40);
+    write.chat_view.bot = Some(BotId("archive".into()));
+    write.chat_view.mode = ChatMode::Typing;
+    let mut bots = shell(100, 40);
+    bots.zone = bots_tui::state::Zone::Panel;
+    let mut review = waiting_desk();
+    review.size.cols = 100;
+    press(&mut review, Key::Alt('n'));
+    press(&mut review, Key::Alt('n'));
+    press(&mut review, Key::Char('y'));
+    let mut run = shell(100, 40);
+    run.chat_view.bot = Some(BotId("hello".into()));
+    run.health = Some(bots_tui::state::Health {
+        run: Some(Default::default()),
+        ..Default::default()
+    });
+    for (state, mode, first) in [
+        (write, "WRITE", "Enter Send to archive"),
+        (bots, "BOTS", "Up/Down Move"),
+        (review, "REVIEW", "Enter Send approval once"),
+        (run, "RUN", "a Draft a question about this run"),
+    ] {
+        let frame = draw(&state, 100, 40);
+        let line = frame[39].trim();
+        assert!(line.starts_with(&format!("{mode}    {first}")), "{line}");
+        assert!(line.split("    ").skip(1).count() <= 5, "{line}");
+    }
+}
+
 /// The chat tab draws its own status bar at rest, typing and with a send out, one key per action
 /// inside the footer width.
 #[test]
@@ -575,17 +607,17 @@ fn chat_footer_draws_the_three_lines() {
         (
             ChatMode::Main,
             None,
-            " Enter type  Tab bots  \u{2191}\u{2193} scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit",
+            " WRITE    Enter type    Tab bots    \u{2191}\u{2193} scroll    Ctrl+W close    / commands",
         ),
         (
             ChatMode::Typing,
             None,
-            " Enter send  Ctrl+J new line  Esc leave  ? every key  Tab bots  Ctrl+D exit",
+            " WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots",
         ),
         (
             ChatMode::Typing,
             Some("hi"),
-            " Enter queue  Ctrl+J new line  Esc stop  ? every key  Tab bots  Ctrl+D exit",
+            " WRITE    Enter Queue    Ctrl+J New line    Esc Stop    Tab Bots",
         ),
     ];
     for (mode, sending, bar) in cases {
@@ -608,66 +640,121 @@ fn chat_footer_draws_the_three_lines() {
     }
 }
 
-/// The status bar draws each key in the secondary grey and the words after it in the fainter one,
-/// as the Orca agent app's footer hints read, both in the plain weight, so every label reads the
-/// same way and no label comes out heavier or brighter than its neighbour.
+/// The status bar opens on its mode chip and leads with the mode's first key in bold primary
+/// ink, while every other key and every label stays in the one secondary ink, so the eye meets
+/// the key that acts first and no label reads heavier than its neighbour.
 #[test]
-fn vr_05_footer_keeps_every_label_in_one_muted_weight() {
+fn vr_05_footer_leads_with_its_chip_and_bold_first_key() {
     let mut state = State { ..shell(80, 24) };
     state.chat_view.bot = Some(BotId("hello".to_string()));
     state.chat_view.mode = ChatMode::Typing;
 
     let look = Theme::new(&Options::default()).look();
-    let key = look.role(|roles| roles.footer_key);
-    let words = look.role(|roles| roles.footer);
-    // The secondary grey is the one quiet ink the sheet keeps for dim text, and the fainter one is
-    // the ink a row's own meta draws in.
+    let banded = look.banded(|roles| roles.footer_mode);
+    let chip = if banded {
+        look.role(|roles| roles.footer_mode)
+    } else {
+        look.role(|roles| roles.footer_mode_flat)
+    };
+    let primary = look.role(|roles| roles.footer_key_primary);
+    let secondary = look.role(|roles| roles.footer_key_secondary);
+    // The primary ink is the page's own text and the secondary ink its one quiet grey.
     let colors = Theme::new(&Options::default()).colors();
-    assert_eq!(key.fg, Some(colors.dim), "the key's ink");
-    assert_eq!(
-        words.fg,
-        look.role(|roles| roles.row_meta).fg,
-        "the words' ink"
+    assert_eq!(primary.fg, Some(colors.text), "the first key's ink");
+    assert_eq!(secondary.fg, Some(colors.dim), "the label ink");
+    assert!(primary.add_modifier.contains(Modifier::BOLD), "{primary:?}");
+    assert!(
+        !secondary.add_modifier.contains(Modifier::BOLD),
+        "{secondary:?}"
     );
-    assert!(!key.add_modifier.contains(Modifier::BOLD), "{key:?}");
-    assert!(!words.add_modifier.contains(Modifier::BOLD), "{words:?}");
 
     let buffer = drawn_buffer(&state, 80, 24);
     let row: String = (0..80).map(|x| buffer[(x, 23)].symbol()).collect();
     let line = bots_tui::components::footer_keys::bar_line(&state, 78);
     assert_eq!(row.trim_end(), format!(" {line}"), "the status bar");
-    for label in ["Enter send", "Esc leave", "Ctrl+D exit"] {
+
+    // One cell's ink and weights against the role it should draw in.
+    let check = |x: u16, want: ratatui::style::Style, part: &str| {
+        let cell = &buffer[(x, 23)];
+        if cell.symbol().trim().is_empty() {
+            return;
+        }
+        assert_eq!(cell.fg, want.fg.unwrap_or_default(), "{part} at {x}");
+        assert_eq!(cell.bg, want.bg.unwrap_or_default(), "{part} at {x}");
+        assert_eq!(
+            cell.modifier.contains(Modifier::BOLD),
+            want.add_modifier.contains(Modifier::BOLD),
+            "{part} at {x} carries another weight"
+        );
+        assert_eq!(
+            cell.modifier.contains(Modifier::REVERSED),
+            want.add_modifier.contains(Modifier::REVERSED),
+            "{part} at {x} carries another weight"
+        );
+    };
+
+    // The chip stands on its band where the look draws one, and in reverse video where it cannot.
+    let mode = line.split("    ").next().expect("the chip word");
+    let chip_width = u16::try_from(mode.chars().count() + 2).expect("a width");
+    for x in 0..chip_width {
+        check(x, chip, "chip");
+    }
+    for (index, label) in [
+        "Enter Send to hello",
+        "Ctrl+J New line",
+        "Esc Leave",
+        "Tab Bots",
+    ]
+    .iter()
+    .enumerate()
+    {
         let at = row
             .find(label)
             .unwrap_or_else(|| panic!("no {label:?}: {row}"));
         let at = u16::try_from(row[..at].chars().count()).expect("a column");
         let split = u16::try_from(label.find(' ').expect("a key and its words")).expect("a width");
         for x in at..at + u16::try_from(label.len()).expect("a width") {
-            let cell = &buffer[(x, 23)];
-            if cell.symbol().trim().is_empty() {
-                continue;
-            }
-            let (want, part) = match x < at + split {
-                true => (key, "key"),
-                false => (words, "words"),
+            let (want, part) = match (index == 0, x < at + split) {
+                (true, true) => (primary, "first key"),
+                _ => (secondary, "label"),
             };
-            assert_eq!(
-                cell.fg,
-                want.fg.unwrap_or_default(),
-                "{label} {part} at {x}"
-            );
-            assert_eq!(
-                cell.modifier.contains(Modifier::BOLD),
-                want.add_modifier.contains(Modifier::BOLD),
-                "{label} {part} at {x} carries another weight"
-            );
+            check(x, want, &format!("{label} {part}"));
         }
     }
+
+    // At truecolor the chip stands on the operator's band, and the review chip on the question
+    // band; where no band can draw the chip takes reverse video instead.
+    let rgb = Theme::new(&Options {
+        tier: bots_tui::style::look::Tier::Rgb,
+        ..Options::default()
+    })
+    .look();
+    assert!(
+        rgb.banded(|roles| roles.footer_mode),
+        "the chip bands at truecolor"
+    );
+    assert_eq!(
+        rgb.role(|roles| roles.footer_mode).bg,
+        Some(ratatui::style::Color::Rgb(0x37, 0x37, 0x37)),
+        "the chip's band"
+    );
+    assert_eq!(
+        rgb.role(|roles| roles.footer_mode_review).bg,
+        Some(ratatui::style::Color::Rgb(0x3a, 0x2a, 0x24)),
+        "the review chip's band"
+    );
+    assert!(
+        look.role(|roles| roles.footer_mode_flat)
+            .add_modifier
+            .contains(Modifier::REVERSED),
+        "the flat chip reverses where no band draws"
+    );
 }
 
-/// The exit key survives a narrow footer, and the labels that fit are drawn whole in the line's order.
+/// A narrow footer drops keys from the right, whole keys only, and never the chip; the labels
+/// that fit are drawn whole in the line's order.
 #[test]
-fn ui_24_ctrl_d_exit_survives_a_narrow_footer() {
+fn ui_24_a_narrow_footer_drops_keys_from_the_right_whole() {
     let mut state = State { ..shell(80, 24) };
     state.chat_view.bot = Some(BotId("hello".to_string()));
     assert_eq!(state.chat_view.mode, ChatMode::Main);
@@ -680,9 +767,10 @@ fn ui_24_ctrl_d_exit_survives_a_narrow_footer() {
     );
 
     let drawn = draw(&state, 30, 24);
-    assert!(
-        drawn[23].contains("Ctrl+D exit"),
-        "the 30x24 footer line two is {:?}",
+    assert_eq!(
+        drawn[23].trim_end(),
+        " WRITE    Enter type",
+        "the 30x24 footer is {:?}",
         drawn[23]
     );
 }
@@ -734,7 +822,7 @@ fn too_small_draws_resize_line_only() {
 fn empty_inbox_footer_omits_list_keys() {
     let state = State { ..shell(80, 24) };
     let drawn = draw(&state, 80, 24);
-    assert!(!drawn[23].contains("Enter open"), "{}", drawn[23]);
+    assert!(!drawn[23].contains("Enter Open"), "{}", drawn[23]);
     assert!(!drawn[23].contains("↑↓ select"), "{}", drawn[23]);
     assert!(!drawn[23].contains("Alt+1..4"), "{}", drawn[23]);
     assert!(drawn[23].contains("Tab bots"), "{}", drawn[23]);
@@ -750,7 +838,7 @@ fn header_draws_bot_count() {
     let drawn = draw(&state, 80, 24);
     assert_eq!(
         drawn[0],
-        " bots                                                               read 0s ago"
+        " BOTS                                                        Updated 0s ago"
     );
 }
 
@@ -762,7 +850,7 @@ fn header_draws_stale_age() {
     state.status.rows.stale = true;
     state.now = at("2026-11-25T21:15:52.000Z");
     let drawn = draw(&state, 80, 24);
-    assert!(drawn[0].starts_with(" bots  "), "{}", drawn[0]);
+    assert!(drawn[0].starts_with(" BOTS  "), "{}", drawn[0]);
     assert!(drawn[0].ends_with("stale 2m"), "{}", drawn[0]);
     assert!(!drawn[0].contains("3 bots"), "{}", drawn[0]);
 }
@@ -799,7 +887,7 @@ fn io_13_header_flags_each_down_listener() {
     ];
     // The listener flag is the widest one, so a wide bar holds it beside the brand.
     let drawn = draw(&state, 120, 24);
-    assert!(drawn[0].starts_with(" bots  "), "{}", drawn[0]);
+    assert!(drawn[0].starts_with(" BOTS  "), "{}", drawn[0]);
     assert!(
         drawn[0].ends_with("listener down: signal, slack, telegram"),
         "{}",
@@ -817,9 +905,9 @@ fn io_13_header_flags_each_down_listener() {
         listener.state = "up".to_string();
     }
     let drawn = draw(&state, 120, 24);
-    assert!(drawn[0].ends_with("read 0s ago"), "{}", drawn[0]);
+    assert!(drawn[0].ends_with("Updated 0s ago"), "{}", drawn[0]);
     assert!(!drawn[0].contains("listener down"), "{}", drawn[0]);
-    assert!(drawn[0].starts_with(" bots  "), "{}", drawn[0]);
+    assert!(drawn[0].starts_with(" BOTS  "), "{}", drawn[0]);
 
     state.status.rows.listeners = vec![ListenerRow {
         identity: "skilled-scratch/hello".to_string(),
@@ -867,11 +955,11 @@ fn header_keeps_the_count_on_error() {
         4,
         "the failed read keeps the rows of the last good one"
     );
-    assert!(drawn[0].starts_with(" bots  "), "{}", drawn[0]);
+    assert!(drawn[0].starts_with(" BOTS  "), "{}", drawn[0]);
     assert!(drawn[0].ends_with("status failed"), "{}", drawn[0]);
     assert!(!drawn[0].contains("3 bots"), "{}", drawn[0]);
     assert!(
-        drawn[23].ends_with("\u{2717} bots: index locked"),
+        drawn[23].ends_with("\u{d7} bots: index locked"),
         "{}",
         drawn[23]
     );
@@ -887,7 +975,7 @@ fn status_row_draws_first_stderr_line() {
     });
     let drawn = draw(&state, 80, 24);
     assert!(
-        drawn[23].ends_with("\u{2717} bots: index locked"),
+        drawn[23].ends_with("\u{d7} bots: index locked"),
         "{}",
         drawn[23]
     );
@@ -898,8 +986,8 @@ fn status_row_draws_first_stderr_line() {
 #[test]
 fn status_row_is_blank_without_error() {
     let drawn = draw(&shell(80, 24), 80, 24);
-    assert!(drawn[23].ends_with("Ctrl+D exit"), "{}", drawn[23]);
-    assert!(!drawn[23].contains('\u{2717}'), "{}", drawn[23]);
+    assert!(drawn[23].ends_with("? help"), "{}", drawn[23]);
+    assert!(!drawn[23].contains('\u{d7}'), "{}", drawn[23]);
 }
 
 /// The status row replaces control characters so a payload cannot move the cursor.
@@ -912,7 +1000,7 @@ fn status_row_strips_control_characters() {
     });
     let drawn = draw(&state, 80, 24);
     assert!(
-        drawn[23].ends_with("\u{2717} bots: bad?[2Jvalue"),
+        drawn[23].ends_with("\u{d7} bots: bad?[2Jvalue"),
         "{}",
         drawn[23]
     );
@@ -957,7 +1045,7 @@ fn ui_29_the_status_row_names_the_working_count_and_the_read_age() {
     let theme = Theme::new(&Options::default());
 
     let drawn = draw(&state, 80, 24);
-    assert!(drawn[0].ends_with("read 28s ago"), "{}", drawn[0]);
+    assert!(drawn[0].ends_with("Updated 28s ago"), "{}", drawn[0]);
     assert!(!drawn[23].contains("working"), "{}", drawn[23]);
 
     state.last_error = Some(StatusLine {
@@ -967,12 +1055,12 @@ fn ui_29_the_status_row_names_the_working_count_and_the_read_age() {
     let buffer = drawn_buffer(&state, 80, 24);
     let row: String = (0..80).map(|x| buffer[(x, 23)].symbol()).collect();
     assert!(
-        row.trim_end().ends_with("\u{2717} bots: activity failed"),
+        row.trim_end().ends_with("\u{d7} bots: activity failed"),
         "{row}"
     );
     let mark = row
         .chars()
-        .position(|c| c == '\u{2717}')
+        .position(|c| c == '\u{d7}')
         .and_then(|at| u16::try_from(at).ok())
         .expect("the failure mark is drawn");
     assert_eq!(buffer[(mark, 23)].fg, theme.colors().error);
@@ -984,7 +1072,7 @@ fn ui_29_the_status_row_names_the_working_count_and_the_read_age() {
     state.chat.last_ok_at = None;
     let drawn = draw(&state, 80, 24);
     assert!(!drawn[0].contains("read "), "{}", drawn[0]);
-    assert!(!drawn[23].contains('\u{2717}'), "{}", drawn[23]);
+    assert!(!drawn[23].contains('\u{d7}'), "{}", drawn[23]);
 }
 
 /// The menu lists each command once with its own line, and every entry is drawn in the panel.
@@ -1103,16 +1191,12 @@ fn palette_filters_as_the_operator_types() {
     let panel = drawn[first..=22].join("\n");
     assert!(panel.contains("bots pause -- digest"), "{panel}");
     assert!(!panel.contains("bots run -- digest"), "{panel}");
-    for label in [
-        "↑↓ select",
-        "type to filter",
-        "Bksp delete",
-        "Enter select",
-        "Esc close",
-        "Ctrl+D exit",
-    ] {
+    for label in ["↑↓ select", "type to filter", "Bksp delete", "Enter select"] {
         assert!(drawn[23].contains(label), "{label}: {}", drawn[23]);
     }
+    // The cap of five keys lets the close key stand once the row is wide enough for it.
+    let wide = bots_tui::components::footer_keys::bar_line(&state, 200);
+    assert!(wide.contains("Esc close"), "{wide}");
 
     press(&mut state, Key::Char(']'));
     let palette = state.palette.as_ref().expect("the palette is open");
@@ -2752,8 +2836,8 @@ fn tx_26_a_click_on_a_footer_hint_runs_its_key() {
     }
 }
 
-/// While a message is typed the footer is one line of four keys, and `?` opens help on an empty
-/// draft and is a letter once the draft holds text.
+/// While a message is typed the footer is one line of keys under the mode chip, and `?` opens
+/// help on an empty draft and is a letter once the draft holds text.
 #[test]
 fn tx_26_the_typing_footer_is_one_line_and_question_mark_opens_help_on_an_empty_draft() {
     for cols in [80u16, 140] {
@@ -2762,7 +2846,12 @@ fn tx_26_the_typing_footer_is_one_line_and_question_mark_opens_help_on_an_empty_
         state.chat.last_ok_at = Some(state.now);
         press(&mut state, Key::Enter);
         let frame = draw(&state, cols, 24);
-        for label in ["Enter send", "Ctrl+J new line", "Esc leave", "? every key"] {
+        for label in [
+            "Enter Send to hello",
+            "Ctrl+J New line",
+            "Esc Leave",
+            "Tab Bots",
+        ] {
             assert!(
                 frame[23].contains(label),
                 "{cols} {label}:\n{}",
@@ -3031,13 +3120,12 @@ fn tx_26_the_welcome_block_draws_each_form() {
         let text = frame.join("\n");
         assert!(text.contains("Message hello"), "{cols}x{rows}:\n{text}");
         if tall {
-            for words in [
-                "hello · 1 bot ready",
-                "No run yet",
-                "send to hello",
-                "every key",
-            ] {
+            for words in ["hello · 1 bot ready", "No run yet"] {
                 assert!(text.contains(words), "{cols}x{rows} {words}:\n{text}");
+            }
+            // The ready block draws no key lines: the footer already lists the keys.
+            for words in ["send to hello", "type + Enter", "bots panel"] {
+                assert!(!text.contains(words), "{cols}x{rows} {words}:\n{text}");
             }
             // The block is centred: its heading stands clear of the pane's left edge.
             let (column, row) = cell_of(&frame, 2, "hello · 1 bot ready");
@@ -3075,7 +3163,7 @@ fn tx_26_the_welcome_block_draws_each_form() {
         refused.chat.error = Some("bots-ui: index locked".to_string());
         let text = draw(&refused, cols, rows).join("\n");
         if tall {
-            assert!(text.contains("The last read failed."), "{cols}:\n{text}");
+            assert!(text.contains("Could not load hello"), "{cols}:\n{text}");
             assert!(
                 !text.contains("send to hello"),
                 "{cols}: a refused read offers a send"
@@ -3112,11 +3200,15 @@ fn tx_26_the_welcome_block_draws_each_form() {
 }
 
 /// A click on a welcome key line runs its key: `Tab` gives the bots panel the keys, `?` opens help
-/// and the command line opens the menu, and a gap between the lines runs nothing.
+/// and the command line opens the menu, and a gap between the lines runs nothing. The lines stand
+/// on the form that keeps them, a page with no bot chosen: a chosen bot's block shows its last
+/// run instead of the keys.
 #[test]
 fn tx_26_a_click_on_a_welcome_key_line_runs_its_key() {
     for cols in [80u16, 100, 120, 140] {
-        let state = welcome_state(cols, 24);
+        let mut state = welcome_state(cols, 24);
+        state.chat_view.bot = None;
+        state.chat_view.mode = ChatMode::Main;
         let frame = draw(&state, cols, 24);
         assert!(frame.iter().any(|row| row.contains("any bot, row, button")));
 
@@ -3148,7 +3240,7 @@ fn tx_26_a_click_on_a_welcome_key_line_runs_its_key() {
         assert!(menu.palette.is_some(), "{cols}: commands opened nothing");
 
         let mut gap = state.clone();
-        let (column, keys_row) = cell_of(&frame, 2, "type + Enter");
+        let (column, keys_row) = cell_of(&frame, 2, "bots panel");
         click(&mut gap, column, keys_row - 1);
         assert_eq!(gap.zone, state.zone, "{cols}: a gap moved the keys");
         assert!(
@@ -3637,8 +3729,8 @@ fn health_the_arrows_and_page_keys_scroll_a_long_page() {
     assert!(scroll(&state) < last);
 }
 
-/// A desk on the Chat tab with three bots, two of them waiting on a question, `beta`'s asked last,
-/// so the column's attention order is beta, gamma, then the rest.
+/// A desk on the Chat tab with three bots, two of them waiting on a question, `gamma`'s asked
+/// first, so the column's attention order is gamma, beta, then the rest.
 fn waiting_desk() -> State {
     let mut state = State { ..shell(120, 40) };
     let bot = |id: &str| StatusRow {
@@ -3670,9 +3762,33 @@ fn waiting_desk() -> State {
     state
 }
 
-/// Alt+N selects the next bot that needs you in the column's rank order, shows its page and puts
-/// the cursor on its question's card, whose status names what the first Enter arms; a second
-/// press walks on to the next waiting bot.
+#[test]
+fn open_question_has_one_selection_mark_in_each_pane() {
+    let mut state = waiting_desk();
+    press(&mut state, Key::Alt('n'));
+    press(&mut state, Key::Down);
+    assert!(state.overlay_view.on_card);
+    let frame = drawn_buffer(&state, 120, 40);
+    let split = bots_tui::layout::frame::state_split(&state);
+    let marks = |area: ratatui::layout::Rect| {
+        area.positions()
+            .filter(|pos| frame[*pos].symbol() == "❯")
+            .count()
+    };
+    // The panel's selection mark stands in its list rect, one column left of the pane frame.
+    assert_eq!(
+        marks(bots_tui::screens::bot_panel::list_rect(
+            split.sidebar.expect("bots panel"),
+            state.title_row()
+        )),
+        1
+    );
+    assert_eq!(marks(split.main), 1);
+}
+
+/// Alt+N selects the next bot that needs you in the column's rank order, shows its page and opens
+/// its question's card, whose cursor marks the reply an arrow selects. A second press
+/// walks on to the next waiting bot.
 #[test]
 fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
     let mut state = waiting_desk();
@@ -3680,7 +3796,7 @@ fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
         .into_iter()
         .map(|row| row.bot_id.as_str())
         .collect();
-    assert_eq!(order, ["beta", "gamma", "alpha"]);
+    assert_eq!(order, ["gamma", "beta", "alpha"]);
 
     let effects = press(&mut state, Key::Alt('n'));
     assert!(
@@ -3690,25 +3806,35 @@ fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
         "{effects:?}"
     );
     assert_eq!(state.zone, bots_tui::state::Zone::Pane);
-    assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
+    assert_eq!(state.chat_view.bot, Some(BotId("gamma".to_string())));
     assert!(state.overlay_view.on_card);
     assert_eq!(state.overlay_view.armed, None);
+    // An arrow rests the cursor on the first row, so its mark names what Enter would arm.
+    press(&mut state, Key::Down);
     let drawn = draw(&state, 120, 40).join("\n");
-    assert!(drawn.contains("Question i2?"), "{drawn}");
-    assert!(drawn.contains("Enter arms Approve once"), "{drawn}");
+    assert!(drawn.contains("Question i1?"), "{drawn}");
+    assert!(drawn.contains("❯ 1  email"), "{drawn}");
+    assert!(drawn.contains("1-4 picks a reply"), "{drawn}");
 
     press(&mut state, Key::Alt('n'));
-    assert_eq!(state.chat_view.bot, Some(BotId("gamma".to_string())));
+    assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
+    press(&mut state, Key::Down);
     let drawn = draw(&state, 120, 40).join("\n");
-    assert!(drawn.contains("1-4 picks a reply"), "{drawn}");
+    assert!(drawn.contains("Question i2?"), "{drawn}");
+    assert!(drawn.contains("❯ 1  Approve once"), "{drawn}");
 }
 
-/// On the card Enter arms and the footer then offers the send, Esc takes the arming back and the
-/// card stays open, and a second Esc leaves the card; the docked panel's Enter pick never binds.
+/// On the card an arrow rests the cursor on a row, Enter arms it and the footer then offers the
+/// send, Esc takes the arming back and the card stays open, and a second Esc leaves the card; the
+/// docked panel's Enter pick never binds.
 #[test]
 fn card_keys_arm_send_and_disarm() {
     let mut state = waiting_desk();
+    // The walk goes longest-waiting first, so the key reaches beta's card on the second press.
     press(&mut state, Key::Alt('n'));
+    press(&mut state, Key::Alt('n'));
+    // An arrow rests the cursor on the first row, so the Enter that follows has a row to arm.
+    press(&mut state, Key::Down);
     let stack = bots_tui::state::context_stack(&state);
     let resolve = |state: &State, key: Key| {
         keys::resolve(
@@ -3729,7 +3855,7 @@ fn card_keys_arm_send_and_disarm() {
     assert_eq!(resolve(&state, Key::Enter), Some(Action::SendArmed));
     assert_eq!(resolve(&state, Key::Esc), Some(Action::Disarm));
     let footer = &draw(&state, 120, 40)[39];
-    assert!(footer.contains("Enter send armed"), "{footer}");
+    assert!(footer.contains("Enter Send approval once"), "{footer}");
     assert!(!footer.contains("Enter pick"), "{footer}");
 
     press(&mut state, Key::Esc);
@@ -3741,6 +3867,111 @@ fn card_keys_arm_send_and_disarm() {
     assert_eq!(state.overlay_view.armed, None);
     press(&mut state, Key::Esc);
     assert!(state.overlay.is_none(), "the second Esc leaves the card");
+}
+
+/// `y` on the card picks the approve reply into review and writes nothing; only the Enter that
+/// follows sends it, and it sends that one answer.
+#[test]
+fn card_y_reviews_and_enter_sends_once() {
+    let mut state = waiting_desk();
+    press(&mut state, Key::Alt('n'));
+    press(&mut state, Key::Alt('n'));
+    let effects = press(&mut state, Key::Char('y'));
+    assert!(
+        !effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::Answer { .. })),
+        "{effects:?}"
+    );
+    assert_eq!(state.overlay_view.armed, Some(ItemId("i2".to_string())));
+    let effects = press(&mut state, Key::Enter);
+    assert_eq!(
+        effects,
+        vec![Effect::Answer {
+            id: ItemId("i2".to_string()),
+            text: "approve".to_string(),
+            scope: Scope::Once,
+        }]
+    );
+}
+
+/// `n` on the card picks the deny reply into review and writes nothing; the Enter that follows
+/// sends the deny.
+#[test]
+fn card_n_reviews_and_enter_sends_deny() {
+    let mut state = waiting_desk();
+    press(&mut state, Key::Alt('n'));
+    press(&mut state, Key::Alt('n'));
+    let effects = press(&mut state, Key::Char('n'));
+    assert!(
+        !effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::Answer { .. })),
+        "{effects:?}"
+    );
+    assert_eq!(state.overlay_view.armed, Some(ItemId("i2".to_string())));
+    let effects = press(&mut state, Key::Enter);
+    assert_eq!(
+        effects,
+        vec![Effect::Answer {
+            id: ItemId("i2".to_string()),
+            text: "deny".to_string(),
+            scope: Scope::Deny,
+        }]
+    );
+}
+
+/// Esc in review takes the pick back: no press wrote an answer and nothing stays armed.
+#[test]
+fn card_esc_in_review_sends_nothing() {
+    let mut state = waiting_desk();
+    press(&mut state, Key::Alt('n'));
+    let mut written = 0;
+    for key in [Key::Char('y'), Key::Esc] {
+        let effects = press(&mut state, key);
+        written += effects
+            .iter()
+            .filter(|effect| matches!(effect, Effect::Answer { .. }))
+            .count();
+    }
+    assert_eq!(written, 0);
+    assert_eq!(state.overlay_view.armed, None);
+}
+
+/// A second Enter while the reviewed answer is sending writes nothing: the three presses send
+/// exactly one answer.
+#[test]
+fn card_second_enter_while_sending_is_ignored() {
+    let mut state = waiting_desk();
+    press(&mut state, Key::Alt('n'));
+    press(&mut state, Key::Alt('n'));
+    let mut written = 0;
+    for key in [Key::Char('y'), Key::Enter, Key::Enter] {
+        let effects = press(&mut state, key);
+        written += effects
+            .iter()
+            .filter(|effect| matches!(effect, Effect::Answer { .. }))
+            .count();
+    }
+    assert_eq!(written, 1);
+}
+
+/// A fresh card rests its cursor on no row, so Enter arms nothing: neither of two presses writes
+/// an answer and nothing stays armed, so a stray double press approves nothing.
+#[test]
+fn a_fresh_card_ignores_two_enters() {
+    let mut state = waiting_desk();
+    press(&mut state, Key::Alt('n'));
+    for _ in 0..2 {
+        let effects = press(&mut state, Key::Enter);
+        assert!(
+            !effects
+                .iter()
+                .any(|effect| matches!(effect, Effect::Answer { .. })),
+            "{effects:?}"
+        );
+        assert_eq!(state.overlay_view.armed, None);
+    }
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -4667,9 +4898,9 @@ fn tabs_ctrl_arrows_switch_while_typing() {
     assert_eq!(shown(&state).as_deref(), Some("nightly-report"));
 }
 
-/// The footer names the tab keys only where they run: both with two tabs at rest, both with two
-/// tabs while typing, no switch key with one tab, and no close key while the message box is
-/// typing. The help panel lists the tab keys and Alt+B/F word motion, never a Ctrl word move.
+/// The footer names the tab keys only where they run: both with two tabs at rest, while typing
+/// the mode's own five keys take the row and the tab keys yield to them, and no switch key with
+/// one tab. The help panel lists the tab keys and Alt+B/F word motion, never a Ctrl word move.
 #[test]
 fn tabs_footer_names_only_the_keys_that_run() {
     let mut state = tabs_state(120, 32);
@@ -4679,7 +4910,7 @@ fn tabs_footer_names_only_the_keys_that_run() {
     press(&mut state, Key::Enter);
     let typing = draw(&state, 120, 32)[31].clone();
     assert!(!typing.contains("Ctrl+W close"), "{typing}");
-    assert!(typing.contains("Ctrl+\u{2190}\u{2192} tabs"), "{typing}");
+    assert!(!typing.contains("Ctrl+\u{2190}\u{2192} tabs"), "{typing}");
     press(&mut state, Key::Char('?'));
     let shown_help = draw(&state, 120, 32).join("\n");
     assert!(

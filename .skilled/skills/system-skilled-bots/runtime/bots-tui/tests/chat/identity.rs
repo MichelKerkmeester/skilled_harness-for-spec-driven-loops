@@ -226,15 +226,19 @@ fn id_the_finished_run_notice_names_the_bot_by_its_alias() {
     assert!(line.contains("helper done"), "{line}");
 }
 
-/// A reply's facts line and the chat pane's title name the replying bot by its alias.
+/// The chat pane's title and a reply's head row name the replying bot by its alias.
 #[test]
 fn id_the_chat_title_and_a_reply_name_the_bot_by_its_alias() {
     let state = helper_state(80, 24);
     let drawn = draw_frame(&state, 80, 24);
     let joined = drawn.join("\n");
-    assert!(joined.contains("helper \u{b7} "), "{joined}");
+    assert!(joined.contains("? helper \u{d7}"), "{joined}");
+    let reply = drawn
+        .iter()
+        .position(|row| row.contains("Three merges: the lint fix"))
+        .expect("the reply text draws");
     assert!(
-        drawn.iter().any(|row| row.contains("  helper \u{b7}")),
+        drawn[reply - 1].trim_end().ends_with("  helper"),
         "{joined}"
     );
 }
@@ -704,9 +708,17 @@ fn id_a_reply_from_an_addressed_bot_names_its_alias() {
         }),
     );
     state.size = Size { cols: 80, rows: 24 };
-    let drawn = draw_frame(&state, 80, 24).join("\n");
-    assert!(drawn.contains("  dee \u{b7}"), "{drawn}");
-    assert!(drawn.contains("\u{2192} dee"), "{drawn}");
+    let drawn = draw_frame(&state, 80, 24);
+    let joined = drawn.join("\n");
+    let reply = drawn
+        .iter()
+        .position(|row| row.contains("pong"))
+        .expect("the reply text draws");
+    assert!(drawn[reply - 1].trim_end().ends_with("  dee"), "{joined}");
+    assert!(
+        !drawn.iter().any(|row| row.trim_end().ends_with("  digest")),
+        "{joined}"
+    );
 }
 
 /// The pinned card names the asking bot by its alias.
@@ -783,8 +795,8 @@ fn id_a_list_read_for_a_title_fails_quietly_and_once() {
     );
 }
 
-/// The welcome block of an empty conversation names its bot by its alias, in the heading and on
-/// the line that says where a message goes.
+/// The welcome block of an empty conversation names its bot by its alias in the heading, the one
+/// line that names the bot now that the block draws no send line.
 #[test]
 fn id_the_welcome_block_names_the_alias() {
     let mut state = support::base(100, 30);
@@ -796,7 +808,6 @@ fn id_the_welcome_block_names_the_alias() {
     state.inbox.rows.clear();
     land_chat(&mut state, "chat-empty.json");
     let drawn = draw_frame(&state, 100, 30).join("\n");
-    assert!(drawn.contains("send to helper"), "{drawn}");
     assert!(drawn.contains("helper \u{b7} "), "{drawn}");
     assert!(!drawn.contains("send to hello"), "{drawn}");
 }

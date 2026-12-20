@@ -36,7 +36,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Build the 28 TX rows of 016.006, then 008 captures screens, 009 redesigns the look, 010 restructures the code, 011 builds a desktop-grade look and 012 moves the crate into the skill.
+**Objective:** Build the 28 TX rows of 016.006, then the follow-up children 008 to 013.
 
 ### Decisions
 
@@ -45,13 +45,13 @@ Frozen choices. Changing one is an amendment.
 | ID | Decision |
 |----|----------|
 | D1 | All 28 `TX-` rows 016.006 passed, one child per surface. |
-| D2 | 020 waits for 016 with 006 and every 018 unit merged, except 008's before set. |
-| D3 | Key-changing rows wait for 001's approved key map. A struck row is dropped by amending this goal. |
-| D4 | One crate unit at a time: 019.003 (or escape clause), 020.010 cut 1, 020.009, 020.002 to 020.007, 020.010 cut 2, 020.011, 020.012. |
-| D5 | DeepSeek Flash max workers, at most 8 at once, one change per brief. |
-| D6 | One medium review per child (Opus 5.5 since Q127), a narrow re-review per fix. |
+| D2 | 020 waits for 016, 006 and every 018 unit merged, except 008's before set. |
+| D3 | Key-changing rows wait for 001's approved key map. A struck row is dropped by a goal amendment. |
+| D4 | One crate unit at a time: 019.003 (or escape), 020.010 cut 1, 020.009, 020.002 to 020.007, 020.010 cut 2, then 020.011 to 020.013. |
+| D5 | DeepSeek Flash max workers, at most 8 at once, one change per brief. 013 uses Mistral 5 Flash max, and Astra 6.3 for UI. |
+| D6 | One medium review per child (Opus 5.5), a narrow re-review per fix. |
 | D7 | Each lift pins one Codex or Orca commit, adds no dependency and is named in `THIRD_PARTY_NOTICES.md`. |
-| D8 | Each changed behaviour gets a pty or snapshot test, the crate gate stays green via `suite-lock.sh` and the playbook holds 88 (Q130). No row lets a bot start, queue, schedule or answer another bot. |
+| D8 | Each changed behaviour gets a pty or snapshot test, the crate gate stays green via `suite-lock.sh` and the playbook holds 88. No row lets a bot start, queue, schedule or answer another bot. |
 
 <!-- /ANCHOR:directive -->
 
@@ -77,6 +77,7 @@ phase and binds as if written here.
 | 010-ui-architecture | `010-ui-architecture/goal.md` |
 | 011-desktop-grade-look | `011-desktop-grade-look/goal.md` |
 | 012-crate-move | `012-crate-move/goal.md` |
+| 013-review-redesign-build | `013-review-redesign-build/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.
@@ -91,7 +92,7 @@ string, not these files.
 ## 3. COMPLETION CRITERIA
 
 - [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build --recursive --strict` prints `RESULT: PASSED`.
-- [ ] `cd specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build && ls -d [0-9][0-9][0-9]-*/ | rg -c . && cat 0*/spec.md | rg -o '^\| TX-[0-9]{2} \|' | sort | uniq -c | rg -c '^ *1 '` prints `12` then `28`.
+- [ ] `cd specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build && ls -d [0-9][0-9][0-9]-*/ | rg -c . && cat 0*/spec.md | rg -o '^\| TX-[0-9]{2} \|' | sort | uniq -c | rg -c '^ *1 '` prints `13` then `28`.
 - [ ] `rg -c '^\| \*\*Approved\*\* \| Met \|' specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/design/key-map.md` prints `1`.
 - [ ] `for r in $(cat specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/0*/spec.md | rg -o -r '$1' '^\| TX-([0-9]{2}) \|' | rg -v '^21$'); do rg -q "fn tx_${r}_" .skilled/skills/system-skilled-bots/runtime/bots-tui/tests || echo "no test for TX-$r"; done` prints nothing.
 - [ ] `rg -o 'codex-rs/tui/src/(notifications/osc|bottom_pane/paste_burst|external_editor)\.rs' .skilled/skills/system-skilled-bots/THIRD_PARTY_NOTICES.md | sort -u | rg -c .` prints `3`.
@@ -118,6 +119,7 @@ and findings belong here.
 | Child 011 added | Done | Q116, Q127 and Q130. The binding table names `011-desktop-grade-look/goal.md`, the objective names the eleventh child, D4 ends with 020.011, D6 names Opus 5.5 medium reviews since Q127, D8 reads 88 and criterion 2 prints `11` then `28`. `goal.cjs packet` prints `packet_durable_chars=4000` and `packet_budget=ok` |
 | Worker cap raised | Done | Q133: the operator asked for more DeepSeek parallelism, so D5 allows at most 8 workers at once (was 4). File-disjoint briefs only, full suites still through the suite lock |
 | Child 012 added | Done | Q109 and Q134: the crate moves from `.skilled/crates/bots-tui/` under the skill's `runtime/` once 011 has merged. The binding table names `012-crate-move/goal.md`, the objective names the twelfth child, D4 ends with 020.012, criterion 2 prints `12` then `28` and criterion 4 reads the crate's tests at `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests`. `goal.cjs packet` prints `packet_durable_chars=4000` and `packet_budget=ok` |
+| Child 013 added | Done | The operator marked all 13 items of Astra 6.3's screen review Build. The binding table names `013-review-redesign-build/goal.md`, the objective names children 008 to 013, D4 ends with 020.013, D5 names Mistral 5 Flash max and Astra 6.3 for UI, D6 names Opus 5.5, D8 drops "(Q130)" and criterion 2 prints `13` then `28`. `goal.cjs packet` prints `packet_durable_chars=3986` and `packet_budget=ok` |
 | Build | Pending | Nothing is built at `31e19203852` |
 
 ### Deviations and findings

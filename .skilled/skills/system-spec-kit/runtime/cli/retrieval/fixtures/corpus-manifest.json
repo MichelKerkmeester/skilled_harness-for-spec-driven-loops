@@ -1,5 +1,5 @@
 {
-  "corpusHash": "e98dc2e7c8b04bb995d8d2893f5b5fb5fc1b3e9a199289411dd6055c94c363b8",
+  "corpusHash": "b1ae0fff7888845d5fdb93a5b9945e7c1b64673cda8f37f92050208c0bdc657b",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31162,
+  "includedPathCount": 31175,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -21227,6 +21227,19 @@
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/012-crate-move/plan.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/012-crate-move/spec.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/012-crate-move/tasks.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/acceptance-criteria.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/decision-record.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/goal.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/implementation-summary.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/plan.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/spec.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/tasks.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/goal.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/implementation-summary.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/loop.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/plan.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/spec.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/tasks.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/goal.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/spec.md",
     "specs/system-skilled-bots/003-openbot-parity-build/contracts/README.md",
@@ -31186,7 +31199,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "42d2c05a2a8b4fbc815cd9d3b882376c122dabc6e3a3346495198fde6b7a290e",
+  "manifestHash": "a288b6d7df026e2934e9177e234c5b7e1f76374e52ea3d3df31d9d28206ee935",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -40686,6 +40699,14 @@
     },
     {
       "path": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/012-crate-move/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch",
       "reason": "excluded directory"
     },
     {

@@ -3,7 +3,8 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The block the Chat pane centres in the transcript's space while the conversation holds no turn:
-//! what the pane is waiting on, then the main keys, each key line a click target.
+//! what the pane is waiting on, then the main keys, each key line a click target. A chosen bot's
+//! block shows what its last run did instead of the keys, which the footer already lists.
 //!
 //! The block stands on the raised surface where the look draws one, and it is plain text with no
 //! border, so it reads the same on every tier that draws no surface, and it never covers a turn
@@ -17,7 +18,7 @@ use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
 use crate::components::status_mark::{marker, state_color};
-use crate::model::RunState;
+use crate::model::{RunState, StatusRow};
 use crate::state::{bot_name, chat_bots, State};
 use crate::style::look::Look;
 use crate::text::age::age;
@@ -38,6 +39,8 @@ pub enum Form {
     Loading(String),
     /// The last transcript read failed, with the lines that say why and what to do.
     Refused(Vec<String>),
+    /// The last transcript read failed: the bot it could not load and the cause it came back with.
+    ReadFailed { bot: String, cause: String },
     /// The transcript landed and holds no turn.
     Ready(String),
 }
@@ -158,32 +161,30 @@ enum RunStateMark {
     Failed,
 }
 
-/// The key lines, each with its key, its words and where its click lands. The send line needs a
-/// chosen bot whose composer takes a line, and the click line needs the mouse.
+/// The key lines, each with its key, its words and where its click lands. A chosen bot's block
+/// says what its last run did instead of listing keys, so the ready and loading forms draw none:
+/// the footer already lists the keys. The click line needs the mouse.
 fn key_lines(state: &State, form: &Form) -> Vec<(String, String, KeyTarget)> {
-    let mut lines = Vec::new();
-    if let Form::Ready(bot) | Form::Loading(bot) = form {
-        lines.push((
-            "type + Enter".to_string(),
-            format!("send to {}", printable(&bot_name(state, bot))),
-            KeyTarget::One(Target::Focus),
-        ));
+    if matches!(form, Form::Ready(_) | Form::Loading(_)) {
+        return Vec::new();
     }
-    lines.push((
-        "Tab".to_string(),
-        "bots panel".to_string(),
-        KeyTarget::One(Target::Panel),
-    ));
-    lines.push((
-        "?".to_string(),
-        "every key".to_string(),
-        KeyTarget::One(Target::Help),
-    ));
-    lines.push((
-        "/ Ctrl+P".to_string(),
-        "commands".to_string(),
-        KeyTarget::One(Target::Menu),
-    ));
+    let mut lines = vec![
+        (
+            "Tab".to_string(),
+            "bots panel".to_string(),
+            KeyTarget::One(Target::Panel),
+        ),
+        (
+            "?".to_string(),
+            "every key".to_string(),
+            KeyTarget::One(Target::Help),
+        ),
+        (
+            "/ Ctrl+P".to_string(),
+            "commands".to_string(),
+            KeyTarget::One(Target::Menu),
+        ),
+    ];
     // The click line names what a click does everywhere, so a click on it focuses the composer,
     // the one thing the block is waiting for.
     if state.mouse {
@@ -230,25 +231,48 @@ fn heading(state: &State, look: &Look, form: &Form) -> Vec<Vec<(String, Kind)>> 
             }
             out
         }
-        Form::Ready(bot) => vec![
-            vec![
-                (printable(&bot_name(state, bot)), Kind::Strong),
-                (count, Kind::Quiet),
-            ],
-            last_run(state, bot),
+        Form::ReadFailed { bot, cause } => vec![
+            vec![(
+                format!("Could not load {}", printable(&bot_name(state, bot))),
+                Kind::Strong,
+            )],
+            vec![(printable(cause), Kind::Quiet)],
+            vec![(
+                format!("r Retry {separator} d Technical details"),
+                Kind::Quiet,
+            )],
         ],
+        Form::Ready(bot) => {
+            let mut lines = vec![
+                vec![
+                    (printable(&bot_name(state, bot)), Kind::Strong),
+                    (count, Kind::Quiet),
+                ],
+                last_run(state, bot),
+            ];
+            // What the run produced stands under the last-run line, two cells in so it reads
+            // under that line's words past its mark.
+            if let Some(summary) = run_summary(state, look, bot) {
+                lines.push(vec![(format!("  {summary}"), Kind::Quiet)]);
+            }
+            lines
+        }
     }
 }
 
-/// The bot's last run, with its mark and age, or that it has not run.
-fn last_run(state: &State, bot: &str) -> Vec<(String, Kind)> {
-    let run = state
+/// The bot's row in the status read, which the last-run line and its summary both read.
+fn bot_row<'a>(state: &'a State, bot: &str) -> Option<&'a StatusRow> {
+    state
         .status
         .rows
         .rows
         .iter()
         .find(|row| row.kind == "bot" && row.bot_id == bot)
-        .and_then(|row| row.last_run.as_ref());
+}
+
+/// The bot's last run, with its mark and age, or that it has not run.
+fn last_run(state: &State, bot: &str) -> Vec<(String, Kind)> {
+    let run = bot_row(state, bot).and_then(|row| row.last_run.as_ref());
     let Some(run) = run else {
         return vec![("No run yet".to_string(), Kind::Quiet)];
     };
@@ -269,6 +293,15 @@ fn last_run(state: &State, bot: &str) -> Vec<(String, Kind)> {
             (format!(" Last run ended {ago}"), Kind::Quiet),
         ]
     }
+}
+
+/// What the bot's last run produced: the words the bots panel draws on the bot's second line
+/// past its group word, absent where the bot has no run or that line says nothing past its
+/// group word.
+fn run_summary(state: &State, look: &Look, bot: &str) -> Option<String> {
+    let row = bot_row(state, bot)?;
+    row.last_run.as_ref()?;
+    crate::components::sidebar::panel_news_text(state, look, row)
 }
 
 /// One heading line, its parts in their ink, clipped to the width and centred in it.
@@ -319,6 +352,7 @@ fn centred(look: &Look, parts: &[(String, Kind)], width: usize) -> Line<'static>
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::{parse_utc, StatusLastRun};
     use crate::style::look::Tier;
     use crate::style::sheet::SHEET;
 
@@ -365,8 +399,9 @@ mod tests {
             .collect()
     }
 
-    /// A ready block names the bot, then the key lines, each in one column, the tab line one
-    /// target per word.
+    /// A ready block names the bot, then its last run and what the run produced, and draws no
+    /// key lines: the footer already lists the keys. A bot with no run keeps `No run yet` and
+    /// draws no line under it.
     #[test]
     fn a_ready_block_lines_its_keys_up() {
         let mut state = State {
@@ -374,20 +409,47 @@ mod tests {
             ..State::default()
         };
         state.size = crate::state::Size { cols: 80, rows: 24 };
+        state.now = parse_utc("2026-11-25T21:14:04.000Z").expect("the instant parses");
+        state.status.rows.rows = vec![StatusRow {
+            kind: "bot".to_string(),
+            bot_id: "hello".to_string(),
+            last_run: Some(StatusLastRun {
+                dispatched_at: Some("2026-11-25T20:14:04.000Z".to_string()),
+                exit_reason: Some("Upload timed out".to_string()),
+                exit_class: Some("environment".to_string()),
+                ..StatusLastRun::default()
+            }),
+            ..StatusRow::default()
+        }];
         let look = Look::new(&SHEET, Tier::C256, false, false);
         let rows = welcome_rows(&state, &look, &Form::Ready("hello".to_string()), 60, 12);
         let text: Vec<String> = rows.iter().map(|(line, _)| words(line)).collect();
-        assert!(
-            text.iter().any(|row| row.contains("type + Enter")),
-            "{text:?}"
-        );
-        assert!(
-            text.iter()
-                .any(|row| row.contains("Tab") && row.contains("bots panel")),
-            "{text:?}"
-        );
+        let drawn: Vec<&String> = text.iter().filter(|row| !row.trim().is_empty()).collect();
+        assert_eq!(drawn.len(), 3, "{text:?}");
+        assert!(drawn[0].contains("hello"), "{text:?}");
+        assert!(drawn[1].contains("Last run failed 1h ago"), "{text:?}");
+        assert!(drawn[2].contains("Upload timed out"), "{text:?}");
+        for key in [
+            "type + Enter",
+            "bots panel",
+            "every key",
+            "/ Ctrl+P",
+            "click",
+        ] {
+            assert!(
+                !text.iter().any(|row| row.contains(key)),
+                "{key} drew on a ready block: {text:?}"
+            );
+        }
         assert!(!text.iter().any(|row| row.contains("Activity")), "{text:?}");
-        assert!(text.iter().any(|row| row.contains("click")), "{text:?}");
+
+        // A bot with no run keeps `No run yet` and draws no summary line under it.
+        state.status.rows.rows[0].last_run = None;
+        let rows = welcome_rows(&state, &look, &Form::Ready("hello".to_string()), 60, 12);
+        let text: Vec<String> = rows.iter().map(|(line, _)| words(line)).collect();
+        let drawn: Vec<&String> = text.iter().filter(|row| !row.trim().is_empty()).collect();
+        assert_eq!(drawn.len(), 2, "{text:?}");
+        assert!(drawn[1].contains("No run yet"), "{text:?}");
     }
 
     /// The empty chat's heading opens on the bot's name alone, with the Nerd Font and without it.

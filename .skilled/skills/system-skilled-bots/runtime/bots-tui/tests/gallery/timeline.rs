@@ -100,10 +100,10 @@ fn card_entry(name: &'static str, options: &'static [&'static str]) -> Entry {
     )
 }
 
-/// One run's line in the given state.
+/// One run's head row in the given state.
 fn event_entry(name: &'static str, word: &'static str, reason: Option<&'static str>) -> Entry {
     entry("timeline_event", name, 1, move |state, look, width| {
-        vec![event_line(state, look, &run(word, reason), width)]
+        vec![event_line(state, look, &run(word, reason), 0, width)]
     })
 }
 

@@ -2,14 +2,13 @@
 // MODULE: Timeline Event
 // ───────────────────────────────────────────────────────────────────
 
-//! One run on a bot's page as one line, with its age at the right edge, the line that marks
-//! where the page's day changes, and the one line the page's expired questions fold into.
+//! One run on a bot's page as a head row with its detail under it, the line that marks where the
+//! page's day changes, and the one line the page's expired questions fold into.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
@@ -18,11 +17,19 @@ use crate::components::status_mark::{marker, state_color};
 use crate::model::{RunEntry, RunState};
 use crate::state::{local_day, State};
 use crate::style::look::Look;
-use crate::text::age::age;
-use crate::text::printable;
+use crate::text::age::local_clock;
+use crate::text::{clip, printable};
 
 // ───────────────────────────────────────────────────────────────────
-// 2. CORE LOGIC
+// 2. CONSTANTS
+// ───────────────────────────────────────────────────────────────────
+
+/// The column a run's words start on: the five cells of its clock time, the two spaces after
+/// them, its mark and the space after the mark.
+const EVENT_TEXT_COLUMN: usize = 9;
+
+// ───────────────────────────────────────────────────────────────────
+// 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
 /// One line with words on the left and a short fact pinned to the right edge, two cells short of
@@ -83,14 +90,38 @@ fn run_words(run: &RunEntry, separator: &str) -> String {
     }
 }
 
-/// One run's line: its state mark, what it did, the keys a failed run offers, and its age.
+/// One row of a run's entry: the head row — the clock time in the muted ink in its own column,
+/// two spaces, then the state's mark and what the run did, with the keys a failed run offers
+/// inline — or the detail row under it, indented to the head's words.
 ///
-/// A failed run reads in the error ink and names the two things to do about it, retry and ask why,
-/// as text on the entry; every other run reads in the text ink. The mark is the state's own static
-/// glyph, so a working run never spins on the page.
-pub fn event_line(state: &State, look: &Look, run: &RunEntry, width: usize) -> Line<'static> {
+/// A failed run reads in the error ink and names the two things to do about it, retry and ask
+/// why, as text on the entry; every other run reads in the text ink. The mark is the state's own
+/// static glyph, so a working run never spins on the page. The clock time takes the column the
+/// age held at the right edge, so a run reads by when it ran rather than by how long ago, and
+/// the detail the read carries stands under the words it rests on.
+pub fn event_line(
+    state: &State,
+    look: &Look,
+    run: &RunEntry,
+    row: usize,
+    width: usize,
+) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let separator = look.glyph(|glyphs| glyphs.separator);
+    if row > 0 {
+        let Some(detail) = run.detail.as_deref() else {
+            return Line::from("");
+        };
+        let inset = " ".repeat(EVENT_TEXT_COLUMN);
+        return Line::styled(
+            clip(
+                &format!("{inset}{}", printable(detail.trim())),
+                width,
+                ellipsis,
+            ),
+            look.role(|roles| roles.hint),
+        );
+    }
     let shown = run_state(&run.state);
     let failed = shown == RunState::Failed;
     let words_role = if failed {
@@ -98,7 +129,10 @@ pub fn event_line(state: &State, look: &Look, run: &RunEntry, width: usize) -> L
     } else {
         look.role(|roles| roles.row)
     };
-    let mut left = vec![
+    let time = look.role(|roles| roles.row_meta);
+    let mut spans = vec![
+        Span::styled(local_clock(&run.at, state.local_offset), time),
+        Span::styled("  ", time),
         Span::styled(marker(&shown, look), state_color(look, &shown)),
         Span::raw(" "),
         Span::styled(run_words(run, separator), words_role),
@@ -106,7 +140,7 @@ pub fn event_line(state: &State, look: &Look, run: &RunEntry, width: usize) -> L
     if failed {
         let meta = look.role(|roles| roles.row_meta);
         let key = look.role(|roles| roles.row);
-        left.extend([
+        spans.extend([
             Span::styled(format!(" {separator} "), meta),
             Span::styled("r", key),
             Span::styled(" retry", meta),
@@ -115,11 +149,7 @@ pub fn event_line(state: &State, look: &Look, run: &RunEntry, width: usize) -> L
             Span::styled(" ask why", meta),
         ]);
     }
-    let right = vec![Span::styled(
-        age(state.now, &run.at),
-        look.role(|roles| roles.row_meta),
-    )];
-    split_line(left, right, width, ellipsis)
+    clip_spans(spans, width, ellipsis)
 }
 
 /// The one line the page's expired and withdrawn questions fold into: the fold mark, how many
@@ -182,41 +212,65 @@ pub fn expired_line(
     )
 }
 
-/// The name a day in the operator's own zone reads by from the day the screen's clock is on there.
+/// The name a day in the operator's own zone reads by: `Today` for the day the screen's clock is
+/// on there, and the date for every older day, so a page read days later still says which day its
+/// turns belong to.
 pub fn day_name(state: &State, day: i64) -> String {
-    let now = state.now;
-    let today = local_day(state, now);
+    let today = local_day(state, state.now);
     match today - day {
         0 => "Today".to_string(),
-        1 => "Yesterday".to_string(),
-        n @ 2..=6 => format!("{n} days ago"),
-        _ => crate::text::age::short_date(now, day * 86_400_000, |_| 0)
-            .rsplit_once(' ')
-            .map_or_else(String::new, |(date, _)| date.to_string()),
+        _ => crate::text::age::day_date(state.now, day, state.local_offset),
     }
 }
 
-/// The line where the page's day changes: the day's name between two dashed rules.
+/// The line where the page's day changes: the day's name in the secondary ink, bold, left alone
+/// on the row so the turns under it read as one day's conversation.
 pub fn day_line(state: &State, look: &Look, day: i64, width: usize) -> Line<'static> {
-    let dash = look.glyph(|glyphs| glyphs.dash);
-    let name = format!(" {} ", day_name(state, day));
-    let room = width.saturating_sub(UnicodeWidthStr::width(name.as_str()) + 2);
-    let left = room / 2;
-    let rule: Style = look.role(|roles| roles.panel_dash);
-    let words = look.role(|roles| roles.row_meta);
+    let heading = look.role(|roles| roles.day_heading);
     clip_spans(
-        vec![
-            Span::styled(dash.repeat(left), rule),
-            Span::styled(name, words),
-            Span::styled(dash.repeat(room - left), rule),
-        ],
+        vec![Span::styled(day_name(state, day), heading)],
         width,
         look.glyph(|glyphs| glyphs.ellipsis),
     )
 }
 
+/// The day line carrying the marker for the lines a cut window hides above it: the day's name on
+/// the left, and at the right edge the key that pages up to them with the count of lines it
+/// reaches, so the count stands on the day it hides rather than on a row of its own. A row too
+/// narrow for both keeps the name alone.
+pub fn day_line_marked(
+    state: &State,
+    look: &Look,
+    day: i64,
+    hidden: usize,
+    width: usize,
+) -> Line<'static> {
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let heading = look.role(|roles| roles.day_heading);
+    let name = Span::styled(day_name(state, day), heading);
+    let name_width = UnicodeWidthStr::width(name.content.as_ref());
+    let meta = look.role(|roles| roles.row_meta);
+    let marker = [
+        Span::styled("PgUp", look.role(|roles| roles.footer_key_primary)),
+        Span::styled("  ", meta),
+        Span::styled(format!("{hidden} earlier"), meta),
+    ];
+    let marker_width: usize = marker
+        .iter()
+        .map(|span| UnicodeWidthStr::width(span.content.as_ref()))
+        .sum();
+    // The name and the marker keep a gap of two cells between them.
+    if name_width + 2 + marker_width > width {
+        return clip_spans(vec![name], width, ellipsis);
+    }
+    let mut spans = vec![name];
+    spans.push(Span::raw(" ".repeat(width - name_width - marker_width)));
+    spans.extend(marker);
+    Line::from(spans)
+}
+
 // ───────────────────────────────────────────────────────────────────
-// 3. TESTS
+// 4. TESTS
 // ───────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
@@ -255,7 +309,7 @@ mod tests {
             .collect()
     }
 
-    /// Each state draws its own static mark and words, with the age at the right edge.
+    /// Each state draws its own static mark and words under its clock time in the muted ink.
     #[test]
     fn timeline_event_draws_each_state() {
         let look = look();
@@ -265,10 +319,8 @@ mod tests {
             ("stopped", "⊘", "run stopped"),
             ("queued", "◌", "run queued"),
         ] {
-            let drawn = text(&event_line(&state(), &look, &run(word, None), 60));
-            assert!(drawn.starts_with(&format!("{mark} {said}")), "{drawn:?}");
-            assert!(drawn.ends_with("10m ago"), "{drawn:?}");
-            assert_eq!(UnicodeWidthStr::width(drawn.as_str()), 58);
+            let drawn = text(&event_line(&state(), &look, &run(word, None), 0, 60));
+            assert_eq!(drawn, format!("21:04  {mark} {said}"), "{drawn:?}");
         }
     }
 
@@ -276,21 +328,47 @@ mod tests {
     #[test]
     fn timeline_event_offers_a_failed_runs_keys() {
         let look = look();
-        let line = event_line(&state(), &look, &run("failed", Some("timeout")), 80);
+        let line = event_line(&state(), &look, &run("failed", Some("timeout")), 0, 80);
         let drawn = text(&line);
+        assert!(drawn.starts_with("21:04  "), "{drawn:?}");
         assert!(
             drawn.contains("run failed · timeout · r retry · a ask why"),
             "{drawn:?}"
         );
-        assert_eq!(line.spans[2].style, look.role(|roles| roles.turn_failed));
+        assert_eq!(line.spans[4].style, look.role(|roles| roles.turn_failed));
     }
 
-    /// A line too narrow for both halves keeps its words and drops the age.
+    /// A run's detail stands on the row under its head, indented to the head's words, and a run
+    /// with no detail draws no second row.
     #[test]
-    fn timeline_event_drops_the_age_first() {
-        let drawn = text(&event_line(&state(), &look(), &run("done", None), 12));
-        assert!(!drawn.contains("ago"), "{drawn:?}");
-        assert!(drawn.starts_with("✓ run done"), "{drawn:?}");
+    fn timeline_event_hangs_its_detail_under_the_head() {
+        let look = look();
+        let mut with_detail = run("done", None);
+        with_detail.detail = Some("Archived 18 files.".to_string());
+        let drawn = text(&event_line(&state(), &look, &with_detail, 1, 60));
+        assert_eq!(drawn, "         Archived 18 files.");
+        assert_eq!(
+            text(&event_line(&state(), &look, &run("done", None), 1, 60)),
+            ""
+        );
+    }
+
+    /// A row too narrow for its whole head keeps its time, mark and words, and sheds what stands
+    /// at its right end first: the keys a failed run offers go before the reason does.
+    #[test]
+    fn timeline_event_drops_its_right_end_first() {
+        let drawn = text(&event_line(&state(), &look(), &run("done", None), 0, 12));
+        assert!(drawn.starts_with("21:04  ✓"), "{drawn:?}");
+        assert!(UnicodeWidthStr::width(drawn.as_str()) <= 12, "{drawn:?}");
+        let failed = text(&event_line(
+            &state(),
+            &look(),
+            &run("failed", Some("timeout")),
+            0,
+            24,
+        ));
+        assert!(failed.contains("run failed"), "{failed:?}");
+        assert!(!failed.contains("retry"), "{failed:?}");
     }
 
     /// The folded group names its count and the command that opens it, and the open one the
@@ -320,15 +398,30 @@ mod tests {
         assert_eq!(narrowest, "▸ 2 expired, 1 withdrawn");
     }
 
-    /// The day line names today, yesterday, a recent day and an older date.
+    /// The day line names today, and every older day names its date.
     #[test]
     fn timeline_event_names_the_day() {
         let state = state();
         let today = local_day(&state, state.now);
         assert_eq!(day_name(&state, today), "Today");
-        assert_eq!(day_name(&state, today - 1), "Yesterday");
-        assert_eq!(day_name(&state, today - 3), "3 days ago");
+        assert_eq!(day_name(&state, today - 1), "24 Nov");
+        assert_eq!(day_name(&state, today - 3), "22 Nov");
         assert_eq!(day_name(&state, today - 30), "26 Oct");
+    }
+
+    /// The marked day line carries the count of hidden lines at its right edge, and a row too
+    /// narrow for both keeps the day's name alone.
+    #[test]
+    fn timeline_event_marks_the_day_with_the_hidden_lines() {
+        let state = state();
+        let look = look();
+        let today = local_day(&state, state.now);
+        let drawn = text(&day_line_marked(&state, &look, today, 43, 40));
+        assert!(drawn.starts_with("Today"), "{drawn:?}");
+        assert!(drawn.ends_with("PgUp  43 earlier"), "{drawn:?}");
+        assert_eq!(UnicodeWidthStr::width(drawn.as_str()), 40);
+        let narrow = text(&day_line_marked(&state, &look, today, 43, 12));
+        assert_eq!(narrow, "Today");
     }
 
     /// Today is the operator's own day: west of UTC the evening after UTC midnight is still
@@ -344,6 +437,6 @@ mod tests {
         let today = local_day(&state, state.now);
         assert_eq!(today + 1, crate::state::utc_day(state.now));
         assert_eq!(day_name(&state, today), "Today");
-        assert_eq!(day_name(&state, today - 1), "Yesterday");
+        assert_eq!(day_name(&state, today - 1), "24 Nov");
     }
 }
