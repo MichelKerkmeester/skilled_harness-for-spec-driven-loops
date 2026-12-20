@@ -136,8 +136,9 @@ If any hard-block invariant fails before Step 7, do not write partial iteration 
 
 #### Step 2: Read State
 
-- Read JSONL history, findings registry, strategy, and config from resolved review packet paths.
+- Read the reducer's summary in the strategy and dashboard files plus the last 50 rows of the JSONL history (`tail -n 50`), never the whole log; keep open questions verbatim and the SOURCES ALREADY READ list current. Read the findings registry and config from resolved review packet paths.
 - Extract current iteration number, completed/remaining dimensions, prior findings and counts, exhausted approaches, next focus, stuck count, required protocols, release-readiness constraints, and unresolved edge cases.
+- **Read and log rules (context budget)**: find with `rg -n` first, then read at most 80 lines around a hit with `sed -n`; never read a file of more than 300 lines whole, and never reread a file you read earlier unless you edited it. Send test and gate output to a log file, print the failure count, then `tail -40` the log.
 
 #### Step 3: Determine Focus
 

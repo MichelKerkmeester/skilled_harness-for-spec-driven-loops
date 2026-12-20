@@ -119,6 +119,8 @@ All paths are relative to the repo root.
 - Review target is READ-ONLY. Do not modify reviewed files.
 - Do not re-enter or restate any direction listed as swept or saturated above. The pivot-selected focus is a new read-only review direction, never permission to change the target.
 - Do not implement fixes during review. Report findings only; implementation is a separate follow-up step.
+- **READ AND LOG RULES (context budget)**: find with `rg -n` first, then read at most 80 lines around a hit with `sed -n`; never read a file of more than 300 lines whole, and never reread a file you read earlier unless you edited it. Send test and gate output to a log file, print the failure count, then `tail -40` the log.
+- **READ THE REDUCER SUMMARY, NOT THE WHOLE LOG**: read the reducer's summary in the strategy and dashboard files plus the last 50 rows of `<SPEC>/review/deep-review-state.jsonl` (`tail -n 50 <SPEC>/review/deep-review-state.jsonl`) instead of the whole state log. Keep open questions verbatim and keep the SOURCES ALREADY READ list current.
 - **ALLOWED WRITE PATHS (the ONLY paths you may create, modify, or append to)**:
   - `<SPEC>/review/iterations/iteration-{NNN}.md`, this iteration's narrative markdown
   - `<SPEC>/review/deltas/iter-{NNN}.jsonl`, this iteration's delta JSONL

@@ -1,7 +1,7 @@
 ---
 title: "DLR-060 -- Research prompt pack contract"
 description: "This scenario validates the research prompt pack for `DLR-060`. It focuses on the conditional research.md write path and the Recommended Next Focus heading the reducer parses."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DLR-060 -- Research prompt pack contract
@@ -51,6 +51,8 @@ Operators run this as a single contract check against the pack, the agent defini
 ### Expected
 
 Command 1 prints the conditional `research.md` entry and the `Recommended Next Focus` heading. Command 2 shows the agent definition names the same two points. Command 3 exits 0 with all prompt-pack cases passing, including the lockstep and reducer-parse cases. Command 4 exits non-zero, failing the lockstep case on the drifted copy. Command 5 exits 0 with `OK`.
+
+The pack also carries the read and log rules (`rg -n` first, at most 80 lines per read, gates to a log file, failure count then `tail -40`) and the reducer summary rule (strategy and dashboard summary plus the last 50 state log rows, open questions verbatim, SOURCES ALREADY READ current); command 1's matches include both constraint lines, and the review pack and the fan-out CLI output contract carry the same rules.
 
 ### Evidence
 
