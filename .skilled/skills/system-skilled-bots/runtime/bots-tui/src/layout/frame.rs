@@ -185,8 +185,12 @@ pub fn docked_rect(state: &State) -> Rect {
 /// The region a frame of the state's size draws its main panes into, rules included.
 ///
 /// It goes through `bands` and `state_split`, so the state, the frame and the key logic never
-/// disagree about where the panes sit or how wide a line in them is.
+/// disagree about where the panes sit or how wide a line in them is. A run's detail sheet covers
+/// the whole screen above the status bar, so while it is open the region spans that whole area.
 pub fn body_rect(state: &State) -> Rect {
+    if state.run_sheet() {
+        return Rect::new(0, 0, state.size.cols, state.size.rows.saturating_sub(1));
+    }
     state_split(state).main
 }
 

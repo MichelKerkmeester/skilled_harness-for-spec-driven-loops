@@ -332,94 +332,60 @@ style 25:0-5 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 25:9-15 fg=Reset bg=Reset mod=BOLD
 
 === Mockup 4 Run detail 100x27 color
- BOTS                                                                            Updated 4s ago
-────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │  ─────────────────────────────────────────────────────────────────
- ─────────────────────────────┼  RUN DETAIL    hello    /    24 Nov 21:50        Esc Back to hello
-   FAILED  1                  │
-  ❯ × hello              1d   │  × FAILED    Git rejected the push (environment)
-       Git rejected the push  │    The remote branch changed while this run was working.
-                              │
-   ▸ DONE  3                  │    Local changes kept   2 files changed, 14 insertions
-                              │    Delivery sent        Telegram / ops / message 4411
-                              │
-                              │  ─────────────────────────────────────────────────────────────────
-                              │  WHAT HAPPENED
-                              │    ✓  started from schedule
-                              │    ✓  delivery to ops on telegram sent: message 4411
-                              │    ✓  kept its tree at /trees/hello-aa11bb22 on bots/hello-aa11bb…
-                              │    ×  ended Git rejected the push (environment): The remote branc…
-                              │
-                              │  WHERE TO LOOK
-                              │    Tree     /trees/hello-aa11bb22
-                              │    Branch   bots/hello-aa11bb22
-                              │    Reason   Git rejected the push (environment)
-                              │
-                              │  RUN RECORD
-                              │    ID         20261124T205000Z-aa11bb22
-                                   Duration   4.2 min       Cost   $0.0123
+ RUN DETAIL    hello    /    24 Nov 21:50                                         Esc Back to hello
+ ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+ × FAILED    Git rejected the push (environment)
+   The remote branch changed while this run was working.
+
+   Local changes kept   2 files changed, 14 insertions
+   Delivery sent        Telegram / ops / message 4411
+
+ ──────────────────────────────────────────────────────────────────────────────────────────────────
+ WHAT HAPPENED
+   ✓  started from schedule
+   ✓  delivery to ops on telegram sent: message 4411
+   ✓  kept its tree at /trees/hello-aa11bb22 on bots/hello-aa11bb22, for inspection: 2 files chang…
+   ×  ended Git rejected the push (environment): The remote branch changed while this run was work…
+
+ WHERE TO LOOK
+   Tree     /trees/hello-aa11bb22
+   Branch   bots/hello-aa11bb22
+   Reason   Git rejected the push (environment)
+
+ RUN RECORD
+   ID         20261124T205000Z-aa11bb22
+   Duration   4.2 min       Cost   $0.0123       Since approval   2 of 3 runs done
+
+ ──────────────────────────────────────────────────────────────────────────────────────────────────
  RUN    a Draft a question about this run    Up/Down Scroll    Esc Back to hello
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:81-94 fg=DarkGray bg=Reset mod=NONE
-style 1:0-99 fg=DarkGray bg=Reset mod=DIM
-style 2:3-6 fg=Reset bg=Reset mod=BOLD
-style 2:7-9 fg=DarkGray bg=Reset mod=NONE
-style 2:30-30 fg=DarkGray bg=Reset mod=DIM
-style 2:33-97 fg=Blue bg=Reset mod=BOLD
-style 3:1-30 fg=DarkGray bg=Reset mod=DIM
-style 3:33-42 fg=Reset bg=Reset mod=BOLD
-style 3:47-51 fg=Reset bg=Reset mod=BOLD
-style 3:56-56 fg=DarkGray bg=Reset mod=NONE
-style 3:61-72 fg=DarkGray bg=Reset mod=NONE
-style 3:81-83 fg=Reset bg=Reset mod=BOLD
-style 4:3-8 fg=Red bg=Reset mod=BOLD
-style 4:9-11 fg=DarkGray bg=Reset mod=NONE
-style 4:30-30 fg=DarkGray bg=Reset mod=DIM
-style 5:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 5:4-4 fg=Red bg=Reset mod=NONE
-style 5:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 5:11-26 fg=DarkGray bg=Reset mod=NONE
-style 5:30-30 fg=DarkGray bg=Reset mod=DIM
-style 5:33-44 fg=Red bg=Reset mod=BOLD
-style 6:30-30 fg=DarkGray bg=Reset mod=DIM
-style 7:30-30 fg=DarkGray bg=Reset mod=DIM
-style 8:5-8 fg=Green bg=Reset mod=BOLD
-style 8:9-11 fg=DarkGray bg=Reset mod=NONE
-style 8:30-30 fg=DarkGray bg=Reset mod=DIM
-style 8:33-55 fg=DarkGray bg=Reset mod=NONE
-style 9:30-30 fg=DarkGray bg=Reset mod=DIM
-style 9:33-55 fg=DarkGray bg=Reset mod=NONE
-style 10:30-30 fg=DarkGray bg=Reset mod=DIM
-style 11:30-30 fg=DarkGray bg=Reset mod=DIM
-style 11:33-97 fg=DarkGray bg=Reset mod=DIM
-style 12:30-30 fg=DarkGray bg=Reset mod=DIM
-style 12:33-45 fg=Reset bg=Reset mod=BOLD
-style 13:30-30 fg=DarkGray bg=Reset mod=DIM
-style 13:35-37 fg=Green bg=Reset mod=NONE
-style 14:30-30 fg=DarkGray bg=Reset mod=DIM
-style 14:35-37 fg=Green bg=Reset mod=NONE
-style 15:30-30 fg=DarkGray bg=Reset mod=DIM
-style 15:35-37 fg=Green bg=Reset mod=NONE
-style 16:30-30 fg=DarkGray bg=Reset mod=DIM
-style 16:35-97 fg=Red bg=Reset mod=NONE
-style 17:30-30 fg=DarkGray bg=Reset mod=DIM
-style 18:30-30 fg=DarkGray bg=Reset mod=DIM
-style 18:33-45 fg=Reset bg=Reset mod=BOLD
-style 19:30-30 fg=DarkGray bg=Reset mod=DIM
-style 19:33-43 fg=DarkGray bg=Reset mod=NONE
-style 19:44-64 fg=Green bg=Reset mod=NONE
-style 20:30-30 fg=DarkGray bg=Reset mod=DIM
-style 20:33-43 fg=DarkGray bg=Reset mod=NONE
-style 20:44-62 fg=Green bg=Reset mod=NONE
-style 21:30-30 fg=DarkGray bg=Reset mod=DIM
-style 21:33-43 fg=DarkGray bg=Reset mod=NONE
-style 22:30-30 fg=DarkGray bg=Reset mod=DIM
-style 23:30-30 fg=DarkGray bg=Reset mod=DIM
-style 23:33-42 fg=Reset bg=Reset mod=BOLD
-style 24:30-30 fg=DarkGray bg=Reset mod=DIM
-style 24:33-45 fg=DarkGray bg=Reset mod=NONE
-style 25:35-45 fg=DarkGray bg=Reset mod=NONE
-style 25:60-66 fg=DarkGray bg=Reset mod=NONE
+style 0:1-10 fg=Reset bg=Reset mod=BOLD
+style 0:15-19 fg=Reset bg=Reset mod=BOLD
+style 0:24-24 fg=DarkGray bg=Reset mod=NONE
+style 0:29-40 fg=DarkGray bg=Reset mod=NONE
+style 0:82-84 fg=Reset bg=Reset mod=BOLD
+style 1:1-98 fg=Blue bg=Reset mod=BOLD
+style 3:1-12 fg=Red bg=Reset mod=BOLD
+style 6:1-23 fg=DarkGray bg=Reset mod=NONE
+style 7:1-23 fg=DarkGray bg=Reset mod=NONE
+style 9:1-98 fg=DarkGray bg=Reset mod=DIM
+style 10:1-13 fg=Reset bg=Reset mod=BOLD
+style 11:3-5 fg=Green bg=Reset mod=NONE
+style 12:3-5 fg=Green bg=Reset mod=NONE
+style 13:3-5 fg=Green bg=Reset mod=NONE
+style 14:3-98 fg=Red bg=Reset mod=NONE
+style 16:1-13 fg=Reset bg=Reset mod=BOLD
+style 17:1-11 fg=DarkGray bg=Reset mod=NONE
+style 17:12-32 fg=Green bg=Reset mod=NONE
+style 18:1-11 fg=DarkGray bg=Reset mod=NONE
+style 18:12-30 fg=Green bg=Reset mod=NONE
+style 19:1-11 fg=DarkGray bg=Reset mod=NONE
+style 21:1-10 fg=Reset bg=Reset mod=BOLD
+style 22:1-13 fg=DarkGray bg=Reset mod=NONE
+style 23:3-13 fg=DarkGray bg=Reset mod=NONE
+style 23:28-34 fg=DarkGray bg=Reset mod=NONE
+style 23:49-65 fg=DarkGray bg=Reset mod=NONE
+style 25:1-98 fg=Blue bg=Reset mod=BOLD
 style 26:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 26:8-8 fg=Reset bg=Reset mod=BOLD
 

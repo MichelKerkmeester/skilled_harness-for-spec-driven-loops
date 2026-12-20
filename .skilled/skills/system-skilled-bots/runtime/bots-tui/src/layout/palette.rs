@@ -158,7 +158,13 @@ pub fn health(state: &State, main: Rect) -> HealthPage {
     // A panel asking for the pane's own rows keeps none above it, so the sheet stands one column
     // in from each side and covers the pane from its first row to its last.
     let (_, panel) = dock(main, main.height);
-    let room = under_rule(main).saturating_sub(1);
+    let room = if state.run_sheet() {
+        // The run detail sheet holds its title above a rule and leaves its foot for the bottom rule.
+        let edges = 1usize + 2 * usize::from(rule_rows(main));
+        usize::from(main.height).saturating_sub(edges)
+    } else {
+        under_rule(main).saturating_sub(1)
+    };
     HealthPage { panel, rows, room }
 }
 

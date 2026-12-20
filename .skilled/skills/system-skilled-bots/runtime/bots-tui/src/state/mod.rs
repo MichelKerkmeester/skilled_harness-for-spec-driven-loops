@@ -474,6 +474,14 @@ impl State {
         self.checkout.is_some() && self.status.last_ok_at.is_none()
     }
 
+    /// Whether the health sheet shows one run's detail, which takes the whole screen above the
+    /// status bar.
+    pub fn run_sheet(&self) -> bool {
+        self.health
+            .as_ref()
+            .is_some_and(|health| health.run.is_some())
+    }
+
     /// Whether the terminal is too small to draw the screen.
     pub fn too_small(&self) -> bool {
         self.size.cols < MIN_COLS || self.size.rows < MIN_ROWS

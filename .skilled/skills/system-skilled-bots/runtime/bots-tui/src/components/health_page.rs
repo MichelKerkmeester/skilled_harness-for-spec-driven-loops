@@ -257,8 +257,47 @@ pub fn draw_health(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
     let end = start.saturating_add(placed.room).min(placed.rows.len());
     // The page covers the pane rows it took, so nothing the pane drew shows through a blank row.
     frame.render_widget(Clear, rect);
-    // The page reads as a sheet raised over the page under it, its rule the edge it lifts from.
     let rule = rule_rows(body);
+    if let Some(read) = state.health.as_ref().and_then(|open| open.run.as_ref()) {
+        let (_, raised) = panel::raise(frame, rect, 0, look);
+        let width = usize::from(rect.width);
+        let title = run_title(state, &raised, read, width);
+        frame.render_widget(
+            Paragraph::new(title),
+            Rect::new(rect.x, rect.y, rect.width, 1),
+        );
+        let top = rect.y.saturating_add(1);
+        let bottom = match rule > 0 {
+            true => rect.bottom().saturating_sub(1),
+            false => rect.bottom(),
+        };
+        if rule > 0 && rect.height >= 2 {
+            frame.render_widget(
+                Paragraph::new(panel::rule_line(look, rect.width)),
+                Rect::new(rect.x, top, rect.width, 1),
+            );
+            if bottom > rect.y {
+                frame.render_widget(
+                    Paragraph::new(panel::rule_line(look, rect.width)),
+                    Rect::new(rect.x, bottom, rect.width, 1),
+                );
+            }
+        }
+        let content_y = rect.y.saturating_add(1).saturating_add(rule);
+        let content_height = bottom.saturating_sub(content_y);
+        if content_height > 0 && end > start {
+            let lines: Vec<Line<'static>> = placed.rows[start..end]
+                .iter()
+                .map(|row| row_line(row, &raised, width))
+                .collect();
+            frame.render_widget(
+                Paragraph::new(lines),
+                Rect::new(rect.x, content_y, rect.width, content_height),
+            );
+        }
+        return;
+    }
+    // The page reads as a sheet raised over the page under it, its rule the edge it lifts from.
     let (rows, raised) = panel::raise(frame, rect, rule, look);
     if rule > 0 {
         let edge = Rect::new(rect.x, rect.y, rect.width, 1);

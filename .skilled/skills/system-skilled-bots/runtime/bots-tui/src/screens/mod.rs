@@ -143,6 +143,13 @@ fn draw_selection(frame: &mut Frame, state: &State, look: &Look) {
 fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     let look = theme.look();
     let b = crate::layout::frame::bands_titled(area, look.titles_rows());
+    if state.run_sheet() {
+        let status = status_line::bar_parts(state, &look, usize::from(b.footer.width), None);
+        footer_keys::draw(frame, b.footer, state, &look, &status);
+        let sheet = Rect::new(area.x, area.y, area.width, area.height.saturating_sub(1));
+        crate::components::health_page::draw_health(frame, sheet, state, &look);
+        return;
+    }
     // A bar too narrow to hold its own warning hands the flag back, and the status bar draws it.
     let overflow = header::draw_top_bar(frame, b.top, state, &look);
     // The status bar holds the keys at its left and the status line at its right, so the line is
