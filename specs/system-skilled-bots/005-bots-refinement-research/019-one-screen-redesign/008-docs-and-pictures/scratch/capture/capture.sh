@@ -121,16 +121,18 @@ const SHIFT = Date.now() - FIXTURE_NOW;
 const FRESH_DEADLINE = new Date(Date.now() + (40 * 60 + 30) * 1000).toISOString();
 
 function shiftTimes(body) {
-  return body.replace(/"(2026-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z)"/g, (whole, stamp) => {
+  return body.replace(/(\\\\?")(2026-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z)\\\\?"/g, (whole, quote, stamp) => {
     const moved = Date.parse(stamp) + SHIFT;
-    return Number.isNaN(moved) ? whole : '"' + new Date(moved).toISOString() + '"';
+    return Number.isNaN(moved) ? whole : quote + new Date(moved).toISOString() + quote;
   });
 }
 
 // A question the fixture parks in 2099 so it never expires reads as one due within the hour,
 // the same 40 minutes and 30 seconds the fresh-file form gives.
 function freshFarExpiry(body) {
-  return body.replace(/"expiresAt": *"2099-[^"]*"/g, '"expiresAt": "' + FRESH_DEADLINE + '"');
+  return body.replace(/(\\\\?")expiresAt\\\\?": *\\\\?"2099-[^"\\\\]*\\\\?"/g, (whole, quote) => {
+    return quote + 'expiresAt' + quote + ': ' + quote + FRESH_DEADLINE + quote;
+  });
 }
 
 // The fake CLI's placeholder reasons are words a real run never ends on. The pictures show the
@@ -138,8 +140,8 @@ function freshFarExpiry(body) {
 const REAL_REASON = { error: 'timeout', disabled: 'converged' };
 
 function realReasons(body) {
-  return body.replace(/"(exitReason|reason)": *"(error|disabled)"/g, (whole, field, word) => {
-    return '"' + field + '": "' + REAL_REASON[word] + '"';
+  return body.replace(/(\\\\?")(exitReason|reason)\\\\?": *\\\\?"(error|disabled)\\\\?"/g, (whole, quote, field, word) => {
+    return quote + field + quote + ': ' + quote + REAL_REASON[word] + quote;
   });
 }
 
