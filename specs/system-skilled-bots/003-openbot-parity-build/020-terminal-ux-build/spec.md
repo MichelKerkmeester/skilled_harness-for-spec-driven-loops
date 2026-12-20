@@ -182,6 +182,8 @@ Rows before 020.012 name the crate at `.skilled/crates/bots-tui/`, where it live
 | 13 | `013-review-redesign-build/` | The build of the operator-approved review of the bots terminal screen: an explicit pick and review line before a question card sends, one focus treatment and a mode chip with ranked footer keys, a failure state for a failed read, stable two-line rows, a next-question cue, timeline backfill, outcome-first diagnostic sheets and date-style distant deadlines, all in the current palette and glyphs. It is the crate unit after 020.012 | Complete |
 | 14 | 014-loop-finish-the-review-redesign/ | [Phase 14 scope] | Complete |
 | 15 | `015-mockup-gap-followups/` | The four mockup gaps 013 left open: the divider row across the right pane, the `WRITE  <bot>` composer chip, a stale working tab that read Done, and the run detail lines in `DESIGN.md` and the user guide. It is the crate unit after 020.014 | Complete |
+| 16 | 016-astra-mockup-fidelity/ | [Phase 16 scope] | Pending |
+| 17 | 017-bot-wide-bypass/ | [Phase 17 scope] | Pending |
 
 ### Phase Transition Rules
 
@@ -236,6 +238,8 @@ A file two or more children write, or that 019.003 and a 020 child could both wr
 | 011-desktop-grade-look | 012-crate-move | No Unmet row and merged into `system-skilled-bots` (crate order, Q134) | `rg -c '\| Unmet \|' specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/011-desktop-grade-look/acceptance-criteria.md` prints nothing |
 | 012-crate-move | 013-review-redesign-build | No Unmet row and merged into `system-skilled-bots` (crate order) | `rg -c '\| Unmet \|' specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/012-crate-move/acceptance-criteria.md` prints nothing |
 | 013-review-redesign-build | 014-loop-finish-the-review-redesign | [Criteria TBD] | [Verification TBD] |
+| 015-mockup-gap-followups | 016-astra-mockup-fidelity | [Criteria TBD] | [Verification TBD] |
+| 016-astra-mockup-fidelity | 017-bot-wide-bypass | [Criteria TBD] | [Verification TBD] |
 
 ### Playbook gaps
 

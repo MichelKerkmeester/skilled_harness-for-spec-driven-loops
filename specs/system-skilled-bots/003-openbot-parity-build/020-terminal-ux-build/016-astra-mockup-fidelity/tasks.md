@@ -1,0 +1,190 @@
+---
+title: "Tasks: Make the bots screen look like the four approved Astra mockups"
+description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
+trigger_phrases:
+  - "astra mockup fidelity tasks"
+importance_tier: "normal"
+contextType: "general"
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
+# Tasks: Make the bots screen look like the four approved Astra mockups
+
+<!-- SPECKIT_LEVEL: 2 -->
+
+---
+
+<!-- ANCHOR:notation -->
+## Task Notation
+
+| Prefix | Meaning |
+|--------|---------|
+| `[ ]` | Pending |
+| `[x]` | Completed |
+| `[P]` | Parallelizable |
+| `[B]` | Blocked |
+
+**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`. A `[x]` task appends `[VERIFIED_AT:<sha>]`.
+
+Every command runs from the worktree root. `C` is `.skilled/skills/system-skilled-bots/runtime/bots-tui`. `G` is `specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/crate-gate.sh`. `P` is the picture check: `BOTS_MOCKUP_HTML=<file> cargo test --locked --manifest-path $C/Cargo.toml --test golden mockup_pictures -- --ignored`, screenshotted beside the generator's Claude-palette render.
+<!-- /ANCHOR:notation -->
+
+---
+
+<!-- ANCHOR:phase-1 -->
+## Phase 1: Setup
+
+- [ ] T001 Record the baseline gate on worktree 786. Verify: `bash $G` prints `passed N failed 0`.
+- [ ] T002 Add the `mockup_pictures` picture page (`$C/tests/golden.rs`). Verify: `P` writes a page holding four sections.
+<!-- /ANCHOR:phase-1 -->
+
+---
+
+<!-- ANCHOR:phase-2 -->
+## Phase 2: Implementation
+
+- [ ] T003 Cap the decision card at 64 columns and paint `CardSurface` across it (`$C/src/components/question_card.rs`). Verify: `P` shows the card on its surface, and capture 118 shows a card no wider than 64 columns.
+- [ ] T004 Extend the run detail failure band over the whole diagnosis block, draw the delivery value in the done ink and the sheet rules in the rule ink (`$C/src/state/health.rs`). Verify: `P` Mockup 4 band covers six rows.
+- [ ] T005 Fill the bot page timeline from the top under the schedule line (`$C/src/screens/bot_page.rs`). Verify: capture 118 shows no empty band above the first entry.
+- [ ] T006 Draw a group heading's count in the group ink and drop the open `▾` (`$C/src/components/group_heading.rs`). Verify: `P` Mockup 1 counts are orange, red, green.
+- [ ] T007 Draw footer keys in the text ink and schedule values in the secondary ink (`$C/src/components/footer_keys.rs`, `$C/src/components/schedule_line.rs`). Verify: `P` Mockup 1 footer and schedule match.
+- [ ] T008 Word a finished run event as a sentence with trigger and duration (`$C/src/components/timeline_event.rs`). Verify: `rg -n 'Scheduled run finished in 12s' $C/tests/golden/mockups.txt` prints a row.
+- [ ] T009 Word the run detail steps as short sentences in event order and show the raw exit reason in Reason (`$C/src/state/health.rs`). Verify: `rg -n 'executor-failed \(git\)' $C/tests/golden/mockups.txt` prints a row and no step row ends in `…`.
+- [ ] T010 Give the capture world mockup-like data (`005/019/008-docs-and-pictures/scratch/capture/payloads/`, `$C/tests/fixtures/`). Verify: capture 05 shows ages in minutes or hours and no `error` or `disabled` preview.
+- [ ] T011 Add 100-column shots for the four mockup states to the capture list. Verify: four new pictures at 100 columns exist.
+<!-- /ANCHOR:phase-2 -->
+
+---
+
+<!-- ANCHOR:phase-3 -->
+## Phase 3: Verification
+
+- [ ] T012 Run the crate gate from the final code state. Verify: `bash $G` prints `failed 0` with at least the baseline count and exits 0.
+- [ ] T013 Retake every published picture. Verify: `014/scratch/verify/retake.sh` prints `0 older than the last crate commit`.
+- [ ] T014 Show the operator the side-by-side pairs at the mockup size. Verify: the pairs page is published and linked.
+<!-- /ANCHOR:phase-3 -->
+
+---
+
+<!-- ANCHOR:completion -->
+## Completion Criteria
+
+- [ ] All tasks marked `[x]`
+- [ ] No `[B]` blocked tasks remaining
+- [ ] Manual verification passed: the operator has the side-by-side pairs
+- [ ] Every row of `acceptance-criteria.md` is Met
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:cross-refs -->
+## Cross-References
+
+- **Specification**: See `spec.md`
+- **Plan**: See `plan.md`
+- **Acceptance criteria**: See `acceptance-criteria.md`
+<!-- /ANCHOR:cross-refs -->
+
+---
+
+## Verification Checklist
+
+<!-- ANCHOR:protocol -->
+## Verification Protocol
+
+| Priority | Handling | Completion Impact |
+|----------|----------|-------------------|
+| **[P0]** | HARD BLOCKER | Cannot claim done until complete |
+| **[P1]** | Required | Must complete OR get user approval |
+| **[P2]** | Optional | Can defer with documented reason |
+
+A blocked task is marked `[B]` with the reason beside it, and after three failed fixes for the same symptom it goes to the operator with options.
+<!-- /ANCHOR:protocol -->
+
+---
+
+<!-- ANCHOR:pre-impl -->
+## Pre-Implementation
+
+- [x] CHK-001 [P0] Requirements documented in spec.md: REQ-001 to REQ-009 exist
+- [x] CHK-002 [P0] Technical approach defined in plan.md: the architecture names each changed component
+- [x] CHK-003 [P1] Dependencies identified and available: the Astra probe answered READY
+<!-- /ANCHOR:pre-impl -->
+
+---
+
+<!-- ANCHOR:code-quality -->
+## Code Quality
+
+- [ ] CHK-010 [P0] `cargo fmt --check` and clippy with `-D warnings` exit 0 (inside `$G`)
+- [ ] CHK-011 [P0] No test target prints a failed test
+- [ ] CHK-012 [P1] The fill sweep stays green with the new surfaces
+- [ ] CHK-013 [P1] No code comment names a spec path, packet number or task id
+<!-- /ANCHOR:code-quality -->
+
+---
+
+<!-- ANCHOR:testing -->
+## Testing Checklist
+
+- [ ] CHK-020 [P0] All acceptance criteria met
+- [ ] CHK-021 [P0] Manual testing complete: side-by-side pairs read
+- [ ] CHK-022 [P1] Edge cases tested: a 200-column card, a bot with no conversation
+- [ ] CHK-023 [P1] Error scenarios validated: N/A, no error path changed
+<!-- /ANCHOR:testing -->
+
+---
+
+<!-- ANCHOR:fix-completeness -->
+## FIX ADDENDUM: FIX COMPLETENESS
+
+- [ ] CHK-FIX-001 [P0] Each measured gap maps to a requirement (spec Measured Behavior to REQ-001 to REQ-009).
+- [ ] CHK-FIX-002 [P0] Same-class producers: every surface-painting component checked against the picture page.
+- [ ] CHK-FIX-003 [P0] Consumer inventory: goldens, gallery and sweep re-read.
+- [ ] CHK-FIX-004 [P0] N/A: no security, path, parser or redaction change.
+- [ ] CHK-FIX-005 [P1] Matrix axes: truecolor, 256, 16 colours, mono, ASCII.
+- [ ] CHK-FIX-006 [P1] N/A: no change reads process-wide state.
+- [ ] CHK-FIX-007 [P1] Evidence pinned to commits.
+<!-- /ANCHOR:fix-completeness -->
+
+---
+
+<!-- ANCHOR:security -->
+## Security
+
+- [ ] CHK-030 [P0] No hardcoded secrets: drawing and fixture data only
+- [ ] CHK-031 [P0] Input validation: N/A, no new input
+- [ ] CHK-032 [P1] N/A: no auth surface
+<!-- /ANCHOR:security -->
+
+---
+
+<!-- ANCHOR:docs -->
+## Documentation
+
+- [ ] CHK-040 [P1] Spec, plan and tasks name the same nine requirements
+- [ ] CHK-041 [P1] `DESIGN.md` describes the card width and surfaces
+- [ ] CHK-042 [P2] `terminal-screen.md` index lists the 100-column shots
+<!-- /ANCHOR:docs -->
+
+---
+
+<!-- ANCHOR:file-org -->
+## File Organization
+
+- [ ] CHK-050 [P1] Temp files in the session scratchpad only
+- [ ] CHK-051 [P1] `scratch/` holds only the briefs and reports
+<!-- /ANCHOR:file-org -->
+
+---
+
+<!-- ANCHOR:summary -->
+## Verification Summary
+
+| Category | Total | Verified |
+|----------|-------|----------|
+| P0 Items | 12 | 2/12 |
+| P1 Items | 14 | 1/14 |
+| P2 Items | 1 | 0/1 |
+
+**Verification Date**: 2026-12-20
+<!-- /ANCHOR:summary -->

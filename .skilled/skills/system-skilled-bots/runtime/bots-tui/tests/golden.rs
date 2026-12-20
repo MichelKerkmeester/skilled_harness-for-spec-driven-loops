@@ -3756,3 +3756,66 @@ fn mono_draws_the_same_symbols() {
         "no state is recorded at one size in both mono and colour, so nothing was compared"
     );
 }
+
+/// Writes the four mockup frames as one truecolor HTML page, so a reader can set the screen as it
+/// draws beside the approved mockup pictures and compare surfaces, bands and colours, which the
+/// text frames in `mockups.txt` cannot show. Run with `BOTS_MOCKUP_HTML=<file>` and `--ignored`.
+#[test]
+#[ignore = "writes a picture page on request, compares nothing"]
+fn mockup_pictures() {
+    let Ok(out) = std::env::var("BOTS_MOCKUP_HTML") else {
+        return;
+    };
+    let opts = Options {
+        tier: Tier::Rgb,
+        ..Options::default()
+    };
+    let hex = |colour: Color, fallback: &str| match colour {
+        Color::Rgb(r, g, b) => format!("#{r:02x}{g:02x}{b:02x}"),
+        _ => fallback.to_string(),
+    };
+    let mut page = String::from(
+        "<!doctype html><meta charset=utf-8><title>Bots screen mockup frames</title><style>\
+         body{background:#0b0b0c;color:#f0f0f0;font-family:system-ui;margin:24px}\
+         h2{font-size:15px;font-weight:600}\
+         .term{display:inline-block;background:#1f1f1f;border:1px solid #3f3f46;border-radius:8px;\
+         padding:12px 16px;font:13px/19px 'JetBrains Mono',ui-monospace,monospace;white-space:pre}\
+         .term div{min-height:19px}</style>",
+    );
+    for entry in mockup_entries() {
+        for &(cols, rows, _) in &entry.shots {
+            let state = (entry.build)(cols, rows);
+            let buffer = drawn_frame(&state, cols, rows, &opts);
+            page.push_str(&format!(
+                "<section id=\"{}\"><h2>{}</h2><div class=term>",
+                entry.name, entry.name
+            ));
+            for y in 0..rows {
+                page.push_str("<div>");
+                for x in 0..cols {
+                    let cell = &buffer[(x, y)];
+                    let (mut fg, mut bg) = (hex(cell.fg, "#f0f0f0"), hex(cell.bg, "#1f1f1f"));
+                    if cell.modifier.contains(Modifier::REVERSED) {
+                        std::mem::swap(&mut fg, &mut bg);
+                    }
+                    let mut style = format!("color:{fg};background:{bg}");
+                    if cell.modifier.contains(Modifier::BOLD) {
+                        style.push_str(";font-weight:700");
+                    }
+                    if cell.modifier.contains(Modifier::UNDERLINED) {
+                        style.push_str(";text-decoration:underline");
+                    }
+                    let symbol = cell
+                        .symbol()
+                        .replace('&', "&amp;")
+                        .replace('<', "&lt;")
+                        .replace('>', "&gt;");
+                    page.push_str(&format!("<span style=\"{style}\">{symbol}</span>"));
+                }
+                page.push_str("</div>");
+            }
+            page.push_str("</div></section>");
+        }
+    }
+    std::fs::write(&out, page).expect("the picture page writes");
+}
