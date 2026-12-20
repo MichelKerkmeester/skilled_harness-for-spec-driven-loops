@@ -278,14 +278,16 @@ Setup ──► Implementation ──► Verification
 
 **Context**: Each executor CLI exposes different context controls, and some plan-named controls have no equivalent in some CLIs.
 
-**Decision**: Only plan-known controls are mapped. Anything UNKNOWN maps to not-supported, reported on stderr via formatNotSupportedWarnings. The mapping table lives in spec.md and in the lib.
+**Decision**: Only controls confirmed on the installed CLI are mapped. Anything else maps to not-supported with its confirmed reason, reported on stderr via formatNotSupportedWarnings. The mapping table lives in the lib and in each cli-* reference.
 
 **Consequences**:
 - Positive: no silent misconfiguration, the operator always knows what was not applied.
 - Negative: some budgets apply partially. Mitigation: the stderr warning names each unapplied control.
 
 **Alternatives Rejected**:
-- Best-effort guessing (for example mapping a byte budget to a token limit): rejected because token and byte denominations are not interchangeable and a wrong guess is worse than a loud skip.
+- Best-effort guessing: rejected because a wrong guess is worse than a loud skip.
+
+**Amendment (refinement pass)**: codex `toolOutputBytes` now converts to `tool_output_token_limit` at four bytes per token. That is not a guess in the sense above: Codex itself counts tool output in approximate tokens with the four-byte estimate its open-source truncation code uses, so the converted cap is as precise as Codex's own count. The installed binary does not expose the ratio, which the codex reference states.
 
 ### ADR-004: Handoff preamble single-line for argv, double-newline for stdin
 
@@ -297,9 +299,26 @@ Setup ──► Implementation ──► Verification
 
 **Consequences**:
 - Positive: call logs stay line-parseable, the handoff document has a predictable home.
-- Negative: handoff.md uses a shared path per state file directory, so concurrent failovers could collide. Mitigation: recorded as an open risk in the summary.
+- Negative: handoff.md used one shared path per state file directory, so concurrent failovers could collide. Resolved in the refinement pass: each handoff file is named per process and time under `quota-handoffs/`.
 
 **Alternatives Rejected**:
 - Always multi-line preamble: rejected because it breaks line-based call log parsing.
+
+### ADR-005: A default budget is on, with an explicit opt-out
+
+**Status**: Accepted
+
+**Context**: The measured baselines show 88k to 150k input tokens per step, and an opt-in budget that nobody sets saves nothing. Executor defaults compact late (Codex and Vibe models near the window) and let tool output run to 50KB or more.
+
+**Decision**: The research and review config templates carry `executor.contextBudget` = `compactAtTokens` 160000, `toolOutputBytes` 16000, `skipProjectContext` null. `--context-budget=<json>` changes it, `--context-budget=off` writes null, and a fan-out root budget reaches every lineage entry that names none. `skipProjectContext` stays off by default because the project instruction files carry repo rules an iteration must follow.
+
+**Consequences**:
+- Positive: every new run is bounded without operator action, and an existing config without the key still dispatches unchanged (the YAMLs render `null`).
+- Negative: 160000 can compact a long iteration that would have fit a larger window. Mitigation: it sits above the measured average context per step, and the opt-out is one flag. 16000 bytes matches Vibe's own bash default and sits inside Claude Code's 4000 to 128000 character range.
+- pi and opencode print a not-supported warning for `compactAtTokens` on every default run; pi compaction stays off by deliberate default.
+
+**Alternatives Rejected**:
+- Keep the budget opt-in: rejected because nothing set it and the measured cost stayed.
+- Default `skipProjectContext: true`: rejected because it drops repo rules from the iteration.
 
 ---

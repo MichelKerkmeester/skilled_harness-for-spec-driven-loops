@@ -56,9 +56,9 @@
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
       ".skilled/commands/deep/assets/deep-research.yaml",
       ".skilled/skills/system-deep-loop/runtime/tests/unit/dispatch-iteration.vitest.ts",
-      ".skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl",
-      ".skilled/skills/system-deep-loop/deep-review/assets/prompt-pack-iteration.md.tmpl",
-      ".skilled/skills/system-deep-loop/deep-research/SKILL.md"
+      ".skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json",
+      ".skilled/commands/deep/research.md",
+      ".skilled/skills/system-deep-loop/SKILL.md"
     ],
     "entities": [
       {
@@ -164,15 +164,15 @@
         "source": "derived"
       },
       {
-        "name": "prompt-pack-iteration.md.tmpl",
-        "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl",
+        "name": "deep-research-config.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json",
         "source": "derived"
       },
       {
         "name": "SKILL.md",
         "kind": "doc",
-        "path": ".skilled/skills/system-deep-loop/deep-research/SKILL.md",
+        "path": ".skilled/skills/system-deep-loop/SKILL.md",
         "source": "derived"
       },
       {
@@ -188,6 +188,12 @@
         "source": "derived"
       },
       {
+        "name": "Claude Code",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Key Decisions",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -198,17 +204,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Problem Statement Every",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Every executor the system-deep-loop runtime dispatches runs with its own default context handling, and the iteration briefs tell it to read files and state logs completely",
     "created_at": "2026-12-20T18:08:58Z",
-    "last_save_at": "2026-12-20T19:39:58.578Z",
+    "last_save_at": "2026-12-20T21:51:23.383Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,13 +218,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:69d5adbb3d5bb87b438203d95d0894edad7c6a1d2a90b2197f766f9ebf363b7c",
+    "source_fingerprint": "sha256:bf6757ccddd6948930a305d1ca36e9f8792c0c8de5c91e903bc7ea87583fe9b4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1d9aa3278219d91db9542ff5f560df77309805eb8a1327ccb4a1aab3683438ee",
-      "plan.md": "b1a61d9a70a056250e5c66c85b80b4e411d92f4e2d16468b3aa3ca3288e5f344",
-      "tasks.md": "4a7ca3306744b77dc19a76f44816b303df415e4961f5cb76e5658ecee309784e",
-      "implementation-summary.md": "5a3c37bc32f9cc4385bbec209696bf1bcfbde1d97fde42391d138ff5a0664776"
+      "spec.md": "66bfd969e9fde5f810a33dbbae9b290b36e6ed85616a40b013669fd0055fae79",
+      "plan.md": "5a6ff184b932feb012f2d0e0b1273af3d95b84aab2f65b152338a1a0356cf56e",
+      "tasks.md": "77dd288db347b6c91f505cfa33af47ac0563268d5f46ec9fb1fe19336d332866",
+      "implementation-summary.md": "4d7c2eab2ebad4d4a4f4b173bd8a86f1179b497b48323a544f1c0f6cfce3b0a5"
     },
     "last_active_child_id": null,
     "last_active_at": null

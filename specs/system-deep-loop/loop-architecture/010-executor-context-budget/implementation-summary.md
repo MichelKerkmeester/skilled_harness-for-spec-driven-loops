@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/010-executor-context-budget"
-    last_updated_at: "2026-12-20T18:27:09Z"
-    last_updated_by: "mistral-vibe"
-    recent_action: "Built the executor context budget"
-    next_safe_action: "Review the lane report before merge"
+    last_updated_at: "2026-12-20T23:30:00Z"
+    last_updated_by: "claude-opus"
+    recent_action: "Refined the executor context budget: confirmed mappings, default on"
+    next_safe_action: "Review the cbud3 lane commits before merge"
     packet_purpose: "Purpose: bound what each executor step spends on context, translate the budget per executor kind, and make the effect measurable per step."
     blockers: []
     key_files:
@@ -62,6 +62,20 @@ The budget has three controls: `compactAtTokens`, `skipProjectContext` and `tool
 
 The single-iteration path now honors the budget too. `dispatch-iteration.cjs` accepts one `--context-budget` JSON flag, which both workflow YAMLs render from `config.executor.contextBudget` (single-line JSON when set, the literal `null` when unset, so an older packet still dispatches). The script parses the flag into the dispatch context and carries it on the lineage that `singleIterationLineage` hands to the shared `buildLineageCommand`, so every CLI kind's iteration command carries the budget on the surface its kind exposes through the one existing translation. Native stays refused before any build. Env-surface kinds deliver their controls through the post-filter dispatch env channel: `buildClaudeDispatch` passes the builder's budget env as `dispatchEnv`, and `DISPATCH_ENV_KEYS` in `executor-audit.ts` admits the budget keys for `cli-claude-code` and `cli-opencode`, because a control such as the bash output cap matches no allowlist prefix and the budget must override any inherited value. A null or absent budget leaves the built command byte-identical, pinned by test.
 
+### Refinement pass (lane cbud3)
+
+A fresh review confirmed every mapping against the installed CLI and found four gaps. The Claude Code output cap did nothing useful: `BASH_MAX_OUTPUT_LENGTH` only sizes the read-back window, and the inline cap is the `bashOutputMaxChars` setting, now passed with `--settings`. A Claude Code threshold below the 100000 window floor now sets the floor plus `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`. Codex now maps `toolOutputBytes` to `tool_output_token_limit` at four bytes per token, opencode merges `tool_output.max_bytes` into `OPENCODE_CONFIG_CONTENT`, and Vibe maps `skipProjectContext` to `include_project_context = false`. The opencode read-only probe now uses the same environment as the run.
+
+A default budget is now on: both config templates carry `compactAtTokens` 160000 and `toolOutputBytes` 16000, `/deep:research` and `/deep:review` take `--context-budget=<json>|off`, and a root fan-out `contextBudget` reaches every lineage entry that names none. The failover helper now applies the budget to a call with no pool and to a Vibe call, and names each handoff file per call under `quota-handoffs/`. The read rules now tell agents to consult the reducer-owned read list (research `SOURCES ALREADY READ`, review `FILES UNDER REVIEW`) and never edit it, and the compiled deep command contracts, which were stale at the start of the pass, are regenerated.
+
+How each mapping was confirmed:
+
+- codex 0.177.4: `codex debug prompt-input -c project_doc_max_bytes=0` shrank the prompt from 80344 to 51153 bytes; `-c tool_output_token_limit` and `-c model_auto_compact_token_limit` are accepted while a wrong type or an unknown key is rejected. The four-byte ratio comes from the open-source Codex truncation code and is not exposed by the binary.
+- claude 2.1.353: the official settings and environment documentation for `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (100000 minimum), `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`, `bashOutputMaxChars` (4000 to 128000, overrides `BASH_MAX_OUTPUT_LENGTH`) and `CLAUDE_CODE_DISABLE_CLAUDE_MDS`. Not run live, because a Claude Code dispatch is refused under a Claude Code ancestry.
+- opencode 2.5.1: `opencode --standalone debug config` dropped the project config under `OPENCODE_DISABLE_PROJECT_CONFIG=1` (2353 to 656 bytes) and read back `tool_output` from `OPENCODE_CONFIG_CONTENT`; the bundled source caps shell output at `tool_output.max_bytes` and compacts at the window minus `compaction.buffer`.
+- pi 1.10.0: the installed package source shows `--no-context-files`, compaction at the window minus `reserveTokens` from settings files, and fixed 50KB tool caps.
+- vibe 3.2.4: loading Vibe's effective config from a budgeted home read back the threshold on both roster models, `tools.bash.max_output_bytes` and `include_project_context = false` with no warning.
+
 ### Files Changed
 
 | File | Action | Purpose |
@@ -85,6 +99,11 @@ The single-iteration path now honors the budget too. `dispatch-iteration.cjs` ac
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/dispatch-iteration.vitest.ts` | Modified | Adds the flag contract cases, the per-kind lineage seam cases, the golden argv and env cases per kind, and the null-budget byte-identical cases |
 | `runtime/feature-catalog/executor/executor-config.md` and `runtime/manual-testing-playbook/executor/executor-config.md` | Modified | Describe the contextBudget field, the per-kind surface and the dispatch threading |
 | `runtime/feature-catalog/executor/fallback-router.md` and `runtime/manual-testing-playbook/executor/fallback-router.md` | Modified | Record that no dispatch hands off to the failover helper and that the env channel is the failover budget interface |
+| `.skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json` and `deep-review/assets/deep-review-config.json` | Modified (refinement) | Default `executor.contextBudget` |
+| `.skilled/commands/deep/research.md`, `review.md`, both presentation assets and both YAMLs | Modified (refinement) | `--context-budget=<json>\|off` flag, its config mapping and the fan-out root budget note |
+| `.skilled/commands/deep/assets/compiled/*.contract.markdown` | Regenerated (refinement) | Compiled contracts fresh against their sources |
+| `.codex`, `.pi` and `.vibe` deep-research and deep-review agent mirrors | Regenerated (refinement) | Reworded read rules from the canonical agents |
+| `.skilled/skills/system-deep-loop/SKILL.md`, `description.json`, `hub-router.json`, `mode-registry.json`, `changelog/v2.3.9.0.md` | Modified (refinement) | Hub budget rule, version 2.3.9.0 |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -109,6 +128,9 @@ The work ran in the order the plan sets: measure the baseline first, then add th
 | Handoff preamble single-line for argv, double-newline for stdin | Line-based call logs stay parseable when the preamble travels in argv |
 | Dispatch threading reuses the shared builder | `dispatch-iteration.cjs` already builds every kind through `buildLineageCommand`, so the budget rides the lineage and no second translation was added; the flag parser validates types so a mis-rendered budget fails as a usage error instead of reading as unset |
 | Budget env keys widened in DISPATCH_ENV_KEYS | The post-filter dispatch env channel is the only way a control that matches no allowlist prefix (the claude bash output cap) reaches the child, and the channel's own contract says a caller that needs a key widens the list for that kind first |
+| Default budget on, `--context-budget=off` to drop it (refinement) | An opt-in budget nobody set saved nothing; 160000 sits above the measured average context and 16000 bytes matches Vibe's bash default, while `skipProjectContext` stays off so repo rules still load (ADR-005) |
+| Codex byte cap converts at four bytes per token (refinement) | Codex itself counts tool output in approximate tokens with that estimate, so the converted cap is as precise as Codex's own count (ADR-003 amendment) |
+| Native per-agent controls not wired (refinement) | Codex agent roles and Vibe agent profiles accept compaction keys, but those mirrors are generated by system-spec-kit's generators; native also inherits the parent session. Claude Code, OpenCode and Pi agent definitions expose no per-agent compaction control |
 | No dispatch-to-failover handoff exists | Verified by grep across the runtime and by git history: nothing invokes `quota-failover-run.cjs` from a dispatch path, so there is no handoff point to pass `DEEP_LOOP_CONTEXT_BUDGET` at; the env channel remains the interface for the operator-copied single-dispatch commands, and the finding is recorded here and in the fallback-router catalog entries rather than worked around |
 <!-- /ANCHOR:decisions -->
 
@@ -138,6 +160,10 @@ The work ran in the order the plan sets: measure the baseline first, then add th
 | `npx vitest run --no-coverage tests/unit/fanout-run.vitest.ts` (follow-up lane rerun) | PASS, 257 tests, exit 0 |
 | `node --test` on the deep-loop script tests (follow-up lane rerun) | 228 pass, 1 fail: the pre-existing symlink baseline case, identical on pristine HEAD |
 | Mirror checks (follow-up lane rerun) | PASS, 11 agents in sync; 123 mirrors across 4 trees |
+| Covering vitest suites, 24 files incl. fanout-run, dispatch-iteration and both contract drift suites (refinement) | PASS, 771 passed, 3 skipped (Claude Code ancestry guard), exit 0 |
+| `node --test` on the deep-loop script tests (refinement) | PASS, 229 pass, 0 fail; the earlier symlink baseline failure did not reproduce in this clone |
+| Mirror checks (refinement) | `check-agent-mirror-sync.cjs --all`: 11 agents in sync, OK; `sync-runtime-mirrors.cjs --check`: PASS, 123 mirrors across 4 trees |
+| `npm run typecheck` and `typecheck:tests` (refinement) | typecheck exit 0; typecheck:tests 29 errors, the same set as the HEAD export |
 | `npm run typecheck` (follow-up lane) | PASS, exit 0; `typecheck:tests` shows the same 28 pre-existing errors as pristine HEAD, none in the files this lane touched |
 <!-- /ANCHOR:verification -->
 
@@ -146,9 +172,9 @@ The work ran in the order the plan sets: measure the baseline first, then add th
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Inferred control meanings** Some per-kind controls for codex, claude and opencode are inferred from help output and binary strings. A wrong inference would set a wrong control silently. The mitigation is that only plan-known controls are mapped and every UNKNOWN control reports not supported.
+1. **Version-bound control meanings** Every mapping is confirmed on the installed CLI versions above, but a later release could rename a key. Claude Code was confirmed from its documentation rather than a live run, and the Codex four-byte ratio from the open-source code rather than the binary.
 2. **No dispatch-to-failover handoff exists** The follow-up brief asked to pass `DEEP_LOOP_CONTEXT_BUDGET` where dispatch hands off to `quota-failover-run.cjs`, but no code path makes that handoff (verified by grep across the runtime and by git history; the only handoff surface is the operator-copied command in the cli-* docs). The env channel remains the failover budget interface, and the finding is recorded here, in `spec.md` and in the fallback-router catalog and playbook entries instead of inventing a wrap.
-3. **handoff.md uses a shared path** The handoff document is written next to the quota state file, so two concurrent failovers that share a state file directory could collide. Recorded as an open risk.
+3. **Compaction unsupported on opencode and pi** Both compact at the model window minus a buffer, so every default run prints a not-supported line for `compactAtTokens` there. The shared handoff path risk is resolved: each handoff file is named per call.
 4. **SKILL.md version drift pre-existing** The SKILL.md versions had already drifted from their changelogs in this clone before this packet. They were left alone.
 5. **typecheck:tests errors pre-existing** 28 type errors in test fixtures predate the follow-up lane (they come from the contextBudget schema change) and are identical on pristine HEAD; `npm run typecheck` on the sources passes. Left alone under scope lock.
 <!-- /ANCHOR:limitations -->

@@ -83,6 +83,17 @@ contextType: "general"
 
 ---
 
+## Phase 5: Refinement pass (lane cbud3)
+
+- [x] T026 Confirm every mapping on the installed CLI and correct or complete it (`$R/scripts/lib/context-budget.cjs`, `$R/lib/deep-loop/executor-config.ts`, `$R/lib/deep-loop/executor-audit.ts`, `$R/scripts/fanout-run.cjs`). Verify: `cd $R && npx vitest run --no-coverage tests/unit/context-budget.vitest.ts tests/unit/executor-adapter-capabilities.vitest.ts` passes. [EVIDENCE: context-budget 28 passed; claude output cap moved to bashOutputMaxChars, codex cap converted, opencode cap inline, vibe project context mapped]
+- [x] T027 Turn the default budget on with an opt-out (both config templates, both presentation assets, `research.md`, `review.md`, both YAMLs) and add root fan-out inheritance (`inheritRootContextBudget`). Verify: the root-inheritance cases in `tests/unit/executor-config.vitest.ts` pass and both templates parse as JSON. [EVIDENCE: executor-config cases green, templates parse]
+- [x] T028 Apply the failover budget on the no-pool and Vibe paths and name handoff files per call (`$R/scripts/quota-failover-run.cjs`). Verify: the failover cases in `tests/unit/context-budget.vitest.ts` and `tests/unit/quota-failover-run.vitest.ts` pass. [EVIDENCE: both suites green]
+- [x] T029 Point the read rules at the reducer-owned read lists and regenerate the goldens, the agent mirrors and the compiled contracts. Verify: golden suites print 26 passed without update mode, `check-agent-mirror-sync.cjs --all` prints OK, the drift suites print 33 passed. [EVIDENCE: 26 passed; 11 agents in sync; 33 passed]
+- [x] T030 Update the cli-* references, the executor and prompt-rendering catalog and playbook entries, the hub SKILL.md and the v2.3.9.0 changelog. Verify: `rg -n 'BASH_MAX_OUTPUT_LENGTH' .skilled/skills/system-cli-orchestration` shows it only as the variable the runtime does not set. [EVIDENCE: docs updated]
+- [x] T031 Run the covering suites and validate the packet (`$P`). Verify: 24 covering vitest files pass, `node --test` on the deep-loop script tests passes, both mirror checks pass, and `bash $S/validate.sh $P --strict` prints `RESULT: PASSED`. [EVIDENCE: 771 passed, 3 skipped; node --test 229 pass 0 fail; mirror checks PASS; validator result recorded in implementation-summary.md]
+
+---
+
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
