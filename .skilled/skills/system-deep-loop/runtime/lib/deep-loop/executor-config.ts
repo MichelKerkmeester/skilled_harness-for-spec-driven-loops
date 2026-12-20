@@ -180,10 +180,12 @@ export type ExecutorResumeMode = 'artifact';
 
 /**
  * Where a context budget's controls land for a kind: argv flags, environment
- * variables, the executor's own config file, or no subprocess at all (`inherited`,
- * the native kind, which runs inside the parent session and takes no flags).
+ * variables, the executor's own config file, keys merged into an inline JSON config
+ * carried in the environment, or no subprocess at all (`inherited`, the native kind,
+ * which runs inside the parent session and takes no flags). A kind lists every surface
+ * its controls use.
  */
-export type ExecutorContextBudgetSurface = 'flag' | 'env' | 'config-file' | 'inherited';
+export type ExecutorContextBudgetSurface = 'flag' | 'env' | 'config-file' | 'inline-config' | 'inherited';
 
 /** One executor kind's command surface, as its command builders emit it. */
 export interface ExecutorAdapterCapability {
@@ -198,7 +200,7 @@ export interface ExecutorAdapterCapability {
   readonly questionSurface: ExecutorQuestionSurface;
   readonly resume: ExecutorResumeMode;
   /** Where this kind's context budget controls land, or `inherited` when it spawns no subprocess. */
-  readonly contextBudgetSurface: ExecutorContextBudgetSurface;
+  readonly contextBudgetSurfaces: readonly ExecutorContextBudgetSurface[];
 }
 
 /**
@@ -218,7 +220,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     resume: 'artifact',
     // Native spawns no subprocess: it runs inside the parent session and inherits
     // that session's context handling, so it takes no budget flags of its own.
-    contextBudgetSurface: 'inherited',
+    contextBudgetSurfaces: ['inherited'] as const,
   }),
   'cli-codex': Object.freeze({
     binary: 'codex',
@@ -228,7 +230,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     sandboxSurface: 'sandbox-flag',
     questionSurface: 'none',
     resume: 'artifact',
-    contextBudgetSurface: 'flag',
+    contextBudgetSurfaces: ['flag'] as const,
   }),
   'cli-claude-code': Object.freeze({
     binary: 'claude',
@@ -238,7 +240,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     sandboxSurface: 'permission-mode',
     questionSurface: 'deny-flag',
     resume: 'artifact',
-    contextBudgetSurface: 'env',
+    contextBudgetSurfaces: ['env', 'flag'] as const,
   }),
   'cli-opencode': Object.freeze({
     binary: 'opencode',
@@ -248,7 +250,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     sandboxSurface: 'permission-config',
     questionSurface: 'permission-config',
     resume: 'artifact',
-    contextBudgetSurface: 'env',
+    contextBudgetSurfaces: ['env', 'inline-config'] as const,
   }),
   'cli-pi': Object.freeze({
     binary: 'pi',
@@ -258,7 +260,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     sandboxSurface: 'tool-allowlist',
     questionSurface: 'absent',
     resume: 'artifact',
-    contextBudgetSurface: 'flag',
+    contextBudgetSurfaces: ['flag'] as const,
   }),
   'cli-mistral-vibe': Object.freeze({
     binary: 'vibe',
@@ -268,7 +270,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     sandboxSurface: 'tool-allowlist',
     questionSurface: 'native-headless',
     resume: 'artifact',
-    contextBudgetSurface: 'config-file',
+    contextBudgetSurfaces: ['config-file'] as const,
   }),
 } as const satisfies Record<ExecutorKind, ExecutorAdapterCapability>);
 
@@ -858,6 +860,10 @@ const fanoutControlShape = {
   // convergence instead -- and the artifacts would read as a legitimate
   // convergence, making the mistake invisible after the fact. Reject it loudly.
   stopPolicy: z.never().optional(),
+  // One context budget for the whole matrix. Every lineage entry (or manifest model)
+  // that does not name its own budget takes this one, and an entry opts out with its
+  // own explicit null. null here leaves every entry with the budget it names.
+  contextBudget: contextBudgetSchema,
 };
 
 export const legacyFanoutConfigSchema = z.object({
@@ -904,6 +910,26 @@ export interface FanoutConfig {
 
 function isFanoutManifest(config: ParsedFanoutConfig): config is FanoutManifest {
   return Array.isArray(config.models);
+}
+
+/**
+ * Give every lineage entry, or manifest model, that names no budget of its own the
+ * root context budget. The parsed entry cannot tell an absent key from an explicit
+ * null, because the schema defaults both to null, so the raw entry decides.
+ */
+function inheritRootContextBudget(raw: unknown, parsedConfig: ParsedFanoutConfig, hasManifest: boolean): void {
+  const rootBudget = parsedConfig.contextBudget;
+  if (rootBudget === null) return;
+  const listKey = hasManifest ? 'models' : 'executors';
+  const rawList = isRecord(raw) && Array.isArray(raw[listKey]) ? raw[listKey] as unknown[] : [];
+  const entries: { contextBudget: ContextBudget }[] = hasManifest
+    ? (parsedConfig as FanoutManifest).models
+    : (parsedConfig as Exclude<ParsedFanoutConfig, FanoutManifest>).executors;
+  entries.forEach((entry, index) => {
+    const rawEntry = rawList[index];
+    const namesOwn = isRecord(rawEntry) && Object.prototype.hasOwnProperty.call(rawEntry, 'contextBudget');
+    if (!namesOwn) entry.contextBudget = { ...rootBudget };
+  });
 }
 
 function assertUniqueManifestIds(
@@ -1007,6 +1033,7 @@ export function parseFanoutConfig(raw: unknown): FanoutConfig {
 
   const parsedConfig = parsed.data;
   const hasManifest = isFanoutManifest(parsedConfig);
+  inheritRootContextBudget(raw, parsedConfig, hasManifest);
 
   if (hasManifest) {
     parsedConfig.models.forEach((entry, index) => {

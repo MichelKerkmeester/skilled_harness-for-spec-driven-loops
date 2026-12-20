@@ -1996,11 +1996,12 @@ describe('dispatch-iteration context budget golden argv', () => {
         '-c', 'approval_policy=never',
         '--sandbox', 'workspace-write',
         '-c', 'model_auto_compact_token_limit=100000',
+        '-c', 'tool_output_token_limit=2000',
         '-c', 'project_doc_max_bytes=0',
         '-',
       ]);
-      // The byte-denominated control has no codex surface and is reported, never guessed.
-      expect(run.stderr).toContain('toolOutputBytes not supported');
+      // The byte cap converts to codex's token cap, so every control maps.
+      expect(run.stderr).not.toContain('not supported');
     });
   });
 
@@ -2020,36 +2021,52 @@ describe('dispatch-iteration context budget golden argv', () => {
   });
 
   describe.skipIf(detectFromAncestry('cli-claude-code'))('cli-claude-code', () => {
-    const ENV_KEYS = ['CLAUDE_CODE_AUTO_COMPACT_WINDOW', 'BASH_MAX_OUTPUT_LENGTH', 'CLAUDE_CODE_DISABLE_CLAUDE_MDS'];
+    const ENV_KEYS = [
+      'CLAUDE_CODE_AUTO_COMPACT_WINDOW',
+      'CLAUDE_AUTOCOMPACT_PCT_OVERRIDE',
+      'CLAUDE_CODE_DISABLE_CLAUDE_MDS',
+      'BASH_MAX_OUTPUT_LENGTH',
+    ];
 
-    it('keeps the argv unchanged and delivers the budget through the child env', () => {
+    it('appends the output cap setting and delivers the rest through the child env', () => {
       const plain = dispatchBudget('cli-claude-code', 'claude', '0.0.0', ENV_KEYS, null);
       const budgeted = dispatchBudget('cli-claude-code', 'claude', '0.0.0', ENV_KEYS, BUDGET_JSON);
       expect(budgeted.status, budgeted.stderr).toBe(0);
-      expect(normalizeArgv(budgeted.argv, budgeted.root)).toEqual(normalizeArgv(plain.argv, plain.root));
+      expect(normalizeArgv(budgeted.argv, budgeted.root)).toEqual([
+        ...(normalizeArgv(plain.argv, plain.root) as string[]),
+        '--settings', '{"bashOutputMaxChars":8000}',
+      ]);
+      // BASH_MAX_OUTPUT_LENGTH only sizes the read-back window, so the budget never sets it.
       expect(budgeted.env).toEqual({
         CLAUDE_CODE_AUTO_COMPACT_WINDOW: '100000',
-        BASH_MAX_OUTPUT_LENGTH: '8000',
+        CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: null,
         CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1',
+        BASH_MAX_OUTPUT_LENGTH: null,
       });
       expect(plain.env).toEqual({
         CLAUDE_CODE_AUTO_COMPACT_WINDOW: null,
-        BASH_MAX_OUTPUT_LENGTH: null,
+        CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: null,
         CLAUDE_CODE_DISABLE_CLAUDE_MDS: null,
+        BASH_MAX_OUTPUT_LENGTH: null,
       });
     });
   });
 
   describe.skipIf(detectFromAncestry('cli-opencode'))('cli-opencode', () => {
     it('keeps the argv unchanged and delivers the budget through the child env', () => {
-      const plain = dispatchBudget('cli-opencode', 'opencode', '2.3.2', ['OPENCODE_DISABLE_PROJECT_CONFIG'], null);
-      const budgeted = dispatchBudget('cli-opencode', 'opencode', '2.3.2', ['OPENCODE_DISABLE_PROJECT_CONFIG'], BUDGET_JSON);
+      const keys = ['OPENCODE_DISABLE_PROJECT_CONFIG', 'OPENCODE_CONFIG_CONTENT'];
+      const plain = dispatchBudget('cli-opencode', 'opencode', '2.3.2', keys, null);
+      const budgeted = dispatchBudget('cli-opencode', 'opencode', '2.3.2', keys, BUDGET_JSON);
       expect(budgeted.status, budgeted.stderr).toBe(0);
       expect(normalizeArgv(budgeted.argv, budgeted.root)).toEqual(normalizeArgv(plain.argv, plain.root));
       expect(budgeted.env?.OPENCODE_DISABLE_PROJECT_CONFIG).toBe('1');
       expect(plain.env?.OPENCODE_DISABLE_PROJECT_CONFIG).toBeNull();
+      // The output cap merges into the inline config beside the sandbox rules it carries.
+      const plainInline = JSON.parse(plain.env?.OPENCODE_CONFIG_CONTENT ?? '{}') as Record<string, unknown>;
+      const budgetInline = JSON.parse(budgeted.env?.OPENCODE_CONFIG_CONTENT ?? '{}') as Record<string, unknown>;
+      expect(budgetInline).toEqual({ ...plainInline, tool_output: { max_bytes: 8000 } });
       expect(budgeted.stderr).toContain('compactAtTokens not supported');
-      expect(budgeted.stderr).toContain('toolOutputBytes not supported');
+      expect(budgeted.stderr).not.toContain('toolOutputBytes not supported');
     });
   });
 
@@ -2148,9 +2165,10 @@ describe('dispatch-iteration context budget golden argv', () => {
       expect(budgeted.configToml).toContain('auto_compact_threshold = 100000');
       expect(budgeted.configToml).toContain('[tools.bash]');
       expect(budgeted.configToml).toContain('max_output_bytes = 8000');
+      expect(budgeted.configToml).toContain('include_project_context = false');
       expect(plain.configToml).not.toContain('auto_compact_threshold');
-      // The unconfirmed project-context key is reported, never guessed.
-      expect(budgeted.stderr).toContain('skipProjectContext not supported');
+      expect(plain.configToml).not.toContain('include_project_context');
+      expect(budgeted.stderr).not.toContain('not supported');
     });
   });
 

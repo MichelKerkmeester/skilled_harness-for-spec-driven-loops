@@ -674,10 +674,10 @@ function buildClaudeDispatch(context) {
     parentEnv.CLAUDE_CONFIG_DIR = configDir;
   }
   // The builder returns the budget's env entries beside the command. They ride in
-  // dispatchEnv rather than guardContext.env because the dispatch env filter runs on the
-  // guard context and a budget control such as the bash output cap matches no allowlist
-  // prefix, while dispatchEnv is applied after that filter, the same channel the opencode
-  // and vibe paths use. With no budget the builder returns no env and nothing changes.
+  // dispatchEnv rather than guardContext.env because dispatchEnv is applied after the
+  // dispatch env filter, so a budget value overrides an inherited one, the same channel
+  // the opencode and vibe paths use. With no budget the builder returns no env and
+  // nothing changes.
   const { command, args, env, effectiveConfig } = buildLineageCommand(
     lineage,
     readPrompt(context),

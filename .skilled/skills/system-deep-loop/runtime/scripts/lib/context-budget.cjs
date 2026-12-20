@@ -18,24 +18,29 @@
 // missing surface, so the report says what would have to exist.
 const NOT_SUPPORTED = Object.freeze({
   native: 'native runs inside the parent session and inherits its context handling; no per-executor control exists',
-  'cli-codex': {
-    toolOutputBytes: 'the known output control tool_output_token_limit is denominated in tokens, not bytes',
-  },
   'cli-opencode': {
-    compactAtTokens: 'no compaction control is known for this executor',
-    toolOutputBytes: 'no tool output cap is known for this executor',
+    // OpenCode compacts at the model's window minus compaction.buffer, so an absolute
+    // token threshold would need each model's window, which the command builder does
+    // not know.
+    compactAtTokens: 'compaction triggers at the model window minus compaction.buffer; no absolute token threshold exists',
   },
   'cli-pi': {
-    // Pi exposes compaction.enabled but no threshold control, and compaction stays
-    // off by deliberate default, so a token threshold cannot be honored and the
-    // switch is never flipped on a budget's behalf.
-    compactAtTokens: 'no compaction threshold control is known for this executor; compaction stays off by deliberate default',
-    toolOutputBytes: 'no tool output cap is known for this executor',
-  },
-  'cli-mistral-vibe': {
-    skipProjectContext: 'the include_project_context key is not confirmed in the executor source',
+    // Pi compacts at the model's window minus compaction.reserveTokens, read only from
+    // settings files, and compaction stays off by deliberate default, so the switch is
+    // never flipped on a budget's behalf.
+    compactAtTokens: 'compaction triggers at the model window minus reserveTokens, set only in settings files; compaction stays off by deliberate default',
+    toolOutputBytes: 'the tool output caps are fixed constants with no setting, flag or environment variable',
   },
 });
+
+// Claude Code ignores an auto-compact window below this many tokens, so a lower
+// threshold sets the floor window and a percentage of it instead.
+const CLAUDE_MIN_COMPACT_WINDOW = 100000;
+
+// Codex counts tool output in approximate tokens. Its open-source truncation
+// code estimates four bytes per token, so a byte cap converts at that ratio and
+// the resulting cap is approximate, as Codex's own count is.
+const CODEX_BYTES_PER_TOKEN = 4;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. HELPERS
@@ -71,11 +76,11 @@ function notSupportedEntry(kind, control) {
  *
  * @param {string} kind - The executor kind, one of the EXECUTOR_KINDS roster.
  * @param {Object|null} budget - The contextBudget block, or null for no budget.
- * @returns {{kind:string,args:string[],env:Object,configToml:Object,applied:Array,notSupported:Array}}
- *   args holds argv entries for a flag-surface kind, env holds environment
- *   entries for an env-surface kind, and configToml holds the lines a
- *   config-file-surface kind writes into its own config file. applied and
- *   notSupported report what each set control mapped to.
+ * @returns {{kind:string,args:string[],env:Object,configToml:Object,configJson:Object,applied:Array,notSupported:Array}}
+ *   args holds argv entries, env holds environment entries, configToml holds the
+ *   lines a kind writes into its own TOML config file, and configJson holds the
+ *   keys a kind merges into its inline JSON config. applied and notSupported
+ *   report what each set control mapped to.
  */
 function applyContextBudget(kind, budget) {
   const result = {
@@ -83,6 +88,7 @@ function applyContextBudget(kind, budget) {
     args: [],
     env: {},
     configToml: { topLevel: [], sections: [] },
+    configJson: {},
     applied: [],
     notSupported: [],
   };
@@ -103,7 +109,15 @@ function applyContextBudget(kind, budget) {
         result.args.push('-c', `model_auto_compact_token_limit=${budget.compactAtTokens}`);
         applied('compactAtTokens', 'flag', `-c model_auto_compact_token_limit=${budget.compactAtTokens}`);
       }
-      if (controls.includes('toolOutputBytes')) unsupported('toolOutputBytes');
+      if (controls.includes('toolOutputBytes')) {
+        const tokens = Math.ceil(budget.toolOutputBytes / CODEX_BYTES_PER_TOKEN);
+        result.args.push('-c', `tool_output_token_limit=${tokens}`);
+        applied(
+          'toolOutputBytes',
+          'flag',
+          `-c tool_output_token_limit=${tokens} (${budget.toolOutputBytes} bytes at ${CODEX_BYTES_PER_TOKEN} bytes per token)`,
+        );
+      }
       if (controls.includes('skipProjectContext')) {
         result.args.push('-c', 'project_doc_max_bytes=0');
         applied('skipProjectContext', 'flag', '-c project_doc_max_bytes=0');
@@ -111,12 +125,27 @@ function applyContextBudget(kind, budget) {
       break;
     case 'cli-claude-code':
       if (controls.includes('compactAtTokens')) {
-        result.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW = String(budget.compactAtTokens);
-        applied('compactAtTokens', 'env', `CLAUDE_CODE_AUTO_COMPACT_WINDOW=${budget.compactAtTokens}`);
+        if (budget.compactAtTokens >= CLAUDE_MIN_COMPACT_WINDOW) {
+          result.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW = String(budget.compactAtTokens);
+          applied('compactAtTokens', 'env', `CLAUDE_CODE_AUTO_COMPACT_WINDOW=${budget.compactAtTokens}`);
+        } else {
+          const percent = Math.max(1, Math.ceil((budget.compactAtTokens * 100) / CLAUDE_MIN_COMPACT_WINDOW));
+          result.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW = String(CLAUDE_MIN_COMPACT_WINDOW);
+          result.env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE = String(percent);
+          applied(
+            'compactAtTokens',
+            'env',
+            `CLAUDE_CODE_AUTO_COMPACT_WINDOW=${CLAUDE_MIN_COMPACT_WINDOW} CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=${percent} (the window floor, compacting at ${percent} percent of it)`,
+          );
+        }
       }
       if (controls.includes('toolOutputBytes')) {
-        result.env.BASH_MAX_OUTPUT_LENGTH = String(budget.toolOutputBytes);
-        applied('toolOutputBytes', 'env', `BASH_MAX_OUTPUT_LENGTH=${budget.toolOutputBytes}`);
+        // bashOutputMaxChars sizes what reaches the model inline; the older
+        // BASH_MAX_OUTPUT_LENGTH variable only sizes the read-back window. Claude
+        // Code clamps the setting into its own allowed range.
+        const settings = JSON.stringify({ bashOutputMaxChars: budget.toolOutputBytes });
+        result.args.push('--settings', settings);
+        applied('toolOutputBytes', 'flag', `--settings ${settings}`);
       }
       if (controls.includes('skipProjectContext')) {
         result.env.CLAUDE_CODE_DISABLE_CLAUDE_MDS = '1';
@@ -125,8 +154,12 @@ function applyContextBudget(kind, budget) {
       break;
     case 'cli-opencode':
       if (controls.includes('compactAtTokens')) unsupported('compactAtTokens');
-      if (controls.includes('toolOutputBytes')) unsupported('toolOutputBytes');
+      if (controls.includes('toolOutputBytes')) {
+        result.configJson.tool_output = { max_bytes: budget.toolOutputBytes };
+        applied('toolOutputBytes', 'inline-config', `OPENCODE_CONFIG_CONTENT tool_output.max_bytes=${budget.toolOutputBytes}`);
+      }
       if (controls.includes('skipProjectContext')) {
+        // One switch gates the project config file and project instruction discovery.
         result.env.OPENCODE_DISABLE_PROJECT_CONFIG = '1';
         applied('skipProjectContext', 'env', 'OPENCODE_DISABLE_PROJECT_CONFIG=1');
       }
@@ -141,6 +174,9 @@ function applyContextBudget(kind, budget) {
       break;
     case 'cli-mistral-vibe':
       if (controls.includes('compactAtTokens')) {
+        // The top-level threshold fills every model row without its own, which covers
+        // the repository's roster rows; Vibe moves a value outside the window's
+        // allowed range into it with a warning.
         result.configToml.topLevel.push(`auto_compact_threshold = ${budget.compactAtTokens}`);
         applied('compactAtTokens', 'config-file', `auto_compact_threshold = ${budget.compactAtTokens}`);
       }
@@ -148,7 +184,10 @@ function applyContextBudget(kind, budget) {
         result.configToml.sections.push({ name: 'tools.bash', lines: [`max_output_bytes = ${budget.toolOutputBytes}`] });
         applied('toolOutputBytes', 'config-file', `[tools.bash] max_output_bytes = ${budget.toolOutputBytes}`);
       }
-      if (controls.includes('skipProjectContext')) unsupported('skipProjectContext');
+      if (controls.includes('skipProjectContext')) {
+        result.configToml.topLevel.push('include_project_context = false');
+        applied('skipProjectContext', 'config-file', 'include_project_context = false');
+      }
       break;
     default:
       // Native and any kind without a command surface: every set control reads
@@ -223,12 +262,45 @@ function applyConfigToml(configPath, configToml, fs) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 5. EXPORTS
+// 5. INLINE CONFIG SURFACE
+// ─────────────────────────────────────────────────────────────────────────────
+
+function deepMerge(base, overlay) {
+  const merged = { ...base };
+  for (const [key, value] of Object.entries(overlay)) {
+    merged[key] = isBudget(value) && isBudget(merged[key]) ? deepMerge(merged[key], value) : value;
+  }
+  return merged;
+}
+
+// Merge a translation's inline config keys into the inline JSON config a command
+// already carries, so a budget key never drops a key the caller set. Returns the
+// base unchanged when the budget adds no key, and throws on a base that is not a
+// JSON object, because overwriting it would silently drop the caller's config.
+function mergeConfigContent(base, configJson) {
+  if (!isBudget(configJson) || Object.keys(configJson).length === 0) return base;
+  let parsed = {};
+  if (typeof base === 'string' && base.trim() !== '') {
+    try {
+      parsed = JSON.parse(base);
+    } catch (error) {
+      throw new Error(`context budget cannot merge into the inline config: not valid JSON (${error.message})`);
+    }
+    if (!isBudget(parsed)) {
+      throw new Error('context budget cannot merge into the inline config: it is not a JSON object');
+    }
+  }
+  return JSON.stringify(deepMerge(parsed, configJson));
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 6. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
 module.exports = {
   applyContextBudget,
   applyConfigToml,
   formatNotSupportedWarnings,
+  mergeConfigContent,
   setControls,
 };

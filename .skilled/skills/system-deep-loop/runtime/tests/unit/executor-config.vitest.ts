@@ -532,6 +532,40 @@ describe('executor web-search policy', () => {
 });
 
 describe('parseFanoutConfig', () => {
+  const ROOT_BUDGET = { compactAtTokens: 160000, toolOutputBytes: 16000, skipProjectContext: null };
+
+  it('gives every lineage without its own budget the root context budget', () => {
+    const config = parseFanoutConfig({
+      contextBudget: ROOT_BUDGET,
+      executors: [
+        { kind: 'cli-codex', model: 'gpt-6-luna', label: 'inherits' },
+        { kind: 'cli-codex', model: 'gpt-6-luna', label: 'own', contextBudget: { toolOutputBytes: 4000 } },
+        { kind: 'cli-codex', model: 'gpt-6-luna', label: 'opted-out', contextBudget: null },
+      ],
+    });
+    const byLabel = Object.fromEntries(expandLineages(config).map((lineage) => [lineage.label, lineage.contextBudget]));
+    expect(byLabel.inherits).toEqual(ROOT_BUDGET);
+    expect(byLabel.own).toEqual({ compactAtTokens: null, toolOutputBytes: 4000, skipProjectContext: null });
+    expect(byLabel['opted-out']).toBeNull();
+  });
+
+  it('gives every manifest model without its own budget the root context budget', () => {
+    const config = parseFanoutConfig({
+      contextBudget: ROOT_BUDGET,
+      models: [{ id: 'luna', kind: 'cli-codex', model: 'gpt-6-luna' }],
+      branches: [{ id: 'b1' }, { id: 'b2' }],
+      replicas: 1,
+    });
+    const lineages = expandLineages(config);
+    expect(lineages).toHaveLength(2);
+    expect(lineages.every((lineage) => JSON.stringify(lineage.contextBudget) === JSON.stringify(ROOT_BUDGET))).toBe(true);
+  });
+
+  it('leaves every lineage budget as named when the root carries none', () => {
+    const config = parseFanoutConfig({ executors: [{ kind: 'cli-codex', model: 'gpt-6-luna', label: 'plain' }] });
+    expect(expandLineages(config)[0].contextBudget).toBeNull();
+  });
+
   it('accepts a multi-executor fan-out config with defaults', () => {
     const config = parseFanoutConfig({
       executors: [

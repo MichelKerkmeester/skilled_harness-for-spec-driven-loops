@@ -7,7 +7,7 @@
 // quota failover path carrying the budget and the handoff file.
 
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -24,17 +24,20 @@ const {
   applyContextBudget,
   applyConfigToml,
   formatNotSupportedWarnings,
+  mergeConfigContent,
 } = requireCjs(join(scriptsDir, 'lib', 'context-budget.cjs')) as {
   applyContextBudget: (kind: string, budget: unknown) => {
     kind: string;
     args: string[];
     env: Record<string, string>;
     configToml: { topLevel: string[]; sections: { name: string; lines: string[] }[] };
+    configJson: Record<string, unknown>;
     applied: { control: string; surface: string; detail: string }[];
     notSupported: { control: string; reason: string }[];
   };
   applyConfigToml: (configPath: string, configToml: unknown) => void;
   formatNotSupportedWarnings: (translation: unknown) => string[];
+  mergeConfigContent: (base: string | undefined, configJson: Record<string, unknown>) => string | undefined;
 };
 const { buildLineageCommand } = requireCjs(join(scriptsDir, 'fanout-run.cjs')) as {
   buildLineageCommand: (
@@ -141,15 +144,18 @@ function buildPair(kind: string) {
 describe('context-budget lib mapping', () => {
   it('maps each control to the surface its kind exposes, and reports the rest', () => {
     const codex = applyContextBudget('cli-codex', BUDGET);
-    expect(codex.args).toEqual(['-c', 'model_auto_compact_token_limit=100000', '-c', 'project_doc_max_bytes=0']);
+    expect(codex.args).toEqual([
+      '-c', 'model_auto_compact_token_limit=100000',
+      '-c', 'tool_output_token_limit=2000',
+      '-c', 'project_doc_max_bytes=0',
+    ]);
     expect(codex.env).toEqual({});
-    expect(codex.notSupported.map((entry) => entry.control)).toEqual(['toolOutputBytes']);
+    expect(codex.notSupported).toEqual([]);
 
     const claude = applyContextBudget('cli-claude-code', BUDGET);
-    expect(claude.args).toEqual([]);
+    expect(claude.args).toEqual(['--settings', '{"bashOutputMaxChars":8000}']);
     expect(claude.env).toEqual({
       CLAUDE_CODE_AUTO_COMPACT_WINDOW: '100000',
-      BASH_MAX_OUTPUT_LENGTH: '8000',
       CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1',
     });
     expect(claude.notSupported).toEqual([]);
@@ -157,7 +163,8 @@ describe('context-budget lib mapping', () => {
     const opencode = applyContextBudget('cli-opencode', BUDGET);
     expect(opencode.args).toEqual([]);
     expect(opencode.env).toEqual({ OPENCODE_DISABLE_PROJECT_CONFIG: '1' });
-    expect(opencode.notSupported.map((entry) => entry.control)).toEqual(['compactAtTokens', 'toolOutputBytes']);
+    expect(opencode.configJson).toEqual({ tool_output: { max_bytes: 8000 } });
+    expect(opencode.notSupported.map((entry) => entry.control)).toEqual(['compactAtTokens']);
 
     const pi = applyContextBudget('cli-pi', BUDGET);
     expect(pi.args).toEqual(['--no-context-files']);
@@ -167,9 +174,23 @@ describe('context-budget lib mapping', () => {
     const vibe = applyContextBudget('cli-mistral-vibe', BUDGET);
     expect(vibe.args).toEqual([]);
     expect(vibe.env).toEqual({});
-    expect(vibe.configToml.topLevel).toEqual(['auto_compact_threshold = 100000']);
+    expect(vibe.configToml.topLevel).toEqual(['auto_compact_threshold = 100000', 'include_project_context = false']);
     expect(vibe.configToml.sections).toEqual([{ name: 'tools.bash', lines: ['max_output_bytes = 8000'] }]);
-    expect(vibe.notSupported.map((entry) => entry.control)).toEqual(['skipProjectContext']);
+    expect(vibe.notSupported).toEqual([]);
+  });
+
+  it('rounds a codex byte cap up to whole tokens at four bytes per token', () => {
+    const codex = applyContextBudget('cli-codex', { toolOutputBytes: 8001 });
+    expect(codex.args).toEqual(['-c', 'tool_output_token_limit=2001']);
+  });
+
+  it('sets the claude window floor and a percentage of it for a threshold below the floor', () => {
+    const claude = applyContextBudget('cli-claude-code', { compactAtTokens: 60000 });
+    expect(claude.env).toEqual({
+      CLAUDE_CODE_AUTO_COMPACT_WINDOW: '100000',
+      CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: '60',
+    });
+    expect(claude.applied[0].detail).toContain('window floor');
   });
 
   it('reports every set control as not supported for a kind with no subprocess', () => {
@@ -200,10 +221,34 @@ describe('context-budget lib mapping', () => {
   });
 
   it('formats one warning line per not-supported control', () => {
-    const translation = applyContextBudget('cli-opencode', BUDGET);
+    const translation = applyContextBudget('cli-pi', BUDGET);
     const warnings = formatNotSupportedWarnings(translation);
     expect(warnings).toHaveLength(2);
-    expect(warnings[0]).toContain('[context-budget] cli-opencode: compactAtTokens not supported:');
+    expect(warnings[0]).toContain('[context-budget] cli-pi: compactAtTokens not supported:');
+  });
+});
+
+describe('context-budget inline config surface', () => {
+  it('merges budget keys into the inherited inline config without dropping its keys', () => {
+    const merged = mergeConfigContent(
+      JSON.stringify({ permission: { edit: 'deny' }, tool_output: { max_lines: 100 } }),
+      { tool_output: { max_bytes: 8000 } },
+    );
+    expect(JSON.parse(merged as string)).toEqual({
+      permission: { edit: 'deny' },
+      tool_output: { max_lines: 100, max_bytes: 8000 },
+    });
+  });
+
+  it('starts from an empty object without an inherited config, and leaves the base alone with no keys', () => {
+    expect(JSON.parse(mergeConfigContent(undefined, { tool_output: { max_bytes: 1 } }) as string))
+      .toEqual({ tool_output: { max_bytes: 1 } });
+    expect(mergeConfigContent('{"a":1}', {})).toBe('{"a":1}');
+  });
+
+  it('refuses an inherited inline config that is not a JSON object', () => {
+    expect(() => mergeConfigContent('not json', { tool_output: { max_bytes: 1 } })).toThrow(/not valid JSON/);
+    expect(() => mergeConfigContent('[1]', { tool_output: { max_bytes: 1 } })).toThrow(/not a JSON object/);
   });
 });
 
@@ -254,37 +299,53 @@ describe('context-budget adapter wiring', () => {
       expect(budgeted.invocationFingerprint).toBe(plain.invocationFingerprint);
       expect(budgeted.effectiveConfig.contextBudget).toBeDefined();
 
-      switch (record.contextBudgetSurface) {
-        case 'flag': {
-          const budgetArgs = applyContextBudget(kind, BUDGET).args;
-          expect(budgetArgs.length).toBeGreaterThan(0);
-          for (const arg of budgetArgs) expect(budgeted.args).toContain(arg);
-          // Flag entries land before the trailing prompt or stdin marker.
-          const promptIndex = budgeted.args.indexOf(PROMPT);
-          const lastBudgetIndex = budgeted.args.lastIndexOf(budgetArgs[budgetArgs.length - 1]);
-          if (promptIndex !== -1) expect(lastBudgetIndex).toBeLessThan(promptIndex);
-          else expect(budgeted.args[budgeted.args.length - 1]).toBe('-');
-          break;
-        }
-        case 'env': {
-          const budgetEnv = applyContextBudget(kind, BUDGET).env;
-          for (const [key, value] of Object.entries(budgetEnv)) {
-            expect(budgeted.env?.[key]).toBe(value);
+      const translation = applyContextBudget(kind, BUDGET);
+      const surfaces: readonly string[] = record.contextBudgetSurfaces;
+      expect(surfaces.length).toBeGreaterThan(0);
+      // A kind without a flag surface leaves the argv exactly as it was.
+      if (!surfaces.includes('flag')) expect(budgeted.args).toEqual(plain.args);
+      for (const surface of surfaces) {
+        switch (surface) {
+          case 'flag': {
+            const budgetArgs = translation.args;
+            expect(budgetArgs.length).toBeGreaterThan(0);
+            for (const arg of budgetArgs) expect(budgeted.args).toContain(arg);
+            // Flag entries land before the trailing prompt or stdin marker, or at the
+            // end of an argv that carries its prompt earlier.
+            const lastBudgetIndex = budgeted.args.lastIndexOf(budgetArgs[budgetArgs.length - 1]);
+            const last = budgeted.args[budgeted.args.length - 1];
+            if (last === PROMPT || last === '-') expect(lastBudgetIndex).toBe(budgeted.args.length - 2);
+            else expect(lastBudgetIndex).toBe(budgeted.args.length - 1);
+            break;
           }
-          expect(budgeted.args).toEqual(plain.args);
-          break;
+          case 'env': {
+            expect(Object.keys(translation.env).length).toBeGreaterThan(0);
+            for (const [key, value] of Object.entries(translation.env)) {
+              expect(budgeted.env?.[key]).toBe(value);
+            }
+            break;
+          }
+          case 'inline-config': {
+            const inline = JSON.parse(budgeted.env?.OPENCODE_CONFIG_CONTENT ?? '{}') as Record<string, unknown>;
+            for (const [key, value] of Object.entries(translation.configJson)) {
+              expect(inline[key]).toEqual(value);
+            }
+            break;
+          }
+          case 'config-file': {
+            const configPath = join(lineageDir, 'vibe-home', 'config.toml');
+            const text = readFileSync(configPath, 'utf8');
+            expect(text).toContain('auto_compact_threshold = 100000');
+            expect(text).toContain('include_project_context = false');
+            expect(text).toContain('[tools.bash]');
+            expect(text).toContain('max_output_bytes = 8000');
+            // Top-level keys stay above the first section header.
+            expect(text.indexOf('include_project_context')).toBeLessThan(text.indexOf('['));
+            break;
+          }
+          default:
+            throw new Error(`${kind} has a command but no budget surface`);
         }
-        case 'config-file': {
-          const configPath = join(lineageDir, 'vibe-home', 'config.toml');
-          const text = readFileSync(configPath, 'utf8');
-          expect(text).toContain('auto_compact_threshold = 100000');
-          expect(text).toContain('[tools.bash]');
-          expect(text).toContain('max_output_bytes = 8000');
-          expect(budgeted.args).toEqual(plain.args);
-          break;
-        }
-        default:
-          throw new Error(`${kind} has a command but no budget surface`);
       }
     },
   );
@@ -295,8 +356,8 @@ describe('context-budget adapter wiring', () => {
       applied: { control: string }[];
       notSupported: { control: string }[];
     };
-    expect(report.applied.map((entry) => entry.control)).toEqual(['skipProjectContext']);
-    expect(report.notSupported.map((entry) => entry.control)).toEqual(['compactAtTokens', 'toolOutputBytes']);
+    expect(report.applied.map((entry) => entry.control)).toEqual(['toolOutputBytes', 'skipProjectContext']);
+    expect(report.notSupported.map((entry) => entry.control)).toEqual(['compactAtTokens']);
   });
 
   it('keeps the effective config shape exact when no budget is set', () => {
@@ -324,6 +385,7 @@ account="$(basename "\${XDG_DATA_HOME:-\${PI_CODING_AGENT_DIR%/pi-agent}}")"
   echo "account=$account"
   echo "argv=$*"
   echo "disable_project_config=\${OPENCODE_DISABLE_PROJECT_CONFIG:-}"
+  echo "config_content=\${OPENCODE_CONFIG_CONTENT:-}"
 } >> "$FAKE_CALLS"
 if [ "$account" = "spent" ]; then echo "$FAKE_LIMIT_TEXT" >&2; exit 1; fi
 echo "ok from $account"
@@ -378,6 +440,42 @@ echo "ok from $account"
     expect(calls()).toContain('disable_project_config=1');
   });
 
+  it('merges the output cap into the inline config an opencode attempt inherits', () => {
+    const { run, calls } = setupFailover();
+    const result = run(
+      ['opencode', 'run', '-m', MODEL, 'say ok'],
+      {
+        OPENCODE_CONFIG_CONTENT: JSON.stringify({ permission: { edit: 'deny' } }),
+        DEEP_LOOP_CONTEXT_BUDGET: JSON.stringify({ toolOutputBytes: 8000 }),
+      },
+    );
+    expect(result.status).toBe(0);
+    const contentLine = calls().split('\n').find((line) => line.startsWith('config_content=')) ?? '';
+    expect(JSON.parse(contentLine.slice('config_content='.length))).toEqual({
+      permission: { edit: 'deny' },
+      tool_output: { max_bytes: 8000 },
+    });
+  });
+
+  it('carries the budget into a call with no pool for its model, on a private server', () => {
+    const { run, calls } = setupFailover();
+    const result = run(
+      ['opencode', 'run', '-m', 'other/model', 'say ok'],
+      { DEEP_LOOP_CONTEXT_BUDGET: JSON.stringify({ skipProjectContext: true }) },
+    );
+    expect(result.status).toBe(0);
+    expect(calls()).toContain('disable_project_config=1');
+    const argvLine = calls().split('\n').find((line) => line.startsWith('argv=')) ?? '';
+    expect(argvLine.startsWith('argv=--standalone run')).toBe(true);
+  });
+
+  it('runs a call with no pool and no budget exactly as given', () => {
+    const { run, calls } = setupFailover();
+    const result = run(['opencode', 'run', '-m', 'other/model', 'say ok']);
+    expect(result.status).toBe(0);
+    expect(calls()).toContain('argv=run -m other/model say ok');
+  });
+
   it('carries the budget argv into a pi attempt, before the prompt', () => {
     const { run, calls } = setupFailover();
     const result = run(
@@ -397,7 +495,12 @@ echo "ok from $account"
     const { root, run, calls } = setupFailover();
     const result = run(['opencode', 'run', '-m', MODEL, 'say ok']);
     expect(result.status).toBe(0);
-    const handoffPath = join(root, 'handoff.md');
+    // Each call names its own handoff file, so calls sharing a state folder never
+    // read one another's state.
+    const handoffDir = join(root, 'quota-handoffs');
+    const written = readdirSync(handoffDir).filter((name) => /^handoff-\d+-\d+\.md$/.test(name));
+    expect(written).toHaveLength(1);
+    const handoffPath = join(handoffDir, written[0]);
     expect(existsSync(handoffPath)).toBe(true);
     const handoff = readFileSync(handoffPath, 'utf8');
     expect(handoff).toContain('# Quota failover handoff');
@@ -410,9 +513,9 @@ echo "ok from $account"
 
   it('reruns the bare prompt when no handoff can be written', () => {
     const { root, run, calls } = setupFailover();
-    // A directory at the handoff path makes the write fail while the state file
-    // beside it stays writable.
-    mkdirSync(join(root, 'handoff.md'));
+    // A file where the handoff folder belongs makes the write fail while the state
+    // file beside it stays writable.
+    writeFileSync(join(root, 'quota-handoffs'), '');
     const result = run(['opencode', 'run', '-m', MODEL, 'say ok']);
     expect(result.status).toBe(0);
     expect(result.stderr).toContain('no handoff could be written');

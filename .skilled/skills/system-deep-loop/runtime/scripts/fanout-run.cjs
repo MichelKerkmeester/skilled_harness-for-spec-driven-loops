@@ -44,6 +44,7 @@ const {
   applyContextBudget,
   applyConfigToml,
   formatNotSupportedWarnings,
+  mergeConfigContent,
 } = require('./lib/context-budget.cjs');
 
 const FANOUT_FLAGS = [
@@ -4618,7 +4619,8 @@ function buildClaudeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPer
   if (lineage.reasoningEffort) {
     args.push('--effort', lineage.reasoningEffort);
   }
-  // The claude budget rides in the environment, so only the report joins the argv.
+  // The claude budget rides in the environment, except the inline output cap, which is a
+  // setting passed with --settings at the end of the argv.
   const budget = contextBudgetTranslation(lineage);
   const budgeted = spliceBudgetArgs(args, budget, args.length);
   return finalizeLineageCommand({
@@ -4858,21 +4860,34 @@ function buildOpencodeLineageCommand(lineage, prompt, resolvedSandbox, resolvedP
     prompt,
   ];
   const cwd = options.directoryRoot || process.cwd();
-  const configContent = confined !== null
+  const sandboxContent = confined !== null
     ? opencodeSandboxConfigContent(confined, parentEnv.OPENCODE_CONFIG_CONTENT)
     : null;
+  // A budget's inline keys merge into the inline config the run already carries, the
+  // sandbox rules or the inherited value, so neither drops the other. With no inline
+  // budget key the content stays exactly as it was.
+  const budget = contextBudgetTranslation(lineage);
+  let configContent = sandboxContent;
+  if (Object.keys(budget.configJson).length > 0) {
+    try {
+      configContent = mergeConfigContent(sandboxContent ?? parentEnv.OPENCODE_CONFIG_CONTENT, budget.configJson);
+    } catch (error) {
+      throw inputError(`cli-opencode ${error.message}`);
+    }
+  }
   if (confined === 'read-only') {
+    // The probe resolves the agent under the same config sources the run loads, the
+    // budget's included, so it judges the confinement the run actually gets.
     assertOpencodeReadOnlyConfined({
       command: opencode.command,
       cwd,
-      env: opencodeChildEnv(parentEnv, configContent),
+      env: { ...opencodeChildEnv(parentEnv, configContent), ...budget.env },
       resolve: options.resolveOpencodeAgents || resolveOpencodeAgents,
     });
   }
 
   // Budget argv entries land before the trailing prompt, which moves back by the
   // number of entries inserted, so its index is recomputed after the splice.
-  const budget = contextBudgetTranslation(lineage);
   const budgeted = spliceBudgetArgs(args, budget, args.length - 1);
   const budgetEnv = mergeBudgetEnv(
     configContent !== null ? { OPENCODE_CONFIG_CONTENT: configContent } : undefined,

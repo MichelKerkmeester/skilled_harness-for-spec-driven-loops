@@ -15,8 +15,10 @@ const { spawn } = require('child_process');
 
 const { detectQuotaExhaustion, parseQuotaResetAt } = require('./lib/cli-guards.cjs');
 const {
+  applyConfigToml,
   applyContextBudget,
   formatNotSupportedWarnings,
+  mergeConfigContent,
 } = require('./lib/context-budget.cjs');
 const {
   createQuotaAccountState,
@@ -122,34 +124,50 @@ function contextBudgetFromEnv(env) {
   }
 }
 
-// The env and args one attempt runs with: the pool's account and nothing that could
-// carry the call to another one.
-function attemptFor(executor, pool, args, env) {
-  const childEnv = { ...env };
-  // A context budget maps per executor kind; a control the kind cannot honor is
-  // reported on stderr, never guessed.
+// The context budget one failover call runs with, translated for its kind once, so a
+// control the kind cannot honor is reported on stderr a single time, never guessed.
+function failoverBudget(executor, env) {
   const budget = applyContextBudget(executor.kind, contextBudgetFromEnv(env));
   for (const warning of formatNotSupportedWarnings(budget)) {
     process.stderr.write(`${warning}\n`);
   }
-  const withBudget = (attemptArgs, attemptEnv) => {
-    if (budget.args.length === 0 && Object.keys(budget.env).length === 0) {
-      return { args: attemptArgs, env: attemptEnv };
-    }
-    // Budget argv entries land just before the prompt the kind's dispatch shape
-    // carries, or at the end when no prompt argument is identifiable.
-    const promptIndex = promptArgIndex(executor, attemptArgs);
-    const at = promptIndex === -1 ? attemptArgs.length : promptIndex;
-    return {
-      args: [...attemptArgs.slice(0, at), ...budget.args, ...attemptArgs.slice(at)],
-      env: { ...attemptEnv, ...budget.env },
-    };
+  return budget;
+}
+
+// Whether a budget reaches a call through its argv or environment.
+function budgetTouchesCall(budget) {
+  return budget.args.length > 0
+    || Object.keys(budget.env).length > 0
+    || Object.keys(budget.configJson).length > 0;
+}
+
+// Apply a budget to one call's args and env. Budget argv entries land just before the
+// prompt the kind's dispatch shape carries, or at the end when no prompt argument is
+// identifiable. Inline config keys merge into the inline config the call inherits,
+// which only OpenCode reads.
+function withBudget(executor, budget, callArgs, callEnv) {
+  if (!budgetTouchesCall(budget)) return { args: callArgs, env: callEnv };
+  const promptIndex = promptArgIndex(executor, callArgs);
+  const at = promptIndex === -1 ? callArgs.length : promptIndex;
+  const env = { ...callEnv, ...budget.env };
+  if (Object.keys(budget.configJson).length > 0) {
+    env.OPENCODE_CONFIG_CONTENT = mergeConfigContent(callEnv.OPENCODE_CONFIG_CONTENT, budget.configJson);
+  }
+  return {
+    args: [...callArgs.slice(0, at), ...budget.args, ...callArgs.slice(at)],
+    env,
   };
+}
+
+// The env and args one attempt runs with: the pool's account and nothing that could
+// carry the call to another one.
+function attemptFor(executor, pool, args, env, budget = failoverBudget(executor, env)) {
+  const childEnv = { ...env };
   if (executor.kind === 'cli-pi') {
     const agentDir = path.join(pool.dataHome, 'pi-agent');
     linkPiAgentDir(agentDir, env.PI_CODING_AGENT_DIR);
     childEnv.PI_CODING_AGENT_DIR = agentDir;
-    return withBudget(args, childEnv);
+    return withBudget(executor, budget, args, childEnv);
   }
   if (pool.dataHome) {
     // Both would bill another account: the inherited key overrides the data home's
@@ -159,7 +177,18 @@ function attemptFor(executor, pool, args, env) {
   } else {
     childEnv.OPENCODE_API_KEY = env[pool.credentialEnv] ?? '';
   }
-  return withBudget(args.includes('--standalone') ? args : ['--standalone', ...args], childEnv);
+  return withBudget(executor, budget, args.includes('--standalone') ? args : ['--standalone', ...args], childEnv);
+}
+
+// The args and env of a call that runs without account rotation. An OpenCode budget
+// rides the environment, which only a private server reads, so such a call gains
+// --standalone; without a budget the call runs exactly as given.
+function plainCallFor(executor, args, env, budget) {
+  if (!budgetTouchesCall(budget)) return { args, env };
+  const opencodeEnvBudget = executor.kind === 'cli-opencode'
+    && (Object.keys(budget.env).length > 0 || Object.keys(budget.configJson).length > 0);
+  const callArgs = opencodeEnvBudget && !args.includes('--standalone') ? ['--standalone', ...args] : args;
+  return withBudget(executor, budget, callArgs, env);
 }
 
 // Write handoff.md from a failed attempt's captured last state, so the next
@@ -168,8 +197,10 @@ function attemptFor(executor, pool, args, env) {
 // which leaves the next attempt on the bare prompt.
 function writeHandoff({ executor, pool, attempt, model, env }) {
   const stateFile = resolveQuotaStateFile(env);
-  const directory = stateFile ? path.dirname(stateFile) : os.tmpdir();
-  const handoffPath = path.join(directory, 'handoff.md');
+  // Calls that share a state file share its folder, so each call names its own file
+  // there; a shared name would let one call's retry read another call's state.
+  const directory = path.join(stateFile ? path.dirname(stateFile) : os.tmpdir(), 'quota-handoffs');
+  const handoffPath = path.join(directory, `handoff-${process.pid}-${Date.now()}.md`);
   const lines = [
     '# Quota failover handoff',
     '',
@@ -189,6 +220,7 @@ function writeHandoff({ executor, pool, attempt, model, env }) {
     '',
   ];
   try {
+    fs.mkdirSync(directory, { recursive: true });
     fs.writeFileSync(handoffPath, lines.join('\n'), 'utf8');
   } catch {
     return null;
@@ -293,6 +325,18 @@ async function runVibeCall(executor, args, env, stdinBuffer) {
     process.stderr.write(`${LOG_PREFIX} ${error.message}\n`);
     return 2;
   }
+  // Vibe reads its budget from the config file in the call's own disposable home. A home
+  // without one would start from defaults, so the budget is reported unapplied rather
+  // than written into a file Vibe never asked for.
+  const budget = failoverBudget(executor, env);
+  if (budget.configToml.topLevel.length > 0 || budget.configToml.sections.length > 0) {
+    const configPath = path.join(runHome, 'config.toml');
+    if (fs.existsSync(configPath)) {
+      applyConfigToml(configPath, budget.configToml);
+    } else {
+      process.stderr.write(`${LOG_PREFIX} context budget not applied: ${configPath} does not exist\n`);
+    }
+  }
   const startedMs = Date.now();
   const result = await runAttempt(executor.binary, args, childEnv, stdinBuffer);
   if (result.spawnError) {
@@ -379,8 +423,16 @@ async function main(argv, env = process.env) {
     registry = buildQuotaPoolRegistry(source.pools, { accountState: state });
   }
   const candidates = registry ? registry.poolsForModel(baseModel(model), executor.kind) : [];
+  const budget = failoverBudget(executor, env);
   if (candidates.length === 0) {
-    const plain = await runAttempt(executor.binary, args, env, stdinBuffer);
+    let call;
+    try {
+      call = plainCallFor(executor, args, env, budget);
+    } catch (error) {
+      process.stderr.write(`${LOG_PREFIX} ${error.message}\n`);
+      return 2;
+    }
+    const plain = await runAttempt(executor.binary, call.args, call.env, stdinBuffer);
     if (plain.spawnError) process.stderr.write(`${LOG_PREFIX} cannot run ${executor.binary}: ${plain.spawnError.message}\n`);
     return plain.code;
   }
@@ -391,7 +443,13 @@ async function main(argv, env = process.env) {
   // its last state; the next attempt then starts by reading that handoff.
   let handoff = null;
   for (const [position, pool] of ordered.entries()) {
-    const attempt = attemptFor(executor, pool, args, env);
+    let attempt;
+    try {
+      attempt = attemptFor(executor, pool, args, env, budget);
+    } catch (error) {
+      process.stderr.write(`${LOG_PREFIX} ${error.message}\n`);
+      return 2;
+    }
     const prompted = handoff
       ? prependToPrompt(executor, attempt.args, stdinBuffer, handoff)
       : { args: attempt.args, stdinBuffer };
@@ -434,7 +492,15 @@ async function main(argv, env = process.env) {
 // 5. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-module.exports = { main, attemptFor, writeHandoff, prependToPrompt, promptArgIndex, contextBudgetFromEnv };
+module.exports = {
+  main,
+  attemptFor,
+  plainCallFor,
+  writeHandoff,
+  prependToPrompt,
+  promptArgIndex,
+  contextBudgetFromEnv,
+};
 
 if (require.main === module) {
   main(process.argv.slice(2)).then(
