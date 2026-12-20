@@ -891,3 +891,24 @@ fn land_show(state: &mut State, id: &str) {
         },
     );
 }
+
+/// Walking the bots panel previews each bot without opening a tab for it, so the strip keeps the
+/// open bots as they were, and the preview gains its tab once its page takes the keys.
+#[test]
+fn a_panel_walk_opens_no_tab_until_the_page_takes_the_keys() {
+    let mut state = world(120, 32);
+    open_all(&mut state, &["digest"]);
+    state.zone = bots_tui::state::Zone::Panel;
+    let open = |state: &State| -> Vec<String> {
+        state.tabs.open.iter().map(|bot| bot.0.clone()).collect()
+    };
+    for _ in 0..2 {
+        press(&mut state, Key::Down);
+        assert_eq!(open(&state), vec!["digest"], "the walk opened a tab");
+    }
+    let previewed = active(&state).expect("the walk shows a bot");
+    assert_ne!(previewed, "digest");
+    press(&mut state, Key::Enter);
+    assert_eq!(state.zone, bots_tui::state::Zone::Pane);
+    assert_eq!(open(&state), vec!["digest".to_string(), previewed]);
+}

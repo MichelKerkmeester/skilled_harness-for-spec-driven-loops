@@ -33,13 +33,20 @@ pub fn open_or_focus(state: &mut State, bot: &str) -> Vec<Effect> {
 ///
 /// The prompt open on the shown bot's card belongs to that page, so it closes, and the words
 /// typed into it are kept for its item as the next-waiting walk keeps them.
+///
+/// While the bots panel holds the keys the page is only the panel's preview, so walking the
+/// panel opens no tab: a previewed bot gains its tab when its page takes the keys, and one the
+/// walk passes over leaves no tab behind.
 pub(super) fn swap_page(state: &mut State, bot: &BotId) {
+    let previewing = crate::layout::chat::panel_holds_keys(state);
     if let Some(shown) = state.chat_view.bot.clone() {
         if &shown != bot {
             leave_card(state);
             let page = capture_page(state);
-            state.tabs.open_tab(&shown);
-            state.tabs.keep_page(&shown, page);
+            if !previewing || state.tabs.open.contains(&shown) {
+                state.tabs.open_tab(&shown);
+                state.tabs.keep_page(&shown, page);
+            }
         }
     }
     if state.chat_view.bot.as_ref() != Some(bot) {
@@ -51,7 +58,17 @@ pub(super) fn swap_page(state: &mut State, bot: &BotId) {
         // The page's own popups read the page they opened on, so none follows it to another.
         close_popups(state);
     }
-    state.tabs.open_tab(bot);
+    if !previewing {
+        state.tabs.open_tab(bot);
+    }
+}
+
+/// Gives the shown bot its tab as its page takes the keys from the panel, so a preview the
+/// operator opens joins the tabs at their end.
+pub(super) fn open_shown_tab(state: &mut State) {
+    if let Some(bot) = state.chat_view.bot.clone() {
+        state.tabs.open_tab(&bot);
+    }
 }
 
 /// Closes the prompt on the shown bot's card, keeping what was typed into it for its item.

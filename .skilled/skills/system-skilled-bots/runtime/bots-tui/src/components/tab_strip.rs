@@ -111,7 +111,13 @@ fn after_mark(look: &Look, hidden: usize) -> String {
 /// the counts of the hidden ones still fit. A shown tab that cannot fit alone draws with its
 /// name cut short.
 pub fn layout(state: &State, look: &Look, width: usize) -> Strip {
-    let order = tab_order(state);
+    // A panel preview of a bot with no tab draws no tab of its own: the strip keeps naming the
+    // open bots, none of them reversed, until the preview's page takes the keys.
+    let previewing = panel_holds_keys(state);
+    let order: Vec<BotId> = tab_order(state)
+        .into_iter()
+        .filter(|bot| !previewing || state.tabs.open.contains(bot))
+        .collect();
     if order.is_empty() || width == 0 {
         return Strip::default();
     }
@@ -358,9 +364,10 @@ mod tests {
         );
     }
 
-    /// A panel preview of a bot with no open tab carries no state mark on any tab.
+    /// A panel preview of a bot with no open tab draws no tab for it, so the strip names only the
+    /// open bots and none of them stands reversed.
     #[test]
-    fn a_preview_with_no_open_tab_draws_no_state_glyph() {
+    fn a_preview_with_no_open_tab_draws_no_tab() {
         let mut state = three("nightly-report");
         state.tabs.open.retain(|bot| bot.0 != "nightly-report");
         state.size = crate::state::Size {
@@ -375,10 +382,10 @@ mod tests {
             exit_class: Some("environment".into()),
         });
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
-        assert_eq!(
-            text(&line(&state, &look, 100)),
-            "digest ×   hello ×    nightly-report × "
-        );
+        assert_eq!(text(&line(&state, &look, 100)), "digest ×   hello ×");
+        // Once the page takes the keys the shown bot has its tab, with its state glyph.
+        state.zone = crate::state::Zone::Pane;
+        assert!(text(&line(&state, &look, 100)).contains("nightly-report ×"));
     }
 
     /// A strip too narrow for every tab draws whole tabs only, keeps the shown one and counts the

@@ -111,7 +111,8 @@ fn the_column_breakpoint_sits_between_59_and_60_columns() {
 }
 
 /// The panel lists every bot the checkout defines, and a bot that never ran stands last, in the
-/// folded Idle group, with its idle mark and the words that say so once the group opens.
+/// Idle group, with its idle mark and the words that say so once the group opens. The group draws
+/// folded once the operator folds it.
 #[test]
 fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
     let mut state = landed(140, 40);
@@ -124,6 +125,7 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
             .map(|row| row.chars().take(width).collect())
             .collect()
     };
+    state.panel_folded = vec![bots_tui::state::Group::Done, bots_tui::state::Group::Idle];
     let folded = column_of(&state);
     assert!(
         folded.iter().filter(|row| row.contains("BOTS  5")).count() == 1
@@ -136,8 +138,7 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
         .expect("a folded group draws");
     assert!(folded[idle].contains("IDLE  1"), "{folded:#?}");
 
-    state.panel_open.push(bots_tui::state::Group::Done);
-    state.panel_open.push(bots_tui::state::Group::Idle);
+    state.panel_folded.clear();
     let column = column_of(&state);
     let row_of = |bot: &str| {
         column

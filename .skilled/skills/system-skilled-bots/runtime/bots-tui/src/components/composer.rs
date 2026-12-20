@@ -16,8 +16,8 @@ use unicode_width::UnicodeWidthStr;
 use crate::components::clip_spans;
 use crate::components::pane_frame::Composer;
 use crate::layout::chat::{
-    card_holds_keys, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width, composer_chip,
-    composer_lead, CHIP_GAP, CHIP_MODE, COMPOSER_FRAME_COLUMNS,
+    card_holds_keys, chat_composer_ruled, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width,
+    composer_chip, composer_lead, CHIP_GAP, CHIP_MODE, COMPOSER_FRAME_COLUMNS,
 };
 use crate::state::{chat_held, ChatMode, State};
 use crate::style::look::Look;
@@ -322,13 +322,15 @@ pub fn chat_composer_block(state: &State, look: &Look, width: usize, framed: boo
     let start = draft_start(state, &rows, drawn);
     let below = rows.len().saturating_sub(start).saturating_sub(drawn);
     Composer {
-        top: Some(frame_edge(
-            look,
-            Some(start).filter(|n| *n > 0),
-            Some(below).filter(|n| *n > 0),
-            !state.chat_view.stash.is_empty(),
-            width,
-        )),
+        top: chat_composer_ruled(state).then(|| {
+            frame_edge(
+                look,
+                Some(start).filter(|n| *n > 0),
+                Some(below).filter(|n| *n > 0),
+                !state.chat_view.stash.is_empty(),
+                width,
+            )
+        }),
         lines: lines
             .into_iter()
             .enumerate()

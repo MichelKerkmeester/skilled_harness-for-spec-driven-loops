@@ -101,7 +101,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- BOTS    Alt+N Next question   2 need you
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
@@ -115,9 +115,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report  4m   │                 hello · 4 bots ready
      error               │              Loading the conversation.
                          │
- ▸ DONE  1               │
-                         │
-                         │
+ DONE  1                 │
+  ✓ archive         1h   │
+     disabled            │
                          │
                          │
                          │
@@ -130,7 +130,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **120x40**
 
 ```text
- BOTS    Alt+N Next question   2 need you
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
@@ -144,9 +144,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report             4m   │
      error                          │
                                     │
- ▸ DONE  1                          │
-                                    │
-                                    │
+ DONE  1                            │
+  ✓ archive                    1h   │
+     disabled                       │
                                     │
                                     │
                                     │                               hello · 4 bots ready
@@ -191,9 +191,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report  4m   │
      error               │
                          │
- ▸ DONE  1               │
-                         │
-                         │
+ DONE  1                 │
+  ✓ archive         1h   │
+     disabled            │
                          │
                          │
                          │
@@ -220,9 +220,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report             4m   │
      error                          │
                                     │
- ▸ DONE  1                          │
-                                    │
-                                    │
+ DONE  1                            │
+  ✓ archive                    1h   │
+     disabled                       │
                                     │
                                     │
                                     │
@@ -267,9 +267,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report  4m   │        Three merges: the lint fix, the changelog
      error               │        and the CI cache bump.
                          │
- ▸ DONE  1               │ ? hello asks · Decision             Expires in 23h
-                         │   Ship the release?
-                         │   approve once · deny
+ DONE  1                 │ ? hello asks · Decision             Expires in 23h
+  ✓ archive         1h   │   Ship the release?
+     disabled            │   approve once · deny
                          │
                          │
                          │
@@ -296,9 +296,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
                                     │ ? hello asks · Decision                                          Expires in 23h
- ▸ DONE  1                          │   Ship the release?
-                                    │   approve once · deny
-                                    │
+ DONE  1                            │   Ship the release?
+  ✓ archive                    1h   │   approve once · deny
+     disabled                       │
                                     │
                                     │
                                     │
@@ -343,9 +343,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report  4m   │        Three merges: the lint fix, the changelog
      error               │        and the CI cache bump.
                          │
- ▸ DONE  1               │ ? hello asks · Decision             Expires in 23h
-                         │   Ship the release?
-                         │   approve once · deny
+ DONE  1                 │ ? hello asks · Decision             Expires in 23h
+  ✓ archive         1h   │   Ship the release?
+     disabled            │   approve once · deny
                          │
                          │
                          │
@@ -372,9 +372,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
                                     │ ? hello asks · Decision                                          Expires in 23h
- ▸ DONE  1                          │   Ship the release?
-                                    │   approve once · deny
-                                    │
+ DONE  1                            │   Ship the release?
+  ✓ archive                    1h   │   approve once · deny
+     disabled                       │
                                     │
                                     │
                                     │
@@ -419,9 +419,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report  4m   │
      error               │ 21:12  You
                          │        is the release ready?
- ▸ DONE  1               │
-                         │ ? hello asks · Decision             Expires in 23h
-                         │   Ship the release?
+ DONE  1                 │
+  ✓ archive         1h   │ ? hello asks · Decision             Expires in 23h
+     disabled            │   Ship the release?
                          │   approve once · deny
                          │
                          │ ⠦ hello · working… 3s · Esc to stop
@@ -448,9 +448,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
                                     │ 21:12  You
- ▸ DONE  1                          │        is the release ready?
-                                    │
-                                    │ ? hello asks · Decision                                          Expires in 23h
+ DONE  1                            │        is the release ready?
+  ✓ archive                    1h   │
+     disabled                       │ ? hello asks · Decision                                          Expires in 23h
                                     │   Ship the release?
                                     │   approve once · deny
                                     │
@@ -495,9 +495,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report  4m   │ 21:12  You
      error               │        is the release ready?
                          │
- ▸ DONE  1               │ 21:14  hello
-                         │        Yes. CI is green and the changelog is merged.
-                         │
+ DONE  1                 │ 21:14  hello
+  ✓ archive         1h   │        Yes. CI is green and the changelog is merged.
+     disabled            │
                          │ ? hello asks · Decision             Expires in 23h
                          │   Ship the release?
                          │   approve once · deny
@@ -524,9 +524,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
                                     │ 21:12  You
- ▸ DONE  1                          │        is the release ready?
-                                    │
-                                    │ 21:14  hello
+ DONE  1                            │        is the release ready?
+  ✓ archive                    1h   │
+     disabled                       │ 21:14  hello
                                     │        Yes. CI is green and the changelog is merged.
                                     │
                                     │ ? hello asks · Decision                                          Expires in 23h
@@ -571,9 +571,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report  4m   │        Three merges: the lint fix, the changelog
      error               │        and the CI cache bump.
                          │
- ▸ DONE  1               │ 21:12  You
-                         │        is the release ready?
-                         │
+ DONE  1                 │ 21:12  You
+  ✓ archive         1h   │        is the release ready?
+     disabled            │
                          │ ? hello asks · Decision             Expires in 23h
                          │   Ship the release?
                          │   approve once · deny
@@ -600,9 +600,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
                                     │ 21:12  You
- ▸ DONE  1                          │        is the release ready?
-                                    │
-                                    │ ? hello asks · Decision                                          Expires in 23h
+ DONE  1                            │        is the release ready?
+  ✓ archive                    1h   │
+     disabled                       │ ? hello asks · Decision                                          Expires in 23h
                                     │   Ship the release?
                                     │   approve once · deny
                                     │
@@ -647,9 +647,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report  4m   │        is the release ready?
      error               │
                          │ 21:12  hello
- ▸ DONE  1               │      × failed: executor exited 1
-                         │
-                         │ ? hello asks · Decision             Expires in 23h
+ DONE  1                 │      × failed: executor exited 1
+  ✓ archive         1h   │
+     disabled            │ ? hello asks · Decision             Expires in 23h
                          │   Ship the release?
                          │   approve once · deny
                          │ × bots: chat --message exited 1: exec… · Enter type
@@ -676,9 +676,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
                                     │ 21:12  You
- ▸ DONE  1                          │        is the release ready?
-                                    │
-                                    │ 21:12  hello
+ DONE  1                            │        is the release ready?
+  ✓ archive                    1h   │
+     disabled                       │ 21:12  hello
                                     │      × failed: executor exited 1
                                     │
                                     │ ? hello asks · Decision                                          Expires in 23h
@@ -723,9 +723,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report  4m   │        where is the release token kept?
      error               │
                          │ 21:13  hello
- ▸ DONE  1               │        It is [redacted: release-token], kept in the
-                         │        vault.
-                         │
+ DONE  1                 │        It is [redacted: release-token], kept in the
+  ✓ archive         1h   │        vault.
+     disabled            │
                          │ ? hello asks · Decision             Expires in 23h
                          │   Ship the release?
                          │   approve once · deny
@@ -752,9 +752,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
                                     │ 21:12  You
- ▸ DONE  1                          │        where is the release token kept?
-                                    │
-                                    │ 21:13  hello
+ DONE  1                            │        where is the release token kept?
+  ✓ archive                    1h   │
+     disabled                       │ 21:13  hello
                                     │        It is [redacted: release-token], kept in the vault.
                                     │
                                     │ ? hello asks · Decision                                          Expires in 23h
@@ -799,9 +799,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report  4m   │        Three merges: the lint fix, the changelog
      error               │        and the CI cache bump.
                          │
- ▸ DONE  1               │ 21:12  You
-                         │        is the release ready?
-                         │
+ DONE  1                 │ 21:12  You
+  ✓ archive         1h   │        is the release ready?
+     disabled            │
                          │ ? hello asks · Decision             Expires in 23h
                          │   Ship the release?
                          │   approve once · deny
@@ -828,9 +828,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
                                     │ 21:12  You
- ▸ DONE  1                          │        is the release ready?
-                                    │
-                                    │ ? hello asks · Decision                                          Expires in 23h
+ DONE  1                            │        is the release ready?
+  ✓ archive                    1h   │
+     disabled                       │ ? hello asks · Decision                                          Expires in 23h
                                     │   Ship the release?
                                     │   approve once · deny
                                     │
@@ -875,9 +875,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report  4m   │        Three merges: the lint fix, the changelog
      error               │        and the CI cache bump.
                          │
- ▸ DONE  1               │ ? hello asks · Decision             Expires in 23h
-                         │   Ship the release?
-                         │   approve once · deny
+ DONE  1                 │ ? hello asks · Decision             Expires in 23h
+  ✓ archive         1h   │   Ship the release?
+     disabled            │   approve once · deny
                          │
                          │   Messages from the last successful read stay on sc…
                          │ × bots: chat --transcript --json exited … · r retry
@@ -904,9 +904,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
                                     │ ? hello asks · Decision                                          Expires in 23h
- ▸ DONE  1                          │   Ship the release?
-                                    │   approve once · deny
-                                    │
+ DONE  1                            │   Ship the release?
+  ✓ archive                    1h   │   approve once · deny
+     disabled                       │
                                     │   Messages from the last successful read stay on screen.
                                     │
                                     │
@@ -937,7 +937,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- BOTS    Alt+N Next question   2 need you
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
@@ -951,9 +951,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report  4m   │
      error               │              Tab            bots panel
                          │              ?              every key
- ▸ DONE  1               │              / Ctrl+P       commands
-                         │
-                         │
+ DONE  1                 │              / Ctrl+P       commands
+  ✓ archive         1h   │
+     disabled            │
                          │
                          │
                          │
@@ -966,7 +966,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **120x40**
 
 ```text
- BOTS    Alt+N Next question   2 need you
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
@@ -980,9 +980,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report             4m   │
      error                          │
                                     │
- ▸ DONE  1                          │
-                                    │
-                                    │                               Could not load hello
+ DONE  1                            │
+  ✓ archive                    1h   │
+     disabled                       │                               Could not load hello
                                     │       bots: chat --transcript --json exited 1: conversation file unreadable
                                     │                           r Retry · d Technical details
                                     │

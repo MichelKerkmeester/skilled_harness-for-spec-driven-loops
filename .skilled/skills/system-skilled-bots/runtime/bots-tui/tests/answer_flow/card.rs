@@ -720,3 +720,41 @@ fn frame_lines(state: &bots_tui::state::State, cols: u16, rows: u16) -> Vec<Stri
         .map(|y| (0..cols).map(|x| buffer[(x, y)].symbol()).collect())
         .collect()
 }
+
+/// The open card stands on the input: its bottom border sits directly above the notice row, with
+/// no composer rule between them, the rows a short conversation leaves over stand above the card,
+/// and the schedule line still leads the page.
+#[test]
+fn the_open_card_stands_directly_above_the_notice() {
+    flow("af-card-pinned-to-the-input", "ok", |app, fx| {
+        land(app, HELLO);
+        for drawn in [draw(app), draw_wide(app)] {
+            let rows = drawn.len();
+            let bottom = drawn
+                .iter()
+                .rposition(|row| pane_part(row).trim_start().starts_with('\u{2514}'))
+                .expect("the card's bottom border");
+            // The notice, then the screen's rule and the status bar close the frame.
+            assert_eq!(bottom, rows - 4, "{drawn:#?}");
+            assert!(
+                pane_part(&drawn[bottom + 1])
+                    .trim_start()
+                    .starts_with("Close the question"),
+                "{drawn:#?}"
+            );
+            let title = drawn
+                .iter()
+                .position(|row| row.contains("\u{2500} DECISION"))
+                .expect("the card's title");
+            assert!(
+                pane_part(&drawn[title - 1]).trim().is_empty(),
+                "a spare row stands above the card: {drawn:#?}"
+            );
+            assert!(
+                pane_part(&drawn[4]).trim_start().starts_with("Schedule"),
+                "{drawn:#?}"
+            );
+        }
+        assert!(answers(fx).is_empty());
+    });
+}

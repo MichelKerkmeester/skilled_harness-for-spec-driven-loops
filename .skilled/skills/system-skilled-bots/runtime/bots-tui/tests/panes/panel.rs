@@ -142,7 +142,10 @@ fn one_reverse_video_name_at_low_colour() {
                 land(&mut state, Payload::Chat(chat_fixture()));
             }
             state.page_expanded = false;
-            state.chat_view.bot = Some(bots_tui::ids::BotId("hello".to_string()));
+            let hello = bots_tui::ids::BotId("hello".to_string());
+            // The shown bot holds a tab, as any bot does once its page has taken the keys.
+            state.tabs.open_tab(&hello);
+            state.chat_view.bot = Some(hello);
             let opts = Options {
                 tier,
                 mono,
@@ -249,6 +252,7 @@ fn panel_glyph_and_word_name_each_state_at_every_tier() {
 
 /// A click reads the rows the draw laid out: a quiet heading folds and opens its group, a bot's
 /// line shows that bot and hands the keys to the panel, which then stands the bot on the band.
+/// The panel fits every row, so its quiet groups start open and the first click folds one.
 #[test]
 fn panel_click_reads_the_rows_the_draw_laid_out() {
     let mut state = landed();
@@ -262,8 +266,22 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     let rows = panel_rows(&cells(&state, &colour));
     let done = rows
         .iter()
-        .position(|row| row.trim_start().starts_with("\u{25b8} DONE"))
-        .expect("the Done group draws folded");
+        .position(|row| row.trim_start().starts_with("DONE"))
+        .expect("the Done group draws open");
+    update(
+        &mut state,
+        Msg::Click {
+            column: 4,
+            row: done as u16,
+        },
+    );
+    assert!(state.panel_folded.contains(&Group::Done));
+    let rows = panel_rows(&cells(&state, &colour));
+    assert!(
+        rows.iter()
+            .any(|row| row.trim_start().starts_with("\u{25b8} DONE")),
+        "{rows:#?}"
+    );
     update(
         &mut state,
         Msg::Click {
@@ -272,6 +290,7 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
         },
     );
     assert!(state.panel_open.contains(&Group::Done));
+    assert!(!state.panel_folded.contains(&Group::Done));
     assert_eq!(state.zone, Zone::Panel);
     let rows = panel_rows(&cells(&state, &colour));
     assert!(

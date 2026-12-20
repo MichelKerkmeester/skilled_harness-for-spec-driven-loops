@@ -127,6 +127,22 @@ pub fn chat_composer_framed(state: &State) -> bool {
     state.body_rows() >= COMPOSER_FRAMED_ROWS && state.chat_view.bot.is_some()
 }
 
+/// Whether the framed composer draws its rule above the input. While the open card holds the keys
+/// the composer row carries only the card's notice, so the card's own bottom border sets it off
+/// and the conversation keeps the row the rule would take.
+pub fn chat_composer_ruled(state: &State) -> bool {
+    chat_composer_framed(state) && !card_holds_keys(state)
+}
+
+/// The rows the composer's rule takes: one while it draws, none otherwise.
+fn chat_rule_rows(state: &State) -> usize {
+    if chat_composer_ruled(state) {
+        COMPOSER_FRAME_ROWS
+    } else {
+        0
+    }
+}
+
 /// Whether the bots panel holds the keys, so the page draws as the panel's preview of the shown
 /// bot: the panel's zone holds them, no sheet, menu or prompt is open and the chat rests.
 ///
@@ -348,7 +364,7 @@ pub const COMPOSER_FRAME_ROWS: usize = 1;
 /// bare row under the height the frame needs.
 pub(super) fn chat_composer_rows(state: &State) -> usize {
     if chat_composer_framed(state) {
-        1 + COMPOSER_FRAME_ROWS
+        1 + chat_rule_rows(state)
     } else {
         1
     }
@@ -358,7 +374,7 @@ pub(super) fn chat_composer_rows(state: &State) -> usize {
 /// folded ask.
 pub fn chat_transcript_rows(state: &State) -> usize {
     let composer = if chat_composer_framed(state) {
-        chat_draft_drawn_rows(state) + COMPOSER_FRAME_ROWS
+        chat_draft_drawn_rows(state) + chat_rule_rows(state)
     } else {
         1
     };
@@ -1335,7 +1351,13 @@ pub fn chat_window(state: &State, width: usize, rows: usize) -> Vec<ChatLine> {
         return if scroll > 0 {
             scrolled_window(&lines, rows, scroll)
         } else {
-            rest_lines(&lines, rows, page_holds_card(state))
+            let card_open = page_holds_card(state);
+            let window = rest_lines(&lines, rows, card_open);
+            if card_open {
+                pin_open_card(window, rows)
+            } else {
+                window
+            }
         };
     }
     // A window of three rows or fewer keeps the whole-turn cut and the scroll step it always had,
@@ -1378,6 +1400,28 @@ pub fn chat_window(state: &State, width: usize, rows: usize) -> Vec<ChatLine> {
             .count();
         window.push(ChatLine::Newer(newer));
     }
+    window
+}
+
+/// The open question is the operator's next step, so it stands on the input like the place they
+/// type: the rows a short transcript leaves over go between the conversation and the card, and
+/// the conversation still reads from the top. A window whose last line is not the card, such as
+/// one closing on a receipt, keeps its rows where they are.
+fn pin_open_card(mut window: Vec<ChatLine>, rows: usize) -> Vec<ChatLine> {
+    let spare = rows.saturating_sub(window.len());
+    let Some(ChatLine::Card(card, _)) = window.last().cloned() else {
+        return window;
+    };
+    if spare == 0 {
+        return window;
+    }
+    let Some(head) = window
+        .iter()
+        .position(|line| matches!(line, ChatLine::Card(at, _) if *at == card))
+    else {
+        return window;
+    };
+    window.splice(head..head, std::iter::repeat_n(ChatLine::Blank, spare));
     window
 }
 

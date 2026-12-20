@@ -117,9 +117,10 @@ cursor 89,25
  FAILED  1                    │
   × nightly-report      12m   │ 09:13  hello
      Upload timed out         │        Three merges: lint fix, changelog and CI cache update.
-                              │ ┌─ DECISION  1 of 2 ───────────────────────────────────────────┐
- DONE  1                      │ │ hello asks                                    Expires in 12m │
-  ✓ archive              1h   │ │ Ship the release?                                            │
+                              │
+ DONE  1                      │ ┌─ DECISION  1 of 2 ───────────────────────────────────────────┐
+  ✓ archive              1h   │ │ hello asks                                    Expires in 12m │
+                              │ │ Ship the release?                                            │
                               │ │                                                              │
                               │ │ ❯ 1  Approve once                                            │
                               │ │   2  Deny                                                    │
@@ -128,7 +129,6 @@ cursor 89,25
                               │ │ REVIEW   Approve once for hello. Nothing sent yet.           │
                               │ │ Enter    Send approval once             Esc    Change answer │
                               │ └──────────────────────────────────────────────────────────────┘
-                              │ ───────────────────────────────────────────────────────────────────
                               │ Draft saved for hello. Close the question to resume writing.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter Send approval once    Esc Change answer    Tab Back to bots
@@ -172,52 +172,51 @@ style 11:32-38 fg=DarkGray bg=Reset mod=NONE
 style 11:39-43 fg=Reset bg=Reset mod=BOLD
 style 12:30-30 fg=DarkGray bg=Reset mod=DIM
 style 13:30-30 fg=DarkGray bg=Reset mod=DIM
-style 13:32-95 fg=Red bg=Reset mod=BOLD
 style 14:1-4 fg=Green bg=Reset mod=BOLD
 style 14:5-7 fg=Green bg=Reset mod=NONE
 style 14:30-30 fg=DarkGray bg=Reset mod=DIM
-style 14:32-33 fg=Red bg=Reset mod=BOLD
-style 14:34-43 fg=Reset bg=Reset mod=DIM
-style 14:80-93 fg=Yellow bg=Reset mod=NONE
-style 14:94-95 fg=Red bg=Reset mod=BOLD
+style 14:32-95 fg=Red bg=Reset mod=BOLD
 style 15:2-2 fg=Green bg=Reset mod=NONE
 style 15:11-26 fg=DarkGray bg=Reset mod=NONE
 style 15:30-30 fg=DarkGray bg=Reset mod=DIM
 style 15:32-33 fg=Red bg=Reset mod=BOLD
-style 15:34-50 fg=Reset bg=Reset mod=BOLD
+style 15:34-43 fg=Reset bg=Reset mod=DIM
+style 15:80-93 fg=Yellow bg=Reset mod=NONE
 style 15:94-95 fg=Red bg=Reset mod=BOLD
 style 16:30-30 fg=DarkGray bg=Reset mod=DIM
 style 16:32-33 fg=Red bg=Reset mod=BOLD
+style 16:34-50 fg=Reset bg=Reset mod=BOLD
 style 16:94-95 fg=Red bg=Reset mod=BOLD
 style 17:30-30 fg=DarkGray bg=Reset mod=DIM
 style 17:32-33 fg=Red bg=Reset mod=BOLD
-style 17:34-93 fg=Reset bg=Reset mod=BOLD
 style 17:94-95 fg=Red bg=Reset mod=BOLD
 style 18:30-30 fg=DarkGray bg=Reset mod=DIM
 style 18:32-33 fg=Red bg=Reset mod=BOLD
-style 18:36-42 fg=Reset bg=Reset mod=DIM
+style 18:34-93 fg=Reset bg=Reset mod=BOLD
 style 18:94-95 fg=Red bg=Reset mod=BOLD
 style 19:30-30 fg=DarkGray bg=Reset mod=DIM
 style 19:32-33 fg=Red bg=Reset mod=BOLD
-style 19:36-52 fg=Reset bg=Reset mod=DIM
+style 19:36-42 fg=Reset bg=Reset mod=DIM
 style 19:94-95 fg=Red bg=Reset mod=BOLD
 style 20:30-30 fg=DarkGray bg=Reset mod=DIM
 style 20:32-33 fg=Red bg=Reset mod=BOLD
+style 20:36-52 fg=Reset bg=Reset mod=DIM
 style 20:94-95 fg=Red bg=Reset mod=BOLD
 style 21:30-30 fg=DarkGray bg=Reset mod=DIM
-style 21:32-39 fg=Red bg=Reset mod=BOLD
+style 21:32-33 fg=Red bg=Reset mod=BOLD
 style 21:94-95 fg=Red bg=Reset mod=BOLD
 style 22:30-30 fg=DarkGray bg=Reset mod=DIM
-style 22:32-33 fg=Red bg=Reset mod=BOLD
-style 22:34-38 fg=Reset bg=Reset mod=BOLD
-style 22:39-73 fg=Reset bg=Reset mod=DIM
-style 22:74-76 fg=Reset bg=Reset mod=BOLD
-style 22:77-93 fg=Reset bg=Reset mod=DIM
+style 22:32-39 fg=Red bg=Reset mod=BOLD
 style 22:94-95 fg=Red bg=Reset mod=BOLD
 style 23:30-30 fg=DarkGray bg=Reset mod=DIM
-style 23:32-95 fg=Red bg=Reset mod=BOLD
+style 23:32-33 fg=Red bg=Reset mod=BOLD
+style 23:34-38 fg=Reset bg=Reset mod=BOLD
+style 23:39-73 fg=Reset bg=Reset mod=DIM
+style 23:74-76 fg=Reset bg=Reset mod=BOLD
+style 23:77-93 fg=Reset bg=Reset mod=DIM
+style 23:94-95 fg=Red bg=Reset mod=BOLD
 style 24:30-30 fg=DarkGray bg=Reset mod=DIM
-style 24:32-98 fg=DarkGray bg=Reset mod=DIM
+style 24:32-95 fg=Red bg=Reset mod=BOLD
 style 25:30-30 fg=DarkGray bg=Reset mod=DIM
 style 25:32-91 fg=Reset bg=Reset mod=DIM
 style 25:97-98 fg=DarkGray bg=Reset mod=DIM
@@ -228,7 +227,7 @@ style 27:11-15 fg=Reset bg=Reset mod=BOLD
 === Mockup 3 Bots panel preview 100x26 color
  BOTS    Alt+N Next question   2 need you                                        Updated 4s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  4   /   SELECT         │ archive ×   hello ×   digest ×    nightly-report ×
+ BOTS  4   /   SELECT         │ archive ×   hello ×   digest ×
 ──────────────────────────────┼─────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                 │ PREVIEW   nightly-report                             Enter Open tab
   ? hello                8m   │
@@ -265,7 +264,6 @@ style 2:30-30 fg=DarkGray bg=Reset mod=DIM
 style 2:32-40 fg=Reset bg=Reset mod=DIM
 style 2:44-50 fg=Reset bg=Reset mod=DIM
 style 2:54-61 fg=Reset bg=Reset mod=DIM
-style 2:65-82 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-99 fg=DarkGray bg=Reset mod=DIM
 style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
