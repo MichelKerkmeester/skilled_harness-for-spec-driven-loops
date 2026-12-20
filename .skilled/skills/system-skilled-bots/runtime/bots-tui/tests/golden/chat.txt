@@ -33,8 +33,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -48,7 +47,7 @@ style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -59,7 +58,7 @@ style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:40-64 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -128,8 +127,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -143,7 +141,7 @@ style 7:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-32 fg=DarkGray bg=Reset mod=NONE
@@ -151,7 +149,7 @@ style 11:36-36 fg=DarkGray bg=Reset mod=DIM
 style 12:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
 style 16:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -244,7 +242,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -313,8 +311,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -328,7 +325,7 @@ style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -339,7 +336,7 @@ style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:40-64 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -407,7 +404,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:36-36 fg=Reset bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:36-36 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:36-36 fg=Reset bg=Reset mod=DIM
@@ -508,8 +505,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -523,7 +519,7 @@ style 7:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-32 fg=DarkGray bg=Reset mod=NONE
@@ -531,7 +527,7 @@ style 11:36-36 fg=DarkGray bg=Reset mod=DIM
 style 12:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
 style 16:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -604,8 +600,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -627,7 +622,7 @@ style 8:29-45 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-47 fg=Reset bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -635,7 +630,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -705,8 +700,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -728,7 +722,7 @@ style 8:40-56 fg=Reset bg=Reset mod=BOLD
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 9:40-58 fg=Reset bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-32 fg=DarkGray bg=Reset mod=NONE
@@ -736,7 +730,7 @@ style 11:36-36 fg=DarkGray bg=Reset mod=DIM
 style 12:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
 style 16:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -829,7 +823,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -904,8 +898,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -927,7 +920,7 @@ style 8:29-45 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:29-47 fg=Reset bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -935,7 +928,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -1003,7 +996,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:36-36 fg=Reset bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:36-36 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:36-36 fg=Reset bg=Reset mod=DIM
@@ -1110,8 +1103,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -1133,7 +1125,7 @@ style 8:40-56 fg=Reset bg=Reset mod=BOLD
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 9:40-58 fg=Reset bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-32 fg=DarkGray bg=Reset mod=NONE
@@ -1141,7 +1133,7 @@ style 11:36-36 fg=DarkGray bg=Reset mod=DIM
 style 12:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
 style 16:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -1211,8 +1203,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -1230,7 +1221,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -1240,7 +1231,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -1317,8 +1308,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -1336,7 +1326,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -1351,7 +1341,7 @@ style 13:50-52 fg=DarkGray bg=Reset mod=NONE
 style 13:53-60 fg=Red bg=Reset mod=BOLD
 style 13:103-116 fg=DarkGray bg=Reset mod=NONE
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:40-56 fg=Reset bg=Reset mod=BOLD
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -1446,7 +1436,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -1524,8 +1514,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -1543,7 +1532,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -1553,7 +1542,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -1628,7 +1617,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:36-36 fg=Reset bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:36-36 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:36-36 fg=Reset bg=Reset mod=DIM
@@ -1738,8 +1727,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -1757,7 +1745,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -1772,7 +1760,7 @@ style 13:50-52 fg=DarkGray bg=Reset mod=NONE
 style 13:53-60 fg=Red bg=Reset mod=BOLD
 style 13:103-116 fg=DarkGray bg=Reset mod=NONE
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:40-56 fg=Reset bg=Reset mod=BOLD
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -1844,8 +1832,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -1863,7 +1850,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -1873,7 +1860,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -1951,8 +1938,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -1970,7 +1956,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -1985,7 +1971,7 @@ style 13:50-52 fg=DarkGray bg=Reset mod=NONE
 style 13:53-60 fg=Red bg=Reset mod=BOLD
 style 13:103-116 fg=DarkGray bg=Reset mod=NONE
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:40-56 fg=Reset bg=Reset mod=BOLD
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -2081,7 +2067,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -2161,8 +2147,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -2180,7 +2165,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -2190,7 +2175,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -2266,7 +2251,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:36-36 fg=Reset bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:36-36 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:36-36 fg=Reset bg=Reset mod=DIM
@@ -2378,8 +2363,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -2397,7 +2381,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -2412,7 +2396,7 @@ style 13:50-52 fg=DarkGray bg=Reset mod=NONE
 style 13:53-60 fg=Red bg=Reset mod=BOLD
 style 13:103-116 fg=DarkGray bg=Reset mod=NONE
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:40-56 fg=Reset bg=Reset mod=BOLD
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -2485,8 +2469,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -2503,7 +2486,7 @@ style 8:27-33 fg=DarkGray bg=Reset mod=NONE
 style 8:34-38 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -2514,7 +2497,7 @@ style 12:34-36 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:27-33 fg=Reset bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:27-27 fg=Red bg=Reset mod=BOLD
@@ -2596,8 +2579,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -2615,7 +2597,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -2627,7 +2609,7 @@ style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:38-44 fg=DarkGray bg=Reset mod=NONE
 style 13:45-47 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:38-44 fg=Reset bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -2733,7 +2715,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -2815,8 +2797,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -2833,7 +2814,7 @@ style 8:27-33 fg=DarkGray bg=Reset mod=NONE
 style 8:34-38 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -2844,7 +2825,7 @@ style 12:34-36 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:27-33 fg=Reset bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:27-27 fg=Red bg=Reset mod=BOLD
@@ -2924,7 +2905,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:36-36 fg=Reset bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:36-36 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:36-36 fg=Reset bg=Reset mod=DIM
@@ -3040,8 +3021,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -3059,7 +3039,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -3071,7 +3051,7 @@ style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:38-44 fg=DarkGray bg=Reset mod=NONE
 style 13:45-47 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:38-44 fg=Reset bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -3154,8 +3134,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:54-78 fg=DarkGray bg=Reset mod=NONE
 style 5:2-2 fg=Red bg=Reset mod=BOLD
@@ -3172,7 +3151,7 @@ style 7:34-38 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -3183,7 +3162,7 @@ style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:27-33 fg=Reset bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-33 fg=DarkGray bg=Reset mod=NONE
 style 14:34-38 fg=Reset bg=Reset mod=BOLD
@@ -3262,8 +3241,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -3281,7 +3259,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -3293,7 +3271,7 @@ style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:38-44 fg=DarkGray bg=Reset mod=NONE
 style 13:45-47 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:38-44 fg=Reset bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -3396,7 +3374,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -3474,8 +3452,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:54-78 fg=DarkGray bg=Reset mod=NONE
 style 5:2-2 fg=Red bg=Reset mod=BOLD
@@ -3492,7 +3469,7 @@ style 7:34-38 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -3503,7 +3480,7 @@ style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:27-33 fg=Reset bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-33 fg=DarkGray bg=Reset mod=NONE
 style 14:34-38 fg=Reset bg=Reset mod=BOLD
@@ -3580,7 +3557,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:36-36 fg=Reset bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:36-36 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:36-36 fg=Reset bg=Reset mod=DIM
@@ -3693,8 +3670,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -3712,7 +3688,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -3724,7 +3700,7 @@ style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:38-44 fg=DarkGray bg=Reset mod=NONE
 style 13:45-47 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:38-44 fg=Reset bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -3804,8 +3780,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -3823,7 +3798,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -3833,7 +3808,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-33 fg=DarkGray bg=Reset mod=NONE
 style 14:34-36 fg=Reset bg=Reset mod=BOLD
@@ -3913,8 +3888,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -3932,7 +3906,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -3944,7 +3918,7 @@ style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:38-44 fg=DarkGray bg=Reset mod=NONE
 style 13:45-47 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:38-44 fg=Reset bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -4045,7 +4019,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -4125,8 +4099,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -4144,7 +4117,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -4154,7 +4127,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-33 fg=DarkGray bg=Reset mod=NONE
 style 14:34-36 fg=Reset bg=Reset mod=BOLD
@@ -4232,7 +4205,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:36-36 fg=Reset bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:36-36 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:36-36 fg=Reset bg=Reset mod=DIM
@@ -4344,8 +4317,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -4363,7 +4335,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -4375,7 +4347,7 @@ style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:38-44 fg=DarkGray bg=Reset mod=NONE
 style 13:45-47 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:38-44 fg=Reset bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -4453,8 +4425,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:54-78 fg=DarkGray bg=Reset mod=NONE
 style 5:2-2 fg=Red bg=Reset mod=BOLD
@@ -4471,7 +4442,7 @@ style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-36 fg=Reset bg=Reset mod=BOLD
@@ -4484,7 +4455,7 @@ style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:27-33 fg=DarkGray bg=Reset mod=NONE
 style 13:34-38 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:32-33 fg=Red bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4564,8 +4535,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -4583,7 +4553,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -4595,7 +4565,7 @@ style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:38-44 fg=DarkGray bg=Reset mod=NONE
 style 13:45-47 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:38-44 fg=Reset bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -4701,7 +4671,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -4779,8 +4749,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:54-78 fg=DarkGray bg=Reset mod=NONE
 style 5:2-2 fg=Red bg=Reset mod=BOLD
@@ -4797,7 +4766,7 @@ style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-36 fg=Reset bg=Reset mod=BOLD
@@ -4810,7 +4779,7 @@ style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:27-33 fg=DarkGray bg=Reset mod=NONE
 style 13:34-38 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:32-33 fg=Red bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -4888,7 +4857,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:36-36 fg=Reset bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:36-36 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:36-36 fg=Reset bg=Reset mod=DIM
@@ -5001,8 +4970,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -5020,7 +4988,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -5032,7 +5000,7 @@ style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:38-44 fg=DarkGray bg=Reset mod=NONE
 style 13:45-47 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:38-44 fg=Reset bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -5115,8 +5083,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:54-78 fg=DarkGray bg=Reset mod=NONE
 style 5:2-2 fg=Red bg=Reset mod=BOLD
@@ -5133,7 +5100,7 @@ style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-36 fg=Reset bg=Reset mod=BOLD
@@ -5146,7 +5113,7 @@ style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:27-33 fg=DarkGray bg=Reset mod=NONE
 style 13:34-38 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5223,8 +5190,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -5242,7 +5208,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -5254,7 +5220,7 @@ style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:38-44 fg=DarkGray bg=Reset mod=NONE
 style 13:45-47 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:38-44 fg=Reset bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -5357,7 +5323,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -5435,8 +5401,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:54-78 fg=DarkGray bg=Reset mod=NONE
 style 5:2-2 fg=Red bg=Reset mod=BOLD
@@ -5453,7 +5418,7 @@ style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-36 fg=Reset bg=Reset mod=BOLD
@@ -5466,7 +5431,7 @@ style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:27-33 fg=DarkGray bg=Reset mod=NONE
 style 13:34-38 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -5541,7 +5506,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:36-36 fg=Reset bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:36-36 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:36-36 fg=Reset bg=Reset mod=DIM
@@ -5654,8 +5619,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -5673,7 +5637,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -5685,7 +5649,7 @@ style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:38-44 fg=DarkGray bg=Reset mod=NONE
 style 13:45-47 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:38-44 fg=Reset bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -5765,8 +5729,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -5784,7 +5747,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -5794,7 +5757,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-33 fg=DarkGray bg=Reset mod=NONE
 style 14:34-36 fg=Reset bg=Reset mod=BOLD
@@ -5874,8 +5837,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -5893,7 +5855,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -5905,7 +5867,7 @@ style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:38-44 fg=DarkGray bg=Reset mod=NONE
 style 13:45-47 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:38-44 fg=Reset bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -6006,7 +5968,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -6086,8 +6048,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -6105,7 +6066,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -6115,7 +6076,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-33 fg=DarkGray bg=Reset mod=NONE
 style 14:34-36 fg=Reset bg=Reset mod=BOLD
@@ -6193,7 +6154,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:36-36 fg=Reset bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:36-36 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:36-36 fg=Reset bg=Reset mod=DIM
@@ -6305,8 +6266,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -6324,7 +6284,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -6336,7 +6296,7 @@ style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:38-44 fg=DarkGray bg=Reset mod=NONE
 style 13:45-47 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:38-44 fg=Reset bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -6414,8 +6374,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -6433,7 +6392,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -6443,7 +6402,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -6522,8 +6481,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -6541,7 +6499,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -6556,7 +6514,7 @@ style 13:50-52 fg=DarkGray bg=Reset mod=NONE
 style 13:53-60 fg=Red bg=Reset mod=BOLD
 style 13:103-116 fg=DarkGray bg=Reset mod=NONE
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:40-56 fg=Reset bg=Reset mod=BOLD
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -6648,7 +6606,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -6726,8 +6684,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -6745,7 +6702,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -6755,7 +6712,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -6832,7 +6789,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:36-36 fg=Reset bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:36-36 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:36-36 fg=Reset bg=Reset mod=DIM
@@ -6942,8 +6899,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -6961,7 +6917,7 @@ style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=Reset bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=DarkGray bg=Reset mod=NONE
 style 10:45-49 fg=Reset bg=Reset mod=BOLD
@@ -6976,7 +6932,7 @@ style 13:50-52 fg=DarkGray bg=Reset mod=NONE
 style 13:53-60 fg=Red bg=Reset mod=BOLD
 style 13:103-116 fg=DarkGray bg=Reset mod=NONE
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:40-56 fg=Reset bg=Reset mod=BOLD
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -7049,8 +7005,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -7066,7 +7021,7 @@ style 8:43-62 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:27-78 fg=DarkGray bg=Reset mod=NONE
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:38-66 fg=DarkGray bg=Reset mod=NONE
 style 11:2-2 fg=Red bg=Reset mod=NONE
@@ -7077,7 +7032,7 @@ style 12:55-64 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:55-63 fg=DarkGray bg=Reset mod=NONE
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:55-62 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7147,8 +7102,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -7162,7 +7116,7 @@ style 7:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-32 fg=DarkGray bg=Reset mod=NONE
@@ -7170,7 +7124,7 @@ style 11:36-36 fg=DarkGray bg=Reset mod=DIM
 style 12:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
 style 16:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -7263,7 +7217,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -7332,8 +7286,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -7349,7 +7302,7 @@ style 8:43-62 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:27-78 fg=DarkGray bg=Reset mod=NONE
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:38-66 fg=DarkGray bg=Reset mod=NONE
 style 11:2-2 fg=Red bg=Reset mod=NONE
@@ -7360,7 +7313,7 @@ style 12:55-64 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:55-63 fg=DarkGray bg=Reset mod=NONE
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:55-62 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7429,7 +7382,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:36-36 fg=Reset bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:36-36 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:36-36 fg=Reset bg=Reset mod=DIM
@@ -7530,8 +7483,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-32 fg=DarkGray bg=Reset mod=NONE
@@ -7545,7 +7497,7 @@ style 7:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-32 fg=DarkGray bg=Reset mod=NONE
@@ -7553,7 +7505,7 @@ style 11:36-36 fg=DarkGray bg=Reset mod=DIM
 style 12:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
 style 16:36-36 fg=DarkGray bg=Reset mod=DIM
@@ -7626,7 +7578,6 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
 style 4:3-6 fg=Reset bg=Reset mod=BOLD
-style 4:7-9 fg=DarkGray bg=Reset mod=NONE
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7689,8 +7640,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -7708,7 +7658,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -7718,7 +7668,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -7781,8 +7731,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -7800,7 +7749,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -7810,7 +7759,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -7872,8 +7821,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -7891,7 +7839,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -7901,7 +7849,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -7967,8 +7915,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -7986,7 +7933,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -7996,7 +7943,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -8062,8 +8009,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -8081,7 +8027,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -8097,7 +8043,7 @@ style 13:39-41 fg=DarkGray bg=Reset mod=NONE
 style 13:42-49 fg=Red bg=Reset mod=BOLD
 style 13:63-76 fg=DarkGray bg=Reset mod=NONE
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:29-45 fg=Reset bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -8155,8 +8101,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -8174,7 +8119,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -8184,7 +8129,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -8246,8 +8191,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -8265,7 +8209,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -8275,7 +8219,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -8337,8 +8281,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -8356,7 +8299,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -8366,7 +8309,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -8429,8 +8372,7 @@ style 2:28-77 fg=Blue bg=Reset mod=BOLD
 style 3:0-25 fg=DarkGray bg=Reset mod=DIM
 style 3:28-35 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:71-77 fg=DarkGray bg=Reset mod=NONE
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -8448,7 +8390,7 @@ style 8:45-62 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:45-63 fg=DarkGray bg=Reset mod=NONE
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:45-64 fg=DarkGray bg=Reset mod=NONE
 style 11:2-2 fg=Red bg=Reset mod=NONE
@@ -8460,7 +8402,7 @@ style 12:45-65 fg=DarkGray bg=Reset mod=NONE
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:45-75 fg=DarkGray bg=Reset mod=NONE
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:45-72 fg=DarkGray bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -8519,8 +8461,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -8538,7 +8479,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -8548,7 +8489,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -8580,7 +8521,7 @@ cursor 44,21
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  2                 │  hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
- ▾ IDLE  2               │
+ IDLE  2                 │
   ○ digest               │
                          │
 ❯ ○ hello                │
@@ -8607,8 +8548,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-35 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:3-6 fg=Reset bg=Reset mod=BOLD
-style 4:7-9 fg=DarkGray bg=Reset mod=NONE
+style 4:1-4 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=DarkGray bg=Reset mod=NONE
 style 5:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -8684,8 +8624,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -8703,7 +8642,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -8713,7 +8652,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -8764,8 +8703,7 @@ style 1:1-4 fg=Reset bg=Reset mod=BOLD | DIM
 style 1:5-26 fg=DarkGray bg=Reset mod=DIM
 style 1:27-37 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:38-79 fg=DarkGray bg=Reset mod=DIM
-style 2:1-9 fg=Red bg=Reset mod=BOLD
-style 2:10-12 fg=DarkGray bg=Reset mod=NONE
+style 2:1-12 fg=Red bg=Reset mod=BOLD
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:54-78 fg=DarkGray bg=Reset mod=NONE
 style 3:2-2 fg=Red bg=Reset mod=BOLD
@@ -8782,7 +8720,7 @@ style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:1-6 fg=Red bg=Reset mod=BOLD
-style 8:7-9 fg=DarkGray bg=Reset mod=NONE
+style 8:7-9 fg=Red bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-27 fg=Red bg=Reset mod=BOLD
 style 8:29-38 fg=Reset bg=Reset mod=BOLD
@@ -8798,7 +8736,7 @@ style 10:29-47 fg=Reset bg=Reset mod=DIM
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:27-78 fg=DarkGray bg=Reset mod=DIM
 style 12:3-6 fg=Green bg=Reset mod=BOLD
-style 12:7-9 fg=DarkGray bg=Reset mod=NONE
+style 12:7-9 fg=Green bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:27-31 fg=Reset bg=Reset mod=BOLD
 style 12:32-33 fg=DarkGray bg=Reset mod=DIM
@@ -8835,8 +8773,7 @@ style 1:1-4 fg=Reset bg=Reset mod=BOLD | DIM
 style 1:5-26 fg=DarkGray bg=Reset mod=DIM
 style 1:27-37 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:38-79 fg=DarkGray bg=Reset mod=DIM
-style 2:1-9 fg=Red bg=Reset mod=BOLD
-style 2:10-12 fg=DarkGray bg=Reset mod=NONE
+style 2:1-12 fg=Red bg=Reset mod=BOLD
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:54-78 fg=DarkGray bg=Reset mod=NONE
 style 3:2-2 fg=Red bg=Reset mod=BOLD
@@ -8853,7 +8790,7 @@ style 5:34-38 fg=Reset bg=Reset mod=BOLD
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:1-6 fg=Red bg=Reset mod=BOLD
-style 8:7-9 fg=DarkGray bg=Reset mod=NONE
+style 8:7-9 fg=Red bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:2-2 fg=Red bg=Reset mod=NONE
 style 9:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -8868,7 +8805,7 @@ style 10:29-45 fg=Reset bg=Reset mod=BOLD
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:29-47 fg=Reset bg=Reset mod=DIM
 style 12:3-6 fg=Green bg=Reset mod=BOLD
-style 12:7-9 fg=DarkGray bg=Reset mod=NONE
+style 12:7-9 fg=Green bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:27-78 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -8908,8 +8845,7 @@ style 1:1-4 fg=Reset bg=Reset mod=BOLD | DIM
 style 1:5-26 fg=DarkGray bg=Reset mod=DIM
 style 1:27-37 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:38-79 fg=DarkGray bg=Reset mod=DIM
-style 2:1-9 fg=Red bg=Reset mod=BOLD
-style 2:10-12 fg=DarkGray bg=Reset mod=NONE
+style 2:1-12 fg=Red bg=Reset mod=BOLD
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 3:2-2 fg=Red bg=Reset mod=BOLD
 style 3:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -8926,7 +8862,7 @@ style 6:27-33 fg=DarkGray bg=Reset mod=NONE
 style 6:34-38 fg=Reset bg=Reset mod=BOLD
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:1-6 fg=Red bg=Reset mod=BOLD
-style 8:7-9 fg=DarkGray bg=Reset mod=NONE
+style 8:7-9 fg=Red bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:2-2 fg=Red bg=Reset mod=NONE
 style 9:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -8940,7 +8876,7 @@ style 10:63-76 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:29-45 fg=Reset bg=Reset mod=BOLD
 style 12:3-6 fg=Green bg=Reset mod=BOLD
-style 12:7-9 fg=DarkGray bg=Reset mod=NONE
+style 12:7-9 fg=Green bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:29-47 fg=Reset bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -9002,8 +8938,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 4:38-45 fg=DarkGray bg=Reset mod=NONE
 style 4:70-73 fg=DarkGray bg=Reset mod=NONE
@@ -9028,7 +8963,7 @@ style 8:81-89 fg=DarkGray bg=Reset mod=NONE
 style 8:91-98 fg=DarkGray bg=Reset mod=NONE
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-42 fg=Reset bg=Reset mod=BOLD
 style 11:2-2 fg=Red bg=Reset mod=NONE
@@ -9040,7 +8975,7 @@ style 12:45-47 fg=Reset bg=Reset mod=BOLD
 style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:38-44 fg=Reset bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
 style 15:38-44 fg=DarkGray bg=Reset mod=NONE
@@ -9117,8 +9052,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:27-34 fg=DarkGray bg=Reset mod=NONE
 style 4:59-62 fg=DarkGray bg=Reset mod=NONE
@@ -9140,7 +9074,7 @@ style 8:34-36 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:27-33 fg=Reset bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -9150,7 +9084,7 @@ style 11:34-38 fg=Reset bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:27-33 fg=DarkGray bg=Reset mod=NONE
@@ -9213,8 +9147,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:27-34 fg=DarkGray bg=Reset mod=NONE
 style 4:59-62 fg=DarkGray bg=Reset mod=NONE
@@ -9236,7 +9169,7 @@ style 8:34-36 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:27-33 fg=Reset bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -9246,7 +9179,7 @@ style 11:34-38 fg=Reset bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:27-33 fg=DarkGray bg=Reset mod=NONE
@@ -9307,7 +9240,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -9398,8 +9331,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 4:38-45 fg=DarkGray bg=Reset mod=NONE
 style 4:70-73 fg=DarkGray bg=Reset mod=NONE
@@ -9421,7 +9353,7 @@ style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 9:38-44 fg=DarkGray bg=Reset mod=NONE
 style 9:45-47 fg=Reset bg=Reset mod=BOLD
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-44 fg=Reset bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
@@ -9432,7 +9364,7 @@ style 12:38-44 fg=DarkGray bg=Reset mod=NONE
 style 12:45-49 fg=Reset bg=Reset mod=BOLD
 style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
 style 15:38-38 fg=Red bg=Reset mod=BOLD
@@ -9505,8 +9437,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:27-34 fg=DarkGray bg=Reset mod=NONE
 style 4:59-62 fg=DarkGray bg=Reset mod=NONE
@@ -9526,7 +9457,7 @@ style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:27-33 fg=DarkGray bg=Reset mod=NONE
 style 9:34-36 fg=Reset bg=Reset mod=BOLD
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=Reset bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
@@ -9537,7 +9468,7 @@ style 12:27-33 fg=DarkGray bg=Reset mod=NONE
 style 12:34-38 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -9598,8 +9529,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:27-34 fg=DarkGray bg=Reset mod=NONE
 style 4:59-62 fg=DarkGray bg=Reset mod=NONE
@@ -9619,7 +9549,7 @@ style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:27-33 fg=DarkGray bg=Reset mod=NONE
 style 9:34-36 fg=Reset bg=Reset mod=BOLD
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=Reset bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
@@ -9630,7 +9560,7 @@ style 12:27-33 fg=DarkGray bg=Reset mod=NONE
 style 12:34-38 fg=Reset bg=Reset mod=BOLD
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -9689,7 +9619,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -9779,8 +9709,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 4:38-45 fg=DarkGray bg=Reset mod=NONE
 style 4:70-73 fg=DarkGray bg=Reset mod=NONE
@@ -9805,7 +9734,7 @@ style 8:81-89 fg=DarkGray bg=Reset mod=NONE
 style 8:91-98 fg=DarkGray bg=Reset mod=NONE
 style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-42 fg=Reset bg=Reset mod=BOLD
 style 11:2-2 fg=Red bg=Reset mod=NONE
@@ -9817,7 +9746,7 @@ style 12:45-47 fg=Reset bg=Reset mod=BOLD
 style 13:36-36 fg=DarkGray bg=Reset mod=DIM
 style 13:38-44 fg=Reset bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:36-36 fg=DarkGray bg=Reset mod=DIM
 style 15:36-36 fg=DarkGray bg=Reset mod=DIM
 style 15:38-44 fg=DarkGray bg=Reset mod=NONE
@@ -9914,8 +9843,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:27-34 fg=DarkGray bg=Reset mod=NONE
 style 4:59-62 fg=DarkGray bg=Reset mod=NONE
@@ -9935,7 +9863,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:27-78 fg=Red bg=Reset mod=BOLD
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-28 fg=Red bg=Reset mod=BOLD
 style 10:29-38 fg=Reset bg=Reset mod=DIM
@@ -9955,7 +9883,7 @@ style 13:27-28 fg=Red bg=Reset mod=BOLD
 style 13:29-76 fg=Reset bg=Reset mod=BOLD
 style 13:77-78 fg=Red bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-28 fg=Red bg=Reset mod=BOLD
 style 14:31-37 fg=Reset bg=Reset mod=DIM
@@ -10023,8 +9951,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:27-34 fg=DarkGray bg=Reset mod=NONE
 style 4:59-62 fg=DarkGray bg=Reset mod=NONE
@@ -10044,7 +9971,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:27-78 fg=Red bg=Reset mod=BOLD
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-28 fg=Red bg=Reset mod=BOLD
 style 10:29-38 fg=Reset bg=Reset mod=DIM
@@ -10064,7 +9991,7 @@ style 13:27-28 fg=Red bg=Reset mod=BOLD
 style 13:29-76 fg=Reset bg=Reset mod=BOLD
 style 13:77-78 fg=Red bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-28 fg=Red bg=Reset mod=BOLD
 style 14:31-37 fg=Reset bg=Reset mod=DIM
@@ -10130,7 +10057,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -10200,7 +10127,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
   × nightly-report             4m   │
      error                          │ Today
                                     │
- ▾ DONE  2                          │ 21:02  You
+ DONE  2                            │ 21:02  You
 ❯ ✓ hello                      2m   │        what changed on main since yesterday?
      awaiting-decision              │
   ✓ archive                    1h   │ 21:03  hello
@@ -10234,8 +10161,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:36-36 fg=DarkGray bg=Reset mod=DIM
 style 2:38-48 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-119 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:36-36 fg=DarkGray bg=Reset mod=DIM
 style 4:38-45 fg=DarkGray bg=Reset mod=NONE
 style 4:70-73 fg=DarkGray bg=Reset mod=NONE
@@ -10248,7 +10174,7 @@ style 6:36-36 fg=DarkGray bg=Reset mod=DIM
 style 6:38-43 fg=Reset bg=Reset mod=BOLD
 style 7:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:1-6 fg=Red bg=Reset mod=BOLD
-style 8:7-9 fg=DarkGray bg=Reset mod=NONE
+style 8:7-9 fg=Red bg=Reset mod=NONE
 style 8:36-36 fg=DarkGray bg=Reset mod=DIM
 style 8:38-44 fg=DarkGray bg=Reset mod=NONE
 style 8:45-45 fg=Red bg=Reset mod=NONE
@@ -10262,8 +10188,8 @@ style 9:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:36-36 fg=DarkGray bg=Reset mod=DIM
 style 10:38-42 fg=Reset bg=Reset mod=BOLD
 style 11:36-36 fg=DarkGray bg=Reset mod=DIM
-style 12:3-6 fg=Green bg=Reset mod=BOLD
-style 12:7-9 fg=DarkGray bg=Reset mod=NONE
+style 12:1-4 fg=Green bg=Reset mod=BOLD
+style 12:5-7 fg=Green bg=Reset mod=NONE
 style 12:36-36 fg=DarkGray bg=Reset mod=DIM
 style 12:38-44 fg=DarkGray bg=Reset mod=NONE
 style 12:45-47 fg=Reset bg=Reset mod=BOLD
@@ -10323,7 +10249,7 @@ style 35:10-14 fg=Reset bg=Reset mod=BOLD
   × nightly-report  4m   │
      error               │ 21:02  You
                          │        what changed on main since yesterday?
- ▾ DONE  2               │
+ DONE  2                 │
 ❯ ✓ hello           2m   │ 21:03  hello
      awaiting-decision   │        Three merges: the lint fix, the changelog
   ✓ archive         1h   │        and the CI cache bump.
@@ -10345,8 +10271,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:27-34 fg=DarkGray bg=Reset mod=NONE
 style 4:59-62 fg=DarkGray bg=Reset mod=NONE
@@ -10356,7 +10281,7 @@ style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:1-6 fg=Red bg=Reset mod=BOLD
-style 8:7-9 fg=DarkGray bg=Reset mod=NONE
+style 8:7-9 fg=Red bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-31 fg=Reset bg=Reset mod=BOLD
 style 9:2-2 fg=Red bg=Reset mod=NONE
@@ -10367,8 +10292,8 @@ style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-36 fg=Reset bg=Reset mod=BOLD
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:27-33 fg=Reset bg=Reset mod=DIM
-style 12:3-6 fg=Green bg=Reset mod=BOLD
-style 12:7-9 fg=DarkGray bg=Reset mod=NONE
+style 12:1-4 fg=Green bg=Reset mod=BOLD
+style 12:5-7 fg=Green bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:2-2 fg=Green bg=Reset mod=NONE
@@ -10413,7 +10338,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
   x nightly-report  4m   |
      error               | 21:02  You
                          |        what changed on main since yesterday?
- - DONE  2               |
+ DONE  2                 |
 > + hello           2m   | 21:03  hello
      awaiting-decision   |        Three merges: the lint fix, the changelog
   + archive         1h   |        and the CI cache bump.
@@ -10435,8 +10360,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:27-34 fg=DarkGray bg=Reset mod=NONE
 style 4:59-62 fg=DarkGray bg=Reset mod=NONE
@@ -10446,7 +10370,7 @@ style 5:25-25 fg=DarkGray bg=Reset mod=DIM
 style 6:25-25 fg=DarkGray bg=Reset mod=DIM
 style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:1-6 fg=Red bg=Reset mod=BOLD
-style 8:7-9 fg=DarkGray bg=Reset mod=NONE
+style 8:7-9 fg=Red bg=Reset mod=NONE
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-31 fg=Reset bg=Reset mod=BOLD
 style 9:2-2 fg=Red bg=Reset mod=NONE
@@ -10457,8 +10381,8 @@ style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-36 fg=Reset bg=Reset mod=BOLD
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:27-33 fg=Reset bg=Reset mod=DIM
-style 12:3-6 fg=Green bg=Reset mod=BOLD
-style 12:7-9 fg=DarkGray bg=Reset mod=NONE
+style 12:1-4 fg=Green bg=Reset mod=BOLD
+style 12:5-7 fg=Green bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:2-2 fg=Green bg=Reset mod=NONE
@@ -10503,7 +10427,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
   × nightly-report  4m   │
      error               │ 21:02  You
                          │        what changed on main since yesterday?
- ▾ DONE  2               │
+ DONE  2                 │
 ❯ ✓ hello           2m   │ 21:03  hello
      awaiting-decision   │        Three merges: the lint fix, the changelog
   ✓ archive         1h   │        and the CI cache bump.
@@ -10523,7 +10447,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -10537,7 +10461,7 @@ style 10:25-25 fg=Reset bg=Reset mod=DIM
 style 10:34-36 fg=Reset bg=Reset mod=BOLD
 style 11:25-25 fg=Reset bg=Reset mod=DIM
 style 11:27-33 fg=Reset bg=Reset mod=DIM
-style 12:3-6 fg=Reset bg=Reset mod=BOLD
+style 12:1-4 fg=Reset bg=Reset mod=BOLD
 style 12:25-25 fg=Reset bg=Reset mod=DIM
 style 13:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:4-8 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -10804,8 +10728,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:54-74 fg=DarkGray bg=Reset mod=NONE
 style 5:2-2 fg=Red bg=Reset mod=BOLD
@@ -10827,7 +10750,7 @@ style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:34-34 fg=Reset bg=Reset mod=DIM
 style 9:43-46 fg=Reset bg=Reset mod=ITALIC
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:34-35 fg=Reset bg=Reset mod=BOLD
 style 11:2-2 fg=Red bg=Reset mod=NONE
@@ -10840,7 +10763,7 @@ style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:34-37 fg=Red bg=Reset mod=NONE
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:34-37 fg=Green bg=Reset mod=NONE
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -10900,7 +10823,7 @@ style 2:1-4 fg=Reset bg=Reset mod=BOLD
 style 2:25-25 fg=Reset bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=Reset bg=Reset mod=DIM
-style 4:1-9 fg=Reset bg=Reset mod=BOLD
+style 4:1-12 fg=Reset bg=Reset mod=BOLD
 style 4:25-25 fg=Reset bg=Reset mod=DIM
 style 5:2-2 fg=Reset bg=Reset mod=BOLD
 style 5:25-25 fg=Reset bg=Reset mod=DIM
@@ -10983,8 +10906,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -11002,7 +10924,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -11012,7 +10934,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -11075,8 +10997,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -11094,7 +11015,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -11104,7 +11025,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -11166,8 +11087,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -11185,7 +11105,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -11195,7 +11115,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -11257,8 +11177,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -11276,7 +11195,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -11286,7 +11205,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -11348,8 +11267,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -11367,7 +11285,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -11377,7 +11295,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -11449,8 +11367,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:39-39 fg=DarkGray bg=Reset mod=DIM
 style 2:41-51 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-131 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:39-39 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-35 fg=DarkGray bg=Reset mod=NONE
@@ -11468,7 +11385,7 @@ style 8:39-39 fg=DarkGray bg=Reset mod=DIM
 style 8:41-47 fg=Reset bg=Reset mod=DIM
 style 9:39-39 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:39-39 fg=DarkGray bg=Reset mod=DIM
 style 10:41-47 fg=DarkGray bg=Reset mod=NONE
 style 10:48-52 fg=Reset bg=Reset mod=BOLD
@@ -11480,7 +11397,7 @@ style 13:39-39 fg=DarkGray bg=Reset mod=DIM
 style 13:41-47 fg=DarkGray bg=Reset mod=NONE
 style 13:48-50 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:39-39 fg=DarkGray bg=Reset mod=DIM
 style 14:41-47 fg=Reset bg=Reset mod=DIM
 style 15:39-39 fg=DarkGray bg=Reset mod=DIM
@@ -11553,8 +11470,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:54-78 fg=DarkGray bg=Reset mod=NONE
 style 5:2-2 fg=Red bg=Reset mod=BOLD
@@ -11571,7 +11487,7 @@ style 7:34-38 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -11582,7 +11498,7 @@ style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:27-33 fg=Reset bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-27 fg=Red bg=Reset mod=BOLD
 style 14:29-38 fg=Reset bg=Reset mod=BOLD
@@ -11656,8 +11572,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:39-39 fg=DarkGray bg=Reset mod=DIM
 style 2:41-51 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-131 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:39-39 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-35 fg=DarkGray bg=Reset mod=NONE
@@ -11675,7 +11590,7 @@ style 8:39-39 fg=DarkGray bg=Reset mod=DIM
 style 8:41-47 fg=Reset bg=Reset mod=DIM
 style 9:39-39 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:39-39 fg=DarkGray bg=Reset mod=DIM
 style 10:41-47 fg=DarkGray bg=Reset mod=NONE
 style 10:48-52 fg=Reset bg=Reset mod=BOLD
@@ -11687,7 +11602,7 @@ style 13:39-39 fg=DarkGray bg=Reset mod=DIM
 style 13:41-47 fg=DarkGray bg=Reset mod=NONE
 style 13:48-50 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:39-39 fg=DarkGray bg=Reset mod=DIM
 style 14:41-47 fg=Reset bg=Reset mod=DIM
 style 15:39-39 fg=DarkGray bg=Reset mod=DIM
@@ -11766,8 +11681,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:39-39 fg=DarkGray bg=Reset mod=DIM
 style 2:41-51 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-131 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:39-39 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-35 fg=DarkGray bg=Reset mod=NONE
@@ -11785,7 +11699,7 @@ style 8:39-39 fg=DarkGray bg=Reset mod=DIM
 style 8:41-47 fg=Reset bg=Reset mod=DIM
 style 9:39-39 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:39-39 fg=DarkGray bg=Reset mod=DIM
 style 10:41-47 fg=DarkGray bg=Reset mod=NONE
 style 10:48-52 fg=Reset bg=Reset mod=BOLD
@@ -11800,7 +11714,7 @@ style 13:53-55 fg=DarkGray bg=Reset mod=NONE
 style 13:56-63 fg=Red bg=Reset mod=BOLD
 style 13:115-128 fg=DarkGray bg=Reset mod=NONE
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:39-39 fg=DarkGray bg=Reset mod=DIM
 style 14:43-59 fg=Reset bg=Reset mod=BOLD
 style 15:39-39 fg=DarkGray bg=Reset mod=DIM
@@ -11865,8 +11779,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:27-31 fg=Reset bg=Reset mod=BOLD
 style 4:64-67 fg=Reset bg=Reset mod=BOLD
@@ -11888,7 +11801,7 @@ style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:27-33 fg=DarkGray bg=Reset mod=NONE
 style 9:34-38 fg=Reset bg=Reset mod=BOLD
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -11901,7 +11814,7 @@ style 13:39-41 fg=DarkGray bg=Reset mod=NONE
 style 13:42-49 fg=Red bg=Reset mod=BOLD
 style 13:63-76 fg=DarkGray bg=Reset mod=NONE
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:29-45 fg=Reset bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -11968,8 +11881,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:39-39 fg=DarkGray bg=Reset mod=DIM
 style 2:41-51 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-131 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:39-39 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-35 fg=DarkGray bg=Reset mod=NONE
@@ -11987,7 +11899,7 @@ style 8:39-39 fg=DarkGray bg=Reset mod=DIM
 style 8:41-47 fg=Reset bg=Reset mod=DIM
 style 9:39-39 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:39-39 fg=DarkGray bg=Reset mod=DIM
 style 10:41-47 fg=DarkGray bg=Reset mod=NONE
 style 10:48-52 fg=Reset bg=Reset mod=BOLD
@@ -12002,7 +11914,7 @@ style 13:53-55 fg=DarkGray bg=Reset mod=NONE
 style 13:56-63 fg=Red bg=Reset mod=BOLD
 style 13:115-128 fg=DarkGray bg=Reset mod=NONE
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:39-39 fg=DarkGray bg=Reset mod=DIM
 style 14:43-59 fg=Reset bg=Reset mod=BOLD
 style 15:39-39 fg=DarkGray bg=Reset mod=DIM
@@ -12067,8 +11979,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:55-60 fg=DarkGray bg=Reset mod=NONE
 style 5:2-2 fg=Red bg=Reset mod=BOLD
@@ -12086,7 +11997,7 @@ style 8:27-33 fg=DarkGray bg=Reset mod=NONE
 style 8:34-38 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -12097,7 +12008,7 @@ style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:27-33 fg=Reset bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-33 fg=DarkGray bg=Reset mod=NONE
 style 14:34-38 fg=Reset bg=Reset mod=BOLD
@@ -12160,8 +12071,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -12179,7 +12089,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -12191,7 +12101,7 @@ style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:27-33 fg=DarkGray bg=Reset mod=NONE
 style 13:34-36 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-33 fg=Reset bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -12253,8 +12163,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -12271,7 +12180,7 @@ style 8:27-33 fg=DarkGray bg=Reset mod=NONE
 style 8:34-38 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -12282,7 +12191,7 @@ style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:27-33 fg=Reset bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-33 fg=DarkGray bg=Reset mod=NONE
 style 14:34-36 fg=Reset bg=Reset mod=BOLD
@@ -12346,8 +12255,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -12364,7 +12272,7 @@ style 8:27-33 fg=DarkGray bg=Reset mod=NONE
 style 8:34-38 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -12375,7 +12283,7 @@ style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:27-33 fg=Reset bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-33 fg=DarkGray bg=Reset mod=NONE
 style 14:34-38 fg=Reset bg=Reset mod=BOLD
@@ -12438,8 +12346,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -12457,7 +12364,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-27 fg=Red bg=Reset mod=BOLD
 style 10:29-38 fg=Reset bg=Reset mod=BOLD
@@ -12472,7 +12379,7 @@ style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:29-47 fg=Reset bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -12526,8 +12433,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -12545,7 +12451,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -12560,7 +12466,7 @@ style 13:39-41 fg=DarkGray bg=Reset mod=NONE
 style 13:42-49 fg=Red bg=Reset mod=BOLD
 style 13:63-76 fg=DarkGray bg=Reset mod=NONE
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:29-45 fg=Reset bg=Reset mod=BOLD
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -12616,8 +12522,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -12635,7 +12540,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-33 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:27-33 fg=DarkGray bg=Reset mod=NONE
 style 10:34-38 fg=Reset bg=Reset mod=BOLD
@@ -12647,7 +12552,7 @@ style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:27-33 fg=DarkGray bg=Reset mod=NONE
 style 13:34-36 fg=Reset bg=Reset mod=BOLD
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-33 fg=Reset bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -12709,8 +12614,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
 style 5:10-21 fg=DarkGray bg=Reset mod=NONE
@@ -12727,7 +12631,7 @@ style 8:27-33 fg=DarkGray bg=Reset mod=NONE
 style 8:34-38 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -12738,7 +12642,7 @@ style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:27-33 fg=Reset bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-33 fg=DarkGray bg=Reset mod=NONE
 style 14:34-38 fg=Reset bg=Reset mod=BOLD
@@ -12801,8 +12705,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:54-59 fg=DarkGray bg=Reset mod=NONE
 style 5:2-2 fg=Red bg=Reset mod=BOLD
@@ -12820,7 +12723,7 @@ style 8:34-36 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:27-33 fg=Reset bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -12830,7 +12733,7 @@ style 11:34-38 fg=Reset bg=Reset mod=BOLD
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-33 fg=DarkGray bg=Reset mod=NONE
 style 14:34-36 fg=Reset bg=Reset mod=BOLD
@@ -12894,8 +12797,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:55-60 fg=DarkGray bg=Reset mod=NONE
 style 5:2-2 fg=Red bg=Reset mod=BOLD
@@ -12913,7 +12815,7 @@ style 8:27-33 fg=DarkGray bg=Reset mod=NONE
 style 8:34-38 fg=Reset bg=Reset mod=BOLD
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -12924,7 +12826,7 @@ style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:27-33 fg=Reset bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-33 fg=DarkGray bg=Reset mod=NONE
 style 14:34-38 fg=Reset bg=Reset mod=BOLD
@@ -12987,8 +12889,7 @@ style 2:5-7 fg=DarkGray bg=Reset mod=NONE
 style 2:25-25 fg=DarkGray bg=Reset mod=DIM
 style 2:27-37 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:25-25 fg=DarkGray bg=Reset mod=DIM
 style 4:54-59 fg=DarkGray bg=Reset mod=NONE
 style 5:2-2 fg=Red bg=Reset mod=BOLD
@@ -13005,7 +12906,7 @@ style 7:34-38 fg=Reset bg=Reset mod=BOLD
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-21 fg=DarkGray bg=Reset mod=NONE
@@ -13013,7 +12914,7 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:7-9 fg=Green bg=Reset mod=NONE
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 14:27-33 fg=DarkGray bg=Reset mod=NONE
 style 14:34-36 fg=Reset bg=Reset mod=BOLD

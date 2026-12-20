@@ -87,7 +87,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
   × nightly-report  4m   │                archive · 4 bots ready
      error               │               ✓ Last run ended 1h ago
                          │
- ▾ DONE  1               │
+ DONE  1                 │
 ❯ ✓ archive         1h   │
      disabled            │
                          │
@@ -116,7 +116,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
   × nightly-report             4m   │
      error                          │
                                     │
- ▾ DONE  1                          │
+ DONE  1                            │
 ❯ ✓ archive                    1h   │
      disabled                       │
                                     │
@@ -541,7 +541,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
   × nightly-report  4m   │ │ Ship the release?                                │
      error               │ │                                                  │
                          │ │ none                                             │
- ▾ DONE  2               │ │                                                  │
+ DONE  2                 │ │                                                  │
 ❯ ✓ hello           2m   │ │ Answered elsewhere · Esc leaves the card         │
      awaiting-decision   │ └──────────────────────────────────────────────────┘
   ✓ archive         1h   │
@@ -859,7 +859,7 @@ Too small · Ctrl+D exit
   × nightly-report  4m   │        what changed on main since yesterday?
      error               │
                          │ 21:03  hello
- ▾ DONE  2               │        Three merges: the lint fix, the changelog
+ DONE  2                 │        Three merges: the lint fix, the changelog
 ❯ ✓ hello           2m   │        and the CI cache bump.
      awaiting-decision   │
   ✓ archive         1h   │   ✓ Approved once for hello
@@ -888,7 +888,7 @@ Too small · Ctrl+D exit
   × nightly-report             4m   │        what changed on main since yesterday?
      error                          │
                                     │ 21:03  hello
- ▾ DONE  2                          │        Three merges: the lint fix, the changelog and the CI cache bump.
+ DONE  2                            │        Three merges: the lint fix, the changelog and the CI cache bump.
 ❯ ✓ hello                      2m   │
      awaiting-decision              │   ✓ Approved once for hello
   ✓ archive                    1h   │

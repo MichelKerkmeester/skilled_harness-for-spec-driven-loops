@@ -19,7 +19,7 @@ use crate::text::printable;
 // 2. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// Panel headings use the group's state ink and keep the count quiet.
+/// The count shares the title's ink so both identify the same state.
 pub(crate) fn panel_line(
     group: Group,
     count: usize,
@@ -35,14 +35,9 @@ pub(crate) fn panel_line(
         Group::Scheduled | Group::Idle => roles.group_heading,
     });
     let mut spans = Vec::new();
-    if group.quiet() {
-        let mark = look.glyph(|glyphs| {
-            if open {
-                glyphs.fold_open
-            } else {
-                glyphs.fold_closed
-            }
-        });
+    // Only hidden rows need a marker, so visible groups' titles line up.
+    if group.quiet() && !open {
+        let mark = look.glyph(|glyphs| glyphs.fold_closed);
         spans.push(Span::styled(
             format!("{mark} "),
             look.role(|roles| roles.group_heading),
@@ -52,10 +47,7 @@ pub(crate) fn panel_line(
         group.title().to_ascii_uppercase(),
         ink.patch(look.role(|roles| roles.row_band)),
     ));
-    spans.push(Span::styled(
-        format!("  {count}"),
-        look.role(|roles| roles.row_meta),
-    ));
+    spans.push(Span::styled(format!("  {count}"), ink));
     clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
 }
 
@@ -136,6 +128,27 @@ mod tests {
 
     use crate::style::look::Tier;
     use crate::style::sheet::SHEET;
+
+    /// Every open panel heading starts at the same column and draws its count in its title's ink.
+    #[test]
+    fn open_panel_headings_align_and_counts_share_the_title_ink() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        for group in Group::ALL {
+            let drawn = panel_line(group, 2, true, 24, &look);
+            assert_eq!(drawn.spans[0].content, group.title().to_ascii_uppercase());
+            assert_eq!(drawn.spans[1].content, "  2");
+            assert_eq!(drawn.spans[1].style.fg, drawn.spans[0].style.fg);
+        }
+    }
+
+    /// Only a folded quiet group leads with a mark, because only it hides rows.
+    #[test]
+    fn only_folded_quiet_panel_headings_have_a_prefix() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let heading = |group| panel_line(group, 1, false, 24, &look).to_string();
+        assert_eq!(heading(Group::Done), "▸ DONE  1");
+        assert_eq!(heading(Group::Failed), "FAILED  1");
+    }
 
     /// The name takes the heading's weight and the count after it the quiet ink.
     #[test]

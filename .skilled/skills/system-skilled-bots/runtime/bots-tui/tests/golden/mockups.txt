@@ -14,7 +14,7 @@
   × nightly-report      12m   │ 09:14  You
      Upload timed out         │        How did queue latency compare last week?
                               │
- ▾ DONE  1                    │ 09:15  archive
+ DONE  1                      │ 09:15  archive
 ❯ ✓ archive              1h   │        Shadow traffic was faster at all three percentiles.
      18 files archived        │
                               │        Percentile      Legacy      Queue v2
@@ -42,8 +42,7 @@ style 2:48-54 fg=Reset bg=Reset mod=BOLD | DIM
 style 2:55-57 fg=Reset bg=Reset mod=BOLD
 style 2:58-65 fg=Reset bg=Reset mod=BOLD | DIM
 style 3:0-99 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 4:32-39 fg=DarkGray bg=Reset mod=NONE
 style 4:64-67 fg=DarkGray bg=Reset mod=NONE
@@ -63,7 +62,7 @@ style 8:39-39 fg=Green bg=Reset mod=NONE
 style 9:30-30 fg=DarkGray bg=Reset mod=DIM
 style 9:32-76 fg=Reset bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:30-30 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-26 fg=DarkGray bg=Reset mod=NONE
@@ -73,8 +72,8 @@ style 11:39-41 fg=Reset bg=Reset mod=BOLD
 style 12:30-30 fg=DarkGray bg=Reset mod=DIM
 style 12:32-38 fg=Reset bg=Reset mod=DIM
 style 13:30-30 fg=DarkGray bg=Reset mod=DIM
-style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:1-4 fg=Green bg=Reset mod=BOLD
+style 14:5-7 fg=Green bg=Reset mod=NONE
 style 14:30-30 fg=DarkGray bg=Reset mod=DIM
 style 14:32-38 fg=DarkGray bg=Reset mod=NONE
 style 14:39-45 fg=Reset bg=Reset mod=BOLD
@@ -119,7 +118,7 @@ cursor 89,25
   × nightly-report      12m   │ 09:13  hello
      Upload timed out         │        Three merges: lint fix, changelog and CI cache update.
                               │ ┌─ DECISION  1 of 2 ───────────────────────────────────────────┐
- ▾ DONE  1                    │ │ hello asks                                    Expires in 12m │
+ DONE  1                      │ │ hello asks                                    Expires in 12m │
   ✓ archive              1h   │ │ Ship the release?                                            │
                               │ │                                                              │
                               │ │ ❯ 1  Approve once                                            │
@@ -145,8 +144,7 @@ style 2:32-40 fg=Reset bg=Reset mod=DIM
 style 2:44-54 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 2:58-65 fg=Reset bg=Reset mod=DIM
 style 3:0-99 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 4:32-39 fg=DarkGray bg=Reset mod=NONE
 style 5:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -165,7 +163,7 @@ style 8:39-41 fg=Reset bg=Reset mod=BOLD
 style 9:30-30 fg=DarkGray bg=Reset mod=DIM
 style 9:32-38 fg=Reset bg=Reset mod=DIM
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:30-30 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=Red bg=Reset mod=NONE
 style 11:18-26 fg=DarkGray bg=Reset mod=NONE
@@ -175,8 +173,8 @@ style 11:39-43 fg=Reset bg=Reset mod=BOLD
 style 12:30-30 fg=DarkGray bg=Reset mod=DIM
 style 13:30-30 fg=DarkGray bg=Reset mod=DIM
 style 13:32-95 fg=Red bg=Reset mod=BOLD
-style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:1-4 fg=Green bg=Reset mod=BOLD
+style 14:5-7 fg=Green bg=Reset mod=NONE
 style 14:30-30 fg=DarkGray bg=Reset mod=DIM
 style 14:32-33 fg=Red bg=Reset mod=BOLD
 style 14:34-43 fg=Reset bg=Reset mod=DIM
@@ -242,7 +240,7 @@ style 27:11-15 fg=Reset bg=Reset mod=BOLD
 ❯ × nightly-report      12m   │
      Upload timed out         │ Last run
                               │   02:00   ✓ Started on schedule
- ▾ DONE  1                    │   02:01   ✓ Generated report
+ DONE  1                      │   02:01   ✓ Generated report
   ✓ archive              1h   │   02:02   × Upload timed out after 60s
      18 files archived        │
                               │ Delivery
@@ -269,8 +267,7 @@ style 2:44-50 fg=Reset bg=Reset mod=DIM
 style 2:54-61 fg=Reset bg=Reset mod=DIM
 style 2:65-82 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:0-99 fg=DarkGray bg=Reset mod=DIM
-style 4:1-9 fg=Red bg=Reset mod=BOLD
-style 4:10-12 fg=DarkGray bg=Reset mod=NONE
+style 4:1-12 fg=Red bg=Reset mod=BOLD
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 4:32-38 fg=Reset bg=Reset mod=BOLD
 style 4:42-55 fg=Reset bg=Reset mod=BOLD
@@ -287,7 +284,7 @@ style 8:30-30 fg=DarkGray bg=Reset mod=DIM
 style 9:30-30 fg=DarkGray bg=Reset mod=DIM
 style 9:32-42 fg=DarkGray bg=Reset mod=NONE
 style 10:1-6 fg=Red bg=Reset mod=BOLD
-style 10:7-9 fg=DarkGray bg=Reset mod=NONE
+style 10:7-9 fg=Red bg=Reset mod=NONE
 style 10:30-30 fg=DarkGray bg=Reset mod=DIM
 style 10:32-42 fg=DarkGray bg=Reset mod=NONE
 style 11:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -300,8 +297,8 @@ style 12:32-39 fg=Reset bg=Reset mod=BOLD
 style 13:30-30 fg=DarkGray bg=Reset mod=DIM
 style 13:32-41 fg=DarkGray bg=Reset mod=NONE
 style 13:42-43 fg=Green bg=Reset mod=NONE
-style 14:3-6 fg=Green bg=Reset mod=BOLD
-style 14:7-9 fg=DarkGray bg=Reset mod=NONE
+style 14:1-4 fg=Green bg=Reset mod=BOLD
+style 14:5-7 fg=Green bg=Reset mod=NONE
 style 14:30-30 fg=DarkGray bg=Reset mod=DIM
 style 14:32-41 fg=DarkGray bg=Reset mod=NONE
 style 14:42-43 fg=Green bg=Reset mod=NONE
