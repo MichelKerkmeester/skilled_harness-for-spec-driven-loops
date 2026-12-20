@@ -1,5 +1,5 @@
 {
-  "corpusHash": "0cb30b3ee542417369e3d4172e10b19cb04021839f4f7c029c4fb754d299db7f",
+  "corpusHash": "b81cff7c06ca598d7f3e7203fe6d7119851671e3099ff124c1f0f83b6cb99fac",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31211,
+  "includedPathCount": 31212,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -7163,6 +7163,7 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.6.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.7.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.8.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.9.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/README.md",
     ".skilled/skills/system-deep-loop/deep-loop/ROUTER.md",
     ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
@@ -31235,7 +31236,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "59ddcb66262bc97d91a0d107cbcd475d5775f8448b934f9069546cdab2fd005e",
+  "manifestHash": "19e6524891a2355d6d130116da80d73a456574fc9d5a2b797b21edcac07cdafc",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

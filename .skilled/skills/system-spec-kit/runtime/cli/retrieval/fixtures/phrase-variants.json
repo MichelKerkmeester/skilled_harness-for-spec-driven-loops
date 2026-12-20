@@ -1,5 +1,5 @@
 {
-  "manifestHash": "59ddcb66262bc97d91a0d107cbcd475d5775f8448b934f9069546cdab2fd005e",
+  "manifestHash": "19e6524891a2355d6d130116da80d73a456574fc9d5a2b797b21edcac07cdafc",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -50816,6 +50816,9 @@
     ],
     "executor context budget acceptance criteria": [
       "executor context budget acceptance criteria"
+    ],
+    "executor context budget default": [
+      "executor context budget default"
     ],
     "executor context budget implementation summary": [
       "executor context budget implementation summary"
@@ -132635,6 +132638,9 @@
     "system deep loop 2 3 8 0": [
       "system-deep-loop 2.3.8.0"
     ],
+    "system deep loop 2 3 9 0": [
+      "system-deep-loop 2.3.9.0"
+    ],
     "system deep loop advisor": [
       "system-deep-loop advisor"
     ],
@@ -132949,6 +132955,9 @@
     ],
     "system deep loop v2 3 8 0": [
       "system-deep-loop v2.3.8.0"
+    ],
+    "system deep loop v2 3 9 0": [
+      "system-deep-loop v2.3.9.0"
     ],
     "system deep research bugs": [
       "system deep research bugs"
