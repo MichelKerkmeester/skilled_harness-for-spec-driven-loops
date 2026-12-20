@@ -11,6 +11,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 use ratatui::layout::Rect;
+use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Clear, Paragraph};
 use ratatui::Frame;
@@ -42,25 +43,9 @@ pub const SETTINGS_TITLE: &str = "Settings";
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// One line clipped to `width` and, where the look draws the band's surface, padded across the
-/// rest of the row with the surface's own style, so the row reads as one band from its first cell
-/// to its last.
-fn banded_line(
-    look: &Look,
-    spans: Vec<Span<'static>>,
-    band: Role,
-    width: usize,
-    ellipsis: &str,
-) -> Line<'static> {
-    let mut line = clip_spans(spans, width, ellipsis);
-    if look.banded(|_| band) {
-        let drawn = line.width();
-        if drawn < width {
-            line.spans
-                .push(Span::styled(" ".repeat(width - drawn), look.role(|_| band)));
-        }
-    }
-    line
+/// The sheet paints the whole failure block together, so individual spans supply only their ink.
+fn diagnosis_ink(look: &Look, role: Role) -> Style {
+    look.role(|_| Role { on: None, ..role })
 }
 
 /// One page row as a line in its role: a bot's name and state word in the panel's one bold, a
@@ -119,34 +104,31 @@ pub fn row_line(row: &HealthRow, look: &Look, width: usize) -> Line<'static> {
                     ellipsis,
                 )
             } else {
-                banded_line(
-                    look,
+                clip_spans(
                     vec![
                         Span::styled(
                             format!("{} FAILED    ", look.glyph(|glyphs| glyphs.failed)),
-                            look.role(|_| DIAGNOSIS_FAILED),
+                            diagnosis_ink(look, DIAGNOSIS_FAILED),
                         ),
-                        Span::styled(reason.clone(), look.role(|_| DIAGNOSIS_REASON)),
+                        Span::styled(reason.clone(), plain),
                     ],
-                    DIAGNOSIS_REASON,
                     width,
                     ellipsis,
                 )
             }
         }
-        HealthRow::Consequence(text) => banded_line(
-            look,
+        HealthRow::Consequence(text) => clip_spans(
             vec![Span::styled(
                 format!("  {}", text),
-                look.role(|_| DIAGNOSIS_CONSEQUENCE),
+                diagnosis_ink(look, DIAGNOSIS_CONSEQUENCE),
             )],
-            DIAGNOSIS_CONSEQUENCE,
             width,
             ellipsis,
         ),
         HealthRow::Field { label, value, ink } => {
             let value_style = match ink {
                 FieldInk::Primary => look.role(|roles| roles.row),
+                FieldInk::Done => look.role(|roles| roles.mark_done),
                 FieldInk::Literal => look.role(|roles| roles.code_string),
                 FieldInk::Warning => look.role(|roles| roles.flag_stale),
             };
@@ -272,13 +254,20 @@ pub fn draw_health(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
             false => rect.bottom(),
         };
         if rule > 0 && rect.height >= 2 {
+            let edge = Line::styled(
+                look.glyph(|glyphs| glyphs.rule).repeat(width),
+                look.role(|roles| Role {
+                    ink: roles.pane_rule.ink,
+                    ..roles.panel_rule
+                }),
+            );
             frame.render_widget(
-                Paragraph::new(panel::rule_line(look, rect.width)),
+                Paragraph::new(edge.clone()),
                 Rect::new(rect.x, top, rect.width, 1),
             );
             if bottom > rect.y {
                 frame.render_widget(
-                    Paragraph::new(panel::rule_line(look, rect.width)),
+                    Paragraph::new(edge),
                     Rect::new(rect.x, bottom, rect.width, 1),
                 );
             }
@@ -294,6 +283,23 @@ pub fn draw_health(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
                 Paragraph::new(lines),
                 Rect::new(rect.x, content_y, rect.width, content_height),
             );
+            // The first rule ends the diagnosis. Count from the unscrolled rows so the band
+            // keeps both its padding and its boundary when the headline scrolls off screen.
+            let failed = matches!(
+                placed.rows.as_slice(),
+                [HealthRow::Gap, HealthRow::Diagnosis { ok: false, .. }, ..]
+            );
+            if failed && raised.banded(|_| DIAGNOSIS_REASON) {
+                let height = placed.rows[..end]
+                    .iter()
+                    .take_while(|row| !matches!(row, HealthRow::Rule))
+                    .count()
+                    .saturating_sub(start);
+                frame.buffer_mut().set_style(
+                    Rect::new(rect.x, content_y, rect.width, height as u16),
+                    raised.band_fill_style(|_| DIAGNOSIS_REASON),
+                );
+            }
         }
         return;
     }

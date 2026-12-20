@@ -107,6 +107,8 @@ pub enum FieldInk {
     Primary,
     /// The literal ink, for a path or branch the operator can act on.
     Literal,
+    /// A confirmed delivery remains successful even if the run failed.
+    Done,
     /// The warning ink, for a delivery that was not confirmed.
     Warning,
 }
@@ -378,7 +380,7 @@ pub fn run_rows(_state: &State, read: &RunRead) -> Vec<HealthRow> {
             if sent { "Delivery sent" } else { "Delivery" },
             value,
             if sent {
-                FieldInk::Primary
+                FieldInk::Done
             } else {
                 FieldInk::Warning
             },

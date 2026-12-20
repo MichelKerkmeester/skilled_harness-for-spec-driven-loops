@@ -3401,6 +3401,46 @@ fn golden_mockups() {
     check("mockups.txt", &mockup_entries());
 }
 
+/// The diagnosis includes both blank edges and every kept field, even when delivery succeeded.
+#[test]
+fn run_detail_failure_band_and_inks() {
+    let mut state = mockup_run_detail(100, 27);
+    let rgb = Mode::Rgb.options();
+    let frame = drawn_frame(&state, 100, 27, &rgb);
+    let band = Color::Rgb(0x22, 0x1a, 0x1a);
+    for y in 0..27 {
+        for x in 0..100 {
+            let inside = (1..99).contains(&x) && (2..9).contains(&y);
+            assert_eq!(frame[(x, y)].bg == band, inside, "cell {x},{y}");
+        }
+    }
+    for y in [1, 25] {
+        assert_eq!(frame[(1, y)].fg, Color::Rgb(0x3f, 0x3f, 0x46));
+    }
+    assert_eq!(frame[(24, 7)].fg, Color::Rgb(0x10, 0xb9, 0x81));
+
+    for mode in [Mode::Ascii, Mode::Mono] {
+        let opts = Options {
+            tier: Tier::Rgb,
+            ..mode.options()
+        };
+        let frame = drawn_frame(&state, 100, 27, &opts);
+        assert!(frame.content.iter().all(|cell| cell.bg != band));
+    }
+
+    let run = state
+        .health
+        .as_mut()
+        .and_then(|health| health.run.as_mut())
+        .and_then(|read| read.detail.as_mut())
+        .expect("mockup has a run");
+    run.exit.class = None;
+    run.delivery[0].state = "pending".to_string();
+    let frame = drawn_frame(&state, 100, 27, &rgb);
+    assert!(frame.content.iter().all(|cell| cell.bg != band));
+    assert_eq!(frame[(24, 7)].fg, Color::Rgb(0xea, 0xb3, 0x08));
+}
+
 /// Whatever a later change puts on a surface, the text over it must stay readable and no glyph may
 /// move, so every state a golden file records is drawn under each tier that fills a surface and
 /// compared cell for cell against the same state drawn with no surface at all. A word on a fill
@@ -3780,7 +3820,7 @@ fn mockup_pictures() {
          h2{font-size:15px;font-weight:600}\
          .term{display:inline-block;background:#1f1f1f;border:1px solid #3f3f46;border-radius:8px;\
          padding:12px 16px;font:13px/19px 'JetBrains Mono',ui-monospace,monospace;white-space:pre}\
-         .term div{min-height:19px}</style>",
+         .term div{min-height:19px}.term span{display:inline-block;height:19px;vertical-align:top}</style>",
     );
     for entry in mockup_entries() {
         for &(cols, rows, _) in &entry.shots {

@@ -1019,6 +1019,15 @@ impl Look {
         }
     }
 
+    /// The fill alone of a banded role, for a part that paints a band's whole rectangle under rows
+    /// that bring their own inks. Empty where the tier draws no band, so nothing is filled there.
+    pub fn band_fill_style(&self, pick: impl Fn(&Roles) -> Role) -> Style {
+        match self.role(pick).bg {
+            Some(fill) => Style::new().bg(fill),
+            None => Style::new(),
+        }
+    }
+
     /// The style that gives cells the terminal's own ground back, for a part drawn over a band it
     /// must not sit on, such as a box's border on a banded row.
     pub fn ground_style(&self) -> Style {
