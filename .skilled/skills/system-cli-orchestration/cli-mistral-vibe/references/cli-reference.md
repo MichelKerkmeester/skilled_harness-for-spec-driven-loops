@@ -9,7 +9,7 @@ trigger_phrases:
   - "vibe prompt sources"
 importance_tier: important
 contextType: implementation
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # Mistral Vibe CLI - Print-Mode Command Reference
@@ -290,3 +290,9 @@ The runner also sets `SPECKIT_DIST_AUTO_REBUILD=0` for the lineage. Every Vibe l
 - [runtime-folder-and-sync.md](./runtime-folder-and-sync.md) - the `.vibe/` layout and the generated mirror a dispatch's `VIBE_HOME` carries.
 - [guards-and-hooks.md](./guards-and-hooks.md) - the hook types and which of them accept `strict`.
 - [../hard-rules.json](../hard-rules.json) - the eight rules the dispatch shape satisfies.
+
+---
+
+## 11. CONTEXT BUDGET CONTROLS
+
+The deep-loop runtime carries a per-executor context budget into a Vibe dispatch through the lineage's own `VIBE_HOME` config file, never the operator's: `compactAtTokens` writes `auto_compact_threshold = <tokens>` and `toolOutputBytes` writes `max_output_bytes = <bytes>` under `[tools.bash]`, inserted so a key never lands inside a section it does not belong to. `skipProjectContext` is not supported: the `include_project_context` key is not confirmed in the Vibe source, so the runtime reports it as not supported.

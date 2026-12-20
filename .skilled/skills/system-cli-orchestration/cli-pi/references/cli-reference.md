@@ -10,7 +10,7 @@ trigger_phrases:
   - "pi api key"
 importance_tier: important
 contextType: implementation
-version: 1.5.6.0
+version: 1.5.7.0
 ---
 
 # Pi CLI - Complete Command Reference
@@ -241,3 +241,9 @@ Pi is a multi-provider passthrough with no enforced allowlist at this layer and 
 Reasoning effort is a first-class flag independent of the model id: `--thinking off|minimal|low|medium|high|xhigh|max` (installed help, confirmed live). No effort tier is baked into any model id. Codex's config-level `-c model_reasoning_effort=...` and `-c service_tier=...` forms are Codex-specific syntax and must NOT be copied into a Pi invocation; Pi has no confirmed service-tier control surface.
 
 **Full authenticated provider/model roster, the `--thinking` scale, and the GPT-6 family ceiling cross-map (`gpt-6-sol`, `gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol` and `gpt-6.3-astra`) → [providers-and-models.md](./providers-and-models.md).**
+
+---
+
+## 14. CONTEXT BUDGET CONTROLS
+
+The deep-loop runtime can carry a per-executor context budget (`contextBudget` on the executor config) into a Pi dispatch. Pi honors exactly one control: `skipProjectContext: true` adds `--no-context-files`, which stops Pi loading its context files. `compactAtTokens` is not supported: Pi exposes `compaction.enabled` but no threshold control, and compaction stays off by deliberate default (`.pi/settings.json`), so the runtime reports the control as not supported and never flips the switch on a budget's behalf. `toolOutputBytes` is not supported: no output cap control is known. A control the runtime cannot honor is reported on stderr, never guessed.

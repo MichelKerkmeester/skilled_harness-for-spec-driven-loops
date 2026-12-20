@@ -10,7 +10,7 @@ trigger_phrases:
   - "opencode version drift"
 importance_tier: important
 contextType: implementation
-version: 1.4.35.0
+version: 1.4.36.0
 ---
 
 # OpenCode CLI - Complete Command Reference
@@ -364,3 +364,9 @@ This reference is pinned to OpenCode 2 at 2.3.2, the only supported version. If 
 - `../assets/prompt-quality-card.md` - Framework selection and CLEAR 5-check
 - `../SKILL.md` - Skill entry point and routing summary
 - `../ROUTER.md` §3 - Machine router: intent map, resource map and loading levels
+
+---
+
+## 12. CONTEXT BUDGET CONTROLS
+
+The deep-loop runtime carries a per-executor context budget into an OpenCode dispatch through the environment: `skipProjectContext: true` sets `OPENCODE_DISABLE_PROJECT_CONFIG=1`. `compactAtTokens` and `toolOutputBytes` are not supported: no compaction control and no tool output cap are known for this executor, so the runtime reports both as not supported on stderr rather than guessing.

@@ -10,7 +10,7 @@ trigger_phrases:
   - "codex session resume fork"
 importance_tier: important
 contextType: implementation
-version: 1.9.4.0
+version: 1.9.5.0
 ---
 
 # Codex CLI - Complete Command Reference
@@ -563,3 +563,9 @@ codex exec resume "$FORK_ID" "Attempt the migration" \
 | `CODEX_SANDBOX` | Default sandbox mode | `read-only`, `workspace-write`, `danger-full-access` |
 | `CODEX_APPROVAL` | Default approval mode | `untrusted`, `on-request`, `never` |
 | `NO_COLOR` | Disable colored output | `1` |
+
+---
+
+## 15. CONTEXT BUDGET CONTROLS
+
+The deep-loop runtime carries a per-executor context budget into a Codex dispatch as `-c` config overrides on `codex exec`: `compactAtTokens` becomes `-c model_auto_compact_token_limit=<tokens>`, and `skipProjectContext: true` becomes `-c project_doc_max_bytes=0`. `toolOutputBytes` is not supported: the known output control `tool_output_token_limit` is denominated in tokens, not bytes, and the runtime never guesses a conversion. Unsupported controls are reported on stderr.

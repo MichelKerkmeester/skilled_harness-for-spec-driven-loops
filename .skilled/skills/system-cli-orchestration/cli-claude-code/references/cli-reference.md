@@ -11,7 +11,7 @@ trigger_phrases:
   - "claude code troubleshooting"
 importance_tier: important
 contextType: implementation
-version: 1.5.2.0
+version: 1.5.3.0
 ---
 
 # Claude Code CLI - Complete Command Reference
@@ -406,3 +406,9 @@ claude -p "prompt" --max-budget-usd 1.00 --output-format text 2>&1
 # Background execution
 claude -p "prompt" --output-format text 2>&1 &
 ```
+
+---
+
+## 14. CONTEXT BUDGET CONTROLS
+
+The deep-loop runtime carries a per-executor context budget into a Claude Code dispatch through environment variables, not flags: `compactAtTokens` sets `CLAUDE_CODE_AUTO_COMPACT_WINDOW=<tokens>`, `toolOutputBytes` sets `BASH_MAX_OUTPUT_LENGTH=<bytes>`, and `skipProjectContext: true` sets `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`. No `claude --bare` form is used anywhere; the environment variables are the supported channel.

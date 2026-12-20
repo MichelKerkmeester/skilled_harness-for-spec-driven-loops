@@ -10,7 +10,7 @@ trigger_phrases:
   - "vibe guard porting"
 importance_tier: normal
 contextType: implementation
-version: 1.3.14.0
+version: 1.3.15.0
 ---
 
 # Mistral Vibe - Guards and Hooks
@@ -266,3 +266,9 @@ The repository guard bundle is built under `.vibe/plugins/repo-guards/` in phase
 - [cli-reference.md](./cli-reference.md) - the dispatch shape, the exit taxonomy and `export.json`, which keeps `exit_code` `0` on a run whose call was denied; the deny itself is in the session journal (section 5).
 - [runtime-folder-and-sync.md](./runtime-folder-and-sync.md) - the `.vibe/` layout, the trust gate and the hand-authored guard files.
 - [../hard-rules.json](../hard-rules.json) - the dispatch-time rules that run before any in-session guard.
+
+---
+
+## 7. CONTEXT BUDGET AND GUARDS
+
+A context budget reaches a Vibe dispatch through the lineage home's `config.toml`, which the runtime copies from the repository config before the guard hooks render. The budget keys (`auto_compact_threshold`, `[tools.bash] max_output_bytes`) are plain config keys: no hook reads or enforces them, and the guard hooks are unaffected. A budget never weakens a guard, and `skipProjectContext` is not mapped because `include_project_context` is unconfirmed in the source.
