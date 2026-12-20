@@ -1,0 +1,29 @@
+ BOTS    Alt+N Next question   2 need you                                        Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                      │  ✓ archive ×    hello ×   digest ×
+──────────────────────────────┼─────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                 │ Schedule   Weekdays 09:00 UTC   Next Tomorrow 09:00
+  ? hello                8m   │
+     Ship the release?        │ Today                                              PgUp  43 earlier
+  ? digest               3m   │
+     Which channel?           │ 13:44  ✓ Scheduled run finished in 12s
+                              │          Archived 18 files. No files skipped.
+ FAILED  1                    │
+  × nightly-report      12m   │ 13:58  You
+     Upload timed out         │        How did queue latency compare last week?
+                              │
+ DONE  1                      │ 13:59  archive
+❯ ✓ archive              1h   │        Shadow traffic was faster at all three percentiles.
+     18 files archived        │
+                              │        Percentile      Legacy      Queue v2
+                              │        p50             120 ms         96 ms
+                              │        p95             410 ms        350 ms
+                              │        p99             980 ms        890 ms
+                              │
+                              │        Wait for the canary results before calling this a win.
+                              │
+                              │ ───────────────────────────────────────────────────────────────────
+                              │ WRITE  archive ❯ Summarize the canary results when ready.
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
+cursor 89 25 1

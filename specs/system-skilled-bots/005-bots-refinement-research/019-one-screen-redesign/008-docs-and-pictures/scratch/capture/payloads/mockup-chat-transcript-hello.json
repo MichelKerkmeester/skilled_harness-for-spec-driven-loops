@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "conversationId": "hello",
+  "messages": [
+    {
+      "schemaVersion": 1,
+      "id": "msg-hello-20261125T211200Z",
+      "conversationId": "hello",
+      "botId": "hello",
+      "role": "human",
+      "text": "What changed on main since yesterday?",
+      "at": "2026-11-25T21:12:00.000Z",
+      "runId": null,
+      "by": "ada"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "msg-hello-20261125T211300Z",
+      "conversationId": "hello",
+      "botId": "hello",
+      "role": "bot",
+      "text": "Three merges: lint fix, changelog and CI cache update.",
+      "at": "2026-11-25T21:13:00.000Z",
+      "runId": null,
+      "by": "bot"
+    }
+  ]
+}

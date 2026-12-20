@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 1s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                                │  ✓ archive ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 02:42                           e Edit  p Pause
+  ? digest                         8m   │
+     Which channel?                     │ Today
+  ? hello                          1m   │
+     Ship the release?                  │ 13:56  ✓ Scheduled run finished in 12s
+                                        │
+ FAILED  1                              │
+  × nightly-report                 3m   │
+     timeout                            │
+                                        │
+ DONE  1                                │
+❯ ✓ archive                       59m   │
+     18 files archived                  │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  archive ❯ Enter to type
+                                        │
+                                        │  ───────────────────────────────────────────────────────────────────────────────────────────────
+                                        │  Commands                                                                                 1 of 4
+                                        │
+                                        │  /answer
+                                        │
+                                        │    answer         digest: Which channel?
+                                        │    answer         hello: Ship the release?
+                                        │    answered today list only the bots you answered today
+                                        │    is:answered    list only the bots with an answered question
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    ↑↓ select    type to filter    Bksp delete    Enter select    Esc close
+cursor 54 37 0

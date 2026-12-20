@@ -1,0 +1,37 @@
+ BOTS                      Updated 0s ago
+──────────────────────────────────────────────
+
+ Your AI teammate
+ No bot in this repository yet.
+
+ ✓ bots CLI answered the status read
+ ◌ status index not built yet
+   ⎿  bots status --rebuild
+ ◌ bot none installed
+   ⎿  /bots:create to write the first one
+
+ bots setup sets up this repository and its …
+
+ The bots panel fills in once a bot is insta…
+ Bots        Each bot and what it is doing, …
+ Page        The shown bot's story: its runs…
+ Card        A question a bot waits on, answ…
+ Message     Write to the shown bot under it…
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+──────────────────────────────────────────────
+ WRITE    Enter type    Tab bots    ↑↓ scroll
+cursor 40 21 0

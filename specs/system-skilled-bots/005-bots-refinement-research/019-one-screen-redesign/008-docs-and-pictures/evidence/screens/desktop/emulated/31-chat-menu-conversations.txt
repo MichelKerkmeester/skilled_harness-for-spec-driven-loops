@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 1s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  1                                │  ? hello ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  1                           │ Schedule   On demand
+❯ ? hello                          1m   │
+     Ship the release?                  │ Today
+                                        │
+                                        │ 14:45  You
+                                        │        what changed on main since yesterday?
+                                        │
+                                        │ 14:47  hello
+                                        │        Three merges: the lint fix, the changelog and the CI cache bump.
+                                        │
+                                        │ ? hello asks · Decision                                                          Expires in 23h
+                                        │   Ship the release?
+                                        │   approve once · deny
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  hello ❯ Enter to type
+                                        │
+                                        │  ───────────────────────────────────────────────────────────────────────────────────────────────
+                                        │  Commands                                                                                 1 of 2
+                                        │
+                                        │  /conv
+                                        │
+                                        │    conversation standup: Standup notes
+                                        │    print        write this conversation to the shell on exit
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    ↑↓ select    type to filter    Bksp delete    Enter select    Esc close
+cursor 49 36 0

@@ -1,0 +1,13 @@
+ BOTS                                                                    Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────
+ Your AI teammate
+ No bot in this repository yet.
+
+ ✓ bots CLI answered the status read
+ ◌ status index not built yet
+   ⎿  bots status --rebuild
+ ◌ bot none installed
+   ⎿  /bots:create to write the first one
+────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter type    Tab bots    ↑↓ scroll    / commands    ? help
+cursor 41 9 0

@@ -1,0 +1,13 @@
+ BOTS    Alt+N Next question   2 need you                                Updated 0s ago
+ BOTS  4 ───────────────────  ✓ archive ×  ─────────────────────────────────────────────────
+  ↑ 2 more                 │
+ FAILED  1                 │ Today
+  × nightly-report    3m   │
+     timeout               │ 14:00  ✓ Scheduled run finished in 12s
+                           │
+ DONE  1                   │
+❯ ✓ archive          59m   │
+     18 files archived     │ ❯ h
+────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots
+cursor 32 9 1

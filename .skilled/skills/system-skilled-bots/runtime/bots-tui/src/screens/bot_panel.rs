@@ -57,8 +57,8 @@ pub enum Entry {
 pub enum Hit {
     /// A bot's line, which shows that bot.
     Bot(String),
-    /// A quiet group's heading, which folds or opens the group.
-    Group(Group),
+    /// A quiet group's heading, which folds the group while it draws open and opens it otherwise.
+    Group(Group, bool),
     /// The shown bot's lines while the page is expanded, which give the list its rows back.
     List,
 }
@@ -82,19 +82,46 @@ pub fn groups(state: &State) -> Vec<(Group, Vec<&StatusRow>)> {
     out
 }
 
-/// Whether a group's rows draw: a group that asks for a look always, and a quiet one while the
-/// operator opened it, a filter is on, or the shown bot stands in it, so the shown bot is never
-/// hidden and a filtered list is one list.
-fn open(state: &State, group: Group, rows: &[&StatusRow]) -> bool {
-    if !group.quiet() || state.panel_open.contains(&group) || state.panel_filter.is_some() {
+/// Whether a group's rows draw: a group that asks for a look always, and a quiet one while a
+/// filter is on or the shown bot stands in it, so the shown bot is never hidden and a filtered
+/// list is one list. Otherwise the operator's last fold or open of it holds, and with neither a
+/// quiet group stands open while the whole panel fits its rows open and folded when it does not.
+fn open(state: &State, group: Group, rows: &[&StatusRow], roomy: bool) -> bool {
+    if !group.quiet() || state.panel_filter.is_some() {
         return true;
     }
     let shown = shown_bot(state);
-    rows.iter().any(|row| Some(row.bot_id.as_str()) == shown)
+    if rows.iter().any(|row| Some(row.bot_id.as_str()) == shown) {
+        return true;
+    }
+    if state.panel_folded.contains(&group) {
+        return false;
+    }
+    roomy || state.panel_open.contains(&group)
 }
 
-/// Every row of the whole panel, before any window is cut from it.
-fn all_entries(state: &State) -> Vec<Entry> {
+/// Folds a quiet group the panel draws open, or opens one it draws folded, and keeps the
+/// operator's choice whatever room the panel later has.
+pub fn fold_or_open(state: &mut State, group: Group, open: bool) {
+    let (from, to) = if open {
+        (&mut state.panel_open, &mut state.panel_folded)
+    } else {
+        (&mut state.panel_folded, &mut state.panel_open)
+    };
+    from.retain(|kept| *kept != group);
+    if !to.contains(&group) {
+        to.push(group);
+    }
+}
+
+/// Every row of the whole panel, before any window is cut from it, for a panel `rows` tall.
+fn all_entries(state: &State, rows: usize) -> Vec<Entry> {
+    let roomy = entries_with(state, &|_, _| true).len() <= rows;
+    entries_with(state, &|group, members| open(state, group, members, roomy))
+}
+
+/// Every row of the whole panel, each group opened as `open` decides.
+fn entries_with(state: &State, open: &dyn Fn(Group, &[&StatusRow]) -> bool) -> Vec<Entry> {
     let mut entries = Vec::new();
     if let Some(filter) = state.panel_filter {
         if panel_bots(state).is_empty() {
@@ -105,7 +132,7 @@ fn all_entries(state: &State) -> Vec<Entry> {
         if at > 0 {
             entries.push(Entry::Blank);
         }
-        let open = open(state, group, &rows);
+        let open = open(group, &rows);
         entries.push(Entry::Heading {
             group,
             count: rows.len(),
@@ -140,7 +167,7 @@ fn bots_in(entries: &[Entry]) -> usize {
 /// that keeps the shown bot's line in view, with a count of the bots above it on its first
 /// row and of the bots below it on its last.
 pub fn entries(state: &State, rows: usize) -> Vec<Entry> {
-    let all = all_entries(state);
+    let all = all_entries(state, rows);
     if all.len() <= rows || rows < 3 {
         return all.into_iter().take(rows).collect();
     }
@@ -206,7 +233,7 @@ pub fn list_rect(pane: ratatui::layout::Rect, titled: bool) -> ratatui::layout::
 pub fn hit_at(state: &State, rows: usize, index: usize) -> Option<Hit> {
     match entries(state, rows).into_iter().nth(index)? {
         Entry::Name(id) | Entry::News(id) => Some(Hit::Bot(id)),
-        Entry::Heading { group, .. } if group.quiet() => Some(Hit::Group(group)),
+        Entry::Heading { group, open, .. } if group.quiet() => Some(Hit::Group(group, open)),
         _ => None,
     }
 }
@@ -447,7 +474,8 @@ mod tests {
         );
     }
 
-    /// A click on a quiet heading names its group, and a click on a bot's line names the bot.
+    /// A click on a quiet heading names its group, and a click on a bot's line names the bot. A
+    /// panel that fits every row opens its quiet groups, and the heading's click folds one.
     #[test]
     fn a_click_reads_the_rows_the_draw_lays_out() {
         let state = with_bots(vec![bot("ran", true), bot("never", false)]);
@@ -457,15 +485,36 @@ mod tests {
             Entry::Heading {
                 group: Group::Done,
                 count: 1,
+                open: true
+            }
+        );
+        assert_eq!(hit_at(&state, 20, 0), Some(Hit::Group(Group::Done, true)));
+        assert_eq!(hit_at(&state, 20, 1), Some(Hit::Bot("ran".to_string())));
+        assert_eq!(hit_at(&state, 20, 3), None);
+        assert_eq!(hit_at(&state, 20, 4), Some(Hit::Group(Group::Idle, true)));
+        assert_eq!(hit_at(&state, 20, 5), Some(Hit::Bot("never".to_string())));
+        let mut state = state;
+        fold_or_open(&mut state, Group::Done, true);
+        assert_eq!(
+            entries(&state, 20)[0],
+            Entry::Heading {
+                group: Group::Done,
+                count: 1,
                 open: false
             }
         );
-        assert_eq!(hit_at(&state, 20, 0), Some(Hit::Group(Group::Done)));
         assert_eq!(hit_at(&state, 20, 1), None);
-        assert_eq!(hit_at(&state, 20, 2), Some(Hit::Group(Group::Idle)));
-        let mut state = state;
-        state.panel_open.push(Group::Idle);
+        assert_eq!(hit_at(&state, 20, 2), Some(Hit::Group(Group::Idle, true)));
         assert_eq!(hit_at(&state, 20, 3), Some(Hit::Bot("never".to_string())));
-        assert_eq!(hit_at(&state, 20, 4), Some(Hit::Bot("never".to_string())));
+    }
+
+    /// A panel too short to show every group open folds its quiet groups, as a crowded panel
+    /// always has, while one that fits them shows them open, as the approved mockups draw Done.
+    #[test]
+    fn quiet_groups_open_only_while_the_whole_panel_fits() {
+        let state = with_bots(vec![bot("ran", true), bot("never", false)]);
+        let heading = |rows| entries(&state, rows)[0].clone();
+        assert!(matches!(heading(7), Entry::Heading { open: true, .. }));
+        assert!(matches!(heading(6), Entry::Heading { open: false, .. }));
     }
 }

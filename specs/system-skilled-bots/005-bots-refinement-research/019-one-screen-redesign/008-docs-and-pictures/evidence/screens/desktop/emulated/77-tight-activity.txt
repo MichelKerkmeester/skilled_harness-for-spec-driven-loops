@@ -1,0 +1,9 @@
+ BOTS Updated 0s ago
+  ✓ archive ×  ─────────
+ Today
+
+ 13:59  ✓ Scheduled ru…
+ ❯   Message archive
+────────────────────────
+ WRITE
+cursor 3 5 1

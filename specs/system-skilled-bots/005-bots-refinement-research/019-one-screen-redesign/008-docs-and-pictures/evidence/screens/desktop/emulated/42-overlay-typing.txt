@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   1 need you                                                                                Updated 1s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                                │ archive ×   digest ×    ✓ hello ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  1                           │ Schedule   On demand
+  ? digest                         8m   │
+     Which channel?                     │ Today
+                                        │
+ FAILED  1                              │ 14:45  You
+  × nightly-report                 3m   │        what changed on main since yesterday?
+     timeout                            │
+                                        │ 14:47  hello
+ DONE  2                                │        Three merges: the lint fix, the changelog and the CI cache bump.
+❯ ✓ hello                          1m   │
+     awaiting-decision                  │   ✓ Sent your answer for hello
+  ✓ archive                       59m   │
+     18 files archived                  │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  hello ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+←→ tabs    Ctrl+W close
+cursor 130 0 0

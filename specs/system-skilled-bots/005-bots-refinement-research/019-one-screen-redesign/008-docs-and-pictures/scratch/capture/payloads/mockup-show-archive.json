@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "botId": "archive",
+  "transcript": "ok",
+  "runs": "ok",
+  "items": "ok",
+  "truncated": false,
+  "entries": [
+    {
+      "kind": "schedule",
+      "summary": "Weekdays 09:00 UTC",
+      "nextFireAt": "@weekday@09:00"
+    },
+    {
+      "kind": "run",
+      "at": "2026-11-25T20:59:00.000Z",
+      "runId": "20261125T201230Z-9d2c7e15",
+      "state": "done",
+      "trigger": "schedule",
+      "durationMs": 12000,
+      "actor": "schedule",
+      "reason": null,
+      "detail": "Archived 18 files. No files skipped.",
+      "progress": null
+    },
+    {
+      "kind": "message",
+      "id": "msg-20261125T205912Z",
+      "at": "2026-11-25T20:59:12.000Z",
+      "role": "bot",
+      "by": "bot",
+      "text": "18 files archived",
+      "runId": "20261125T201230Z-9d2c7e15"
+    }
+  ]
+}

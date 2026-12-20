@@ -236,8 +236,10 @@ pub struct State {
     /// Whether a narrow terminal's page took the stacked panel's rows, leaving the panel the shown
     /// bot's two lines. It outlives a resize, so a terminal that widens and narrows again keeps it.
     pub page_expanded: bool,
-    /// The quiet panel groups the operator opened, which otherwise draw folded.
+    /// The quiet panel groups the operator opened, which otherwise draw folded on a crowded panel.
     pub panel_open: Vec<Group>,
+    /// The quiet panel groups the operator folded, which otherwise draw open on a panel that fits.
+    pub panel_folded: Vec<Group>,
     /// The one-list view the bots panel keeps, absent while it lists every bot.
     pub panel_filter: Option<PanelFilter>,
     /// The chosen bot's conversation, read by the chat pane.
@@ -374,6 +376,7 @@ impl Default for State {
             zone: Zone::Pane,
             page_expanded: false,
             panel_open: Vec::new(),
+            panel_folded: Vec::new(),
             panel_filter: None,
             chat: Default::default(),
             chat_view: Default::default(),

@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 2s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  1                                │  ? hello ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  1                           │ Schedule   On demand
+❯ ? hello                          1m   │
+     Ship the release?                  │ Today
+                                        │
+                                        │ 14:44  You
+                                        │        what changed on main since yesterday?
+                                        │
+                                        │ 14:45  hello
+                                        │        Three merges: the lint fix, the changelog and the CI cache bump.
+                                        │
+                                        │ ? hello asks · Decision                                                          Expires in 23h
+                                        │   Ship the release?
+                                        │   approve once · deny
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │   ❯ build-mockup-world.py
+                                        │     capture.sh
+                                        │     emoji_shape.swift
+                                        │     out-desktop/run-meta.txt
+                                        │     out-desktop/run.tsv
+                                        │   ↑↓ move · Enter insert · Esc close
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  hello ❯ @
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Ctrl+D exit
+cursor 58 37 1

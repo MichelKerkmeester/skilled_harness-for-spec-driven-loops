@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                                │  ✓ archive ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 02:45                           e Edit  p Pause
+  ? digest                         8m   │
+     Which channel?                     │ Today
+  ? hello                          1m   │
+     Ship the release?                  │ 13:59  ✓ Scheduled run finished in 12s
+                                        │
+ FAILED  1                              │
+  × nightly-report                 3m   │
+     timeout                            │
+                                        │
+ DONE  1                                │
+❯ ✓ archive                       59m   │
+     18 files archived                  │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  archive ❯ Enter to type
+                                        │
+                                        │  ───────────────────────────────────────────────────────────────────────────────────────────────
+                                        │  Detail
+                                        │
+                                        │  conversation  archive
+                                        │  default bot   archive
+                                        │  messages      0
+                                        │  file          conversations/archive.jsonl
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    d/Esc close    Ctrl+D exit
+cursor 39 16 0

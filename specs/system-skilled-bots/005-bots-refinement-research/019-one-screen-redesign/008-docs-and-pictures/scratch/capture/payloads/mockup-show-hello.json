@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "botId": "hello",
+  "transcript": "ok",
+  "runs": "ok",
+  "items": "ok",
+  "truncated": false,
+  "entries": [
+    {
+      "kind": "schedule",
+      "summary": null,
+      "nextFireAt": null
+    }
+  ]
+}

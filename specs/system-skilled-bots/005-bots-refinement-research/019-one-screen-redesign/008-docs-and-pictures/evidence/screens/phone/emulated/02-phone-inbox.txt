@@ -1,0 +1,37 @@
+ BOTS    2 need you        Updated 0s ago
+──────────────────────────────────────────────
+ BOTS  4
+ NEEDS YOU  2
+  ? digest                              8m
+     Which channel?
+  ? hello                               1m
+     Ship the release?
+
+ FAILED  1
+  × nightly-report                      3m
+     timeout
+
+ DONE  1
+❯ ✓ archive                            59m
+     18 files archived
+──────────────────────────────────────────────
+  ✓ archive ×
+ ────────────────────────────────────────────
+ Schedule   every weekday at 09:00
+
+ Today
+
+ 14:00  ✓ Scheduled run finished in 12s
+
+
+
+
+
+
+
+
+ ────────────────────────────────────────────
+ WRITE  archive ❯   Message archive
+──────────────────────────────────────────────
+ WRITE    Enter Send to archive
+cursor 18 33 1

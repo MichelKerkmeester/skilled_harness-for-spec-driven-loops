@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4   /   SELECT                   │  ✓ archive ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                           │ PREVIEW   archive                                                                  Enter Open tab
+  ? digest                         8m   │
+     Which channel?                     │ Today
+  ? hello                          1m   │
+     Ship the release?                  │ 13:58  ✓ Scheduled run finished in 12s
+                                        │
+ FAILED  1                              │
+  × nightly-report                 3m   │
+     timeout                            │
+                                        │
+ DONE  1                                │
+❯ ✓ archive                       59m   │
+     18 files archived                  │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  archive ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS    Up/Down Move    Enter Open    Alt+N Next question    ? Help
+cursor 75 39 0

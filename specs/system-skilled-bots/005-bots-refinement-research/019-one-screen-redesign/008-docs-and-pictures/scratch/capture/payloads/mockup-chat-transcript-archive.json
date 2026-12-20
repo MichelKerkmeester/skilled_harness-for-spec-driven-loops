@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "conversationId": "archive",
+  "messages": [
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261124T201400Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "human",
+      "text": "Which folders did the last run skip?",
+      "at": "2026-11-24T20:14:00.000Z",
+      "runId": null,
+      "by": "ada"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261124T201500Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "bot",
+      "text": "None. Every folder was archived.",
+      "at": "2026-11-24T20:15:00.000Z",
+      "runId": null,
+      "by": "bot"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261124T201700Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "human",
+      "text": "How large is the archive now?",
+      "at": "2026-11-24T20:17:00.000Z",
+      "runId": null,
+      "by": "ada"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261124T201800Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "bot",
+      "text": "4.2 GB across 1,318 files.",
+      "at": "2026-11-24T20:18:00.000Z",
+      "runId": null,
+      "by": "bot"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261124T202000Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "human",
+      "text": "Did any file fail its checksum?",
+      "at": "2026-11-24T20:20:00.000Z",
+      "runId": null,
+      "by": "ada"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261124T202100Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "bot",
+      "text": "No. All checksums matched.",
+      "at": "2026-11-24T20:21:00.000Z",
+      "runId": null,
+      "by": "bot"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261124T202300Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "human",
+      "text": "How many runs finished this week?",
+      "at": "2026-11-24T20:23:00.000Z",
+      "runId": null,
+      "by": "ada"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261124T202400Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "bot",
+      "text": "Five scheduled runs, all finished:\n\n- Monday in 12s\n- Tuesday in 41s\n- Wednesday in 13s",
+      "at": "2026-11-24T20:24:00.000Z",
+      "runId": null,
+      "by": "bot"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261124T202600Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "human",
+      "text": "Why was Tuesday slower?",
+      "at": "2026-11-24T20:26:00.000Z",
+      "runId": null,
+      "by": "ada"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261124T202700Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "bot",
+      "text": "The bucket throttled uploads for half a minute.",
+      "at": "2026-11-24T20:27:00.000Z",
+      "runId": null,
+      "by": "bot"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261124T202900Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "human",
+      "text": "Thanks, leave it for now.",
+      "at": "2026-11-24T20:29:00.000Z",
+      "runId": null,
+      "by": "ada"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261124T203000Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "bot",
+      "text": "Leaving the skip list as it is.",
+      "at": "2026-11-24T20:30:00.000Z",
+      "runId": null,
+      "by": "bot"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261125T211300Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "human",
+      "text": "How did queue latency compare last week?",
+      "at": "2026-11-25T21:13:00.000Z",
+      "runId": null,
+      "by": "ada"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261125T211330Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "bot",
+      "text": "Shadow traffic was faster at all three percentiles.\n\nPercentile      Legacy      Queue v2\np50             120 ms         96 ms\np95             410 ms        350 ms\np99             980 ms        890 ms\n\nWait for the canary results before calling this a win.",
+      "at": "2026-11-25T21:13:30.000Z",
+      "runId": null,
+      "by": "bot"
+    }
+  ]
+}

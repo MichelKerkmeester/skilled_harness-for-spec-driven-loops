@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "needs_you",
+      "title": "Needs you",
+      "rows": [
+        {
+          "botId": "hello",
+          "identity": "skilled-scratch/hello",
+          "state": "needs_you",
+          "at": "2026-11-25T21:05:30.000Z",
+          "actor": "ada",
+          "runId": "20261125T210530Z-7c1e9a40",
+          "schedule": null
+        },
+        {
+          "botId": "digest",
+          "identity": "skilled-scratch/hello",
+          "state": "needs_you",
+          "at": "2026-11-25T21:10:30.000Z",
+          "actor": "ada",
+          "runId": "20261125T211030Z-3f9d2b11",
+          "schedule": null
+        }
+      ]
+    },
+    {
+      "id": "working",
+      "title": "Working",
+      "rows": []
+    },
+    {
+      "id": "done",
+      "title": "Done",
+      "rows": [
+        {
+          "botId": "archive",
+          "identity": "skilled-scratch/hello",
+          "state": "done",
+          "at": "2026-11-25T20:12:30.000Z",
+          "actor": "ada",
+          "runId": "20261125T201230Z-9d2c7e15",
+          "schedule": null
+        }
+      ]
+    },
+    {
+      "id": "failed",
+      "title": "Failed",
+      "rows": [
+        {
+          "botId": "nightly-report",
+          "identity": "skilled-scratch/hello",
+          "state": "failed",
+          "at": "2026-11-25T21:01:30.000Z",
+          "actor": "ada",
+          "runId": "20261125T210130Z-5e1a8b39",
+          "schedule": null
+        }
+      ]
+    }
+  ]
+}

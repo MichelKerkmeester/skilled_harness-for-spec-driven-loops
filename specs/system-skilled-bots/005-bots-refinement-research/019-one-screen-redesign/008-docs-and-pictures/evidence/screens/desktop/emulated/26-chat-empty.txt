@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                                │  ✓ archive ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 02:43                           e Edit  p Pause
+  ? digest                         8m   │
+     Which channel?                     │
+  ? hello                          1m   │
+     Ship the release?                  │
+                                        │
+ FAILED  1                              │
+  × nightly-report                 3m   │
+     timeout                            │
+                                        │
+ DONE  1                                │
+❯ ✓ archive                       59m   │
+     18 files archived                  │                                      Could not load archive
+                                        │             bots-ui: chat --transcript --json printed conversation hello, not archive
+                                        │                                   r Retry · d Technical details
+                                        │
+                                        │                                Tab            bots panel
+                                        │                                ?              every key
+                                        │                                / Ctrl+P       commands
+                                        │                                click          any bot, row, button
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  archive ❯   Message archive
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
+cursor 59 37 1

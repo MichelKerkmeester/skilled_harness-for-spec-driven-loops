@@ -41,11 +41,14 @@ except ImportError as error:
     sys.exit(1)
 
 
-# The faces a glyph is looked for, in order: the cell's own face, then the regular Nerd Font face,
-# Menlo, Apple Symbols, Arial Unicode and Apple Color Emoji. The primary faces are JetBrainsMono
-# Nerd Font, which holds the icons the screen draws under --nerd-font. The Nerd Font ships no
-# italic, so italic text uses JetBrains Mono's own italics and a glyph those lack is looked for in
-# the Nerd Font next.
+# The faces a glyph is looked for, in order: the cell's own face, then the regular text face, the
+# regular Nerd Font face, Menlo, Apple Symbols, Arial Unicode and Apple Color Emoji. Plain text is
+# drawn in JetBrains Mono Medium: a frame is scaled down to sit beside a mockup set in browser
+# text, and the Regular weight's strokes thin out under that scale until the inks read faded. Bold
+# text keeps JetBrainsMono Nerd Font Bold. The regular Nerd Font face holds the icons the screen
+# draws under --nerd-font, so it stands next in the chain. The Nerd Font ships no italic, so italic
+# text uses JetBrains Mono's own italics.
+TEXT_PATH = os.path.expanduser('~/Library/Fonts/JetBrainsMono-Medium.ttf')
 SF_MONO_PATH = os.path.expanduser('~/Library/Fonts/JetBrainsMonoNerdFont-Regular.ttf')
 SF_MONO_BOLD_PATH = os.path.expanduser('~/Library/Fonts/JetBrainsMonoNerdFont-Bold.ttf')
 SF_MONO_ITALIC_PATH = os.path.expanduser('~/Library/Fonts/JetBrainsMono-Italic.ttf')
@@ -141,8 +144,9 @@ BLOCK = '\u2588'
 # The underline is a two pixel line this far below the cell top.
 UNDERLINE_TOP = 31
 
-# The stroke of a drawn line, and of the heavy one.
-LINE_THICK = 2
+# The stroke of a drawn line, and of the heavy one. A frame is shown at under half its size beside
+# a mockup, so a light line is three pixels wide to stay a full pixel at that scale.
+LINE_THICK = 3
 HEAVY_THICK = 4
 
 # The radius of a rounded corner, which is half the cell width rounded down.
@@ -253,7 +257,8 @@ class Metrics:
     def __init__(self):
         """Loads every outline face and measures one cell from the regular one. The emoji face waits
         for the first glyph that needs it."""
-        self.regular = load_outline(SF_MONO_PATH)
+        self.regular = load_outline(TEXT_PATH)
+        self.nerd = load_outline(SF_MONO_PATH)
         self.bold = load_outline(SF_MONO_BOLD_PATH)
         self.italic = load_outline(SF_MONO_ITALIC_PATH)
         self.italic_bold = load_outline(SF_MONO_BOLD_ITALIC_PATH)
@@ -267,6 +272,7 @@ class Metrics:
         self.cell_h = sum(self.regular.getmetrics())
         self.notdef = {
             'sf-mono': self.stamp(self.regular, chr(NOTDEF_CODEPOINT)),
+            'nerd': self.stamp(self.nerd, chr(NOTDEF_CODEPOINT)),
             'sf-mono-bold': self.stamp(self.bold, chr(NOTDEF_CODEPOINT)),
             'sf-mono-italic': self.stamp(self.italic, chr(NOTDEF_CODEPOINT)),
             'sf-mono-italic-bold': self.stamp(self.italic_bold, chr(NOTDEF_CODEPOINT)),
@@ -301,8 +307,8 @@ class Metrics:
 
     def holding_face(self, text, font, name):
         """Returns the first face in the chain that draws a cell's text, with the name it is cached
-        under. The chain starts at the face given, then goes through the regular Nerd Font face,
-        Menlo, Apple Symbols, Arial Unicode and Apple Color Emoji. A text no face holds raises."""
+        under. The chain starts at the face given, then goes through the regular text face, the
+        regular Nerd Font face, Menlo, Apple Symbols, Arial Unicode and Apple Color Emoji. A text no face holds raises."""
         base = text[0]
         # A cluster is one emoji, so its first code point, often a digit or a letter, never picks
         # an outline face for it.
@@ -311,7 +317,7 @@ class Metrics:
                 return self.emoji, 'emoji'
             raise RenderError('no face holds the cluster %s'
                               % ' '.join('U+%04X' % ord(char) for char in text))
-        chain = ((name, font), ('sf-mono', self.regular), ('menlo', self.menlo),
+        chain = ((name, font), ('sf-mono', self.regular), ('nerd', self.nerd), ('menlo', self.menlo),
                  ('apple-symbols', self.apple), ('wide', self.wide))
         for chain_name, chain_font in chain:
             if not self.lacks(chain_name, chain_font, base):

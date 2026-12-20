@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                                │  ───────────────────────────────────────────────────────────────────────────────────────────────
+────────────────────────────────────────┼  Tab bots                Give the keys to the bots panel
+ NEEDS YOU  2                           │  ↑↓ scroll               Scroll the text one row up or down
+  ? digest                         8m   │  Enter type              Start typing a message to the bot
+     Which channel?                     │  Ctrl+W close            Close the shown bot's tab
+  ? hello                          1m   │  / commands              Open the command menu for what you are on
+     Ship the release?                  │  ? help                  Open this list of keys for what you are on
+                                        │  t title                 Rename the conversation on screen
+ FAILED  1                              │  Ctrl+D exit             Press twice to leave the screen, the second press quits
+  × nightly-report                 3m   │  Ctrl+P commands         Open the command menu for what you are on
+     timeout                            │  r refresh               Read the bots and the page again now
+                                        │  PgUp/PgDn page          Move up or down one page
+ DONE  1                                │  Ctrl+F search           Search the transcript, then n and N to step
+❯ ✓ archive                       59m   │  Ctrl+O transcript       Read the whole transcript full screen
+     18 files archived                  │  Home End jump           Jump to the first or the newest message
+                                        │  Ctrl+C exit             Press twice to leave the screen
+                                        │  Ctrl+L redraw           Clear the terminal and draw the whole screen again
+                                        │  Alt+H highlight         Turn code colouring in replies off or back on
+                                        │  d detail                Open the conversation's fields under the transcript
+                                        │  Ctrl+Z suspend          Suspend the screen to the shell, fg brings it back
+                                        │  Alt+N next waiting      Open the next question waiting on you
+                                        │  Alt+J/K bots            Show the next or the previous bot in the column
+                                        │  Alt+S health            Open the health page: what each bot needs from you
+                                        │  e edit                  Open the shown bot's BOT.md in your editor
+                                        │  p pause                 Pause or resume the shown bot, after a confirm
+                                        │  Esc bots                Give the keys back to the bots panel
+                                        │
+                                        │  The bots panel
+                                        │  Tab page                Give the keys to the shown bot's page
+                                        │  ↑↓ bot                  Show the bot above or below in the panel
+                                        │  Enter open              Open the shown bot's page and give it the keys
+                                        │
+                                        │  Typing a message
+                                        │
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  archive ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    ↑↓ scroll    Esc/? close    Ctrl+D exit
+cursor 75 39 0

@@ -1,0 +1,27 @@
+ BOTS    Alt+N Next question   2 need you                                        Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4   /   SELECT         │ archive ×   hello ×   digest ×
+──────────────────────────────┼─────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                 │ PREVIEW   nightly-report                             Enter Open tab
+  ? hello                8m   │
+     Ship the release?        │ × Upload timed out
+  ? digest               3m   │   Last run failed 12m ago. No retry in progress.
+     Which channel?           │
+                              │ Schedule   Daily 02:00 UTC
+ FAILED  1                    │ Next run   Tomorrow 02:00 UTC
+❯ × nightly-report      12m   │
+     Upload timed out         │ Last run
+                              │   13:45   ✓ Started on schedule
+ DONE  1                      │   13:46   ✓ Generated report
+  ✓ archive              1h   │   13:47   × Upload timed out after 60s
+     18 files archived        │
+                              │ Delivery
+                              │   Report generated. Delivery not confirmed.
+                              │
+                              │ a   Ask nightly-report what went wrong
+                              │     Opens a draft with the run ID and failure reason.
+                              │
+                              │ Enter   Open timeline and run details
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS    Up/Down Move    Enter Open    a Draft question    Alt+N Next question    ? Help
+cursor 90 0 0

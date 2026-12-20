@@ -1,0 +1,13 @@
+ BOTS    Alt+N Next question   2 need you                                Updated 1s ago
+ BOTS  4 ─────────────────── archive ×   digest ×    ? hello ×  ────────────────────────────
+ NEEDS YOU  2              │   ↑ 10 lines above · PgUp · what changed on main since yester…
+  ? digest            8m   │
+     Which channel?        │ ┌─ DECISION  2 of 2 ─────────────────────────────────────────┐
+❯ ? hello             1m   │ │ hello asks                                  Expires in 40m │
+     Ship the release?     │ │ Ship the release?                                          │
+                           │ │   1  Approve once                                          │
+                           │   ↓ 4 more lines · Ctrl+O read all
+  ↓ 2 more                 │ Close the question to write to hello.
+────────────────────────────────────────────────────────────────────────────────────────────
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
+cursor 82 0 0

@@ -181,7 +181,7 @@ pub fn right_text(state: &State) -> (String, RoleName) {
             (printable(&text), role)
         }
         None => match waiting_elsewhere(state) {
-            0 => (refresh_label(state, "Updated"), RoleName::Quiet),
+            0 => (updated_label(state), RoleName::Quiet),
             n => (format!("{n} waiting elsewhere"), RoleName::Waiting),
         },
     }
@@ -204,6 +204,16 @@ pub fn waiting_elsewhere(state: &State) -> u64 {
 /// another surface's read says nothing about this one.
 pub fn read_label(state: &State) -> String {
     refresh_label(state, "read")
+}
+
+/// How old the screen's numbers are: the page's own read while it has one, else the status read
+/// the bots panel draws from, so a page that previews a bot with no conversation read still says
+/// how fresh the screen is.
+fn updated_label(state: &State) -> String {
+    match (state.chat.last_ok_at, state.status.last_ok_at) {
+        (None, Some(at)) => format!("Updated {}", age_label(state.now, at)),
+        _ => refresh_label(state, "Updated"),
+    }
 }
 
 fn refresh_label(state: &State, prefix: &str) -> String {
@@ -438,6 +448,26 @@ mod tests {
         assert!(!row.contains("Alt+N"));
         assert!(!row.contains("Next question"));
         assert!(!row.contains("need you"));
+    }
+
+    /// A page with no conversation read of its own, as a panel preview is, still says how fresh
+    /// the screen is from the status read the panel draws.
+    #[test]
+    fn the_read_age_falls_back_to_the_status_read_without_a_page_read() {
+        let mut preview = ruled();
+        preview.inbox.rows.clear();
+        preview.chat.last_ok_at = None;
+        assert_eq!(
+            right_text(&preview),
+            ("Updated 12s ago".to_string(), RoleName::Quiet)
+        );
+        let mut unread = preview.clone();
+        unread.status.last_ok_at = None;
+        assert_eq!(
+            right_text(&unread).0,
+            refresh_label(&unread, "Updated"),
+            "with no read at all the strip keeps the label it always drew"
+        );
     }
 
     /// With nothing waiting the ruled strip keeps the read age, and a flag still outranks the

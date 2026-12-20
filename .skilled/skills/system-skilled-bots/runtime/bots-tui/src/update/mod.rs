@@ -607,14 +607,9 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
                 state.zone = Zone::Panel;
                 return show_bot(state, &bot);
             }
-            Some(Hit::Group(group)) => {
+            Some(Hit::Group(group, open)) => {
                 state.zone = Zone::Panel;
-                match state.panel_open.iter().position(|open| *open == group) {
-                    Some(at) => {
-                        state.panel_open.remove(at);
-                    }
-                    None => state.panel_open.push(group),
-                }
+                crate::screens::bot_panel::fold_or_open(state, group, open);
                 return Vec::new();
             }
             // The expanded page's strip gives the list its rows back, as `Esc` does there.
@@ -927,12 +922,16 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
                 on_chat_action(state, Action::Close);
             }
             state.zone = if to_panel { Zone::Panel } else { Zone::Pane };
+            if !to_panel {
+                tabs::open_shown_tab(state);
+            }
             // Moving the focus leaves a selection behind, as moving the caret does.
             state.selection = None;
             Vec::new()
         }
         Action::FocusPage => {
             state.zone = Zone::Pane;
+            tabs::open_shown_tab(state);
             Vec::new()
         }
         Action::FocusPanel => {

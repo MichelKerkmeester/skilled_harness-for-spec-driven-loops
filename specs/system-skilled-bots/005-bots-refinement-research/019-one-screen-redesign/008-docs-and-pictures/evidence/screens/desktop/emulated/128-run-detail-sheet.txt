@@ -1,0 +1,33 @@
+ RUN DETAIL    hello    /    19 Dec 14:33                     Esc Back to hello
+ ──────────────────────────────────────────────────────────────────────────────
+
+ × FAILED    Postcheck failed
+   git push rejected: the remote branch moved while the run worked
+
+   Local changes kept   2 files changed, 14 insertions(+)
+   Delivery sent        Telegram / ops / message 4411
+   Answer               Drafted the release notes and committed them.
+
+ ──────────────────────────────────────────────────────────────────────────────
+ WHAT HAPPENED
+   ✓  Started on schedule
+   ✓  Sent message 4411 to ops
+   ×  Postcheck failed
+   ✓  Kept the working tree for inspection
+
+ WHERE TO LOOK
+   Tree       /trees/hello-aa11bb22
+   Branch     bots/hello-aa11bb22
+   Reason     postcheck-failed (environment)
+   Evidence   /state/runs/20261124T205000Z-aa11bb22
+
+ RUN RECORD
+   ID         20261124T205000Z-aa11bb22
+   Duration   4.2 min       Cost   $0.0123
+
+
+
+
+ ──────────────────────────────────────────────────────────────────────────────
+ RUN    a Draft a question about this run    Up/Down Scroll
+cursor 42 25 0

@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                                │  ───────────────────────────────────────────────────────────────────────────────────────────────
+────────────────────────────────────────┼  Commands                                                                                1 of 33
+ NEEDS YOU  2                           │
+  ? digest                         8m   │  /
+     Which channel?                     │
+  ? hello                          1m   │    run                bots run -- archive
+     Ship the release?                  │    stop               bots stop -- archive
+                                        │    pause              bots pause -- archive
+ FAILED  1                              │    resume             bots resume -- archive
+  × nightly-report                 3m   │    enable             bots enable -- archive
+     timeout                            │    disable            bots disable -- archive
+                                        │    print              write this conversation to the shell on exit
+ DONE  1                                │    run detail         9d2c7e15 done 59m ago
+❯ ✓ archive                       59m   │    health             what each bot needs from you
+     18 files archived                  │    answer             digest: Which channel?
+                                        │    answer             hello: Ship the release?
+                                        │    settings           the flags this screen started with
+                                        │    is:needs           list only the bots that need you
+                                        │    is:answered        list only the bots with an answered question
+                                        │    answered today     list only the bots you answered today
+                                        │    ask                ask @bot @bot <text>: one message to each bot named
+                                        │    Tab bots           Give the keys to the bots panel
+                                        │    ? help             Open this list of keys for what you are on
+                                        │    r refresh          Read the bots and the page again now
+                                        │    Ctrl+F search      Search the transcript, then n and N to step
+                                        │    Ctrl+O transcript  Read the whole transcript full screen
+                                        │    Enter type         Start typing a message to the bot
+                                        │    t title            Rename the conversation on screen
+                                        │    Ctrl+L redraw      Clear the terminal and draw the whole screen again
+                                        │    Alt+H highlight    Turn code colouring in replies off or back on
+                                        │    d detail           Open the conversation's fields under the transcript
+                                        │    Ctrl+Z suspend     Suspend the screen to the shell, fg brings it back
+                                        │    Alt+N next waiting Open the next question waiting on you
+                                        │ × bots-ui: chat --list --json printed bot hello, not archive · r retry
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  archive ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    ↑↓ select    type to filter    Bksp delete    Enter select    Esc close
+cursor 112 35 0
