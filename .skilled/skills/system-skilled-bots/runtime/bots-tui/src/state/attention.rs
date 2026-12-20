@@ -192,6 +192,18 @@ pub fn shown_bot(state: &State) -> Option<&str> {
     state.chat_view.bot.as_ref().map(|bot| bot.0.as_str())
 }
 
+/// The run id the panel's preview reads its delivery from: the shown bot's last run, empty when
+/// no bot is shown or its status row names no run.
+pub fn shown_last_run_id(state: &State) -> &str {
+    let Some(bot) = shown_bot(state) else {
+        return "";
+    };
+    bot_rows(state)
+        .find(|row| row.bot_id == bot)
+        .map(last_run_id)
+        .unwrap_or_default()
+}
+
 /// Sets the seen runs from status reads. The first read that lands counts every bot's last run as
 /// seen, so the runs that ended before the screen looked are not news. A bot a later read names for
 /// the first time starts with nothing seen, so a run it has already finished reads as unseen.
@@ -624,14 +636,15 @@ pub struct Preview {
     pub outcome: Option<Outcome>,
     /// The last run's steps, oldest first, empty when nothing held covers that run.
     pub steps: Vec<Step>,
-    /// Whether the last run's delivery is confirmed, absent when no run detail is held for it.
+    /// The last run's delivery line, absent when no run detail is held for it: what the run
+    /// produced when the detail names an answer, then whether the delivery is confirmed.
     pub delivery: Option<String>,
 }
 
 /// The preview of one bot's page: its outcome, its last run's steps and its delivery. A waiting
 /// question wins over a failed run, and neither gives no outcome. The steps come from the bot's
-/// held timeline events for the last run and the delivery from a held run detail for it, so
-/// nothing is read that the screen does not already hold and no step is invented.
+/// held timeline events for the last run and the delivery from the run detail the preview keeps
+/// for it, so nothing is read that the screen does not already hold and no step is invented.
 pub fn preview(state: &State, bot: &str) -> Preview {
     let row = bot_rows(state).find(|row| row.bot_id == bot);
     let run_id = row.map(last_run_id).unwrap_or_default();
@@ -721,29 +734,43 @@ fn last_run_steps(state: &State, bot: &str, run_id: &str) -> Vec<Step> {
         .collect()
 }
 
-/// Whether the last run's delivery is confirmed, from a held run detail for that run: every
+/// The last run's delivery line, from the run detail the preview keeps for that run: every
 /// delivery sent reads confirmed, any delivery not sent reads unconfirmed, and no delivery on a
-/// run that asked for no update reads as such. A detail held for another run, or none held,
-/// gives nothing.
+/// run that asked for no update reads as such. What the run produced leads the line when the
+/// detail names an answer, read by its first line as the run detail sheet reads it. A detail
+/// held for another run, or none held, gives nothing.
 fn last_run_delivery(state: &State, run_id: &str) -> Option<String> {
     if run_id.is_empty() {
         return None;
     }
-    let read = state.health.as_ref()?.run.as_ref()?;
+    let read = state.preview_run.as_ref()?;
     if read.run_id != run_id {
         return None;
     }
     let detail = read.detail.as_ref()?;
-    if detail.delivery.is_empty() {
-        return detail.no_update.then(|| "No update requested.".to_string());
-    }
-    let sent = detail
-        .delivery
-        .iter()
-        .all(|delivery| delivery.state == "sent");
-    Some(match sent {
-        true => "Delivery sent".to_string(),
-        false => "Delivery not confirmed.".to_string(),
+    let words = if detail.delivery.is_empty() {
+        detail
+            .no_update
+            .then(|| "No update requested.".to_string())?
+    } else {
+        let sent = detail
+            .delivery
+            .iter()
+            .all(|delivery| delivery.state == "sent");
+        match sent {
+            true => "Delivery sent".to_string(),
+            false => "Delivery not confirmed.".to_string(),
+        }
+    };
+    let produced = detail
+        .answer
+        .as_deref()
+        .and_then(|answer| answer.lines().next())
+        .map(str::trim)
+        .filter(|line| !line.is_empty());
+    Some(match produced {
+        Some(produced) => format!("{produced} {words}"),
+        None => words,
     })
 }
 
@@ -760,9 +787,7 @@ mod tests {
         Grant, InboxItem, MessageEntry, Role, RunDelivery, RunDetail, RunEntry, StatusPayload,
         TimelineEntry, TimelinePayload,
     };
-    use crate::state::{
-        open_count, AnsweredRow, Health, Outcome, PreviewOutcome, Remote, RunRead, Shown,
-    };
+    use crate::state::{open_count, AnsweredRow, Outcome, PreviewOutcome, Remote, RunRead, Shown};
 
     fn item(id: &str, bot: &str, at: &str) -> InboxItem {
         InboxItem {
@@ -1253,9 +1278,9 @@ mod tests {
         assert_eq!(preview(&state, "unknown").outcome, None);
     }
 
-    /// A held run detail for the last run gives its delivery, and the bot's held timeline events
-    /// for that run give its steps: each message the run wrote and the run's own end, oldest
-    /// first, with an event of another run left out.
+    /// The preview's kept run detail for the last run gives its delivery, and the bot's held
+    /// timeline events for that run give its steps: each message the run wrote and the run's own
+    /// end, oldest first, with an event of another run left out.
     #[test]
     fn preview_held_detail_and_events_give_delivery_and_steps() {
         let run_id = "20261201T000000Z-b";
@@ -1308,21 +1333,18 @@ mod tests {
                 error: None,
             },
         );
-        state.health = Some(Health {
-            run: Some(RunRead {
-                run_id: run_id.to_string(),
-                detail: Some(RunDetail {
-                    delivery: vec![RunDelivery {
-                        channel: "telegram".to_string(),
-                        target: "ops".to_string(),
-                        state: "failed".to_string(),
-                        evidence: None,
-                    }],
-                    ..RunDetail::default()
-                }),
-                error: None,
+        state.preview_run = Some(RunRead {
+            run_id: run_id.to_string(),
+            detail: Some(RunDetail {
+                delivery: vec![RunDelivery {
+                    channel: "telegram".to_string(),
+                    target: "ops".to_string(),
+                    state: "failed".to_string(),
+                    evidence: None,
+                }],
+                ..RunDetail::default()
             }),
-            ..Health::default()
+            error: None,
         });
         let got = preview(&state, "broke");
         assert_eq!(
@@ -1349,10 +1371,11 @@ mod tests {
     }
 
     /// Every delivery sent reads confirmed, any delivery not sent reads unconfirmed, no delivery
-    /// on a run that asked for no update reads as such, and a detail held for another run, still
-    /// out, or absent gives nothing.
+    /// on a run that asked for no update reads as such, an answer's first line leads the line as
+    /// what the run produced, and a detail kept for another run, still out, or absent gives
+    /// nothing.
     #[test]
-    fn preview_delivery_reads_the_held_detail() {
+    fn preview_delivery_reads_the_kept_detail() {
         let run_id = "20261201T000000Z-b";
         let mut state = State {
             status: status_with(failed_row(
@@ -1370,14 +1393,11 @@ mod tests {
             state: "sent".to_string(),
             evidence: None,
         };
-        let health_with = |run_id: &str, detail: Option<RunDetail>| {
-            Some(Health {
-                run: Some(RunRead {
-                    run_id: run_id.to_string(),
-                    detail,
-                    error: None,
-                }),
-                ..Health::default()
+        let read_with = |run_id: &str, detail: Option<RunDetail>| {
+            Some(RunRead {
+                run_id: run_id.to_string(),
+                detail,
+                error: None,
             })
         };
         let detail_with = |delivery: Vec<RunDelivery>, no_update: bool| {
@@ -1388,13 +1408,13 @@ mod tests {
             })
         };
 
-        state.health = health_with(run_id, detail_with(vec![sent()], false));
+        state.preview_run = read_with(run_id, detail_with(vec![sent()], false));
         assert_eq!(
             preview(&state, "broke").delivery,
             Some("Delivery sent".to_string())
         );
 
-        state.health = health_with(
+        state.preview_run = read_with(
             run_id,
             detail_with(
                 vec![
@@ -1412,22 +1432,38 @@ mod tests {
             Some("Delivery not confirmed.".to_string())
         );
 
-        state.health = health_with(run_id, detail_with(Vec::new(), true));
+        state.preview_run = read_with(run_id, detail_with(Vec::new(), true));
         assert_eq!(
             preview(&state, "broke").delivery,
             Some("No update requested.".to_string())
         );
 
-        state.health = health_with(run_id, detail_with(Vec::new(), false));
+        state.preview_run = read_with(
+            run_id,
+            Some(RunDetail {
+                delivery: vec![RunDelivery {
+                    state: "failed".to_string(),
+                    ..sent()
+                }],
+                answer: Some("Report generated.\nThe upload timed out.".to_string()),
+                ..RunDetail::default()
+            }),
+        );
+        assert_eq!(
+            preview(&state, "broke").delivery,
+            Some("Report generated. Delivery not confirmed.".to_string())
+        );
+
+        state.preview_run = read_with(run_id, detail_with(Vec::new(), false));
         assert_eq!(preview(&state, "broke").delivery, None);
 
-        state.health = health_with(run_id, None);
+        state.preview_run = read_with(run_id, None);
         assert_eq!(preview(&state, "broke").delivery, None);
 
-        state.health = health_with("20261201T000300Z-x", detail_with(vec![sent()], false));
+        state.preview_run = read_with("20261201T000300Z-x", detail_with(vec![sent()], false));
         assert_eq!(preview(&state, "broke").delivery, None);
 
-        state.health = None;
+        state.preview_run = None;
         assert_eq!(preview(&state, "broke").delivery, None);
     }
 }

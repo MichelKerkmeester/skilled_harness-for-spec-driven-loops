@@ -130,10 +130,10 @@ pub fn chat_composer_framed(state: &State) -> bool {
 /// Whether the bots panel holds the keys, so the page draws as the panel's preview of the shown
 /// bot: the panel's zone holds them, no sheet, menu or prompt is open and the chat rests.
 ///
-/// The health sheet is not counted. The preview's delivery row reads the run detail that sheet
-/// holds, and while the sheet is open it covers the whole page and takes every click, so counting
-/// it here would leave the row no state to draw in; the page column reads the preview whenever
-/// the panel's zone holds the keys.
+/// The health sheet is not counted: while it is open it covers the whole page and takes every
+/// click, so the page column reads the preview whenever the panel's zone holds the keys. The
+/// preview's delivery row reads the run detail the preview keeps for the shown bot's last run
+/// rather than the sheet's, so the row draws with the sheet closed too.
 pub fn panel_holds_keys(state: &State) -> bool {
     !state.too_small()
         && state.overlay.is_none()

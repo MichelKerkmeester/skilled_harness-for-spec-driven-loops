@@ -248,13 +248,13 @@ style 27:11-15 fg=Reset bg=Reset mod=BOLD
                               │     02:01   ✓ Generated report
    ▾ DONE  1                  │     02:02   × Upload timed out after 60s
     ✓ archive            1h   │
-       18 files archived      │   a   Ask nightly-report what went wrong
+       18 files archived      │   Delivery
+                              │     Report generated. Delivery not confirmed.
+                              │
+                              │   a   Ask nightly-report what went wrong
                               │       Opens a draft with the run ID and failure reason.
                               │
                               │   Enter   Open timeline and run details
-                              │
-                              │
-                              │
                               │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS    Up/Down Move    Enter Open    a Draft question    Alt+N Next question    ? Help
@@ -317,15 +317,17 @@ style 15:4-4 fg=Green bg=Reset mod=NONE
 style 15:13-26 fg=DarkGray bg=Reset mod=NONE
 style 15:30-30 fg=DarkGray bg=Reset mod=DIM
 style 16:30-30 fg=DarkGray bg=Reset mod=DIM
-style 16:34-34 fg=Reset bg=Reset mod=BOLD
+style 16:34-41 fg=Reset bg=Reset mod=BOLD
 style 17:30-30 fg=DarkGray bg=Reset mod=DIM
-style 17:34-86 fg=DarkGray bg=Reset mod=NONE
+style 17:54-76 fg=Yellow bg=Reset mod=NONE
 style 18:30-30 fg=DarkGray bg=Reset mod=DIM
 style 19:30-30 fg=DarkGray bg=Reset mod=DIM
-style 19:34-38 fg=Reset bg=Reset mod=BOLD
+style 19:34-34 fg=Reset bg=Reset mod=BOLD
 style 20:30-30 fg=DarkGray bg=Reset mod=DIM
+style 20:34-86 fg=DarkGray bg=Reset mod=NONE
 style 21:30-30 fg=DarkGray bg=Reset mod=DIM
 style 22:30-30 fg=DarkGray bg=Reset mod=DIM
+style 22:34-38 fg=Reset bg=Reset mod=BOLD
 style 23:30-30 fg=DarkGray bg=Reset mod=DIM
 style 24:0-99 fg=DarkGray bg=Reset mod=DIM
 style 25:0-5 fg=Reset bg=Reset mod=BOLD | REVERSED

@@ -363,20 +363,35 @@ fn step_lines(look: &Look, steps: &[Step], width: usize) -> Vec<Line<'static>> {
         .collect()
 }
 
-/// The delivery row: the held detail's words indented two spaces, in the success ink when the
-/// delivery is confirmed, the warning ink when it is not, and the muted ink for the third word the
-/// state derives, a run that asked for no update.
+/// The delivery row: what the run produced when the held detail names an answer, in the primary
+/// ink, then whether the delivery is confirmed — the success ink when it is, the warning ink when
+/// it is not, and the muted ink for a run that asked for no update — indented two spaces.
 fn delivery_line(look: &Look, delivery: &str, width: usize) -> Line<'static> {
-    let ink = match delivery {
-        "Delivery sent" => look.role(|roles| roles.mark_done),
-        "Delivery not confirmed." => look.role(|roles| roles.flag_stale),
+    const SENT: &str = "Delivery sent";
+    const UNCONFIRMED: &str = "Delivery not confirmed.";
+    const NO_UPDATE: &str = "No update requested.";
+    let (produced, state) = [SENT, UNCONFIRMED, NO_UPDATE]
+        .into_iter()
+        .find_map(|words| {
+            delivery
+                .strip_suffix(words)
+                .map(|prefix| (prefix.trim_end(), words))
+        })
+        .unwrap_or(("", delivery));
+    let ink = match state {
+        SENT => look.role(|roles| roles.mark_done),
+        UNCONFIRMED => look.role(|roles| roles.flag_stale),
         _ => look.role(|roles| roles.row_meta),
     };
-    clip_spans(
-        vec![Span::styled(format!("  {}", printable(delivery)), ink)],
-        width,
-        look.glyph(|glyphs| glyphs.ellipsis),
-    )
+    let mut spans = vec![Span::raw("  ")];
+    if !produced.is_empty() {
+        spans.push(Span::styled(
+            format!("{} ", printable(produced)),
+            look.role(|roles| roles.row),
+        ));
+    }
+    spans.push(Span::styled(printable(state), ink));
+    clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
 }
 
 /// The preview's `a` line: ask the shown bot about its failed run, with the muted line that says
@@ -1151,7 +1166,7 @@ mod tests {
         ScheduleEntry, StatusLastRun, StatusPayload, StatusRow, TimelineEntry, TimelinePayload,
         Transcript,
     };
-    use crate::state::{ChatMode, Health, Remote, RunRead, Shown, Size, Zone};
+    use crate::state::{ChatMode, Remote, RunRead, Shown, Size, Zone};
     use crate::style::look::Tier;
     use crate::style::sheet::SHEET;
 
@@ -1457,7 +1472,7 @@ mod tests {
         let (mut state, _) = state_at(100, 40);
         let run_id = "20261125T211004Z-5e1a8b39".to_string();
         // The failed bot: its last run ended in the environment, its held timeline carries the
-        // run's steps, and the held run detail carries a delivery that was not confirmed.
+        // run's steps, and the preview's kept run detail carries a delivery that was not confirmed.
         state.status = Remote {
             rows: StatusPayload {
                 rows: vec![StatusRow {
@@ -1508,19 +1523,16 @@ mod tests {
                 error: None,
             },
         );
-        state.health = Some(Health {
-            run: Some(RunRead {
-                run_id,
-                detail: Some(RunDetail {
-                    delivery: vec![RunDelivery {
-                        state: "not-attempted".to_string(),
-                        ..RunDelivery::default()
-                    }],
-                    ..RunDetail::default()
-                }),
-                error: None,
+        state.preview_run = Some(RunRead {
+            run_id,
+            detail: Some(RunDetail {
+                delivery: vec![RunDelivery {
+                    state: "not-attempted".to_string(),
+                    ..RunDelivery::default()
+                }],
+                ..RunDetail::default()
             }),
-            ..Health::default()
+            error: None,
         });
         state.zone = Zone::Panel;
         let area = body_rect(&state);

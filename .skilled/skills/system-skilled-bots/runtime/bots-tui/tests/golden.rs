@@ -3174,6 +3174,24 @@ fn mockup_bots_panel_preview(cols: u16, rows: u16) -> State {
             }),
         ],
     );
+    // The preview's own read of the last run, kept while the panel holds the keys: the run
+    // produced its report, and the delivery was not confirmed.
+    state.preview_run = Some(RunRead {
+        run_id: run_id.to_string(),
+        detail: Some(RunDetail {
+            run_id: run_id.to_string(),
+            bot_id: "nightly-report".to_string(),
+            delivery: vec![RunDelivery {
+                channel: "telegram".to_string(),
+                target: "ops".to_string(),
+                state: "failed".to_string(),
+                evidence: None,
+            }],
+            answer: Some("Report generated.".to_string()),
+            ..RunDetail::default()
+        }),
+        error: None,
+    });
     state
 }
 

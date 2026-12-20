@@ -57,9 +57,9 @@ use crate::style::metrics::{
 pub use attention::{
     answered_items, baseline_seen, bot_working, bots_at_work, bots_by_attention, failed_draft,
     failed_runs, group_counts, group_of, next_card, next_needs_you, note_seen, panel_bots,
-    passes_filter, preview, quiet_for, run_failed, shown_bot, step_bot, step_order, unseen,
-    unseen_count, waiting_items, waiting_walk, working_row, Group, Outcome as PreviewOutcome,
-    PanelFilter, Preview, Step, QUIET_MS,
+    passes_filter, preview, quiet_for, run_failed, shown_bot, shown_last_run_id, step_bot,
+    step_order, unseen, unseen_count, waiting_items, waiting_walk, working_row, Group,
+    Outcome as PreviewOutcome, PanelFilter, Preview, Step, QUIET_MS,
 };
 pub use chat::{
     chat_bots, chat_held, chat_held_step_words, chat_queued_line, chat_unanswered,
@@ -257,6 +257,10 @@ pub struct State {
     pub help: Option<Help>,
     /// The health page, absent while it is closed.
     pub health: Option<Health>,
+    /// The run detail read the panel's preview keeps for the shown bot's last run, loaded through
+    /// the same read the health sheet issues, so the preview draws its delivery block without the
+    /// sheet open.
+    pub preview_run: Option<RunRead>,
     /// How the screen was started, which the settings page reads back.
     pub settings: Settings,
     /// Whether the terminal has focus, unknown until its first focus report.
@@ -376,6 +380,7 @@ impl Default for State {
             palette: Default::default(),
             help: Default::default(),
             health: None,
+            preview_run: None,
             settings: Settings::default(),
             focus: Focus::Unknown,
             chat_detail: false,

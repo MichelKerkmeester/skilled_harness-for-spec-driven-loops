@@ -54,10 +54,11 @@ pub struct Health {
     pub run: Option<RunRead>,
 }
 
-/// One run's detail read, held by the sheet that shows it, so closing the sheet drops it.
+/// One run's detail read, held by the sheet that shows it or by the panel's preview for the shown
+/// bot's last run, so closing the sheet drops the sheet's read and the preview keeps its own.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct RunRead {
-    /// The run the sheet shows.
+    /// The run the read holds.
     pub run_id: String,
     /// The detail, absent until the read lands.
     pub detail: Option<RunDetail>,
