@@ -12,7 +12,8 @@
     "system-deep-loop/loop-architecture/006-sk-code-and-readme-alignment",
     "system-deep-loop/loop-architecture/007-bounded-re-review-loops",
     "system-deep-loop/loop-architecture/008-always-ask-max-iterations",
-    "system-deep-loop/loop-architecture/009-loop-round-cap"
+    "system-deep-loop/loop-architecture/009-loop-round-cap",
+    "system-deep-loop/loop-architecture/010-executor-context-budget"
   ],
   "manual": {
     "depends_on": [],

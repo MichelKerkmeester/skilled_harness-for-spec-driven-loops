@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/loop-architecture/010-executor-context-budget",
+  "spec_folder": "system-deep-loop/loop-architecture/010-executor-context-budget",
+  "parent_id": "system-deep-loop/loop-architecture",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "executor context budget",
+      "context budget executor",
+      "usage per step",
+      "compactAtTokens budget control",
+      "toolOutputBytes budget control",
+      "skipProjectContext budget control",
+      "executor context budget plan",
+      "executor context budget tasks",
+      "executor context budget acceptance criteria",
+      "executor context budget implementation summary"
+    ],
+    "key_topics": [
+      "executor",
+      "context",
+      "budget",
+      "usage",
+      "per",
+      "step",
+      "compactattokens",
+      "control",
+      "tooloutputbytes",
+      "skipprojectcontext",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/context-budget.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/usage-per-step.cjs",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/context-budget.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/usage-per-step.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts",
+      ".skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl",
+      ".skilled/skills/system-deep-loop/deep-review/assets/prompt-pack-iteration.md.tmpl",
+      ".skilled/skills/system-deep-loop/deep-research/SKILL.md",
+      ".skilled/skills/system-deep-loop/deep-review/SKILL.md",
+      ".skilled/agents/deep-research.md",
+      ".claude/agents/deep-research.md",
+      ".skilled/agents/deep-review.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "executor-config.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+        "source": "derived"
+      },
+      {
+        "name": "context-budget.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/context-budget.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "quota-failover-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "usage-per-step.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/usage-per-step.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "context-budget.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/context-budget.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "usage-per-step.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/usage-per-step.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "executor-config.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "prompt-pack-iteration.md.tmpl",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-research/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research.md",
+        "kind": "doc",
+        "path": ".skilled/agents/deep-research.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review.md",
+        "kind": "doc",
+        "path": ".skilled/agents/deep-review.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Vibe",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Decisions",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Critical Dependencies",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Every",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Cut",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Every executor the system-deep-loop runtime dispatches runs with its own default context handling, and the iteration briefs tell it to read files and state logs completely",
+    "created_at": "2026-12-20T18:08:58Z",
+    "last_save_at": "2026-12-20T18:40:38.938Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:dc0d41d9069b9193e6a3ae5f84c179e153763154eb12cb3603291d04a7816ad7",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "fee60776d8c6b73990e57600775702767017bcda102e33d9518e0a4009ea1507",
+      "plan.md": "14f4f358472cb56dad51ff39edc05b9625341cc13a275c8e39b898306a460cbb",
+      "tasks.md": "cf9261a87a9dc16353249a097a7491aa83d7a4aef24fb1bafd133b823f865fa8",
+      "implementation-summary.md": "41d2783f0eddf9f72357d292028e33fd85cd7c609239e929c275321c7c9d67c5"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

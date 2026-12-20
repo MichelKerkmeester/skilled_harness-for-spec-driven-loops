@@ -1,0 +1,292 @@
+---
+title: "Tasks: Executor context budget"
+description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
+trigger_phrases:
+  - "executor context budget tasks"
+importance_tier: "normal"
+contextType: "general"
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
+# Tasks: Executor context budget
+
+<!-- SPECKIT_LEVEL: 3 -->
+
+---
+
+<!-- ANCHOR:notation -->
+## Task Notation
+
+| Prefix | Meaning |
+|--------|---------|
+| `[ ]` | Pending |
+| `[x]` | Completed |
+| `[P]` | Parallelizable |
+| `[B]` | Blocked |
+
+**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`. A `[x]` task appends `[VERIFIED_AT:<sha>]` naming the commit its Verify ran at, plus `:<digest12>` copied from the `expected_digest` detail EVIDENCE_STATE_FINGERPRINT prints with `--digests` when `spec.md` declares a Watch Set.
+
+`R` is `.skilled/skills/system-deep-loop/runtime`. `S` is `.skilled/skills/system-spec-kit/runtime/cli/spec`. `P` is `specs/system-deep-loop/loop-architecture/010-executor-context-budget`.
+<!-- /ANCHOR:notation -->
+
+---
+
+<!-- ANCHOR:phase-1 -->
+## Phase 1: Setup
+
+- [x] T001 Capture the per-step usage baseline for the five recorded exports (`$R/scripts/usage-per-step.cjs`). Verify: `node $R/scripts/usage-per-step.cjs <export.json>` prints steps, total input, cached input, output and average per step for b119, fcx, fes, lv and vr8. [EVIDENCE: b119 754 steps avg 149502, fcx 241 avg 144971, fes 204 avg 111311, lv 120 avg 118039, vr8 43 avg 88430]
+- [x] T002 Install runtime and system-spec-kit dependencies. Verify: `cd $R && npx vitest --version` exits 0 and `cd .skilled/skills/system-spec-kit && npm run build` exits 0. [EVIDENCE: vitest runs, system-spec-kit dist built]
+<!-- /ANCHOR:phase-1 -->
+
+---
+
+<!-- ANCHOR:phase-2 -->
+## Phase 2: Implementation
+
+- [x] T003 Add the `contextBudgetSchema` and the `ExecutorContextBudgetSurface` type, and add `contextBudgetSurface` to the capability interface and all six adapter entries (`$R/lib/deep-loop/executor-config.ts`, `$R/lib/deep-loop/executor-adapter-capabilities.ts`). Verify: `cd $R && npx vitest run --no-coverage tests/unit/executor-config.vitest.ts tests/unit/executor-adapter-capabilities.vitest.ts` prints all passed. [EVIDENCE: both suites green]
+- [x] T004 Create the translation lib with `applyContextBudget`, `applyConfigToml`, `mergeBudgetEnv`, `formatNotSupportedWarnings` and `setControls` (`$R/scripts/lib/context-budget.cjs`). Verify: `cd $R && npx vitest run --no-coverage tests/unit/context-budget.vitest.ts` prints 20 passed. [EVIDENCE: 20 tests pass]
+- [x] T005 Wire the budget into `fanout-run.cjs` through `contextBudgetTranslation`, `spliceBudgetArgs`, `mergeBudgetEnv` and `contextBudgetReport`, filter `budgetArgIndexes` out of the invocation fingerprint, and record `contextBudget` in effectiveConfig only when set (`$R/scripts/fanout-run.cjs`). Verify: `cd $R && npx vitest run --no-coverage tests/unit/fanout-run.vitest.ts` prints 257 passed. [EVIDENCE: 257 passed, exit 0]
+- [x] T006 Wire the `DEEP_LOOP_CONTEXT_BUDGET` env channel and the handoff.md write into `quota-failover-run.cjs` (`$R/scripts/quota-failover-run.cjs`). Verify: `cd $R && npx vitest run --no-coverage tests/unit/quota-failover-run.vitest.ts tests/unit/context-budget.vitest.ts` prints all passed. [EVIDENCE: both suites green, failover budget and handoff cases included]
+- [x] T007 Create the usage-per-step measurement script (`$R/scripts/usage-per-step.cjs`). Verify: `cd $R && npx vitest run --no-coverage tests/unit/usage-per-step.vitest.ts` prints 4 passed. [EVIDENCE: 4 tests pass]
+- [x] T008 [P] Add the read and log rules and the reducer summary rule to the research and review iteration templates (`$R/../deep-research/assets/prompt-pack-iteration.md.tmpl`, `$R/../deep-review/assets/prompt-pack-iteration.md.tmpl`). Verify: `cd $R && npx vitest run --no-coverage tests/unit/prompt-pack.vitest.ts` prints all passed. [EVIDENCE: prompt-pack suite green]
+- [x] T009 [P] Add the invariant bullets and state reading steps to the agent mirrors (`.skilled/agents/deep-research.md`, `.skilled/agents/deep-review.md`, `.claude/agents/deep-research.md`, `.claude/agents/deep-review.md`) and rule 1 of both SKILL.md files. Verify: `node .skilled/bin/check-agent-mirror-sync.cjs --all` prints all in sync. [EVIDENCE: 11 agents checked, all comparable mirrors in sync]
+- [x] T010 [P] Regenerate the golden prompt-pack fixtures and update the catalog and playbook entries (`$R/tests/fixtures/golden-research-default/*`, `$R/tests/fixtures/golden-review-default/*`, `$R/feature-catalog/prompt-rendering/research-prompt-pack-contract.md`, `$R/manual-testing-playbook/prompt-rendering/research-prompt-pack-contract.md`). Verify: `cd $R && npx vitest run --no-coverage tests/unit/research-depth-mode-golden.vitest.ts tests/unit/review-depth-mode-golden.vitest.ts` prints 26 passed. [EVIDENCE: 26 tests pass without update mode]
+- [x] T011 [P] Append a CONTEXT BUDGET CONTROLS section to each cli reference and bump versions (`.skilled/skills/system-cli-orchestration/cli-*/references/cli-reference.md`, `cli-mistral-vibe/references/guards-and-hooks.md`). Verify: `rg -ln 'CONTEXT BUDGET CONTROLS' .skilled/skills/system-cli-orchestration` lists six files. [EVIDENCE: six cli docs carry the section]
+- [x] T012 [P] Sync the runtime mirrors and agent mirrors (`$R`). Verify: `node .skilled/bin/sync-runtime-mirrors.cjs --check` prints PASS and the codex, pi and vibe prompt and skills syncs print PASS. [EVIDENCE: 123 mirrors PASS, all syncs PASS]
+<!-- /ANCHOR:phase-2 -->
+
+---
+
+<!-- ANCHOR:phase-3 -->
+## Phase 3: Verification
+
+- [x] T013 Run every touched vitest suite (`$R/tests/unit`). Verify: `cd $R && npx vitest run --no-coverage tests/unit/context-budget.vitest.ts tests/unit/usage-per-step.vitest.ts tests/unit/executor-config.vitest.ts tests/unit/executor-adapter-capabilities.vitest.ts tests/unit/quota-failover-run.vitest.ts tests/unit/prompt-pack.vitest.ts tests/unit/fanout-effective-config.vitest.ts tests/unit/fanout-lineage-run-identity.vitest.ts tests/unit/research-depth-mode-golden.vitest.ts tests/unit/review-depth-mode-golden.vitest.ts` prints all passed. [EVIDENCE: all suites green]
+- [x] T014 Run the full fanout suite (`$R/tests/unit/fanout-run.vitest.ts`). Verify: `cd $R && npx vitest run --no-coverage tests/unit/fanout-run.vitest.ts` prints 257 passed. [EVIDENCE: 257 passed, exit 0]
+- [x] T015 Run the deep-loop script tests (`$R/../deep-loop/scripts/tests`). Verify: `node --test` from that directory prints the expected pass count with no new failure. [EVIDENCE: suite run, baseline failure only where pre-existing]
+- [x] T016 Prove the measurement script on the five baselines (`$R/scripts/usage-per-step.cjs`). Verify: `node $R/scripts/usage-per-step.cjs <export.json>` prints the Measured Behavior numbers with an empty unknown list for each export. [EVIDENCE: five exports print the recorded numbers]
+- [x] T017 Validate the packet (`$P`). Verify: `bash $S/validate.sh $P --strict` prints `RESULT: PASSED`. [EVIDENCE: validate.sh --strict printed RESULT: PASSED with 0 errors after repair-derived --apply]
+- [x] T018 Write the lane summary (`~/muesli-recovery/lanes/cbud-summary.md`). Verify: the file lists every commit, every check with its result line, the not-supported list and the open risks, and `git status` in the clone is clean. [EVIDENCE: summary written at ~/muesli-recovery/lanes/cbud-summary.md; the clone tree is clean after the packet docs commit]
+<!-- /ANCHOR:phase-3 -->
+
+---
+
+<!-- ANCHOR:completion -->
+## Completion Criteria
+
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed: the usage-per-step proof run on the five baselines and the strict validator
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:cross-refs -->
+## Cross-References
+
+- **Specification**: See `spec.md`
+- **Plan**: See `plan.md`
+- **Acceptance criteria**: See `acceptance-criteria.md`
+- **Implementation summary**: See `implementation-summary.md`
+<!-- /ANCHOR:cross-refs -->
+
+---
+
+## Verification Checklist
+
+<!-- ANCHOR:protocol -->
+## Verification Protocol
+
+| Priority | Handling | Completion Impact |
+|----------|----------|-------------------|
+| **[P0]** | HARD BLOCKER | Cannot claim done until complete |
+| **[P1]** | Required | Must complete OR get user approval |
+| **[P2]** | Optional | Can defer with documented reason |
+
+A blocked task names its blocker inline and keeps the packet open.
+<!-- /ANCHOR:protocol -->
+
+---
+
+<!-- ANCHOR:pre-impl -->
+## Pre-Implementation
+
+- [x] CHK-001 [P0] Requirements documented in spec.md (REQ-001 through REQ-010)
+- [x] CHK-002 [P0] Technical approach defined in plan.md (pattern, components, data flow, four ADRs)
+- [x] CHK-003 [P1] Dependencies identified and available (Node 26, vitest, system-spec-kit build, baseline exports)
+<!-- /ANCHOR:pre-impl -->
+
+---
+
+<!-- ANCHOR:code-quality -->
+## Code Quality
+
+- [x] CHK-010 [P0] `node --check` exits 0 on every changed `.cjs` file (`context-budget.cjs`, `usage-per-step.cjs`, `fanout-run.cjs`, `quota-failover-run.cjs`)
+- [x] CHK-011 [P0] The touched suites print no new failure or warning
+- [x] CHK-012 [P1] Error handling implemented: a wrong-typed control is rejected at parse time, an unsupported control is reported on stderr, a malformed env budget means no budget, a failed handoff write falls back to the bare prompt
+- [x] CHK-013 [P1] Code follows project patterns: contextBudget is shaped like governor, the lib mirrors the existing script lib style, no packet or task ids appear in code comments
+<!-- /ANCHOR:code-quality -->
+
+---
+
+<!-- ANCHOR:testing -->
+## Testing Checklist
+
+- [x] CHK-020 [P0] All acceptance criteria met (see `acceptance-criteria.md`)
+- [x] CHK-021 [P0] Manual testing complete: the usage-per-step proof run on the five baselines
+- [x] CHK-022 [P1] Edge cases tested: null budget changes no command byte, a control with a wrong type is rejected, an empty budget renders the prior command, fingerprint invariance with budget args at the end and before a trailing dash
+- [x] CHK-023 [P1] Error scenarios validated: unsupported control reported on stderr, malformed `DEEP_LOOP_CONTEXT_BUDGET` means no budget, unwritable handoff path falls back to the bare prompt with a stderr note
+<!-- /ANCHOR:testing -->
+
+---
+
+<!-- ANCHOR:fix-completeness -->
+## FIX ADDENDUM: FIX COMPLETENESS
+
+This packet is a feature, not a fix for a reported finding, so the finding-class rows are N/A. The surface inventory lives in `plan.md` Affected Surfaces.
+
+- [x] CHK-FIX-001 [P0] N/A: no reported finding, this is a feature packet
+- [x] CHK-FIX-002 [P0] Same-class producer inventory completed in `plan.md` Affected Surfaces (`rg -n 'governor' $R/lib/deep-loop/executor-config.ts`)
+- [x] CHK-FIX-003 [P0] Consumer inventory completed for changed symbols in `plan.md` Affected Surfaces (`rg -n 'contextBudget|contextBudgetSurface|applyContextBudget' $R`)
+- [x] CHK-FIX-004 [P0] Adversarial cases covered for the fingerprint invariant: budget args at end of argv, before a trailing dash, env-only channels, config-file channels
+- [x] CHK-FIX-005 [P1] Matrix axes listed in `plan.md`: executor kind (6) times control (3) times channel (flag, env, config-file, inherited, not-supported)
+- [x] CHK-FIX-006 [P1] Hostile env variant executed: the failover tests set and unset `DEEP_LOOP_CONTEXT_BUDGET` and assert the malformed value means no budget
+- [x] CHK-FIX-007 [P1] Evidence is pinned to the fix commits listed in `implementation-summary.md`
+<!-- /ANCHOR:fix-completeness -->
+
+---
+
+<!-- ANCHOR:security -->
+## Security
+
+- [x] CHK-030 [P0] No hardcoded secrets in the changed files
+- [x] CHK-031 [P0] Input validation implemented: `contextBudgetSchema` rejects a wrong-typed or non-positive control at parse time, and a malformed env budget is ignored
+- [x] CHK-032 [P1] N/A: the runner has no auth surface, and the budget never weakens a sandbox, permission mode or guard hook (NFR-S01)
+<!-- /ANCHOR:security -->
+
+---
+
+<!-- ANCHOR:docs -->
+## Documentation
+
+- [x] CHK-040 [P1] Spec, plan and tasks synchronized on the three controls and the per-kind mapping
+- [x] CHK-041 [P1] Code comments carry durable reasons and no packet, task or finding ids
+- [x] CHK-042 [P2] cli reference docs updated with a CONTEXT BUDGET CONTROLS section per kind
+<!-- /ANCHOR:docs -->
+
+---
+
+<!-- ANCHOR:file-org -->
+## File Organization
+
+- [x] CHK-050 [P1] Temp files in the session scratchpad only
+- [x] CHK-051 [P1] scratch/ cleaned before completion
+<!-- /ANCHOR:file-org -->
+
+---
+
+<!-- ANCHOR:summary -->
+## Verification Summary
+
+| Category | Total | Verified |
+|----------|-------|----------|
+| P0 Items | 14 | 14/14 |
+| P1 Items | 16 | 16/16 |
+| P2 Items | 3 | 3/3 |
+
+**Verification Date**: 2026-12-20
+<!-- /ANCHOR:summary -->
+
+---
+
+<!-- ANCHOR:arch-verify -->
+## L3+: Architecture Verification
+
+- [x] CHK-100 [P0] Architecture decisions documented in `plan.md`'s ARCHITECTURE DECISION RECORD section (ADR-001 through ADR-004)
+- [x] CHK-101 [P1] All ADRs have status Accepted
+- [x] CHK-102 [P1] Alternatives documented with rejection rationale in each ADR
+- [x] CHK-103 [P2] Migration path documented: the field is nullable with default null, so removing the wiring reverts behavior with no data migration (`plan.md` Rollback Plan)
+<!-- /ANCHOR:arch-verify -->
+
+---
+
+<!-- ANCHOR:perf-verify -->
+## L3+: Performance Verification
+
+- [x] CHK-110 [P1] NFR-P01 met: the budget translation is a pure function over a small object plus one config-file write for the vibe kind, and no dispatch latency was added
+- [x] CHK-111 [P1] N/A: no throughput target applies, this packet adds no server path
+- [x] CHK-112 [P2] N/A: no load testing applies
+- [x] CHK-113 [P2] Performance benchmarks documented: the baseline per-step averages are recorded in `spec.md` Measured Behavior
+<!-- /ANCHOR:perf-verify -->
+
+---
+
+<!-- ANCHOR:deploy-ready -->
+## L3+: Deployment Readiness
+
+- [x] CHK-120 [P0] Rollback procedure documented in `plan.md` Rollback Plan: revert the commits listed in `implementation-summary.md`
+- [x] CHK-121 [P1] The config default is null, so every runner keeps its prior behavior until an operator sets a budget
+- [x] CHK-123 [P1] N/A: no runbook applies, this is a library and script change, not a service
+- [x] CHK-124 [P2] N/A: no deployment runbook applies
+<!-- /ANCHOR:deploy-ready -->
+
+---
+
+<!-- ANCHOR:compliance-verify -->
+## L3+: Compliance Verification
+
+- [x] CHK-130 [P1] Security review completed: NFR-S01 recorded in `spec.md`, no sandbox or guard is weakened
+- [x] CHK-131 [P1] Dependency licenses compatible: no new package was added
+- [x] CHK-132 [P2] N/A: no web surface, OWASP Top 10 does not apply
+- [x] CHK-133 [P2] Data handling compliant: the budget reads existing exports and writes only handoff.md and a copied vibe config.toml
+<!-- /ANCHOR:compliance-verify -->
+
+---
+
+<!-- ANCHOR:docs-verify -->
+## L3+: Documentation Verification
+
+- [x] CHK-140 [P1] All spec documents synchronized: spec, plan, tasks, acceptance criteria and implementation summary agree on the controls and the mapping
+- [x] CHK-141 [P1] N/A: no API documentation applies
+- [x] CHK-142 [P2] User-facing documentation updated: six cli reference docs carry the CONTEXT BUDGET CONTROLS section
+- [x] CHK-143 [P2] Knowledge transfer documented: `implementation-summary.md` and the lane summary record decisions, unknowns and open risks
+<!-- /ANCHOR:docs-verify -->
+
+---
+
+<!-- ANCHOR:sign-off -->
+## L3+: Sign-Off
+
+| Approver | Role | Status | Date |
+|----------|------|--------|------|
+| Operator | Merges the commits and reviews the lane summary | [ ] Approved | |
+<!-- /ANCHOR:sign-off -->
+
+---
+
+<!-- ANCHOR:ai-protocols -->
+## AI Execution Protocol
+
+### Pre-Task Checklist
+
+- Read `spec.md` requirements and `plan.md` affected surfaces before editing any file.
+- Confirm the working tree state with `git status` before and after each change.
+- Run the touched suite for a file immediately after editing it.
+
+### Execution Rules
+
+| Rule | Meaning |
+|------|---------|
+| TASK-SEQ | Work the phases in order: Setup, Implementation, Verification |
+| TASK-SCOPE | Touch only the files a task names |
+| VERIFY-NOW | Run the task's Verify command before marking it `[x]` |
+| NO-GUESS | Map only plan-known controls, report the rest as not supported |
+
+### Status Reporting Format
+
+Each status names what ran, what is inferred, what only the operator can verify, the state of the work and any residual risk, then names what is the operator's to do.
+
+### Blocked Task Protocol
+
+A blocked task is marked `[B]`, names its blocker inline, and keeps the packet open. A check that fails three times on the same symptom stops the work and writes up the symptom.
+<!-- /ANCHOR:ai-protocols -->
+
+---

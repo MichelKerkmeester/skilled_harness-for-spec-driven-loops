@@ -1,0 +1,28 @@
+{
+  "specFolder": "system-deep-loop/loop-architecture/010-executor-context-budget",
+  "description": "Add an optional contextBudget to the executor config, translated per kind, with usage measurement and a quota failover handoff.",
+  "keywords": [
+    "optional",
+    "contextbudget",
+    "executor",
+    "config",
+    "translated",
+    "per",
+    "kind",
+    "usage",
+    "measurement",
+    "quota",
+    "failover",
+    "handoff"
+  ],
+  "lastUpdated": "2026-12-20T18:28:21.313Z",
+  "specId": "010",
+  "folderSlug": "executor-context-budget",
+  "parentChain": [
+    "system-deep-loop",
+    "loop-architecture"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "3"
+}
