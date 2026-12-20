@@ -606,6 +606,7 @@ function buildRecord(
       source: seed.source,
       scheduledAt: seed.slot?.scheduledAt ?? null,
       dispatchedAt: seed.dispatchedAt,
+      endedAt: new Date().toISOString(),
       latenessSeconds: seed.slot?.latenessSeconds ?? null,
       latenessClass: seed.slot?.latenessClass ?? null,
       skippedSlots: seed.slot?.skippedSlots ?? null,

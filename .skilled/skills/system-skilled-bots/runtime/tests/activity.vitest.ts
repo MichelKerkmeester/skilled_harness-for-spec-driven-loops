@@ -58,8 +58,8 @@ const IDENTITY = 'acme/tool';
 /** The keys every row carries, whatever group it lands in. */
 const ROW_KEYS = ['actor', 'at', 'botId', 'detail', 'identity', 'progress', 'reason', 'runId', 'schedule', 'state'];
 
-/** The fields a row gained after the design payload froze: why a row is where it is, and a live run's progress. */
-const WHY_KEYS = ['reason', 'detail', 'progress'] as const;
+/** Fields added after the design payload froze. */
+const WHY_KEYS = ['reason', 'detail', 'progress', 'trigger', 'durationMs'] as const;
 
 /** A payload without the later fields, so it compares with the frozen design payload. */
 function withoutWhy(payload: ActivityPayload): unknown {
@@ -459,7 +459,11 @@ describe('bots activity', () => {
 
     const rows = payload.groups.flatMap((group) => group.rows);
     expect(rows).toHaveLength(3);
-    for (const row of rows) expect(Object.keys(row).sort()).toEqual(ROW_KEYS);
+    for (const row of rows) {
+      const keys = row.state === 'done' ? [...ROW_KEYS, 'trigger', 'durationMs'].sort() : ROW_KEYS;
+      expect(Object.keys(row).sort()).toEqual(keys);
+    }
+    expect(rows[2]).toMatchObject({ trigger: 'manual', durationMs: null });
 
     // Two rows at one instant are ordered by identity first and bot id second,
     // so the order never depends on the order the sources were gathered in.
@@ -605,10 +609,12 @@ describe('bots activity', () => {
 
     // b. A completed record draws a done row.
     const runState = tempDir('bots-state-');
-    const writtenRun = writeRunRecord(runState, recordFor({ botId: 'hello', runId: 'run-1', dispatchedAt: '2026-11-25T21:02:04.000Z', actor: 'ada' }));
+    const record = recordFor({ botId: 'hello', runId: 'run-1', dispatchedAt: '2026-11-25T21:02:04.000Z', actor: 'ada' });
+    record.dispatch.endedAt = '2026-11-25T21:02:16.000Z';
+    const writtenRun = writeRunRecord(runState, record);
     if (!writtenRun.ok) throw new Error(`run: ${writtenRun.reason} ${writtenRun.detail ?? ''}`);
     expect(groupOf(activityOf(runState, describeStub), 'done').rows).toEqual([
-      quiet({ botId: 'hello', identity: IDENTITY, state: 'done', at: '2026-11-25T21:02:04.000Z', actor: 'ada', runId: 'run-1', schedule: null }),
+      quiet({ botId: 'hello', identity: IDENTITY, state: 'done', at: '2026-11-25T21:02:04.000Z', actor: 'ada', runId: 'run-1', schedule: null, trigger: 'manual', durationMs: 12000 }),
     ]);
 
     // c. A live lease draws a working row with the seed's actor.

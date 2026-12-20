@@ -75,14 +75,14 @@ describe('buildTimeline', () => {
       groups: [
         { id: 'scheduled', title: 'Scheduled', rows: [{ ...run('scheduled', '2026-12-13T09:00:00.000Z', null), schedule: 'every day' }, run('scheduled', '2026-12-12T08:00:00.000Z', null)] },
         { id: 'recurring', title: 'Recurring', rows: [{ ...run('recurring', '2026-12-13T09:00:00.000Z', null), schedule: 'every day' }] },
-        { id: 'done', title: 'Done', rows: [run('done', '2026-12-12T07:00:00.000Z', 'r1'), { ...run('done', '2026-12-12T07:30:00.000Z', 'r9'), botId: 'other' }] },
+        { id: 'done', title: 'Done', rows: [{ ...run('done', '2026-12-12T07:00:00.000Z', 'r1'), trigger: 'schedule', durationMs: 12000 }, { ...run('done', '2026-12-12T07:30:00.000Z', 'r9'), botId: 'other' }] },
       ],
     };
     const timeline = buildTimeline(sources({ activity }));
     expect(timeline.entries).toEqual([
       { kind: 'schedule', summary: 'every day', nextFireAt: '2026-12-13T09:00:00.000Z' },
-      expect.objectContaining({ kind: 'run', state: 'done', runId: 'r1' }),
-      expect.objectContaining({ kind: 'run', state: 'queued', runId: null }),
+      expect.objectContaining({ kind: 'run', state: 'done', runId: 'r1', trigger: 'schedule', durationMs: 12000 }),
+      expect.objectContaining({ kind: 'run', state: 'queued', runId: null, durationMs: null }),
     ]);
   });
 

@@ -69,15 +69,33 @@ pub fn run_state(word: &str) -> RunState {
     }
 }
 
-/// The words one run says: what it is doing or how it ended, and why where the read says.
+/// A run's length in the coarsest unit that still reads true: seconds under a minute, minutes
+/// under an hour, then hours with any minutes left over.
+fn run_duration(ms: u64) -> String {
+    let minutes = ms / 60_000;
+    match minutes {
+        0 => format!("{}s", ms / 1000),
+        1..=59 => format!("{minutes}m"),
+        _ if minutes.is_multiple_of(60) => format!("{}h", minutes / 60),
+        _ => format!("{}h {}m", minutes / 60, minutes % 60),
+    }
+}
+
+/// Older payloads lack timing or trigger data, so keep their original state labels.
 fn run_words(run: &RunEntry, separator: &str) -> String {
-    let lead = match run.state.as_str() {
-        "working" => "run working".to_string(),
-        "queued" => "run queued".to_string(),
-        "done" => "run done".to_string(),
-        "failed" => "run failed".to_string(),
-        "stopped" => "run stopped".to_string(),
-        other => format!("run {}", printable(other)),
+    let trigger = match run.trigger.as_deref() {
+        Some("schedule" | "scheduled") => Some("Scheduled"),
+        Some("manual") => Some("Manual"),
+        Some("chat") => Some("Chat"),
+        Some("event" | "clickup") => Some("Event"),
+        Some("resume") => Some("Resumed"),
+        Some("continue") => Some("Continued"),
+        _ => None,
+    };
+    let lead = match (run.state.as_str(), trigger, run.duration_ms) {
+        ("done", Some(name), Some(ms)) => format!("{name} run finished in {}", run_duration(ms)),
+        ("failed", Some(name), Some(ms)) => format!("{name} run failed after {}", run_duration(ms)),
+        (state, _, _) => format!("run {}", printable(state)),
     };
     let reason = run
         .reason
@@ -307,6 +325,27 @@ mod tests {
             .iter()
             .map(|span| span.content.as_ref())
             .collect()
+    }
+
+    /// A finished run names its trigger and length only when the read carries both, and keeps its
+    /// reason either way.
+    #[test]
+    fn finished_runs_keep_the_reason_and_require_both_dispatch_fields() {
+        let mut entry: RunEntry = serde_json::from_str(
+            r#"{"state":"failed","trigger":"chat","durationMs":3900000,"reason":"timeout"}"#,
+        )
+        .expect("timed run");
+        assert_eq!(
+            run_words(&entry, "·"),
+            "Chat run failed after 1h 5m · timeout"
+        );
+        entry.duration_ms = None;
+        assert_eq!(run_words(&entry, "·"), "run failed · timeout");
+        entry = serde_json::from_str(r#"{"state":"done"}"#).expect("legacy run");
+        entry.duration_ms = Some(240_000);
+        assert_eq!(run_words(&entry, "·"), "run done");
+        entry.trigger = Some("manual".to_string());
+        assert_eq!(run_words(&entry, "·"), "Manual run finished in 4m");
     }
 
     /// Each state draws its own static mark and words under its clock time in the muted ink.

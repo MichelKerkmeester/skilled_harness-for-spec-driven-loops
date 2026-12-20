@@ -8,7 +8,7 @@
   ? hello                8m   │
      Ship the release?        │ Today
   ? digest               3m   │
-     Which channel?           │ 09:00  ✓ run done
+     Which channel?           │ 09:00  ✓ Scheduled run finished in 12s
                               │          Archived 18 files. No files skipped.
  FAILED  1                    │
   × nightly-report      12m   │ 09:14  You

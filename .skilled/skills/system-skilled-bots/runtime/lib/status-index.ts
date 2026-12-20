@@ -87,6 +87,7 @@ export interface RunSummary {
   source: string;
   scheduledAt: string | null;
   dispatchedAt: string;
+  endedAt?: string | null;
   latenessClass: string | null;
   skippedSlots: { count: number; slots: string[]; first: string | null; last: string | null } | null;
   heldSlot: { at: string; reason: string } | null;
@@ -376,6 +377,7 @@ export function summarizeRecord(record: RunRecord, skippedSlotsPerSummary: numbe
     source: record.dispatch.source,
     scheduledAt: record.dispatch.scheduledAt,
     dispatchedAt: record.dispatch.dispatchedAt,
+    endedAt: record.dispatch.endedAt ?? null,
     latenessClass: record.dispatch.latenessClass,
     skippedSlots: skipped === null || skipped === undefined
       ? null
