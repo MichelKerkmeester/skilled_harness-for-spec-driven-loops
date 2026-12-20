@@ -554,9 +554,8 @@ fn ui_06_a_long_draft_leaves_three_transcript_rows() {
     let list_top = usize::from(bots_tui::layout::frame::body_rect(&state).y) + 1;
     assert_eq!(
         top - list_top,
-        4,
-        "the drawn window keeps three transcript rows and the blank above the composer: \
-         {frame:#?}"
+        3,
+        "the drawn window keeps three transcript rows right on the composer's rule: {frame:#?}"
     );
     assert!(frame.join("\n").contains("omegaword"), "{frame:#?}");
 }
@@ -952,8 +951,8 @@ fn ui_12_a_short_window_keeps_the_working_line() {
     assert!(state.chat_view.sending.is_some(), "the send is in flight");
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
-        2,
-        "80x8 gives the transcript a two-row window"
+        3,
+        "80x8 gives the transcript a three-row window"
     );
 
     let drawn = draw_frame(&state, 80, 8);
@@ -1132,7 +1131,7 @@ fn ui_15_a_draft_equal_to_the_newest_line_is_not_stored_twice() {
 #[test]
 fn ui_11_a_scrolled_window_counts_the_newer_messages_below_it() {
     let mut state = base(80, 24);
-    // No ask waits, so the transcript's last row stands right above the pane's blank.
+    // No ask waits, so the transcript's last row stands right on the composer's rule.
     state.inbox.rows.clear();
     let transcript = ten_messages();
     let texts: Vec<String> = transcript
@@ -1157,7 +1156,7 @@ fn ui_11_a_scrolled_window_counts_the_newer_messages_below_it() {
         .expect("the scrolled window counts the messages below it");
     assert_eq!(
         at,
-        top_rule_row(&frame) - 2,
+        top_rule_row(&frame) - 1,
         "the marker does not take the transcript's last row: {frame:#?}"
     );
     let marker = &frame[at];
@@ -1169,11 +1168,6 @@ fn ui_11_a_scrolled_window_counts_the_newer_messages_below_it() {
         inner(&frame[at - 1]),
         "",
         "the row above the marker is blank: {frame:#?}"
-    );
-    assert_eq!(
-        inner(&frame[at + 1]),
-        "",
-        "the row under the transcript is blank: {frame:#?}"
     );
 
     let counted: usize = in_pane(marker)
@@ -1289,8 +1283,8 @@ fn ui_11_a_five_row_window_shows_every_message_text_while_scrolling() {
     assert_eq!(state.chat_view.mode, ChatMode::Main);
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
-        6,
-        "80x13 gives the transcript a six-row window"
+        7,
+        "80x13 gives the transcript a seven-row window"
     );
 
     let mut frames = vec![draw_frame(&state, 80, 13)];
@@ -1357,8 +1351,8 @@ fn ui_11_a_transcript_that_fits_does_not_scroll() {
     assert_eq!(state.chat_view.mode, ChatMode::Main);
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
-        15,
-        "80x24 gives the transcript a fifteen-row window"
+        16,
+        "80x24 gives the transcript a sixteen-row window"
     );
 
     update(&mut state, Msg::Key(Key::Up));

@@ -20,6 +20,14 @@ use crate::model::InboxItem;
 /// intent by as little as it can.
 pub const GRANT_HOURS: u32 = 1;
 
+/// The lengths a bypass the prompt offers can take, shortest first. The runtime caps a bypass at 24
+/// hours as it caps a grant, and the prompt starts on the shortest, so the operator lengthens it on
+/// purpose.
+pub const BYPASS_HOURS: [u32; 4] = [1, 4, 8, 24];
+
+/// The kinds no grant and no bypass ever answers: each still asks with its own single-use approval.
+pub const UNGATED_KINDS: [&str; 4] = ["send", "merge", "deploy", "credentials"];
+
 /// The decision or choice overlay, when one is open.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Overlay {
@@ -66,6 +74,16 @@ pub struct OverlayView {
     /// window. While the scroll still stands there, the window draws the card's lines down to the
     /// cursor's reply, so the reply an `Enter` would arm or send is always in sight.
     pub follows_cursor: bool,
+    /// Where the bypass row's length stands in `BYPASS_HOURS`, the shortest until the operator
+    /// moves it on the confirm line.
+    pub bypass_length: usize,
+}
+
+impl OverlayView {
+    /// How many hours the bypass the prompt would give lasts.
+    pub fn bypass_hours(&self) -> u32 {
+        BYPASS_HOURS[self.bypass_length.min(BYPASS_HOURS.len() - 1)]
+    }
 }
 
 /// The line a landed card answer leaves on its bot's page: what was decided, in words, and the
@@ -108,6 +126,21 @@ pub fn grant_expiry(now: EpochMs) -> EpochMs {
     now.saturating_add(i64::from(GRANT_HOURS).saturating_mul(3_600_000))
 }
 
+/// When a bypass of `hours` given now would end.
+pub fn bypass_expiry(now: EpochMs, hours: u32) -> EpochMs {
+    now.saturating_add(i64::from(hours).saturating_mul(3_600_000))
+}
+
+/// Whether the open confirm line is the bypass row's rather than the grant row's: the row that
+/// opened it keeps the cursor until the line closes.
+pub fn confirming_bypass(overlay: &Overlay, view: &OverlayView) -> bool {
+    view.confirm
+        && view
+            .cursor
+            .and_then(|index| list_rows(overlay).get(index).copied())
+            == Some(ListRow::Bypass)
+}
+
 /// One row of the prompt's numbered list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ListRow {
@@ -115,6 +148,9 @@ pub enum ListRow {
     Approve,
     /// Approve the decision and stop asking for its kind from its bot until the grant ends.
     Grant,
+    /// Approve the decision and every later question from its bot, except the ungated kinds, until
+    /// the bypass ends.
+    Bypass,
     /// The option at this index of the captured options.
     Choice(usize),
     /// Deny the item.
@@ -130,22 +166,20 @@ pub fn list_rows(overlay: &Overlay) -> Vec<ListRow> {
         // a typed answer, because a typed line always sends once. An item the runtime raised
         // itself carries a kind, and no grant answers one. The fallback kind other covers every
         // question the word lists cannot place, so no grant names it.
-        if overlay.item.kind.is_none()
-            && overlay
-                .item
-                .grants
-                .as_ref()
-                .is_some_and(|grant| grant.kind != "other")
-            && overlay.phase != Phase::Typing
-        {
-            return vec![
-                ListRow::Approve,
-                ListRow::Grant,
-                ListRow::Deny,
-                ListRow::Type,
-            ];
+        let decision = overlay.item.kind.is_none() && overlay.phase != Phase::Typing;
+        let grant = overlay.item.grants.as_ref();
+        let mut rows = vec![ListRow::Approve];
+        if decision && grant.is_some_and(|grant| grant.kind != "other") {
+            rows.push(ListRow::Grant);
         }
-        return vec![ListRow::Approve, ListRow::Deny, ListRow::Type];
+        // A bypass covers the kind other too, but an ungated question still asks each time, so the
+        // row is never offered on one.
+        if decision && grant.is_some_and(|grant| !UNGATED_KINDS.contains(&grant.kind.as_str())) {
+            rows.push(ListRow::Bypass);
+        }
+        rows.push(ListRow::Deny);
+        rows.push(ListRow::Type);
+        return rows;
     }
     let mut rows: Vec<ListRow> = (0..overlay.options.len()).map(ListRow::Choice).collect();
     rows.push(ListRow::Deny);
@@ -155,11 +189,13 @@ pub fn list_rows(overlay: &Overlay) -> Vec<ListRow> {
 
 /// The text one row draws. The grant row names the bot by `bot`, its alias with its id when it has
 /// one, and the end of the grant it would give, from the tick time, in the zone the state reads, so
-/// the operator meets the hour their own clock will show.
+/// the operator meets the hour their own clock will show. The bypass row names the bot and the
+/// `hours` its length stands at.
 pub fn row_label(
     overlay: &Overlay,
     row: ListRow,
     bot: &str,
+    hours: u32,
     now: EpochMs,
     offset: fn(EpochMs) -> i64,
 ) -> String {
@@ -178,6 +214,10 @@ pub fn row_label(
                 crate::text::age::short_date(now, grant_expiry(now), offset)
             )
         }
+        ListRow::Bypass => format!(
+            "Approve all from {} for {hours} h",
+            crate::text::printable(bot)
+        ),
         ListRow::Choice(index) => crate::text::printable(&overlay.options[index]),
         ListRow::Deny => "Deny".to_string(),
         ListRow::Type => "Type an answer\u{2026}".to_string(),

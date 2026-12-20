@@ -139,8 +139,10 @@ pub(super) fn scroll_lines(state: &mut State, up: bool) {
 /// Moves the transcript's scroll one page, up or down, keeping one line of the text in view.
 ///
 /// A page up from a scrolled window ends on the line that window opened on, and a page up from rest
-/// ends on the first line the window at rest drew. A page down that would come to rest among the
-/// lines under that window returns to rest instead.
+/// ends on the first line the window at rest drew. A page down returns to rest once the window at
+/// rest still draws the line the scrolled window ends on, which mirrors the page up from rest, so a
+/// page up and a page down always land back where they started. A page down that would come to
+/// rest among the lines under that window returns to rest too.
 pub(super) fn scroll_page(state: &mut State, up: bool) {
     let steps = chat_scroll(state);
     let most = chat_max_scroll(state);
@@ -151,6 +153,8 @@ pub(super) fn scroll_page(state: &mut State, up: bool) {
         } else {
             (scroll + steps.page).min(most)
         }
+    } else if scroll <= steps.from_rest {
+        0
     } else {
         let down = scroll.saturating_sub(steps.page);
         if down <= steps.base {
@@ -2221,10 +2225,10 @@ mod on_chat_action {
         });
 
         // The read never landed, so the pane is loading, and a loading pane frames its composer
-        // as every other state with a bot does. Nineteen terminal rows, less the stacked bots
+        // as every other state with a bot does. Eighteen terminal rows, less the stacked bots
         // panel's strip over the expanded page, leave ten for the transcript.
         state.size.cols = 59;
-        state.size.rows = 19;
+        state.size.rows = 18;
         state.page_expanded = true;
         let rows = chat_window_rows(&state);
         assert_eq!(rows, 10);
@@ -2253,40 +2257,30 @@ mod on_chat_action {
         assert_eq!(window[window.len() - 1], ChatLine::Working);
     }
 
-    /// The composer's rule and line cost the transcript their own rows, and the blank row above the
-    /// composer is kept only while the body can spare it, so a body too short for the frame gives
-    /// every row it has to the newest lines. The caption stands on the pane's first row and costs
-    /// none.
+    /// Every body row outside the composer is available to the transcript.
     #[test]
     fn window_rows_leave_room_for_the_caption_and_the_composer() {
         let mut state = state_on_chat();
         state.chat.last_ok_at = Some(0);
-        // Twenty-four terminal rows leave eighteen text rows inside the pane's inset once the
-        // rule under the header and the rule under the title row take their own rows, where the
-        // bots panel stands beside the page: the composer's rule and line, the blank row above the
-        // composer and fifteen rows of transcript.
         state.size.cols = 120;
         assert_eq!(state.body_rows(), 18);
-        assert_eq!(chat_window_rows(&state), 15);
-        // At 59 columns the panel stacks above the page and keeps eight rows over the rule under
-        // it, so the page keeps nine text rows under its title rule: the composer's rule and line,
-        // the blank row above it and six rows of transcript.
+        assert_eq!(chat_window_rows(&state), 16);
         state.size.cols = 59;
         assert_eq!(state.body_rows(), 9);
         assert!(chat_composer_framed(&state));
-        assert_eq!(chat_window_rows(&state), 6);
+        assert_eq!(chat_window_rows(&state), 7);
 
         // A phone in landscape leaves seven body rows, which is under the height the rules need,
         // so the composer keeps one bare row and the transcript takes the rest.
         state.size = Size { cols: 92, rows: 11 };
         assert!(!chat_composer_framed(&state));
-        assert_eq!(chat_window_rows(&state), 5);
+        assert_eq!(chat_window_rows(&state), 6);
     }
 
     /// An open ask costs the transcript no row: no separate ask line stands above the composer,
     /// so the window keeps the same rows whether the item waits or was answered.
     #[test]
-    fn the_folded_ask_costs_the_transcript_one_row() {
+    fn the_folded_ask_costs_no_transcript_rows() {
         let mut state = State {
             size: Size {
                 cols: 140,
@@ -2304,15 +2298,12 @@ mod on_chat_action {
             state: ItemState::Open,
             ..InboxItem::default()
         }];
-        // Forty terminal rows leave thirty-four text rows inside the pane's inset once the rule
-        // under the header and the rule under the title row take their own rows: the composer's
-        // rule and line and the blank row above the composer leave thirty-one for the transcript.
         assert_eq!(state.body_rows(), 34);
-        assert_eq!(chat_window_rows(&state), 31);
+        assert_eq!(chat_window_rows(&state), 32);
 
         // An answered item keeps the same room for the transcript.
         state.inbox.rows[0].state = ItemState::Answered;
-        assert_eq!(chat_window_rows(&state), 31);
+        assert_eq!(chat_window_rows(&state), 32);
     }
 
     /// The scroll stops at the lines above the window and comes back to the bottom.

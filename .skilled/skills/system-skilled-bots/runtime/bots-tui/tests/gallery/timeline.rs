@@ -17,7 +17,9 @@ use bots_tui::components::schedule_line::{schedule_line, unread_line};
 use bots_tui::components::timeline_event::{day_line, event_line};
 use bots_tui::ids::ItemId;
 use bots_tui::layout::chat::CARD_LINES;
-use bots_tui::model::{InboxItem, ItemEntry, ItemState, RunEntry, ScheduleEntry};
+use bots_tui::model::{
+    Grant, InboxItem, ItemEntry, ItemState, RunEntry, ScheduleEntry, StandingGrant,
+};
 use bots_tui::state::{local_day, Overlay, OverlayView, Phase, State, Unread};
 
 use crate::chat_support::now;
@@ -143,6 +145,31 @@ pub fn entries() -> Vec<Entry> {
                 )]
             },
         ),
+        // A live bypass stands at the right of the schedule, with its end in the reader's zone.
+        entry("schedule_line", "a live bypass", 1, |state, look, width| {
+            let mut state = state.clone();
+            state.chat_view.bot = Some(bots_tui::ids::BotId("hello".to_string()));
+            state.grants.rows = vec![StandingGrant {
+                grant_id: "hello.bypass".to_string(),
+                bot_id: "hello".to_string(),
+                kind: "bypass".to_string(),
+                granted_by: "ada".to_string(),
+                granted_at: "2026-11-25T21:12:04.000Z".to_string(),
+                expires_at: "2026-11-26T01:12:04.000Z".to_string(),
+            }];
+            let schedule = ScheduleEntry {
+                summary: Some("every day at 09:00".to_string()),
+                next_fire_at: Some("2026-11-26T09:00:00.000Z".to_string()),
+            };
+            vec![schedule_line(
+                &state,
+                look,
+                &schedule,
+                false,
+                Some("pause"),
+                width,
+            )]
+        }),
         entry("schedule_line", "runs unavailable", 1, |_, look, width| {
             vec![unread_line(look, Unread::Runs, None, width)]
         }),
@@ -185,6 +212,42 @@ pub fn entries() -> Vec<Entry> {
                     ..OverlayView::default()
                 };
                 (0..8)
+                    .map(|row| card_line(&state, look, "hello", &item, row, width))
+                    .collect()
+            },
+        ),
+        // A decision whose kind a bypass reaches offers the bypass row under the approve row.
+        entry(
+            "question_card",
+            "a bypass on offer",
+            10,
+            |state, look, width| {
+                let item = card(&[]);
+                let mut state = state.clone();
+                state.overlay = Some(Overlay {
+                    item_id: item.id.clone(),
+                    options: Vec::new(),
+                    item: InboxItem {
+                        id: item.id.clone(),
+                        bot_id: "hello".to_string(),
+                        question: item.question.clone(),
+                        grants: Some(Grant {
+                            kind: "write".to_string(),
+                            rung: "ask".to_string(),
+                        }),
+                        ..InboxItem::default()
+                    },
+                    phase: Phase::Idle,
+                    buffer: String::new(),
+                    caret: 0,
+                    rerun: None,
+                });
+                state.overlay_view = OverlayView {
+                    on_card: true,
+                    cursor: Some(2),
+                    ..OverlayView::default()
+                };
+                (0..10)
                     .map(|row| card_line(&state, look, "hello", &item, row, width))
                     .collect()
             },

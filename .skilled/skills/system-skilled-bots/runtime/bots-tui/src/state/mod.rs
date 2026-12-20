@@ -85,8 +85,8 @@ pub use health::{
 pub use help::{help_groups, help_key_rows, help_lines, Help};
 
 pub use identity::{
-    bot_alias, bot_name, bot_name_with_id, conversation_title, rebuild_aliases, shown_title,
-    trusted_aliases, RenamePrompt,
+    bot_alias, bot_name, bot_name_with_id, bypass_until, conversation_title, rebuild_aliases,
+    shown_title, trusted_aliases, RenamePrompt,
 };
 
 pub use messages::{
@@ -95,7 +95,8 @@ pub use messages::{
 };
 
 pub use overlay::{
-    grant_expiry, list_rows, row_label, ListRow, Overlay, OverlayView, Phase, Receipt, GRANT_HOURS,
+    bypass_expiry, confirming_bypass, grant_expiry, list_rows, row_label, ListRow, Overlay,
+    OverlayView, Phase, Receipt, BYPASS_HOURS, GRANT_HOURS,
 };
 
 pub use palette::{
@@ -227,6 +228,9 @@ pub struct State {
     /// The `grants list --json` payload: the standing grants the menu offers to revoke, read each
     /// time the menu opens and after a revoke lands.
     pub grants: Remote<Vec<StandingGrant>>,
+    /// When a refresh last issued the grants read, so the poll reads them at most every
+    /// `GRANTS_EVERY_MS` rather than on every pass.
+    pub grants_read_at: Option<EpochMs>,
     /// The zone that holds the keys, which alone draws its picked row on the band.
     pub zone: Zone,
     /// Whether a narrow terminal's page took the stacked panel's rows, leaving the panel the shown
@@ -366,6 +370,7 @@ impl Default for State {
             routines: Default::default(),
             board: Default::default(),
             grants: Default::default(),
+            grants_read_at: None,
             zone: Zone::Pane,
             page_expanded: false,
             panel_open: Vec::new(),

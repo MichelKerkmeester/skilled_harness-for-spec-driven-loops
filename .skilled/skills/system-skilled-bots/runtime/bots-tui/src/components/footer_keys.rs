@@ -216,7 +216,9 @@ fn bar(state: &State, width: usize) -> Bar {
             NextNeedsYou,
             OpenHelp,
         ],
-        Some(Context::Card) if facts.confirming => &[GrantConfirm, GrantBack, ToggleFocus],
+        Some(Context::Card) if facts.confirming => {
+            &[GrantConfirm, BypassLonger, GrantBack, ToggleFocus]
+        }
         Some(Context::Card) if facts.armed => &[SendArmed, Disarm, ToggleFocus],
         Some(Context::Card) if facts.typing => &[Arm, StopTyping, ToggleFocus],
         Some(Context::Card) => &[Arm, MoveUp, Pick(0), EnterText, ToggleFocus, Close],
@@ -422,13 +424,14 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &State, look: &Look, status: &
         look.role(|roles| roles.footer_mode_flat)
     };
     let primary = look.role(|roles| roles.footer_key_primary);
+    let plain = look.role(|roles| roles.footer_key_plain);
     let secondary = look.role(|roles| roles.footer_key_secondary);
     let mut spans = vec![Span::styled(format!(" {} ", bar.mode), chip)];
     for (index, hint) in bar.hints.iter().enumerate() {
         spans.push(Span::raw(if index == 0 { &BAR_GAP[1..] } else { BAR_GAP }));
         let split = hint.label.find(' ').unwrap_or(hint.label.len());
         let (key, words) = hint.label.split_at(split);
-        let key_style = if index == 0 { primary } else { secondary };
+        let key_style = if index == 0 { primary } else { plain };
         spans.push(Span::styled(key, key_style));
         spans.push(Span::styled(words, secondary));
     }

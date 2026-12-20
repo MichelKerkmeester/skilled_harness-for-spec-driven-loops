@@ -78,9 +78,9 @@ const STATES: [(&str, usize); 30] = [
     ("palette_panel", 5),
     ("panel", 4),
     ("pane_frame", 4),
-    ("question_card", 3),
+    ("question_card", 4),
     ("rule", 3),
-    ("schedule_line", 3),
+    ("schedule_line", 4),
     ("scroll_marker", 6),
     ("selection_mark", 1),
     ("sidebar", 4),
@@ -341,11 +341,12 @@ fn every_ink() -> [Line<Colour, Inks>; 22] {
 }
 
 /// Every role line of the sheet, destructured so a role the sheet gains fails to compile here.
-fn every_role() -> [Line<Role, Roles>; 59] {
+fn every_role() -> [Line<Role, Roles>; 61] {
     let Roles {
         app_title,
         flag_failed,
         flag_stale,
+        flag_bypass,
         pane_rule,
         pane_rule_focus,
         pane_title_focus,
@@ -356,6 +357,7 @@ fn every_role() -> [Line<Role, Roles>; 59] {
         footer_mode_review,
         footer_mode_flat,
         footer_key_primary,
+        footer_key_plain,
         footer_key_secondary,
         pane_title,
         divider,
@@ -413,10 +415,11 @@ fn every_role() -> [Line<Role, Roles>; 59] {
         panel_dash: _,
         working_verb,
     } = SHEET.roles;
-    let lines: [Line<Role, Roles>; 59] = [
+    let lines: [Line<Role, Roles>; 61] = [
         ("app_title", app_title, |roles| &mut roles.app_title),
         ("flag_failed", flag_failed, |roles| &mut roles.flag_failed),
         ("flag_stale", flag_stale, |roles| &mut roles.flag_stale),
+        ("flag_bypass", flag_bypass, |roles| &mut roles.flag_bypass),
         ("pane_rule", pane_rule, |roles| &mut roles.pane_rule),
         ("pane_rule_focus", pane_rule_focus, |roles| {
             &mut roles.pane_rule_focus
@@ -433,6 +436,9 @@ fn every_role() -> [Line<Role, Roles>; 59] {
         }),
         ("footer_key_primary", footer_key_primary, |roles| {
             &mut roles.footer_key_primary
+        }),
+        ("footer_key_plain", footer_key_plain, |roles| {
+            &mut roles.footer_key_plain
         }),
         ("footer_key_secondary", footer_key_secondary, |roles| {
             &mut roles.footer_key_secondary

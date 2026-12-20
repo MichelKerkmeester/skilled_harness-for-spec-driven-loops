@@ -508,7 +508,7 @@ fn turns_of_different_heights() -> Transcript {
 #[test]
 fn vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row() {
     let mut state = chat_state_at(100, 30, turns_of_different_heights());
-    // No ask waits, so the row above the composer's rule is the pane's own blank.
+    // No ask waits, so the transcript's last row stands right on the composer's rule.
     state.inbox.rows.clear();
     let drawn = draw_frame(&state, 100, 30);
     assert!(
@@ -516,14 +516,9 @@ fn vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row
         "the window holds the whole conversation, so its cut leaves no air: {drawn:#?}"
     );
     let rule = top_rule_row(&drawn);
-    // The pane keeps one blank row between the transcript's lines and the composer's rule.
+    // The composer's rule sets the input off from the transcript, so no blank row stands between.
     assert_eq!(
         pane_row(&state, &drawn, rule - 1).trim(),
-        "",
-        "the row above the composer's rule is not the pane's blank: {drawn:#?}"
-    );
-    assert_eq!(
-        pane_row(&state, &drawn, rule - 2).trim(),
         "Noted.",
         "the newest turn's text is not the transcript's last row: {drawn:#?}"
     );
@@ -542,7 +537,7 @@ fn vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row
         "the scrolled window draws no jump marker: {drawn:#?}"
     );
     assert!(
-        pane_row(&scrolled, &drawn, rule - 2).contains("Jump to bottom"),
+        pane_row(&scrolled, &drawn, rule - 1).contains("Jump to bottom"),
         "the jump marker is not the transcript's last row: {drawn:#?}"
     );
 }
@@ -2431,7 +2426,7 @@ fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
     let rows = bots_tui::layout::chat::chat_window_rows(&state);
     let width = bots_tui::layout::chat::chat_width(&state);
     let all = bots_tui::layout::chat::chat_lines(&state, width);
-    assert_eq!(rows, 19, "the window holds {rows} rows at 120x28");
+    assert_eq!(rows, 20, "the window holds {rows} rows at 120x28");
     assert_eq!(
         all.len(),
         63,

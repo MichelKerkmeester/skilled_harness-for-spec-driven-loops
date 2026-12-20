@@ -182,20 +182,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                 │  ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-  ? digest          9m   │
+  ? digest          9m   │ Today
      Which channel?      │
-❯ ? hello           2m   │
-     Ship the release?   │
-                         │
+❯ ? hello           2m   │ ? hello asks · Decision             Expires in 23h
+     Ship the release?   │   Ship the release?
+                         │   approve once · deny
  FAILED  1               │
   × nightly-report  4m   │
      error               │
                          │
- ▸ DONE  1               │ Today
+ ▸ DONE  1               │
                          │
-                         │ ? hello asks · Decision             Expires in 23h
-                         │   Ship the release?
-                         │   approve once · deny
+                         │
+                         │
+                         │
                          │
                          │ ────────────────────────────────────────────────────
                          │ WRITE  hello ❯ Enter to type
@@ -211,11 +211,11 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │
+  ? digest                     9m   │ Today
      Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
-                                    │
+❯ ? hello                      2m   │ ? hello asks · Decision                                          Expires in 23h
+     Ship the release?              │   Ship the release?
+                                    │   approve once · deny
  FAILED  1                          │
   × nightly-report             4m   │
      error                          │
@@ -236,11 +236,11 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │ Today
                                     │
-                                    │ ? hello asks · Decision                                          Expires in 23h
-                                    │   Ship the release?
-                                    │   approve once · deny
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ WRITE  hello ❯ Enter to type
@@ -258,20 +258,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                 │  ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-  ? digest          9m   │
+  ? digest          9m   │ Today
      Which channel?      │
-❯ ? hello           2m   │ Today
-     Ship the release?   │
-                         │ 21:02  You
- FAILED  1               │        what changed on main since yesterday?
-  × nightly-report  4m   │
-     error               │ 21:03  hello
-                         │        Three merges: the lint fix, the changelog
- ▸ DONE  1               │        and the CI cache bump.
+❯ ? hello           2m   │ 21:02  You
+     Ship the release?   │        what changed on main since yesterday?
                          │
-                         │ ? hello asks · Decision             Expires in 23h
+ FAILED  1               │ 21:03  hello
+  × nightly-report  4m   │        Three merges: the lint fix, the changelog
+     error               │        and the CI cache bump.
+                         │
+ ▸ DONE  1               │ ? hello asks · Decision             Expires in 23h
                          │   Ship the release?
                          │   approve once · deny
+                         │
+                         │
                          │
                          │ ────────────────────────────────────────────────────
                          │ WRITE  hello ❯ Enter to type
@@ -287,36 +287,36 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │
+  ? digest                     9m   │ Today
      Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
+❯ ? hello                      2m   │ 21:02  You
+     Ship the release?              │        what changed on main since yesterday?
                                     │
- FAILED  1                          │
-  × nightly-report             4m   │
+ FAILED  1                          │ 21:03  hello
+  × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │ Today
-                                    │
-                                    │ 21:02  You
-                                    │        what changed on main since yesterday?
-                                    │
-                                    │ 21:03  hello
-                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
-                                    │
                                     │ ? hello asks · Decision                                          Expires in 23h
-                                    │   Ship the release?
+ ▸ DONE  1                          │   Ship the release?
                                     │   approve once · deny
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ WRITE  hello ❯ Enter to type
@@ -334,20 +334,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                 │  ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-  ? digest          9m   │
+  ? digest          9m   │ Today
      Which channel?      │
-❯ ? hello           2m   │ Today
-     Ship the release?   │
-                         │ 21:02  You
- FAILED  1               │        what changed on main since yesterday?
-  × nightly-report  4m   │
-     error               │ 21:03  hello
-                         │        Three merges: the lint fix, the changelog
- ▸ DONE  1               │        and the CI cache bump.
+❯ ? hello           2m   │ 21:02  You
+     Ship the release?   │        what changed on main since yesterday?
                          │
-                         │ ? hello asks · Decision             Expires in 23h
+ FAILED  1               │ 21:03  hello
+  × nightly-report  4m   │        Three merges: the lint fix, the changelog
+     error               │        and the CI cache bump.
+                         │
+ ▸ DONE  1               │ ? hello asks · Decision             Expires in 23h
                          │   Ship the release?
                          │   approve once · deny
+                         │
+                         │
                          │
                          │ ────────────────────────────────────────────────────
                          │ WRITE  hello ❯ is the release ready?
@@ -363,36 +363,36 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │
+  ? digest                     9m   │ Today
      Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
+❯ ? hello                      2m   │ 21:02  You
+     Ship the release?              │        what changed on main since yesterday?
                                     │
- FAILED  1                          │
-  × nightly-report             4m   │
+ FAILED  1                          │ 21:03  hello
+  × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │ Today
-                                    │
-                                    │ 21:02  You
-                                    │        what changed on main since yesterday?
-                                    │
-                                    │ 21:03  hello
-                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
-                                    │
                                     │ ? hello asks · Decision                                          Expires in 23h
-                                    │   Ship the release?
+ ▸ DONE  1                          │   Ship the release?
                                     │   approve once · deny
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ WRITE  hello ❯ is the release ready?
@@ -401,6 +401,82 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```
 
 ### Chat, sending
+
+**80x24**
+
+```text
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                 │  ? hello ×
+─────────────────────────┼──────────────────────────────────────────────────────
+ NEEDS YOU  2            │   ↑ 4 lines above · PgUp
+  ? digest          9m   │
+     Which channel?      │        what changed on main since yesterday?
+❯ ? hello           2m   │
+     Ship the release?   │ 21:03  hello
+                         │        Three merges: the lint fix, the changelog
+ FAILED  1               │        and the CI cache bump.
+  × nightly-report  4m   │
+     error               │ 21:12  You
+                         │        is the release ready?
+ ▸ DONE  1               │
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
+                         │
+                         │ ⠦ hello · working… 3s · Esc to stop
+                         │ ────────────────────────────────────────────────────
+                         │ WRITE  hello ❯
+────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter Queue    Ctrl+J New line    Esc Stop    Tab Bots
+```
+
+**120x40**
+
+```text
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                            │  ? hello ×
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                       │
+  ? digest                     9m   │ Today
+     Which channel?                 │
+❯ ? hello                      2m   │ 21:02  You
+     Ship the release?              │        what changed on main since yesterday?
+                                    │
+ FAILED  1                          │ 21:03  hello
+  × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
+     error                          │
+                                    │ 21:12  You
+ ▸ DONE  1                          │        is the release ready?
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ ⠦ hello · working… 3s · Esc to stop
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │ WRITE  hello ❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter Queue    Ctrl+J New line    Esc Stop    Tab Bots    Alt+N Next question
+```
+
+### Chat, reply arrived
 
 **80x24**
 
@@ -419,16 +495,16 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   × nightly-report  4m   │ 21:12  You
      error               │        is the release ready?
                          │
- ▸ DONE  1               │ ? hello asks · Decision             Expires in 23h
+ ▸ DONE  1               │ 21:14  hello
+                         │        Yes. CI is green and the changelog is merged.
+                         │
+                         │ ? hello asks · Decision             Expires in 23h
                          │   Ship the release?
                          │   approve once · deny
-                         │
-                         │ ⠦ hello · working… 3s · Esc to stop
-                         │
                          │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯
+                         │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- WRITE    Enter Queue    Ctrl+J New line    Esc Stop    Tab Bots
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
 **120x40**
@@ -439,44 +515,120 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │
+  ? digest                     9m   │ Today
      Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
+❯ ? hello                      2m   │ 21:02  You
+     Ship the release?              │        what changed on main since yesterday?
                                     │
- FAILED  1                          │
-  × nightly-report             4m   │
+ FAILED  1                          │ 21:03  hello
+  × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │ Today
-                                    │
-                                    │ 21:02  You
-                                    │        what changed on main since yesterday?
-                                    │
-                                    │ 21:03  hello
-                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
-                                    │
                                     │ 21:12  You
-                                    │        is the release ready?
+ ▸ DONE  1                          │        is the release ready?
+                                    │
+                                    │ 21:14  hello
+                                    │        Yes. CI is green and the changelog is merged.
                                     │
                                     │ ? hello asks · Decision                                          Expires in 23h
                                     │   Ship the release?
                                     │   approve once · deny
                                     │
-                                    │ ⠦ hello · working… 3s · Esc to stop
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯
+                                    │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- WRITE    Enter Queue    Ctrl+J New line    Esc Stop    Tab Bots    Alt+N Next question
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
 
-### Chat, reply arrived
+### Chat, parked with its item id
+
+**80x24**
+
+```text
+ BOTS    Alt+N Next question   2 need you                    Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                 │  ? hello ×
+─────────────────────────┼──────────────────────────────────────────────────────
+ NEEDS YOU  2            │
+  ? digest          9m   │ Today
+     Which channel?      │
+❯ ? hello           2m   │ 21:02  You
+     Ship the release?   │        what changed on main since yesterday?
+                         │
+ FAILED  1               │ 21:03  hello
+  × nightly-report  4m   │        Three merges: the lint fix, the changelog
+     error               │        and the CI cache bump.
+                         │
+ ▸ DONE  1               │ 21:12  You
+                         │        is the release ready?
+                         │
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
+                         │ ────────────────────────────────────────────────────
+                         │ WRITE  hello ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
+```
+
+**120x40**
+
+```text
+ BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                            │  ? hello ×
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                       │
+  ? digest                     9m   │ Today
+     Which channel?                 │
+❯ ? hello                      2m   │ 21:02  You
+     Ship the release?              │        what changed on main since yesterday?
+                                    │
+ FAILED  1                          │ 21:03  hello
+  × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
+     error                          │
+                                    │ 21:12  You
+ ▸ DONE  1                          │        is the release ready?
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │ WRITE  hello ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
+```
+
+### Chat, failed with its reason
 
 **80x24**
 
@@ -494,164 +646,12 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  FAILED  1               │ 21:12  You
   × nightly-report  4m   │        is the release ready?
      error               │
-                         │ 21:14  hello
- ▸ DONE  1               │        Yes. CI is green and the changelog is merged.
+                         │ 21:12  hello
+ ▸ DONE  1               │      × failed: executor exited 1
                          │
                          │ ? hello asks · Decision             Expires in 23h
                          │   Ship the release?
                          │   approve once · deny
-                         │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
-────────────────────────────────────────────────────────────────────────────────
- WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
-```
-
-**120x40**
-
-```text
- BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  4                            │  ? hello ×
-────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
- NEEDS YOU  2                       │
-  ? digest                     9m   │
-     Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
-                                    │
- FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │
-                                    │ Today
-                                    │
-                                    │ 21:02  You
-                                    │        what changed on main since yesterday?
-                                    │
-                                    │ 21:03  hello
-                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
-                                    │
-                                    │ 21:12  You
-                                    │        is the release ready?
-                                    │
-                                    │ 21:14  hello
-                                    │        Yes. CI is green and the changelog is merged.
-                                    │
-                                    │ ? hello asks · Decision                                          Expires in 23h
-                                    │   Ship the release?
-                                    │   approve once · deny
-                                    │
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯ Enter to type
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
-```
-
-### Chat, parked with its item id
-
-**80x24**
-
-```text
- BOTS    Alt+N Next question   2 need you                    Updated 0s ago
-────────────────────────────────────────────────────────────────────────────────
- BOTS  4                 │  ? hello ×
-─────────────────────────┼──────────────────────────────────────────────────────
- NEEDS YOU  2            │ Today                                PgUp  1 earlier
-  ? digest          9m   │
-     Which channel?      │ 21:02  You
-❯ ? hello           2m   │        what changed on main since yesterday?
-     Ship the release?   │
-                         │ 21:03  hello
- FAILED  1               │        Three merges: the lint fix, the changelog
-  × nightly-report  4m   │        and the CI cache bump.
-     error               │
-                         │ 21:12  You
- ▸ DONE  1               │        is the release ready?
-                         │
-                         │ ? hello asks · Decision             Expires in 23h
-                         │   Ship the release?
-                         │   approve once · deny
-                         │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
-────────────────────────────────────────────────────────────────────────────────
- WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
-```
-
-**120x40**
-
-```text
- BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  4                            │  ? hello ×
-────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
- NEEDS YOU  2                       │
-  ? digest                     9m   │
-     Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
-                                    │
- FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │ Today
-                                    │
-                                    │ 21:02  You
-                                    │        what changed on main since yesterday?
-                                    │
-                                    │ 21:03  hello
-                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
-                                    │
-                                    │ 21:12  You
-                                    │        is the release ready?
-                                    │
-                                    │ ? hello asks · Decision                                          Expires in 23h
-                                    │   Ship the release?
-                                    │   approve once · deny
-                                    │
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯ Enter to type
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
-```
-
-### Chat, failed with its reason
-
-**80x24**
-
-```text
- BOTS    Alt+N Next question   2 need you                    Updated 0s ago
-────────────────────────────────────────────────────────────────────────────────
- BOTS  4                 │  ? hello ×
-─────────────────────────┼──────────────────────────────────────────────────────
- NEEDS YOU  2            │   ↑ 7 lines above · PgUp · what changed on main sin…
-  ? digest          9m   │
-     Which channel?      │        Three merges: the lint fix, the changelog
-❯ ? hello           2m   │        and the CI cache bump.
-     Ship the release?   │
-                         │ 21:12  You
- FAILED  1               │        is the release ready?
-  × nightly-report  4m   │
-     error               │ 21:12  hello
-                         │      × failed: executor exited 1
- ▸ DONE  1               │
-                         │ ? hello asks · Decision             Expires in 23h
-                         │   Ship the release?
-                         │   approve once · deny
-                         │
                          │ × bots: chat --message exited 1: exec… · Enter type
                          │ ────────────────────────────────────────────────────
                          │ WRITE  hello ❯ Enter to type
@@ -667,28 +667,16 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │
+  ? digest                     9m   │ Today
      Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
+❯ ? hello                      2m   │ 21:02  You
+     Ship the release?              │        what changed on main since yesterday?
                                     │
- FAILED  1                          │
-  × nightly-report             4m   │
+ FAILED  1                          │ 21:03  hello
+  × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │ Today
-                                    │
-                                    │ 21:02  You
-                                    │        what changed on main since yesterday?
-                                    │
-                                    │ 21:03  hello
-                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
-                                    │
                                     │ 21:12  You
-                                    │        is the release ready?
+ ▸ DONE  1                          │        is the release ready?
                                     │
                                     │ 21:12  hello
                                     │      × failed: executor exited 1
@@ -696,6 +684,18 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │ ? hello asks · Decision                                          Expires in 23h
                                     │   Ship the release?
                                     │   approve once · deny
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ × bots: chat --message exited 1: executor exited 1 · Enter type
                                     │ ─────────────────────────────────────────────────────────────────────────────────
@@ -713,22 +713,22 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
- NEEDS YOU  2            │   ↑ 7 lines above · PgUp · what changed on main sin…
+ NEEDS YOU  2            │   ↑ 6 lines above · PgUp · what changed on main sin…
   ? digest          9m   │
-     Which channel?      │        Three merges: the lint fix, the changelog
-❯ ? hello           2m   │        and the CI cache bump.
-     Ship the release?   │
-                         │ 21:12  You
- FAILED  1               │        where is the release token kept?
-  × nightly-report  4m   │
-     error               │ 21:13  hello
-                         │        It is [redacted: release-token], kept in the
- ▸ DONE  1               │        vault.
+     Which channel?      │ 21:03  hello
+❯ ? hello           2m   │        Three merges: the lint fix, the changelog
+     Ship the release?   │        and the CI cache bump.
+                         │
+ FAILED  1               │ 21:12  You
+  × nightly-report  4m   │        where is the release token kept?
+     error               │
+                         │ 21:13  hello
+ ▸ DONE  1               │        It is [redacted: release-token], kept in the
+                         │        vault.
                          │
                          │ ? hello asks · Decision             Expires in 23h
                          │   Ship the release?
                          │   approve once · deny
-                         │
                          │ ────────────────────────────────────────────────────
                          │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -743,29 +743,16 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │
+  ? digest                     9m   │ Today
      Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
+❯ ? hello                      2m   │ 21:02  You
+     Ship the release?              │        what changed on main since yesterday?
                                     │
- FAILED  1                          │
-  × nightly-report             4m   │
+ FAILED  1                          │ 21:03  hello
+  × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │
-                                    │ Today
-                                    │
-                                    │ 21:02  You
-                                    │        what changed on main since yesterday?
-                                    │
-                                    │ 21:03  hello
-                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
-                                    │
                                     │ 21:12  You
-                                    │        where is the release token kept?
+ ▸ DONE  1                          │        where is the release token kept?
                                     │
                                     │ 21:13  hello
                                     │        It is [redacted: release-token], kept in the vault.
@@ -773,6 +760,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │ ? hello asks · Decision                                          Expires in 23h
                                     │   Ship the release?
                                     │   approve once · deny
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ WRITE  hello ❯ Enter to type
@@ -789,22 +789,22 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
- NEEDS YOU  2            │ Today                                PgUp  1 earlier
-  ? digest          9m   │
-     Which channel?      │ 21:02  You
-❯ ? hello           2m   │        what changed on main since yesterday?
-     Ship the release?   │
-                         │ 21:03  hello
- FAILED  1               │        Three merges: the lint fix, the changelog
-  × nightly-report  4m   │        and the CI cache bump.
-     error               │
-                         │ 21:12  You
- ▸ DONE  1               │        is the release ready?
+ NEEDS YOU  2            │
+  ? digest          9m   │ Today
+     Which channel?      │
+❯ ? hello           2m   │ 21:02  You
+     Ship the release?   │        what changed on main since yesterday?
+                         │
+ FAILED  1               │ 21:03  hello
+  × nightly-report  4m   │        Three merges: the lint fix, the changelog
+     error               │        and the CI cache bump.
+                         │
+ ▸ DONE  1               │ 21:12  You
+                         │        is the release ready?
                          │
                          │ ? hello asks · Decision             Expires in 23h
                          │   Ship the release?
                          │   approve once · deny
-                         │
                          │ ────────────────────────────────────────────────────
                          │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -819,36 +819,36 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │
+  ? digest                     9m   │ Today
      Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
+❯ ? hello                      2m   │ 21:02  You
+     Ship the release?              │        what changed on main since yesterday?
                                     │
- FAILED  1                          │
-  × nightly-report             4m   │
+ FAILED  1                          │ 21:03  hello
+  × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │ Today
-                                    │
-                                    │ 21:02  You
-                                    │        what changed on main since yesterday?
-                                    │
-                                    │ 21:03  hello
-                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
-                                    │
                                     │ 21:12  You
-                                    │        is the release ready?
+ ▸ DONE  1                          │        is the release ready?
                                     │
                                     │ ? hello asks · Decision                                          Expires in 23h
                                     │   Ship the release?
                                     │   approve once · deny
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ WRITE  hello ❯ Enter to type
@@ -865,21 +865,21 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
- NEEDS YOU  2            │ Today                                PgUp  1 earlier
-  ? digest          9m   │
-     Which channel?      │ 21:02  You
-❯ ? hello           2m   │        what changed on main since yesterday?
-     Ship the release?   │
-                         │ 21:03  hello
- FAILED  1               │        Three merges: the lint fix, the changelog
-  × nightly-report  4m   │        and the CI cache bump.
-     error               │
-                         │ ? hello asks · Decision             Expires in 23h
- ▸ DONE  1               │   Ship the release?
+ NEEDS YOU  2            │
+  ? digest          9m   │ Today
+     Which channel?      │
+❯ ? hello           2m   │ 21:02  You
+     Ship the release?   │        what changed on main since yesterday?
+                         │
+ FAILED  1               │ 21:03  hello
+  × nightly-report  4m   │        Three merges: the lint fix, the changelog
+     error               │        and the CI cache bump.
+                         │
+ ▸ DONE  1               │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
                          │   approve once · deny
                          │
                          │   Messages from the last successful read stay on sc…
-                         │
                          │ × bots: chat --transcript --json exited … · r retry
                          │ ────────────────────────────────────────────────────
                          │ WRITE  hello ❯ Enter to type
@@ -895,35 +895,35 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │
+  ? digest                     9m   │ Today
      Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
+❯ ? hello                      2m   │ 21:02  You
+     Ship the release?              │        what changed on main since yesterday?
                                     │
- FAILED  1                          │
-  × nightly-report             4m   │
+ FAILED  1                          │ 21:03  hello
+  × nightly-report             4m   │        Three merges: the lint fix, the changelog and the CI cache bump.
      error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │ Today
-                                    │
-                                    │ 21:02  You
-                                    │        what changed on main since yesterday?
-                                    │
-                                    │ 21:03  hello
-                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
-                                    │
                                     │ ? hello asks · Decision                                          Expires in 23h
-                                    │   Ship the release?
+ ▸ DONE  1                          │   Ship the release?
                                     │   approve once · deny
                                     │
                                     │   Messages from the last successful read stay on screen.
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ × bots: chat --transcript --json exited 1: conversation file unreadab… · r retry
                                     │ ─────────────────────────────────────────────────────────────────────────────────

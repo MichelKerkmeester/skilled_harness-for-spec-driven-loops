@@ -275,8 +275,7 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     assert_eq!(state.zone, Zone::Panel);
     let rows = panel_rows(&cells(&state, &colour));
     assert!(
-        rows.iter()
-            .any(|row| row.trim_start().starts_with("\u{25be} DONE")),
+        rows.iter().any(|row| row.trim_start().starts_with("DONE")),
         "{rows:#?}"
     );
 

@@ -518,7 +518,13 @@ pub fn panel_name_line(
     picked: bool,
     width: usize,
 ) -> Line<'static> {
-    let age = panel_age(state, row, group);
+    // A live bypass takes the age's place, because a bot that acts unasked matters more than when
+    // it last moved.
+    let bypass = crate::state::bypass_until(state, &row.bot_id).is_some();
+    let age = match bypass {
+        true => Some("BYPASS".to_string()),
+        false => panel_age(state, row, group),
+    };
     let (glyph, ink) = group_mark(look, group);
     let name = printable(&bot_name(state, &row.bot_id));
     let name_style = match picked {
@@ -546,10 +552,17 @@ pub fn panel_name_line(
     let age_start = width.saturating_sub(2 + age.len());
     let mut line = clip_spans(spans, age_start.saturating_sub(1), ellipsis);
     let gap = age_start.saturating_sub(line.width());
-    line.spans.push(Span::styled(
-        format!("{}{age}", " ".repeat(gap)),
-        look.role(|roles| roles.row_meta),
-    ));
+    let meta = look.role(|roles| roles.row_meta);
+    match bypass {
+        true => {
+            line.spans.push(Span::styled(" ".repeat(gap), meta));
+            line.spans
+                .push(Span::styled(age, look.role(|roles| roles.flag_bypass)));
+        }
+        false => line
+            .spans
+            .push(Span::styled(format!("{}{age}", " ".repeat(gap)), meta)),
+    }
     line
 }
 

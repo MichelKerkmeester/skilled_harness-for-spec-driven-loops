@@ -302,7 +302,19 @@ fn every_bound_label_is_drawn() {
                     } else {
                         Vec::new()
                     },
-                    item: InboxItem::default(),
+                    // The bypass row's length keys bind only while its confirm line is open, on a
+                    // decision whose kind a bypass reaches.
+                    item: if row.when.contains(&When::Bypassing) {
+                        InboxItem {
+                            grants: Some(bots_tui::model::Grant {
+                                kind: "write".to_string(),
+                                rung: "kind".to_string(),
+                            }),
+                            ..InboxItem::default()
+                        }
+                    } else {
+                        InboxItem::default()
+                    },
                     phase: if row.when.contains(&When::Typing) {
                         Phase::Typing
                     } else {
@@ -315,6 +327,9 @@ fn every_bound_label_is_drawn() {
                 // The prompt's confirm line is a mode of its own, drawn while its flag is set.
                 if row.when.contains(&When::Confirming) {
                     state.overlay_view.confirm = true;
+                }
+                if row.when.contains(&When::Bypassing) {
+                    state.overlay_view.cursor = Some(2);
                 }
                 // The card's rows bind while the prompt answers on the card, armed or not.
                 if row.context == Context::Card || row.when.contains(&When::OnCard) {
@@ -640,9 +655,7 @@ fn chat_footer_draws_the_three_lines() {
     }
 }
 
-/// The status bar opens on its mode chip and leads with the mode's first key in bold primary
-/// ink, while every other key and every label stays in the one secondary ink, so the eye meets
-/// the key that acts first and no label reads heavier than its neighbour.
+/// Text ink makes every shortcut stand out from its label. Only the first key leads in bold.
 #[test]
 fn vr_05_footer_leads_with_its_chip_and_bold_first_key() {
     let mut state = State { ..shell(80, 24) };
@@ -657,10 +670,13 @@ fn vr_05_footer_leads_with_its_chip_and_bold_first_key() {
         look.role(|roles| roles.footer_mode_flat)
     };
     let primary = look.role(|roles| roles.footer_key_primary);
+    let plain = look.role(|roles| roles.footer_key_plain);
     let secondary = look.role(|roles| roles.footer_key_secondary);
     // The primary ink is the page's own text and the secondary ink its one quiet grey.
     let colors = Theme::new(&Options::default()).colors();
     assert_eq!(primary.fg, Some(colors.text), "the first key's ink");
+    assert_eq!(plain.fg, Some(colors.text), "the other keys' ink");
+    assert!(!plain.add_modifier.contains(Modifier::BOLD), "{plain:?}");
     assert_eq!(secondary.fg, Some(colors.dim), "the label ink");
     assert!(primary.add_modifier.contains(Modifier::BOLD), "{primary:?}");
     assert!(
@@ -716,6 +732,7 @@ fn vr_05_footer_leads_with_its_chip_and_bold_first_key() {
         for x in at..at + u16::try_from(label.len()).expect("a width") {
             let (want, part) = match (index == 0, x < at + split) {
                 (true, true) => (primary, "first key"),
+                (false, true) => (plain, "later key"),
                 _ => (secondary, "label"),
             };
             check(x, want, &format!("{label} {part}"));
@@ -2258,10 +2275,18 @@ fn tx_14_r_refresh_from_the_menu_runs_as_the_key_does() {
     press(&mut by_menu, Key::Ctrl('p'));
     type_filter(&mut by_menu, "refresh");
     let menu_effects = press(&mut by_menu, Key::Enter);
-    assert_eq!(menu_effects, key_effects);
-    // Opening the menu reads the grants it offers to revoke, which the key never opens, so that
-    // read's bookkeeping is the one difference left.
+    // Opening the menu reads the grants it offers to revoke, which the key never opens, so the
+    // refresh behind the menu finds that read in flight and leaves out its own. That read and its
+    // bookkeeping are the one difference left.
+    let without_grants = |effects: Vec<bots_tui::state::Effect>| -> Vec<bots_tui::state::Effect> {
+        effects
+            .into_iter()
+            .filter(|effect| !matches!(effect, bots_tui::state::Effect::FetchGrants { .. }))
+            .collect()
+    };
+    assert_eq!(without_grants(menu_effects), without_grants(key_effects));
     by_menu.grants = by_key.grants.clone();
+    by_menu.grants_read_at = by_key.grants_read_at;
     assert_eq!(by_menu, by_key);
 }
 

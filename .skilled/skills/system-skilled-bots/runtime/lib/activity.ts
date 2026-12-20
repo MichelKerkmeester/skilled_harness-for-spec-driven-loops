@@ -41,8 +41,13 @@ export type ActivityGroupId = (typeof ACTIVITY_GROUPS)[number]['id'];
 // 2. TYPES
 // ───────────────────────────────────────────────────────────────────
 
-/** One row of one group. Every row carries the same fields whatever its group. */
+/**
+ * One row of one group. Every row carries the same fields whatever its group, and only a recorded
+ * run fills the trigger and duration, because only its record knows what started it and when it ended.
+ */
 export interface ActivityRow {
+  trigger?: string | null;
+  durationMs?: number | null;
   botId: string;
   identity: string;
   state: ActivityGroupId;
@@ -289,7 +294,13 @@ export function buildActivity(sources: ActivitySources): ActivityPayload {
     actorByRun.set(runKey(run.identityKey, run.runId), actor);
     const state = runGroup(summary);
     if (state === null) continue;
-    rows.push({ botId: run.botId, identity: run.identity, state, at: summary.dispatchedAt, actor, runId: summary.runId, schedule: null, ...runWhy(summary, state), progress: null });
+    const elapsed = Date.parse(summary.endedAt ?? '') - Date.parse(summary.dispatchedAt);
+    rows.push({
+      botId: run.botId, identity: run.identity, state, at: summary.dispatchedAt, actor, runId: summary.runId,
+      trigger: typeof summary.source === 'string' ? summary.source : null,
+      durationMs: elapsed >= 0 ? elapsed : null,
+      schedule: null, ...runWhy(summary, state), progress: null,
+    });
   }
 
   for (const item of sources.snapshot.items) {

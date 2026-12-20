@@ -68,8 +68,9 @@ impl Program {
         argv.push("answer".to_string());
         argv.push("--scope".to_string());
         argv.push(scope_word(scope).to_string());
-        // A standing grant always names its length, because the runtime refuses one that does not.
-        if let Scope::Always(hours) = scope {
+        // A standing grant and a bypass always name their length, because the runtime refuses one
+        // that does not.
+        if let Scope::Always(hours) | Scope::Bypass(hours) = scope {
             argv.push("--expires".to_string());
             argv.push(hours.to_string());
         }
@@ -268,6 +269,7 @@ fn scope_word(scope: Scope) -> &'static str {
         Scope::Once => "once",
         Scope::Deny => "deny",
         Scope::Always(_) => "always",
+        Scope::Bypass(_) => "bypass",
     }
 }
 

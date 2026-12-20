@@ -110,7 +110,48 @@ if (dir === '') {
 
 const key = mapKey(verb, argv);
 const map = readMap(dir);
-const value = Object.prototype.hasOwnProperty.call(map, key) ? map[key] : 'ok';
+const lastArg = argv.length > 0 ? argv[argv.length - 1] : '';
+let value = Object.prototype.hasOwnProperty.call(map, key) ? map[key] : 'ok';
+
+// The fixtures were written on one evening, 25 Nov at 21:14 UTC. Every pictured payload moves its
+// times by the distance from that evening to now, so ages read in minutes and hours and the
+// timeline reads Today on whatever day the pictures are taken, as the approved mockups do.
+const FIXTURE_NOW = Date.parse('2026-11-25T21:14:00.000Z');
+const SHIFT = Date.now() - FIXTURE_NOW;
+const FRESH_DEADLINE = new Date(Date.now() + (40 * 60 + 30) * 1000).toISOString();
+
+function shiftTimes(body) {
+  return body.replace(/(\\\\?")(2026-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z)\\\\?"/g, (whole, quote, stamp) => {
+    const moved = Date.parse(stamp) + SHIFT;
+    return Number.isNaN(moved) ? whole : quote + new Date(moved).toISOString() + quote;
+  });
+}
+
+// A question the fixture parks in 2099 so it never expires reads as one due within the hour,
+// the same 40 minutes and 30 seconds the fresh-file form gives.
+function freshFarExpiry(body) {
+  return body.replace(/(\\\\?")expiresAt\\\\?": *\\\\?"2099-[^"\\\\]*\\\\?"/g, (whole, quote) => {
+    return quote + 'expiresAt' + quote + ': ' + quote + FRESH_DEADLINE + quote;
+  });
+}
+
+// The fake CLI's placeholder reasons are words a real run never ends on. The pictures show the
+// reasons the runner does write: a run that ran out of time and one that finished.
+const REAL_REASON = { error: 'timeout', disabled: 'converged' };
+
+function realReasons(body) {
+  return body.replace(/(\\\\?")(exitReason|reason)\\\\?": *\\\\?"(error|disabled)\\\\?"/g, (whole, quote, field, word) => {
+    return quote + field + quote + ': ' + quote + REAL_REASON[word] + quote;
+  });
+}
+
+// A bot the shot names no timeline for draws the world's own timeline for it when one exists,
+// so its last run has a summary to preview instead of a bare exit code.
+// A run read works the same way by run id, because the fake CLI answers every run with one record.
+if ((verb === 'show' || verb === 'runs') && value === 'ok') {
+  const name = 'world-' + verb + '-' + lastArg + '.json';
+  if (fs.existsSync(path.join(HARNESS, 'payloads', name))) value = 'file:' + name;
+}
 
 // A payload by file name, from the harness first and the crate's fixtures next. The fresh-file
 // form moves every expiry in it to 40 minutes and 30 seconds after the read, so a picture taken on
@@ -125,12 +166,11 @@ if (fresh || value.indexOf('file:') === 0) {
     process.stderr.write('shim: no payload named ' + name + '\n');
     process.exit(1);
   }
-  let body = fs.readFileSync(chosen, 'utf8');
+  let body = shiftTimes(fs.readFileSync(chosen, 'utf8'));
   if (fresh) {
-    const deadline = new Date(Date.now() + (40 * 60 + 30) * 1000).toISOString();
-    body = body.replace(/"expiresAt": *"[^"]*"/g, '"expiresAt": "' + deadline + '"');
+    body = body.replace(/"expiresAt": *"[^"]*"/g, '"expiresAt": "' + FRESH_DEADLINE + '"');
   }
-  process.stdout.write(body);
+  process.stdout.write(freshFarExpiry(body));
   process.exit(0);
 }
 
@@ -151,11 +191,21 @@ if (value === 'hang') {
       }
     }
   }
-  const result = spawnSync(
-    'bash',
-    [path.join(CRATE, 'tests', 'fixtures', 'bots'), '--fixture-log', path.join(dir, 'log'), '--fixture-scenario', scenario].concat(argv),
-    { stdio: 'inherit' }
-  );
+  const fakeArgs = [path.join(CRATE, 'tests', 'fixtures', 'bots'), '--fixture-log', path.join(dir, 'log'), '--fixture-scenario', scenario].concat(argv);
+  // Only the JSON reads are rewritten. A send, a run or an answer streams its lines as it goes,
+  // so those keep the fake CLI's own output untouched and the pictures keep their timing.
+  const READS = ['status', 'activity', 'inbox', 'routines', 'list', 'show', 'board', 'grants', 'runs'];
+  const isRead = READS.indexOf(verb) !== -1 || (verb === 'chat' && argv.indexOf('--message') === -1);
+  if (!isRead) {
+    const result = spawnSync('bash', fakeArgs, { stdio: 'inherit' });
+    process.exit(result.status === null ? 1 : result.status);
+  }
+  const result = spawnSync('bash', fakeArgs, {
+    stdio: ['inherit', 'pipe', 'inherit'],
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  process.stdout.write(freshFarExpiry(realReasons(shiftTimes(result.stdout || ''))));
   process.exit(result.status === null ? 1 : result.status);
 }
 SHIM
@@ -302,7 +352,9 @@ run_shot() {
       ;;
   esac
 
-  if ! tmux -L "$SOCK" -f /dev/null new-session -d -s shot -x "$cols" -y "$rows" "$cmd"; then
+  # The at-sign file list reads the screen's working folder, so every shot starts in the
+  # harness folder and the list shows the same payload files wherever the capture is launched.
+  if ! tmux -L "$SOCK" -f /dev/null new-session -d -s shot -c "$H" -x "$cols" -y "$rows" "$cmd"; then
     fatal "shot $nn: tmux could not start the session"
   fi
   if [ -n "$ground" ]; then

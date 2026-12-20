@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/016-astra-mockup-fidelity",
+  "spec_folder": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/016-astra-mockup-fidelity",
+  "parent_id": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "astra mockup fidelity",
+      "mockup visual fidelity",
+      "card surface decision card",
+      "mockup side by side captures",
+      "astra mockup fidelity plan",
+      "astra mockup fidelity tasks",
+      "astra mockup fidelity acceptance criteria",
+      "astra mockup fidelity goal",
+      "astra mockup fidelity implementation summary"
+    ],
+    "key_topics": [
+      "astra",
+      "mockup",
+      "fidelity",
+      "visual",
+      "card",
+      "surface",
+      "decision",
+      "side",
+      "captures",
+      "plan",
+      "tasks",
+      "acceptance"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/group_heading.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/schedule_line.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/timeline_event.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden.rs",
+      "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/crate-gate.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "question_card.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs",
+        "source": "derived"
+      },
+      {
+        "name": "health.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs",
+        "source": "derived"
+      },
+      {
+        "name": "group_heading.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/group_heading.rs",
+        "source": "derived"
+      },
+      {
+        "name": "footer_keys.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs",
+        "source": "derived"
+      },
+      {
+        "name": "schedule_line.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/schedule_line.rs",
+        "source": "derived"
+      },
+      {
+        "name": "bot_page.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs",
+        "source": "derived"
+      },
+      {
+        "name": "timeline_event.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/timeline_event.rs",
+        "source": "derived"
+      },
+      {
+        "name": "golden.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden.rs",
+        "source": "derived"
+      },
+      {
+        "name": "crate-gate.sh",
+        "kind": "script",
+        "path": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/crate-gate.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Claude Code",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Each",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The 013 build checked the mockups only as 100-column text frames, so colours, surfaces, band extents and widths were never compared with the approved pictures",
+    "created_at": "2026-12-20T07:31:07Z",
+    "last_save_at": "2026-12-20T12:14:36.191Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4c52b8adf34025d14feaac771232f2b42bf8c0e26ae953aaa8b10cb2e43ea45f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "da8b051437a71daf74da97423507ce5289501449ba0031322121c2a029942441",
+      "plan.md": "48fcad311d1bcc8de813d4cc525d6698981a9b21ea746520b08c48f4172411c1",
+      "tasks.md": "6b1ffd84743da3778dba54cde0a913ccca208ebfbfddb4b50a0be2992d5628c0",
+      "implementation-summary.md": "2cc91deef44550cb93e33cfbf477dbe6954e97107569543bf7deb2383f04b7bb"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

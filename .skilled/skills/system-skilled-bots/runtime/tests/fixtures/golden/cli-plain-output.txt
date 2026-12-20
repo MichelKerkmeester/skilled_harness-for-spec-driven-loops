@@ -9,7 +9,7 @@ verbs:
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
-  answer <item-id> <text> [--scope once|deny|always]
+  answer <item-id> <text> [--scope once|deny|always|bypass]
                                        answer a question a bot is waiting on
   schedule install|uninstall|preview <bot>
                                        a cron bot's schedule, or a drain, listener or intake job
@@ -34,7 +34,7 @@ verbs:
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
-  answer <item-id> <text> [--scope once|deny|always]
+  answer <item-id> <text> [--scope once|deny|always|bypass]
                                        answer a question a bot is waiting on
   schedule install|uninstall|preview <bot>
                                        a cron bot's schedule, or a drain, listener or intake job
@@ -135,7 +135,7 @@ verbs:
   bridge run [--once]
                  long-poll the shared state service, claim one ready run at a time, run
                  it with this machine's executors and report its record back
-  answer <item-id> <text> [--as <name>] [--scope once|deny|always] [--expires <hours>] [--target <type>:<value>] [--json]
+  answer <item-id> <text> [--as <name>] [--scope once|deny|always|bypass] [--expires <hours>] [--target <type>:<value>] [--json]
                  answer a needs-you item and queue the run that continues it, or
                  confirm or reject a memory or skill proposal, or dismiss a failure
                  notice; --as records who answered
@@ -145,10 +145,15 @@ verbs:
                  act on that kind of action without asking for --expires hours,
                  1 to 24, which it needs; --target narrows that grant to one
                  recipient:<email or @handle>, channel:#<name> or domain:<host>;
+                 --scope bypass approves the item once and lets its bot act
+                 without asking for --expires hours on every option-free
+                 question except send, merge, deploy and credentials, from the
+                 terminal only;
                  conversation is refused grant-scope-unsupported;
                  --json prints what the answer recorded as one document
   grants list [--history] [--json]
-                 list each live standing grant with its bot, kind, expiry and target;
+                 list each live standing grant with its bot, kind, expiry and target,
+                 a bypass under the kind bypass;
                  --history prints every grant issue, replace and revoke instead
   grants revoke <grant-id>
                  end one standing grant now, so its bot asks again; both grant
@@ -361,7 +366,7 @@ verbs:
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
-  answer <item-id> <text> [--scope once|deny|always]
+  answer <item-id> <text> [--scope once|deny|always|bypass]
                                        answer a question a bot is waiting on
   schedule install|uninstall|preview <bot>
                                        a cron bot's schedule, or a drain, listener or intake job
@@ -387,7 +392,7 @@ verbs:
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
-  answer <item-id> <text> [--scope once|deny|always]
+  answer <item-id> <text> [--scope once|deny|always|bypass]
                                        answer a question a bot is waiting on
   schedule install|uninstall|preview <bot>
                                        a cron bot's schedule, or a drain, listener or intake job
@@ -413,7 +418,7 @@ verbs:
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
-  answer <item-id> <text> [--scope once|deny|always]
+  answer <item-id> <text> [--scope once|deny|always|bypass]
                                        answer a question a bot is waiting on
   schedule install|uninstall|preview <bot>
                                        a cron bot's schedule, or a drain, listener or intake job
@@ -439,7 +444,7 @@ verbs:
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
-  answer <item-id> <text> [--scope once|deny|always]
+  answer <item-id> <text> [--scope once|deny|always|bypass]
                                        answer a question a bot is waiting on
   schedule install|uninstall|preview <bot>
                                        a cron bot's schedule, or a drain, listener or intake job
@@ -514,7 +519,7 @@ A run appears here once a bot has run.
 $ bots grants list
 --- stdout
 bots: no live grants
-A grant appears here once you answer a question with --scope always --expires <hours>.
+A grant appears here once you answer a question with --scope always or bypass and --expires <hours>.
 --- stderr
 --- exit 0
 
@@ -705,7 +710,7 @@ verbs:
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
-  answer <item-id> <text> [--scope once|deny|always]
+  answer <item-id> <text> [--scope once|deny|always|bypass]
                                        answer a question a bot is waiting on
   schedule install|uninstall|preview <bot>
                                        a cron bot's schedule, or a drain, listener or intake job
@@ -750,7 +755,7 @@ bots: grant-item-unsupported: options
 $ bots grants list
 --- stdout
 bots: no live grants
-A grant appears here once you answer a question with --scope always --expires <hours>.
+A grant appears here once you answer a question with --scope always or bypass and --expires <hours>.
 --- stderr
 --- exit 0
 

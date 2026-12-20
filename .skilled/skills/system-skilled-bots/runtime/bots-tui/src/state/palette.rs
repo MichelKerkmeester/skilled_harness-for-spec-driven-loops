@@ -250,12 +250,16 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
             || grant.expires_at.clone(),
             |until| until_label(state.now, until),
         );
+        // A bypass reaches every kind but the four ungated ones, so its line names that reach.
+        let reach = match grant.kind.as_str() {
+            "bypass" => "all but send, merge, deploy and credentials",
+            kind => kind,
+        };
         entries.push(MenuEntry {
             command: Command::Revoke(grant.clone()),
             detail: printable(&format!(
-                "{}: {} without asking until {until}",
+                "{}: {reach} without asking until {until}",
                 bot_name(state, &grant.bot_id),
-                grant.kind
             )),
         });
     }

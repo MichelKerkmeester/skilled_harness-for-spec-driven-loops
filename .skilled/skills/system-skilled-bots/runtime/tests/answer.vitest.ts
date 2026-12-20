@@ -30,7 +30,7 @@ import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { generationStampFile, newRunId, runBot } from '../lib/runner.js';
 import { proposalFile, writeProposal } from '../lib/skill-proposal.js';
 import { loadSkills } from '../lib/skills.js';
-import { grantCoversQuestion, grantsFolder, identityStatePaths, needsYouFile, parseGrantTarget, readLiveGrant } from '../lib/state-root.js';
+import { grantCoversQuestion, grantsFolder, identityStatePaths, needsYouFile, parseGrantTarget, readLiveBypass, readLiveGrant } from '../lib/state-root.js';
 import { setSwitch } from '../lib/switches.js';
 import { approveBots, botWorld, filesUnder, IDENTITY, runCli, writeBot } from './runner-support.js';
 import { entries, queueOf, records, writeItem } from './queue-support.js';
@@ -1680,6 +1680,59 @@ describe('IO-31 a standing grant answers only a question the question gate raise
     expect(refused).toMatchObject({ ok: false, reason: 'grant-kind-too-wide' });
     expect(storedItem(world, item.id).answer).toBeNull();
   }, 60_000);
+});
+
+describe('a bypass for the whole bot given by an answer', () => {
+  const TIDY = 'Shall I tidy the notes folder?';
+
+  it('approves the item once and gives its bot a bypass that ends after the hours given', () => {
+    const world = botWorld();
+    const item = questionItem(world, { question: TIDY });
+    const given = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'approve', env: world.env, surface: 'terminal', scope: 'bypass', expires: 4, resume: false });
+    if (!given.ok) throw new Error(given.reason);
+    expect(given.value.grant).toMatchObject({ grantId: 'manual-ok.bypass', kind: 'bypass' });
+    const stored = storedItem(world, item.id);
+    expect(stored.answer).toMatchObject({ text: 'approve', scope: 'once' });
+    const bypass = readLiveBypass(world.stateRoot, IDENTITY, 'manual-ok');
+    if (bypass === null) throw new Error('expected a live bypass');
+    expect(Date.parse(bypass.expiresAt) - Date.parse(bypass.grantedAt)).toBe(4 * 3_600_000);
+    expect(bypass.grantedBy).toBe(stored.answer?.by);
+  }, 60_000);
+
+  it.each([
+    ['a chat surface', { question: TIDY }, { surface: 'channel' as const }, 'grant-terminal-only'],
+    ['an ungated item', {}, {}, 'grant-item-unsupported'],
+    ['an item whose words also name a send', { question: 'Shall I tidy the notes folder and email the team?' }, {}, 'grant-item-unsupported'],
+    ['a choice question', { question: TIDY, options: ['tidy it', 'leave it'] }, {}, 'grant-item-unsupported'],
+    ['a NO', { question: TIDY }, { text: 'no' }, 'grant-answer-is-no'],
+    ['no hours', { question: TIDY }, { expires: null }, 'grant-expiry-required'],
+    ['25 hours', { question: TIDY }, { expires: 25 }, 'grant-expiry-over-cap'],
+    ['a target', { question: TIDY }, { target: 'channel:#ops' }, 'grant-target-needs-always'],
+  ])('refuses --scope bypass on %s and writes nothing', (_label, shape, overrides, reason) => {
+    const world = botWorld();
+    const item = questionItem(world, shape as Parameters<typeof questionItem>[1]);
+    const refused = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'approve', env: world.env, surface: 'terminal', scope: 'bypass', expires: 1, ...overrides });
+    expect(refused).toMatchObject({ ok: false, reason });
+    expect(storedItem(world, item.id).answer).toBeNull();
+    expect(existsSync(grantsFolder(world.stateRoot, IDENTITY))).toBe(false);
+  }, 60_000);
+
+  it('gives the bypass from the command line, lists it under the kind bypass and revokes it', () => {
+    const world = botWorld();
+    const item = questionItem(world, { question: TIDY });
+    const given = runCli(world, ['answer', item.id, 'approve', '--scope', 'bypass', '--expires', '4']);
+    expect(given.status).toBe(0);
+    expect(given.stdout).toMatch(/^bots: bypass manual-ok\.bypass lets manual-ok act without asking, except send, merge, deploy and credentials, until \S+Z\n/);
+    const listed = runCli(world, ['grants', 'list']);
+    expect(listed.stdout).toMatch(/^manual-ok\.bypass\tmanual-ok\tbypass\tuntil \S+Z\tby \S+\n$/);
+    const json = runCli(world, ['grants', 'list', '--json']);
+    expect((JSON.parse(json.stdout) as { grants: Array<{ grantId: string; kind: string }> }).grants).toMatchObject([{ grantId: 'manual-ok.bypass', kind: 'bypass' }]);
+    const revoked = runCli(world, ['grants', 'revoke', 'manual-ok.bypass']);
+    expect(revoked.status).toBe(0);
+    expect(readLiveBypass(world.stateRoot, IDENTITY, 'manual-ok')).toBeNull();
+    const history = runCli(world, ['grants', 'list', '--history']);
+    expect(history.stdout.trim().split('\n').map((line) => line.split('\t')[1])).toEqual(['issue', 'revoke']);
+  }, 120_000);
 });
 
 describe('a standing grant narrowed to one target', () => {

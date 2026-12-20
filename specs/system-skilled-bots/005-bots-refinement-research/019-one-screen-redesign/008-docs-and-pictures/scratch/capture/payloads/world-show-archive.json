@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "botId": "archive",
+  "transcript": "ok",
+  "runs": "ok",
+  "items": "ok",
+  "truncated": false,
+  "entries": [
+    {
+      "kind": "schedule",
+      "summary": "every weekday at 09:00",
+      "nextFireAt": "2026-11-26T09:00:00.000Z"
+    },
+    {
+      "kind": "run",
+      "at": "2026-11-25T20:14:04.000Z",
+      "runId": "20261125T201404Z-9d2c7e15",
+      "state": "done",
+      "trigger": "schedule",
+      "durationMs": 12000,
+      "actor": "schedule",
+      "reason": null,
+      "detail": null,
+      "progress": null
+    },
+    {
+      "kind": "message",
+      "id": "msg-20261125T201416Z-9d2c7e15",
+      "at": "2026-11-25T20:14:16.000Z",
+      "role": "bot",
+      "by": "bot",
+      "text": "18 files archived",
+      "runId": "20261125T201404Z-9d2c7e15"
+    }
+  ]
+}

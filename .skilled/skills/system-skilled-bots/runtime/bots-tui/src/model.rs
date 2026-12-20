@@ -577,6 +577,10 @@ pub struct RunEntry {
     pub run_id: Option<String>,
     /// The run's state word: working, queued, done, failed or stopped.
     pub state: String,
+    /// What dispatched the run, independent of the actor it ran as.
+    pub trigger: Option<String>,
+    /// Elapsed time from dispatch to the terminal record, when both times are known.
+    pub duration_ms: Option<u64>,
     /// Who or what started the run.
     pub actor: Option<String>,
     /// Why the run ended where it did.

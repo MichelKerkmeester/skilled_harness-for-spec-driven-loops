@@ -50,6 +50,8 @@ export interface MessageEntry {
 /** One run: in flight, queued, or finished. */
 export interface RunEntry {
   kind: 'run';
+  trigger?: string | null;
+  durationMs?: number | null;
   at: string;
   runId: string | null;
   state: 'working' | 'queued' | 'done' | 'failed' | 'stopped';
@@ -159,7 +161,11 @@ function runEntries(sources: TimelineSources): { runs: RunEntry[]; truncated: bo
     if (row.state === 'needs_you' || row.state === 'recurring') continue;
     if (row.state === 'scheduled' && fires.has(row.at)) continue;
     const state = row.state === 'scheduled' ? 'queued' : row.state;
-    runs.push({ kind: 'run', at: row.at, runId: row.runId, state, actor: row.actor, reason: row.reason, detail: row.detail, progress: row.progress });
+    runs.push({
+      kind: 'run', at: row.at, runId: row.runId, state, actor: row.actor,
+      trigger: row.trigger ?? null, durationMs: row.durationMs ?? null,
+      reason: row.reason, detail: row.detail, progress: row.progress,
+    });
   }
   runs.sort((left, right) => Date.parse(right.at) - Date.parse(left.at));
   return { runs: runs.slice(0, TIMELINE_MAX_RUNS), truncated: runs.length > TIMELINE_MAX_RUNS };

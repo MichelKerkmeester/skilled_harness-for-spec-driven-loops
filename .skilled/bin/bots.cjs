@@ -157,7 +157,7 @@ const USAGE = [
   '  bridge run [--once]',
   '                 long-poll the shared state service, claim one ready run at a time, run',
   '                 it with this machine\'s executors and report its record back',
-  '  answer <item-id> <text> [--as <name>] [--scope once|deny|always] [--expires <hours>] [--target <type>:<value>] [--json]',
+  '  answer <item-id> <text> [--as <name>] [--scope once|deny|always|bypass] [--expires <hours>] [--target <type>:<value>] [--json]',
   '                 answer a needs-you item and queue the run that continues it, or',
   '                 confirm or reject a memory or skill proposal, or dismiss a failure',
   '                 notice; --as records who answered',
@@ -167,10 +167,15 @@ const USAGE = [
   '                 act on that kind of action without asking for --expires hours,',
   '                 1 to 24, which it needs; --target narrows that grant to one',
   '                 recipient:<email or @handle>, channel:#<name> or domain:<host>;',
+  '                 --scope bypass approves the item once and lets its bot act',
+  '                 without asking for --expires hours on every option-free',
+  '                 question except send, merge, deploy and credentials, from the',
+  '                 terminal only;',
   '                 conversation is refused grant-scope-unsupported;',
   '                 --json prints what the answer recorded as one document',
   '  grants list [--history] [--json]',
-  '                 list each live standing grant with its bot, kind, expiry and target;',
+  '                 list each live standing grant with its bot, kind, expiry and target,',
+  '                 a bypass under the kind bypass;',
   '                 --history prints every grant issue, replace and revoke instead',
   '  grants revoke <grant-id>',
   '                 end one standing grant now, so its bot asks again; both grant',
@@ -345,7 +350,7 @@ const SHORT_USAGE = [
   '  run <bot>                            run one bot now',
   '  stop <bot>                           end the bot\'s run in flight',
   '  chat <bot> [--message <text>]        talk to a bot; each message is one run',
-  '  answer <item-id> <text> [--scope once|deny|always]',
+  '  answer <item-id> <text> [--scope once|deny|always|bypass]',
   '                                       answer a question a bot is waiting on',
   '  schedule install|uninstall|preview <bot>',
   '                                       a cron bot\'s schedule, or a drain, listener or intake job',
@@ -430,7 +435,7 @@ const EMPTY_TEACHING = Object.freeze({
   status: 'A bot appears here once it has run or its schedule is installed.',
   runs: 'A run appears here once a bot has run.',
   channels: 'A channel appears here once a chat is linked with bots channel link <channel>.',
-  grants: 'A grant appears here once you answer a question with --scope always --expires <hours>.',
+  grants: 'A grant appears here once you answer a question with --scope always or bypass and --expires <hours>.',
   roster: 'A name appears here once you add it with bots channel roster add <name> --role owner.',
 });
 const ROSTER_ROLES = ['owner', 'member'];
@@ -498,7 +503,7 @@ const PINNED_OPERATOR_ENV = 'SKILLED_BOTS_OPERATOR';
 // A scope that would grant every answer in a conversation, which this command cannot record.
 const UNSUPPORTED_SCOPES = new Set(['conversation']);
 // The scopes an answer may take. always records once and writes a standing grant beside it.
-const ANSWER_SCOPES = new Set(['once', 'deny', 'always']);
+const ANSWER_SCOPES = new Set(['once', 'deny', 'always', 'bypass']);
 // The actions of the grants verb.
 const GRANT_ACTIONS = ['list', 'revoke'];
 // The actions git passes a credential helper, mirroring CREDENTIAL_ACTIONS in the runtime's
@@ -681,11 +686,11 @@ function checkActorOptions(parsed) {
   if (given && !ACTOR_PATTERN.test(actor)) return { message: '--as takes a name' };
   if (isAnswer && options.scope !== undefined) {
     // The refusal stays a parse refusal at exit 2, and its detail says why a conversation-wide allow cannot be recorded.
-    if (UNSUPPORTED_SCOPES.has(options.scope)) return { message: 'grant-scope-unsupported: a conversation scope is not supported, answer with --scope once, deny or always' };
-    if (!ANSWER_SCOPES.has(options.scope)) return { message: '--scope takes once, deny or always' };
+    if (UNSUPPORTED_SCOPES.has(options.scope)) return { message: 'grant-scope-unsupported: a conversation scope is not supported, answer with --scope once, deny, always or bypass' };
+    if (!ANSWER_SCOPES.has(options.scope)) return { message: '--scope takes once, deny, always or bypass' };
   }
-  // Only a standing grant has a length, so an expiry beside any other scope means the scope was left out.
-  if (isAnswer && options.expires !== undefined && options.scope !== 'always') return { message: '--expires needs --scope always' };
+  // Only a standing grant or a bypass has a length, so an expiry beside any other scope means the scope was left out.
+  if (isAnswer && options.expires !== undefined && options.scope !== 'always' && options.scope !== 'bypass') return { message: '--expires needs --scope always or bypass' };
   // Only a standing grant has a target, for the same reason.
   if (isAnswer && options.target !== undefined && options.scope !== 'always') return { message: '--target needs --scope always' };
   const me = osUser();
@@ -1527,8 +1532,10 @@ function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     })}\n`);
     return 0;
   }
-  // A grant with no target prints the line it always printed, and a narrowed one names where it reaches.
-  if (grant !== undefined) process.stdout.write(`bots: grant ${grant.grantId} lets ${grant.botId} ${grant.kind}${grant.target === undefined ? '' : ` to ${rt.stateRoot.formatGrantTarget(grant.target)}`} without asking until ${grant.expiresAt}\n`);
+  // A bypass names the four kinds it leaves asking, a grant with no target prints the line it always printed, and a
+  // narrowed one names where it reaches.
+  if (grant !== undefined && grant.kind === 'bypass') process.stdout.write(`bots: bypass ${grant.grantId} lets ${grant.botId} act without asking, except send, merge, deploy and credentials, until ${grant.expiresAt}\n`);
+  else if (grant !== undefined) process.stdout.write(`bots: grant ${grant.grantId} lets ${grant.botId} ${grant.kind}${grant.target === undefined ? '' : ` to ${rt.stateRoot.formatGrantTarget(grant.target)}`} without asking until ${grant.expiresAt}\n`);
   // A review item settles in place and queues no resume, so it reports the kind that settled it.
   if (status === 'reviewed') {
     process.stdout.write(`bots: item ${itemId} answered; ${result.value.kind ?? 'decision'} review recorded\n`);

@@ -77,6 +77,9 @@ pub const SHEET: Sheet = Sheet {
         app_title: role(Text).bold(),
         flag_failed: role(Error),
         flag_stale: role(Stale),
+        // A live bypass is a warning the operator gave themselves, so it takes the stale warning's
+        // ink in bold to stand apart from the readings around it.
+        flag_bypass: role(Stale).bold(),
         pane_rule: role(Rule).dim16(),
         pane_rule_focus: role(Rule).dim16(),
         pane_title_focus: role(Text).bold(),
@@ -87,9 +90,9 @@ pub const SHEET: Sheet = Sheet {
         footer_mode: role(Text).bold().on(Band),
         footer_mode_review: role(Text).bold().on(QuestionBand),
         footer_mode_flat: role(Text).bold().reversed(),
-        // The mode's first key leads in bold primary ink, and every other key and label stays in
-        // the secondary ink, so the eye meets the key that acts first.
+        // Text ink separates keys from labels. Bold singles out the first action.
         footer_key_primary: role(Text).bold(),
+        footer_key_plain: role(Text),
         footer_key_secondary: role(Dim),
         pane_title: role(Dim),
         divider: role(Rule).dim16(),
@@ -324,11 +327,12 @@ mod tests {
     }
 
     /// Every role line of the sheet with its name, so a sweep cannot miss one.
-    fn every_role() -> [(&'static str, Role); 62] {
+    fn every_role() -> [(&'static str, Role); 64] {
         let Roles {
             app_title,
             flag_failed,
             flag_stale,
+            flag_bypass,
             pane_rule,
             pane_rule_focus,
             pane_title_focus,
@@ -337,6 +341,7 @@ mod tests {
             footer_mode_review,
             footer_mode_flat,
             footer_key_primary,
+            footer_key_plain,
             footer_key_secondary,
             pane_title,
             divider,
@@ -393,6 +398,7 @@ mod tests {
             ("app_title", app_title),
             ("flag_failed", flag_failed),
             ("flag_stale", flag_stale),
+            ("flag_bypass", flag_bypass),
             ("pane_rule", pane_rule),
             ("pane_rule_focus", pane_rule_focus),
             ("pane_title_focus", pane_title_focus),
@@ -401,6 +407,7 @@ mod tests {
             ("footer_mode_review", footer_mode_review),
             ("footer_mode_flat", footer_mode_flat),
             ("footer_key_primary", footer_key_primary),
+            ("footer_key_plain", footer_key_plain),
             ("footer_key_secondary", footer_key_secondary),
             ("pane_title", pane_title),
             ("divider", divider),

@@ -631,7 +631,7 @@ fn palette_up_and_down_move_the_selection() {
 /// Every overlay row binds in the overlay context and carries a label the footer can draw.
 #[test]
 fn overlay_bindings_carry_labels() {
-    assert_eq!(OVERLAY_ROWS.len(), 38);
+    assert_eq!(OVERLAY_ROWS.len(), 40);
     for row in OVERLAY_ROWS {
         let key = row.key;
         assert!(

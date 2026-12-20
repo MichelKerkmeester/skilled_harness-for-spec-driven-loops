@@ -47,7 +47,7 @@ pub fn on_answered(
             }
             let word = match scope {
                 Scope::Deny => Outcome::Denied,
-                Scope::Always(_) => Outcome::Approved,
+                Scope::Always(_) | Scope::Bypass(_) => Outcome::Approved,
                 Scope::Once if text == "approve" => Outcome::Approved,
                 Scope::Once => Outcome::Answered,
             };
@@ -99,6 +99,7 @@ fn leave_receipt(state: &mut State, id: &ItemId, text: &str, scope: Scope) {
     let words = match scope {
         Scope::Deny => "Denied".to_string(),
         Scope::Always(hours) => format!("Approved for {hours}h"),
+        Scope::Bypass(hours) => format!("Approved all for {hours}h"),
         Scope::Once if text == "approve" => "Approved once".to_string(),
         Scope::Once if open.options.iter().any(|option| option == text) => {
             format!("Sent \"{text}\"")

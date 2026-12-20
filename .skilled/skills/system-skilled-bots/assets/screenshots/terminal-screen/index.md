@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui terminal captures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.8.2.0
+version: 1.8.3.0
 ---
 
 # Terminal screen captures
@@ -26,7 +26,7 @@ Open a picture from the tables below, or `contact-sheet.html` to see every frame
 
 ### Run record
 
-Head: 87c28aa7fc579b708520a3c3cebc125c056cdba5
+Head: ef7adeef131c30624bb6f11b54e4045ce46083b0
 tree: clean
 bots-ui: bots-ui 0.1.0 contract 2
 taken: 2026-12-20, one headless desktop run and one headless phone run with `capture.sh --no-window` from the release build of the integration head
@@ -35,7 +35,7 @@ window: skipped
 
 Every picture in this set was retaken headless with `capture.sh --no-window` from the fixture world only; none is a photograph of a real window and the Window column is `-` throughout. The set is dark only, the one theme the screen draws. The capture harness lives in `scratch/capture/` with its `shots-desktop.tsv` and `shots-phone.tsv` lists, its `capture-desktop.log` and `capture-phone.log` runs, and `harness.log` records the `--no-window` invocation for every shot. The screen inside tmux draws at truecolor, so each colour shows as the hex the sheet names.
 
-Folders: `desktop/` and `mobile/`. A capture goes in `mobile/` when its grid is a phone grid, otherwise in `desktop/`. The desktop set holds 125 pictures and the phone set 16, and the component gallery adds 36 rendered component pictures. The screen opens on the shown bot's page with the composer ready; a shot that needs a waiting question presses `Alt+N` until its card shows (digest's question comes first, so hello's card takes two presses), a shot that needs another bot uses the bots panel or `Alt+J`/`Alt+K`, and the open-bot tabs, card states, palette, help, health, settings, run detail, expired-question fold and revoke confirm each have their shot. The fixture CLI's status payload opens on `archive`; the one-bot scenarios open on `hello` for the parked, failed, redacted and unanswered transcript pictures. A typed line is sent one character per step and waits a beat before `Enter` where the screen reads a fast burst as a paste.
+Folders: `desktop/` and `mobile/`. A capture goes in `mobile/` when its grid is a phone grid, otherwise in `desktop/`. The desktop set holds 129 pictures and the phone set 16, and the component gallery adds 36 rendered component pictures. The screen opens on the shown bot's page with the composer ready; a shot that needs a waiting question presses `Alt+N` until its card shows (digest's question comes first, so hello's card takes two presses), a shot that needs another bot uses the bots panel or `Alt+J`/`Alt+K`, and the open-bot tabs, card states, palette, help, health, settings, run detail, expired-question fold and revoke confirm each have their shot. The fixture CLI's status payload opens on `archive`; the one-bot scenarios open on `hello` for the parked, failed, redacted and unanswered transcript pictures. A typed line is sent one character per step and waits a beat before `Enter` where the screen reads a fast burst as a paste.
 
 ---
 
@@ -148,10 +148,10 @@ Folders: `desktop/` and `mobile/`. A capture goes in `mobile/` when its grid is 
 | 74 | narrow | - | - | `wait Message archive` | 100x30 | settled | desktop/74-narrow.png | - |
 | 75 | wide | - | - | `wait NEEDS YOU  2` | 140x40 | settled | desktop/75-wide.png | - |
 | 76 | floor-too-small | - | - | - | 23x8 | settled | desktop/76-floor-too-small.png | - |
-| 77 | tight-activity | - | - | `wait bots` | 24x8 | settled | desktop/77-tight-activity.png | - |
-| 78 | tight-inbox | - | - | `wait bots` | 24x8 | settled | desktop/78-tight-inbox.png | - |
-| 79 | tight-routines | - | - | `wait bots` | 24x8 | settled | desktop/79-tight-routines.png | - |
-| 80 | tight-chat | - | - | `wait bots` | 24x8 | settled | desktop/80-tight-chat.png | - |
+| 77 | tight-activity | - | - | `wait Message archive` | 24x8 | settled | desktop/77-tight-activity.png | - |
+| 78 | tight-inbox | - | - | `wait Message archive` | 24x8 | settled | desktop/78-tight-inbox.png | - |
+| 79 | tight-routines | - | - | `wait Message archive` | 24x8 | settled | desktop/79-tight-routines.png | - |
+| 80 | tight-chat | - | - | `wait Message archive` | 24x8 | settled | desktop/80-tight-chat.png | - |
 | 81 | no-color | - | `NO_COLOR=1` | `wait Message archive` | 140x40 | settled | desktop/81-no-color.png | - |
 | 82 | term-dumb | - | `TERM=dumb` | `wait Message archive` | 140x40 | settled | desktop/82-term-dumb.png | - |
 | 83 | ascii-activity | `--ascii` | - | `wait Message archive` | 140x40 | settled | desktop/83-ascii-activity.png | - |
@@ -170,6 +170,10 @@ Folders: `desktop/` and `mobile/`. A capture goes in `mobile/` when its grid is 
 | 97 | chat-history-search | - | - | `wait Message hello ; key Escape ; wait Enter type ; key Enter ; wait ❯ ; pause 1 ; key C-r ; wait history: ; type m ; wait history: m ; type a ; wait history: ma ; type i ; wait history: mai ; type n ; wait history: main` | 140x40 | settled | desktop/97-chat-history-search.png | - |
 | 98 | chat-transcript-search | - | - | `wait Message hello ; key Escape ; wait Enter type ; pause 1 ; key C-f ; wait search: ; type m ; wait search: m ; type a ; wait search: ma ; type i ; wait search: mai ; type n ; wait search: main` | 140x40 | settled | desktop/98-chat-transcript-search.png | - |
 | 99 | chat-transcript-viewer | - | - | `wait Message hello ; key Escape ; wait Enter type ; pause 1 ; key C-o ; wait Esc/Ctrl+O close` | 140x40 | settled | desktop/99-chat-transcript-viewer.png | - |
+| 130 | mockup-1-main-screen | - | - | `wait Message archive` | 100x28 | settled | desktop/130-mockup-1-main-screen.png | - |
+| 131 | mockup-2-pinned-question | - | - | `wait Message archive ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key y ; wait REVIEW` | 100x28 | settled | desktop/131-mockup-2-pinned-question.png | - |
+| 132 | mockup-3-bots-panel | - | - | `wait Message archive ; key Escape ; wait Enter type ; key Tab ; wait Up/Down Move ; key Up ; pause 1 ; wait Last run failed` | 100x26 | settled | desktop/132-mockup-3-bots-panel.png | - |
+| 133 | mockup-4-run-detail | - | - | `wait Message archive ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; wait 30 expired questions ; pause 1 ; key C-p ; wait Commands ; type f ; wait /f ; type a ; wait /fa ; type i ; wait /fai ; type l ; wait /fail ; key Enter ; wait WHAT HAPPENED` | 100x27 | settled | desktop/133-mockup-4-run-detail.png | - |
 
 ### Terminal screen, phone grids
 

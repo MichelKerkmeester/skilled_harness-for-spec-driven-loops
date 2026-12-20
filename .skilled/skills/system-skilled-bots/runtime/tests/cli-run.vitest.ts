@@ -1031,15 +1031,15 @@ describe('bots answer', () => {
 
     const conversation = runCli(world, ['answer', item.id, 'yes', '--scope', 'conversation']);
     expect(conversation.status).toBe(2);
-    expect(firstLine(conversation.stderr)).toBe('bots: grant-scope-unsupported: a conversation scope is not supported, answer with --scope once, deny or always');
+    expect(firstLine(conversation.stderr)).toBe('bots: grant-scope-unsupported: a conversation scope is not supported, answer with --scope once, deny, always or bypass');
 
     const sometimes = runCli(world, ['answer', item.id, 'yes', '--scope', 'sometimes']);
     expect(sometimes.status).toBe(2);
-    expect(firstLine(sometimes.stderr)).toBe('bots: --scope takes once, deny or always');
+    expect(firstLine(sometimes.stderr)).toBe('bots: --scope takes once, deny, always or bypass');
 
     const loose = runCli(world, ['answer', item.id, 'yes', '--expires', '1']);
     expect(loose.status).toBe(2);
-    expect(firstLine(loose.stderr)).toBe('bots: --expires needs --scope always');
+    expect(firstLine(loose.stderr)).toBe('bots: --expires needs --scope always or bypass');
   }, 60_000);
 
   it('refuses a write from a bot child', () => {
@@ -1156,7 +1156,7 @@ describe('bots answer', () => {
 
     const refused = runCli(world, ['answer', item.id, 'yes', '--scope', 'conversation']);
     expect(refused.status).toBe(2);
-    expect(firstLine(refused.stderr)).toBe('bots: grant-scope-unsupported: a conversation scope is not supported, answer with --scope once, deny or always');
+    expect(firstLine(refused.stderr)).toBe('bots: grant-scope-unsupported: a conversation scope is not supported, answer with --scope once, deny, always or bypass');
     expect(refused.stdout).toBe('');
   }, 60_000);
 });
@@ -1172,7 +1172,7 @@ describe('bots answer --scope', () => {
     for (const scope of ['conversation']) {
       const refused = runCli(world, ['answer', item.id, 'yes', '--scope', scope]);
       expect(refused.status).toBe(2);
-      expect(firstLine(refused.stderr)).toBe('bots: grant-scope-unsupported: a conversation scope is not supported, answer with --scope once, deny or always');
+      expect(firstLine(refused.stderr)).toBe('bots: grant-scope-unsupported: a conversation scope is not supported, answer with --scope once, deny, always or bypass');
       const stored = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
       if (!stored.ok) throw new Error(stored.reason);
       expect(needsYouState(stored.value)).toBe('open');

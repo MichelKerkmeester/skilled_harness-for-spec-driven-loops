@@ -445,7 +445,7 @@ pub enum Effect {
     },
 }
 
-/// The three scopes the screen writes.
+/// The four scopes the screen writes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scope {
     /// `--scope once`.
@@ -454,6 +454,9 @@ pub enum Scope {
     Deny,
     /// `--scope always --expires <hours>`, the standing grant the prompt's grant row sends.
     Always(u32),
+    /// `--scope bypass --expires <hours>`, the approval of every later question from the bot,
+    /// except the four ungated kinds, that the prompt's bypass row sends.
+    Bypass(u32),
 }
 
 /// The six operator verbs the command menu sends through the write worker, each on one bot.

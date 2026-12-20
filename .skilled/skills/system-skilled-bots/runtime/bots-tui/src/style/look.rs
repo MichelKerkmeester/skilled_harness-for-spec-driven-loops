@@ -264,6 +264,8 @@ pub struct Roles {
     pub flag_failed: Role,
     /// The header's warning that the readings are stale.
     pub flag_stale: Role,
+    /// The mark of a live bypass on the bots panel and the bot page.
+    pub flag_bypass: Role,
     /// The thin rounded rule around a pane that does not hold the keys.
     pub pane_rule: Role,
     /// The rule around the pane that holds the keys.
@@ -280,7 +282,9 @@ pub struct Roles {
     pub footer_mode_flat: Role,
     /// The footer's primary key, the first key the mode draws, in bold primary ink.
     pub footer_key_primary: Role,
-    /// The footer's other keys and every key's label, in secondary ink.
+    /// Regular weight keeps the other keys distinct from the first action.
+    pub footer_key_plain: Role,
+    /// Secondary ink keeps labels quieter than their keys.
     pub footer_key_secondary: Role,
     /// The title of a pane.
     pub pane_title: Role,
@@ -1014,6 +1018,15 @@ impl Look {
     /// colour of its own.
     pub fn surface_style(&self, surface: Surface) -> Style {
         match self.fill(surface) {
+            Some(fill) => Style::new().bg(fill),
+            None => Style::new(),
+        }
+    }
+
+    /// The fill alone of a banded role, for a part that paints a band's whole rectangle under rows
+    /// that bring their own inks. Empty where the tier draws no band, so nothing is filled there.
+    pub fn band_fill_style(&self, pick: impl Fn(&Roles) -> Role) -> Style {
+        match self.role(pick).bg {
             Some(fill) => Style::new().bg(fill),
             None => Style::new(),
         }

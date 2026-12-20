@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "run": {
+    "identity": "github.com/ada/skilled",
+    "botId": "hello",
+    "runId": "20261124T205000Z-aa11bb22",
+    "source": "schedule",
+    "dispatchedAt": "2026-11-24T20:50:00.000Z",
+    "exit": {
+      "reason": "postcheck-failed",
+      "class": "environment",
+      "detail": "git push rejected: the remote branch moved while the run worked",
+      "refusal": null
+    },
+    "durationMinutes": 4.2,
+    "costUsd": 0.0123,
+    "costSource": "executor",
+    "noUpdate": false,
+    "delivery": [
+      {
+        "channel": "telegram",
+        "target": "ops",
+        "state": "sent",
+        "evidence": "message 4411"
+      }
+    ],
+    "runFolder": "/state/runs/20261124T205000Z-aa11bb22",
+    "worktree": {
+      "path": "/trees/hello-aa11bb22",
+      "branch": "bots/hello-aa11bb22",
+      "keptReason": "dirty",
+      "diffStat": "2 files changed, 14 insertions(+)"
+    },
+    "answer": "Drafted the release notes and committed them.\nThe push was rejected because main moved; the tree is kept for a retry.",
+    "sinceApproval": {
+      "approvedAt": "2026-11-24T19:00:00.000Z",
+      "done": 2,
+      "failed": 1
+    }
+  }
+}

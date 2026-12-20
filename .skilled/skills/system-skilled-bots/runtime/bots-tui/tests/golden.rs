@@ -36,8 +36,8 @@ use bots_tui::keys::Key;
 use bots_tui::model::{
     parse_utc, ActivityGroup, ActivityRow, ConversationSummary, Grant, InboxItem, ItemEntry,
     ItemState, KeptTree, ListenerRow, Message, MessageEntry, Role, Routine, RunDelivery, RunDetail,
-    RunEntry, RunExit, RunState, ScheduleEntry, SinceApproval, StatusLastRun, StatusPayload,
-    StatusRow, TimelineEntry, TimelinePayload, Transcript,
+    RunEntry, RunExit, RunState, ScheduleEntry, SinceApproval, StandingGrant, StatusLastRun,
+    StatusPayload, StatusRow, TimelineEntry, TimelinePayload, Transcript,
 };
 use bots_tui::screens;
 use bots_tui::state::{
@@ -872,6 +872,21 @@ fn chat_state(cols: u16, rows: u16) -> State {
 fn bot_page_timeline(cols: u16, rows: u16) -> State {
     let mut state = chat_state(cols, rows);
     chat_support::land_show(&mut state, Ok(chat_support::timeline("show-hello.json")));
+    state
+}
+
+/// The hello bot's page while a bypass for it is live: the mark on its panel row and at the right of
+/// its schedule line.
+fn bot_page_bypass(cols: u16, rows: u16) -> State {
+    let mut state = bot_page_timeline(cols, rows);
+    state.grants.rows = vec![StandingGrant {
+        grant_id: "hello.bypass".to_string(),
+        bot_id: "hello".to_string(),
+        kind: "bypass".to_string(),
+        granted_by: "ada".to_string(),
+        granted_at: "2026-11-25T21:12:04.000Z".to_string(),
+        expires_at: "2026-11-26T01:14:04.000Z".to_string(),
+    }];
     state
 }
 
@@ -1758,6 +1773,30 @@ fn panel_grant_confirm(cols: u16, rows: u16) -> State {
     state
 }
 
+/// The decision item whose kind a bypass reaches, so the prompt offers the grant and the bypass.
+fn bypassable_hello_item() -> InboxItem {
+    let mut item = hello_item();
+    item.grants = Some(Grant {
+        kind: "write".to_string(),
+        rung: "kind".to_string(),
+    });
+    item
+}
+
+/// The answer panel offering the bypass row under the grant row.
+fn panel_bypass(cols: u16, rows: u16) -> State {
+    panel_state(bypassable_hello_item(), Phase::Idle, "", cols, rows)
+}
+
+/// The answer panel with the bypass row's confirm line open at its second length, four hours.
+fn panel_bypass_confirm(cols: u16, rows: u16) -> State {
+    let mut state = panel_state(bypassable_hello_item(), Phase::Idle, "", cols, rows);
+    state.overlay_view.cursor = Some(2);
+    state.overlay_view.confirm = true;
+    state.overlay_view.bypass_length = 1;
+    state
+}
+
 /// The answer panel on a question long enough to scroll, after one page down.
 fn panel_scrolled(cols: u16, rows: u16) -> State {
     let words: Vec<String> = (0..58).map(|index| format!("word{index:02}")).collect();
@@ -2258,6 +2297,7 @@ fn chat_state_entries() -> Vec<Entry> {
         ),
         state_entry("chat: the transcript fixture", CHAT_HEIGHTS, chat_state),
         state_entry("bot page: the timeline", BOT_PAGE, bot_page_timeline),
+        state_entry("bot page: a live bypass", BOT_PAGE, bot_page_bypass),
         state_entry(
             "bot page: runs unavailable",
             BOT_PAGE,
@@ -2369,6 +2409,12 @@ fn panels_entries() -> Vec<Entry> {
             "panel: the grant confirm line",
             PANEL_SHOTS,
             panel_grant_confirm,
+        ),
+        state_entry("panel: a bypass on offer", PANEL_SHOTS, panel_bypass),
+        state_entry(
+            "panel: the bypass confirm line",
+            PANEL_SHOTS,
+            panel_bypass_confirm,
         ),
         state_entry(
             "panel: a long question scrolled",
@@ -2883,6 +2929,8 @@ fn mockup_main_screen(cols: u16, rows: u16) -> State {
                 at: "2026-11-25T09:00:00.000Z".to_string(),
                 run_id: Some("20261125T081504Z-9d2c7e15".to_string()),
                 state: "done".to_string(),
+                trigger: Some("schedule".to_string()),
+                duration_ms: Some(12_000),
                 actor: Some("schedule".to_string()),
                 reason: None,
                 detail: Some("Archived 18 files. No files skipped.".to_string()),
@@ -3129,6 +3177,8 @@ fn mockup_bots_panel_preview(cols: u16, rows: u16) -> State {
                 at: "2026-11-25T01:14:04.000Z".to_string(),
                 run_id: Some("20261125T011404Z-9d2c7e15".to_string()),
                 state: "done".to_string(),
+                trigger: None,
+                duration_ms: None,
                 actor: Some("schedule".to_string()),
                 reason: None,
                 detail: Some("Archived 18 files. No files skipped.".to_string()),
@@ -3232,7 +3282,7 @@ fn mockup_run_detail(cols: u16, rows: u16) -> State {
                 Some(mockup_last_run(
                     run_id,
                     "2026-11-24T20:50:00.000Z",
-                    "Git rejected the push",
+                    "postcheck-failed",
                     Some("environment"),
                 )),
             ),
@@ -3262,7 +3312,7 @@ fn mockup_run_detail(cols: u16, rows: u16) -> State {
                 source: "schedule".to_string(),
                 dispatched_at: "2026-11-24T20:50:00.000Z".to_string(),
                 exit: RunExit {
-                    reason: "Git rejected the push".to_string(),
+                    reason: "postcheck-failed".to_string(),
                     class: Some("environment".to_string()),
                     detail: Some(
                         "The remote branch changed while this run was working.".to_string(),
@@ -3399,6 +3449,46 @@ fn golden_withdrawn_states() {
 #[test]
 fn golden_mockups() {
     check("mockups.txt", &mockup_entries());
+}
+
+/// The diagnosis includes both blank edges and every kept field, even when delivery succeeded.
+#[test]
+fn run_detail_failure_band_and_inks() {
+    let mut state = mockup_run_detail(100, 27);
+    let rgb = Mode::Rgb.options();
+    let frame = drawn_frame(&state, 100, 27, &rgb);
+    let band = Color::Rgb(0x22, 0x1a, 0x1a);
+    for y in 0..27 {
+        for x in 0..100 {
+            let inside = (1..99).contains(&x) && (2..9).contains(&y);
+            assert_eq!(frame[(x, y)].bg == band, inside, "cell {x},{y}");
+        }
+    }
+    for y in [1, 25] {
+        assert_eq!(frame[(1, y)].fg, Color::Rgb(0x3f, 0x3f, 0x46));
+    }
+    assert_eq!(frame[(24, 7)].fg, Color::Rgb(0x10, 0xb9, 0x81));
+
+    for mode in [Mode::Ascii, Mode::Mono] {
+        let opts = Options {
+            tier: Tier::Rgb,
+            ..mode.options()
+        };
+        let frame = drawn_frame(&state, 100, 27, &opts);
+        assert!(frame.content.iter().all(|cell| cell.bg != band));
+    }
+
+    let run = state
+        .health
+        .as_mut()
+        .and_then(|health| health.run.as_mut())
+        .and_then(|read| read.detail.as_mut())
+        .expect("mockup has a run");
+    run.exit.class = None;
+    run.delivery[0].state = "pending".to_string();
+    let frame = drawn_frame(&state, 100, 27, &rgb);
+    assert!(frame.content.iter().all(|cell| cell.bg != band));
+    assert_eq!(frame[(24, 7)].fg, Color::Rgb(0xea, 0xb3, 0x08));
 }
 
 /// Whatever a later change puts on a surface, the text over it must stay readable and no glyph may
@@ -3755,4 +3845,67 @@ fn mono_draws_the_same_symbols() {
         compared > 0,
         "no state is recorded at one size in both mono and colour, so nothing was compared"
     );
+}
+
+/// Writes the four mockup frames as one truecolor HTML page, so a reader can set the screen as it
+/// draws beside the approved mockup pictures and compare surfaces, bands and colours, which the
+/// text frames in `mockups.txt` cannot show. Run with `BOTS_MOCKUP_HTML=<file>` and `--ignored`.
+#[test]
+#[ignore = "writes a picture page on request, compares nothing"]
+fn mockup_pictures() {
+    let Ok(out) = std::env::var("BOTS_MOCKUP_HTML") else {
+        return;
+    };
+    let opts = Options {
+        tier: Tier::Rgb,
+        ..Options::default()
+    };
+    let hex = |colour: Color, fallback: &str| match colour {
+        Color::Rgb(r, g, b) => format!("#{r:02x}{g:02x}{b:02x}"),
+        _ => fallback.to_string(),
+    };
+    let mut page = String::from(
+        "<!doctype html><meta charset=utf-8><title>Bots screen mockup frames</title><style>\
+         body{background:#0b0b0c;color:#f0f0f0;font-family:system-ui;margin:24px}\
+         h2{font-size:15px;font-weight:600}\
+         .term{display:inline-block;background:#1f1f1f;border:1px solid #3f3f46;border-radius:8px;\
+         padding:12px 16px;font:13px/19px 'JetBrains Mono',ui-monospace,monospace;white-space:pre}\
+         .term div{min-height:19px}.term span{display:inline-block;height:19px;vertical-align:top}</style>",
+    );
+    for entry in mockup_entries() {
+        for &(cols, rows, _) in &entry.shots {
+            let state = (entry.build)(cols, rows);
+            let buffer = drawn_frame(&state, cols, rows, &opts);
+            page.push_str(&format!(
+                "<section id=\"{}\"><h2>{}</h2><div class=term>",
+                entry.name, entry.name
+            ));
+            for y in 0..rows {
+                page.push_str("<div>");
+                for x in 0..cols {
+                    let cell = &buffer[(x, y)];
+                    let (mut fg, mut bg) = (hex(cell.fg, "#f0f0f0"), hex(cell.bg, "#1f1f1f"));
+                    if cell.modifier.contains(Modifier::REVERSED) {
+                        std::mem::swap(&mut fg, &mut bg);
+                    }
+                    let mut style = format!("color:{fg};background:{bg}");
+                    if cell.modifier.contains(Modifier::BOLD) {
+                        style.push_str(";font-weight:700");
+                    }
+                    if cell.modifier.contains(Modifier::UNDERLINED) {
+                        style.push_str(";text-decoration:underline");
+                    }
+                    let symbol = cell
+                        .symbol()
+                        .replace('&', "&amp;")
+                        .replace('<', "&lt;")
+                        .replace('>', "&gt;");
+                    page.push_str(&format!("<span style=\"{style}\">{symbol}</span>"));
+                }
+                page.push_str("</div>");
+            }
+            page.push_str("</div></section>");
+        }
+    }
+    std::fs::write(&out, page).expect("the picture page writes");
 }

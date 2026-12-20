@@ -74,7 +74,7 @@ pub fn schedule_line(
 ) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let label = look.role(|roles| roles.row_meta);
-    let words = look.role(|roles| roles.row);
+    let words = look.role(|roles| roles.footer_key_secondary);
     let left_plain = vec![
         Span::styled("Schedule", label),
         Span::raw("   "),
@@ -88,14 +88,33 @@ pub fn schedule_line(
         left_next.push(Span::styled(when, words));
     }
     let mut flag = Vec::new();
+    // A live bypass names its end in the reader's zone, so the operator sees until when the bot
+    // acts without asking.
+    let bypass = state
+        .chat_view
+        .bot
+        .as_ref()
+        .and_then(|bot| crate::state::bypass_until(state, &bot.0));
+    if let Some(until) = bypass {
+        flag.push(Span::styled("BYPASS", look.role(|roles| roles.flag_bypass)));
+        flag.push(Span::styled(
+            format!(
+                " until {}",
+                crate::text::age::short_date(state.now, until, state.local_offset)
+            ),
+            look.role(|roles| roles.flag_stale),
+        ));
+    }
     if stale {
+        if !flag.is_empty() {
+            flag.push(Span::raw("   "));
+        }
         flag.push(Span::styled("stale", look.role(|roles| roles.flag_stale)));
     }
     let mut keys = flag.clone();
     if let Some(verb) = pause {
         let key = look.role(|roles| roles.footer_key_primary);
-        let words = look.role(|roles| roles.footer_key_secondary);
-        if stale {
+        if !flag.is_empty() {
             keys.push(Span::raw("   "));
         }
         keys.push(Span::styled("e", key));
@@ -218,7 +237,16 @@ mod tests {
             summary: Some("every day at 03:00".to_string()),
             next_fire_at: Some("2026-11-26T03:00:00.000Z".to_string()),
         };
-        let drawn = text(&schedule_line(&state(), &look, &schedule, true, None, 60));
+        let line = schedule_line(&state(), &look, &schedule, true, None, 60);
+        let drawn = text(&line);
+        for value in ["every day at 03:00", "Tomorrow 03:00"] {
+            let span = line
+                .spans
+                .iter()
+                .find(|span| span.content == value)
+                .expect("a schedule value");
+            assert_eq!(span.style, look.role(|roles| roles.footer_key_secondary));
+        }
         assert!(
             drawn.starts_with("Schedule   every day at 03:00   Next Tomorrow 03:00"),
             "{drawn:?}"

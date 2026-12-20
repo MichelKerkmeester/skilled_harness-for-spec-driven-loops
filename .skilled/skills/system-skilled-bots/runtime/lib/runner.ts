@@ -47,7 +47,7 @@ import {
   refreshLoopLockInPlace,
   releaseLoopLock,
 } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
-import { classifyAction, clipAction, declaredKinds, grantKinds, isUngatedActionKind, mentionedKinds, wordKind } from './action-kind.js';
+import { bypassReaches, classifyAction, clipAction, declaredKinds, grantKinds, isUngatedActionKind, mentionedKinds, wordKind } from './action-kind.js';
 import { resolveActor } from './actor.js';
 import { decideApproval } from './approval-ladder.js';
 import { approvalKeyOf, approveDefinition, checkApproval, digestOf, driftedFiles, readApproval, unpinnedReferenceReads } from './approval.js';
@@ -130,6 +130,7 @@ import {
   lastCursorLine,
   readBotCursor,
   readHostResult,
+  readLiveBypass,
   receiptFolder,
   recordFile,
   resolveRunFolder,
@@ -151,7 +152,7 @@ import type { InjectionWarning } from './injection-scan.js';
 import type { RunChild } from './run-control.js';
 import type { BotWorktree } from './isolation.js';
 import type { MemoryType } from './memory.js';
-import type { NeedsYouItem } from './needs-you.js';
+import type { GrantCheck, NeedsYouItem } from './needs-you.js';
 import type { RepoConfig, Result } from './repo-config.js';
 import type { BotContext, RefusalCause } from './run-context.js';
 import type { RunCost } from './run-cost.js';
@@ -606,6 +607,7 @@ function buildRecord(
       source: seed.source,
       scheduledAt: seed.slot?.scheduledAt ?? null,
       dispatchedAt: seed.dispatchedAt,
+      endedAt: new Date().toISOString(),
       latenessSeconds: seed.slot?.latenessSeconds ?? null,
       latenessClass: seed.slot?.latenessClass ?? null,
       skippedSlots: seed.slot?.skippedSlots ?? null,
@@ -3044,9 +3046,19 @@ async function runSeeded(
           declaredOnly &&
           // A word that also has a common sense outside its kind classifies the question but never earns it a grant.
           grantKinds(signal.question).includes(classified.value);
-        const looked = eligible
+        const byKind = eligible
           ? checkStandingGrant(context.stateRoot, context.identity, input.botId, classified.value, created)
           : { decision: decideApproval({ kind: classified.value }), grant: null };
+        // Where no kind grant answered, a live bypass for the whole bot answers, the fallback kind included, but only
+        // an option-free question that neither classifies as, names nor declares a kind with no later gate: those
+        // still ask each time with their argument-bound, single-use approval. The decision keeps its asking rung, so
+        // the item records why the bot would have asked.
+        const bypassReach =
+          byKind.grant === null &&
+          (signal.options === null || signal.options.length === 0) &&
+          bypassReaches(classified.value, signal.question);
+        const bypass = bypassReach ? readLiveBypass(context.stateRoot, context.identity, input.botId, created) : null;
+        const looked: GrantCheck = bypass !== null ? { decision: decideApproval({ kind: classified.value }), grant: bypass } : byKind;
         // Outside text the run was given that tripped a high injection rule may be what steered it to this
         // action, so no standing grant answers for it and the operator is asked. The scan still refuses nothing.
         const injectionFlagged = givenTextFlagged || toolResultReason !== null;

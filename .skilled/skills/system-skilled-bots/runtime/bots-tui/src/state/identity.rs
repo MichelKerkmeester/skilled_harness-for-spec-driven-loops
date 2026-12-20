@@ -114,6 +114,20 @@ pub fn bot_name(state: &State, bot: &str) -> String {
     bot_alias(state, bot).unwrap_or_else(|| bot.to_string())
 }
 
+/// When the bot's live bypass ends, from the last grants read, absent while none is live. A bypass
+/// past its end no longer answers anything, so it stops counting at the tick it ends, before the
+/// next read drops it.
+pub fn bypass_until(state: &State, bot: &str) -> Option<crate::ids::EpochMs> {
+    state
+        .grants
+        .rows
+        .iter()
+        .filter(|grant| grant.kind == "bypass" && grant.bot_id == bot)
+        .filter_map(|grant| crate::model::parse_utc(&grant.expires_at))
+        .filter(|until| *until > state.now)
+        .max()
+}
+
 /// The name the screen draws for a bot where its id must stay in reach: the alias with the id in
 /// brackets after it, or the id alone for a bot with no alias.
 pub fn bot_name_with_id(state: &State, bot: &str) -> String {
@@ -143,4 +157,49 @@ pub fn shown_title(state: &State) -> Option<String> {
     let bot = state.chat_view.bot.as_ref()?;
     let conversation = state.chat_view.conversation.as_deref().unwrap_or(&bot.0);
     conversation_title(state, bot, conversation)
+}
+
+// ───────────────────────────────────────────────────────────────────
+// TESTS
+// ───────────────────────────────────────────────────────────────────
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::StandingGrant;
+
+    fn grant(kind: &str, expires_at: &str) -> StandingGrant {
+        StandingGrant {
+            grant_id: format!("hello.{kind}"),
+            bot_id: "hello".to_string(),
+            kind: kind.to_string(),
+            expires_at: expires_at.to_string(),
+            ..StandingGrant::default()
+        }
+    }
+
+    /// A live bypass gives its end, and a kind grant or a bypass past its end gives none.
+    #[test]
+    fn bypass_until_reads_only_a_live_bypass() {
+        let mut state = State {
+            now: crate::model::parse_utc("2026-11-25T21:14:04.000Z").expect("the instant parses"),
+            ..State::default()
+        };
+        state.grants.rows = vec![grant("write", "2026-11-26T01:14:04.000Z")];
+        assert_eq!(bypass_until(&state, "hello"), None);
+
+        state
+            .grants
+            .rows
+            .push(grant("bypass", "2026-11-26T01:14:04.000Z"));
+        assert_eq!(
+            bypass_until(&state, "hello"),
+            crate::model::parse_utc("2026-11-26T01:14:04.000Z")
+        );
+        assert_eq!(bypass_until(&state, "other"), None);
+
+        state.now =
+            crate::model::parse_utc("2026-11-26T01:14:04.000Z").expect("the instant parses");
+        assert_eq!(bypass_until(&state, "hello"), None);
+    }
 }

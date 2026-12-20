@@ -17,8 +17,8 @@ use crate::text::draft::draft_byte;
 use super::readline_edit;
 use crate::layout::chat::card_shows;
 use crate::state::{
-    list_rows, AnswerError, AnswerOk, Effect, ListRow, Overlay, OverlayView, Phase, Scope, State,
-    GRANT_HOURS,
+    confirming_bypass, list_rows, AnswerError, AnswerOk, Effect, ListRow, Overlay, OverlayView,
+    Phase, Scope, State, BYPASS_HOURS, GRANT_HOURS,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -216,7 +216,10 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                                 if !cursor_on_card {
                                     // A reply out of view is not sent: the page moves to it first.
                                     follow = true;
-                                } else if list_rows(&overlay).get(index) == Some(&ListRow::Grant) {
+                                } else if matches!(
+                                    list_rows(&overlay).get(index),
+                                    Some(ListRow::Grant | ListRow::Bypass)
+                                ) {
                                     // The grant keeps its confirm step, so its armed Enter opens
                                     // the confirm line and writes nothing.
                                     state.overlay_view.armed = None;
@@ -239,8 +242,9 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                 }
                 Action::GrantConfirm if on_card && answerable && state.overlay_view.confirm => {
                     if confirm_on_card {
+                        let scope = confirm_scope(&overlay, &state.overlay_view);
                         state.overlay_view.confirm = false;
-                        answer = Some(("approve".to_string(), Scope::Always(GRANT_HOURS)));
+                        answer = Some(("approve".to_string(), scope));
                     } else {
                         reveal = true;
                     }
@@ -249,7 +253,10 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                     if let Some(index) = usize::from(k).checked_sub(1) {
                         let layout = crate::layout::overlay::layout(state, &overlay);
                         if row_shown(&layout, index, state.overlay_view.top) {
-                            if list_rows(&overlay).get(index) == Some(&ListRow::Grant) {
+                            if matches!(
+                                list_rows(&overlay).get(index),
+                                Some(ListRow::Grant | ListRow::Bypass)
+                            ) {
                                 open_grant_confirm(state, &overlay, index);
                             } else {
                                 answer = pick_row(&mut overlay, index);
@@ -265,7 +272,10 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                     if let Some(index) = state.overlay_view.cursor {
                         let layout = crate::layout::overlay::layout(state, &overlay);
                         if row_shown(&layout, index, state.overlay_view.top) {
-                            if list_rows(&overlay).get(index) == Some(&ListRow::Grant) {
+                            if matches!(
+                                list_rows(&overlay).get(index),
+                                Some(ListRow::Grant | ListRow::Bypass)
+                            ) {
                                 open_grant_confirm(state, &overlay, index);
                             } else {
                                 answer = pick_row(&mut overlay, index);
@@ -280,21 +290,40 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                     let layout = crate::layout::overlay::layout(state, &overlay);
                     if let Some(range) = layout.confirm {
                         if range_shown(&layout, range, state.overlay_view.top) {
+                            let scope = confirm_scope(&overlay, &state.overlay_view);
                             state.overlay_view.confirm = false;
-                            answer = Some(("approve".to_string(), Scope::Always(GRANT_HOURS)));
+                            answer = Some(("approve".to_string(), scope));
                         } else {
                             // Enter on a confirm line out of view pages toward it and sends nothing.
                             move_range_toward_shown(state, &layout, range);
                         }
                     }
                 }
+                Action::BypassLonger | Action::BypassShorter
+                    if confirming_bypass(&overlay, &state.overlay_view) =>
+                {
+                    // The length moves one step and stops at either end, and nothing is written.
+                    let last = BYPASS_HOURS.len() - 1;
+                    let at = state.overlay_view.bypass_length.min(last);
+                    state.overlay_view.bypass_length = match action {
+                        Action::BypassLonger => (at + 1).min(last),
+                        _ => at.saturating_sub(1),
+                    };
+                }
                 Action::GrantBack if state.overlay_view.confirm => {
                     // Going back writes nothing and leaves the cursor on the row that opened the line.
+                    let opener = state.overlay_view.cursor.filter(|index| {
+                        matches!(
+                            list_rows(&overlay).get(*index),
+                            Some(ListRow::Grant | ListRow::Bypass)
+                        )
+                    });
                     state.overlay_view.confirm = false;
-                    if let Some(index) = list_rows(&overlay)
-                        .iter()
-                        .position(|row| *row == ListRow::Grant)
-                    {
+                    if let Some(index) = opener.or_else(|| {
+                        list_rows(&overlay)
+                            .iter()
+                            .position(|row| *row == ListRow::Grant)
+                    }) {
                         state.overlay_view.cursor = Some(index);
                         let layout = crate::layout::overlay::layout(state, &overlay);
                         reveal_row(state, &layout, index);
@@ -529,12 +558,23 @@ pub(super) fn follows_card(state: &State) -> bool {
 }
 
 /// Picks one row of the prompt's list: the answer it sends, or the typed line it opens.
+/// The scope the open confirm line sends: the bypass at the length it stands at, or the standing
+/// grant of `GRANT_HOURS`.
+fn confirm_scope(overlay: &Overlay, view: &OverlayView) -> Scope {
+    if confirming_bypass(overlay, view) {
+        Scope::Bypass(view.bypass_hours())
+    } else {
+        Scope::Always(GRANT_HOURS)
+    }
+}
+
 pub(super) fn pick_row(overlay: &mut Overlay, index: usize) -> Option<(String, Scope)> {
     let row = *list_rows(overlay).get(index)?;
     match row {
         ListRow::Approve => Some(("approve".to_string(), Scope::Once)),
-        // The grant row opens its confirm line in the caller, so a pick here sends nothing.
-        ListRow::Grant => None,
+        // The grant and bypass rows open their confirm line in the caller, so a pick here sends
+        // nothing.
+        ListRow::Grant | ListRow::Bypass => None,
         ListRow::Choice(at) => overlay
             .options
             .get(at)
@@ -1445,7 +1485,8 @@ mod on_overlay_action {
                     surface: Surface::Board,
                     bot: None,
                     generation: 1
-                }
+                },
+                Effect::FetchGrants { generation: 1 },
             ]
         );
 
@@ -1680,6 +1721,7 @@ mod on_overlay_action {
                 overlay,
                 ListRow::Grant,
                 &overlay.item.bot_id,
+                1,
                 GRANT_NOW,
                 utc
             ),
@@ -1700,9 +1742,15 @@ mod on_overlay_action {
             .as_mut()
             .expect("the item carries a grant");
         grant.kind = "other".to_string();
+        // No grant names the kind other, but a bypass covers it.
         assert_eq!(
             list_rows(&other),
-            vec![ListRow::Approve, ListRow::Deny, ListRow::Type]
+            vec![
+                ListRow::Approve,
+                ListRow::Bypass,
+                ListRow::Deny,
+                ListRow::Type
+            ]
         );
 
         let mut choice = overlay.clone();
@@ -1754,6 +1802,7 @@ mod on_overlay_action {
                 overlay,
                 ListRow::Grant,
                 &overlay.item.bot_id,
+                1,
                 GRANT_NOW,
                 utc
             ),
@@ -1764,6 +1813,7 @@ mod on_overlay_action {
                 overlay,
                 ListRow::Grant,
                 &overlay.item.bot_id,
+                1,
                 GRANT_NOW,
                 plus_hour
             ),
@@ -1804,6 +1854,60 @@ mod on_overlay_action {
                 id: ItemId(GRANT_ID.to_string()),
                 text: "approve".to_string(),
                 scope: Scope::Once,
+            }]
+        );
+    }
+
+    /// A decision whose kind a bypass reaches offers the bypass as row three; its digit opens the
+    /// confirm line, the arrows move its length within 1 to 24 hours, Esc goes back to its row and
+    /// Enter sends the bypass at the length shown. An ungated kind, the grant item's send, offers
+    /// no bypass row.
+    #[test]
+    fn a_bypass_row_confirms_at_the_length_the_arrows_chose() {
+        let ungated = grant_state(80, 24);
+        let overlay = ungated.overlay.as_ref().expect("the overlay is open");
+        assert!(!list_rows(overlay).contains(&ListRow::Bypass));
+
+        let mut state = State {
+            size: Size { cols: 80, rows: 24 },
+            now: GRANT_NOW,
+            ..State::default()
+        };
+        let mut item = grant_item();
+        if let Some(grant) = item.grants.as_mut() {
+            grant.kind = "write".to_string();
+        }
+        state.inbox.rows = vec![item];
+        open_docked(&mut state);
+        let overlay = state.overlay.as_ref().expect("the overlay is open");
+        assert_eq!(list_rows(overlay).get(2), Some(&ListRow::Bypass));
+
+        update(&mut state, Msg::Key(Key::Char('3')));
+        assert!(state.overlay_view.confirm);
+        assert!(cond(&state).bypassing);
+        update(&mut state, Msg::Key(Key::Left));
+        assert_eq!(state.overlay_view.bypass_hours(), 1);
+        for _ in 0..5 {
+            update(&mut state, Msg::Key(Key::Right));
+        }
+        assert_eq!(state.overlay_view.bypass_hours(), 24);
+        update(&mut state, Msg::Key(Key::Left));
+        update(&mut state, Msg::Key(Key::Left));
+        assert_eq!(state.overlay_view.bypass_hours(), 4);
+
+        let effects = update(&mut state, Msg::Key(Key::Esc));
+        assert!(effects.is_empty(), "{effects:?}");
+        assert!(!state.overlay_view.confirm);
+        assert_eq!(state.overlay_view.cursor, Some(2));
+
+        update(&mut state, Msg::Key(Key::Char('3')));
+        let effects = update(&mut state, Msg::Key(Key::Enter));
+        assert_eq!(
+            effects,
+            vec![Effect::Answer {
+                id: ItemId(GRANT_ID.to_string()),
+                text: "approve".to_string(),
+                scope: Scope::Bypass(4),
             }]
         );
     }

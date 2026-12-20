@@ -182,6 +182,8 @@ export interface DispatchSnapshot {
   source: string;
   scheduledAt: string | null;
   dispatchedAt: string;
+  /** When the record was written at the run's end. Older records lack it, so their duration stays unknown. */
+  endedAt?: string | null;
   latenessSeconds: number | null;
   latenessClass: string | null;
   skippedSlots: SkippedSlotSummary | null;
