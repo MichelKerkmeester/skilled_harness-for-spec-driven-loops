@@ -202,7 +202,7 @@
     ],
     "causal_summary": "The 013 build checked the mockups only as 100-column text frames, so colours, surfaces, band extents and widths were never compared with the approved pictures",
     "created_at": "2026-12-20T07:31:07Z",
-    "last_save_at": "2026-12-20T07:58:16.795Z",
+    "last_save_at": "2026-12-20T08:10:04.672Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,12 +213,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:47ce47d984bdf90f689dd87446fdd356384e3f1a623f5e029d957c950cba9175",
+    "source_fingerprint": "sha256:02b9384df103c922e292f65b5497bc83f281e0a90fd671566bd8d28817f5deda",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "19106acc5341238f7a1698f529644e3256f9e7aff09b3b58379c314001740c7f",
       "plan.md": "48fcad311d1bcc8de813d4cc525d6698981a9b21ea746520b08c48f4172411c1",
-      "tasks.md": "553c712721f750ccb4c8fd84c52516fa73558373a292d4fec1e9ce6ae22573d2",
+      "tasks.md": "cb960e1aeac6305f7ea50b08704871fbdef564ac375f469e3794163f538384ea",
       "implementation-summary.md": "62066164c20d4a5bb72d057a4ef7f0c9d8d7d5ec3ea8e9892352ae72cd69e113"
     },
     "last_active_child_id": null,

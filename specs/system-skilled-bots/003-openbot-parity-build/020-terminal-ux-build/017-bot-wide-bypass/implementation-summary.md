@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "scaffold/017-bot-wide-bypass"
+    packet_pointer: "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/017-bot-wide-bypass"
     last_updated_at: "2026-12-20T07:31:09Z"
     last_updated_by: "template-author"
     recent_action: "Initialized Level 2 template"
