@@ -78,10 +78,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                 │  ✓ archive ×
  ────────────────────────┼ Schedule   On demand
  NEEDS YOU  2            │
-  ? hello           2m   │
-     Ship the release?   │
   ? digest          9m   │
      Which channel?      │
+  ? hello           2m   │
+     Ship the release?   │
                          │
  FAILED  1               │
   × nightly-report  4m   │                archive · 4 bots ready
@@ -107,10 +107,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                            │  ✓ archive ×
  ───────────────────────────────────┼ Schedule   On demand
  NEEDS YOU  2                       │
-  ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+  ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -154,10 +154,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                 │
  ────────────────────────┼
  NEEDS YOU  2            │
-  ? hello           2m   │
-     Ship the release?   │
   ? digest          9m   │
      Which channel?      │
+  ? hello           2m   │
+     Ship the release?   │
                          │                    No bot chosen.
  FAILED  1               │       Press Tab and pick one in the bots list.
   × nightly-report  4m   │
@@ -183,10 +183,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                            │
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-  ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+  ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -227,14 +227,14 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
- BOTS  4                 │  ? hello ×
+ BOTS  4                 │ digest ×    ? hello ×
  ────────────────────────┼
  NEEDS YOU  2            │
-❯ ? hello           2m   │
-     Ship the release?   │
-  ? digest          9m   │ Today
+  ? digest          9m   │
      Which channel?      │
-                         │ ┌─ DECISION  1 of 2 ───────────────────────────────┐
+❯ ? hello           2m   │ Today
+     Ship the release?   │
+                         │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
  FAILED  1               │ │ hello asks                        Expires in 23h │
   × nightly-report  4m   │ │ Ship the release?                                │
      error               │ │                                                  │
@@ -256,13 +256,13 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  4                            │  ? hello ×
+ BOTS  4                            │ digest ×    ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -279,7 +279,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │
                                     │ Today
                                     │
-                                    │ ┌─ DECISION  1 of 2 ────────────────────────────────────────────────────────────┐
+                                    │ ┌─ DECISION  2 of 2 ────────────────────────────────────────────────────────────┐
                                     │ │ hello asks                                                     Expires in 23h │
                                     │ │ Ship the release?                                                             │
                                     │ │                                                                               │
@@ -303,13 +303,13 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
- BOTS  4                 │  ? hello ×
+ BOTS  4                 │ digest ×    ? hello ×
  ────────────────────────┼
  NEEDS YOU  2            │
-❯ ? hello           2m   │
-     Ship the release?   │ Today
   ? digest          9m   │
-     Which channel?      │ ┌─ DECISION  1 of 2 ───────────────────────────────┐
+     Which channel?      │ Today
+❯ ? hello           2m   │
+     Ship the release?   │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
                          │ │ hello asks                        Expires in 23h │
  FAILED  1               │ │ Ship the release?                                │
   × nightly-report  4m   │ │                                                  │
@@ -332,13 +332,13 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  4                            │  ? hello ×
+ BOTS  4                            │ digest ×    ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -354,7 +354,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │
                                     │ Today
                                     │
-                                    │ ┌─ DECISION  1 of 2 ────────────────────────────────────────────────────────────┐
+                                    │ ┌─ DECISION  2 of 2 ────────────────────────────────────────────────────────────┐
                                     │ │ hello asks                                                     Expires in 23h │
                                     │ │ Ship the release?                                                             │
                                     │ │                                                                               │
@@ -379,13 +379,13 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
- BOTS  4                 │  ? hello ×
+ BOTS  4                 │ digest ×    ? hello ×
  ────────────────────────┼
  NEEDS YOU  2            │
-❯ ? hello           2m   │
-     Ship the release?   │
-  ? digest          9m   │ Today
+  ? digest          9m   │
      Which channel?      │
+❯ ? hello           2m   │ Today
+     Ship the release?   │
                          │ ┌─ DECISION ───────────────────────────────────────┐
  FAILED  1               │ │ hello asks                        Expires in 23h │
   × nightly-report  4m   │ │ Ship the release?                                │
@@ -408,13 +408,13 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  4                            │  ? hello ×
+ BOTS  4                            │ digest ×    ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -455,14 +455,14 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
- BOTS  4                 │  ? hello ×
+ BOTS  4                 │ digest ×    ? hello ×
  ────────────────────────┼ Schedule   On demand
  NEEDS YOU  2            │
-❯ ? hello           2m   │
-     Ship the release?   │
-  ? digest          9m   │   ↑ 10 lines above · PgUp · what changed on main si…
+  ? digest          9m   │
      Which channel?      │
-                         │ ┌─ DECISION  1 of 2 ───────────────────────────────┐
+❯ ? hello           2m   │   ↑ 10 lines above · PgUp · what changed on main si…
+     Ship the release?   │
+                         │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
  FAILED  1               │ │ hello asks                        Expires in 23h │
   × nightly-report  4m   │ │ Ship the release?                                │
      error               │ │                                                  │
@@ -484,13 +484,13 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  4                            │  ? hello ×
+ BOTS  4                            │ digest ×    ? hello ×
  ───────────────────────────────────┼ Schedule   On demand
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -507,7 +507,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ 21:03  hello
                                     │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
-                                    │ ┌─ DECISION  1 of 2 ────────────────────────────────────────────────────────────┐
+                                    │ ┌─ DECISION  2 of 2 ────────────────────────────────────────────────────────────┐
                                     │ │ hello asks                                                     Expires in 23h │
                                     │ │ Ship the release?                                                             │
                                     │ │                                                                               │
@@ -531,7 +531,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   1 need you
 ────────────────────────────────────────────────────────────────────────────────
- BOTS  4                 │  ✓ hello ×
+ BOTS  4                 │ digest ×    ✓ hello ×
  ────────────────────────┼
  NEEDS YOU  1            │
   ? digest          9m   │
@@ -560,13 +560,13 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  4                            │  ? hello ×
+ BOTS  4                            │ digest ×    ? hello ×
  ───────────────────────────────────┼ Schedule   On demand
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -607,13 +607,13 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
- BOTS  4                 │  ? hello ×
+ BOTS  4                 │ digest ×    ? hello ×
  ────────────────────────┼
  NEEDS YOU  2            │ Today                                PgUp  1 earlier
-❯ ? hello           2m   │
-     Ship the release?   │ ┌─ DECISION  1 of 2 ───────────────────────────────┐
-  ? digest          9m   │ │ hello asks                        Expires in 23h │
-     Which channel?      │ │ Ship the release?                                │
+  ? digest          9m   │
+     Which channel?      │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
+❯ ? hello           2m   │ │ hello asks                        Expires in 23h │
+     Ship the release?   │ │ Ship the release?                                │
                          │ │                                                  │
  FAILED  1               │ │   1  Approve once                                │
   × nightly-report  4m   │ │   2  Approve and stop asking for send from       │
@@ -636,13 +636,13 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  4                            │  ? hello ×
+ BOTS  4                            │ digest ×    ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -658,7 +658,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │
                                     │ Today
                                     │
-                                    │ ┌─ DECISION  1 of 2 ────────────────────────────────────────────────────────────┐
+                                    │ ┌─ DECISION  2 of 2 ────────────────────────────────────────────────────────────┐
                                     │ │ hello asks                                                     Expires in 23h │
                                     │ │ Ship the release?                                                             │
                                     │ │                                                                               │
@@ -683,13 +683,13 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
- BOTS  4                 │ hello ×    ? digest ×
+ BOTS  4                 │  ? digest ×
  ────────────────────────┼
  NEEDS YOU  2            │
-  ? hello           2m   │
-     Ship the release?   │ Today
 ❯ ? digest          9m   │
-     Which channel?      │ ┌─ QUESTION  2 of 2 ───────────────────────────────┐
+     Which channel?      │ Today
+  ? hello           2m   │
+     Ship the release?   │ ┌─ QUESTION  1 of 2 ───────────────────────────────┐
                          │ │ digest asks                       Expires in 23h │
  FAILED  1               │ │ Which channel?                                   │
   × nightly-report  4m   │ │                                                  │
@@ -712,13 +712,13 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  4                            │ hello ×    ? digest ×
+ BOTS  4                            │  ? digest ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-  ? hello                      2m   │
-     Ship the release?              │
 ❯ ? digest                     9m   │
      Which channel?                 │
+  ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -734,7 +734,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │
                                     │ Today
                                     │
-                                    │ ┌─ QUESTION  2 of 2 ────────────────────────────────────────────────────────────┐
+                                    │ ┌─ QUESTION  1 of 2 ────────────────────────────────────────────────────────────┐
                                     │ │ digest asks                                                    Expires in 23h │
                                     │ │ Which channel?                                                                │
                                     │ │                                                                               │
@@ -762,10 +762,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                 │
  ────────────────────────┼
  NEEDS YOU  2            │
-  ? hello           2m   │
-     Ship the release?   │                    No bot chosen.
-  ? digest          9m   │       Press Tab and pick one in the bots list.
-     Which channel?      │
+  ? digest          9m   │
+     Which channel?      │                    No bot chosen.
+  ? hello           2m   │       Press Tab and pick one in the bots list.
+     Ship the release?   │
                          │              Tab            bots panel
  FAILED  1               │              ?              every key
   × nightly-report  4m   │              / Ctrl+P       commands
@@ -791,10 +791,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                            │
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-  ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+  ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -849,7 +849,7 @@ Too small · Ctrl+D exit
 ```text
  BOTS    Alt+N Next question   1 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
- BOTS  4                 │  ✓ hello ×
+ BOTS  4                 │ digest ×    ✓ hello ×
  ────────────────────────┼ Schedule   On demand
  NEEDS YOU  1            │
   ? digest          9m   │
@@ -870,7 +870,7 @@ Too small · Ctrl+D exit
                          │ ────────────────────────────────────────────────────
                          │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+←→ tabs    Ctrl+W close
 ```
 
 **120x40**
@@ -878,7 +878,7 @@ Too small · Ctrl+D exit
 ```text
  BOTS    Alt+N Next question   1 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  4                            │  ✓ hello ×
+ BOTS  4                            │ digest ×    ✓ hello ×
  ───────────────────────────────────┼ Schedule   On demand
  NEEDS YOU  1                       │
   ? digest                     9m   │
@@ -915,7 +915,7 @@ Too small · Ctrl+D exit
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+←→ tabs    Ctrl+W close
 ```
 
 ---

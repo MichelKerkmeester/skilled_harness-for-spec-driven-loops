@@ -72,8 +72,9 @@ enum News {
 // ───────────────────────────────────────────────────────────────────
 
 /// Every bot row of the status payload in attention order, the order the column draws: the bots
-/// that wait on an answer first, then a failed run not seen yet, then a run at work, then the rest,
-/// each group newest change first.
+/// that wait on an answer first, then a failed run not seen yet, then a run at work, then the rest.
+/// The waiting group lists the question that has waited longest first, the others their newest
+/// change first.
 fn bot_rows(state: &State) -> Vec<&StatusRow> {
     bots_by_attention(state)
 }
@@ -959,11 +960,11 @@ mod tests {
         assert_eq!(
             column,
             vec![
-                format!("[H] hello {NEEDS_YOU}            7d ago"),
-                format!("    {NEEDS_YOU} Ship the release?      "),
-                "                             ".to_string(),
                 format!(" D  digest {NEEDS_YOU}           7d ago"),
                 format!("    {NEEDS_YOU} Which channel?         "),
+                "                             ".to_string(),
+                format!("[H] hello {NEEDS_YOU}            7d ago"),
+                format!("    {NEEDS_YOU} Ship the release?      "),
                 "                             ".to_string(),
                 format!(" N  nightly-report {WORKING}         "),
                 format!("    {WORKING} Working 7d             "),
@@ -979,11 +980,11 @@ mod tests {
         assert_eq!(
             column,
             vec![
-                "[H] hello !            7d ago".to_string(),
-                "    ! Ship the release?      ".to_string(),
-                "                             ".to_string(),
                 " D  digest !           7d ago".to_string(),
                 "    ! Which channel?         ".to_string(),
+                "                             ".to_string(),
+                "[H] hello !            7d ago".to_string(),
+                "    ! Ship the release?      ".to_string(),
                 "                             ".to_string(),
                 " N  nightly-report *         ".to_string(),
                 "    * Working 7d             ".to_string(),
@@ -1005,9 +1006,10 @@ mod tests {
         let state = mockup_state();
         let look = look_at(Tier::C256, false);
         let lines = sidebar_lines(&state, &look, Some("hello"), 29, 12);
-        assert_eq!(lines[0].spans[0].content.as_ref(), "[H]");
-        assert_eq!(lines[0].spans[2].content.as_ref(), "hello");
-        let name = lines[0].spans[2].style;
+        // Digest asked earlier and so waits longer, and the shown bot stands below it.
+        assert_eq!(lines[3].spans[0].content.as_ref(), "[H]");
+        assert_eq!(lines[3].spans[2].content.as_ref(), "hello");
+        let name = lines[3].spans[2].style;
         assert_eq!(
             name.fg,
             look.role(|roles| roles.row).fg,
@@ -1016,13 +1018,14 @@ mod tests {
         assert_eq!(name.bg, Some(Color::Indexed(235)), "the band");
         assert!(name.add_modifier.contains(Modifier::BOLD), "the bold name");
         assert!(
-            lines[3..]
+            lines[..3]
                 .iter()
+                .chain(lines[6..].iter())
                 .flat_map(|line| line.spans.iter())
                 .all(|span| span.style.bg.is_none()),
             "no other bot stands on a band"
         );
-        assert_eq!(lines[3].spans[0].style, look.role(|roles| roles.tile));
+        assert_eq!(lines[0].spans[0].style, look.role(|roles| roles.tile));
     }
 
     /// The first rule: an open item draws its question, more than one draws their count, and the

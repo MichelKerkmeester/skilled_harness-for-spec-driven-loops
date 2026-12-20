@@ -5,10 +5,10 @@
  BOTS  4                      │  ✓ archive ×    hello ×   digest ×
  ─────────────────────────────┼ Schedule   Weekdays 09:00 UTC   Next Mon 09:00      e Edit  p Pause
  NEEDS YOU  2                 │
-  ? digest               3m   │ Today                                               PgUp  1 earlier
-     Which channel?           │
-  ? hello                8m   │ 09:00  ✓ run done
-     Ship the release?        │          Archived 18 files. No files skipped.
+  ? hello                8m   │ Today                                               PgUp  1 earlier
+     Ship the release?        │
+  ? digest               3m   │ 09:00  ✓ run done
+     Which channel?           │          Archived 18 files. No files skipped.
                               │
  FAILED  1                    │ 09:14  You
   × nightly-report      12m   │        How did queue latency compare last week?
@@ -50,14 +50,14 @@ style 4:1-9 fg=Red bg=Reset mod=BOLD
 style 4:10-12 fg=DarkGray bg=Reset mod=NONE
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
-style 5:10-26 fg=DarkGray bg=Reset mod=NONE
+style 5:9-26 fg=DarkGray bg=Reset mod=NONE
 style 5:30-30 fg=DarkGray bg=Reset mod=DIM
 style 5:32-36 fg=Reset bg=Reset mod=BOLD
 style 5:84-87 fg=Reset bg=Reset mod=BOLD
 style 5:88-98 fg=DarkGray bg=Reset mod=NONE
 style 6:30-30 fg=DarkGray bg=Reset mod=DIM
 style 7:2-2 fg=Red bg=Reset mod=BOLD
-style 7:9-26 fg=DarkGray bg=Reset mod=NONE
+style 7:10-26 fg=DarkGray bg=Reset mod=NONE
 style 7:30-30 fg=DarkGray bg=Reset mod=DIM
 style 7:32-38 fg=DarkGray bg=Reset mod=NONE
 style 7:39-39 fg=Green bg=Reset mod=NONE
@@ -110,14 +110,14 @@ cursor 76,25
  BOTS  4                      │ archive ×    ? hello ×    digest ×
  ─────────────────────────────┼ Schedule   On demand
  NEEDS YOU  2                 │ Today                                               PgUp  1 earlier
-  ? digest               3m   │
-     Which channel?           │ 09:12  You
-❯ ? hello                8m   │        What changed on main since yesterday?
-     Ship the release?        │
+❯ ? hello                8m   │
+     Ship the release?        │ 09:12  You
+  ? digest               3m   │        What changed on main since yesterday?
+     Which channel?           │
                               │ 09:13  hello
  FAILED  1                    │        Three merges: lint fix, changelog and CI cache update.
   × nightly-report      12m   │
-     Upload timed out         │ ┌─ DECISION  2 of 2 ──────────────────────────────────────────────┐
+     Upload timed out         │ ┌─ DECISION  1 of 2 ──────────────────────────────────────────────┐
                               │ │ hello asks                                       Expires in 12m │
  ▾ DONE  1                    │ │ Ship the release?                                               │
   ✓ archive              1h   │ │                                                                 │
@@ -152,16 +152,16 @@ style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 4:32-36 fg=Reset bg=Reset mod=BOLD
 style 4:84-87 fg=Reset bg=Reset mod=BOLD
 style 4:88-98 fg=DarkGray bg=Reset mod=NONE
+style 5:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:2-2 fg=Red bg=Reset mod=BOLD
-style 5:10-26 fg=DarkGray bg=Reset mod=NONE
+style 5:4-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 5:9-26 fg=DarkGray bg=Reset mod=NONE
 style 5:30-30 fg=DarkGray bg=Reset mod=DIM
 style 6:30-30 fg=DarkGray bg=Reset mod=DIM
 style 6:32-38 fg=DarkGray bg=Reset mod=NONE
 style 6:39-41 fg=Reset bg=Reset mod=BOLD
-style 7:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:2-2 fg=Red bg=Reset mod=BOLD
-style 7:4-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 7:9-26 fg=DarkGray bg=Reset mod=NONE
+style 7:10-26 fg=DarkGray bg=Reset mod=NONE
 style 7:30-30 fg=DarkGray bg=Reset mod=DIM
 style 7:32-38 fg=Reset bg=Reset mod=DIM
 style 8:30-30 fg=DarkGray bg=Reset mod=DIM
@@ -236,10 +236,10 @@ style 27:11-15 fg=Reset bg=Reset mod=BOLD
  BOTS  4   /   SELECT         │ archive ×   hello ×   digest ×    nightly-report ×
  ─────────────────────────────┼ PREVIEW   nightly-report                             Enter Open tab
  NEEDS YOU  2                 │
-  ? digest               3m   │ × Upload timed out
-     Which channel?           │   Last run failed 12m ago. No retry in progress.
-  ? hello                8m   │
-     Ship the release?        │ Schedule   Daily 02:00 UTC
+  ? hello                8m   │ × Upload timed out
+     Ship the release?        │   Last run failed 12m ago. No retry in progress.
+  ? digest               3m   │
+     Which channel?           │ Schedule   Daily 02:00 UTC
                               │ Next run   Tomorrow 02:00 UTC
  FAILED  1                    │
 ❯ × nightly-report      12m   │ Last run
@@ -279,12 +279,12 @@ style 4:1-9 fg=Red bg=Reset mod=BOLD
 style 4:10-12 fg=DarkGray bg=Reset mod=NONE
 style 4:30-30 fg=DarkGray bg=Reset mod=DIM
 style 5:2-2 fg=Red bg=Reset mod=BOLD
-style 5:10-26 fg=DarkGray bg=Reset mod=NONE
+style 5:9-26 fg=DarkGray bg=Reset mod=NONE
 style 5:30-30 fg=DarkGray bg=Reset mod=DIM
 style 5:32-49 fg=Red bg=Reset mod=NONE
 style 6:30-30 fg=DarkGray bg=Reset mod=DIM
 style 7:2-2 fg=Red bg=Reset mod=BOLD
-style 7:9-26 fg=DarkGray bg=Reset mod=NONE
+style 7:10-26 fg=DarkGray bg=Reset mod=NONE
 style 7:30-30 fg=DarkGray bg=Reset mod=DIM
 style 8:30-30 fg=DarkGray bg=Reset mod=DIM
 style 8:32-42 fg=DarkGray bg=Reset mod=NONE

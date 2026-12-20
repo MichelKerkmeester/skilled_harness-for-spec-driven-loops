@@ -14,10 +14,10 @@ use bots_tui::model::{Grant, ItemState};
 use bots_tui::state::{Msg, Phase, Read};
 use ratatui::backend::TestBackend;
 
-/// Goes to the next waiting bot from the shared flow and checks the cursor landed on this item's
-/// card with nothing armed.
+/// Walks the next-waiting key to one item's card and checks the cursor landed there with nothing
+/// armed.
 fn land(app: &mut App<'_, TestBackend>, id: &str) {
-    assert_eq!(press(app, Key::Alt('n')), None);
+    select(app, id);
     assert!(app.settle(SETTLE), "the page reads land");
     let open = app
         .state

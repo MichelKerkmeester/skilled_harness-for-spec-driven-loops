@@ -578,6 +578,7 @@ fn footer_modes_at_one_hundred_columns() {
     let mut review = waiting_desk();
     review.size.cols = 100;
     press(&mut review, Key::Alt('n'));
+    press(&mut review, Key::Alt('n'));
     press(&mut review, Key::Char('y'));
     let mut run = shell(100, 40);
     run.chat_view.bot = Some(BotId("hello".into()));
@@ -3728,8 +3729,8 @@ fn health_the_arrows_and_page_keys_scroll_a_long_page() {
     assert!(scroll(&state) < last);
 }
 
-/// A desk on the Chat tab with three bots, two of them waiting on a question, `beta`'s asked last,
-/// so the column's attention order is beta, gamma, then the rest.
+/// A desk on the Chat tab with three bots, two of them waiting on a question, `gamma`'s asked
+/// first, so the column's attention order is gamma, beta, then the rest.
 fn waiting_desk() -> State {
     let mut state = State { ..shell(120, 40) };
     let bot = |id: &str| StatusRow {
@@ -3795,7 +3796,7 @@ fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
         .into_iter()
         .map(|row| row.bot_id.as_str())
         .collect();
-    assert_eq!(order, ["beta", "gamma", "alpha"]);
+    assert_eq!(order, ["gamma", "beta", "alpha"]);
 
     let effects = press(&mut state, Key::Alt('n'));
     assert!(
@@ -3805,19 +3806,22 @@ fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
         "{effects:?}"
     );
     assert_eq!(state.zone, bots_tui::state::Zone::Pane);
-    assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
+    assert_eq!(state.chat_view.bot, Some(BotId("gamma".to_string())));
     assert!(state.overlay_view.on_card);
     assert_eq!(state.overlay_view.armed, None);
     // An arrow rests the cursor on the first row, so its mark names what Enter would arm.
     press(&mut state, Key::Down);
     let drawn = draw(&state, 120, 40).join("\n");
-    assert!(drawn.contains("Question i2?"), "{drawn}");
-    assert!(drawn.contains("❯ 1  Approve once"), "{drawn}");
+    assert!(drawn.contains("Question i1?"), "{drawn}");
+    assert!(drawn.contains("❯ 1  email"), "{drawn}");
+    assert!(drawn.contains("1-4 picks a reply"), "{drawn}");
 
     press(&mut state, Key::Alt('n'));
-    assert_eq!(state.chat_view.bot, Some(BotId("gamma".to_string())));
+    assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
+    press(&mut state, Key::Down);
     let drawn = draw(&state, 120, 40).join("\n");
-    assert!(drawn.contains("1-4 picks a reply"), "{drawn}");
+    assert!(drawn.contains("Question i2?"), "{drawn}");
+    assert!(drawn.contains("❯ 1  Approve once"), "{drawn}");
 }
 
 /// On the card an arrow rests the cursor on a row, Enter arms it and the footer then offers the
@@ -3826,6 +3830,8 @@ fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
 #[test]
 fn card_keys_arm_send_and_disarm() {
     let mut state = waiting_desk();
+    // The walk goes longest-waiting first, so the key reaches beta's card on the second press.
+    press(&mut state, Key::Alt('n'));
     press(&mut state, Key::Alt('n'));
     // An arrow rests the cursor on the first row, so the Enter that follows has a row to arm.
     press(&mut state, Key::Down);
@@ -3869,6 +3875,7 @@ fn card_keys_arm_send_and_disarm() {
 fn card_y_reviews_and_enter_sends_once() {
     let mut state = waiting_desk();
     press(&mut state, Key::Alt('n'));
+    press(&mut state, Key::Alt('n'));
     let effects = press(&mut state, Key::Char('y'));
     assert!(
         !effects
@@ -3893,6 +3900,7 @@ fn card_y_reviews_and_enter_sends_once() {
 #[test]
 fn card_n_reviews_and_enter_sends_deny() {
     let mut state = waiting_desk();
+    press(&mut state, Key::Alt('n'));
     press(&mut state, Key::Alt('n'));
     let effects = press(&mut state, Key::Char('n'));
     assert!(
@@ -3935,6 +3943,7 @@ fn card_esc_in_review_sends_nothing() {
 #[test]
 fn card_second_enter_while_sending_is_ignored() {
     let mut state = waiting_desk();
+    press(&mut state, Key::Alt('n'));
     press(&mut state, Key::Alt('n'));
     let mut written = 0;
     for key in [Key::Char('y'), Key::Enter, Key::Enter] {

@@ -553,9 +553,11 @@ fn leave_chat_start(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, 
 }
 
 /// Shows hello's page with the message box at rest, from the page of the bot the screen chose at
-/// start-up. A box still focused is left with Esc first. Hello is the bot whose question waits, so
-/// Alt+N puts its card in front of the reader and Esc leaves the card on hello's page. Each press
-/// waits for its frame, because Esc and the next key written together arrive as Alt with that key.
+/// start-up. A box still focused is left with Esc first. The walk goes longest-waiting first, and
+/// digest's question has waited longer than hello's here, so the first Alt+N puts digest's card in
+/// front of the reader and the second puts hello's, and Esc leaves the card on hello's page. Each
+/// press waits for its frame, because Esc and the next key written together arrive as Alt with
+/// that key.
 fn show_hello(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: usize) {
     let limit = Duration::from_secs(10);
     let shows =
@@ -587,9 +589,21 @@ fn show_hello(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: 
         0,
         cols,
         rows,
+        "digest's waiting question",
+        limit,
+        shows("digest asks"),
+    );
+    press(keys, b"\x1bn");
+    wait_screen_from(
+        output,
+        0,
+        cols,
+        rows,
         "hello's waiting question",
         limit,
-        shows("Approve once"),
+        // The second card's header is the one text no other frame draws, and its options row
+        // is the last part of the card a frame writes, so both together mean the card is whole.
+        |drawn| shows("DECISION  2 of 2")(drawn) && shows("Approve once")(drawn),
     );
     press(keys, b"\x1b");
     wait_screen_from(
@@ -1421,9 +1435,13 @@ fn answers_one_item_in_a_pseudo_terminal() {
 
     leave_chat_start(&output, &mut keys, COLS, ROWS);
     wait_screen(&output, "NEEDS YOU  2", Duration::from_secs(15));
-    // Alt+N, sent as Esc then the letter, puts the waiting question in front of the reader as the
-    // card, y picks the approval into review and the Enter that follows sends it once.
+    // Alt+N, sent as Esc then the letter, walks the waiting questions longest-waiting first, so
+    // the first press puts digest's card up and the second hello's; y picks the approval into
+    // review and the Enter that follows sends it once.
     press(&mut keys, b"\x1bn");
+    wait_screen(&output, "digest asks", Duration::from_secs(10));
+    press(&mut keys, b"\x1bn");
+    wait_screen(&output, "hello asks", Duration::from_secs(10));
     wait_screen(&output, "Ship the release?", Duration::from_secs(10));
     wait_screen(&output, "Enter arm", Duration::from_secs(10));
     press(&mut keys, b"y");
@@ -1508,7 +1526,8 @@ fn tabs_terminal_keys_and_close_click_reach_the_page() {
     );
     active("archive as the open tab", &|bot| bot == Some("archive"));
 
-    // The panel holds the keys after Tab. Down picks the next bot and Enter opens it as a tab
+    // The panel holds the keys after Tab. Down steps the shown bot through the column's order,
+    // longest-waiting first, so from archive one Down reaches digest, and Enter opens it as a tab
     // and hands the page the keys.
     press(&mut session.keys, b"\t");
     wait_screen_from(
@@ -1529,18 +1548,20 @@ fn tabs_terminal_keys_and_close_click_reach_the_page() {
         ROWS,
         "a second tab opened beside archive",
         limit,
-        |rows| show("archive \u{d7}")(rows) && show("\u{d7}")(rows) && show("hello \u{d7}")(rows),
+        |rows| show("archive \u{d7}")(rows) && show("\u{d7}")(rows) && show("digest \u{d7}")(rows),
     );
-    active("the opened second tab", &|bot| bot == Some("hello"));
+    active("the opened second tab", &|bot| bot == Some("digest"));
 
-    // Ctrl+Left steps back to archive, Ctrl+Right steps forward to hello and one more wraps to
+    // Ctrl+Left steps back to archive, Ctrl+Right steps forward to digest and one more wraps to
     // archive.
     press(&mut session.keys, b"\x1b[1;5D");
     active("archive shown after Ctrl+Left", &|bot| {
         bot == Some("archive")
     });
     press(&mut session.keys, b"\x1b[1;5C");
-    active("hello shown after Ctrl+Right", &|bot| bot == Some("hello"));
+    active("digest shown after Ctrl+Right", &|bot| {
+        bot == Some("digest")
+    });
     press(&mut session.keys, b"\x1b[1;5C");
     active("archive shown again after Ctrl+Right wraps", &|bot| {
         bot == Some("archive")
@@ -1574,7 +1595,7 @@ fn tabs_terminal_keys_and_close_click_reach_the_page() {
             rows.iter().any(|row| {
                 row.contains('\u{276f}') && row.contains("foo") && !row.contains("foo bar")
             }) && show("archive \u{d7}")(rows)
-                && show("hello \u{d7}")(rows)
+                && show("digest \u{d7}")(rows)
         },
     );
     active("archive still the active tab", &|bot| {
@@ -1600,13 +1621,13 @@ fn tabs_terminal_keys_and_close_click_reach_the_page() {
         ROWS,
         "archive closed and its right neighbour left",
         limit,
-        |rows| !show("archive \u{d7}")(rows) && show("hello \u{d7}")(rows),
+        |rows| !show("archive \u{d7}")(rows) && show("digest \u{d7}")(rows),
     );
-    active("hello shown after archive closed", &|bot| {
-        bot == Some("hello")
+    active("digest shown after archive closed", &|bot| {
+        bot == Some("digest")
     });
 
-    // A click on hello's close mark closes the last tab and leaves the choose-a-bot page.
+    // A click on digest's close mark closes the last tab and leaves the choose-a-bot page.
     let bytes = output
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -1614,12 +1635,12 @@ fn tabs_terminal_keys_and_close_click_reach_the_page() {
     let rows = screen(&bytes);
     let y = rows
         .iter()
-        .position(|row| row.contains("hello \u{d7}"))
-        .unwrap_or_else(|| panic!("no tab strip names hello: {rows:#?}"));
+        .position(|row| row.contains("digest \u{d7}"))
+        .unwrap_or_else(|| panic!("no tab strip names digest: {rows:#?}"));
     let at = rows[y]
-        .find("hello \u{d7}")
-        .expect("the row holds hello's close mark");
-    let close = rows[y][..at].chars().count() + "hello ".chars().count() + 1;
+        .find("digest \u{d7}")
+        .expect("the row holds digest's close mark");
+    let close = rows[y][..at].chars().count() + "digest ".chars().count() + 1;
     let click = format!("\x1b[<0;{};{}M\x1b[<0;{};{}m", close, y + 1, close, y + 1);
     press(&mut session.keys, click.as_bytes());
     wait_screen_from(
@@ -1629,7 +1650,7 @@ fn tabs_terminal_keys_and_close_click_reach_the_page() {
         ROWS,
         "the choose-a-bot page after the last tab closed by click",
         limit,
-        |rows| show("No bot chosen")(rows) && !show("hello \u{d7}")(rows),
+        |rows| show("No bot chosen")(rows) && !show("digest \u{d7}")(rows),
     );
 
     drop(quit_and_read(session));
@@ -3123,12 +3144,14 @@ const PRINTED: &str = "> what changed on main since yesterday?\n\n\
 Three merges: the lint fix, the changelog and the CI cache bump.\n";
 
 /// The keys that choose `print` from the menu on hello's page: wait for the first reads, leave the
-/// message box the screen opens on, show hello's page through its waiting question and leave the
-/// card, then open the menu, type the command and run it.
+/// message box the screen opens on, walk the waiting questions longest-waiting first, digest's
+/// card then hello's, and leave the card on hello's page, then open the menu, type the command and
+/// run it.
 const PRINT_STEPS: &[(&[u8], &str)] = &[
     (b"", "NEEDS YOU  2"),
     (b"\x1b", "Enter to type"),
-    (b"\x1bn", "Approve once"),
+    (b"\x1bn", "digest asks"),
+    (b"\x1bn", "DECISION  2 of 2"),
     (b"\x1b", "Enter type"),
     (b"", "Three merges"),
     (b"\x10", "Commands"),

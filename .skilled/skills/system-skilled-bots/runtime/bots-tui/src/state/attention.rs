@@ -470,11 +470,24 @@ fn newest_change(state: &State, row: &StatusRow) -> i64 {
         .unwrap_or(i64::MIN)
 }
 
-/// The bot rows of the status payload in attention order: by rank, then the newest change first,
-/// then the payload's own order, so the bot that needs the operator most stands at the top.
+/// The bot rows of the status payload in attention order: by rank, then the wait within the
+/// rank, then the payload's own order, so the bot that needs the operator most stands at the top.
+/// The group that waits lists the question that has waited longest first; every other group
+/// lists its newest change first.
 pub fn bots_by_attention(state: &State) -> Vec<&StatusRow> {
     let mut rows: Vec<&StatusRow> = bot_rows(state).collect();
-    rows.sort_by_key(|row| (group_of(state, row), Reverse(newest_change(state, row))));
+    rows.sort_by(|left, right| {
+        let left_group = group_of(state, left);
+        let right_group = group_of(state, right);
+        left_group.cmp(&right_group).then_with(|| {
+            let left_change = newest_change(state, left);
+            let right_change = newest_change(state, right);
+            match left_group {
+                Group::NeedsYou => left_change.cmp(&right_change),
+                _ => right_change.cmp(&left_change),
+            }
+        })
+    });
     rows
 }
 

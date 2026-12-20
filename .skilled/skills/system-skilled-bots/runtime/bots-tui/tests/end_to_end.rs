@@ -98,7 +98,9 @@ fn scripted_answer_draws_frame_27() {
                 None
             );
             assert!(app.settle(Duration::from_secs(10)), "the first reads land");
-            // The next-waiting key puts the open question in front of the reader as the card.
+            // The next-waiting key walks longest-waiting first, so the second press puts the open
+            // question in front of the reader as the card.
+            assert_eq!(app.handle(Msg::Key(Key::Alt('n'))), None);
             assert_eq!(app.handle(Msg::Key(Key::Alt('n'))), None);
             assert_eq!(app.handle(Msg::Key(Key::Char('y'))), None);
             assert_eq!(app.handle(Msg::Key(Key::Enter)), None);

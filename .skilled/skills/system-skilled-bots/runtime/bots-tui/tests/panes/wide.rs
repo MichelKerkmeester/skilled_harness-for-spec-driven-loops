@@ -429,6 +429,8 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
     // A card this short still reaches the reader with its question and its first reply.
     let mut approval = base(cols, rows);
     land(&mut approval, Payload::Inbox(inbox_fixture()));
+    // The walk goes longest-waiting first, so the key reaches hello's card on the second press.
+    press(&mut approval, Key::Alt('n'));
     press(&mut approval, Key::Alt('n'));
     assert!(
         approval.overlay.is_some() && approval.overlay_view.on_card,

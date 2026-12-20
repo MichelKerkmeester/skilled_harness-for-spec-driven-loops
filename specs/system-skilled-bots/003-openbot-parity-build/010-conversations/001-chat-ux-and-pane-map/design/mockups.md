@@ -106,10 +106,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                 │  ? hello ×
  ────────────────────────┼
  NEEDS YOU  2            │
-❯ ? hello           2m   │
-     Ship the release?   │
   ? digest          9m   │
      Which channel?      │
+❯ ? hello           2m   │
+     Ship the release?   │
                          │
  FAILED  1               │                 hello · 4 bots ready
   × nightly-report  4m   │              Loading the conversation.
@@ -135,10 +135,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -182,10 +182,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                 │  ? hello ×
  ────────────────────────┼
  NEEDS YOU  2            │
-❯ ? hello           2m   │
-     Ship the release?   │
   ? digest          9m   │
      Which channel?      │
+❯ ? hello           2m   │
+     Ship the release?   │
                          │
  FAILED  1               │
   × nightly-report  4m   │
@@ -211,10 +211,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -258,10 +258,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                 │  ? hello ×
  ────────────────────────┼
  NEEDS YOU  2            │
-❯ ? hello           2m   │
-     Ship the release?   │
-  ? digest          9m   │ Today
+  ? digest          9m   │
      Which channel?      │
+❯ ? hello           2m   │ Today
+     Ship the release?   │
                          │ 21:02  You
  FAILED  1               │        what changed on main since yesterday?
   × nightly-report  4m   │
@@ -287,10 +287,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -334,10 +334,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                 │  ? hello ×
  ────────────────────────┼
  NEEDS YOU  2            │
-❯ ? hello           2m   │
-     Ship the release?   │
-  ? digest          9m   │ Today
+  ? digest          9m   │
      Which channel?      │
+❯ ? hello           2m   │ Today
+     Ship the release?   │
                          │ 21:02  You
  FAILED  1               │        what changed on main since yesterday?
   × nightly-report  4m   │
@@ -363,10 +363,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -410,10 +410,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                 │  ? hello ×
  ────────────────────────┼   ↑ 4 lines above · PgUp
  NEEDS YOU  2            │
-❯ ? hello           2m   │        what changed on main since yesterday?
-     Ship the release?   │
-  ? digest          9m   │ 21:03  hello
-     Which channel?      │        Three merges: the lint fix, the changelog
+  ? digest          9m   │        what changed on main since yesterday?
+     Which channel?      │
+❯ ? hello           2m   │ 21:03  hello
+     Ship the release?   │        Three merges: the lint fix, the changelog
                          │        and the CI cache bump.
  FAILED  1               │
   × nightly-report  4m   │ 21:12  You
@@ -439,10 +439,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -486,10 +486,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                 │  ? hello ×
  ────────────────────────┼   ↑ 5 lines above · PgUp · what changed on main sin…
  NEEDS YOU  2            │
-❯ ? hello           2m   │
-     Ship the release?   │ 21:03  hello
-  ? digest          9m   │        Three merges: the lint fix, the changelog
-     Which channel?      │        and the CI cache bump.
+  ? digest          9m   │
+     Which channel?      │ 21:03  hello
+❯ ? hello           2m   │        Three merges: the lint fix, the changelog
+     Ship the release?   │        and the CI cache bump.
                          │
  FAILED  1               │ 21:12  You
   × nightly-report  4m   │        is the release ready?
@@ -515,10 +515,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -562,10 +562,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                 │  ? hello ×
  ────────────────────────┼
  NEEDS YOU  2            │ Today                                PgUp  1 earlier
-❯ ? hello           2m   │
-     Ship the release?   │ 21:02  You
-  ? digest          9m   │        what changed on main since yesterday?
-     Which channel?      │
+  ? digest          9m   │
+     Which channel?      │ 21:02  You
+❯ ? hello           2m   │        what changed on main since yesterday?
+     Ship the release?   │
                          │ 21:03  hello
  FAILED  1               │        Three merges: the lint fix, the changelog
   × nightly-report  4m   │        and the CI cache bump.
@@ -591,10 +591,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -638,10 +638,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                 │  ? hello ×
  ────────────────────────┼   ↑ 6 lines above · PgUp · what changed on main sin…
  NEEDS YOU  2            │
-❯ ? hello           2m   │ 21:03  hello
-     Ship the release?   │        Three merges: the lint fix, the changelog
-  ? digest          9m   │        and the CI cache bump.
-     Which channel?      │
+  ? digest          9m   │ 21:03  hello
+     Which channel?      │        Three merges: the lint fix, the changelog
+❯ ? hello           2m   │        and the CI cache bump.
+     Ship the release?   │
                          │ 21:12  You
  FAILED  1               │        is the release ready?
   × nightly-report  4m   │
@@ -667,10 +667,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -714,10 +714,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                 │  ? hello ×
  ────────────────────────┼   ↑ 6 lines above · PgUp · what changed on main sin…
  NEEDS YOU  2            │
-❯ ? hello           2m   │ 21:03  hello
-     Ship the release?   │        Three merges: the lint fix, the changelog
-  ? digest          9m   │        and the CI cache bump.
-     Which channel?      │
+  ? digest          9m   │ 21:03  hello
+     Which channel?      │        Three merges: the lint fix, the changelog
+❯ ? hello           2m   │        and the CI cache bump.
+     Ship the release?   │
                          │ 21:12  You
  FAILED  1               │        where is the release token kept?
   × nightly-report  4m   │
@@ -743,10 +743,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -790,10 +790,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                 │  ? hello ×
  ────────────────────────┼
  NEEDS YOU  2            │ Today                                PgUp  1 earlier
-❯ ? hello           2m   │
-     Ship the release?   │ 21:02  You
-  ? digest          9m   │        what changed on main since yesterday?
-     Which channel?      │
+  ? digest          9m   │
+     Which channel?      │ 21:02  You
+❯ ? hello           2m   │        what changed on main since yesterday?
+     Ship the release?   │
                          │ 21:03  hello
  FAILED  1               │        Three merges: the lint fix, the changelog
   × nightly-report  4m   │        and the CI cache bump.
@@ -819,10 +819,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -866,10 +866,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                 │  ? hello ×
  ────────────────────────┼
  NEEDS YOU  2            │ Today                                PgUp  1 earlier
-❯ ? hello           2m   │
-     Ship the release?   │ 21:02  You
-  ? digest          9m   │        what changed on main since yesterday?
-     Which channel?      │
+  ? digest          9m   │
+     Which channel?      │ 21:02  You
+❯ ? hello           2m   │        what changed on main since yesterday?
+     Ship the release?   │
                          │ 21:03  hello
  FAILED  1               │        Three merges: the lint fix, the changelog
   × nightly-report  4m   │        and the CI cache bump.
@@ -895,10 +895,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
@@ -942,10 +942,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                 │  ? hello ×
  ────────────────────────┼
  NEEDS YOU  2            │
-❯ ? hello           2m   │
-     Ship the release?   │
   ? digest          9m   │
-     Which channel?      │                 Could not load hello
+     Which channel?      │
+❯ ? hello           2m   │
+     Ship the release?   │                 Could not load hello
                          │ bots: chat --transcript --json exited 1: conversati…
  FAILED  1               │            r Retry · d Technical details
   × nightly-report  4m   │
@@ -971,10 +971,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
  NEEDS YOU  2                       │
-❯ ? hello                      2m   │
-     Ship the release?              │
   ? digest                     9m   │
      Which channel?                 │
+❯ ? hello                      2m   │
+     Ship the release?              │
                                     │
  FAILED  1                          │
   × nightly-report             4m   │
