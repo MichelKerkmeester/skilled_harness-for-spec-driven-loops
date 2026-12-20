@@ -252,7 +252,14 @@ pub fn draw_body(state: &State, cols: u16, rows: u16, opts: Options) -> (Vec<Str
             let look = theme.look();
             let (lines, composer) = screens::bot_page::chat_pane(state, &look, body);
             count = bots_tui::components::pane_frame::paint_open(
-                frame, body, &look, lines, composer, false, true,
+                frame,
+                body,
+                &look,
+                lines,
+                composer,
+                false,
+                true,
+                !bots_tui::state::first_run(state),
             );
         })
         .expect("the frame draws");

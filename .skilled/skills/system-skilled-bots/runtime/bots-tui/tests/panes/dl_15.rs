@@ -181,7 +181,7 @@ fn composer_rows(size: &str, input: Input, state: &State, body: Rect) -> Rows {
     let block =
         block.unwrap_or_else(|| panic!("{size} {} input keeps no composer to read", input.name()));
     // The composer stands at the foot of the text inside the pane's rule.
-    let body = bots_tui::layout::pane::inset(body);
+    let body = bots_tui::layout::pane::inset(body, look.titles_rows());
     let lines = block.lines.len().max(1);
     // A framed input keeps its bottom edge and the status line under its own rows.
     let under = block.rows_under();

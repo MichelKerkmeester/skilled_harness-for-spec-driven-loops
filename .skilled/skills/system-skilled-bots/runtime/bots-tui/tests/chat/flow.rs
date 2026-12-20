@@ -458,14 +458,18 @@ fn bottom_rule_row(frame: &[String]) -> usize {
 }
 
 /// A draft wider than the composer wraps, so its first and its last word both stay on screen.
+///
+/// The frame is 100 columns wide because the chip naming the bot takes its columns from the draft:
+/// at 80 columns the draft column holds about 37 characters, so 200 need seven rows and the first
+/// word scrolls under the count. A wider page keeps the six-row promise for the same draft.
 #[test]
 fn ui_06_a_200_character_draft_draws_its_first_and_last_word_in_at_most_6_rows() {
-    let mut state = chat_state(80, 24);
+    let mut state = chat_state(100, 24);
     state.chat_view.mode = ChatMode::Typing;
     state.chat_view.draft = draft_of(200, "alphaword", "omegaword");
     state.chat_view.caret = state.chat_view.draft.chars().count();
 
-    let frame = draw_frame(&state, 80, 24);
+    let frame = draw_frame(&state, 100, 24);
     assert!(
         frame.iter().any(|row| row.contains("alphaword")),
         "{frame:#?}"
@@ -1336,8 +1340,8 @@ fn ui_11_a_five_row_window_shows_every_message_text_while_scrolling() {
 /// rather than trading it for a marker that counts nothing.
 #[test]
 fn ui_11_a_transcript_that_fits_does_not_scroll() {
-    // 80x26 keeps the 18 body rows 80x22 kept before the strip and its rule stood above the
-    // page and the titled frame's rule under the header took one more.
+    // 80x24 leaves the page 18 text rows once the rule under the header and the rule under the
+    // title row each take one.
     let mut state = base(80, 24);
     // No ask waits, so the folded ask row takes none of the window.
     state.inbox.rows.clear();
@@ -1353,8 +1357,8 @@ fn ui_11_a_transcript_that_fits_does_not_scroll() {
     assert_eq!(state.chat_view.mode, ChatMode::Main);
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
-        16,
-        "80x24 gives the transcript a sixteen-row window"
+        15,
+        "80x24 gives the transcript a fifteen-row window"
     );
 
     update(&mut state, Msg::Key(Key::Up));

@@ -88,7 +88,18 @@ pub fn title_on_rule(
 
 /// Draws a pane with no box: a plain rule across its top row with the title on it and one across
 /// its bottom row, the sides left as they are, so a run of panes reads as one ruled page.
-pub fn draw(frame: &mut Frame, area: Rect, title: &Line<'static>, focused: bool, look: &Look) {
+///
+/// `ruled` sets whether a titled frame draws the rule under its title row. A page with no title
+/// and no bots column beside it, the first-run page, leaves that row blank so it opens on its own
+/// name rather than under an empty title bar.
+pub fn draw(
+    frame: &mut Frame,
+    area: Rect,
+    title: &Line<'static>,
+    focused: bool,
+    ruled: bool,
+    look: &Look,
+) {
     if area.width < 2 || area.height < 2 {
         return;
     }
@@ -103,12 +114,24 @@ pub fn draw(frame: &mut Frame, area: Rect, title: &Line<'static>, focused: bool,
         .buffer_mut()
         .set_line(area.x, bottom, &line, area.width);
     // A titled frame keeps its one rule under the header line, so the pane's top row is its title
-    // alone: bold text for the pane that holds the keys and secondary for every other pane.
+    // alone: bold text for the pane that holds the keys and secondary for every other pane. The
+    // row under the title carries a rule in the frame's own ink, the one the bots column carries on
+    // the same row, so the two panes read as one page under one rule.
     if look.titles_rows() {
         let caption = caption_line(usize::from(area.width), title, focused, look);
         frame
             .buffer_mut()
             .set_line(area.x, area.y, &caption, area.width);
+        if ruled && area.height > crate::layout::pane::RULED_FROM_ROWS {
+            let under = Line::styled(
+                look.glyph(|glyphs| glyphs.rule)
+                    .repeat(usize::from(area.width)),
+                look.role(|roles| roles.pane_rule),
+            );
+            frame
+                .buffer_mut()
+                .set_line(area.x, area.y.saturating_add(1), &under, area.width);
+        }
         return;
     }
     frame
@@ -143,6 +166,7 @@ mod tests {
                     frame,
                     Rect::new(0, 0, width, height),
                     &Line::from(title.to_string()),
+                    true,
                     true,
                     &look,
                 )

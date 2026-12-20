@@ -496,12 +496,15 @@ impl State {
     pub fn body_rows(&self) -> usize {
         // The pane's own rules take a row above and below its text, and a titled frame's rule
         // under the header line one more. A panel stacked above the page takes its rows as well.
+        // A titled pane draws a rule under its title row, so its text starts one row lower, the
+        // inset the drawing takes. A titled frame always leaves the page more rows than that rule
+        // needs, so the row is taken whenever the frame is titled.
         let panel = self
             .stacked_panel_rows()
             .map_or(0, |rows| usize::from(rows) + usize::from(self.title_row()));
         usize::from(self.band_rows())
             .saturating_sub(panel)
-            .saturating_sub(2)
+            .saturating_sub(2 + usize::from(self.title_row()))
     }
 
     /// The rows of the body band between the header line and the status bar, less a titled

@@ -24,8 +24,8 @@
 113	chat-rename-prompt	140	40	-	-	-	no	title:	wait Message archive ; key Escape ; key t ; wait title:
 114	health-page	140	40	-	-	-	no	Health	wait Message archive ; key Escape ; key M-s ; wait Health
 115	palette-answer-entry	140	40	-	-	-	no	answer	wait Message archive ; key Escape ; key / ; wait Commands ; type a ; wait /a ; type n ; wait /an ; type s ; wait /ans ; type w ; wait /answ ; type e ; wait /answe ; type r ; wait /answer
-116	chat-failed-ask-footer	140	40	status=file:status-failed-ask.json refresh=file:refresh-failed-ask.json	-	-	no	a ask	wait Message archive ; key Escape ; key M-j ; wait hello ; pause 2 ; wait a ask
-117	chat-failed-ask-draft	140	40	status=file:status-failed-ask.json refresh=file:refresh-failed-ask.json	-	-	no	What went wrong?	wait Message archive ; key Escape ; key M-j ; wait hello ; pause 2 ; wait a ask ; key a ; wait What went wrong?
+116	chat-failed-ask-footer	140	40	status=file:status-failed-ask.json refresh=file:refresh-failed-ask.json	-	-	no	a ask	wait Message archive ; wait Which channel? ; key Escape ; key M-k ; wait nightly-report × ; key M-k ; wait ? hello × ; pause 2 ; wait a ask
+117	chat-failed-ask-draft	140	40	status=file:status-failed-ask.json refresh=file:refresh-failed-ask.json	-	-	no	What went wrong?	wait Message archive ; wait Which channel? ; key Escape ; key M-k ; wait nightly-report × ; key M-k ; wait ? hello × ; pause 2 ; wait a ask ; key a ; wait What went wrong?
 118	card-armed	140	40	inbox=fresh-expiry	-	-	no	Approve once	wait Message archive ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key y ; wait REVIEW
 119	card-receipt	140	40	inbox=fresh-expiry	-	-	no	Approved once	wait Message archive ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key y ; wait REVIEW ; key Enter ; wait Approved once for
 12	routines-error	140	40	list=fail	-	-	no	bots	wait bots

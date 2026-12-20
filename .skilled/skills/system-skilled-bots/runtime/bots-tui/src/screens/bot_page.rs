@@ -562,7 +562,7 @@ pub fn marker_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) 
         return None;
     }
     let (body, _) = chat_pane(state, look, area);
-    let width = geometry(area).width;
+    let width = geometry(area, look.titles_rows()).width;
     let rows = chat_window_rows(state);
     let window = chat_window(state, width, rows);
     let pad = chat_top_rows(state) + transcript_pad(rows, window.len());
@@ -580,7 +580,7 @@ pub fn marker_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) 
             *slot = Some(end);
         }
     }
-    row_at(area, &body, &keys, column, row)
+    row_at(area, look.titles_rows(), &body, &keys, column, row)
 }
 
 /// The reply of the open card under one cell, by its index in the card's list: a click there takes
@@ -602,7 +602,7 @@ pub fn card_reply_at(
         |item| matches!(item, crate::state::PageItem::Card(card) if card.id == overlay.item_id),
     )?;
     let (body, _) = chat_pane(state, look, area);
-    let width = geometry(area).width;
+    let width = geometry(area, look.titles_rows()).width;
     let rows = chat_window_rows(state);
     let window = chat_window(state, width, rows);
     let content = crate::layout::overlay::card_content(
@@ -631,7 +631,7 @@ pub fn card_reply_at(
             *slot = Some(reply);
         }
     }
-    row_at(area, &body, &keys, column, row)
+    row_at(area, look.titles_rows(), &body, &keys, column, row)
 }
 
 /// The welcome block's form while the chosen bot's conversation holds no turn: loading, refused or
@@ -698,10 +698,14 @@ pub fn welcome_at(state: &State, look: &Look, area: Rect, column: u16, row: u16)
             chat_transcript_rows(state),
             chat_top_rows(state),
         ),
-        None => (form_for_no_bot(state), geometry(area).visible, 0),
+        None => (
+            form_for_no_bot(state),
+            geometry(area, look.titles_rows()).visible,
+            0,
+        ),
     };
     let (body, _) = chat_pane(state, look, area);
-    let width = geometry(area).width;
+    let width = geometry(area, look.titles_rows()).width;
     let mut keys: Vec<Option<Vec<(usize, usize, Target)>>> = vec![None; body.lines.len()];
     for (at, (_, targets)) in welcome_rows(state, look, &form, width, rows)
         .into_iter()
@@ -711,8 +715,8 @@ pub fn welcome_at(state: &State, look: &Look, area: Rect, column: u16, row: u16)
             *slot = Some(targets);
         }
     }
-    let targets = row_at(area, &body, &keys, column, row)?;
-    let list = list_rect(area);
+    let targets = row_at(area, look.titles_rows(), &body, &keys, column, row)?;
+    let list = list_rect(area, look.titles_rows());
     let cell = usize::from(column.checked_sub(list.x)?);
     targets
         .into_iter()
@@ -789,14 +793,14 @@ pub fn notice_at(
         return None;
     }
     let (body, _) = chat_pane(state, look, area);
-    let width = geometry(area).width;
+    let width = geometry(area, look.titles_rows()).width;
     let (_, range) = notice_line(state, look, width)?;
     let (start, end, key) = range?;
     let mut keys: Vec<Option<()>> = vec![None; body.lines.len()];
     let at = body.lines.len().checked_sub(1 + rows_below_notice(state))?;
     *keys.get_mut(at)? = Some(());
-    row_at(area, &body, &keys, column, row)?;
-    let list = list_rect(area);
+    row_at(area, look.titles_rows(), &body, &keys, column, row)?;
+    let list = list_rect(area, look.titles_rows());
     let cell = usize::from(column.checked_sub(list.x)?);
     (cell >= start && cell < end).then_some(key)
 }
@@ -903,7 +907,7 @@ pub fn queued_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) 
         if let Some(slot) = at.and_then(|at| keys.get_mut(at)) {
             *slot = Some(());
         }
-        row_at(area, &body, &keys, column, row).is_some()
+        row_at(area, look.titles_rows(), &body, &keys, column, row).is_some()
     }
 }
 
@@ -920,7 +924,7 @@ pub fn composer_index_at(
     let (_, composer) = chat_pane(state, look, area);
     let composer = composer?;
     // The composer stands at the foot of the text inside the pane's rule, not of the whole pane.
-    let g = geometry(area);
+    let g = geometry(area, look.titles_rows());
     let text = g.list;
     let under = composer.rows_under();
     let framed =
@@ -952,7 +956,7 @@ pub fn composer_index_at(
     // The prompt and its space take the row's first two cells, after the frame's side and the
     // blank inside it where the input draws its frame.
     let lead = if framed {
-        2 + crate::layout::chat::COMPOSER_FRAME_COLUMNS / 2
+        2 + crate::layout::chat::composer_lead(state)
     } else {
         2
     };
@@ -979,8 +983,8 @@ pub fn transcript_rows(
     if welcome_form(state).is_some() {
         return Vec::new();
     }
-    let list = list_rect(area);
-    let width = geometry(area).width;
+    let list = list_rect(area, state.title_row());
+    let width = geometry(area, state.title_row()).width;
     let rows = chat_window_rows(state);
     let window = chat_window(state, width, rows);
     let pad = chat_top_rows(state) + transcript_pad(rows, window.len());
@@ -1026,7 +1030,7 @@ pub fn viewer_body(state: &State, look: &Look) -> Vec<Line<'static>> {
 /// titled frame, and one fewer where the strip stands on the pane's top rule, which keeps a blank
 /// after it before the rule goes on.
 fn strip_width(look: &Look, area: Rect) -> usize {
-    let width = geometry(area).width;
+    let width = geometry(area, look.titles_rows()).width;
     match look.titles_rows() {
         true => width,
         false => width.saturating_sub(1),
@@ -1047,7 +1051,7 @@ pub fn strip_at(
     column: u16,
     row: u16,
 ) -> Option<crate::components::tab_strip::TabHit> {
-    let g = geometry(area);
+    let g = geometry(area, look.titles_rows());
     if row != g.frame.y || g.frame.height < crate::layout::pane::RULED_FROM_ROWS {
         return None;
     }
@@ -1059,7 +1063,7 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
     // The chat holds one column at every width, so beside the bots sidebar it starts at the pane's
     // own first column, where the blank column and the divider in front of the pane are the margin
     // the other bodies keep.
-    let g = geometry(area);
+    let g = geometry(area, look.titles_rows());
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let bot = state.chat_view.bot.as_ref();
     let pane = state.chat.pane_state();
@@ -1606,8 +1610,9 @@ mod tests {
             );
         }
         // A click on the draft's sixth character puts the caret before it.
-        let list = crate::layout::pane::geometry(area).list;
-        let at = composer_index_at(&state, &look(), area, list.x + 4 + 5, line);
+        let list = crate::layout::pane::geometry(area, look().titles_rows()).list;
+        let lead = u16::try_from(crate::layout::chat::composer_lead(&state) + 2).unwrap_or(0);
+        let at = composer_index_at(&state, &look(), area, list.x + lead + 5, line);
         assert_eq!(at, Some(5));
     }
     /// A failed send stays above the input marked in the error role with its reason, and while
@@ -1734,25 +1739,26 @@ mod tests {
         let (state, area) = state_at(140, 40);
         let body = pane(&state, &look(), area);
         let drawn = rows(&body);
-        // The titled frame's rule under the header takes one row of the body.
-        assert_eq!(body.lines.len(), 33, "the rows the composer leaves");
-        for (at, row) in drawn.iter().enumerate().take(21) {
+        // The titled frame's rule under the header and the rule under the title row each take one
+        // row of the body.
+        assert_eq!(body.lines.len(), 32, "the rows the composer leaves");
+        for (at, row) in drawn.iter().enumerate().take(20) {
             assert_eq!(row, "", "the empty row at {at}");
         }
-        assert_eq!(drawn[21], "Today");
-        assert_eq!(drawn[22], "");
-        assert_eq!(drawn[23], "21:14  You");
-        assert_eq!(drawn[24], "       what changed on main since yesterday?");
-        assert_eq!(drawn[25], "");
-        assert_eq!(drawn[26], "21:14  hello");
+        assert_eq!(drawn[20], "Today");
+        assert_eq!(drawn[21], "");
+        assert_eq!(drawn[22], "21:14  You");
+        assert_eq!(drawn[23], "       what changed on main since yesterday?");
+        assert_eq!(drawn[24], "");
+        assert_eq!(drawn[25], "21:14  hello");
         assert_eq!(
-            drawn[27],
+            drawn[26],
             "       Three merges: the lint fix, the changelog and the CI cache bump."
         );
-        assert_eq!(drawn[28], "");
-        assert_eq!(drawn[29], "? hello asks · Decision");
-        assert_eq!(drawn[30], "  Ship the release?");
-        assert_eq!(drawn[31], "  approve once · deny");
+        assert_eq!(drawn[27], "");
+        assert_eq!(drawn[28], "? hello asks · Decision");
+        assert_eq!(drawn[29], "  Ship the release?");
+        assert_eq!(drawn[30], "  approve once · deny");
     }
 
     /// A narrow body keeps its newest rows at the bottom, right above the composer, so the reply a
@@ -1764,13 +1770,14 @@ mod tests {
         state.inbox.rows.clear();
         let body = pane(&state, &look(), area);
         let drawn = rows(&body);
-        // The page beside the 25-column panel leaves seventeen rows under its title strip.
-        assert_eq!(body.lines.len(), 17, "the rows the composer leaves");
+        // The page beside the 25-column panel leaves sixteen rows under its title strip and the
+        // rule under it.
+        assert_eq!(body.lines.len(), 16, "the rows the composer leaves");
         let first = drawn
             .iter()
             .position(|row| !row.is_empty())
             .expect("the newest turn draws");
-        assert_eq!(first, 8, "{drawn:#?}");
+        assert_eq!(first, 7, "{drawn:#?}");
         for (at, row) in drawn.iter().enumerate().take(first) {
             assert_eq!(row, "", "the empty row at {at}");
         }
@@ -1881,7 +1888,7 @@ mod tests {
         );
         assert!(drawn.iter().all(|row| !row.contains("Alt+N")));
         assert!(drawn.iter().all(|row| !row.contains("asks:")));
-        assert_eq!(body.lines.len(), 33, "the rows the composer leaves");
+        assert_eq!(body.lines.len(), 32, "the rows the composer leaves");
         let composer = body_composer(&state, &look(), area);
         assert!(composer.top.is_some(), "the composer keeps its rules");
     }

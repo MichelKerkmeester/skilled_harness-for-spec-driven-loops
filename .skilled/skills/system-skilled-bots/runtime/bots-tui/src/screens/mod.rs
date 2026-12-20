@@ -184,7 +184,21 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     }
     match split.stacked {
         true => draw_stacked_panel(frame, split.sidebar, b.body, state, &look),
-        false => draw_sidebar(frame, split.sidebar, state, &look),
+        // The page draws its own title rule only while it still stands at the top of the main
+        // pane, not under a sheet or a menu that covers it.
+        false => {
+            let panels = crate::layout::palette::panels_main(state, split.main);
+            let mut top = under.bottom();
+            if state.palette.is_some() {
+                top = top.min(crate::layout::palette::menu(state, panels).panel.y);
+            }
+            if state.help.is_some() {
+                top = top.min(crate::layout::palette::help(state, panels).panel.y);
+            }
+            // The page's title row and the rule under it both stand above any panel.
+            let across = state.health.is_none() && top > split.main.y.saturating_add(1);
+            draw_sidebar(frame, split.sidebar, b.body, across, state, &look)
+        }
     }
     // Every pane and every panel draws into the main rectangle, so a column of bots stays whole
     // and a panel never opens across the divider. A panel that is open takes the bottom of that
@@ -272,7 +286,11 @@ fn draw_page(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) -> usi
         && state.help.is_none()
         && state.health.is_none()
         && state.zone == crate::state::Zone::Pane;
-    crate::components::pane_frame::paint_open(frame, area, &look, body, composer, caret, focused)
+    // The first-run page names itself in its own first line, so its blank title row takes no rule.
+    let ruled = !crate::state::first_run(state);
+    crate::components::pane_frame::paint_open(
+        frame, area, &look, body, composer, caret, focused, ruled,
+    )
 }
 
 /// Draws the rule the frame lays across the body's first row, under the header line. A body too short
@@ -400,7 +418,17 @@ fn draw_chat_fields(frame: &mut Frame, main: Rect, lines: Vec<Line<'static>>, lo
 }
 
 /// Draws the column of bots into its rectangle, marking the bot the main pane draws.
-fn draw_sidebar(frame: &mut Frame, column: Option<Rect>, state: &State, look: &Look) {
+///
+/// `across` sets whether the rule under the titles runs on past the divider across the body, which
+/// it does while the page stands beside the column with its own title rule on that row.
+fn draw_sidebar(
+    frame: &mut Frame,
+    column: Option<Rect>,
+    body: Rect,
+    across: bool,
+    state: &State,
+    look: &Look,
+) {
     let Some(pane) = column else {
         return;
     };
@@ -414,13 +442,21 @@ fn draw_sidebar(frame: &mut Frame, column: Option<Rect>, state: &State, look: &L
     if look.titles_rows() {
         let caption = rule::caption_line(usize::from(width), &title, false, look);
         frame.buffer_mut().set_line(x, pane.y, &caption, width);
-        let mut rule = look
-            .glyph(|glyphs| glyphs.rule)
-            .repeat(usize::from(pane.width.saturating_sub(1)));
+        // The rule under the titles runs the body's whole width, as the frame's rules do, with the
+        // junction where the divider meets it. The page draws the same rule across its own columns
+        // on that row, so this one fills the margins and the blank column beside the divider. A
+        // sheet or a menu covering the page sets its own title on that row, so beside it the rule
+        // stops at the junction rather than run into the margins around that title.
+        let glyph = look.glyph(|glyphs| glyphs.rule);
+        let junction = pane.right().saturating_sub(1);
+        let mut rule = glyph.repeat(usize::from(junction.saturating_sub(body.x)));
         rule.push_str(look.glyph(|_| crate::style::sheet::PANEL_JUNCTION));
+        if across {
+            rule.push_str(&glyph.repeat(usize::from(body.right().saturating_sub(pane.right()))));
+        }
         frame
             .buffer_mut()
-            .set_string(pane.x, pane.y + 1, rule, look.role(|roles| roles.pane_rule));
+            .set_string(body.x, pane.y + 1, rule, look.role(|roles| roles.pane_rule));
     } else if area.y > pane.y {
         rule::title_on_rule(frame, (x, pane.y), width, &title, false, look);
     }

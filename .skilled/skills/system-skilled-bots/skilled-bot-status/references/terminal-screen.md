@@ -9,7 +9,7 @@ trigger_phrases:
   - "bots ui payloads"
 importance_tier: normal
 contextType: reference
-version: 2.0.1.0
+version: 2.0.2.0
 ---
 
 # Bots Terminal Screen
@@ -289,7 +289,7 @@ The shown bot's current open question is pinned once as a read-only card of thre
 
 When the bot's conversation holds no turns, the page draws its welcome block instead. A failed conversation read draws the failure state: `Could not load <bot>` in bold, the cause line the read came back with, and `r Retry · d Technical details` in the quiet ink, with no send offered.
 
-The composer stands at the foot of the page between two plain rules with `❯` in front of the draft. Its top rule carries only hidden-row counts and the word `stash` when one stands and names no bot. At rest the line reads `❯ Enter to type`, and while typing an empty draft it reads `❯   Message <bot>`. While the shown bot's question card holds the keys the composer gives way to a notice with no prompt glyph: `Close the question to write to <bot>.` when the draft is empty, else `Draft saved for <bot>. Close the question to resume writing.` A short body drops the rules and draws one bare row.
+The composer stands at the foot of the page between two plain rules with `❯` in front of the draft. A chip `WRITE  <bot>` stands in front of the `❯` on the first draft row, the mode word in bold primary ink and the name in the secondary ink, and drops when it would leave the draft fewer than 24 columns. Its top rule carries only hidden-row counts and the word `stash` when one stands and names no bot. At rest the line reads `❯ Enter to type`, and while typing an empty draft it reads `❯   Message <bot>`. While the shown bot's question card holds the keys the composer gives way to a notice with no prompt glyph: `Close the question to write to <bot>.` when the draft is empty, else `Draft saved for <bot>. Close the question to resume writing.` The notice draws no chip and starts in the page's own text column. A short body drops the rules and draws one bare row.
 
 ### The Status Bar
 
@@ -357,7 +357,7 @@ The question card answers in place: `1` to `9`, `y` or `n`, or `Enter` on the re
 
 ## 7. THE SIZE FLOOR
 
-The frame draws from 24 columns by 8 rows. Below either bound it draws the one too-small line and binds only `Ctrl+D`. At the floor the three bands draw with four text rows inside the pane's rule. From 60 columns the bots panel stands beside the page; below 60 it stacks above the page, keeping at least 8 panel rows while the page keeps at least 9. From 24 rows each pane draws its title row under the rule; a shorter frame sets the title on the rule.
+The frame draws from 24 columns by 8 rows. Below either bound it draws the one too-small line and binds only `Ctrl+D`. At the floor the three bands draw with four text rows inside the pane's rule. From 60 columns the bots panel stands beside the page; below 60 it stacks above the page, keeping at least 8 panel rows while the page keeps at least 9. From 24 rows each pane draws its title row under the rule with a rule under it, which side by side crosses both panes and meets the column rule at `┼`. Beside a sheet or a menu that covers the page that rule stops at the junction, and the first-run page draws no title rule. A shorter frame sets the title on the rule.
 
 | Size | What it draws |
 |------|---------------|

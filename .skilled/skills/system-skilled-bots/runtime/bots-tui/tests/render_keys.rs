@@ -1667,15 +1667,18 @@ fn ui_23_the_palette_blanks_the_body_beside_it() {
     assert!(state.palette.is_some(), "the palette did not open");
 
     let buffer = drawn_buffer(&state, 80, 24);
-    // The page's rows under the stacked panel's strip and its rule, which spans the whole width
-    // as the frame's own rules do.
-    let top = bots_tui::layout::frame::body_rect(&state).y;
+    // The rows under the title row. The column's title rule runs from the body's left edge to the
+    // junction on the first of them, so the left edge is checked from the row under that rule,
+    // while the right edge stays blank on it because the rule stops at the junction beside a menu.
+    let top = bots_tui::layout::frame::body_rect(&state).y + 1;
     for y in top..=19u16 {
-        assert_eq!(
-            buffer[(0, y)].symbol(),
-            " ",
-            "row {y} draws a pane cell left of the palette"
-        );
+        if y > top {
+            assert_eq!(
+                buffer[(0, y)].symbol(),
+                " ",
+                "row {y} draws a pane cell left of the palette"
+            );
+        }
         assert_eq!(
             buffer[(79, y)].symbol(),
             " ",

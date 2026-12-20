@@ -44,22 +44,27 @@ pub struct Geometry {
 /// column stands behind the one divider at its right edge — so the text keeps every column the
 /// pane holds. A pane too short for both rules and a row between them draws no rule, so it keeps
 /// every row as well.
-pub fn inset(frame: Rect) -> Rect {
+///
+/// On a titled frame the pane's title stands on a row of its own with a rule under it, the rule
+/// the bots column carries on the same row, so the text starts one row lower. A titled pane too
+/// short for that extra row keeps the one-row inset.
+pub fn inset(frame: Rect, titled: bool) -> Rect {
     if frame.height < RULED_FROM_ROWS {
         return Rect::new(frame.x, frame.y, frame.width, frame.height);
     }
+    let top = INSET_ROWS + u16::from(titled && frame.height > RULED_FROM_ROWS);
     Rect::new(
         frame.x,
-        frame.y.saturating_add(INSET_ROWS),
+        frame.y.saturating_add(top),
         frame.width,
-        frame.height.saturating_sub(INSET_ROWS * 2),
+        frame.height.saturating_sub(top + INSET_ROWS),
     )
 }
 
 /// The body's pane and the text rectangle inside it. Every body is one pane with its title on the
-/// top rule, whatever it holds.
-pub fn geometry(area: Rect) -> Geometry {
-    let list = inset(area);
+/// top rule, or on a titled frame on a row of its own above the rule, whatever it holds.
+pub fn geometry(area: Rect, titled: bool) -> Geometry {
+    let list = inset(area, titled);
     Geometry {
         frame: area,
         list,
@@ -91,19 +96,32 @@ mod tests {
     /// A one-pane body keeps its text one row inside its rules, in the pane's own columns.
     #[test]
     fn geometry_keeps_the_text_inside_the_rule() {
-        let g = geometry(Rect::new(1, 1, 78, 22));
+        let g = geometry(Rect::new(1, 1, 78, 22), false);
         assert_eq!(g.frame, Rect::new(1, 1, 78, 22));
         assert_eq!(g.list, Rect::new(1, 2, 78, 20));
         assert_eq!(g.width, 78);
         assert_eq!(g.visible, 20);
     }
 
+    /// A titled pane keeps its title row and the rule under it above the text, and a titled pane
+    /// with no row to spare for that rule keeps the one-row inset.
+    #[test]
+    fn a_titled_pane_starts_its_text_under_the_rule_row() {
+        let g = geometry(Rect::new(1, 2, 78, 22), true);
+        assert_eq!(g.list, Rect::new(1, 4, 78, 19));
+        assert_eq!(g.visible, 19);
+        assert_eq!(
+            geometry(Rect::new(0, 0, 10, 3), true).list,
+            Rect::new(0, 1, 10, 1)
+        );
+    }
+
     /// A region too small for its own rules draws no negative list.
     #[test]
     fn geometry_never_draws_a_negative_list() {
-        let g = geometry(Rect::new(0, 0, 1, 1));
+        let g = geometry(Rect::new(0, 0, 1, 1), false);
         assert_eq!(g.list, Rect::new(0, 0, 1, 1));
-        let g = geometry(Rect::new(0, 0, 10, 2));
+        let g = geometry(Rect::new(0, 0, 10, 2), false);
         assert_eq!(
             g.list,
             Rect::new(0, 0, 10, 2),

@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui terminal captures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.8.1.0
+version: 1.8.2.0
 ---
 
 # Terminal screen captures
@@ -26,7 +26,7 @@ Open a picture from the tables below, or `contact-sheet.html` to see every frame
 
 ### Run record
 
-Head: f245e30ed029805dee6b2607b640b41de5e52aff
+Head: 87c28aa7fc579b708520a3c3cebc125c056cdba5
 tree: clean
 bots-ui: bots-ui 0.1.0 contract 2
 taken: 2026-12-20, one headless desktop run and one headless phone run with `capture.sh --no-window` from the release build of the integration head
@@ -71,8 +71,8 @@ Folders: `desktop/` and `mobile/`. A capture goes in `mobile/` when its grid is 
 | 113 | chat-rename-prompt | - | - | `wait Message archive ; key Escape ; key t ; wait title:` | 140x40 | settled | desktop/113-chat-rename-prompt.png | - |
 | 114 | health-page | - | - | `wait Message archive ; key Escape ; key M-s ; wait Health` | 140x40 | settled | desktop/114-health-page.png | - |
 | 115 | palette-answer-entry | - | - | `wait Message archive ; key Escape ; key / ; wait Commands ; type a ; wait /a ; type n ; wait /an ; type s ; wait /ans ; type w ; wait /answ ; type e ; wait /answe ; type r ; wait /answer` | 140x40 | settled | desktop/115-palette-answer-entry.png | - |
-| 116 | chat-failed-ask-footer | - | - | `wait Message archive ; key Escape ; key M-j ; wait hello ; pause 2 ; wait a ask` | 140x40 | settled | desktop/116-chat-failed-ask-footer.png | - |
-| 117 | chat-failed-ask-draft | - | - | `wait Message archive ; key Escape ; key M-j ; wait hello ; pause 2 ; wait a ask ; key a ; wait What went wrong?` | 140x40 | settled | desktop/117-chat-failed-ask-draft.png | - |
+| 116 | chat-failed-ask-footer | - | - | `wait Message archive ; wait Which channel? ; key Escape ; key M-k ; wait nightly-report × ; key M-k ; wait ? hello × ; pause 2 ; wait a ask` | 140x40 | settled | desktop/116-chat-failed-ask-footer.png | - |
+| 117 | chat-failed-ask-draft | - | - | `wait Message archive ; wait Which channel? ; key Escape ; key M-k ; wait nightly-report × ; key M-k ; wait ? hello × ; pause 2 ; wait a ask ; key a ; wait What went wrong?` | 140x40 | settled | desktop/117-chat-failed-ask-draft.png | - |
 | 118 | card-armed | - | - | `wait Message archive ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key y ; wait REVIEW` | 140x40 | settled | desktop/118-card-armed.png | - |
 | 119 | card-receipt | - | - | `wait Message archive ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key y ; wait REVIEW ; key Enter ; wait Approved once for` | 140x40 | settled | desktop/119-card-receipt.png | - |
 | 12 | routines-error | - | - | `wait bots` | 140x40 | settled | desktop/12-routines-error.png | - |

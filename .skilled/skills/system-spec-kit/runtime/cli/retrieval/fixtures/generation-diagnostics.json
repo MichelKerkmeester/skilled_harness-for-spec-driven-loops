@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7400,
-    "ok": 22150,
+    "ok": 22156,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31175,
+  "documentsScanned": 31181,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "a288b6d7df026e2934e9177e234c5b7e1f76374e52ea3d3df31d9d28206ee935",
+  "manifestHash": "1393e408a0ab928b60db12a0b8aee13e8aa381ac2dccf5795c7dd3d5ff4d7616",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48303,
+      "ok": 48312,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -65318,6 +65318,10 @@
     },
     {
       "path": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/015-mockup-gap-followups/scratch",
       "reason": "excluded directory"
     },
     {

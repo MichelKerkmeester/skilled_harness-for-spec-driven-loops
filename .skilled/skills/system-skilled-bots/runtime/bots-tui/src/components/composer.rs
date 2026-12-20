@@ -16,7 +16,8 @@ use unicode_width::UnicodeWidthStr;
 use crate::components::clip_spans;
 use crate::components::pane_frame::Composer;
 use crate::layout::chat::{
-    chat_draft_drawn_rows, chat_draft_rows, chat_draft_width, COMPOSER_FRAME_COLUMNS,
+    card_holds_keys, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width, composer_chip,
+    composer_lead, CHIP_GAP, CHIP_MODE, COMPOSER_FRAME_COLUMNS,
 };
 use crate::state::{chat_held, ChatMode, State};
 use crate::style::look::Look;
@@ -53,18 +54,6 @@ fn chat_hint(state: &State) -> Option<String> {
         .sending
         .is_none()
         .then(|| format!("Message {bot}").trim_end().to_string())
-}
-
-/// Whether the open prompt answers on a card of the shown bot's page, so the card holds the keys
-/// and the composer gives way to the notice standing in for it.
-fn card_holds_keys(state: &State) -> bool {
-    let Some(overlay) = state.overlay.as_ref() else {
-        return false;
-    };
-    let Some(bot) = state.chat_view.bot.as_ref() else {
-        return false;
-    };
-    state.overlay_view.on_card && overlay.item.bot_id == bot.0
 }
 
 /// The one row an empty composer draws: the prompt, then the words for whoever holds the keys.
@@ -264,19 +253,30 @@ fn frame_edge(
     Line::from(spans)
 }
 
-/// One row inside the frame: the side and a blank, the row's own spans padded to the inner width,
-/// then a blank and the far side, so the far side stands in the same column on every row.
-fn framed_row(look: &Look, row: Line<'static>, width: usize) -> Line<'static> {
+/// One row inside the frame: the lead in front of the prompt, the row's own spans padded to the
+/// inner width, then a blank and the far side, so the far side stands in the same column on every
+/// row. The lead is the chip on the first row and blanks of the same width on every row after it,
+/// so a wrapped draft's rows start under the first one's text.
+fn framed_row(
+    look: &Look,
+    lead: Vec<Span<'static>>,
+    row: Line<'static>,
+    width: usize,
+) -> Line<'static> {
     let frame = look.role(|roles| roles.composer_frame);
     // The side cells stay blank, so the rows keep their columns with no box.
     let side = " ";
-    let inner = width.saturating_sub(COMPOSER_FRAME_COLUMNS);
+    let led: usize = lead
+        .iter()
+        .map(|span| UnicodeWidthStr::width(span.content.as_ref()))
+        .sum();
+    let inner = width.saturating_sub(led + COMPOSER_FRAME_COLUMNS / 2);
     let drawn: usize = row
         .spans
         .iter()
         .map(|span| UnicodeWidthStr::width(span.content.as_ref()))
         .sum();
-    let mut spans = vec![Span::styled(format!("{side} "), frame)];
+    let mut spans = lead;
     // A row styled whole keeps that style on each of its spans, since the frame's sides are spans
     // of the same line and must not take it.
     let whole = row.style;
@@ -304,8 +304,21 @@ pub fn chat_composer_block(state: &State, look: &Look, width: usize, framed: boo
             bottom: None,
         };
     }
-    let inner = width.saturating_sub(COMPOSER_FRAME_COLUMNS);
+    let lead = composer_lead(state);
+    let inner = width.saturating_sub(lead + COMPOSER_FRAME_COLUMNS / 2);
     let (lines, (caret_row, caret)) = chat_composer(state, look, inner, true, &rows, drawn);
+    let frame = look.role(|roles| roles.composer_frame);
+    let blank = move || vec![Span::styled(" ".repeat(lead), frame)];
+    // The chip takes the footer's ink for its mode word and the secondary ink for the bot's name,
+    // the weights the footer gives a key and the words after it.
+    let chip = composer_chip(state).map_or_else(blank, |name| {
+        vec![
+            Span::styled(CHIP_MODE, look.role(|roles| roles.footer_key_primary)),
+            Span::styled(CHIP_GAP, frame),
+            Span::styled(name, look.role(|roles| roles.footer_key_secondary)),
+            Span::styled(" ", frame),
+        ]
+    });
     let start = draft_start(state, &rows, drawn);
     let below = rows.len().saturating_sub(start).saturating_sub(drawn);
     Composer {
@@ -318,11 +331,15 @@ pub fn chat_composer_block(state: &State, look: &Look, width: usize, framed: boo
         )),
         lines: lines
             .into_iter()
-            .map(|line| framed_row(look, line, width))
+            .enumerate()
+            .map(|(at, line)| {
+                let led = if at == 0 { chip.clone() } else { blank() };
+                framed_row(look, led, line, width)
+            })
             .collect(),
         caret_row,
-        // The side and the blank after it stand before the row's own first cell.
-        caret: caret + COMPOSER_FRAME_COLUMNS / 2,
+        // The lead in front of the prompt stands before the row's own first cell.
+        caret: caret + lead,
         bottom: None,
     }
 }
@@ -450,14 +467,14 @@ mod tests {
             "the top edge counts the rows above and names no bot"
         );
         let row = |at: usize| text(&drawn(block.lines[at].clone(), COLS));
-        assert_eq!(row(0), "  ❯ line 5");
-        assert_eq!(row(5), "    line 10");
+        assert_eq!(row(0), "WRITE  hello ❯ line 5");
+        assert_eq!(row(5), format!("{}line 10", " ".repeat(15)));
         assert!(
             block.bottom.is_none(),
             "the screen's rule closes the composer"
         );
-        // The caret stands after the last row's text, past the side and the prompt's columns.
-        assert_eq!((block.caret_row, block.caret), (5, 11));
+        // The caret stands after the last row's text, past the chip and the prompt's columns.
+        assert_eq!((block.caret_row, block.caret), (5, 22));
     }
 
     /// The ruled sheet draws no box: one plain rule across the width naming the bot, and the line
@@ -474,7 +491,7 @@ mod tests {
         assert!(block.bottom.is_none(), "the composer drew a second rule");
         assert_eq!(
             text(&drawn(block.lines[0].clone(), COLS)),
-            "  ❯ Enter to type"
+            "WRITE  hello ❯ Enter to type"
         );
     }
 
@@ -510,8 +527,8 @@ mod tests {
         let block = chat_composer_block(&state, &look(), COLS.into(), true);
         let hint = look().role(|roles| roles.hint);
         let buffer = drawn(block.lines[0].clone(), COLS);
-        // The frame's side and the blank after it take the row's first two cells.
-        for column in 2..17u16 {
+        // The chip and the prompt with its space take the row's first fifteen cells.
+        for column in 15..28u16 {
             assert_eq!(
                 buffer[(column, 0)].modifier,
                 hint.add_modifier,
@@ -528,16 +545,20 @@ mod tests {
         let block = chat_composer_block(&state, &look(), COLS.into(), true);
         assert_eq!(
             text(&drawn(block.lines[0].clone(), COLS)),
-            "  ❯   Message hello"
+            "WRITE  hello ❯   Message hello"
         );
-        assert_eq!((block.caret_row, block.caret), (0, 4));
+        assert_eq!((block.caret_row, block.caret), (0, 15));
         let buffer = drawn(block.lines[0].clone(), COLS);
         let typing = look().role(|roles| roles.composer_rule_typing);
         let hint = look().role(|roles| roles.hint);
-        assert_eq!(buffer[(2, 0)].modifier, typing.add_modifier, "the prompt");
-        assert_eq!(buffer[(4, 0)].modifier, hint.add_modifier, "the caret cell");
+        assert_eq!(buffer[(13, 0)].modifier, typing.add_modifier, "the prompt");
         assert_eq!(
-            buffer[(5, 0)].modifier,
+            buffer[(15, 0)].modifier,
+            hint.add_modifier,
+            "the caret cell"
+        );
+        assert_eq!(
+            buffer[(16, 0)].modifier,
             hint.add_modifier,
             "the cell of air"
         );
@@ -570,12 +591,14 @@ mod tests {
             );
             let block = chat_composer_block(&state, &look(), COLS.into(), true);
             let row = text(&drawn(block.lines[0].clone(), COLS));
-            assert_eq!(row, format!("  {words}"), "{mode:?} {draft:?}");
+            // The notice starts in the page's own text column, with no chip and no prompt.
+            assert_eq!(row, words, "{mode:?} {draft:?}");
             assert!(!row.contains('❯'), "{mode:?} {draft:?}: {row}");
+            assert!(!row.contains(CHIP_MODE), "{mode:?} {draft:?}: {row}");
             let hint = look().role(|roles| roles.hint);
             let buffer = drawn(block.lines[0].clone(), COLS);
             assert_eq!(
-                buffer[(2, 0)].modifier,
+                buffer[(0, 0)].modifier,
                 hint.add_modifier,
                 "the notice keeps the hint ink in {mode:?} {draft:?}"
             );
@@ -588,13 +611,16 @@ mod tests {
     fn composer_draws_the_draft_after_a_bold_prompt() {
         let state = state_with(TALL_ROWS, ChatMode::Typing, "zq7");
         let block = chat_composer_block(&state, &look(), COLS.into(), true);
-        assert_eq!(text(&drawn(block.lines[0].clone(), COLS)), "  ❯ zq7");
-        assert_eq!((block.caret_row, block.caret), (0, 7));
+        assert_eq!(
+            text(&drawn(block.lines[0].clone(), COLS)),
+            "WRITE  hello ❯ zq7"
+        );
+        assert_eq!((block.caret_row, block.caret), (0, 18));
         let typing = look().role(|roles| roles.composer_rule_typing);
         let buffer = drawn(block.lines[0].clone(), COLS);
-        assert_eq!(buffer[(2, 0)].modifier, typing.add_modifier, "the prompt");
+        assert_eq!(buffer[(13, 0)].modifier, typing.add_modifier, "the prompt");
         assert_eq!(
-            buffer[(4, 0)].symbol(),
+            buffer[(15, 0)].symbol(),
             "z",
             "the first character of the draft"
         );
@@ -680,22 +706,54 @@ mod tests {
         for mode in [ChatMode::Main, ChatMode::Typing] {
             let state = state_with(TALL_ROWS, mode, "zq7");
             let block = chat_composer_block(&state, &look(), COLS.into(), true);
-            for line in [
-                block.top.expect("the top edge draws"),
-                block.lines[0].clone(),
+            // The top edge's first cell and the draft row's far side: the row's near end carries
+            // the chip, which takes the footer's inks rather than the frame's.
+            let edge = COLS - 1;
+            for (line, column) in [
+                (block.top.expect("the top edge draws"), 0),
+                (block.lines[0].clone(), edge),
             ] {
                 let buffer = drawn(line, COLS);
                 assert_eq!(
-                    Some(buffer[(0, 0)].fg),
+                    Some(buffer[(column, 0)].fg),
                     frame.fg,
                     "the frame's ink in {mode:?}"
                 );
                 assert_eq!(
-                    buffer[(0, 0)].modifier,
+                    buffer[(column, 0)].modifier,
                     frame.add_modifier,
                     "the frame's weight in {mode:?}"
                 );
             }
         }
+    }
+
+    /// The chip names the mode and the bot in the footer's key inks in front of the prompt, and a
+    /// page too narrow to keep the draft its fewest columns beside it drops the chip and keeps the
+    /// frame's side and blank instead.
+    #[test]
+    fn the_chip_names_the_bot_and_drops_on_a_narrow_page() {
+        let state = state_with(TALL_ROWS, ChatMode::Main, "");
+        let block = chat_composer_block(&state, &look(), COLS.into(), true);
+        let buffer = drawn(block.lines[0].clone(), COLS);
+        let mode = look().role(|roles| roles.footer_key_primary);
+        let name = look().role(|roles| roles.footer_key_secondary);
+        assert_eq!(buffer[(0, 0)].symbol(), "W");
+        assert_eq!(buffer[(0, 0)].modifier, mode.add_modifier, "the mode word");
+        assert_eq!(buffer[(7, 0)].symbol(), "h");
+        assert_eq!(buffer[(7, 0)].modifier, name.add_modifier, "the bot's name");
+
+        let mut narrow = state_with(TALL_ROWS, ChatMode::Main, "");
+        narrow.size.cols = 40;
+        assert_eq!(
+            composer_chip(&narrow),
+            None,
+            "the narrow page kept the chip"
+        );
+        let block = chat_composer_block(&narrow, &look(), 38, true);
+        assert_eq!(
+            text(&drawn(block.lines[0].clone(), 38)),
+            "  ❯ Enter to type"
+        );
     }
 }

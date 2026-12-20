@@ -248,8 +248,8 @@ fn draft_row(drawn: &[String]) -> usize {
         .expect("the composer draws the draft")
 }
 
-/// On the dark page the composer stands under one plain rule with no box: the rule names the bot,
-/// the sides stay blank, the prompt keeps the column the frame gave it, and the screen's own rule
+/// On the dark page the composer stands under one plain rule with no box: the rule names no bot,
+/// the row opens on the `WRITE  <bot>` chip in front of the prompt, and the screen's own rule
 /// under the page closes it.
 #[test]
 fn ui_25_the_dark_composer_stands_between_two_plain_rules() {
@@ -259,8 +259,8 @@ fn ui_25_the_dark_composer_stands_between_two_plain_rules() {
     let main = bots_tui::layout::frame::body_rect(&state);
     let pane_row = |y: usize| -> String { drawn[y].chars().skip(usize::from(main.x)).collect() };
     assert!(
-        pane_row(row).trim_start().starts_with("\u{276f} zq7"),
-        "the composer row does not keep the prompt's column: {:?}",
+        pane_row(row).starts_with("WRITE  hello \u{276f} zq7"),
+        "the composer row does not open on the chip and the prompt: {:?}",
         pane_row(row)
     );
     let top = pane_row(row - 1);
@@ -330,7 +330,7 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
     let drawn = draw_frame(&state, 59, 15, boxed());
     let row = draft_row(&drawn);
     assert!(
-        drawn[row].starts_with("   \u{276f} zq7"),
+        drawn[row].starts_with(" WRITE  hello \u{276f} zq7"),
         "a body of nine rows does not stand the composer between its rules: {:?}",
         drawn[row]
     );
@@ -453,24 +453,28 @@ fn vr_02_bands_give_the_body_every_row_the_chrome_leaves() {
         );
         // Under 100 columns the bots panel stacks above the page and takes its rows and, on a
         // titled frame, the rule under it, so the state counts the rows the frame leaves the page.
+        // A titled page also gives the rule under its own title row one more.
         let panel = state.stacked_panel_rows().map_or(0, |rows| rows + titled);
         assert_eq!(
             state.body_rows(),
-            usize::from(height - 2 - titled - panel),
+            usize::from(height - 2 - 2 * titled - panel),
             "the state's body rows at {cols}x{rows}"
         );
+        // The frame's main pane holds the page's rules and, on a titled frame, its title rule.
         assert_eq!(
             state.body_rows(),
-            usize::from(bots_tui::layout::frame::body_rect(&state).height - 2),
+            usize::from(bots_tui::layout::frame::body_rect(&state).height - 2 - titled),
             "the state and the frame disagree at {cols}x{rows}"
         );
     }
-    // At 80x24 the panel stands beside the page, so the page keeps nineteen text rows.
-    assert_eq!(base(80, 24).body_rows(), 19);
-    // Under 60 columns the stacked panel keeps eight rows over its rule and the page ten rows.
+    // At 80x24 the panel stands beside the page, so the page keeps eighteen text rows under its
+    // title rule.
+    assert_eq!(base(80, 24).body_rows(), 18);
+    // Under 60 columns the stacked panel keeps eight rows over its rule and the page nine rows
+    // under its title rule.
     let mut narrow = base(59, 24);
     narrow.chat_view.bot = Some(BotId("hello".to_string()));
-    assert_eq!(narrow.body_rows(), 10);
+    assert_eq!(narrow.body_rows(), 9);
 }
 
 /// On the dark page the header line stands on the page itself: its brand in bold, its counts in
