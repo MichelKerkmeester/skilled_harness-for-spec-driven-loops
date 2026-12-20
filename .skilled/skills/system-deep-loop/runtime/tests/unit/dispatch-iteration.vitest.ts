@@ -2162,7 +2162,8 @@ describe('dispatch-iteration context budget golden argv', () => {
       ['cli-opencode', 'opencode', '2.3.2', ['OPENCODE_DISABLE_PROJECT_CONFIG']],
     ];
 
-    it.each(KINDS)('%s: a null or empty budget leaves the argv byte-identical to no flag', (executor, command, version, envKeys) => {
+    // A kind that runs this test session is refused by the recursion guard, so it is skipped like the per-kind blocks above.
+    it.each(KINDS.filter(([executor]) => !detectFromAncestry(executor)))('%s: a null or empty budget leaves the argv byte-identical to no flag', (executor, command, version, envKeys) => {
       const plain = dispatchBudget(executor, command, version, envKeys, null);
       const nullFlag = dispatchBudget(executor, command, version, envKeys, 'null');
       const emptyObject = dispatchBudget(executor, command, version, envKeys, '{}');
