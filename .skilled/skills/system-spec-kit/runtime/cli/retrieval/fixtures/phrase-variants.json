@@ -1,5 +1,5 @@
 {
-  "manifestHash": "802de59dbc7d8ced76696493b92d6f5e8ab250cfe701d991dcdcb21e0c4f1a68",
+  "manifestHash": "d00d89723409a739c5d25298d2efb86e7af7b63ef702a9841b67ac23a8a73af2",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -4935,6 +4935,9 @@
     ],
     "019 003 improvements build decisions": [
       "019-003 improvements build decisions"
+    ],
+    "019 composer claude input operator decisions": [
+      "019-composer-claude-input operator decisions"
     ],
     "019 decision record": [
       "019 decision record"

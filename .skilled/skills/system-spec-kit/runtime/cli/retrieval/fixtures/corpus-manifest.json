@@ -1,5 +1,5 @@
 {
-  "corpusHash": "3fcdcac9b3e49f07c8ffaa16e789ae7e055227e8bef3151e0e9c120685c442f0",
+  "corpusHash": "20bc261bec7e35f36108aa10761ba75f7cd9ed84a9fc882d416e570e79f4cee3",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31205,
+  "includedPathCount": 31206,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -21265,6 +21265,7 @@
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/spec.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/tasks.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input/acceptance-criteria.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input/decision-record.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input/goal.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input/implementation-summary.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input/plan.md",
@@ -31229,7 +31230,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "802de59dbc7d8ced76696493b92d6f5e8ab250cfe701d991dcdcb21e0c4f1a68",
+  "manifestHash": "d00d89723409a739c5d25298d2efb86e7af7b63ef702a9841b67ac23a8a73af2",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
