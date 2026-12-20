@@ -225,7 +225,7 @@
     ],
     "causal_summary": "The 016.006 research ranked 28 rows, `TX-01` to `TX-28`, that bring the terminal app closer in UI and UX to Claude Code and the best terminal UIs in the context repos and online, and its `research/review.md` ends `Final verdict: PASS`",
     "created_at": "2026-12-02T02:30:32Z",
-    "last_save_at": "2026-12-20T16:10:37.852Z",
+    "last_save_at": "2026-12-20T16:32:08.452Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -237,7 +237,7 @@
     "source_doc_hashes": {
       "spec.md": "122fb24100338d8d6cf17d9a13cdc88e28560a81f57738313cacc6aa3b1feae4"
     },
-    "last_active_child_id": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/015-mockup-gap-followups",
-    "last_active_at": "2026-12-20T06:14:01.099Z"
+    "last_active_child_id": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input",
+    "last_active_at": "2026-12-20T16:32:08.452Z"
   }
 }

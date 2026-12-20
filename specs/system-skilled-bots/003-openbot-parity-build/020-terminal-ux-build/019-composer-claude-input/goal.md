@@ -77,6 +77,7 @@ and findings belong here.
 | Frames | Done | `design/mockups.md` lines 96 and 97 read the named rule over the bare row, and `rg` for the removed helpers prints nothing |
 | Captures | Done | Desktop exit 0 (129 PNGs), phone exit 0 (16), `retake.sh`: `checked 147 files, 0 older than the last crate commit` |
 | Pairs page | Done | Version 3 with a Composer gap row, captured at head `fda0db47c39` |
+| Finish | Done | Merged to main and pushed as c59dc3fcb49, worktree 788 removed, decision Q001 recorded |
 
 ### Deviations and findings
 

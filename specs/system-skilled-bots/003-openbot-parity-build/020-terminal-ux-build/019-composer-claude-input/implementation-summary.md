@@ -8,16 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input"
-    last_updated_at: "2026-12-20T15:45:23Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Closed the packet with every criterion Met at fda0db47c39"
-    next_safe_action: "Commit the packet and run the sk-git finish"
+    last_updated_at: "2026-12-20T16:32:08Z"
+    last_updated_by: "generate-context"
+    recent_action: "Merged 019 to main as c59dc3fcb49 and pushed"
+    next_safe_action: "Verify the pairs-page colours with the operator"
+    packet_purpose: "Purpose: The composer reads like Claude Code's input: a top rule that ends on the bot's name in capitals (`──── ARCHIVE ─`), then a row that holds only `❯ ` and the text, closed by the screen's own rule."
     blockers: []
-    key_files: []
+    key_files:
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs"
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs"
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/mockups.md"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:1274e048014950724eb8ed71bc69b098a87df1fd0013c6e2192550a6cc3f6819"
       session_id: "scaffold-019-composer-claude-input"
       parent_session_id: null
+    session_ref:
+      runtime: "claude"
+      sessionId: "4dbbc19f-a526-4e1a-a38c-a9f2c49567f8"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-20T16:32:08Z"
+      locatorKind: "transcript_path"
+      version: 1
     completion_pct: 100
     open_questions: []
     answered_questions: []
