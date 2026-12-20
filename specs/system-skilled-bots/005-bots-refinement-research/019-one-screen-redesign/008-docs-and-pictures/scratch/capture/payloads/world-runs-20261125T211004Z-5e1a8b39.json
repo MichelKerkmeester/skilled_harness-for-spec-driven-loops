@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "run": {
+    "identity": "github.com/ada/skilled",
+    "botId": "nightly-report",
+    "runId": "20261125T211004Z-5e1a8b39",
+    "source": "schedule",
+    "dispatchedAt": "2026-11-25T21:10:04.000Z",
+    "exit": {
+      "reason": "timeout",
+      "class": "environment",
+      "detail": "Upload timed out after 60s",
+      "refusal": null
+    },
+    "durationMinutes": 1.1,
+    "costUsd": 0.0041,
+    "costSource": "executor",
+    "noUpdate": false,
+    "delivery": [
+      {
+        "channel": "webhook",
+        "target": "reports",
+        "state": "not-attempted",
+        "evidence": null
+      }
+    ],
+    "runFolder": "/state/runs/20261125T211004Z-5e1a8b39",
+    "worktree": null,
+    "answer": "Report generated.",
+    "sinceApproval": null
+  }
+}
