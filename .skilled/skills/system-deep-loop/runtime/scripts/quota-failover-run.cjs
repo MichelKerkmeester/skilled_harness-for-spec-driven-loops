@@ -9,10 +9,15 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 
 const { detectQuotaExhaustion, parseQuotaResetAt } = require('./lib/cli-guards.cjs');
+const {
+  applyContextBudget,
+  formatNotSupportedWarnings,
+} = require('./lib/context-budget.cjs');
 const {
   createQuotaAccountState,
   exhaustedUntilMs,
@@ -37,6 +42,9 @@ const {
 
 const USAGE = 'usage: quota-failover-run.cjs <opencode|pi|vibe> [cli args...]';
 const VIBE_KIND = 'cli-mistral-vibe';
+// The channel a context budget reaches a failover attempt through, the same
+// environment channel the pools file and the state file use.
+const CONTEXT_BUDGET_ENV = 'DEEP_LOOP_CONTEXT_BUDGET';
 const EXECUTORS = Object.freeze({
   opencode: Object.freeze({ binary: 'opencode', kind: 'cli-opencode' }),
   pi: Object.freeze({ binary: 'pi', kind: 'cli-pi' }),
@@ -101,15 +109,47 @@ function appendTail(tail, chunk) {
   return next.length > TAIL_BYTES ? next.subarray(next.length - TAIL_BYTES) : next;
 }
 
+// The context budget a failover attempt runs with, parsed from the environment.
+// A missing or malformed value means no budget, never a guessed one.
+function contextBudgetFromEnv(env) {
+  const raw = env[CONTEXT_BUDGET_ENV];
+  if (typeof raw !== 'string' || raw.trim() === '') return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 // The env and args one attempt runs with: the pool's account and nothing that could
 // carry the call to another one.
 function attemptFor(executor, pool, args, env) {
   const childEnv = { ...env };
+  // A context budget maps per executor kind; a control the kind cannot honor is
+  // reported on stderr, never guessed.
+  const budget = applyContextBudget(executor.kind, contextBudgetFromEnv(env));
+  for (const warning of formatNotSupportedWarnings(budget)) {
+    process.stderr.write(`${warning}\n`);
+  }
+  const withBudget = (attemptArgs, attemptEnv) => {
+    if (budget.args.length === 0 && Object.keys(budget.env).length === 0) {
+      return { args: attemptArgs, env: attemptEnv };
+    }
+    // Budget argv entries land just before the prompt the kind's dispatch shape
+    // carries, or at the end when no prompt argument is identifiable.
+    const promptIndex = promptArgIndex(executor, attemptArgs);
+    const at = promptIndex === -1 ? attemptArgs.length : promptIndex;
+    return {
+      args: [...attemptArgs.slice(0, at), ...budget.args, ...attemptArgs.slice(at)],
+      env: { ...attemptEnv, ...budget.env },
+    };
+  };
   if (executor.kind === 'cli-pi') {
     const agentDir = path.join(pool.dataHome, 'pi-agent');
     linkPiAgentDir(agentDir, env.PI_CODING_AGENT_DIR);
     childEnv.PI_CODING_AGENT_DIR = agentDir;
-    return { args, env: childEnv };
+    return withBudget(args, childEnv);
   }
   if (pool.dataHome) {
     // Both would bill another account: the inherited key overrides the data home's
@@ -119,7 +159,80 @@ function attemptFor(executor, pool, args, env) {
   } else {
     childEnv.OPENCODE_API_KEY = env[pool.credentialEnv] ?? '';
   }
-  return { args: args.includes('--standalone') ? args : ['--standalone', ...args], env: childEnv };
+  return withBudget(args.includes('--standalone') ? args : ['--standalone', ...args], childEnv);
+}
+
+// Write handoff.md from a failed attempt's captured last state, so the next
+// attempt continues from it instead of rerunning the bare prompt in a fresh
+// session. Returns the path written, or null when no handoff could be written,
+// which leaves the next attempt on the bare prompt.
+function writeHandoff({ executor, pool, attempt, model, env }) {
+  const stateFile = resolveQuotaStateFile(env);
+  const directory = stateFile ? path.dirname(stateFile) : os.tmpdir();
+  const handoffPath = path.join(directory, 'handoff.md');
+  const lines = [
+    '# Quota failover handoff',
+    '',
+    `- executor: ${executor.binary} (${executor.kind})`,
+    `- pool: ${pool.id}`,
+    ...(model ? [`- model: ${model}`] : []),
+    `- exit code: ${attempt.code}`,
+    `- at: ${new Date().toISOString()}`,
+    '',
+    '## Last output (stdout tail)',
+    '',
+    attempt.stdout || '(no stdout captured)',
+    '',
+    '## Last errors (stderr tail)',
+    '',
+    attempt.stderr || '(no stderr captured)',
+    '',
+  ];
+  try {
+    fs.writeFileSync(handoffPath, lines.join('\n'), 'utf8');
+  } catch {
+    return null;
+  }
+  return handoffPath;
+}
+
+// The preamble that starts the next attempt by reading the handoff file.
+function handoffPreamble(handoffPath) {
+  return `Read ${handoffPath} first: it records the previous attempt's last state after its account hit a usage limit. Continue the work from there instead of starting over.`;
+}
+
+// The index of the prompt argument a failover call carries, per the kind's
+// dispatch shape: an opencode run message is its trailing positional, and a pi
+// call carries its prompt right after -p when a value stands there, else as its
+// trailing positional. Returns -1 when no prompt argument is identifiable.
+function promptArgIndex(executor, args) {
+  if (executor.kind === 'cli-pi') {
+    const pIndex = args.indexOf('-p');
+    if (pIndex !== -1 && pIndex + 1 < args.length && !args[pIndex + 1].startsWith('-')) {
+      return pIndex + 1;
+    }
+  }
+  const last = args.length - 1;
+  return last >= 0 && typeof args[last] === 'string' && args[last] !== '' && !args[last].startsWith('-')
+    ? last
+    : -1;
+}
+
+// Prepend a preamble to the prompt a call carries. The argv prompt takes the
+// preamble on one line, because call logs record argv line by line; a stdin
+// prompt takes it as its own paragraph. Returns the args and stdin unchanged
+// when no prompt is identifiable, which leaves the attempt on the bare prompt.
+function prependToPrompt(executor, args, stdinBuffer, preamble) {
+  const index = promptArgIndex(executor, args);
+  if (index !== -1) {
+    const next = [...args];
+    next[index] = `${preamble} ${next[index]}`;
+    return { args: next, stdinBuffer };
+  }
+  if (stdinBuffer !== null && stdinBuffer.length > 0) {
+    return { args, stdinBuffer: Buffer.concat([Buffer.from(`${preamble}\n\n`, 'utf8'), stdinBuffer]) };
+  }
+  return { args, stdinBuffer };
 }
 
 function runAttempt(binary, args, env, stdinBuffer) {
@@ -274,9 +387,15 @@ async function main(argv, env = process.env) {
 
   const ordered = orderCandidates(candidates, registry, state);
   let last = null;
+  // Set once an attempt fails on its usage limit and a handoff was written from
+  // its last state; the next attempt then starts by reading that handoff.
+  let handoff = null;
   for (const [position, pool] of ordered.entries()) {
     const attempt = attemptFor(executor, pool, args, env);
-    last = await runAttempt(executor.binary, attempt.args, attempt.env, stdinBuffer);
+    const prompted = handoff
+      ? prependToPrompt(executor, attempt.args, stdinBuffer, handoff)
+      : { args: attempt.args, stdinBuffer };
+    last = await runAttempt(executor.binary, prompted.args, attempt.env, prompted.stdinBuffer);
     if (last.spawnError) {
       process.stderr.write(`${LOG_PREFIX} cannot run ${executor.binary}: ${last.spawnError.message}\n`);
       return last.code;
@@ -295,6 +414,13 @@ async function main(argv, env = process.env) {
     });
     registry.markPoolExhausted(pool, untilMs);
     const next = ordered[position + 1];
+    if (next) {
+      const handoffPath = writeHandoff({ executor, pool, attempt: last, model, env });
+      handoff = handoffPath ? handoffPreamble(handoffPath) : null;
+      if (!handoffPath) {
+        process.stderr.write(`${LOG_PREFIX} no handoff could be written; the next attempt reruns the bare prompt\n`);
+      }
+    }
     process.stderr.write(
       `${LOG_PREFIX} ${pool.id} hit its usage limit; skipped until ${new Date(untilMs).toISOString()}`
         + `${next ? `; retrying on ${next.id}` : ''}\n`,
@@ -308,7 +434,7 @@ async function main(argv, env = process.env) {
 // 5. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-module.exports = { main };
+module.exports = { main, attemptFor, writeHandoff, prependToPrompt, promptArgIndex, contextBudgetFromEnv };
 
 if (require.main === module) {
   main(process.argv.slice(2)).then(

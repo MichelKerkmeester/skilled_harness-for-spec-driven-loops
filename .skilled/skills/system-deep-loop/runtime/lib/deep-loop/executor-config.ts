@@ -70,6 +70,23 @@ export const liveToolsSchema = z.object({
   mcpServers: z.array(z.string().regex(MCP_SERVER_NAME_PATTERN)).default([]),
 }).default({ webSearch: 'inherit', mcpServers: [] });
 
+/**
+ * Optional per-executor context budget. Each field names one control; a kind
+ * translates it to its own surface where the executor exposes one, and reports
+ * the control as not supported where it does not, rather than guessing a value.
+ * All fields null means no budget: the executor runs with its own defaults.
+ */
+export const contextBudgetSchema = z.object({
+  // Token count at which the executor compacts its context. null keeps the executor's own threshold.
+  compactAtTokens: z.number().int().positive().nullable().default(null),
+  // Byte cap on one tool result the executor returns to the model. null keeps its own cap.
+  toolOutputBytes: z.number().int().positive().nullable().default(null),
+  // True skips the project context files the executor would otherwise load. null keeps the default.
+  skipProjectContext: z.boolean().nullable().default(null),
+}).nullable().default(null);
+
+export type ContextBudget = z.infer<typeof contextBudgetSchema>;
+
 export const executorConfigSchema = z.object({
   kind: z.enum(EXECUTOR_KINDS).default('native'),
   model: z.string().min(1).nullable().default(null),
@@ -84,6 +101,11 @@ export const executorConfigSchema = z.object({
   // kind-agnostic on purpose: intentionally absent from EXECUTOR_KIND_FLAG_SUPPORT
   // and the unsupported-field scan, so any executor kind may carry it. null = none.
   governor: z.string().min(1).nullable().default(null),
+  // Optional context budget for this executor. Universal and kind-agnostic like
+  // governor: intentionally absent from EXECUTOR_KIND_FLAG_SUPPORT and the
+  // unsupported-field scan, so any executor kind may carry it, and each kind's
+  // command builder translates the controls its executor exposes. null = none.
+  contextBudget: contextBudgetSchema,
   // Names the agent persona a lineage runs as. Only a kind that declares it
   // in EXECUTOR_KIND_FLAG_SUPPORT may carry it, so the unsupported-field scan below
   // rejects it on every other kind. The name grammar is deliberately not restated
@@ -156,6 +178,13 @@ export type ExecutorQuestionSurface =
  */
 export type ExecutorResumeMode = 'artifact';
 
+/**
+ * Where a context budget's controls land for a kind: argv flags, environment
+ * variables, the executor's own config file, or no subprocess at all (`inherited`,
+ * the native kind, which runs inside the parent session and takes no flags).
+ */
+export type ExecutorContextBudgetSurface = 'flag' | 'env' | 'config-file' | 'inherited';
+
 /** One executor kind's command surface, as its command builders emit it. */
 export interface ExecutorAdapterCapability {
   /** Executable the command runs, or null for a kind that spawns no subprocess. */
@@ -168,6 +197,8 @@ export interface ExecutorAdapterCapability {
   /** Where a question tool can be switched off for this kind, or `none` when it has none. */
   readonly questionSurface: ExecutorQuestionSurface;
   readonly resume: ExecutorResumeMode;
+  /** Where this kind's context budget controls land, or `inherited` when it spawns no subprocess. */
+  readonly contextBudgetSurface: ExecutorContextBudgetSurface;
 }
 
 /**
@@ -185,6 +216,9 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     sandboxSurface: 'none',
     questionSurface: 'none',
     resume: 'artifact',
+    // Native spawns no subprocess: it runs inside the parent session and inherits
+    // that session's context handling, so it takes no budget flags of its own.
+    contextBudgetSurface: 'inherited',
   }),
   'cli-codex': Object.freeze({
     binary: 'codex',
@@ -194,6 +228,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     sandboxSurface: 'sandbox-flag',
     questionSurface: 'none',
     resume: 'artifact',
+    contextBudgetSurface: 'flag',
   }),
   'cli-claude-code': Object.freeze({
     binary: 'claude',
@@ -203,6 +238,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     sandboxSurface: 'permission-mode',
     questionSurface: 'deny-flag',
     resume: 'artifact',
+    contextBudgetSurface: 'env',
   }),
   'cli-opencode': Object.freeze({
     binary: 'opencode',
@@ -212,6 +248,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     sandboxSurface: 'permission-config',
     questionSurface: 'permission-config',
     resume: 'artifact',
+    contextBudgetSurface: 'env',
   }),
   'cli-pi': Object.freeze({
     binary: 'pi',
@@ -221,6 +258,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     sandboxSurface: 'tool-allowlist',
     questionSurface: 'absent',
     resume: 'artifact',
+    contextBudgetSurface: 'flag',
   }),
   'cli-mistral-vibe': Object.freeze({
     binary: 'vibe',
@@ -230,6 +268,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     sandboxSurface: 'tool-allowlist',
     questionSurface: 'native-headless',
     resume: 'artifact',
+    contextBudgetSurface: 'config-file',
   }),
 } as const satisfies Record<ExecutorKind, ExecutorAdapterCapability>);
 

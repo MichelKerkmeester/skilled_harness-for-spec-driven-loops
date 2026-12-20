@@ -40,6 +40,11 @@ const {
   exhaustedUntilMs,
   resolveQuotaStateFile,
 } = require('./lib/quota-account-state.cjs');
+const {
+  applyContextBudget,
+  applyConfigToml,
+  formatNotSupportedWarnings,
+} = require('./lib/context-budget.cjs');
 
 const FANOUT_FLAGS = [
   'specFolder', 'loopType', 'researchTopic', 'reviewFocus', 'reviewTarget', 'reviewTargetType', 'fanoutConfigJson', 'baseArtifactDir',
@@ -3575,6 +3580,8 @@ function buildLoopPrompt(loopType, specFolder, lineageDir, sessionId, lineage, r
         `- Use only P0, P1, or P2. A positive findingsCount or findingsSummary needs a non-empty findingDetails that lists the findings behind it.`,
         `- The delta contains the iteration row followed by one {"type":"finding","id":"<id>","severity":"P0|P1|P2","title":"<text>","file":"<path:line>","iteration":N} row per finding.`,
         `- End the narrative with exactly one final Review verdict: PASS, CONDITIONAL, or FAIL line.`,
+        `- Read and log rules: find with rg -n first, then read at most 80 lines around a hit with sed -n; never read a file of more than 300 lines whole. Send test and gate output to a log file, print the failure count, then tail -40 the log.`,
+        `- Read the reducer summary in the strategy and dashboard files plus the last 50 rows of the state log (tail -n 50) instead of the whole log; keep open questions verbatim and the SOURCES ALREADY READ list current.`,
         `- Read the timestamp from the clock when writing and hand the iteration record to the gateway immediately after its iteration, never in a batch at the end.`,
         ``,
       ]
@@ -3584,6 +3591,8 @@ function buildLoopPrompt(loopType, specFolder, lineageDir, sessionId, lineage, r
         `- The iteration narrative has a ## Findings section with one numbered line per finding.`,
         `- The delta contains the iteration row followed by one {"type":"finding","id":"<id>","label":"<text>","iteration":N,"sources":["<path or URL>"]} row per finding.`,
         `- The delta's iteration row and the iteration record handed to the gateway carry findingsCount equal to the number of findings enumerated for that iteration.`,
+        `- Read and log rules: find with rg -n first, then read at most 80 lines around a hit with sed -n; never read a file of more than 300 lines whole. Send test and gate output to a log file, print the failure count, then tail -40 the log.`,
+        `- Read the reducer summary in the strategy and dashboard files plus the last 50 rows of the state log (tail -n 50) instead of the whole log; keep open questions verbatim and the SOURCES ALREADY READ list current.`,
         `- Read the timestamp from the clock when writing and hand the iteration record to the gateway immediately after its iteration, never in a batch at the end.`,
         ``,
       ];
@@ -4372,12 +4381,58 @@ function effectiveWebSearchPolicy(lineage) {
  * @param {Object} input - Resolved invocation fields.
  * @returns {Object} Canonical JSON-safe payload.
  */
+// Translate a lineage's context budget into its kind's controls, reporting every
+// control the kind cannot honor. The budget stays out of the invocation
+// fingerprint: the argv entries it adds are excluded by index, and the env and
+// config-file channels never enter the fingerprint payload, so a resumed lineage
+// keeps the same invocation identity with or without a budget.
+function contextBudgetTranslation(lineage) {
+  const translation = applyContextBudget(lineage.kind, lineage.contextBudget ?? null);
+  for (const warning of formatNotSupportedWarnings(translation)) {
+    process.stderr.write(`${warning}\n`);
+  }
+  return translation;
+}
+
+// Splice budget argv entries into a command at the given index and record their
+// indexes so the fingerprint can leave them out. Returns the args unchanged when
+// the kind's budget adds no argv entries.
+function spliceBudgetArgs(args, translation, insertAt) {
+  if (translation.args.length === 0) return { args, budgetArgIndexes: [] };
+  const at = insertAt === undefined ? args.length : insertAt;
+  return {
+    args: [...args.slice(0, at), ...translation.args, ...args.slice(at)],
+    budgetArgIndexes: translation.args.map((_, offset) => at + offset),
+  };
+}
+
+// Merge budget environment entries over the env a builder already passes, or
+// return that env unchanged when the budget adds none.
+function mergeBudgetEnv(env, translation) {
+  const budgetEnv = translation.env || {};
+  if (Object.keys(budgetEnv).length === 0) return env;
+  return { ...(env || {}), ...budgetEnv };
+}
+
+// The report a built command carries for the budget it applied, or undefined
+// when no control was set, so a run without a budget keeps its exact effective
+// config shape.
+function contextBudgetReport(translation) {
+  if (translation.applied.length === 0 && translation.notSupported.length === 0) return undefined;
+  return { applied: translation.applied, notSupported: translation.notSupported };
+}
+
 function buildInvocationFingerprintPayload(input) {
   const promptDigest = digestText(input.prompt);
   const promptArgIndexes = new Set(input.promptArgIndexes || []);
-  const argv = input.args.map((arg, index) => (
-    promptArgIndexes.has(index) ? `<prompt:${promptDigest}>` : arg
-  ));
+  // Budget argv entries stay out of the invocation identity: a context budget is
+  // a resource policy rather than part of what a resumed lineage must reproduce.
+  const budgetArgIndexes = new Set(input.budgetArgIndexes || []);
+  const argv = input.args
+    .map((arg, index) => (
+      promptArgIndexes.has(index) ? `<prompt:${promptDigest}>` : arg
+    ))
+    .filter((_, index) => !budgetArgIndexes.has(index));
   return {
     kind: input.kind,
     executable: input.command,
@@ -4469,11 +4524,19 @@ function finalizeLineageCommand(input) {
     sandboxEnforcement: sandboxEnforcementFor(input),
     effortApplied: input.effortApplied ?? (input.reasoningEffort ? 'flag' : 'none'),
     webSearch: input.webSearch,
+    ...(input.contextBudgetReport ? { contextBudget: input.contextBudgetReport } : {}),
   };
   // The fingerprint keeps the resolved permission so a lineage's invocation identity
   // stays stable across runs; effectiveConfig reports what the command actually passes.
   const fingerprintPayload = buildInvocationFingerprintPayload(input);
   const invocationFingerprint = `inv:${digestText(JSON.stringify(fingerprintPayload))}`;
+  // The preview prints the real argv with every prompt argument replaced by its
+  // digest, budget entries included, so an operator sees what will actually run.
+  const previewPromptIndexes = new Set(input.promptArgIndexes || []);
+  const previewPromptDigest = digestText(input.prompt);
+  const redactedArgs = input.args.map((arg, index) => (
+    previewPromptIndexes.has(index) ? `<prompt:${previewPromptDigest}>` : arg
+  ));
   return {
     command: input.command,
     args: input.args,
@@ -4482,8 +4545,7 @@ function finalizeLineageCommand(input) {
     ...(input.env ? { env: input.env } : {}),
     effectiveConfig,
     invocationFingerprint,
-    // The argv with every prompt argument replaced by its digest, for a preview to print.
-    redactedArgs: fingerprintPayload.argv,
+    redactedArgs,
   };
 }
 
@@ -4509,10 +4571,15 @@ function buildCodexLineageCommand(lineage, prompt, resolvedSandbox, resolvedPerm
     args.push('-c', `service_tier=${lineage.serviceTier}`);
   }
   args.push('-c', 'approval_policy=never', '--sandbox', resolvedSandbox, '-');
+  // Budget argv entries land before the trailing stdin marker.
+  const budget = contextBudgetTranslation(lineage);
+  const budgeted = spliceBudgetArgs(args, budget, args.length - 1);
   return finalizeLineageCommand({
     kind: lineage.kind,
     command: 'codex',
-    args,
+    args: budgeted.args,
+    budgetArgIndexes: budgeted.budgetArgIndexes,
+    contextBudgetReport: contextBudgetReport(budget),
     input: prompt,
     prompt,
     promptArgIndexes: [],
@@ -4551,10 +4618,16 @@ function buildClaudeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPer
   if (lineage.reasoningEffort) {
     args.push('--effort', lineage.reasoningEffort);
   }
+  // The claude budget rides in the environment, so only the report joins the argv.
+  const budget = contextBudgetTranslation(lineage);
+  const budgeted = spliceBudgetArgs(args, budget, args.length);
   return finalizeLineageCommand({
     kind: lineage.kind,
     command: 'claude',
-    args,
+    args: budgeted.args,
+    budgetArgIndexes: budgeted.budgetArgIndexes,
+    contextBudgetReport: contextBudgetReport(budget),
+    env: mergeBudgetEnv(undefined, budget),
     input: undefined,
     prompt,
     promptArgIndexes: [1],
@@ -4797,13 +4870,23 @@ function buildOpencodeLineageCommand(lineage, prompt, resolvedSandbox, resolvedP
     });
   }
 
+  // Budget argv entries land before the trailing prompt, which moves back by the
+  // number of entries inserted, so its index is recomputed after the splice.
+  const budget = contextBudgetTranslation(lineage);
+  const budgeted = spliceBudgetArgs(args, budget, args.length - 1);
+  const budgetEnv = mergeBudgetEnv(
+    configContent !== null ? { OPENCODE_CONFIG_CONTENT: configContent } : undefined,
+    budget,
+  );
   const built = finalizeLineageCommand({
     kind: lineage.kind,
     command: opencode.command,
-    args,
+    args: budgeted.args,
+    budgetArgIndexes: budgeted.budgetArgIndexes,
+    contextBudgetReport: contextBudgetReport(budget),
     input: '',
     prompt,
-    promptArgIndexes: [args.length - 1],
+    promptArgIndexes: [budgeted.args.length - 1],
     executableVersion: resolveOpencodeExecutableVersion(opencode.command, options),
     model,
     reasoningEffort: opencodeEffort || null,
@@ -4813,7 +4896,7 @@ function buildOpencodeLineageCommand(lineage, prompt, resolvedSandbox, resolvedP
     compensatingControl: confined !== null,
     webSearch: effectiveWebSearchPolicy(lineage),
     cwd,
-    ...(configContent !== null ? { env: { OPENCODE_CONFIG_CONTENT: configContent } } : {}),
+    ...(budgetEnv ? { env: budgetEnv } : {}),
   });
   const label = lineage.label || '(cli-opencode)';
   if (confined === 'read-only') {
@@ -4950,13 +5033,19 @@ function buildPiLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermiss
   args.push(prompt);
   // Every mode but read-only runs the same unrestricted command, so it is reported as full access.
   const runsSandbox = resolvedSandbox === 'read-only' ? 'read-only' : 'danger-full-access';
+  // Budget argv entries land before the trailing prompt, which moves back by the
+  // number of entries inserted, so its index is recomputed after the splice.
+  const budget = contextBudgetTranslation(lineage);
+  const budgeted = spliceBudgetArgs(args, budget, args.length - 1);
   return finalizeLineageCommand({
     kind: lineage.kind,
     command: 'pi',
-    args,
+    args: budgeted.args,
+    budgetArgIndexes: budgeted.budgetArgIndexes,
+    contextBudgetReport: contextBudgetReport(budget),
     input: '',
     prompt,
-    promptArgIndexes: [args.length - 1],
+    promptArgIndexes: [budgeted.args.length - 1],
     executableVersion: resolveExecutableVersion('pi', options),
     model,
     reasoningEffort: piEffort || null,
@@ -5127,6 +5216,12 @@ function buildVibeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermi
   const vibeHome = path.join(lineageDir, 'vibe-home');
   fs.mkdirSync(vibeHome, { recursive: true });
   fs.copyFileSync(repoConfig, path.join(vibeHome, 'config.toml'));
+  // A context budget reaches Vibe through the home config file this lineage already
+  // owns, so the operator's own config is never touched.
+  const budget = contextBudgetTranslation(lineage);
+  if (budget.configToml.topLevel.length > 0 || budget.configToml.sections.length > 0) {
+    applyConfigToml(path.join(vibeHome, 'config.toml'), budget.configToml);
+  }
   fs.writeFileSync(
     path.join(vibeHome, 'trusted_folders.toml'),
     `trusted = [${JSON.stringify(lineageDir)}]\nuntrusted = []\n`,
@@ -5164,6 +5259,7 @@ function buildVibeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermi
     input: '',
     prompt,
     cwd: lineageDir,
+    contextBudgetReport: contextBudgetReport(budget),
     // The session-start hook's default self-heal rebuilds stale dist output in the checkout,
     // lifecycle code no tool allowlist stops, so a read-only lineage keeps it warning-only.
     env: readOnly ? { VIBE_HOME: vibeHome, SPECKIT_DIST_AUTO_REBUILD: '0' } : { VIBE_HOME: vibeHome },

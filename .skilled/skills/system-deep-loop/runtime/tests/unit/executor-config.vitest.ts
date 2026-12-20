@@ -113,6 +113,7 @@ describe('executor-config', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     });
@@ -127,6 +128,29 @@ describe('executor-config', () => {
   it('rejects a non-string or empty governor', () => {
     expect(() => parseExecutorConfig({ kind: 'native', governor: 123 as unknown as string })).toThrow(ExecutorConfigError);
     expect(() => parseExecutorConfig({ kind: 'native', governor: '' })).toThrow(ExecutorConfigError);
+  });
+
+  it('defaults contextBudget to null and accepts a budget on any kind', () => {
+    expect(parseExecutorConfig({ kind: 'native' }).contextBudget).toBeNull();
+    for (const kind of ['native', 'cli-codex', 'cli-claude-code', 'cli-opencode', 'cli-pi', 'cli-mistral-vibe'] as const) {
+      const parsed = parseExecutorConfig({
+        kind,
+        contextBudget: { compactAtTokens: 100000, toolOutputBytes: 8000, skipProjectContext: true },
+      });
+      expect(parsed.contextBudget).toEqual({ compactAtTokens: 100000, toolOutputBytes: 8000, skipProjectContext: true });
+    }
+  });
+
+  it('rejects a contextBudget control with a wrong type or value', () => {
+    expect(() => parseExecutorConfig({ kind: 'cli-codex', contextBudget: { compactAtTokens: -5 } })).toThrow(ExecutorConfigError);
+    expect(() => parseExecutorConfig({ kind: 'cli-codex', contextBudget: { toolOutputBytes: 'many' } })).toThrow(ExecutorConfigError);
+    expect(() => parseExecutorConfig({ kind: 'cli-codex', contextBudget: { skipProjectContext: 'yes' } })).toThrow(ExecutorConfigError);
+    expect(() => parseExecutorConfig({ kind: 'cli-codex', contextBudget: 'strict' })).toThrow(ExecutorConfigError);
+  });
+
+  it('accepts a partial contextBudget, defaulting the controls it omits', () => {
+    expect(parseExecutorConfig({ kind: 'cli-pi', contextBudget: { skipProjectContext: true } }).contextBudget)
+      .toEqual({ compactAtTokens: null, toolOutputBytes: null, skipProjectContext: true });
   });
 
   it('defaults to native when given an empty object', () => {
