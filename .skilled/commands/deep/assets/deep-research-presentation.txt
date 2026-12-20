@@ -141,6 +141,7 @@ Rules: see `auto-mode-contract.md` §2 (unspecified fields fall back to default,
 | `executor_reasoning`    | N        | flag `--reasoning-effort`, marker `executor_reasoning`, or executor default                                                                                                                            | none                               | N                                                       |
 | `executor_service_tier` | N        | flag `--service-tier`, marker `executor_service_tier`, or executor default                                                                                                                             | none                               | N                                                       |
 | `executor_timeout`      | N        | flag `--executor-timeout`, marker `executor_timeout`, or default                                                                                                                                       | `900`                              | N                                                       |
+| `executor_context_budget`| N        | flag `--context-budget=<json>` or `--context-budget=off`, marker `executor_context_budget`, or the config template                                                                                     | `{"compactAtTokens":160000,"toolOutputBytes":16000,"skipProjectContext":null}`| N                                                       |
 | `resource_map_emit`     | N        | flag `--no-resource-map`, marker `resource_map_emit`, or default                                                                                                                                       | `true`                             | N                                                       |
 | `frontier_scope` | N | internal marker `frontier_scope`, written by `fanout-run.cjs` for an expansive fan-out lineage | none | N |
 | `fanout_executors`      | N        | repeatable `--executor=<type>` flags or `--executors=<json>`; each group accepts `--model`, `--config-dir`, `--reasoning-effort`, `--service-tier`, `--executor-timeout`, `--iters`, `--label`, `--count`; one expanded lineage selects `config.executor`, two or more select `config.fanout` | none (single-executor when absent) | N                                                       |
@@ -188,6 +189,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh` | `max` | `ultra`)
    |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
    |-- --executor-timeout=<seconds> -> config.executor.timeoutSeconds (positive integer, default `900`)
+   |-- --context-budget=<json>|off -> config.executor.contextBudget for a single executor, and the root contextBudget of config.fanout for a fan-out, which every lineage without its own budget takes (a JSON object with any of compactAtTokens, toolOutputBytes, skipProjectContext; `off` writes null, which runs every executor with its own defaults; absent keeps the config template default `{"compactAtTokens":160000,"toolOutputBytes":16000,"skipProjectContext":null}`)
    |-- --no-resource-map -> config.resource_map.emit = false
    |-- --executor=<type> [--model=X] [--config-dir=PATH] [--reasoning-effort=Y] [--service-tier=Z] [--sandbox-mode=MODE] [--executor-timeout=N] [--iters=N] [--label=X] [--count=N]
    |     (repeatable; one occurrence binds config.executor, two or more add one entry each to config.fanout.executors; route by lineage count below)
@@ -196,7 +198,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    |
    |   Fan-out default policy:
    |   - 0 or 1 --executor (no --executors, no count>1): write config.executor (single, unchanged)
-   |   - --executors matrix that expands to exactly one lineage (one entry, count 1 or absent): write config.executor from that entry (kind, model, configDir, reasoningEffort, serviceTier, sandboxMode, timeoutSeconds); its iterations value binds to config.maxIterations with max_iterations_source = matrix, and leave config.fanout unset
+   |   - --executors matrix that expands to exactly one lineage (one entry, count 1 or absent): write config.executor from that entry (kind, model, configDir, reasoningEffort, serviceTier, sandboxMode, timeoutSeconds, contextBudget); its iterations value binds to config.maxIterations with max_iterations_source = matrix, and leave config.fanout unset
    |   - 2+ --executor flags, an --executors matrix that expands to two or more lineages, or any count>1: write config.fanout
    |
    +-- Defaults: none for maxIterations, which Q3 asks when no flag, marker, matrix value, --extend or explicit --lineage-mode=resume sets it; convergenceThreshold=0.05, minIterations=3, antiConvergence.convergenceMode=`default`, antiConvergence.depthMode=`default`, antiConvergence.divergent=`{}`, lineage_mode=`auto`, config.executor.kind=`native`, config.executor.timeoutSeconds=900, config.resource_map.emit=`true`
@@ -212,6 +214,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    - `--reasoning-effort` -> `config.executor.reasoningEffort`
    - `--service-tier` -> `config.executor.serviceTier`
    - `--executor-timeout` -> `config.executor.timeoutSeconds`
+   - `--context-budget` -> `config.executor.contextBudget`, and for a fan-out also `config.fanout.contextBudget`
    - `--convergence-mode` -> `antiConvergence.convergenceMode`
    - `--depth-mode` -> `antiConvergence.depthMode`
 

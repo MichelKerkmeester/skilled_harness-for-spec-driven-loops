@@ -437,6 +437,9 @@ workflow:
       and {config.fanout_json} verbatim to {artifact_dir}/fanout-config.json with the
       file-write tool, never through a shell: inside a shell argument a backtick, $() or
       quote in the topic or the config would be expanded or end the argument.
+      {config.fanout_json} carries the root contextBudget: the --context-budget value, null for
+      --context-budget=off, or the config template's executor.contextBudget when the flag is
+      absent. fanout-run.cjs gives it to every lineage entry that names no budget of its own.
       fanout-run.cjs owns every fan-out lineage, and each one needs a cli-* executor.
       A native fan-out lineage is refused before any lineage spawns: OpenCode 2 run cannot
       start the registered deep/research command that adapter needed, so native runs only as

@@ -485,6 +485,9 @@ workflow:
       inside a shell argument a backtick, $() or quote in the text or the config would be
       expanded or end the argument. Write an empty file when no focus or no target was
       given; the runner reads an empty focus as none and an empty target as the spec folder.
+      {config.fanout_json} carries the root contextBudget: the --context-budget value, null for
+      --context-budget=off, or the config template's executor.contextBudget when the flag is
+      absent. fanout-run.cjs gives it to every lineage entry that names no budget of its own.
       A cli-opencode lineage inside this fan-out is an explicit parallel-detached OpenCode
       session with a separate lineage directory and session id; it is not the single-executor
       self-invocation path. fanout-run.cjs owns the stack-only recursion guard for that

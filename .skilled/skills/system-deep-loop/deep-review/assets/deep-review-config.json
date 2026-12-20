@@ -36,7 +36,12 @@
     "reasoningEffort": null,
     "serviceTier": null,
     "sandboxMode": null,
-    "timeoutSeconds": 900
+    "timeoutSeconds": 900,
+    "contextBudget": {
+      "compactAtTokens": 160000,
+      "toolOutputBytes": 16000,
+      "skipProjectContext": null
+    }
   },
   "selfCheck": {
     "verifierExecutor": null
