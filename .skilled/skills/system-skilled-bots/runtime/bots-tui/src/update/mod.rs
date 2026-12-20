@@ -572,7 +572,7 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     // the armed reply sends it, so a click never answers in one step and never past a confirm line.
     if state.overlay.is_some() && state.overlay_view.on_card && !state.overlay_view.confirm {
         let area = crate::layout::frame::body_rect(state);
-        let look = plain_look();
+        let look = plain_look().titled(state.title_row());
         if let Some(index) =
             crate::screens::bot_page::card_reply_at(state, &look, area, column, row)
         {
@@ -653,7 +653,7 @@ fn panel_hit_at(state: &State, column: u16, row: u16) -> Option<Hit> {
         // The stacked list draws from the mark's column, one left of the pane, to one short of
         // the pane's last column, so a click outside those columns lands on no bot.
         true => {
-            let mut list = crate::layout::pane::inset(pane);
+            let mut list = crate::layout::pane::inset(pane, false);
             let end = pane.right().saturating_sub(1);
             list.x = pane.x.saturating_sub(1);
             list.width = end.saturating_sub(list.x);
@@ -677,7 +677,9 @@ fn select_region(state: &State) -> ratatui::layout::Rect {
         return crate::layout::frame::state_bands(state).body;
     }
     let body = crate::layout::frame::body_rect(state);
-    inset(geometry(body).frame)
+    // The first-run page draws no rule under its blank title row, so its text starts a row higher.
+    let titled = state.title_row() && !crate::state::first_run(state);
+    inset(geometry(body, titled).frame, titled)
 }
 
 /// The body cell a press lands on, where a drag may start a selection, absent off the body, too
@@ -806,7 +808,7 @@ fn click_panel(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> 
 /// marker jumps to the end it names.
 fn click_chat(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> {
     let area = crate::layout::frame::body_rect(state);
-    let look = plain_look();
+    let look = plain_look().titled(state.title_row());
     if let Some(target) = crate::screens::bot_page::welcome_at(state, &look, area, column, row) {
         use crate::components::welcome::Target;
         return Some(match target {

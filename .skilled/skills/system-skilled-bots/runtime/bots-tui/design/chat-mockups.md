@@ -104,16 +104,16 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
- ────────────────────────┼
+─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
   ? digest          9m   │
      Which channel?      │
 ❯ ? hello           2m   │
      Ship the release?   │
                          │
- FAILED  1               │                 hello · 4 bots ready
-  × nightly-report  4m   │              Loading the conversation.
-     error               │
+ FAILED  1               │
+  × nightly-report  4m   │                 hello · 4 bots ready
+     error               │              Loading the conversation.
                          │
  ▸ DONE  1               │
                          │
@@ -122,7 +122,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │
                          │
                          │ ────────────────────────────────────────────────────
-                         │   ❯ Enter to type
+                         │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -133,7 +133,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -145,6 +145,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
      error                          │
                                     │
  ▸ DONE  1                          │
+                                    │
                                     │
                                     │
                                     │
@@ -165,9 +166,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   ❯ Enter to type
+                                    │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -180,7 +180,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
- ────────────────────────┼
+─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
   ? digest          9m   │
      Which channel?      │
@@ -198,7 +198,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   approve once · deny
                          │
                          │ ────────────────────────────────────────────────────
-                         │   ❯ Enter to type
+                         │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -209,7 +209,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -243,7 +243,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │   approve once · deny
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   ❯ Enter to type
+                                    │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -256,7 +256,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
- ────────────────────────┼
+─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
   ? digest          9m   │
      Which channel?      │
@@ -274,7 +274,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   approve once · deny
                          │
                          │ ────────────────────────────────────────────────────
-                         │   ❯ Enter to type
+                         │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -285,7 +285,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -319,7 +319,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │   approve once · deny
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   ❯ Enter to type
+                                    │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -332,7 +332,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
- ────────────────────────┼
+─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
   ? digest          9m   │
      Which channel?      │
@@ -350,7 +350,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   approve once · deny
                          │
                          │ ────────────────────────────────────────────────────
-                         │   ❯ is the release ready?
+                         │ WRITE  hello ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 ```
@@ -361,7 +361,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -395,7 +395,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │   approve once · deny
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   ❯ is the release ready?
+                                    │ WRITE  hello ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
 ```
@@ -408,9 +408,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
- ────────────────────────┼   ↑ 4 lines above · PgUp
- NEEDS YOU  2            │
-  ? digest          9m   │        what changed on main since yesterday?
+─────────────────────────┼──────────────────────────────────────────────────────
+ NEEDS YOU  2            │   ↑ 5 lines above · PgUp · what changed on main sin…
+  ? digest          9m   │
      Which channel?      │
 ❯ ? hello           2m   │ 21:03  hello
      Ship the release?   │        Three merges: the lint fix, the changelog
@@ -426,7 +426,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │ ⠦ hello · working… 3s · Esc to stop
                          │
                          │ ────────────────────────────────────────────────────
-                         │   ❯
+                         │ WRITE  hello ❯
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Queue    Ctrl+J New line    Esc Stop    Tab Bots
 ```
@@ -437,7 +437,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -471,7 +471,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │ ⠦ hello · working… 3s · Esc to stop
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   ❯
+                                    │ WRITE  hello ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Queue    Ctrl+J New line    Esc Stop    Tab Bots    Alt+N Next question
 ```
@@ -484,8 +484,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
- ────────────────────────┼   ↑ 5 lines above · PgUp · what changed on main sin…
- NEEDS YOU  2            │
+─────────────────────────┼──────────────────────────────────────────────────────
+ NEEDS YOU  2            │   ↑ 6 lines above · PgUp · what changed on main sin…
   ? digest          9m   │
      Which channel?      │ 21:03  hello
 ❯ ? hello           2m   │        Three merges: the lint fix, the changelog
@@ -502,7 +502,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   approve once · deny
                          │
                          │ ────────────────────────────────────────────────────
-                         │   ❯ Enter to type
+                         │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -513,7 +513,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -547,7 +547,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │   approve once · deny
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   ❯ Enter to type
+                                    │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -560,7 +560,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
- ────────────────────────┼
+─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │ Today                                PgUp  1 earlier
   ? digest          9m   │
      Which channel?      │ 21:02  You
@@ -578,7 +578,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   approve once · deny
                          │
                          │ ────────────────────────────────────────────────────
-                         │   ❯ Enter to type
+                         │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -589,7 +589,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -623,7 +623,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │   approve once · deny
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   ❯ Enter to type
+                                    │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -636,9 +636,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
- ────────────────────────┼   ↑ 6 lines above · PgUp · what changed on main sin…
- NEEDS YOU  2            │
-  ? digest          9m   │ 21:03  hello
+─────────────────────────┼──────────────────────────────────────────────────────
+ NEEDS YOU  2            │   ↑ 7 lines above · PgUp · what changed on main sin…
+  ? digest          9m   │
      Which channel?      │        Three merges: the lint fix, the changelog
 ❯ ? hello           2m   │        and the CI cache bump.
      Ship the release?   │
@@ -654,7 +654,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │
                          │ × bots: chat --message exited 1: exec… · Enter type
                          │ ────────────────────────────────────────────────────
-                         │   ❯ Enter to type
+                         │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -665,7 +665,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -699,7 +699,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │ × bots: chat --message exited 1: executor exited 1 · Enter type
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   ❯ Enter to type
+                                    │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -712,9 +712,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
- ────────────────────────┼   ↑ 6 lines above · PgUp · what changed on main sin…
- NEEDS YOU  2            │
-  ? digest          9m   │ 21:03  hello
+─────────────────────────┼──────────────────────────────────────────────────────
+ NEEDS YOU  2            │   ↑ 7 lines above · PgUp · what changed on main sin…
+  ? digest          9m   │
      Which channel?      │        Three merges: the lint fix, the changelog
 ❯ ? hello           2m   │        and the CI cache bump.
      Ship the release?   │
@@ -730,7 +730,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   approve once · deny
                          │
                          │ ────────────────────────────────────────────────────
-                         │   ❯ Enter to type
+                         │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -741,7 +741,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -775,7 +775,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │   approve once · deny
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   ❯ Enter to type
+                                    │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -788,7 +788,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
- ────────────────────────┼
+─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │ Today                                PgUp  1 earlier
   ? digest          9m   │
      Which channel?      │ 21:02  You
@@ -806,7 +806,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   approve once · deny
                          │
                          │ ────────────────────────────────────────────────────
-                         │   ❯ Enter to type
+                         │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -817,7 +817,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -851,7 +851,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │   approve once · deny
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   ❯ Enter to type
+                                    │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -864,7 +864,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                    Updated 2m ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
- ────────────────────────┼
+─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │ Today                                PgUp  1 earlier
   ? digest          9m   │
      Which channel?      │ 21:02  You
@@ -882,7 +882,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │
                          │ × bots: chat --transcript --json exited … · r retry
                          │ ────────────────────────────────────────────────────
-                         │   ❯ Enter to type
+                         │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -893,7 +893,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you                                                            Updated 2m ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -927,7 +927,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │ × bots: chat --transcript --json exited 1: conversation file unreadab… · r retry
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   ❯ Enter to type
+                                    │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -940,7 +940,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? hello ×
- ────────────────────────┼
+─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
   ? digest          9m   │
      Which channel?      │
@@ -958,7 +958,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │
                          │
                          │ ────────────────────────────────────────────────────
-                         │   ❯ Enter to type
+                         │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -969,7 +969,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -1003,7 +1003,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   ❯ Enter to type
+                                    │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```

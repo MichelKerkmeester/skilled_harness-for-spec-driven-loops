@@ -112,7 +112,8 @@ fn checks(state: &State) -> [Check; 3] {
 /// what answered, what is still missing with the command that closes it and what each part of the screen holds.
 pub fn first_run_body(state: &State, look: &Look, area: Rect) -> Body {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let g = geometry(area);
+    // The page's blank title row draws no rule under it, so the text starts right under that row.
+    let g = geometry(area, false);
     let title = look.role(|roles| roles.app_title);
     let row = look.role(|roles| roles.row);
     let quiet = look.role(|roles| roles.row_meta);

@@ -64,9 +64,10 @@ impl Composer {
 /// The rectangle a body's list lines are painted into, the first line on its first row.
 ///
 /// A body that names itself elsewhere carries no caption, so its list takes the caption row and
-/// the gap row under it as well.
-pub fn list_rect(area: Rect) -> Rect {
-    geometry(area).list
+/// the gap row under it as well. A titled frame keeps the title row and the rule under it above
+/// the list.
+pub fn list_rect(area: Rect, titled: bool) -> Rect {
+    geometry(area, titled).list
 }
 
 /// The row key drawn at one screen cell, read from the keys a list body built beside its lines.
@@ -76,12 +77,13 @@ pub fn list_rect(area: Rect) -> Rect {
 /// paints its list exactly where this reads it, because both go through `list_rect`.
 pub fn row_at<K: Clone>(
     area: Rect,
+    titled: bool,
     body: &Body,
     keys: &[Option<K>],
     column: u16,
     row: u16,
 ) -> Option<K> {
-    let list = list_rect(area);
+    let list = list_rect(area, titled);
     if column < list.x || column >= list.right() || row < list.y || row >= list.bottom() {
         return None;
     }
@@ -208,11 +210,15 @@ pub fn paint(
     caret: bool,
     focused: bool,
 ) -> usize {
-    paint_framed(frame, area, look, body, composer, caret, focused)
+    paint_framed(frame, area, look, body, composer, caret, focused, true)
 }
 
 /// Draws one pane body on the page and returns the number of list lines it built. The page draws
 /// no box, so an open pane and a ruled one draw the same plain rules above and below the text.
+///
+/// `ruled` sets whether a titled frame draws the rule under its title row and starts the text
+/// under it, as `rule::draw` takes it.
+#[allow(clippy::too_many_arguments)]
 pub fn paint_open(
     frame: &mut Frame,
     area: Rect,
@@ -221,11 +227,13 @@ pub fn paint_open(
     composer: Option<Composer>,
     caret: bool,
     focused: bool,
+    ruled: bool,
 ) -> usize {
-    paint_framed(frame, area, look, body, composer, caret, focused)
+    paint_framed(frame, area, look, body, composer, caret, focused, ruled)
 }
 
 /// Draws one pane body between its plain rules.
+#[allow(clippy::too_many_arguments)]
 fn paint_framed(
     frame: &mut Frame,
     area: Rect,
@@ -234,10 +242,12 @@ fn paint_framed(
     composer: Option<Composer>,
     caret: bool,
     focused: bool,
+    ruled: bool,
 ) -> usize {
     let Body { title, lines } = body;
     let count = lines.len();
-    let g = geometry(area);
+    let titled = look.titles_rows() && ruled;
+    let g = geometry(area, titled);
     // The composer and the list share the text rows inside the pane's rule.
     let inner = g.list;
     let has_composer = composer.is_some();
@@ -260,7 +270,7 @@ fn paint_framed(
         .y
         .saturating_add(inner.height.saturating_sub(1))
         .saturating_sub(u16::try_from(under).unwrap_or(u16::MAX));
-    let mut list = list_rect(area);
+    let mut list = list_rect(area, titled);
     if has_composer {
         list.height = list
             .height
@@ -273,7 +283,7 @@ fn paint_framed(
     // page.
     frame.render_widget(ratatui::widgets::Clear, area);
     if g.frame.height >= crate::layout::pane::RULED_FROM_ROWS {
-        crate::components::rule::draw(frame, g.frame, &title, focused, look);
+        crate::components::rule::draw(frame, g.frame, &title, focused, ruled, look);
     }
     band(frame, list, &lines, look);
     frame.render_widget(Paragraph::new(lines), list);
@@ -846,7 +856,7 @@ mod tests {
                 paint(frame, area, &look, body(&look), None, false, true);
             })
             .expect("the frame draws");
-        let list = list_rect(area);
+        let list = list_rect(area, look.titles_rows());
         let buffer = terminal.backend().buffer();
         for y in list.y..list.bottom() {
             for x in list.x..list.right() {
@@ -896,7 +906,7 @@ mod tests {
                 paint(frame, area, &linked, body(), None, false, true);
             })
             .expect("the frame draws");
-        let list = list_rect(area);
+        let list = list_rect(area, linked.titles_rows());
         // The link opens four cells into the line and its last character sits sixteen in.
         let first = list.x.saturating_add(4);
         let last = list.x.saturating_add(16);

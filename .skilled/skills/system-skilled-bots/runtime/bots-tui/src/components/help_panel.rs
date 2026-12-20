@@ -35,8 +35,16 @@ pub fn draw_help(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
     let start = scroll.min(placed.rows.len().saturating_sub(placed.room));
     let end = start.saturating_add(placed.room).min(placed.rows.len());
     // The panel covers the pane rows it took, so nothing the pane drew under it shows through the
-    // blank row a section leaves above it.
-    frame.render_widget(Clear, rect);
+    // blank row a section leaves above it. It clears those rows across the pane's whole width,
+    // margins included, so a title rule the pane drew under the panel shows no ends beside it.
+    frame.render_widget(
+        Clear,
+        Rect {
+            x: body.x,
+            width: body.width,
+            ..rect
+        },
+    );
     // The panel reads as a sheet raised over the page, with its rule as the edge, so the rule keeps
     // the page look and every row under it is raised.
     let rule = rule_rows(body);

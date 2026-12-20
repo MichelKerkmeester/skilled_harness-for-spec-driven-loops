@@ -99,7 +99,7 @@ fn assert_strip_drawn(state: &State, drawn: &[String], names: &[&str], at: &str)
     let y = strip_row(drawn);
     let row = &drawn[y];
     let main = bots_tui::layout::frame::body_rect(state);
-    let geometry = bots_tui::layout::pane::geometry(main);
+    let geometry = bots_tui::layout::pane::geometry(main, state.title_row());
     let start = usize::from(geometry.list.x);
     let width = geometry.width;
     let cells: Vec<char> = row.chars().collect();
@@ -495,8 +495,11 @@ fn click_tab_on_titled_frame_matches_the_drawn_strip() {
         assert_eq!(active(&state), None, "{at}");
 
         let mut probe = world(cols, rows);
-        let pane_width =
-            bots_tui::layout::pane::geometry(bots_tui::layout::frame::body_rect(&probe)).width;
+        let pane_width = bots_tui::layout::pane::geometry(
+            bots_tui::layout::frame::body_rect(&probe),
+            probe.title_row(),
+        )
+        .width;
         let room = pane_width.saturating_sub(9);
         let first = "a".repeat(room / 2);
         let second = "b".repeat(room - room / 2);

@@ -346,9 +346,12 @@ fn io_01_a_400_character_question_draws_every_word_at_80_by_24_and_long_options_
         for word in question.split(' ') {
             assert!(text.contains(word), "{word} is not drawn");
         }
+        // The page's title rule takes a card row at 80 by 24, so the long option opens just under
+        // the card's last drawn row, and the hint under the card counts it among the rows Ctrl+O
+        // reads.
         assert!(
-            text.contains("tail00"),
-            "the long option opens on the drawn card: {drawn:#?}"
+            text.contains("1 short") && text.contains("more lines"),
+            "the card does not lead on to the long option: {drawn:#?}"
         );
 
         app.handle(Msg::Resize { cols: 80, rows: 30 });

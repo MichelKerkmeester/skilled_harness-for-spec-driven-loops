@@ -97,21 +97,36 @@ pub fn next_needs_you(state: &State, after: Option<&ItemId>) -> Option<ItemId> {
 }
 
 /// The first working row the last good Activity read holds for this bot, while that read is fresh
-/// enough to describe the screen rather than the poll before it.
+/// enough to describe the screen rather than the poll before it, or while its run is newer than
+/// the last run the status payload records, so no read has yet seen that run end.
 ///
 /// A bot's lease admits one run at a time, and a dead run's leftover child holds that lease until
 /// it ends, so a bot has one working row and the first is that one.
 pub fn working_row<'a>(state: &'a State, bot: &str) -> Option<&'a ActivityRow> {
     let at = state.activity.last_ok_at?;
-    if state.now - at >= FRESH_MS {
-        return None;
-    }
-    state
+    let row = state
         .activity
         .rows
         .iter()
         .flat_map(|group| group.rows.iter())
-        .find(|row| row.bot_id == bot && row.state == RunState::Working)
+        .find(|row| row.bot_id == bot && row.state == RunState::Working)?;
+    (state.now - at < FRESH_MS || unfinished(state, bot, row)).then_some(row)
+}
+
+/// Whether a working row's run is newer than the last run the status payload records for its bot.
+///
+/// Run ids sort by the time the run started, and the status payload names a run as the bot's last
+/// one only once it has ended, so a newer working run has not been seen to end. A row with no run
+/// id proves nothing and never counts.
+fn unfinished(state: &State, bot: &str, row: &ActivityRow) -> bool {
+    let Some(run) = row.run_id.as_deref() else {
+        return false;
+    };
+    let last = bot_rows(state)
+        .find(|status| status.bot_id == bot)
+        .map(last_run_id)
+        .unwrap_or_default();
+    run > last
 }
 
 /// Whether the last good Activity read holds a working row for this bot, while that read is fresh
@@ -1037,6 +1052,38 @@ mod tests {
         state.now = 90_000 + FRESH_MS;
         assert!(working_row(&state, "nightly").is_none());
         assert!(!bot_working(&state, "nightly"));
+    }
+
+    /// A stale read's working row stands while its run is newer than the bot's last recorded run,
+    /// so the bot groups as Working rather than as its previous run's Done, and it drops once the
+    /// status payload records that run as ended.
+    #[test]
+    fn a_stale_working_row_stands_until_its_run_is_recorded() {
+        let mut running = wrote_at(RunState::Working, None);
+        running.run_id = Some("20261201T020000Z-b".to_string());
+        let mut state = State {
+            now: 90_000 + FRESH_MS,
+            activity: Remote {
+                rows: vec![crate::model::ActivityGroup {
+                    rows: vec![running],
+                    ..crate::model::ActivityGroup::default()
+                }],
+                last_ok_at: Some(90_000),
+                ..Remote::default()
+            },
+            ..State::default()
+        };
+        let previous = ("20261201T010000Z-a", "2026-12-01T01:00:00Z", None);
+        state.status.rows.rows = vec![bot("nightly", Some(previous))];
+        let row = state.status.rows.rows[0].clone();
+        assert!(bot_working(&state, "nightly"));
+        assert_eq!(group_of(&state, &row), Group::Working);
+
+        let ended = ("20261201T020000Z-b", "2026-12-01T02:00:00Z", None);
+        state.status.rows.rows = vec![bot("nightly", Some(ended))];
+        let row = state.status.rows.rows[0].clone();
+        assert!(!bot_working(&state, "nightly"));
+        assert_eq!(group_of(&state, &row), Group::Done);
     }
 
     /// Six bots, one standing in each group: an open item, a failed run, a working row in a fresh

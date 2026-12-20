@@ -76,8 +76,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ✓ archive ×
- ────────────────────────┼ Schedule   On demand
- NEEDS YOU  2            │
+─────────────────────────┼──────────────────────────────────────────────────────
+ NEEDS YOU  2            │ Schedule   On demand
   ? digest          9m   │
      Which channel?      │
   ? hello           2m   │
@@ -94,7 +94,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │
                          │
                          │ ────────────────────────────────────────────────────
-                         │   ❯   Message archive
+                         │ WRITE  archive ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots
 ```
@@ -105,8 +105,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ✓ archive ×
- ───────────────────────────────────┼ Schedule   On demand
- NEEDS YOU  2                       │
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                       │ Schedule   On demand
   ? digest                     9m   │
      Which channel?                 │
   ? hello                      2m   │
@@ -139,7 +139,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   ❯   Message archive
+                                    │ WRITE  archive ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
 ```
@@ -152,19 +152,19 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you                         status failed
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │
- ────────────────────────┼
+─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
   ? digest          9m   │
      Which channel?      │
   ? hello           2m   │
      Ship the release?   │
-                         │                    No bot chosen.
- FAILED  1               │       Press Tab and pick one in the bots list.
-  × nightly-report  4m   │
-     error               │              Tab            bots panel
-                         │              ?              every key
- ▸ DONE  1               │              / Ctrl+P       commands
                          │
+ FAILED  1               │                    No bot chosen.
+  × nightly-report  4m   │       Press Tab and pick one in the bots list.
+     error               │
+                         │              Tab            bots panel
+ ▸ DONE  1               │              ?              every key
+                         │              / Ctrl+P       commands
                          │
                          │
                          │
@@ -181,7 +181,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you                                                                 status failed
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -195,13 +195,13 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  ▸ DONE  1                          │
                                     │
                                     │
+                                    │
                                     │                                  No bot chosen.
                                     │                     Press Tab and pick one in the bots list.
                                     │
                                     │                             Tab            bots panel
                                     │                             ?              every key
                                     │                             / Ctrl+P       commands
-                                    │
                                     │
                                     │
                                     │
@@ -228,7 +228,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │ digest ×    ? hello ×
- ────────────────────────┼
+─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
   ? digest          9m   │
      Which channel?      │
@@ -246,7 +246,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │ └──────────────────────────────────────────────────┘
                          │
                          │ ────────────────────────────────────────────────────
-                         │   Close the question to write to hello.
+                         │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 ```
@@ -257,7 +257,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │ digest ×    ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -291,7 +291,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ └───────────────────────────────────────────────────────────────────────────────┘
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   Close the question to write to hello.
+                                    │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 ```
@@ -304,25 +304,25 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │ digest ×    ? hello ×
- ────────────────────────┼
+─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-  ? digest          9m   │
-     Which channel?      │ Today
-❯ ? hello           2m   │
-     Ship the release?   │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
-                         │ │ hello asks                        Expires in 23h │
- FAILED  1               │ │ Ship the release?                                │
-  × nightly-report  4m   │ │                                                  │
-     error               │ │   1  Approve once                                │
-                         │ │   2  Deny                                        │
- ▸ DONE  1               │ │   3  Type an answer                              │
-                         │ │                                                  │
+  ? digest          9m   │ Today                                PgUp  1 earlier
+     Which channel?      │
+❯ ? hello           2m   │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
+     Ship the release?   │ │ hello asks                        Expires in 23h │
+                         │ │ Ship the release?                                │
+ FAILED  1               │ │                                                  │
+  × nightly-report  4m   │ │   1  Approve once                                │
+     error               │ │   2  Deny                                        │
+                         │ │   3  Type an answer                              │
+ ▸ DONE  1               │ │                                                  │
                          │ │ Enter    Review answer                           │
                          │ │ > ship it after the freeze                       │
                          │ └──────────────────────────────────────────────────┘
                          │
+                         │
                          │ ────────────────────────────────────────────────────
-                         │   Close the question to write to hello.
+                         │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter Review answer    Esc replies    Tab bots
 ```
@@ -333,7 +333,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │ digest ×    ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -367,7 +367,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ └───────────────────────────────────────────────────────────────────────────────┘
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   Close the question to write to hello.
+                                    │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter Review answer    Esc replies    Tab bots
 ```
@@ -380,7 +380,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │ digest ×    ? hello ×
- ────────────────────────┼
+─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
   ? digest          9m   │
      Which channel?      │
@@ -398,7 +398,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │ └──────────────────────────────────────────────────┘
                          │
                          │ ────────────────────────────────────────────────────
-                         │   Close the question to write to hello.
+                         │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  REVIEW    Tab bots    Esc close
 ```
@@ -409,7 +409,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │ digest ×    ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -443,7 +443,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ └───────────────────────────────────────────────────────────────────────────────┘
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   Close the question to write to hello.
+                                    │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  REVIEW    Tab bots    Esc close
 ```
@@ -456,8 +456,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │ digest ×    ? hello ×
- ────────────────────────┼ Schedule   On demand
- NEEDS YOU  2            │
+─────────────────────────┼──────────────────────────────────────────────────────
+ NEEDS YOU  2            │ Schedule   On demand
   ? digest          9m   │
      Which channel?      │
 ❯ ? hello           2m   │   ↑ 10 lines above · PgUp · what changed on main si…
@@ -474,7 +474,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │ └──────────────────────────────────────────────────┘
                          │
                          │ ────────────────────────────────────────────────────
-                         │   Close the question to write to hello.
+                         │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter arm    ↑↓ move    1-9 pick         × bots: answer-not-approver
 ```
@@ -485,8 +485,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │ digest ×    ? hello ×
- ───────────────────────────────────┼ Schedule   On demand
- NEEDS YOU  2                       │
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                       │ Schedule   On demand
   ? digest                     9m   │
      Which channel?                 │
 ❯ ? hello                      2m   │
@@ -519,7 +519,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ └───────────────────────────────────────────────────────────────────────────────┘
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   Close the question to write to hello.
+                                    │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots                           × bots: answer-not-approver
 ```
@@ -532,7 +532,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   1 need you
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │ digest ×    ✓ hello ×
- ────────────────────────┼
+─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  1            │
   ? digest          9m   │
      Which channel?      │
@@ -550,7 +550,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │ └──────────────────────────────────────────────────┘
                          │
                          │ ────────────────────────────────────────────────────
-                         │   Close the question to write to hello.
+                         │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  REVIEW    Tab bots    Esc close
 ```
@@ -561,8 +561,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │ digest ×    ? hello ×
- ───────────────────────────────────┼ Schedule   On demand
- NEEDS YOU  2                       │
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                       │ Schedule   On demand
   ? digest                     9m   │
      Which channel?                 │
 ❯ ? hello                      2m   │
@@ -595,7 +595,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ └───────────────────────────────────────────────────────────────────────────────┘
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   Close the question to write to hello.
+                                    │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  REVIEW    Tab bots    Esc close                                                      × bots: item-answered-differently
 ```
@@ -608,25 +608,25 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │ digest ×    ? hello ×
- ────────────────────────┼
- NEEDS YOU  2            │ Today                                PgUp  1 earlier
-  ? digest          9m   │
-     Which channel?      │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
-❯ ? hello           2m   │ │ hello asks                        Expires in 23h │
-     Ship the release?   │ │ Ship the release?                                │
-                         │ │                                                  │
- FAILED  1               │ │   1  Approve once                                │
-  × nightly-report  4m   │ │   2  Approve and stop asking for send from       │
-     error               │ │      hello until 22:14                           │
-                         │ │   3  Deny                                        │
- ▸ DONE  1               │ │   4  Type an answer                              │
+─────────────────────────┼──────────────────────────────────────────────────────
+ NEEDS YOU  2            │
+  ? digest          9m   │ Today                                PgUp  1 earlier
+     Which channel?      │
+❯ ? hello           2m   │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
+     Ship the release?   │ │ hello asks                        Expires in 23h │
+                         │ │ Ship the release?                                │
+ FAILED  1               │ │                                                  │
+  × nightly-report  4m   │ │   1  Approve once                                │
+     error               │ │   2  Approve and stop asking for send from       │
+                         │ │      hello until 22:14                           │
+ ▸ DONE  1               │ │   3  Deny                                        │
+                         │ │   4  Type an answer                              │
                          │ │                                                  │
                          │ │ 1-4 picks a reply                                │
                          │ └──────────────────────────────────────────────────┘
                          │
-                         │
                          │ ────────────────────────────────────────────────────
-                         │   Close the question to write to hello.
+                         │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 ```
@@ -637,7 +637,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │ digest ×    ? hello ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -671,7 +671,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ └───────────────────────────────────────────────────────────────────────────────┘
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   Close the question to write to hello.
+                                    │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 ```
@@ -684,25 +684,25 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? digest ×
- ────────────────────────┼
+─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-❯ ? digest          9m   │
-     Which channel?      │ Today
-  ? hello           2m   │
-     Ship the release?   │ ┌─ QUESTION  1 of 2 ───────────────────────────────┐
-                         │ │ digest asks                       Expires in 23h │
- FAILED  1               │ │ Which channel?                                   │
-  × nightly-report  4m   │ │                                                  │
-     error               │ │   1  email                                       │
-                         │ │   2  chat                                        │
- ▸ DONE  1               │ │   3  Deny                                        │
-                         │ │   4  Type an answer                              │
+❯ ? digest          9m   │ Today                                PgUp  1 earlier
+     Which channel?      │
+  ? hello           2m   │ ┌─ QUESTION  1 of 2 ───────────────────────────────┐
+     Ship the release?   │ │ digest asks                       Expires in 23h │
+                         │ │ Which channel?                                   │
+ FAILED  1               │ │                                                  │
+  × nightly-report  4m   │ │   1  email                                       │
+     error               │ │   2  chat                                        │
+                         │ │   3  Deny                                        │
+ ▸ DONE  1               │ │   4  Type an answer                              │
                          │ │                                                  │
                          │ │ 1-4 picks a reply                                │
                          │ └──────────────────────────────────────────────────┘
                          │
+                         │
                          │ ────────────────────────────────────────────────────
-                         │   Close the question to write to digest.
+                         │ Close the question to write to digest.
 ────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 ```
@@ -713,7 +713,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? digest ×
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
 ❯ ? digest                     9m   │
      Which channel?                 │
@@ -747,7 +747,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ └───────────────────────────────────────────────────────────────────────────────┘
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   Close the question to write to digest.
+                                    │ Close the question to write to digest.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
 ```
@@ -760,7 +760,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │
- ────────────────────────┼
+─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
   ? digest          9m   │
      Which channel?      │                    No bot chosen.
@@ -789,7 +789,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │
- ───────────────────────────────────┼
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
   ? digest                     9m   │
      Which channel?                 │
@@ -850,8 +850,8 @@ Too small · Ctrl+D exit
  BOTS    Alt+N Next question   1 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │ digest ×    ✓ hello ×
- ────────────────────────┼ Schedule   On demand
- NEEDS YOU  1            │
+─────────────────────────┼──────────────────────────────────────────────────────
+ NEEDS YOU  1            │ Schedule   On demand
   ? digest          9m   │
      Which channel?      │
                          │
@@ -868,7 +868,7 @@ Too small · Ctrl+D exit
                          │   ✓ Approved once for hello
                          │
                          │ ────────────────────────────────────────────────────
-                         │   ❯ Enter to type
+                         │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+←→ tabs    Ctrl+W close
 ```
@@ -879,8 +879,8 @@ Too small · Ctrl+D exit
  BOTS    Alt+N Next question   1 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │ digest ×    ✓ hello ×
- ───────────────────────────────────┼ Schedule   On demand
- NEEDS YOU  1                       │
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  1                       │ Schedule   On demand
   ? digest                     9m   │
      Which channel?                 │
                                     │
@@ -913,7 +913,7 @@ Too small · Ctrl+D exit
                                     │   ✓ Approved once for hello
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │   ❯ Enter to type
+                                    │ WRITE  hello ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+←→ tabs    Ctrl+W close
 ```

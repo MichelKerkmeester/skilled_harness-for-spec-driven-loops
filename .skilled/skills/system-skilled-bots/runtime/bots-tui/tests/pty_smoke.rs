@@ -674,6 +674,12 @@ fn wait_draft_rows(
         let row = row.trim();
         let row = row.strip_prefix('\u{2502}').unwrap_or(row);
         let row = row.strip_suffix('\u{2502}').unwrap_or(row);
+        // The framed composer's first row opens on the `WRITE  <bot>` chip before its prompt.
+        let row = row.trim();
+        let row = row
+            .strip_prefix("WRITE  ")
+            .and_then(|rest| rest.split_once(' ').map(|(_, after)| after))
+            .unwrap_or(row);
         row.trim().to_string()
     };
     let started = Instant::now();

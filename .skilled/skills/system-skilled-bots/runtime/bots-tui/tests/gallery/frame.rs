@@ -104,15 +104,22 @@ pub fn entries() -> Vec<Entry> {
                     look.role(|roles| roles.mark_needs_you),
                 ),
             ]);
-            rule::draw(frame, area, &title, true, look)
+            rule::draw(frame, area, &title, true, true, look)
         }),
         // Every other pane draws its rule and title quiet.
         entry("rule", "quiet", 40, 3, |frame, area, look| {
-            rule::draw(frame, area, &Line::from("hello"), false, look)
+            rule::draw(frame, area, &Line::from("hello"), false, true, look)
         }),
         // A title too long for the edge is cut with the ellipsis.
         entry("rule", "a long title", 16, 3, |frame, area, look| {
-            rule::draw(frame, area, &Line::from("Activity and more"), true, look)
+            rule::draw(
+                frame,
+                area,
+                &Line::from("Activity and more"),
+                true,
+                true,
+                look,
+            )
         }),
         // The column draws its own rectangle, which is the one the shell hands it beside the pane.
         entry("sidebar", "four bots", 29, 35, |frame, area, look| {
@@ -231,7 +238,7 @@ pub fn entries() -> Vec<Entry> {
         entry("pane_frame", "open chat", 80, 22, |frame, area, look| {
             let state = chat_support::frame_state("Chat, failed with its reason", 80, 24);
             let (body, composer) = bots_tui::screens::bot_page::chat_pane(&state, look, area);
-            paint_open(frame, area, look, body, composer, false, true);
+            paint_open(frame, area, look, body, composer, false, true, true);
         }),
         // The at-sign file list stands open above the composer, its highlighted path behind the
         // focus mark, the one list on the page that draws the mark itself.
@@ -246,7 +253,7 @@ pub fn entries() -> Vec<Entry> {
                 selected: 0,
             });
             let (body, composer) = bots_tui::screens::bot_page::chat_pane(&state, look, area);
-            paint_open(frame, area, look, body, composer, false, true);
+            paint_open(frame, area, look, body, composer, false, true, true);
         }),
         // The bar end says nothing until something happens, so the plain bar names keys alone.
         entry("status_line", "keys alone", 80, 1, |frame, area, look| {

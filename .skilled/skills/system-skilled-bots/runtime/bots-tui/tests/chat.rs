@@ -269,8 +269,8 @@ fn vr_09_a_reply_head_carries_its_time_and_name_above_the_text() {
 /// The composer's prompt takes the typing weight while a draft is written and the resting weight
 /// when it is not, and the frame keeps one role in both. A prompt that stayed bold once the draft
 /// was sent would read as a line still being written, and a frame that took the typing weight
-/// would redraw while the text inside it changed. The prompt stands two cells in, past the frame's
-/// side and the blank inside it.
+/// would redraw while the text inside it changed. The prompt stands past the `WRITE  <bot>` chip
+/// that opens the row.
 #[test]
 fn vr_09_composer_mark_turns_bold_while_typing() {
     let look = Look::new(&SHEET, Tier::C256, false, false);
@@ -279,15 +279,22 @@ fn vr_09_composer_mark_turns_bold_while_typing() {
     let typing = look.role(|roles| roles.composer_rule_typing);
 
     let mut state = chat_state_at(80, 24, fresh_transcript());
+    let prompt =
+        u16::try_from(bots_tui::layout::chat::composer_lead(&state)).expect("a narrow lead");
     let at_rest = composer_at(&state, &look);
     let mark = drawn_line(at_rest.lines[0].clone(), 80);
     assert_eq!(
-        mark[(2, 0)].modifier,
+        mark[(prompt, 0)].symbol(),
+        "\u{276f}",
+        "the prompt after the chip"
+    );
+    assert_eq!(
+        mark[(prompt, 0)].modifier,
         hint.add_modifier,
         "the prompt at rest takes no muted weight"
     );
     assert!(
-        !mark[(2, 0)].modifier.contains(Modifier::BOLD),
+        !mark[(prompt, 0)].modifier.contains(Modifier::BOLD),
         "the prompt draws bold at rest"
     );
     assert!(at_rest.bottom.is_none(), "the composer draws a second rule");
@@ -304,12 +311,12 @@ fn vr_09_composer_mark_turns_bold_while_typing() {
     let writing = composer_at(&state, &look);
     let mark = drawn_line(writing.lines[0].clone(), 80);
     assert_eq!(
-        mark[(2, 0)].modifier,
+        mark[(prompt, 0)].modifier,
         typing.add_modifier,
         "the prompt takes no typing weight while a draft is written"
     );
     assert!(
-        mark[(2, 0)].modifier.contains(Modifier::BOLD),
+        mark[(prompt, 0)].modifier.contains(Modifier::BOLD),
         "the prompt draws no bold while a draft is written"
     );
     let drawn = writing.top.clone().expect("the top rule draws");
@@ -426,8 +433,8 @@ fn vr_09_folded_ask_draws_from_16_body_rows() {
 /// that fills up keeps that same bottom edge.
 #[test]
 fn vr_09_newest_turn_meets_the_input_at_every_size() {
-    // The page's title stands on the body's first row.
-    let caption_of = |state: &State| usize::from(bots_tui::layout::frame::body_rect(state).y);
+    // The page's title stands on the body's first row and the rule under it on the second.
+    let caption_of = |state: &State| usize::from(bots_tui::layout::frame::body_rect(state).y) + 1;
 
     for (cols, rows, newest) in [
         (
@@ -2424,7 +2431,7 @@ fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
     let rows = bots_tui::layout::chat::chat_window_rows(&state);
     let width = bots_tui::layout::chat::chat_width(&state);
     let all = bots_tui::layout::chat::chat_lines(&state, width);
-    assert_eq!(rows, 20, "the window holds {rows} rows at 120x28");
+    assert_eq!(rows, 19, "the window holds {rows} rows at 120x28");
     assert_eq!(
         all.len(),
         63,

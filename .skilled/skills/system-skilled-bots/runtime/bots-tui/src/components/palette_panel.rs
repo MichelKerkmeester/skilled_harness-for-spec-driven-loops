@@ -38,8 +38,17 @@ pub fn draw_palette(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
     }
     let entries = crate::state::palette_listed(state);
     // The panel covers the pane rows it took, so nothing the pane drew under it shows through the
-    // blank rows that space its parts.
-    frame.render_widget(Clear, rect);
+    // blank rows that space its parts. It clears those rows across the pane's whole width, margins
+    // included, because a pane left every row above the Chat input still draws its title rule
+    // there, and the rule's ends would show beside the panel's own edge.
+    frame.render_widget(
+        Clear,
+        Rect {
+            x: body.x,
+            width: body.width,
+            ..rect
+        },
+    );
     // The panel reads as a sheet raised over the page, with its rule as the edge the sheet stands
     // under, so the rule keeps the page's look and every row below it is raised.
     let rule = rule_rows(body);

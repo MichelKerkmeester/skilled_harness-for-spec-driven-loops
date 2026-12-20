@@ -115,7 +115,7 @@ fn composer_rows(size: &str, state: &State, body: Rect) -> Rows {
     let (_, block) = chat_pane(state, &look, body);
     let block = block.unwrap_or_else(|| panic!("{size} keeps no composer to read"));
     // The composer stands at the foot of the text inside the pane's rule.
-    let body = bots_tui::layout::pane::inset(body);
+    let body = bots_tui::layout::pane::inset(body, look.titles_rows());
     let lines = block.lines.len().max(1);
     let framed = block.top.is_some() && usize::from(body.height) >= lines + 2;
     let height = u16::try_from(lines)

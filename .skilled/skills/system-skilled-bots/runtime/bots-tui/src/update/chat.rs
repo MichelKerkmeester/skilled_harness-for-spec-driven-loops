@@ -2261,20 +2261,20 @@ mod on_chat_action {
     fn window_rows_leave_room_for_the_caption_and_the_composer() {
         let mut state = state_on_chat();
         state.chat.last_ok_at = Some(0);
-        // Twenty-four terminal rows leave nineteen text rows inside the pane's inset once the
-        // rule under the header takes its own row, where the bots panel stands beside the page:
-        // the composer's rule and line, the blank row above the composer and sixteen rows of
-        // transcript.
+        // Twenty-four terminal rows leave eighteen text rows inside the pane's inset once the
+        // rule under the header and the rule under the title row take their own rows, where the
+        // bots panel stands beside the page: the composer's rule and line, the blank row above the
+        // composer and fifteen rows of transcript.
         state.size.cols = 120;
-        assert_eq!(state.body_rows(), 19);
-        assert_eq!(chat_window_rows(&state), 16);
+        assert_eq!(state.body_rows(), 18);
+        assert_eq!(chat_window_rows(&state), 15);
         // At 59 columns the panel stacks above the page and keeps eight rows over the rule under
-        // it, so the page keeps ten text rows: the composer's rule and line, the blank row above
-        // it and seven rows of transcript.
+        // it, so the page keeps nine text rows under its title rule: the composer's rule and line,
+        // the blank row above it and six rows of transcript.
         state.size.cols = 59;
-        assert_eq!(state.body_rows(), 10);
+        assert_eq!(state.body_rows(), 9);
         assert!(chat_composer_framed(&state));
-        assert_eq!(chat_window_rows(&state), 7);
+        assert_eq!(chat_window_rows(&state), 6);
 
         // A phone in landscape leaves seven body rows, which is under the height the rules need,
         // so the composer keeps one bare row and the transcript takes the rest.
@@ -2304,15 +2304,15 @@ mod on_chat_action {
             state: ItemState::Open,
             ..InboxItem::default()
         }];
-        // Forty terminal rows leave thirty-five text rows inside the pane's inset once the rule
-        // under the header takes its own row: the composer's rule and line and the blank row
-        // above the composer leave thirty-two for the transcript.
-        assert_eq!(state.body_rows(), 35);
-        assert_eq!(chat_window_rows(&state), 32);
+        // Forty terminal rows leave thirty-four text rows inside the pane's inset once the rule
+        // under the header and the rule under the title row take their own rows: the composer's
+        // rule and line and the blank row above the composer leave thirty-one for the transcript.
+        assert_eq!(state.body_rows(), 34);
+        assert_eq!(chat_window_rows(&state), 31);
 
         // An answered item keeps the same room for the transcript.
         state.inbox.rows[0].state = ItemState::Answered;
-        assert_eq!(chat_window_rows(&state), 32);
+        assert_eq!(chat_window_rows(&state), 31);
     }
 
     /// The scroll stops at the lines above the window and comes back to the bottom.
