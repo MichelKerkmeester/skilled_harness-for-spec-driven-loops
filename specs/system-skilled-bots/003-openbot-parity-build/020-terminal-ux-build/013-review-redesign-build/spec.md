@@ -23,7 +23,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-19 |
 | **Branch** | `worktrees/785-bots-tui-review-redesign` |
 | **Parent Spec** | ../spec.md |

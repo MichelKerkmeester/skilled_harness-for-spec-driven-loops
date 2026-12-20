@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 14: loop-finish-the-review-redesign"
-description: "[2-3 sentences: what this implements and the technical approach]"
+description: "This plan finishes the bots terminal screen review redesign from packet 013 as one graph loop over the bots-tui crate. CLI executor workers fix the pty harness flake and the mockup fidelity items in the drawing code, then the coordinator runs the gate, the review, the difference list, the retake and the closeout. Each item proves itself with the verify command loop.md names."
 trigger_phrases:
   - "loop finish the review redesign plan"
 importance_tier: "normal"
@@ -15,26 +15,24 @@ contextType: "general"
 
 <!-- ANCHOR:summary -->
 ## 1. SUMMARY
-<!-- FILL: Fill the stack row and write three sentences: what changes, where, and how you will prove it. GOOD: Change one bash script. Add one `--keep <n>` option. Prove it with an archive count. WEAK: This plan describes the implementation. -->
 
 ### Technical Context
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | [YOUR_VALUE_HERE: e.g., TypeScript, Python 3.11] |
-| **Framework** | [YOUR_VALUE_HERE: e.g., React, FastAPI] |
-| **Storage** | [YOUR_VALUE_HERE: e.g., PostgreSQL, None] |
-| **Testing** | [YOUR_VALUE_HERE: e.g., Jest, pytest] |
+| **Language/Stack** | Rust 2021, the bots-tui crate |
+| **Framework** | ratatui 0.30 with crossterm 0.29 |
+| **Storage** | None. The screen reads the bots CLI's JSON verbs and status payload files. |
+| **Testing** | cargo test with the pty_smoke integration target, plus the packet verify scripts under `scratch/verify/`. |
 
 ### Overview
-[2-3 sentences: what this implements and the technical approach]
+This plan finishes the bots terminal screen review redesign from packet 013 as one graph loop. CLI executor workers fix the pty harness flake and the mockup fidelity items in the crate's drawing code. The coordinator then runs the crate gate, the code review, the release pty smoke, the difference list, the screenshot retake and the closeout. Each item proves itself with the verify command `loop.md` names.
 <!-- /ANCHOR:summary -->
 
 ---
 
 <!-- ANCHOR:quality-gates -->
 ## 2. QUALITY GATES
-<!-- FILL: Turn each gate into a check a command can answer. Keep the boxes unticked until they pass. GOOD: `ls scripts/rotate-logs.sh` prints the path and `ls logs/archive | wc -l` prints 10 before the task starts. WEAK: The team agrees the plan is ready. -->
 
 ### Definition of Ready
 - [ ] Problem statement clear and scope documented
@@ -43,7 +41,7 @@ contextType: "general"
 
 ### Definition of Done
 - [ ] All acceptance criteria met
-- [ ] [YOUR_VALUE_HERE: The test command and the output it must print]
+- [ ] `bash specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/crate-gate.sh` exits 0 with at least 1,199 tests passing
 - [ ] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
@@ -51,55 +49,50 @@ contextType: "general"
 
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
-<!-- FILL: Name the pattern in three words, then list the one component that changes. Name what fails today without each component you add, or drop it. GOOD: Single script branch. The component is `scripts/rotate-logs.sh`. WEAK: Standard architecture. -->
 
 ### Pattern
-[YOUR_VALUE_HERE: MVC | MVVM | Clean Architecture | Serverless | Monolith | Other]
+Other: a graph loop of CLI executor workers over one Rust crate.
 
 ### Key Components
-- **[YOUR_VALUE_HERE: Component 1]**: [YOUR_VALUE_HERE: Purpose]
-- **[YOUR_VALUE_HERE: Component 2]**: [YOUR_VALUE_HERE: Purpose]
+- **The bots-tui crate** (`.skilled/skills/system-skilled-bots/runtime/bots-tui`): holds the drawing code every fidelity item changes.
+- **The packet verify scripts** (`scratch/verify/`): prove each loop item and stay pinned by sha256 in the loop contract.
 
 ### Data Flow
-[YOUR_VALUE_HERE: Brief description of how data moves through the system]
+The loop runner reads `loop.md` and dispatches one item to its CLI executor. The executor changes the crate and commits. The item's verify command reads the crate and the recorded frames, and a passing run records a verified row in `loop-state.jsonl`.
 <!-- /ANCHOR:architecture -->
-
 
 ---
 
 <!-- ANCHOR:phases -->
 ## 4. IMPLEMENTATION PHASES
-<!-- FILL: Point to `tasks.md` and name the three phases in one line. GOOD: Setup reads `scripts/rotate-logs.sh` and counts the archives. Implementation adds `--keep` to `scripts/rotate-logs.sh`. Verification runs `scripts/rotate-logs.sh --keep 3` and counts 3. WEAK: See tasks. -->
 
 Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Verification phase checkboxes and task state.
+
+Setup closes the pty harness flake. Implementation fixes the mockup fidelity items. Verification runs the gate, the review, the release smoke, the difference list, the retake and the closeout.
 <!-- /ANCHOR:phases -->
 
 ---
 
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
-<!-- FILL: Name the one command you will run and the output it must print. GOOD: `ls logs/archive | wc -l` prints 3 after `--keep 3` and 10 after a plain run. WEAK: Test it manually. -->
 
-N/A — record any testing beyond the verification tasks in `tasks.md` here.
+N/A: the verification tasks in `tasks.md` cover the testing for this packet. Each task line names its verify command and the output it must print.
 <!-- /ANCHOR:testing -->
 
 ---
 
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
-<!-- FILL: List each tool the change needs, or write `None`. GOOD: `bash` and `awk`. No new package. WEAK: Usual dependencies. -->
 
-N/A — record dependencies beyond the components named in the architecture here.
+The CLI executors `cli-opencode` and `cli-vibe` named in `goal.md` decision D3, and `cargo` for the crate gate and the release smoke. No new package is added.
 <!-- /ANCHOR:dependencies -->
 
 ---
 
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
-<!-- FILL: Name the trigger and the one command that reverts the change. GOOD: Trigger: `--keep 3` removes an archive newer than the three kept. Revert the one commit. WEAK: Roll back if needed. -->
 
-N/A — record rollback steps beyond reverting the scoped change here.
+Revert the commits the item made and re-run the item. `scratch/decisions.md` records that a rollback or a rebind undoes a pinned decision.
 <!-- /ANCHOR:rollback -->
 
 ---
-

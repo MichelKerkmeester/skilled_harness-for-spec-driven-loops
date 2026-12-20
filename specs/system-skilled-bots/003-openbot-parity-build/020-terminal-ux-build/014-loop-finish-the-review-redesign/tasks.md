@@ -15,7 +15,6 @@ contextType: "general"
 
 <!-- ANCHOR:notation -->
 ## Task Notation
-<!-- FILL: Keep the prefix table and add the two shell variables this task list uses. GOOD: `R` is `scripts/rotate-logs.sh`. `A` is `logs/archive/`. WEAK: Variables are defined below. -->
 
 | Prefix | Meaning |
 |--------|---------|
@@ -25,64 +24,66 @@ contextType: "general"
 | `[B]` | Blocked |
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`. A `[x]` task appends `[VERIFIED_AT:<sha>]` naming the commit its Verify ran at, plus `:<digest12>` copied from the `expected_digest` detail EVIDENCE_STATE_FINGERPRINT prints with `--digests` when `spec.md` declares a Watch Set.
+
+Every task below is one item of the `loop.md` table, in the same order, with the same verify command. Every command runs from the worktree root. A task is marked `[x]` only when `loop-state.jsonl` holds a row with that item and `"status":"verified"`.
 <!-- /ANCHOR:notation -->
 
 ---
 
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
-<!-- FILL: Replace the sample tasks with the real setup steps. Each task names a file and a verify command. GOOD: T001 Confirm `logs/archive/` holds 10 archives. Verify: `ls logs/archive | wc -l` prints 10. WEAK: T001 Set up the project. -->
 
-- [ ] T001 Create project structure (`<folder>`). Verify: `ls <folder>` lists it.
-- [ ] T002 Install dependencies (`<manifest>`). Verify: `<install command>` exits 0.
-- [ ] T003 [P] Configure development tools (`<config>`). Verify: `<tool> --version` exits 0.
+- [x] T001 Close the pty harness flake so the whole pty_smoke binary passes 15 runs in a row (`.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/pty_smoke.rs`). Verify: `bash specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/pty-stress.sh` exits 0 and prints `all 15 runs passed`.
 <!-- /ANCHOR:phase-1 -->
 
 ---
 
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
-<!-- FILL: Write one implementation task per file change. Add a `Verify:` line with the command and its expected output. GOOD: T002 Add the `--keep <n>` branch. Verify: `--keep 3` leaves 3 archives. WEAK: T002 Implement the feature. -->
 
-- [ ] T004 [YOUR_VALUE_HERE: Implement core feature 1]
-- [ ] T005 [YOUR_VALUE_HERE: Implement core feature 2]
-- [ ] T006 [YOUR_VALUE_HERE: Implement core feature 3]
-- [ ] T007 [YOUR_VALUE_HERE: Add error handling]
+- [x] T002 Size the bots column from the terminal width so it reads 30 wide at 100 columns with nightly-report drawn in full (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs`). Verify: `node specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/fidelity.cjs bots-column` exits 0.
+- [x] T003 Start the panel and page text at the pane's own first column so the schedule keys and the draft notice draw whole at 100 columns (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/pane.rs`). Verify: `node specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/fidelity.cjs indents` exits 0.
+- [x] T004 Name the next run by weekday or tomorrow so the schedule lines read Next Mon 09:00 and Tomorrow 02:00 UTC (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/schedule_line.rs`). Verify: `node specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/fidelity.cjs date-forms` exits 0.
+- [x] T005 Drop the per-turn meta lines, the scroll marker row and the turn bullet so the page opens with the Today divider (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs`). Verify: `node specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/fidelity.cjs transcript-chrome` exits 0.
+- [x] T006 Draw the run detail sheet full screen with no header or bots panel and all three run record facts (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/health_page.rs`). Verify: `node specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/fidelity.cjs run-detail-fullscreen` exits 0.
+- [x] T007 Read the last run's delivery for the panel preview so the Delivery row draws without the health sheet open (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs`). Verify: `node specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/fidelity.cjs preview-delivery` exits 0.
+- [x] T008 Mark only the open tab with its bot's state glyph while the header still reads Updated 4s ago (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs`). Verify: `node specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/fidelity.cjs done-tab-glyph` exits 0.
+- [x] T009 Order waiting bots longest-waiting first so NEEDS YOU lists the longest-waiting question first and the card reads DECISION 1 of 2 (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs`). Verify: `node specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/fidelity.cjs panel-order` exits 0.
 <!-- /ANCHOR:phase-2 -->
 
 ---
 
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
-<!-- FILL: Write one verification task per requirement. Each one runs a command. GOOD: T003 Run both invocations. Verify: `ls logs/archive | wc -l` prints 3 and 10. WEAK: T003 Test everything. -->
 
-- [ ] T008 Test happy path manually (`<file>`). Verify: `<command>` prints <expected output>.
-- [ ] T009 Test edge cases (`<test>`). Verify: `<test command>` exits 0.
-- [ ] T010 Update documentation (`<doc>`). Verify: `rg -n '<term>' <doc>` prints one line.
+- [x] T010 Run the crate gate so fmt, clippy and every test target pass with at least 1,199 tests (`.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml`). Verify: `bash specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/crate-gate.sh` exits 0.
+- [x] T011 Run the code review so the newest round reports no P0 and no open P1 (`specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/scratch/review-round-1.md`). Verify: `bash specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/review.sh` exits 0.
+- [x] T012 Pass the release build's pty_smoke (`.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml`). Verify: `cargo test --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test pty_smoke` exits 0.
+- [x] T013 List every remaining difference in the 013 implementation summary under one heading per mockup (`specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/implementation-summary.md`). Verify: `bash specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/diff-list.sh` exits 0.
+- [x] T014 Retake every published PNG, the contact sheet and the index so they are newer than the last crate commit (`.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/`). Verify: `bash specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/retake.sh` exits 0.
+- [x] T015 Close out so 013 and 014 validate strict with RESULT: PASSED and 013 has no open task (`specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/tasks.md`). Verify: `bash specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/closeout.sh` exits 0.
 <!-- /ANCHOR:phase-3 -->
 
 ---
 
 <!-- ANCHOR:completion -->
 ## Completion Criteria
-<!-- FILL: Keep the three completion lines and add the one artifact that proves the phase is done. GOOD: `--keep 3` leaves 3 archives and the suite passes. WEAK: Work is complete. -->
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
+- [x] `bash specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/closeout.sh` exits 0, so 013 and 014 validate strict with RESULT: PASSED
 <!-- /ANCHOR:completion -->
 
 ---
 
 <!-- ANCHOR:cross-refs -->
 ## Cross-References
-<!-- FILL: Name the spec and plan files. Add the decision record when the packet has one. GOOD: Specification: `spec.md`. Plan: `plan.md`. WEAK: See the other docs. -->
 
 - **Specification**: See `spec.md`
 - **Plan**: See `plan.md`
+- **Loop contract**: See `loop.md`
+- **Run decisions**: See `scratch/decisions.md`
 <!-- /ANCHOR:cross-refs -->
 
 ---
-
-
-

@@ -220,17 +220,17 @@
     ],
     "causal_summary": "The 016.006 research ranked 28 rows, `TX-01` to `TX-28`, that bring the terminal app closer in UI and UX to Claude Code and the best terminal UIs in the context repos and online, and its `research/review.md` ends `Final verdict: PASS`",
     "created_at": "2026-12-02T02:30:32Z",
-    "last_save_at": "2026-12-19T21:41:12.699Z",
+    "last_save_at": "2026-12-20T01:53:54.418Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:a00eba9c85bf46ad66eec78b579c037f0f46cb320d78aad1c311d9a517a74e0a",
+    "source_fingerprint": "sha256:5a3d093bfab9ab5a7523bb0fabc9f91d07bd02f69442b64da21e252ac46ef3ce",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "29d1ff8798c954facca855792ea32f64ec7626a2a72dcdb962ad2da6f7c0e463"
+      "spec.md": "f87701d647b1cc1d1d36ad6899a54074d3fe5ef7bb334e2e178624202fe141c7"
     },
     "last_active_child_id": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build",
     "last_active_at": "2026-12-19T10:00:51.343Z"
