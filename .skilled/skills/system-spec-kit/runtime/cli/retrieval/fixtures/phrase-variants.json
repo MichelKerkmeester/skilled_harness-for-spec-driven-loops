@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b5d7b04fbcdf3c360fab81c3d8c0905d27962ba490ee2775728c9493c40ebd01",
+  "manifestHash": "802de59dbc7d8ced76696493b92d6f5e8ab250cfe701d991dcdcb21e0c4f1a68",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -32214,6 +32214,27 @@
     "composed form tasks": [
       "composed form tasks"
     ],
+    "composer bot name in the rule": [
+      "composer bot name in the rule"
+    ],
+    "composer claude input": [
+      "composer claude input"
+    ],
+    "composer claude input acceptance criteria": [
+      "composer claude input acceptance criteria"
+    ],
+    "composer claude input goal": [
+      "composer claude input goal"
+    ],
+    "composer claude input implementation summary": [
+      "composer claude input implementation summary"
+    ],
+    "composer claude input plan": [
+      "composer claude input plan"
+    ],
+    "composer claude input tasks": [
+      "composer claude input tasks"
+    ],
     "composer editing": [
       "composer editing"
     ],
@@ -47654,6 +47675,9 @@
     ],
     "drop the injected dispatch mandate": [
       "drop the injected dispatch mandate"
+    ],
+    "drop the write chip from the composer": [
+      "drop the write chip from the composer"
     ],
     "drop v1 from flag name": [
       "drop V1 from flag name"
@@ -87810,6 +87834,9 @@
     ],
     "phase 19 closure gate": [
       "phase 19 closure gate"
+    ],
+    "phase 19 composer claude input": [
+      "phase 19 composer claude input"
     ],
     "phase 19 first run setup": [
       "phase 19 first run setup"

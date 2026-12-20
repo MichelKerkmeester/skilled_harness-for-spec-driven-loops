@@ -1,5 +1,5 @@
 {
-  "corpusHash": "c06a3c16db3595e4a74e7ec9bf485481cefd9d0931dc3c2f39344bd086b474c9",
+  "corpusHash": "3fcdcac9b3e49f07c8ffaa16e789ae7e055227e8bef3151e0e9c120685c442f0",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31199,
+  "includedPathCount": 31205,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -21264,6 +21264,12 @@
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/plan.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/spec.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/tasks.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input/acceptance-criteria.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input/goal.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input/implementation-summary.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input/plan.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input/spec.md",
+    "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input/tasks.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/goal.md",
     "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/spec.md",
     "specs/system-skilled-bots/003-openbot-parity-build/contracts/README.md",
@@ -31223,7 +31229,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "b5d7b04fbcdf3c360fab81c3d8c0905d27962ba490ee2775728c9493c40ebd01",
+  "manifestHash": "802de59dbc7d8ced76696493b92d6f5e8ab250cfe701d991dcdcb21e0c4f1a68",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -40747,6 +40753,10 @@
     },
     {
       "path": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input/scratch",
       "reason": "excluded directory"
     },
     {
