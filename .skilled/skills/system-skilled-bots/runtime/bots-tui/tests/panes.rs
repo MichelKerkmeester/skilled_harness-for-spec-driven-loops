@@ -303,7 +303,7 @@ fn ui_25_the_ascii_composer_rules_and_the_bare_short_row() {
     let drawn = draw_frame(&state, 24, 8, boxed());
     let row = draft_row(&drawn);
     assert!(
-        drawn[row].starts_with("   \u{276f} zq7"),
+        drawn[row].starts_with(" \u{276f} zq7"),
         "the short body does not keep the bare composer row: {:?}",
         drawn[row]
     );
@@ -318,7 +318,7 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
     let drawn = draw_frame(&state, 59, 12, boxed());
     let row = draft_row(&drawn);
     assert!(
-        drawn[row].starts_with("   \u{276f} zq7"),
+        drawn[row].starts_with(" \u{276f} zq7"),
         "a body of eight rows does not keep the bare composer row: {:?}",
         drawn[row]
     );
@@ -330,7 +330,7 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
     let drawn = draw_frame(&state, 59, 15, boxed());
     let row = draft_row(&drawn);
     assert!(
-        drawn[row].starts_with("     \u{276f} zq7"),
+        drawn[row].starts_with("   \u{276f} zq7"),
         "a body of nine rows does not stand the composer between its rules: {:?}",
         drawn[row]
     );
@@ -374,7 +374,7 @@ fn io_32_f113_a_one_row_body_draws_no_pane_title() {
     state.size = Size { cols: 80, rows: 8 };
     let drawn = draw_frame(&state, 80, 8, Options::default());
     assert!(
-        drawn[5].trim_end().ends_with("   \u{276f} Enter to type"),
+        drawn[5].trim_end().ends_with(" \u{276f} Enter to type"),
         "the composer's row keeps a cell of the pane title beside it: {:?}",
         drawn[5]
     );

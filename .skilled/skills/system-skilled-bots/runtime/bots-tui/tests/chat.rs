@@ -435,7 +435,7 @@ fn vr_09_newest_turn_meets_the_input_at_every_size() {
             40u16,
             "Three merges: the lint fix, the changelog and the CI cache bump.",
         ),
-        (80u16, 24u16, "changelog and the CI cache bump."),
+        (80u16, 24u16, "and the CI cache bump."),
         (46u16, 36u16, "changelog and the CI cache bump."),
     ] {
         let mut state = chat_state_at(cols, rows, fresh_transcript());
@@ -3706,10 +3706,10 @@ fn tx_22_the_earlier_marker_names_the_operator_line_above_the_window() {
         let named = if cols >= 80 { "run triage 中" } else { "run" };
         assert!(top.contains(named), "{cols}: {top}");
         assert!(!top.contains("status of every"), "{cols}: only the newest");
-        // The clipped marker stays inside the pane's text columns, so the cell one in from the
-        // edge, where a box's side once stood, stays blank.
+        // The clipped marker stays inside the pane's text columns, so the body's margin column
+        // at the edge stays blank.
         assert_eq!(
-            top.chars().nth(usize::from(cols) - 2),
+            top.chars().nth(usize::from(cols) - 1),
             Some(' '),
             "{cols}: {top}"
         );
@@ -4663,7 +4663,7 @@ fn tx_16_a_phrase_split_by_a_soft_wrap_is_found_at_two_widths() {
         conversation_id: support::HELLO.to_string(),
         messages: vec![message(Role::Human, "ship the release date", "ada")],
     };
-    let mut narrow = chat_at_rest(31, 24, transcript.clone());
+    let mut narrow = chat_at_rest(27, 24, transcript.clone());
     let narrow_rows = message_text_rows(&narrow, 0);
     assert_eq!(
         narrow_rows
@@ -4718,7 +4718,7 @@ fn tx_16_a_single_space_matches_a_run_of_spaces_wrapped_or_not() {
         conversation_id: support::HELLO.to_string(),
         messages: vec![message(Role::Human, "ship the release  date", "ada")],
     };
-    let mut narrow = chat_at_rest(31, 24, transcript.clone());
+    let mut narrow = chat_at_rest(27, 24, transcript.clone());
     let narrow_rows = message_text_rows(&narrow, 0);
     assert_eq!(
         narrow_rows.len(),
@@ -4781,7 +4781,7 @@ fn tx_16_a_phrase_across_two_messages_or_a_hard_break_is_not_a_match() {
         conversation_id: support::HELLO.to_string(),
         messages: vec![message(Role::Human, "ship the release date", "ada")],
     };
-    let mut control = chat_at_rest(31, 24, control_transcript);
+    let mut control = chat_at_rest(27, 24, control_transcript);
     let rows = message_text_rows(&control, 0);
     assert_eq!(
         search_hits_for(&mut control, "release date"),
@@ -4799,7 +4799,7 @@ fn tx_16_a_phrase_split_inside_a_markdown_reply_is_found() {
         conversation_id: support::HELLO.to_string(),
         messages: vec![message(Role::Bot, "- note release date", "bot")],
     };
-    let mut state = chat_at_rest(31, 24, transcript);
+    let mut state = chat_at_rest(27, 24, transcript);
     let rows = message_text_rows(&state, 0);
     assert_eq!(
         rows.iter()
@@ -4849,7 +4849,7 @@ fn tx_16_a_word_cut_across_two_rows_is_found() {
 fn tx_16_a_split_match_reports_one_match_and_jumps_to_its_first_row() {
     let mut transcript = numbered_transcript(30);
     transcript.messages[2] = message(Role::Human, "ship the release date", "ada");
-    let mut state = chat_at_rest(31, 24, transcript);
+    let mut state = chat_at_rest(27, 24, transcript);
     let width = bots_tui::layout::chat::chat_width(&state);
     let all = bots_tui::layout::chat::chat_lines(&state, width);
     let release_row = all

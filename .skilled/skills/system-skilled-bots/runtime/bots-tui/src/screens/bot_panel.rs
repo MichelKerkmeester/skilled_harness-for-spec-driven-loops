@@ -194,9 +194,11 @@ pub fn entries(state: &State, rows: usize) -> Vec<Entry> {
 /// Drawing and hit testing share the rows below the panel title and its rule.
 pub fn list_rect(pane: ratatui::layout::Rect, titled: bool) -> ratatui::layout::Rect {
     let mut inset = crate::layout::pane::inset(pane);
-    // Reserve the inner margin for the marker without moving the group headings or ages.
-    inset.x -= 1;
-    inset.width += 1;
+    // The selection mark stands in the page margin one column left of the pane, so the list
+    // reaches that column and stops one short of the divider, which keeps the age column where
+    // the pane's own width puts it.
+    inset.x = inset.x.saturating_sub(1);
+    inset.width = inset.width.saturating_sub(1);
     if titled && pane.height >= crate::layout::pane::RULED_FROM_ROWS {
         inset.y += 1;
         inset.height = inset.height.saturating_sub(1);

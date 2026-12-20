@@ -3774,7 +3774,14 @@ fn open_question_has_one_selection_mark_in_each_pane() {
             .filter(|pos| frame[*pos].symbol() == "❯")
             .count()
     };
-    assert_eq!(marks(split.sidebar.expect("bots panel")), 1);
+    // The panel's selection mark stands in its list rect, one column left of the pane frame.
+    assert_eq!(
+        marks(bots_tui::screens::bot_panel::list_rect(
+            split.sidebar.expect("bots panel"),
+            state.title_row()
+        )),
+        1
+    );
     assert_eq!(marks(split.main), 1);
 }
 

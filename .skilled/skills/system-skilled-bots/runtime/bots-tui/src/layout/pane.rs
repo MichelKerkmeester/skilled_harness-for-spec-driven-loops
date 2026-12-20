@@ -14,10 +14,6 @@ use ratatui::layout::Rect;
 // 2. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
 
-/// The columns a pane's rule and its padding take at each side of its text: the rule's own
-/// column and one blank column inside it.
-const INSET_COLUMNS: u16 = 2;
-
 /// The rows a pane's rule takes above and below its text.
 const INSET_ROWS: u16 = 1;
 
@@ -43,22 +39,19 @@ pub struct Geometry {
 // 4. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// The text rectangle inside a pane: one row under its top rule and over its bottom rule, and the
-/// rule's column and one blank column in from each side. A pane too short for both rules and a row
-/// between them draws no rule, so it keeps every row and only the side columns.
+/// The text rectangle inside a pane: one row under its top rule and over its bottom rule, in the
+/// pane's own columns. A pane draws no side rule — the page keeps its sides blank and the bots
+/// column stands behind the one divider at its right edge — so the text keeps every column the
+/// pane holds. A pane too short for both rules and a row between them draws no rule, so it keeps
+/// every row as well.
 pub fn inset(frame: Rect) -> Rect {
     if frame.height < RULED_FROM_ROWS {
-        return Rect::new(
-            frame.x.saturating_add(INSET_COLUMNS),
-            frame.y,
-            frame.width.saturating_sub(INSET_COLUMNS * 2),
-            frame.height,
-        );
+        return Rect::new(frame.x, frame.y, frame.width, frame.height);
     }
     Rect::new(
-        frame.x.saturating_add(INSET_COLUMNS),
+        frame.x,
         frame.y.saturating_add(INSET_ROWS),
-        frame.width.saturating_sub(INSET_COLUMNS * 2),
+        frame.width,
         frame.height.saturating_sub(INSET_ROWS * 2),
     )
 }
@@ -95,13 +88,13 @@ pub fn rhythm(heights: &[usize], _rows: usize) -> Vec<usize> {
 mod tests {
     use super::*;
 
-    /// A one-pane body keeps its text one row inside its rules and two columns inside its sides.
+    /// A one-pane body keeps its text one row inside its rules, in the pane's own columns.
     #[test]
     fn geometry_keeps_the_text_inside_the_rule() {
         let g = geometry(Rect::new(1, 1, 78, 22));
         assert_eq!(g.frame, Rect::new(1, 1, 78, 22));
-        assert_eq!(g.list, Rect::new(3, 2, 74, 20));
-        assert_eq!(g.width, 74);
+        assert_eq!(g.list, Rect::new(1, 2, 78, 20));
+        assert_eq!(g.width, 78);
         assert_eq!(g.visible, 20);
     }
 
@@ -109,13 +102,12 @@ mod tests {
     #[test]
     fn geometry_never_draws_a_negative_list() {
         let g = geometry(Rect::new(0, 0, 1, 1));
-        assert_eq!(g.list.width, 0);
-        assert_eq!(g.list.area(), 0);
+        assert_eq!(g.list, Rect::new(0, 0, 1, 1));
         let g = geometry(Rect::new(0, 0, 10, 2));
         assert_eq!(
             g.list,
-            Rect::new(2, 0, 6, 2),
-            "a pane too short for its rule keeps its rows"
+            Rect::new(0, 0, 10, 2),
+            "a pane too short for its rule keeps its rows and columns"
         );
     }
 

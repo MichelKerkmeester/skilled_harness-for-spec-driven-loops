@@ -105,32 +105,17 @@ pub fn draw(frame: &mut Frame, area: Rect, title: &Line<'static>, focused: bool,
     // A titled frame keeps its one rule under the header line, so the pane's top row is its title
     // alone: bold text for the pane that holds the keys and secondary for every other pane.
     if look.titles_rows() {
-        let caption = caption_line(
-            usize::from(area.width.saturating_sub(4)),
-            title,
-            focused,
-            look,
-        );
-        frame.buffer_mut().set_line(
-            area.x.saturating_add(2),
-            area.y,
-            &caption,
-            area.width.saturating_sub(4),
-        );
+        let caption = caption_line(usize::from(area.width), title, focused, look);
+        frame
+            .buffer_mut()
+            .set_line(area.x, area.y, &caption, area.width);
         return;
     }
     frame
         .buffer_mut()
         .set_line(area.x, area.y, &line, area.width);
-    // The title starts in the pane's text column, two in from its edge.
-    title_on_rule(
-        frame,
-        (area.x.saturating_add(2), area.y),
-        area.width.saturating_sub(4),
-        title,
-        focused,
-        look,
-    );
+    // The title starts in the pane's text column, at its own first column.
+    title_on_rule(frame, (area.x, area.y), area.width, title, focused, look);
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -170,25 +155,25 @@ mod tests {
     }
 
     /// The rule draws no corner and no side: a plain rule above and below, the title in the pane's
-    /// text column with a blank at each side, and stand-ins in an ASCII frame.
+    /// text column at its first column, and stand-ins in an ASCII frame.
     #[test]
     fn the_rule_draws_plain_rules_with_no_corner_or_side() {
         let rows = drawn(16, 3, "Bots 2", false);
-        assert_eq!(rows[0], "─ Bots 2 ───────");
+        assert_eq!(rows[0], "Bots 2 ─────────");
         assert_eq!(rows[1], "                ");
         assert_eq!(rows[2], "────────────────");
         let ascii = drawn(16, 3, "Bots 2", true);
-        assert_eq!(ascii[0], "- Bots 2 -------");
+        assert_eq!(ascii[0], "Bots 2 ---------");
         assert_eq!(ascii[2], "----------------");
     }
 
-    /// A pane with no title keeps its top rule whole, and a long title is cut inside the
-    /// text columns so the rule still shows at both ends.
+    /// A pane with no title keeps its top rule whole, and a long title is cut inside the text
+    /// column so the rule still shows after it.
     #[test]
     fn a_rule_stays_whole_without_a_title_and_cuts_a_long_one() {
         let rows = drawn(12, 2, "", false);
         assert_eq!(rows[0], "────────────");
         let rows = drawn(12, 2, "Activity and more", false);
-        assert_eq!(rows[0], "─ Activi… ──");
+        assert_eq!(rows[0], "Activity a… ");
     }
 }

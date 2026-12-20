@@ -87,12 +87,7 @@ fn the_column_breakpoint_sits_between_59_and_60_columns() {
     for (state, cols) in [(&wide, 60u16), (&narrow, 59)] {
         let drawn = draw_frame(state, cols, 30, Options::default());
         let text = drawn.join("\n");
-        let report = if cols == 60 {
-            "nightly-repo…"
-        } else {
-            "nightly-report"
-        };
-        for bot in ["hello", "digest", report] {
+        for bot in ["hello", "digest", "nightly-report"] {
             assert_eq!(
                 text.matches(bot).count(),
                 1,
@@ -122,10 +117,11 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
     let mut state = landed(140, 40);
     land(&mut state, Payload::Status(status_defining_a_new_bot()));
     let column_of = |state: &bots_tui::state::State| -> Vec<String> {
-        // The column's own cells, past the body's margin, up to its thin rule.
+        // The column's own cells, from the body's edge up to its thin rule.
+        let width = usize::from(state.column_width());
         draw_frame(state, 140, 40, Options::default())
             .iter()
-            .map(|row| row.chars().skip(2).take(28).collect())
+            .map(|row| row.chars().take(width).collect())
             .collect()
     };
     let folded = column_of(&state);
@@ -160,5 +156,8 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
         column[new].contains("\u{25cb} zeta-new"),
         "the new bot has no idle mark: {column:#?}"
     );
-    assert!(column[new + 1] == " ".repeat(28), "{column:#?}");
+    assert!(
+        column[new + 1] == " ".repeat(usize::from(state.column_width())),
+        "{column:#?}"
+    );
 }

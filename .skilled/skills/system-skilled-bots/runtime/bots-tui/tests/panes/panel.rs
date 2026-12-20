@@ -21,8 +21,9 @@ use bots_tui::Options;
 /// The frame size every case reads the panel at.
 const SIZE: (u16, u16) = (140, 40);
 
-/// The panel's own columns: past the body's margin, up to its thin rule.
-const PANEL: std::ops::Range<usize> = 2..34;
+/// The panel's own columns: from the body's edge, where the selection mark stands, up to its thin
+/// rule.
+const PANEL: std::ops::Range<usize> = 0..40;
 
 /// The Activity tab at 140x40 with the status and inbox fixtures landed, the failed run of
 /// nightly-report not looked at yet.

@@ -578,9 +578,9 @@ fn narrow_panel_keeps_each_age_beside_its_name() {
         .insert("hello".into(), "hello-with-a-long-name".into());
     let drawn = draw_frame(&state, 80, 24, Options::default());
     for (name, age) in [
-        ("? hello-with-a…", "2m"),
+        ("? hello-with-a-l…", "2m"),
         ("? digest", "9m"),
-        ("× nightly-repo…", "4m"),
+        ("× nightly-report", "4m"),
         ("✓ archive", "1h"),
     ] {
         assert!(

@@ -114,10 +114,10 @@ fn land_working(state: &mut State, age_ms: i64) {
     state.now = now;
 }
 
-/// The text the column of bots draws in one frame row: its cells from the one after the body's
-/// margin and the blank where a box's side once stood, up to its thin rule.
+/// The text the column of bots draws in one frame row: its cells from the body's edge, where the
+/// selection mark stands, up to its thin rule.
 fn column(row: &str) -> String {
-    row.chars().skip(2).take(DIVIDER - 2).collect()
+    row.chars().take(DIVIDER).collect()
 }
 
 /// The two lines the only bot draws, each read from the column's own cells and cut where its text

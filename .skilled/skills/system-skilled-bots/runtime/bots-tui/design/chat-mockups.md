@@ -103,26 +103,26 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ? hello ×
+ BOTS  4                 │  ? hello ×
  ────────────────────────┼
-   NEEDS YOU  2          │
-  ❯ ? hello         2m   │
-       Ship the release? │
-    ? digest        9m   │
-       Which channel?    │
+ NEEDS YOU  2            │
+❯ ? hello           2m   │
+     Ship the release?   │
+  ? digest          9m   │
+     Which channel?      │
                          │
-   FAILED  1             │                 hello · 4 bots ready
-    × nightly-repo… 4m   │              Loading the conversation.
-       error             │
+ FAILED  1               │                 hello · 4 bots ready
+  × nightly-report  4m   │              Loading the conversation.
+     error               │
                          │
-   ▸ DONE  1             │
-                         │
-                         │
+ ▸ DONE  1               │
                          │
                          │
                          │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │
+                         │
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -132,19 +132,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                          │    ? hello ×
+ BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
-   NEEDS YOU  2                     │
-  ❯ ? hello                    2m   │
-       Ship the release?            │
-    ? digest                   9m   │
-       Which channel?               │
+ NEEDS YOU  2                       │
+❯ ? hello                      2m   │
+     Ship the release?              │
+  ? digest                     9m   │
+     Which channel?                 │
                                     │
-   FAILED  1                        │
-    × nightly-report           4m   │
-       error                        │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
                                     │
-   ▸ DONE  1                        │
+ ▸ DONE  1                          │
                                     │
                                     │
                                     │
@@ -166,8 +166,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │   ─────────────────────────────────────────────────────────────────────────────
-                                    │     ❯ Enter to type
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -179,26 +179,26 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ? hello ×
+ BOTS  4                 │  ? hello ×
  ────────────────────────┼
-   NEEDS YOU  2          │
-  ❯ ? hello         2m   │
-       Ship the release? │
-    ? digest        9m   │
-       Which channel?    │
+ NEEDS YOU  2            │
+❯ ? hello           2m   │
+     Ship the release?   │
+  ? digest          9m   │
+     Which channel?      │
                          │
-   FAILED  1             │
-    × nightly-repo… 4m   │
-       error             │
+ FAILED  1               │
+  × nightly-report  4m   │
+     error               │
                          │
-   ▸ DONE  1             │   Today
+ ▸ DONE  1               │ Today
                          │
-                         │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -208,21 +208,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                          │    ? hello ×
+ BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
-   NEEDS YOU  2                     │
-  ❯ ? hello                    2m   │
-       Ship the release?            │
-    ? digest                   9m   │
-       Which channel?               │
+ NEEDS YOU  2                       │
+❯ ? hello                      2m   │
+     Ship the release?              │
+  ? digest                     9m   │
+     Which channel?                 │
                                     │
-   FAILED  1                        │
-    × nightly-report           4m   │
-       error                        │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
                                     │
-   ▸ DONE  1                        │
-                                    │
-                                    │
+ ▸ DONE  1                          │
                                     │
                                     │
                                     │
@@ -236,14 +234,16 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │   Today
                                     │
-                                    │   ? hello asks · Decision                                      Expires in 23h
-                                    │     Ship the release?
-                                    │     approve once · deny
                                     │
-                                    │   ─────────────────────────────────────────────────────────────────────────────
-                                    │     ❯ Enter to type
+                                    │ Today
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -255,26 +255,26 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ? hello ×
+ BOTS  4                 │  ? hello ×
  ────────────────────────┼
-   NEEDS YOU  2          │
-  ❯ ? hello         2m   │
-       Ship the release? │
-    ? digest        9m   │   Today
-       Which channel?    │
-                         │   21:02  You
-   FAILED  1             │          what changed on main since yesterday?
-    × nightly-repo… 4m   │
-       error             │   21:03  hello
-                         │          Three merges: the lint fix, the
-   ▸ DONE  1             │          changelog and the CI cache bump.
+ NEEDS YOU  2            │
+❯ ? hello           2m   │
+     Ship the release?   │
+  ? digest          9m   │ Today
+     Which channel?      │
+                         │ 21:02  You
+ FAILED  1               │        what changed on main since yesterday?
+  × nightly-report  4m   │
+     error               │ 21:03  hello
+                         │        Three merges: the lint fix, the changelog
+ ▸ DONE  1               │        and the CI cache bump.
                          │
-                         │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -284,21 +284,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                          │    ? hello ×
+ BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
-   NEEDS YOU  2                     │
-  ❯ ? hello                    2m   │
-       Ship the release?            │
-    ? digest                   9m   │
-       Which channel?               │
+ NEEDS YOU  2                       │
+❯ ? hello                      2m   │
+     Ship the release?              │
+  ? digest                     9m   │
+     Which channel?                 │
                                     │
-   FAILED  1                        │
-    × nightly-report           4m   │
-       error                        │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
                                     │
-   ▸ DONE  1                        │
-                                    │
-                                    │
+ ▸ DONE  1                          │
                                     │
                                     │
                                     │
@@ -306,20 +304,22 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │   Today
                                     │
-                                    │   21:02  You
-                                    │          what changed on main since yesterday?
                                     │
-                                    │   21:03  hello
-                                    │          Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │ Today
                                     │
-                                    │   ? hello asks · Decision                                      Expires in 23h
-                                    │     Ship the release?
-                                    │     approve once · deny
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
                                     │
-                                    │   ─────────────────────────────────────────────────────────────────────────────
-                                    │     ❯ Enter to type
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -331,26 +331,26 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ? hello ×
+ BOTS  4                 │  ? hello ×
  ────────────────────────┼
-   NEEDS YOU  2          │
-  ❯ ? hello         2m   │
-       Ship the release? │
-    ? digest        9m   │   Today
-       Which channel?    │
-                         │   21:02  You
-   FAILED  1             │          what changed on main since yesterday?
-    × nightly-repo… 4m   │
-       error             │   21:03  hello
-                         │          Three merges: the lint fix, the
-   ▸ DONE  1             │          changelog and the CI cache bump.
+ NEEDS YOU  2            │
+❯ ? hello           2m   │
+     Ship the release?   │
+  ? digest          9m   │ Today
+     Which channel?      │
+                         │ 21:02  You
+ FAILED  1               │        what changed on main since yesterday?
+  × nightly-report  4m   │
+     error               │ 21:03  hello
+                         │        Three merges: the lint fix, the changelog
+ ▸ DONE  1               │        and the CI cache bump.
                          │
-                         │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ is the release ready?
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 ```
@@ -360,21 +360,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                          │    ? hello ×
+ BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
-   NEEDS YOU  2                     │
-  ❯ ? hello                    2m   │
-       Ship the release?            │
-    ? digest                   9m   │
-       Which channel?               │
+ NEEDS YOU  2                       │
+❯ ? hello                      2m   │
+     Ship the release?              │
+  ? digest                     9m   │
+     Which channel?                 │
                                     │
-   FAILED  1                        │
-    × nightly-report           4m   │
-       error                        │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
                                     │
-   ▸ DONE  1                        │
-                                    │
-                                    │
+ ▸ DONE  1                          │
                                     │
                                     │
                                     │
@@ -382,20 +380,22 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │   Today
                                     │
-                                    │   21:02  You
-                                    │          what changed on main since yesterday?
                                     │
-                                    │   21:03  hello
-                                    │          Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │ Today
                                     │
-                                    │   ? hello asks · Decision                                      Expires in 23h
-                                    │     Ship the release?
-                                    │     approve once · deny
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
                                     │
-                                    │   ─────────────────────────────────────────────────────────────────────────────
-                                    │     ❯ is the release ready?
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
 ```
@@ -407,26 +407,26 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ? hello ×
- ────────────────────────┼     ↑ 4 lines above · PgUp
-   NEEDS YOU  2          │
-  ❯ ? hello         2m   │          what changed on main since yesterday?
-       Ship the release? │
-    ? digest        9m   │   21:03  hello
-       Which channel?    │          Three merges: the lint fix, the
-                         │          changelog and the CI cache bump.
-   FAILED  1             │
-    × nightly-repo… 4m   │   21:12  You
-       error             │          is the release ready?
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼   ↑ 4 lines above · PgUp
+ NEEDS YOU  2            │
+❯ ? hello           2m   │        what changed on main since yesterday?
+     Ship the release?   │
+  ? digest          9m   │ 21:03  hello
+     Which channel?      │        Three merges: the lint fix, the changelog
+                         │        and the CI cache bump.
+ FAILED  1               │
+  × nightly-report  4m   │ 21:12  You
+     error               │        is the release ready?
                          │
-   ▸ DONE  1             │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
+ ▸ DONE  1               │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   ⠦ hello · working… 3s · Esc to stop
+                         │ ⠦ hello · working… 3s · Esc to stop
                          │
-                         │   ────────────────────────────────────────────────
-                         │     ❯
+                         │ ────────────────────────────────────────────────────
+                         │   ❯
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Queue    Ctrl+J New line    Esc Stop    Tab Bots
 ```
@@ -436,42 +436,42 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                          │    ? hello ×
+ BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
-   NEEDS YOU  2                     │
-  ❯ ? hello                    2m   │
-       Ship the release?            │
-    ? digest                   9m   │
-       Which channel?               │
+ NEEDS YOU  2                       │
+❯ ? hello                      2m   │
+     Ship the release?              │
+  ? digest                     9m   │
+     Which channel?                 │
                                     │
-   FAILED  1                        │
-    × nightly-report           4m   │
-       error                        │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
                                     │
-   ▸ DONE  1                        │
-                                    │
-                                    │
+ ▸ DONE  1                          │
                                     │
                                     │
-                                    │   Today
                                     │
-                                    │   21:02  You
-                                    │          what changed on main since yesterday?
                                     │
-                                    │   21:03  hello
-                                    │          Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │ Today
                                     │
-                                    │   21:12  You
-                                    │          is the release ready?
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
                                     │
-                                    │   ? hello asks · Decision                                      Expires in 23h
-                                    │     Ship the release?
-                                    │     approve once · deny
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
-                                    │   ⠦ hello · working… 3s · Esc to stop
+                                    │ 21:12  You
+                                    │        is the release ready?
                                     │
-                                    │   ─────────────────────────────────────────────────────────────────────────────
-                                    │     ❯
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ ⠦ hello · working… 3s · Esc to stop
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Queue    Ctrl+J New line    Esc Stop    Tab Bots    Alt+N Next question
 ```
@@ -483,26 +483,26 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ? hello ×
- ────────────────────────┼     ↑ 6 lines above · PgUp · what changed on main…
-   NEEDS YOU  2          │
-  ❯ ? hello         2m   │   21:03  hello
-       Ship the release? │          Three merges: the lint fix, the
-    ? digest        9m   │          changelog and the CI cache bump.
-       Which channel?    │
-                         │   21:12  You
-   FAILED  1             │          is the release ready?
-    × nightly-repo… 4m   │
-       error             │   21:14  hello
-                         │          Yes. CI is green and the changelog is
-   ▸ DONE  1             │          merged.
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼   ↑ 5 lines above · PgUp · what changed on main sin…
+ NEEDS YOU  2            │
+❯ ? hello           2m   │
+     Ship the release?   │ 21:03  hello
+  ? digest          9m   │        Three merges: the lint fix, the changelog
+     Which channel?      │        and the CI cache bump.
                          │
-                         │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
+ FAILED  1               │ 21:12  You
+  × nightly-report  4m   │        is the release ready?
+     error               │
+                         │ 21:14  hello
+ ▸ DONE  1               │        Yes. CI is green and the changelog is merged.
                          │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
+                         │
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -512,42 +512,42 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                          │    ? hello ×
+ BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
-   NEEDS YOU  2                     │
-  ❯ ? hello                    2m   │
-       Ship the release?            │
-    ? digest                   9m   │
-       Which channel?               │
+ NEEDS YOU  2                       │
+❯ ? hello                      2m   │
+     Ship the release?              │
+  ? digest                     9m   │
+     Which channel?                 │
                                     │
-   FAILED  1                        │
-    × nightly-report           4m   │
-       error                        │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
                                     │
-   ▸ DONE  1                        │
+ ▸ DONE  1                          │
                                     │
                                     │
                                     │
-                                    │   Today
+                                    │ Today
                                     │
-                                    │   21:02  You
-                                    │          what changed on main since yesterday?
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
                                     │
-                                    │   21:03  hello
-                                    │          Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
-                                    │   21:12  You
-                                    │          is the release ready?
+                                    │ 21:12  You
+                                    │        is the release ready?
                                     │
-                                    │   21:14  hello
-                                    │          Yes. CI is green and the changelog is merged.
+                                    │ 21:14  hello
+                                    │        Yes. CI is green and the changelog is merged.
                                     │
-                                    │   ? hello asks · Decision                                      Expires in 23h
-                                    │     Ship the release?
-                                    │     approve once · deny
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
                                     │
-                                    │   ─────────────────────────────────────────────────────────────────────────────
-                                    │     ❯ Enter to type
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -559,26 +559,26 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ? hello ×
+ BOTS  4                 │  ? hello ×
  ────────────────────────┼
-   NEEDS YOU  2          │   Today                            PgUp  1 earlier
-  ❯ ? hello         2m   │
-       Ship the release? │   21:02  You
-    ? digest        9m   │          what changed on main since yesterday?
-       Which channel?    │
-                         │   21:03  hello
-   FAILED  1             │          Three merges: the lint fix, the
-    × nightly-repo… 4m   │          changelog and the CI cache bump.
-       error             │
-                         │   21:12  You
-   ▸ DONE  1             │          is the release ready?
+ NEEDS YOU  2            │ Today                                PgUp  1 earlier
+❯ ? hello           2m   │
+     Ship the release?   │ 21:02  You
+  ? digest          9m   │        what changed on main since yesterday?
+     Which channel?      │
+                         │ 21:03  hello
+ FAILED  1               │        Three merges: the lint fix, the changelog
+  × nightly-report  4m   │        and the CI cache bump.
+     error               │
+                         │ 21:12  You
+ ▸ DONE  1               │        is the release ready?
                          │
-                         │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -588,42 +588,42 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                          │    ? hello ×
+ BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
-   NEEDS YOU  2                     │
-  ❯ ? hello                    2m   │
-       Ship the release?            │
-    ? digest                   9m   │
-       Which channel?               │
+ NEEDS YOU  2                       │
+❯ ? hello                      2m   │
+     Ship the release?              │
+  ? digest                     9m   │
+     Which channel?                 │
                                     │
-   FAILED  1                        │
-    × nightly-report           4m   │
-       error                        │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
                                     │
-   ▸ DONE  1                        │
-                                    │
-                                    │
+ ▸ DONE  1                          │
                                     │
                                     │
                                     │
                                     │
-                                    │   Today
                                     │
-                                    │   21:02  You
-                                    │          what changed on main since yesterday?
                                     │
-                                    │   21:03  hello
-                                    │          Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │ Today
                                     │
-                                    │   21:12  You
-                                    │          is the release ready?
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
                                     │
-                                    │   ? hello asks · Decision                                      Expires in 23h
-                                    │     Ship the release?
-                                    │     approve once · deny
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
-                                    │   ─────────────────────────────────────────────────────────────────────────────
-                                    │     ❯ Enter to type
+                                    │ 21:12  You
+                                    │        is the release ready?
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -635,26 +635,26 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ? hello ×
- ────────────────────────┼     ↑ 6 lines above · PgUp · what changed on main…
-   NEEDS YOU  2          │
-  ❯ ? hello         2m   │   21:03  hello
-       Ship the release? │          Three merges: the lint fix, the
-    ? digest        9m   │          changelog and the CI cache bump.
-       Which channel?    │
-                         │   21:12  You
-   FAILED  1             │          is the release ready?
-    × nightly-repo… 4m   │
-       error             │   21:12  hello
-                         │        × failed: executor exited 1
-   ▸ DONE  1             │
-                         │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼   ↑ 6 lines above · PgUp · what changed on main sin…
+ NEEDS YOU  2            │
+❯ ? hello           2m   │ 21:03  hello
+     Ship the release?   │        Three merges: the lint fix, the changelog
+  ? digest          9m   │        and the CI cache bump.
+     Which channel?      │
+                         │ 21:12  You
+ FAILED  1               │        is the release ready?
+  × nightly-report  4m   │
+     error               │ 21:12  hello
+                         │      × failed: executor exited 1
+ ▸ DONE  1               │
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   × bots: chat --message exited 1: … · Enter type
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ × bots: chat --message exited 1: exec… · Enter type
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -664,42 +664,42 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                          │    ? hello ×
+ BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
-   NEEDS YOU  2                     │
-  ❯ ? hello                    2m   │
-       Ship the release?            │
-    ? digest                   9m   │
-       Which channel?               │
+ NEEDS YOU  2                       │
+❯ ? hello                      2m   │
+     Ship the release?              │
+  ? digest                     9m   │
+     Which channel?                 │
                                     │
-   FAILED  1                        │
-    × nightly-report           4m   │
-       error                        │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
                                     │
-   ▸ DONE  1                        │
+ ▸ DONE  1                          │
                                     │
                                     │
-                                    │   Today
+                                    │ Today
                                     │
-                                    │   21:02  You
-                                    │          what changed on main since yesterday?
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
                                     │
-                                    │   21:03  hello
-                                    │          Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
-                                    │   21:12  You
-                                    │          is the release ready?
+                                    │ 21:12  You
+                                    │        is the release ready?
                                     │
-                                    │   21:12  hello
-                                    │        × failed: executor exited 1
+                                    │ 21:12  hello
+                                    │      × failed: executor exited 1
                                     │
-                                    │   ? hello asks · Decision                                      Expires in 23h
-                                    │     Ship the release?
-                                    │     approve once · deny
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
                                     │
-                                    │   × bots: chat --message exited 1: executor exited 1 · Enter type
-                                    │   ─────────────────────────────────────────────────────────────────────────────
-                                    │     ❯ Enter to type
+                                    │ × bots: chat --message exited 1: executor exited 1 · Enter type
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -711,26 +711,26 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ? hello ×
- ────────────────────────┼     ↑ 6 lines above · PgUp · what changed on main…
-   NEEDS YOU  2          │
-  ❯ ? hello         2m   │   21:03  hello
-       Ship the release? │          Three merges: the lint fix, the
-    ? digest        9m   │          changelog and the CI cache bump.
-       Which channel?    │
-                         │   21:12  You
-   FAILED  1             │          where is the release token kept?
-    × nightly-repo… 4m   │
-       error             │   21:13  hello
-                         │          It is [redacted: release-token], kept in
-   ▸ DONE  1             │          the vault.
+ BOTS  4                 │  ? hello ×
+ ────────────────────────┼   ↑ 6 lines above · PgUp · what changed on main sin…
+ NEEDS YOU  2            │
+❯ ? hello           2m   │ 21:03  hello
+     Ship the release?   │        Three merges: the lint fix, the changelog
+  ? digest          9m   │        and the CI cache bump.
+     Which channel?      │
+                         │ 21:12  You
+ FAILED  1               │        where is the release token kept?
+  × nightly-report  4m   │
+     error               │ 21:13  hello
+                         │        It is [redacted: release-token], kept in the
+ ▸ DONE  1               │        vault.
                          │
-                         │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -740,42 +740,42 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                          │    ? hello ×
+ BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
-   NEEDS YOU  2                     │
-  ❯ ? hello                    2m   │
-       Ship the release?            │
-    ? digest                   9m   │
-       Which channel?               │
+ NEEDS YOU  2                       │
+❯ ? hello                      2m   │
+     Ship the release?              │
+  ? digest                     9m   │
+     Which channel?                 │
                                     │
-   FAILED  1                        │
-    × nightly-report           4m   │
-       error                        │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
                                     │
-   ▸ DONE  1                        │
+ ▸ DONE  1                          │
                                     │
                                     │
                                     │
-                                    │   Today
+                                    │ Today
                                     │
-                                    │   21:02  You
-                                    │          what changed on main since yesterday?
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
                                     │
-                                    │   21:03  hello
-                                    │          Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
-                                    │   21:12  You
-                                    │          where is the release token kept?
+                                    │ 21:12  You
+                                    │        where is the release token kept?
                                     │
-                                    │   21:13  hello
-                                    │          It is [redacted: release-token], kept in the vault.
+                                    │ 21:13  hello
+                                    │        It is [redacted: release-token], kept in the vault.
                                     │
-                                    │   ? hello asks · Decision                                      Expires in 23h
-                                    │     Ship the release?
-                                    │     approve once · deny
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
                                     │
-                                    │   ─────────────────────────────────────────────────────────────────────────────
-                                    │     ❯ Enter to type
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -787,26 +787,26 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ? hello ×
+ BOTS  4                 │  ? hello ×
  ────────────────────────┼
-   NEEDS YOU  2          │   Today                            PgUp  1 earlier
-  ❯ ? hello         2m   │
-       Ship the release? │   21:02  You
-    ? digest        9m   │          what changed on main since yesterday?
-       Which channel?    │
-                         │   21:03  hello
-   FAILED  1             │          Three merges: the lint fix, the
-    × nightly-repo… 4m   │          changelog and the CI cache bump.
-       error             │
-                         │   21:12  You
-   ▸ DONE  1             │          is the release ready?
+ NEEDS YOU  2            │ Today                                PgUp  1 earlier
+❯ ? hello           2m   │
+     Ship the release?   │ 21:02  You
+  ? digest          9m   │        what changed on main since yesterday?
+     Which channel?      │
+                         │ 21:03  hello
+ FAILED  1               │        Three merges: the lint fix, the changelog
+  × nightly-report  4m   │        and the CI cache bump.
+     error               │
+                         │ 21:12  You
+ ▸ DONE  1               │        is the release ready?
                          │
-                         │   ? hello asks · Decision         Expires in 23h
-                         │     Ship the release?
-                         │     approve once · deny
+                         │ ? hello asks · Decision             Expires in 23h
+                         │   Ship the release?
+                         │   approve once · deny
                          │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -816,42 +816,42 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                          │    ? hello ×
+ BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
-   NEEDS YOU  2                     │
-  ❯ ? hello                    2m   │
-       Ship the release?            │
-    ? digest                   9m   │
-       Which channel?               │
+ NEEDS YOU  2                       │
+❯ ? hello                      2m   │
+     Ship the release?              │
+  ? digest                     9m   │
+     Which channel?                 │
                                     │
-   FAILED  1                        │
-    × nightly-report           4m   │
-       error                        │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
                                     │
-   ▸ DONE  1                        │
-                                    │
-                                    │
+ ▸ DONE  1                          │
                                     │
                                     │
                                     │
                                     │
-                                    │   Today
                                     │
-                                    │   21:02  You
-                                    │          what changed on main since yesterday?
                                     │
-                                    │   21:03  hello
-                                    │          Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │ Today
                                     │
-                                    │   21:12  You
-                                    │          is the release ready?
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
                                     │
-                                    │   ? hello asks · Decision                                      Expires in 23h
-                                    │     Ship the release?
-                                    │     approve once · deny
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
-                                    │   ─────────────────────────────────────────────────────────────────────────────
-                                    │     ❯ Enter to type
+                                    │ 21:12  You
+                                    │        is the release ready?
+                                    │
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -863,26 +863,26 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                    Updated 2m ago
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ? hello ×
+ BOTS  4                 │  ? hello ×
  ────────────────────────┼
-   NEEDS YOU  2          │   Today                            PgUp  1 earlier
-  ❯ ? hello         2m   │
-       Ship the release? │   21:02  You
-    ? digest        9m   │          what changed on main since yesterday?
-       Which channel?    │
-                         │   21:03  hello
-   FAILED  1             │          Three merges: the lint fix, the
-    × nightly-repo… 4m   │          changelog and the CI cache bump.
-       error             │
-                         │   ? hello asks · Decision         Expires in 23h
-   ▸ DONE  1             │     Ship the release?
-                         │     approve once · deny
+ NEEDS YOU  2            │ Today                                PgUp  1 earlier
+❯ ? hello           2m   │
+     Ship the release?   │ 21:02  You
+  ? digest          9m   │        what changed on main since yesterday?
+     Which channel?      │
+                         │ 21:03  hello
+ FAILED  1               │        Three merges: the lint fix, the changelog
+  × nightly-report  4m   │        and the CI cache bump.
+     error               │
+                         │ ? hello asks · Decision             Expires in 23h
+ ▸ DONE  1               │   Ship the release?
+                         │   approve once · deny
                          │
-                         │     Messages from the last successful read stay o…
+                         │   Messages from the last successful read stay on sc…
                          │
-                         │   × bots: chat --transcript --json exi… · r retry
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ × bots: chat --transcript --json exited … · r retry
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -892,42 +892,42 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you                                                            Updated 2m ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                          │    ? hello ×
+ BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
-   NEEDS YOU  2                     │
-  ❯ ? hello                    2m   │
-       Ship the release?            │
-    ? digest                   9m   │
-       Which channel?               │
+ NEEDS YOU  2                       │
+❯ ? hello                      2m   │
+     Ship the release?              │
+  ? digest                     9m   │
+     Which channel?                 │
                                     │
-   FAILED  1                        │
-    × nightly-report           4m   │
-       error                        │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
                                     │
-   ▸ DONE  1                        │
-                                    │
-                                    │
+ ▸ DONE  1                          │
                                     │
                                     │
                                     │
                                     │
-                                    │   Today
                                     │
-                                    │   21:02  You
-                                    │          what changed on main since yesterday?
                                     │
-                                    │   21:03  hello
-                                    │          Three merges: the lint fix, the changelog and the CI cache bump.
+                                    │ Today
                                     │
-                                    │   ? hello asks · Decision                                      Expires in 23h
-                                    │     Ship the release?
-                                    │     approve once · deny
+                                    │ 21:02  You
+                                    │        what changed on main since yesterday?
                                     │
-                                    │     Messages from the last successful read stay on screen.
+                                    │ 21:03  hello
+                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
-                                    │   × bots: chat --transcript --json exited 1: conversation file unre… · r retry
-                                    │   ─────────────────────────────────────────────────────────────────────────────
-                                    │     ❯ Enter to type
+                                    │ ? hello asks · Decision                                          Expires in 23h
+                                    │   Ship the release?
+                                    │   approve once · deny
+                                    │
+                                    │   Messages from the last successful read stay on screen.
+                                    │
+                                    │ × bots: chat --transcript --json exited 1: conversation file unreadab… · r retry
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -939,26 +939,26 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────
-   BOTS  4               │    ? hello ×
+ BOTS  4                 │  ? hello ×
  ────────────────────────┼
-   NEEDS YOU  2          │
-  ❯ ? hello         2m   │
-       Ship the release? │
-    ? digest        9m   │
-       Which channel?    │                 Could not load hello
-                         │   bots: chat --transcript --json exited 1: conver…
-   FAILED  1             │            r Retry · d Technical details
-    × nightly-repo… 4m   │
-       error             │              Tab            bots panel
+ NEEDS YOU  2            │
+❯ ? hello           2m   │
+     Ship the release?   │
+  ? digest          9m   │
+     Which channel?      │                 Could not load hello
+                         │ bots: chat --transcript --json exited 1: conversati…
+ FAILED  1               │            r Retry · d Technical details
+  × nightly-report  4m   │
+     error               │              Tab            bots panel
                          │              ?              every key
-   ▸ DONE  1             │              / Ctrl+P       commands
+ ▸ DONE  1               │              / Ctrl+P       commands
                          │
                          │
                          │
                          │
                          │
-                         │   ────────────────────────────────────────────────
-                         │     ❯ Enter to type
+                         │ ────────────────────────────────────────────────────
+                         │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -968,19 +968,19 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  BOTS    Alt+N Next question   2 need you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                          │    ? hello ×
+ BOTS  4                            │  ? hello ×
  ───────────────────────────────────┼
-   NEEDS YOU  2                     │
-  ❯ ? hello                    2m   │
-       Ship the release?            │
-    ? digest                   9m   │
-       Which channel?               │
+ NEEDS YOU  2                       │
+❯ ? hello                      2m   │
+     Ship the release?              │
+  ? digest                     9m   │
+     Which channel?                 │
                                     │
-   FAILED  1                        │
-    × nightly-report           4m   │
-       error                        │
+ FAILED  1                          │
+  × nightly-report             4m   │
+     error                          │
                                     │
-   ▸ DONE  1                        │
+ ▸ DONE  1                          │
                                     │
                                     │                               Could not load hello
                                     │       bots: chat --transcript --json exited 1: conversation file unreadable
@@ -1002,8 +1002,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │   ─────────────────────────────────────────────────────────────────────────────
-                                    │     ❯ Enter to type
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │   ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```

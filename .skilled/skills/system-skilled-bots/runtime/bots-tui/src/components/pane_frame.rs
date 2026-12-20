@@ -694,8 +694,8 @@ mod tests {
         (0..width).map(|x| buffer[(x, y)].symbol()).collect()
     }
 
-    /// The text a pane row holds inside its rule: the two columns of rule and padding at each side
-    /// taken off, so a case reads as the words the row draws.
+    /// The text a pane row holds: the pane's own columns, so a case reads as the words the row
+    /// draws.
     fn inner_row(terminal: &Terminal<TestBackend>, y: u16, width: u16) -> String {
         let row: Vec<String> = {
             let buffer = terminal.backend().buffer();
@@ -703,11 +703,11 @@ mod tests {
                 .map(|x| buffer[(x, y)].symbol().to_string())
                 .collect()
         };
-        row[2..usize::from(width) - 2].concat().trim().to_string()
+        row.concat().trim().to_string()
     }
 
     /// The ruled sheet draws no box: a plain rule above and below the list, the title on the top
-    /// one in the text's own column, and both sides left blank.
+    /// one in the text's own column, and no side rule at either edge.
     #[test]
     fn a_ruled_pane_draws_plain_rules_and_no_side() {
         let look = Look::new(&SHEET, Tier::C16, false, false);
@@ -731,11 +731,11 @@ mod tests {
             .expect("the frame draws");
         assert_eq!(
             drawn_row(&terminal, 0, 20),
-            format!("\u{2500} Activity {}", "\u{2500}".repeat(9))
+            format!("Activity {}", "\u{2500}".repeat(11))
         );
         assert_eq!(
             drawn_row(&terminal, 1, 20),
-            format!("  first{}", " ".repeat(13))
+            format!("first{}", " ".repeat(15))
         );
         assert_eq!(drawn_row(&terminal, 3, 20), "\u{2500}".repeat(20));
     }

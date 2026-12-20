@@ -103,7 +103,7 @@ fn markdown_every_block_strips_inline_marks_and_draws_lists_and_code() {
         6
     );
     // Headings lose their hashes, inline marks lose their delimiters.
-    assert_drawn(&rows, "          Sprint 47 Digest");
+    assert_drawn(&rows, "        Sprint 47 Digest");
     assert_absent(&rows, "# Sprint 47");
     assert_drawn(
         &rows,
@@ -263,7 +263,7 @@ fn long_wrapped_wraps_every_long_paragraph_inside_the_pane() {
             "queue, docs, and everything still blocking sign-off.",
         ),
         (
-            "          Here is the Monday picture. Release candidate 2.14.0-rc3",
+            "        Here is the Monday picture. Release candidate 2.14.0-rc3",
             "full regression suite now, with the smoke tier already green.",
         ),
     ] {
@@ -328,7 +328,7 @@ fn failed_turn_marks_the_failure_the_park_and_the_redaction() {
         &rows,
         "? needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)",
     );
-    assert_drawn(&rows, "          Retry succeeded.");
+    assert_drawn(&rows, "        Retry succeeded.");
     assert_drawn(&rows, "[redacted:");
     assert_drawn(&rows, "deploy-token]");
     let resent = rows_with(
@@ -350,7 +350,7 @@ fn empty_reply_draws_a_placeholder_for_both_blank_replies() {
             .len(),
         6
     );
-    let placeholders = rows_with(&rows, "          (empty reply)");
+    let placeholders = rows_with(&rows, "        (empty reply)");
     assert_eq!(
         placeholders.len(),
         2,
@@ -517,12 +517,17 @@ impl Screen {
         }
         let row = &mut self.cells[self.y];
         // A glyph printed over a wide glyph's own first column leaves that glyph with no second
-        // column, so the column it covered shows blank.
+        // column, so the column it covered shows blank. That holds for every column the new
+        // glyph takes, not only its first: a wide glyph whose second column lands on an old
+        // wide glyph's first column clears that old glyph's covered column too, or a stale
+        // covered cell would later blank a glyph printed after it.
         let start = self.x;
-        if let Some(drawing) = row[start].clone() {
-            for step in 1..UnicodeWidthStr::width(drawing.as_str()).max(1) {
-                if start + step < self.cols {
-                    row[start + step] = Some(" ".to_string());
+        for over in start..(start + width).min(self.cols) {
+            if let Some(drawing) = row[over].clone() {
+                for step in 1..UnicodeWidthStr::width(drawing.as_str()).max(1) {
+                    if over + step < self.cols {
+                        row[over + step] = Some(" ".to_string());
+                    }
                 }
             }
         }

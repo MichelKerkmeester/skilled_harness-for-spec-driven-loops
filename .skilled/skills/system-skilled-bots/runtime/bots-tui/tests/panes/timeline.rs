@@ -469,7 +469,9 @@ fn withdrawn_questions_fold_beside_expired_with_both_counts() {
                     frame.join("\n")
                 )
             });
-        if cols >= 80 {
+        // The page beside the column holds the whole hint line from 70 columns; one size
+        // narrower it gives the hint up.
+        if cols >= 70 {
             assert!(
                 group.contains("Ctrl+P expired"),
                 "{cols}x{rows}: group hint missing: {group:?}"
