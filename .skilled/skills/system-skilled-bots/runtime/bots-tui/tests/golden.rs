@@ -3236,7 +3236,7 @@ fn mockup_run_detail(cols: u16, rows: u16) -> State {
                 Some(mockup_last_run(
                     run_id,
                     "2026-11-24T20:50:00.000Z",
-                    "Git rejected the push",
+                    "postcheck-failed",
                     Some("environment"),
                 )),
             ),
@@ -3266,7 +3266,7 @@ fn mockup_run_detail(cols: u16, rows: u16) -> State {
                 source: "schedule".to_string(),
                 dispatched_at: "2026-11-24T20:50:00.000Z".to_string(),
                 exit: RunExit {
-                    reason: "Git rejected the push".to_string(),
+                    reason: "postcheck-failed".to_string(),
                     class: Some("environment".to_string()),
                     detail: Some(
                         "The remote branch changed while this run was working.".to_string(),

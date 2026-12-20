@@ -1703,7 +1703,7 @@ style 13:11-13 fg=Reset bg=Reset mod=BOLD
  RUN DETAIL    hello    /    25 Nov 21:04                     Esc Back to hello
  ──────────────────────────────────────────────────────────────────────────────
 
- × FAILED    timeout (budget)
+ × FAILED    Ran out of time
    ran past 30 minutes
 
    Delivery sent   Telegram / ops
@@ -1711,9 +1711,9 @@ style 13:11-13 fg=Reset bg=Reset mod=BOLD
 
  ──────────────────────────────────────────────────────────────────────────────
  WHAT HAPPENED
-   ✓  started from schedule
-   ✓  delivery to ops on telegram sent
-   ×  ended timeout (budget): ran past 30 minutes
+   ✓  Started on schedule
+   ✓  Sent to ops on telegram
+   ×  Ran out of time
 
  WHERE TO LOOK
    Reason     timeout (budget)
@@ -1738,7 +1738,7 @@ style 9:1-78 fg=DarkGray bg=Reset mod=DIM
 style 10:1-13 fg=Reset bg=Reset mod=BOLD
 style 11:3-5 fg=Green bg=Reset mod=NONE
 style 12:3-5 fg=Green bg=Reset mod=NONE
-style 13:3-48 fg=Red bg=Reset mod=NONE
+style 13:3-20 fg=Red bg=Reset mod=NONE
 style 15:1-13 fg=Reset bg=Reset mod=BOLD
 style 16:1-13 fg=DarkGray bg=Reset mod=NONE
 style 17:1-13 fg=DarkGray bg=Reset mod=NONE
@@ -1755,7 +1755,7 @@ style 23:8-8 fg=Reset bg=Reset mod=BOLD
  RUN DETAIL    hello    /    25 Nov 21:04                     Esc Back to hello
  ──────────────────────────────────────────────────────────────────────────────
 
- × FAILED    timeout (budget)
+ × FAILED    Ran out of time
    ran past 30 minutes
 
    Delivery sent   Telegram / ops
@@ -1763,9 +1763,9 @@ style 23:8-8 fg=Reset bg=Reset mod=BOLD
 
  ──────────────────────────────────────────────────────────────────────────────
  WHAT HAPPENED
-   ✓  started from schedule
-   ✓  delivery to ops on telegram sent
-   ×  ended timeout (budget): ran past 30 minutes
+   ✓  Started on schedule
+   ✓  Sent to ops on telegram
+   ×  Ran out of time
 
  WHERE TO LOOK
    Reason     timeout (budget)
@@ -1785,8 +1785,8 @@ style 0:65-78 fg=Indexed(145) bg=Reset mod=NONE
 style 1:1-78 fg=Indexed(238) bg=Reset mod=BOLD
 style 2:1-78 fg=Reset bg=Indexed(234) mod=NONE
 style 3:1-12 fg=Indexed(203) bg=Indexed(234) mod=BOLD
-style 3:13-28 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 3:29-78 fg=Reset bg=Indexed(234) mod=NONE
+style 3:13-27 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 3:28-78 fg=Reset bg=Indexed(234) mod=NONE
 style 4:1-21 fg=Indexed(145) bg=Indexed(234) mod=NONE
 style 4:22-78 fg=Reset bg=Indexed(234) mod=NONE
 style 5:1-78 fg=Reset bg=Indexed(234) mod=NONE
@@ -1801,12 +1801,12 @@ style 9:1-78 fg=Indexed(238) bg=Reset mod=NONE
 style 10:1-13 fg=Indexed(145) bg=Reset mod=BOLD
 style 11:1-2 fg=Indexed(255) bg=Reset mod=NONE
 style 11:3-5 fg=Indexed(36) bg=Reset mod=NONE
-style 11:6-26 fg=Indexed(255) bg=Reset mod=NONE
+style 11:6-24 fg=Indexed(255) bg=Reset mod=NONE
 style 12:1-2 fg=Indexed(255) bg=Reset mod=NONE
 style 12:3-5 fg=Indexed(36) bg=Reset mod=NONE
-style 12:6-37 fg=Indexed(255) bg=Reset mod=NONE
+style 12:6-28 fg=Indexed(255) bg=Reset mod=NONE
 style 13:1-2 fg=Indexed(255) bg=Reset mod=NONE
-style 13:3-48 fg=Indexed(203) bg=Reset mod=NONE
+style 13:3-20 fg=Indexed(203) bg=Reset mod=NONE
 style 15:1-13 fg=Indexed(145) bg=Reset mod=BOLD
 style 16:1-13 fg=Indexed(245) bg=Reset mod=NONE
 style 16:14-29 fg=Indexed(255) bg=Reset mod=NONE
@@ -1831,7 +1831,7 @@ style 23:52-58 fg=Indexed(145) bg=Reset mod=NONE
  RUN DETAIL    hello    /    25 Nov 21:04                     Esc Back to hello
  ──────────────────────────────────────────────────────────────────────────────
 
- × FAILED    timeout (budget)
+ × FAILED    Ran out of time
    ran past 30 minutes
 
    Delivery sent   Telegram / ops
@@ -1839,9 +1839,9 @@ style 23:52-58 fg=Indexed(145) bg=Reset mod=NONE
 
  ──────────────────────────────────────────────────────────────────────────────
  WHAT HAPPENED
-   ✓  started from schedule
-   ✓  delivery to ops on telegram sent
-   ×  ended timeout (budget): ran past 30 minutes
+   ✓  Started on schedule
+   ✓  Sent to ops on telegram
+   ×  Ran out of time
 
  WHERE TO LOOK
    Reason     timeout (budget)
@@ -1861,8 +1861,8 @@ style 0:65-78 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 1:1-78 fg=Rgb(63, 63, 70) bg=Reset mod=BOLD
 style 2:1-78 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
 style 3:1-12 fg=Rgb(255, 101, 104) bg=Rgb(34, 26, 26) mod=BOLD
-style 3:13-28 fg=Rgb(240, 240, 240) bg=Rgb(34, 26, 26) mod=NONE
-style 3:29-78 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
+style 3:13-27 fg=Rgb(240, 240, 240) bg=Rgb(34, 26, 26) mod=NONE
+style 3:28-78 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
 style 4:1-21 fg=Rgb(172, 172, 172) bg=Rgb(34, 26, 26) mod=NONE
 style 4:22-78 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
 style 5:1-78 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
@@ -1877,12 +1877,12 @@ style 9:1-78 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 10:1-13 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
 style 11:1-2 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 11:3-5 fg=Rgb(16, 185, 129) bg=Reset mod=NONE
-style 11:6-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 11:6-24 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 12:1-2 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 12:3-5 fg=Rgb(16, 185, 129) bg=Reset mod=NONE
-style 12:6-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 12:6-28 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 13:1-2 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 13:3-48 fg=Rgb(255, 101, 104) bg=Reset mod=NONE
+style 13:3-20 fg=Rgb(255, 101, 104) bg=Reset mod=NONE
 style 15:1-13 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
 style 16:1-13 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 16:14-29 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
@@ -1907,7 +1907,7 @@ style 23:52-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
  RUN DETAIL    hello    /    25 Nov 21:04                     Esc Back to hello
  ──────────────────────────────────────────────────────────────────────────────
 
- × FAILED    timeout (budget)
+ × FAILED    Ran out of time
    ran past 30 minutes
 
    Delivery sent   Telegram / ops
@@ -1915,9 +1915,9 @@ style 23:52-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
  ──────────────────────────────────────────────────────────────────────────────
  WHAT HAPPENED
-   ✓  started from schedule
-   ✓  delivery to ops on telegram sent
-   ×  ended timeout (budget): ran past 30 minutes
+   ✓  Started on schedule
+   ✓  Sent to ops on telegram
+   ×  Ran out of time
 
  WHERE TO LOOK
    Reason     timeout (budget)
@@ -1945,7 +1945,7 @@ style 23:8-8 fg=Reset bg=Reset mod=BOLD
  RUN DETAIL    hello    /    25 Nov 21:04           Esc Back to hello
  ────────────────────────────────────────────────────────────────────
 
- × FAILED    timeout (budget)
+ × FAILED    Ran out of time
    ran past 30 minutes
 
    Delivery sent   Telegram / ops
@@ -1953,9 +1953,9 @@ style 23:8-8 fg=Reset bg=Reset mod=BOLD
 
  ────────────────────────────────────────────────────────────────────
  WHAT HAPPENED
-   ✓  started from schedule
-   ✓  delivery to ops on telegram sent
-   ×  ended timeout (budget): ran past 30 minutes
+   ✓  Started on schedule
+   ✓  Sent to ops on telegram
+   ×  Ran out of time
  ────────────────────────────────────────────────────────────────────
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-10 fg=Reset bg=Reset mod=BOLD
@@ -1972,7 +1972,7 @@ style 9:1-68 fg=DarkGray bg=Reset mod=DIM
 style 10:1-13 fg=Reset bg=Reset mod=BOLD
 style 11:3-5 fg=Green bg=Reset mod=NONE
 style 12:3-5 fg=Green bg=Reset mod=NONE
-style 13:3-48 fg=Red bg=Reset mod=NONE
+style 13:3-20 fg=Red bg=Reset mod=NONE
 style 14:1-68 fg=DarkGray bg=Reset mod=BOLD
 style 15:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 15:8-8 fg=Reset bg=Reset mod=BOLD
@@ -1981,7 +1981,7 @@ style 15:8-8 fg=Reset bg=Reset mod=BOLD
  RUN DETAIL    hello    /    25 Nov 21:04           Esc Back to hello
  ────────────────────────────────────────────────────────────────────
 
- × FAILED    timeout (budget)
+ × FAILED    Ran out of time
    ran past 30 minutes
 
    Delivery sent   Telegram / ops
@@ -1989,9 +1989,9 @@ style 15:8-8 fg=Reset bg=Reset mod=BOLD
 
  ────────────────────────────────────────────────────────────────────
  WHAT HAPPENED
-   ✓  started from schedule
-   ✓  delivery to ops on telegram sent
-   ×  ended timeout (budget): ran past 30 minutes
+   ✓  Started on schedule
+   ✓  Sent to ops on telegram
+   ×  Ran out of time
  ────────────────────────────────────────────────────────────────────
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-10 fg=Indexed(145) bg=Reset mod=BOLD
@@ -2003,8 +2003,8 @@ style 0:55-68 fg=Indexed(145) bg=Reset mod=NONE
 style 1:1-68 fg=Indexed(238) bg=Reset mod=BOLD
 style 2:1-68 fg=Reset bg=Indexed(234) mod=NONE
 style 3:1-12 fg=Indexed(203) bg=Indexed(234) mod=BOLD
-style 3:13-28 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 3:29-68 fg=Reset bg=Indexed(234) mod=NONE
+style 3:13-27 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 3:28-68 fg=Reset bg=Indexed(234) mod=NONE
 style 4:1-21 fg=Indexed(145) bg=Indexed(234) mod=NONE
 style 4:22-68 fg=Reset bg=Indexed(234) mod=NONE
 style 5:1-68 fg=Reset bg=Indexed(234) mod=NONE
@@ -2019,12 +2019,12 @@ style 9:1-68 fg=Indexed(238) bg=Reset mod=NONE
 style 10:1-13 fg=Indexed(145) bg=Reset mod=BOLD
 style 11:1-2 fg=Indexed(255) bg=Reset mod=NONE
 style 11:3-5 fg=Indexed(36) bg=Reset mod=NONE
-style 11:6-26 fg=Indexed(255) bg=Reset mod=NONE
+style 11:6-24 fg=Indexed(255) bg=Reset mod=NONE
 style 12:1-2 fg=Indexed(255) bg=Reset mod=NONE
 style 12:3-5 fg=Indexed(36) bg=Reset mod=NONE
-style 12:6-37 fg=Indexed(255) bg=Reset mod=NONE
+style 12:6-28 fg=Indexed(255) bg=Reset mod=NONE
 style 13:1-2 fg=Indexed(255) bg=Reset mod=NONE
-style 13:3-48 fg=Indexed(203) bg=Reset mod=NONE
+style 13:3-20 fg=Indexed(203) bg=Reset mod=NONE
 style 14:1-68 fg=Indexed(238) bg=Reset mod=BOLD
 style 15:0-4 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 15:8-8 fg=Indexed(255) bg=Reset mod=BOLD
@@ -2036,7 +2036,7 @@ style 15:52-58 fg=Indexed(145) bg=Reset mod=NONE
  RUN DETAIL    hello    /    25 Nov 21:04           Esc Back to hello
  ────────────────────────────────────────────────────────────────────
 
- × FAILED    timeout (budget)
+ × FAILED    Ran out of time
    ran past 30 minutes
 
    Delivery sent   Telegram / ops
@@ -2044,9 +2044,9 @@ style 15:52-58 fg=Indexed(145) bg=Reset mod=NONE
 
  ────────────────────────────────────────────────────────────────────
  WHAT HAPPENED
-   ✓  started from schedule
-   ✓  delivery to ops on telegram sent
-   ×  ended timeout (budget): ran past 30 minutes
+   ✓  Started on schedule
+   ✓  Sent to ops on telegram
+   ×  Ran out of time
  ────────────────────────────────────────────────────────────────────
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-10 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
@@ -2058,8 +2058,8 @@ style 0:55-68 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 1:1-68 fg=Rgb(63, 63, 70) bg=Reset mod=BOLD
 style 2:1-68 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
 style 3:1-12 fg=Rgb(255, 101, 104) bg=Rgb(34, 26, 26) mod=BOLD
-style 3:13-28 fg=Rgb(240, 240, 240) bg=Rgb(34, 26, 26) mod=NONE
-style 3:29-68 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
+style 3:13-27 fg=Rgb(240, 240, 240) bg=Rgb(34, 26, 26) mod=NONE
+style 3:28-68 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
 style 4:1-21 fg=Rgb(172, 172, 172) bg=Rgb(34, 26, 26) mod=NONE
 style 4:22-68 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
 style 5:1-68 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
@@ -2074,12 +2074,12 @@ style 9:1-68 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 10:1-13 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
 style 11:1-2 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 11:3-5 fg=Rgb(16, 185, 129) bg=Reset mod=NONE
-style 11:6-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 11:6-24 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 12:1-2 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 12:3-5 fg=Rgb(16, 185, 129) bg=Reset mod=NONE
-style 12:6-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 12:6-28 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 13:1-2 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 13:3-48 fg=Rgb(255, 101, 104) bg=Reset mod=NONE
+style 13:3-20 fg=Rgb(255, 101, 104) bg=Reset mod=NONE
 style 14:1-68 fg=Rgb(63, 63, 70) bg=Reset mod=BOLD
 style 15:0-4 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 15:8-8 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
@@ -2091,7 +2091,7 @@ style 15:52-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
  RUN DETAIL    hello    /    25 Nov 21:04           Esc Back to hello
  ────────────────────────────────────────────────────────────────────
 
- × FAILED    timeout (budget)
+ × FAILED    Ran out of time
    ran past 30 minutes
 
    Delivery sent   Telegram / ops
@@ -2099,9 +2099,9 @@ style 15:52-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
  ────────────────────────────────────────────────────────────────────
  WHAT HAPPENED
-   ✓  started from schedule
-   ✓  delivery to ops on telegram sent
-   ×  ended timeout (budget): ran past 30 minutes
+   ✓  Started on schedule
+   ✓  Sent to ops on telegram
+   ×  Ran out of time
  ────────────────────────────────────────────────────────────────────
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-10 fg=Reset bg=Reset mod=BOLD
@@ -2119,7 +2119,7 @@ style 15:8-8 fg=Reset bg=Reset mod=BOLD
  RUN DETAIL    hello    /    25 Nov 21:04
  ──────────────────────────────────────────────────────────
 
- × FAILED    timeout (budget)
+ × FAILED    Ran out of time
    ran past 30 minutes
 
    Delivery sent   Telegram / ops
@@ -2127,7 +2127,7 @@ style 15:8-8 fg=Reset bg=Reset mod=BOLD
 
  ──────────────────────────────────────────────────────────
  WHAT HAPPENED
-   ✓  started from schedule
+   ✓  Started on schedule
  ──────────────────────────────────────────────────────────
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-10 fg=Reset bg=Reset mod=BOLD
@@ -2150,7 +2150,7 @@ style 13:8-8 fg=Reset bg=Reset mod=BOLD
  RUN DETAIL    hello    /    25 Nov 21:04
  ──────────────────────────────────────────────────────────
 
- × FAILED    timeout (budget)
+ × FAILED    Ran out of time
    ran past 30 minutes
 
    Delivery sent   Telegram / ops
@@ -2158,7 +2158,7 @@ style 13:8-8 fg=Reset bg=Reset mod=BOLD
 
  ──────────────────────────────────────────────────────────
  WHAT HAPPENED
-   ✓  started from schedule
+   ✓  Started on schedule
  ──────────────────────────────────────────────────────────
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-10 fg=Indexed(145) bg=Reset mod=BOLD
@@ -2168,8 +2168,8 @@ style 0:29-40 fg=Indexed(245) bg=Reset mod=NONE
 style 1:1-58 fg=Indexed(238) bg=Reset mod=BOLD
 style 2:1-58 fg=Reset bg=Indexed(234) mod=NONE
 style 3:1-12 fg=Indexed(203) bg=Indexed(234) mod=BOLD
-style 3:13-28 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 3:29-58 fg=Reset bg=Indexed(234) mod=NONE
+style 3:13-27 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 3:28-58 fg=Reset bg=Indexed(234) mod=NONE
 style 4:1-21 fg=Indexed(145) bg=Indexed(234) mod=NONE
 style 4:22-58 fg=Reset bg=Indexed(234) mod=NONE
 style 5:1-58 fg=Reset bg=Indexed(234) mod=NONE
@@ -2184,7 +2184,7 @@ style 9:1-58 fg=Indexed(238) bg=Reset mod=NONE
 style 10:1-13 fg=Indexed(145) bg=Reset mod=BOLD
 style 11:1-2 fg=Indexed(255) bg=Reset mod=NONE
 style 11:3-5 fg=Indexed(36) bg=Reset mod=NONE
-style 11:6-26 fg=Indexed(255) bg=Reset mod=NONE
+style 11:6-24 fg=Indexed(255) bg=Reset mod=NONE
 style 12:1-58 fg=Indexed(238) bg=Reset mod=BOLD
 style 13:0-4 fg=Indexed(255) bg=Indexed(237) mod=BOLD
 style 13:8-8 fg=Indexed(255) bg=Reset mod=BOLD
@@ -2196,7 +2196,7 @@ style 13:52-58 fg=Indexed(145) bg=Reset mod=NONE
  RUN DETAIL    hello    /    25 Nov 21:04
  ──────────────────────────────────────────────────────────
 
- × FAILED    timeout (budget)
+ × FAILED    Ran out of time
    ran past 30 minutes
 
    Delivery sent   Telegram / ops
@@ -2204,7 +2204,7 @@ style 13:52-58 fg=Indexed(145) bg=Reset mod=NONE
 
  ──────────────────────────────────────────────────────────
  WHAT HAPPENED
-   ✓  started from schedule
+   ✓  Started on schedule
  ──────────────────────────────────────────────────────────
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-10 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
@@ -2214,8 +2214,8 @@ style 0:29-40 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 1:1-58 fg=Rgb(63, 63, 70) bg=Reset mod=BOLD
 style 2:1-58 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
 style 3:1-12 fg=Rgb(255, 101, 104) bg=Rgb(34, 26, 26) mod=BOLD
-style 3:13-28 fg=Rgb(240, 240, 240) bg=Rgb(34, 26, 26) mod=NONE
-style 3:29-58 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
+style 3:13-27 fg=Rgb(240, 240, 240) bg=Rgb(34, 26, 26) mod=NONE
+style 3:28-58 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
 style 4:1-21 fg=Rgb(172, 172, 172) bg=Rgb(34, 26, 26) mod=NONE
 style 4:22-58 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
 style 5:1-58 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
@@ -2230,7 +2230,7 @@ style 9:1-58 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 10:1-13 fg=Rgb(172, 172, 172) bg=Reset mod=BOLD
 style 11:1-2 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 11:3-5 fg=Rgb(16, 185, 129) bg=Reset mod=NONE
-style 11:6-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 11:6-24 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 12:1-58 fg=Rgb(63, 63, 70) bg=Reset mod=BOLD
 style 13:0-4 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
 style 13:8-8 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
@@ -2242,7 +2242,7 @@ style 13:52-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
  RUN DETAIL    hello    /    25 Nov 21:04
  ──────────────────────────────────────────────────────────
 
- × FAILED    timeout (budget)
+ × FAILED    Ran out of time
    ran past 30 minutes
 
    Delivery sent   Telegram / ops
@@ -2250,7 +2250,7 @@ style 13:52-58 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 
  ──────────────────────────────────────────────────────────
  WHAT HAPPENED
-   ✓  started from schedule
+   ✓  Started on schedule
  ──────────────────────────────────────────────────────────
  RUN    a Draft a question about this run    Up/Down Scroll
 style 0:1-10 fg=Reset bg=Reset mod=BOLD

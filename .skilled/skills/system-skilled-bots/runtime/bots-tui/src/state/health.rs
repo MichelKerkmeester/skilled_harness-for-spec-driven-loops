@@ -315,8 +315,54 @@ fn exit_failed(run: &RunDetail) -> bool {
     }
 }
 
-/// Why a run ended, in words: the reason and its class, for the diagnosis headline and the Reason
-/// field.
+/// A run record keeps only a raw reason code, so the headline reads a few plain words for each
+/// code the runner writes. A code the table does not know reads as itself, which is still true.
+fn reason_headline(reason: &str) -> String {
+    let words = match reason {
+        "" | "unknown" => "Ended without a record of why",
+        "converged" => "Finished",
+        "awaiting-decision" => "Waiting for your answer",
+        "provider-unavailable" => "Provider unavailable",
+        "executor-unavailable" => "Executor unavailable",
+        "executor-command-invalid" => "Executor command invalid",
+        "read-only-unconfined" => "Read-only run could not be confined",
+        "seatbelt-nested" => "Sandbox already nested",
+        "seatbelt-unavailable" => "Sandbox unavailable",
+        "recursion-guard"
+        | "recursion-guard-lineage"
+        | "recursion-guard-stack"
+        | "recursion-guard-ancestry"
+        | "recursion-guard-env"
+        | "recursion-guard-lockfile" => "Stopped a bot calling itself",
+        "vibe-run-unfinished" => "Executor run did not finish",
+        "maxDurationReached" | "timeout" => "Ran out of time",
+        "crash" => "Executor crashed",
+        "missing_output" => "Executor wrote no output",
+        "invalid_output" => "Executor output unreadable",
+        "model_mismatch" => "Wrong model answered",
+        "dispatch_receipt_write_failed" => "Dispatch receipt not written",
+        "stalled" => "Stopped writing output",
+        "stopped-by-operator" => "Stopped by you",
+        "stuck-repeating-error" => "Stuck on a repeating error",
+        "output-capped" => "Output limit reached",
+        "action-kind-invalid" => "Action kind invalid",
+        "decision-marker-empty" => "Question was empty",
+        "args-invalid" => "Arguments invalid",
+        "postcheck-failed" => "Postcheck failed",
+        "result-event-unrecorded" => "Result not recorded",
+        "runner-error" => "Runner error",
+        "runner-killed" => "Runner was stopped",
+        "lease-fenced" => "Another run took over",
+        "cost-capped" => "Spend cap reached",
+        "gateway-unavailable" => "Credential gateway unavailable",
+        "egress-unavailable" => "Network guard unavailable",
+        other => return other.to_string(),
+    };
+    words.to_string()
+}
+
+/// Why a run ended as its record says it: the raw reason and its class, for the Reason field, so
+/// the code an operator searches logs for is never replaced by the headline's words.
 fn exit_reason(run: &RunDetail) -> String {
     let exit = &run.exit;
     let mut words = if exit.reason.is_empty() {
@@ -344,11 +390,12 @@ pub fn run_rows(_state: &State, read: &RunRead) -> Vec<HealthRow> {
     };
     let failed = exit_failed(run);
     let reason = exit_reason(run);
+    let headline = reason_headline(&run.exit.reason);
     let mut rows = vec![HealthRow::Gap];
-    // The diagnosis leads: the outcome word and the reason, then what follows from it.
+    // The diagnosis leads: the outcome word and the reason in plain words, then what follows.
     rows.push(HealthRow::Diagnosis {
         ok: !failed,
-        reason: printable(&reason),
+        reason: printable(&headline),
     });
     if let Some(detail) = run.exit.detail.as_deref() {
         rows.push(HealthRow::Consequence(printable(detail)));
@@ -409,7 +456,7 @@ pub fn run_rows(_state: &State, read: &RunRead) -> Vec<HealthRow> {
     rows.push(HealthRow::Rule);
     // What happened: each step the run left a trace of, with its outcome glyph.
     rows.push(HealthRow::Section("WHAT HAPPENED"));
-    for (ok, text) in run_steps(run, failed) {
+    for (ok, text) in run_steps(run, failed, &headline) {
         rows.push(HealthRow::Step { ok, text });
     }
     rows.push(HealthRow::Gap);
@@ -478,74 +525,42 @@ fn capitalized(word: &str) -> String {
 }
 
 /// The steps a run left a trace of, oldest first, each with whether it succeeded: where it started
-/// from, any request text an injection rule flagged, each delivery, the tree it kept and how it
-/// ended.
-fn run_steps(run: &RunDetail, failed: bool) -> Vec<(bool, String)> {
-    let mut steps = vec![(
-        true,
-        printable(&format!(
-            "started from {}",
-            if run.source.is_empty() {
-                "an unknown source"
-            } else {
-                run.source.as_str()
-            }
-        )),
-    )];
+/// from, any request text an injection rule flagged, each delivery, how it ended and the tree it
+/// kept, which the runner keeps after the end. Each reads as one short sentence that fits a row,
+/// because the paths, the diff stat and the failure detail already stand in the sheet's own fields.
+fn run_steps(run: &RunDetail, failed: bool, headline: &str) -> Vec<(bool, String)> {
+    let started = match run.source.as_str() {
+        "schedule" => "Started on schedule".to_string(),
+        "manual" => "Started manually".to_string(),
+        "" => "Started from an unknown source".to_string(),
+        source => format!("Started from {source}"),
+    };
+    let mut steps = vec![(true, printable(&started))];
     for warning in &run.injection_warnings {
         steps.push((
             true,
             printable(&format!(
-                "request text tripped {} ({}); nothing was refused",
+                "Request text tripped {} ({}), nothing refused",
                 warning.rule, warning.severity
             )),
         ));
     }
     for delivery in &run.delivery {
-        let evidence = delivery
-            .evidence
-            .as_deref()
-            .map_or_else(String::new, |evidence| format!(": {evidence}"));
-        steps.push((
-            delivery.state == "sent",
-            printable(&format!(
-                "delivery to {} on {} {}{evidence}",
-                delivery.target, delivery.channel, delivery.state
-            )),
-        ));
+        let sent = delivery.state == "sent";
+        let text = match (sent, delivery.evidence.as_deref()) {
+            (true, Some(evidence)) => format!("Sent {evidence} to {}", delivery.target),
+            (true, None) => format!("Sent to {} on {}", delivery.target, delivery.channel),
+            (false, _) => format!("Delivery to {} {}", delivery.target, delivery.state),
+        };
+        steps.push((sent, printable(&text)));
     }
     if run.no_update {
-        steps.push((true, "sent no update, as the run asked".to_string()));
+        steps.push((true, "Sent no update, as the run asked".to_string()));
     }
-    if let Some(tree) = run.worktree.as_ref() {
-        let branch = tree
-            .branch
-            .as_deref()
-            .map_or_else(String::new, |branch| format!(" on {branch}"));
-        let why = tree
-            .kept_reason
-            .as_deref()
-            .map_or_else(String::new, |why| format!(", {why}"));
-        let changed = tree
-            .diff_stat
-            .as_deref()
-            .map_or_else(String::new, |stat| format!(": {stat}"));
-        steps.push((
-            true,
-            printable(&format!(
-                "kept its tree at {}{branch}{why}{changed}",
-                tree.path
-            )),
-        ));
+    steps.push((!failed, printable(headline)));
+    if run.worktree.is_some() {
+        steps.push((true, "Kept the working tree for inspection".to_string()));
     }
-    let mut ended = exit_reason(run);
-    if let Some(refusal) = run.exit.refusal.as_deref() {
-        ended.push_str(&format!(", refused {refusal}"));
-    }
-    if let Some(detail) = run.exit.detail.as_deref() {
-        ended.push_str(&format!(": {detail}"));
-    }
-    steps.push((!failed, printable(&format!("ended {ended}"))));
     steps
 }
 
@@ -618,6 +633,15 @@ mod tests {
 
     use crate::model::{LaunchdJob, ListenerRow, StatusPayload};
     use crate::state::Remote;
+
+    /// A code the runner writes reads in plain words, and a code the table has never seen reads
+    /// as itself rather than as a guess.
+    #[test]
+    fn a_raw_reason_reads_in_plain_words_or_as_itself() {
+        assert_eq!(reason_headline("postcheck-failed"), "Postcheck failed");
+        assert_eq!(reason_headline("timeout"), "Ran out of time");
+        assert_eq!(reason_headline("brand-new-reason"), "brand-new-reason");
+    }
 
     /// A bot row in the given state, with nothing else to say.
     fn bot(id: &str, word: &str) -> StatusRow {

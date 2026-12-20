@@ -328,7 +328,7 @@ style 25:9-15 fg=Reset bg=Reset mod=BOLD
  RUN DETAIL    hello    /    24 Nov 21:50                                         Esc Back to hello
  ──────────────────────────────────────────────────────────────────────────────────────────────────
 
- × FAILED    Git rejected the push (environment)
+ × FAILED    Postcheck failed
    The remote branch changed while this run was working.
 
    Local changes kept   2 files changed, 14 insertions
@@ -336,15 +336,15 @@ style 25:9-15 fg=Reset bg=Reset mod=BOLD
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  WHAT HAPPENED
-   ✓  started from schedule
-   ✓  delivery to ops on telegram sent: message 4411
-   ✓  kept its tree at /trees/hello-aa11bb22 on bots/hello-aa11bb22, for inspection: 2 files chang…
-   ×  ended Git rejected the push (environment): The remote branch changed while this run was work…
+   ✓  Started on schedule
+   ✓  Sent message 4411 to ops
+   ×  Postcheck failed
+   ✓  Kept the working tree for inspection
 
  WHERE TO LOOK
    Tree     /trees/hello-aa11bb22
    Branch   bots/hello-aa11bb22
-   Reason   Git rejected the push (environment)
+   Reason   postcheck-failed (environment)
 
  RUN RECORD
    ID         20261124T205000Z-aa11bb22
@@ -366,8 +366,8 @@ style 9:1-98 fg=DarkGray bg=Reset mod=DIM
 style 10:1-13 fg=Reset bg=Reset mod=BOLD
 style 11:3-5 fg=Green bg=Reset mod=NONE
 style 12:3-5 fg=Green bg=Reset mod=NONE
-style 13:3-5 fg=Green bg=Reset mod=NONE
-style 14:3-98 fg=Red bg=Reset mod=NONE
+style 13:3-21 fg=Red bg=Reset mod=NONE
+style 14:3-5 fg=Green bg=Reset mod=NONE
 style 16:1-13 fg=Reset bg=Reset mod=BOLD
 style 17:1-11 fg=DarkGray bg=Reset mod=NONE
 style 17:12-32 fg=Green bg=Reset mod=NONE
