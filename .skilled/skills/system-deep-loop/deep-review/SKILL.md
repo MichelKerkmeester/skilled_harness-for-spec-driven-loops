@@ -226,7 +226,7 @@ Each pass also compares `maxDurationMinutes` with the config `createdAt`. When t
 
 ### ✅ ALWAYS
 
-1. Read the reducer's summary in strategy and dashboard plus the last 50 rows of the JSONL (`tail -n 50`) before review action, never the whole log; open questions stay verbatim and the SOURCES ALREADY READ list stays current.
+1. Read the reducer's summary in strategy and dashboard plus the last 50 rows of the JSONL (`tail -n 50`) before review action, never the whole log; open questions stay verbatim, and the strategy's machine-owned FILES UNDER REVIEW table is consulted before a file is reread, never edited.
 2. Review one dimension per iteration and write findings to `iteration-NNN.md`.
 3. Append JSONL with severity counts, finding detail, and `newInfoRatio`.
 4. Cite every finding with `[SOURCE: file:line]`. Reject inference-only findings.

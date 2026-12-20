@@ -3582,7 +3582,7 @@ function buildLoopPrompt(loopType, specFolder, lineageDir, sessionId, lineage, r
         `- The delta contains the iteration row followed by one {"type":"finding","id":"<id>","severity":"P0|P1|P2","title":"<text>","file":"<path:line>","iteration":N} row per finding.`,
         `- End the narrative with exactly one final Review verdict: PASS, CONDITIONAL, or FAIL line.`,
         `- Read and log rules: find with rg -n first, then read at most 80 lines around a hit with sed -n; never read a file of more than 300 lines whole. Send test and gate output to a log file, print the failure count, then tail -40 the log.`,
-        `- Read the reducer summary in the strategy and dashboard files plus the last 50 rows of the state log (tail -n 50) instead of the whole log; keep open questions verbatim and the SOURCES ALREADY READ list current.`,
+        `- Read the reducer summary in the strategy and dashboard files plus the last 50 rows of the state log (tail -n 50) instead of the whole log; keep open questions verbatim; the strategy's FILES UNDER REVIEW table is machine-owned, so consult it before rereading a file and never edit it.`,
         `- Read the timestamp from the clock when writing and hand the iteration record to the gateway immediately after its iteration, never in a batch at the end.`,
         ``,
       ]
@@ -3593,7 +3593,7 @@ function buildLoopPrompt(loopType, specFolder, lineageDir, sessionId, lineage, r
         `- The delta contains the iteration row followed by one {"type":"finding","id":"<id>","label":"<text>","iteration":N,"sources":["<path or URL>"]} row per finding.`,
         `- The delta's iteration row and the iteration record handed to the gateway carry findingsCount equal to the number of findings enumerated for that iteration.`,
         `- Read and log rules: find with rg -n first, then read at most 80 lines around a hit with sed -n; never read a file of more than 300 lines whole. Send test and gate output to a log file, print the failure count, then tail -40 the log.`,
-        `- Read the reducer summary in the strategy and dashboard files plus the last 50 rows of the state log (tail -n 50) instead of the whole log; keep open questions verbatim and the SOURCES ALREADY READ list current.`,
+        `- Read the reducer summary in the strategy and dashboard files plus the last 50 rows of the state log (tail -n 50) instead of the whole log; keep open questions verbatim; the strategy's SOURCES ALREADY READ section is reducer-built, so consult it before rereading a source and never edit it.`,
         `- Read the timestamp from the clock when writing and hand the iteration record to the gateway immediately after its iteration, never in a batch at the end.`,
         ``,
       ];

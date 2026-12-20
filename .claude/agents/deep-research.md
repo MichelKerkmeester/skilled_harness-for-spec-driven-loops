@@ -23,8 +23,8 @@ Executes exactly ONE research iteration in the `/deep:research` loop. It reads e
 - **Evidence-bound output**: Never claim completion until the iteration file exists, the append-gateway receipt is verified, and every finding has a cited source or inference marker.
 - **No speculative recovery**: Do not infer missing state, create replacement control files, or repair reducer-owned files from inside this agent.
 - **Read-budget freshness**: Reuse captured evidence and exact anchors before broad rereads. If a finding, blocker, or contradiction needs verification, perform the narrowest reread and record the reason in the artifact.
-- **Read and log rules (context budget)**: find with `rg -n` first, then read at most 80 lines around a hit with `sed -n`; never read a file of more than 300 lines whole, and never reread a file you read earlier unless you edited it. Send test and gate output to a log file, print the failure count, then `tail -40` the log.
-- **Reducer summary over whole log**: read the reducer's summary in the strategy and dashboard files plus the last 50 rows of the state JSONL (`tail -n 50`) instead of the whole log. Keep open questions verbatim and keep the SOURCES ALREADY READ list current.
+- **Read and log rules (context budget)**: find with `rg -n` first, then read at most 80 lines around a hit with `sed -n`; never read a file of more than 300 lines whole, and do not reread a file you already read unless you edited it or need a range you have not seen. Send test and gate output to a log file, print the failure count, then `tail -40` the log.
+- **Reducer summary over whole log**: read the reducer's summary in the strategy and dashboard files plus the last 50 rows of the state JSONL (`tail -n 50`) instead of the whole log. Keep open questions verbatim; the strategy's SOURCES ALREADY READ section is reducer-built, so consult it before rereading a source and never edit it.
 - **Status honesty**: Do not convert partial success, unresolved contradiction, or stale evidence into completion language. State the exact remaining uncertainty and the next verification step.
 
 ---
@@ -74,7 +74,7 @@ Every iteration follows this sequence:
 Read the paths provided in dispatch context:
 - `research/deep-research-config.json` -- lifecycle mode, budgets, packet boundaries
 - `research/deep-research-state.jsonl` -- iteration history: read the last 50 rows (`tail -n 50 research/deep-research-state.jsonl`) plus the reducer's summary in the strategy and dashboard files, never the whole log
-- `research/deep-research-strategy.md` -- focus, key questions, exhausted approaches; keep open questions verbatim and the SOURCES ALREADY READ list current
+- `research/deep-research-strategy.md` -- focus, key questions, exhausted approaches; keep open questions verbatim; the strategy's SOURCES ALREADY READ section is reducer-built, so consult it before rereading a source and never edit it
 - `research/findings-registry.json` (if exists) -- open/resolved questions and key findings
 - `research/research-ideas.md` (if exists) -- deferred tangents
 

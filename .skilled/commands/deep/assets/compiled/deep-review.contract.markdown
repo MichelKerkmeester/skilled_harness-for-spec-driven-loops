@@ -7,12 +7,12 @@
   "sourceDigests": [
     {
       "path": ".skilled/commands/deep/review.md",
-      "sha256": "64562516853fcd7530dc3b25d0b11d3b24017f86cb6da32e15667db283ae97ae",
+      "sha256": "32cb446d2d72f6d0aacd7ff328429020b3249e4cac4c192643baec51d7ca3d8d",
       "section": "full"
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review-presentation.txt",
-      "sha256": "1df02e1e4d4e95b8b800396f2b9d25205756ee34f41a20cc7e144a69903b26e7",
+      "sha256": "7166683ce11349b48fb07ab66e976dc91215cafdcef12e4b503a55eae5a81d77",
       "section": "full"
     },
     {
@@ -22,22 +22,22 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review.yaml",
-      "sha256": "7afb01d8ceb9400e62dfcabc2f9f710df38c07d65d6fbeece05dec6af5416168",
+      "sha256": "4b84822a32a8456b8b69fb58212e4cda346b7ae2678d5e0cd535c30ff52f94e2",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/mode-registry.json",
-      "sha256": "e385fc3ea2ab3b54e49e14a632bc2e4c8d32ef5913f89c06794dfc5205712f2c",
+      "sha256": "a22f9d9f830a57a3bd5ab870799b86915cc44e327f1cea2351e852fab207bb67",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/SKILL.md",
-      "sha256": "70fd522b7cd3299c1de122325b82310cd06fdb96a023cefce123abb4ebc299e3",
+      "sha256": "30b3e0ac7a87a439b82eeec88e08f74cab8310b8fe93da62fe7276c0c422643f",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/SKILL.md",
-      "sha256": "aa7393d583f9ab0b56d8bea7515fb6fb57af8bc0d844bf66390a224b739e8216",
+      "sha256": "0429013de5fab362eda4bde2e6069e67ead264cc1150147603ef417def4887bd",
       "section": "full"
     },
     {
@@ -62,17 +62,17 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/assets/deep-review-config.json",
-      "sha256": "d695d0e7d997c16305df07b775b1f687378d4451947d73f9603d57cf7794f4c0",
+      "sha256": "5d163c6d274d7e7dcbe55d50b7816ef344edcd8d08bb4aaa1e5a44f1f5f3e1a6",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/assets/prompt-pack-iteration.md.tmpl",
-      "sha256": "934f2c1788ee63e6f59a1ec16ae71b52198a35b309c3a475b0865257df11a4ba",
+      "sha256": "47df25a4e9845472c078a4c72b43cff53f2585a5f09dfbca482d57ee6e376b3b",
       "section": "full"
     },
     {
       "path": ".skilled/agents/deep-review.md",
-      "sha256": "d0f66e94858620e174123ed6a78dd451dca876bdbe4a5d49fc7be81bf42ee823",
+      "sha256": "06a7ff97f586c5e181e99080d1acbb261470a154a44ad39df00cc5a483d91ed9",
       "section": "full"
     },
     {
@@ -81,7 +81,7 @@
       "section": "full"
     }
   ],
-  "compiledBodyDigest": "41d380c571a41b3290b618741cc967813f8ca4041a6b233c81044f6bac759bf5"
+  "compiledBodyDigest": "14fab0ab0fa1c0b37865482f92cab7a87491cae6181c489cee5e68002ae95141"
 }
 GENERATED_COMMAND_CONTRACT_HEADER_END -->
 # Compiled Command Contract: /deep:review
@@ -242,6 +242,7 @@ Rules:
 | `executor_reasoning` | N | flag `--reasoning-effort`, marker `executor_reasoning`, or executor default | none | N |
 | `executor_service_tier` | N | flag `--service-tier`, marker `executor_service_tier`, or executor default | none | N |
 | `executor_timeout` | N | flag `--executor-timeout`, marker `executor_timeout`, or default | `900` | N |
+| `executor_context_budget` | N | flag `--context-budget=<json>` or `--context-budget=off`, marker `executor_context_budget`, or the config template | `{"compactAtTokens":160000,"toolOutputBytes":16000,"skipProjectContext":null}` | N |
 | `resource_map_emit` | N | flag `--no-resource-map`, marker `resource_map_emit`, or default | `true` | N |
 | `frontier_scope` | N | internal marker `frontier_scope`, written by `fanout-run.cjs` for an expansive fan-out lineage | none | N |
 | `config.fanout_lineage_artifact_dir` | N | internal flag `--fanout-lineage-artifact-dir=PATH` or marker `config.fanout_lineage_artifact_dir` | none | N |
@@ -310,6 +311,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh` | `max` | `ultra`)
    |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
    |-- --executor-timeout=<seconds> -> config.executor.timeoutSeconds (positive integer, default `900`)
+   |-- --context-budget=<json>|off -> config.executor.contextBudget for a single executor, and the root contextBudget of config.fanout for a fan-out, which every lineage without its own budget takes (a JSON object with any of compactAtTokens, toolOutputBytes, skipProjectContext; `off` writes null, which runs every executor with its own defaults; absent keeps the config template default `{"compactAtTokens":160000,"toolOutputBytes":16000,"skipProjectContext":null}`)
    |-- --no-resource-map -> config.resource_map.emit = false
    |-- --fanout-lineage-artifact-dir=PATH -> config.fanout_lineage_artifact_dir = PATH (internal single-lineage command invocation only)
    |-- --executor=<type> [--model=X] [--config-dir=PATH] [--reasoning-effort=Y] [--service-tier=Z] [--sandbox-mode=MODE] [--executor-timeout=N] [--iters=N] [--label=X] [--count=N]
@@ -319,7 +321,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    |
    |   Fan-out default policy:
    |   - 0 or 1 --executor (no --executors, no count>1): write config.executor (single, unchanged)
-   |   - --executors matrix that expands to exactly one lineage (one entry, count 1 or absent): write config.executor from that entry (kind, model, configDir, reasoningEffort, serviceTier, sandboxMode, timeoutSeconds); its iterations value binds to config.maxIterations with max_iterations_source = matrix, and leave config.fanout unset
+   |   - --executors matrix that expands to exactly one lineage (one entry, count 1 or absent): write config.executor from that entry (kind, model, configDir, reasoningEffort, serviceTier, sandboxMode, timeoutSeconds, contextBudget); its iterations value binds to config.maxIterations with max_iterations_source = matrix, and leave config.fanout unset
    |   - 2+ --executor flags, an --executors matrix that expands to two or more lineages, or any count>1: write config.fanout
    |   - Review fan-out verdict: strongest-restriction (any lineage active P0 → merged FAIL)
    |
@@ -336,6 +338,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    - `--reasoning-effort` -> `config.executor.reasoningEffort`
    - `--service-tier` -> `config.executor.serviceTier`
    - `--executor-timeout` -> `config.executor.timeoutSeconds`
+   - `--context-budget` -> `config.executor.contextBudget`, and for a fan-out also `config.fanout.contextBudget`
    - `--convergence-mode` -> `antiConvergence.convergenceMode`
    - `--depth-mode` -> `antiConvergence.depthMode`
 

@@ -7,12 +7,12 @@
   "sourceDigests": [
     {
       "path": ".skilled/commands/deep/research.md",
-      "sha256": "528f279b222082ffc4d00081f0a3243ff5b759f3824288700208db6e3647f86f",
+      "sha256": "e20dfa707b1bd63a6ea6d8ca34a9f27be0960394a1d137518cc2b3ae62377327",
       "section": "full"
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research-presentation.txt",
-      "sha256": "163a2d0b1c460d3cba3449a165c9a59c7e5c0d6c51e90ad2921cd64dc93dba09",
+      "sha256": "1107d3d2625e7a89e0781ce6bfbce0eb964afb142b502109b6b94122f7530bbd",
       "section": "full"
     },
     {
@@ -22,22 +22,22 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research.yaml",
-      "sha256": "540d1c6511894d01f6f4fde7818d34704f5d3c41c931714418383f7dc5066918",
+      "sha256": "7a378b329b548edbd50dd983fcc53b81251b006b3eb19a6818ea4259a065b319",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/mode-registry.json",
-      "sha256": "e385fc3ea2ab3b54e49e14a632bc2e4c8d32ef5913f89c06794dfc5205712f2c",
+      "sha256": "a22f9d9f830a57a3bd5ab870799b86915cc44e327f1cea2351e852fab207bb67",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/SKILL.md",
-      "sha256": "70fd522b7cd3299c1de122325b82310cd06fdb96a023cefce123abb4ebc299e3",
+      "sha256": "30b3e0ac7a87a439b82eeec88e08f74cab8310b8fe93da62fe7276c0c422643f",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/SKILL.md",
-      "sha256": "007717478d1a588bfc806dbaa3cb50c6e9f73c4454aeb594ba01631453b55f8d",
+      "sha256": "9b307773ed999517deb948e3e23144eed4860d595e0654f5e0bc2cdc84144e06",
       "section": "full"
     },
     {
@@ -62,7 +62,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json",
-      "sha256": "7e3c35e6ec45d5f051750f1ff1cfb5773085443526807fd581da049745c2b639",
+      "sha256": "3c56f2bfe5bd94a1f095d3cb1f899e6a9d267167d49fd364f7fa0deb5422c869",
       "section": "full"
     },
     {
@@ -72,12 +72,12 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl",
-      "sha256": "7f488aefb16255d6e765fcbf0b021c013ad557f3018e56d575275089e5de5a00",
+      "sha256": "eb7ae0d19cc1053e65013a5ae2ac36cee8dd9cabb8080d8e45381295be33ec6a",
       "section": "full"
     },
     {
       "path": ".skilled/agents/deep-research.md",
-      "sha256": "1531867a1f529ca22da8cf89dd524254187f9aee412d00ad199cacfdc69ae4aa",
+      "sha256": "ca72f6af19a2af22616aa64d96cb0aeb692af1b1a85b69d100fa39f66a92c0b5",
       "section": "full"
     },
     {
@@ -86,7 +86,7 @@
       "section": "full"
     }
   ],
-  "compiledBodyDigest": "5d4b46576f73b037883e9d3bf5509e7e4b60a0a02bed0a4e23238c963609e5f2"
+  "compiledBodyDigest": "9b059991bae7edca641ffe90974273d972d772674d3237124e0f920d3abd94d8"
 }
 GENERATED_COMMAND_CONTRACT_HEADER_END -->
 # Compiled Command Contract: /deep:research
@@ -232,6 +232,7 @@ Rules: see `auto-mode-contract.md` §2 (unspecified fields fall back to default,
 | `executor_reasoning`    | N        | flag `--reasoning-effort`, marker `executor_reasoning`, or executor default                                                                                                                            | none                               | N                                                       |
 | `executor_service_tier` | N        | flag `--service-tier`, marker `executor_service_tier`, or executor default                                                                                                                             | none                               | N                                                       |
 | `executor_timeout`      | N        | flag `--executor-timeout`, marker `executor_timeout`, or default                                                                                                                                       | `900`                              | N                                                       |
+| `executor_context_budget`| N        | flag `--context-budget=<json>` or `--context-budget=off`, marker `executor_context_budget`, or the config template                                                                                     | `{"compactAtTokens":160000,"toolOutputBytes":16000,"skipProjectContext":null}`| N                                                       |
 | `resource_map_emit`     | N        | flag `--no-resource-map`, marker `resource_map_emit`, or default                                                                                                                                       | `true`                             | N                                                       |
 | `frontier_scope` | N | internal marker `frontier_scope`, written by `fanout-run.cjs` for an expansive fan-out lineage | none | N |
 | `fanout_executors`      | N        | repeatable `--executor=<type>` flags or `--executors=<json>`; each group accepts `--model`, `--config-dir`, `--reasoning-effort`, `--service-tier`, `--executor-timeout`, `--iters`, `--label`, `--count`; one expanded lineage selects `config.executor`, two or more select `config.fanout` | none (single-executor when absent) | N                                                       |
@@ -287,6 +288,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh` | `max` | `ultra`)
    |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
    |-- --executor-timeout=<seconds> -> config.executor.timeoutSeconds (positive integer, default `900`)
+   |-- --context-budget=<json>|off -> config.executor.contextBudget for a single executor, and the root contextBudget of config.fanout for a fan-out, which every lineage without its own budget takes (a JSON object with any of compactAtTokens, toolOutputBytes, skipProjectContext; `off` writes null, which runs every executor with its own defaults; absent keeps the config template default `{"compactAtTokens":160000,"toolOutputBytes":16000,"skipProjectContext":null}`)
    |-- --no-resource-map -> config.resource_map.emit = false
    |-- --executor=<type> [--model=X] [--config-dir=PATH] [--reasoning-effort=Y] [--service-tier=Z] [--sandbox-mode=MODE] [--executor-timeout=N] [--iters=N] [--label=X] [--count=N]
    |     (repeatable; one occurrence binds config.executor, two or more add one entry each to config.fanout.executors; route by lineage count below)
@@ -295,7 +297,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    |
    |   Fan-out default policy:
    |   - 0 or 1 --executor (no --executors, no count>1): write config.executor (single, unchanged)
-   |   - --executors matrix that expands to exactly one lineage (one entry, count 1 or absent): write config.executor from that entry (kind, model, configDir, reasoningEffort, serviceTier, sandboxMode, timeoutSeconds); its iterations value binds to config.maxIterations with max_iterations_source = matrix, and leave config.fanout unset
+   |   - --executors matrix that expands to exactly one lineage (one entry, count 1 or absent): write config.executor from that entry (kind, model, configDir, reasoningEffort, serviceTier, sandboxMode, timeoutSeconds, contextBudget); its iterations value binds to config.maxIterations with max_iterations_source = matrix, and leave config.fanout unset
    |   - 2+ --executor flags, an --executors matrix that expands to two or more lineages, or any count>1: write config.fanout
    |
    +-- Defaults: none for maxIterations, which Q3 asks when no flag, marker, matrix value, --extend or explicit --lineage-mode=resume sets it; convergenceThreshold=0.05, minIterations=3, antiConvergence.convergenceMode=`default`, antiConvergence.depthMode=`default`, antiConvergence.divergent=`{}`, lineage_mode=`auto`, config.executor.kind=`native`, config.executor.timeoutSeconds=900, config.resource_map.emit=`true`
@@ -311,6 +313,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    - `--reasoning-effort` -> `config.executor.reasoningEffort`
    - `--service-tier` -> `config.executor.serviceTier`
    - `--executor-timeout` -> `config.executor.timeoutSeconds`
+   - `--context-budget` -> `config.executor.contextBudget`, and for a fan-out also `config.fanout.contextBudget`
    - `--convergence-mode` -> `antiConvergence.convergenceMode`
    - `--depth-mode` -> `antiConvergence.depthMode`
 

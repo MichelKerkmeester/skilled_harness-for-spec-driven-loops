@@ -6,7 +6,7 @@ trigger_phrases:
   - "research.md allowed write"
   - "Recommended Next Focus heading"
   - "research prompt pack"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Research prompt pack contract
@@ -33,7 +33,7 @@ One CONSTRAINTS line tells the leaf to check `SOURCES ALREADY READ` and `CONFIRM
 
 ### Read And Log Rules And Reducer Summary
 
-Two more CONSTRAINTS lines bound what an iteration reads. The read and log rules tell the leaf to find with `rg -n` first, read at most 80 lines around a hit with `sed -n`, never read a file of more than 300 lines whole, never reread a file it read earlier unless it edited it, send test and gate output to a log file, print the failure count, then `tail -40` the log. The reducer summary rule tells the leaf to read the reducer's summary in the strategy and dashboard files plus the last 50 rows of the state log (`tail -n 50`) instead of the whole log, keeping open questions verbatim and the SOURCES ALREADY READ list current. The review pack carries the same two lines, and the fan-out CLI output contract in `runtime/scripts/fanout-run.cjs` repeats them for detached executors, so native agents and CLI leaves read under the same budget.
+Two more CONSTRAINTS lines bound what an iteration reads. The read and log rules tell the leaf to find with `rg -n` first, read at most 80 lines around a hit with `sed -n`, never read a file of more than 300 lines whole, not reread a file it already read unless it edited it or needs a range it has not seen, send test and gate output to a log file, print the failure count, then `tail -40` the log. The reducer summary rule tells the leaf to read the reducer's summary in the strategy and dashboard files plus the last 50 rows of the state log (`tail -n 50`) instead of the whole log, keeping open questions verbatim and consulting, never editing, the strategy's reducer-built SOURCES ALREADY READ section. The review pack carries the same two lines with the machine-owned FILES UNDER REVIEW table in that place, since review has no sources list, and the fan-out CLI output contract in `runtime/scripts/fanout-run.cjs` repeats them for detached executors, so native agents and CLI leaves read under the same budget.
 
 ### Rendering
 

@@ -195,7 +195,7 @@ Convergence uses newInfoRatio/stuck/question signals; JSONL state remains append
 
 ### ✅ ALWAYS
 
-1. **Read state first** -- Agent must read the reducer's summary in strategy.md and the dashboard plus the last 50 rows of the JSONL (`tail -n 50`) before any research action, never the whole state log; open questions stay verbatim and the SOURCES ALREADY READ list stays current
+1. **Read state first** -- Agent must read the reducer's summary in strategy.md and the dashboard plus the last 50 rows of the JSONL (`tail -n 50`) before any research action, never the whole state log; open questions stay verbatim, and the strategy's reducer-built SOURCES ALREADY READ section is consulted before a source is reread, never edited
    - Init validates the research charter (Non-Goals + Stop Conditions); see `loop-protocol.md` Step 7a for the full check and confirm-mode review flow.
 2. **One focus per iteration** -- Pick ONE research sub-topic from strategy.md "Next Focus"
 3. **Externalize findings** -- Write to iteration-NNN.md, not held in agent context
