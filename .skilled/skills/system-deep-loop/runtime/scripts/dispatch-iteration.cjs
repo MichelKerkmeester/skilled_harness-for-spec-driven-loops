@@ -141,6 +141,7 @@ const FLAG_NAMES = [
   'max-dispatch-attempts',
   'max-retries-per-focus',
   'env-grant',
+  'context-budget',
 ];
 
 const REQUIRED_FLAGS = [
@@ -304,6 +305,37 @@ function sandboxWideningFlag(value, flag) {
   return value;
 }
 
+// A budget rides the flag as one JSON object, because the orchestrator renders a config
+// object into a command line as text and the three controls travel together. An absent,
+// empty or literal `null` value means the config carries no budget, the same reading the
+// other nullable flags take. Any other malformed value is a usage error rather than a
+// silently dropped budget: a control that fails to parse must never read as unset.
+/** Reads `--context-budget`, returning the parsed budget object or null when no budget is bound. */
+function contextBudgetFlag(value, flag) {
+  if (value === undefined || value === '' || value === 'null') return null;
+  let parsed;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    throw new UsageError(`flag '--${flag}' must be a JSON object, got '${value}'`);
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new UsageError(`flag '--${flag}' must be a JSON object, got '${value}'`);
+  }
+  for (const control of ['compactAtTokens', 'toolOutputBytes']) {
+    const controlValue = parsed[control];
+    if (controlValue === undefined || controlValue === null) continue;
+    if (!Number.isInteger(controlValue) || controlValue < 1) {
+      throw new UsageError(`flag '--${flag}' control '${control}' must be a positive integer, got '${controlValue}'`);
+    }
+  }
+  if (parsed.skipProjectContext !== undefined && parsed.skipProjectContext !== null
+    && typeof parsed.skipProjectContext !== 'boolean') {
+    throw new UsageError(`flag '--${flag}' control 'skipProjectContext' must be a boolean, got '${parsed.skipProjectContext}'`);
+  }
+  return parsed;
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 4. SHARED HELPERS
 // ───────────────────────────────────────────────────────────────────
@@ -394,6 +426,7 @@ function buildContext(values) {
     ),
     envGrant: envGrantFlag(values.envGrant, 'env-grant'),
     sandboxWidening: sandboxWideningFlag(values.sandboxWidening, 'sandbox-widening'),
+    contextBudget: contextBudgetFlag(values.contextBudget, 'context-budget'),
     // Both ceilings are the research loop's, so only a research dispatch names the focus it
     // works on. A review dispatch through this script keeps its own redispatch rule and
     // ignores the flag, so its receipts never carry a focus digest.
@@ -427,7 +460,9 @@ function readPrompt(context) {
 // carry. The iteration writes its own iteration file, delta and state record, so an unset
 // sandbox mode resolves to workspace-write. An explicit read-only reaches the builder
 // unchanged, which maps it to each CLI's read-only surface or refuses it, so the
-// iteration fails instead of silently gaining write access.
+// iteration fails instead of silently gaining write access. The context budget rides the
+// same lineage, so the shared builder translates it into the kind's own controls and a
+// null budget leaves the built command exactly as it was before the budget existed.
 function singleIterationLineage(
   context,
   { reasoningEffort = context.reasoningEffort, serviceTier = null, configDir = null } = {},
@@ -436,7 +471,7 @@ function singleIterationLineage(
   const model = nullable(context.model);
   const sandboxMode = resolveSandboxMode(context.sandboxMode);
   return {
-    lineage: { kind, model, sandboxMode, reasoningEffort, serviceTier },
+    lineage: { kind, model, sandboxMode, reasoningEffort, serviceTier, contextBudget: context.contextBudget ?? null },
     executor: {
       kind,
       model,
@@ -638,7 +673,12 @@ function buildClaudeDispatch(context) {
   if (configDir) {
     parentEnv.CLAUDE_CONFIG_DIR = configDir;
   }
-  const { command, args, effectiveConfig } = buildLineageCommand(
+  // The builder returns the budget's env entries beside the command. They ride in
+  // dispatchEnv rather than guardContext.env because the dispatch env filter runs on the
+  // guard context and a budget control such as the bash output cap matches no allowlist
+  // prefix, while dispatchEnv is applied after that filter, the same channel the opencode
+  // and vibe paths use. With no budget the builder returns no env and nothing changes.
+  const { command, args, env, effectiveConfig } = buildLineageCommand(
     lineage,
     readPrompt(context),
     sandboxMode,
@@ -655,6 +695,7 @@ function buildClaudeDispatch(context) {
     executor: executorAsBuilt(executor, effectiveConfig),
     iteration: context.iteration,
     guardContext: { env: parentEnv },
+    dispatchEnv: env,
     receiptDir: context.receiptDir,
     dispatchId: context.dispatchId,
     sessionId: context.sessionId,
@@ -1303,4 +1344,5 @@ module.exports = {
   main,
   parseArgs,
   readPrompt,
+  singleIterationLineage,
 };

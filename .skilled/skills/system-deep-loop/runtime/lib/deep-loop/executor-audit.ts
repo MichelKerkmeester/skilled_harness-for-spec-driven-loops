@@ -1621,7 +1621,15 @@ export function classifyExecutorUnavailable(stdout: string, stderr: string): str
 // and the caller namespace below are the only places that say which keys a caller may name. A kind with no
 // entry allows none: a caller that needs one widens this list for that kind first.
 const DISPATCH_ENV_KEYS: Readonly<Partial<Record<ExecutorKind, readonly string[]>>> = {
-  'cli-opencode': ['OPENCODE_CONFIG_CONTENT'],
+  // The context budget reaches the env-surface kinds through this post-filter channel:
+  // a control such as the bash output cap matches no allowlist prefix, and the budget
+  // must override any inherited value the filter would admit.
+  'cli-opencode': ['OPENCODE_CONFIG_CONTENT', 'OPENCODE_DISABLE_PROJECT_CONFIG'],
+  'cli-claude-code': [
+    'CLAUDE_CODE_AUTO_COMPACT_WINDOW',
+    'BASH_MAX_OUTPUT_LENGTH',
+    'CLAUDE_CODE_DISABLE_CLAUDE_MDS',
+  ],
   // The Vibe builder names a lineage-local home, which the per-kind filter drops when
   // inherited, and turns off the session-start rebuild for a read-only lineage. A single
   // iteration also names its packet and the child markers. The token-store switches stay

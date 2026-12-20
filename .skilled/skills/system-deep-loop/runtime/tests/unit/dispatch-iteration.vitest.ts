@@ -42,6 +42,7 @@ const dispatcher = requireCjs(SCRIPT) as {
     executor: { model: string | null; sandboxMode: string | null };
   };
   buildContext: (values: Record<string, string>) => Record<string, unknown>;
+  singleIterationLineage: (context: Record<string, unknown>) => { lineage: Record<string, unknown> };
 };
 const {
   CLAUDE_DEFAULT_MODEL,
@@ -1745,5 +1746,433 @@ describe.skipIf(detectFromAncestry('cli-pi'))('dispatch-iteration narrative reda
     const state = readFileSync(join(root, 'state.jsonl'), 'utf8');
     expect(state).toContain('containment_violation');
     expect(state).toContain('leaked.txt');
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Dispatch Iteration Context Budget
+// ───────────────────────────────────────────────────────────────────
+//
+// The workflow renders the executor config's context budget into one JSON
+// flag, and the script threads it into the shared command builder, so every
+// CLI kind's single-iteration command carries the budget on the surface its
+// kind exposes. These cases pin the flag contract, the argv, env and config
+// file each kind's dispatch emits with a budget set, and a null budget
+// leaving the argv byte-identical to a dispatch that never carried the flag.
+
+describe('dispatch-iteration context budget flag', () => {
+  function baseValues(overrides: Record<string, string> = {}): Record<string, string> {
+    return {
+      executor: 'cli-codex',
+      loopType: 'research',
+      repoRoot: REPO_ROOT,
+      promptFile: join(REPO_ROOT, 'prompt.md'),
+      stateLog: join(REPO_ROOT, 'state.jsonl'),
+      packetDir: join(REPO_ROOT, 'packet'),
+      artifactDir: join(REPO_ROOT, 'artifact'),
+      iteration: '1',
+      generation: '1',
+      sessionId: 's',
+      model: 'null',
+      reasoningEffort: 'null',
+      serviceTier: 'null',
+      sandboxMode: 'null',
+      timeoutSeconds: '60',
+      ...overrides,
+    };
+  }
+
+  it('reads no budget when the flag is absent, empty or the literal null', () => {
+    const cases: Record<string, string>[] = [{}, { contextBudget: '' }, { contextBudget: 'null' }];
+    for (const overrides of cases) {
+      const context = dispatcher.buildContext(baseValues(overrides));
+      expect(context.contextBudget).toBeNull();
+    }
+  });
+
+  it('parses a JSON budget object into the dispatch context', () => {
+    const context = dispatcher.buildContext(baseValues({
+      contextBudget: '{"compactAtTokens":100000,"toolOutputBytes":8000,"skipProjectContext":true}',
+    }));
+    expect(context.contextBudget).toEqual({
+      compactAtTokens: 100000,
+      toolOutputBytes: 8000,
+      skipProjectContext: true,
+    });
+  });
+
+  it('refuses a malformed or non-object value instead of reading it as no budget', () => {
+    for (const value of ['{not json', '[1,2]', '"text"', '42', 'true']) {
+      expect(() => dispatcher.buildContext(baseValues({ contextBudget: value })), value)
+        .toThrow(/--context-budget/);
+    }
+  });
+
+  it('refuses a control whose type is wrong rather than silently dropping it', () => {
+    for (const value of [
+      '{"compactAtTokens":"abc"}',
+      '{"compactAtTokens":0}',
+      '{"toolOutputBytes":-1}',
+      '{"skipProjectContext":"yes"}',
+    ]) {
+      expect(() => dispatcher.buildContext(baseValues({ contextBudget: value })), value)
+        .toThrow(/--context-budget/);
+    }
+  });
+
+  it('exits 64 on a malformed budget before any child starts', () => {
+    const result = runScript([
+      '--executor', 'cli-codex',
+      '--loop-type', 'research',
+      '--repo-root', REPO_ROOT,
+      '--prompt-file', join(REPO_ROOT, 'prompt.md'),
+      '--state-log', join(REPO_ROOT, 'state.jsonl'),
+      '--packet-dir', join(REPO_ROOT, 'packet'),
+      '--artifact-dir', join(REPO_ROOT, 'artifact'),
+      '--iteration', '1',
+      '--generation', '1',
+      '--session-id', 's',
+      '--model', 'null',
+      '--reasoning-effort', 'null',
+      '--service-tier', 'null',
+      '--sandbox-mode', 'null',
+      '--timeout-seconds', '60',
+      '--context-budget', '{bad',
+    ]);
+    expect(result.status).toBe(64);
+    expect(result.stderr).toContain("flag '--context-budget' must be a JSON object");
+  });
+
+  it.each(CONFIGURED_EXECUTOR_KINDS.filter((kind) => kind !== 'native'))(
+    '%s: the lineage the shared builder receives carries the budget',
+    (kind) => {
+      const budget = { compactAtTokens: 100000, toolOutputBytes: 8000, skipProjectContext: true };
+      const withBudget = dispatcher.buildContext(baseValues({
+        executor: kind,
+        contextBudget: JSON.stringify(budget),
+      }));
+      expect(dispatcher.singleIterationLineage(withBudget).lineage.contextBudget).toEqual(budget);
+      const withoutBudget = dispatcher.buildContext(baseValues({ executor: kind }));
+      expect(dispatcher.singleIterationLineage(withoutBudget).lineage.contextBudget).toBeNull();
+    },
+  );
+});
+
+describe('dispatch-iteration context budget golden argv', () => {
+  const tempDirs: string[] = [];
+
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0)) {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  const BUDGET = { compactAtTokens: 100000, toolOutputBytes: 8000, skipProjectContext: true };
+  const BUDGET_JSON = JSON.stringify(BUDGET);
+
+  type BudgetRun = {
+    status: number | null;
+    stderr: string;
+    argv: string[] | null;
+    env: Record<string, string | null> | null;
+    root: string;
+    repo: string;
+    packet: string;
+  };
+
+  // The shim answers the version probe and the OpenCode agent probe, then records the
+  // argv and the named env keys of the real dispatch and exits without producing an
+  // iteration, so the test reads what the child actually received.
+  function createBudgetFixture(command: string, version: string, envKeys: string[]) {
+    const root = mkdtempSync(join(tmpdir(), 'dispatch-budget-'));
+    tempDirs.push(root);
+    const repo = join(root, 'repo');
+    const binDir = join(root, 'bin');
+    const packet = join(repo, 'packet');
+    mkdirSync(binDir);
+    mkdirSync(join(repo, '.skilled', 'agents'), { recursive: true });
+    mkdirSync(packet);
+    writeFileSync(join(repo, '.skilled', 'agents', 'deep-research.md'), 'persona\n', 'utf8');
+    writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
+    writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
+    spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
+    const recordPath = join(root, 'record.json');
+    const shimPath = join(binDir, command);
+    writeFileSync(
+      shimPath,
+      '#!/usr/bin/env node\n'
+        + "const fs = require('node:fs');\n"
+        + 'const argv = process.argv.slice(2);\n'
+        + "if (argv[0] === '--version') {\n"
+        + `  process.stdout.write(${JSON.stringify(version)} + '\\n');\n`
+        + '  process.exit(0);\n'
+        + '}\n'
+        + "if (argv[0] === 'debug' && argv[1] === 'agents') {\n"
+        + "  const inline = JSON.parse(process.env.OPENCODE_CONFIG_CONTENT || '{}');\n"
+        + '  const rules = (map) => Object.entries(map || {}).map(([action, effect]) => ({ action, resource: \'*\', effect }));\n'
+        + '  const build = (inline.agent && inline.agent.build) || {};\n'
+        + '  process.stdout.write(JSON.stringify([{ id: \'build\', permissions: [{ action: \'*\', resource: \'*\', effect: \'allow\' }, ...rules(inline.permission), ...rules(build.permission)] }]));\n'
+        + '  process.exit(0);\n'
+        + '}\n'
+        + 'const env = {};\n'
+        + `for (const key of ${JSON.stringify(envKeys)}) env[key] = process.env[key] ?? null;\n`
+        + `fs.writeFileSync(${JSON.stringify(recordPath)}, JSON.stringify({ argv, env }));\n`
+        + 'process.exit(0);\n',
+      'utf8',
+    );
+    chmodSync(shimPath, 0o755);
+    return { root, repo, packet, recordPath };
+  }
+
+  function dispatchBudget(
+    executor: string,
+    command: string,
+    version: string,
+    envKeys: string[],
+    budgetFlag: string | null,
+    extraFlags: string[] = [],
+    extraEnv: Record<string, string> = {},
+  ): BudgetRun {
+    const fixture = createBudgetFixture(command, version, envKeys);
+    const args = [
+      SCRIPT,
+      '--executor', executor,
+      '--loop-type', 'research',
+      '--repo-root', fixture.repo,
+      '--prompt-file', join(fixture.root, 'prompt.md'),
+      '--state-log', join(fixture.root, 'state.jsonl'),
+      '--packet-dir', fixture.packet,
+      '--artifact-dir', fixture.packet,
+      '--iteration', '1',
+      '--generation', '1',
+      '--session-id', 's',
+      '--model', 'null',
+      '--reasoning-effort', 'null',
+      '--service-tier', 'null',
+      '--sandbox-mode', 'null',
+      '--timeout-seconds', '60',
+      ...extraFlags,
+    ];
+    if (budgetFlag !== null) args.push('--context-budget', budgetFlag);
+    const result = spawnSync(process.execPath, args, {
+      cwd: fixture.repo,
+      encoding: 'utf8',
+      timeout: 60_000,
+      env: {
+        PATH: `${join(fixture.root, 'bin')}:${process.env.PATH}`,
+        HOME: fixture.root,
+        TMPDIR: process.env.TMPDIR,
+        ...extraEnv,
+      },
+    });
+    const record = existsSync(fixture.recordPath)
+      ? JSON.parse(readFileSync(fixture.recordPath, 'utf8')) as { argv: string[]; env: Record<string, string | null> }
+      : null;
+    return {
+      status: result.status,
+      stderr: result.stderr ?? '',
+      argv: record?.argv ?? null,
+      env: record?.env ?? null,
+      root: fixture.root,
+      repo: fixture.repo,
+      packet: fixture.packet,
+    };
+  }
+
+  // The prompt embeds the fixture's own paths, so two runs from different fixtures
+  // differ only there. Normalizing the root out compares what the budget changed.
+  function normalizeArgv(argv: string[] | null, root: string): string[] | null {
+    return argv === null ? null : argv.map((entry) => entry.split(root).join('<root>'));
+  }
+
+  describe.skipIf(detectFromAncestry('cli-codex'))('cli-codex', () => {
+    it('splices the budget flags before the trailing stdin marker', () => {
+      const run = dispatchBudget('cli-codex', 'codex', 'codex 0.0.0', [], BUDGET_JSON);
+      expect(run.status, run.stderr).toBe(0);
+      expect(run.argv).toEqual([
+        'exec',
+        '--model', CODEX_DEFAULT_MODEL,
+        '-c', 'model_reasoning_effort=medium',
+        '-c', 'approval_policy=never',
+        '--sandbox', 'workspace-write',
+        '-c', 'model_auto_compact_token_limit=100000',
+        '-c', 'project_doc_max_bytes=0',
+        '-',
+      ]);
+      // The byte-denominated control has no codex surface and is reported, never guessed.
+      expect(run.stderr).toContain('toolOutputBytes not supported');
+    });
+  });
+
+  describe.skipIf(detectFromAncestry('cli-pi'))('cli-pi', () => {
+    it('splices the budget flag before the trailing prompt argument', () => {
+      const run = dispatchBudget('cli-pi', 'pi', 'pi 0.0.0', [], BUDGET_JSON);
+      expect(run.status, run.stderr).toBe(0);
+      expect(run.argv).not.toBeNull();
+      const argv = run.argv as string[];
+      expect(argv.slice(0, 4)).toEqual(['-p', '--offline', '--model', PI_DEFAULT_MODEL]);
+      // The prompt is the last argument, and the budget flag lands immediately before it.
+      expect(argv[argv.length - 2]).toBe('--no-context-files');
+      expect(argv[argv.length - 1]).toContain('fixture prompt');
+      expect(run.stderr).toContain('compactAtTokens not supported');
+      expect(run.stderr).toContain('toolOutputBytes not supported');
+    });
+  });
+
+  describe.skipIf(detectFromAncestry('cli-claude-code'))('cli-claude-code', () => {
+    const ENV_KEYS = ['CLAUDE_CODE_AUTO_COMPACT_WINDOW', 'BASH_MAX_OUTPUT_LENGTH', 'CLAUDE_CODE_DISABLE_CLAUDE_MDS'];
+
+    it('keeps the argv unchanged and delivers the budget through the child env', () => {
+      const plain = dispatchBudget('cli-claude-code', 'claude', '0.0.0', ENV_KEYS, null);
+      const budgeted = dispatchBudget('cli-claude-code', 'claude', '0.0.0', ENV_KEYS, BUDGET_JSON);
+      expect(budgeted.status, budgeted.stderr).toBe(0);
+      expect(normalizeArgv(budgeted.argv, budgeted.root)).toEqual(normalizeArgv(plain.argv, plain.root));
+      expect(budgeted.env).toEqual({
+        CLAUDE_CODE_AUTO_COMPACT_WINDOW: '100000',
+        BASH_MAX_OUTPUT_LENGTH: '8000',
+        CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1',
+      });
+      expect(plain.env).toEqual({
+        CLAUDE_CODE_AUTO_COMPACT_WINDOW: null,
+        BASH_MAX_OUTPUT_LENGTH: null,
+        CLAUDE_CODE_DISABLE_CLAUDE_MDS: null,
+      });
+    });
+  });
+
+  describe.skipIf(detectFromAncestry('cli-opencode'))('cli-opencode', () => {
+    it('keeps the argv unchanged and delivers the budget through the child env', () => {
+      const plain = dispatchBudget('cli-opencode', 'opencode', '2.3.2', ['OPENCODE_DISABLE_PROJECT_CONFIG'], null);
+      const budgeted = dispatchBudget('cli-opencode', 'opencode', '2.3.2', ['OPENCODE_DISABLE_PROJECT_CONFIG'], BUDGET_JSON);
+      expect(budgeted.status, budgeted.stderr).toBe(0);
+      expect(normalizeArgv(budgeted.argv, budgeted.root)).toEqual(normalizeArgv(plain.argv, plain.root));
+      expect(budgeted.env?.OPENCODE_DISABLE_PROJECT_CONFIG).toBe('1');
+      expect(plain.env?.OPENCODE_DISABLE_PROJECT_CONFIG).toBeNull();
+      expect(budgeted.stderr).toContain('compactAtTokens not supported');
+      expect(budgeted.stderr).toContain('toolOutputBytes not supported');
+    });
+  });
+
+  // The recursion guard refuses a nested vibe dispatch from inside a vibe session, so
+  // this case names the host session on purpose, the same relaxation the model cases use,
+  // and runs on every host instead of skipping under a vibe ancestry.
+  describe('cli-mistral-vibe', () => {
+    // The Vibe budget rides the home config file the builder writes, so the shim reads
+    // it during the run, before the dispatch finally removes the home.
+    function dispatchVibeBudget(budgetFlag: string | null): BudgetRun & { configToml: string | null } {
+      const root = mkdtempSync(join(tmpdir(), 'dispatch-budget-vibe-'));
+      tempDirs.push(root);
+      const repo = join(root, 'repo');
+      const binDir = join(root, 'bin');
+      const packet = join(repo, 'packet');
+      mkdirSync(binDir);
+      mkdirSync(join(repo, '.skilled', 'agents'), { recursive: true });
+      mkdirSync(packet);
+      writeFileSync(join(binDir, 'security'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+      writeFileSync(join(repo, '.skilled', 'agents', 'deep-research.md'), 'persona\n', 'utf8');
+      writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
+      writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
+      spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
+      const recordPath = join(root, 'record.json');
+      const shimPath = join(binDir, 'vibe');
+      writeFileSync(
+        shimPath,
+        '#!/usr/bin/env node\n'
+          + "const fs = require('node:fs');\n"
+          + "const path = require('node:path');\n"
+          + 'const argv = process.argv.slice(2);\n'
+          + "if (argv[0] === '--version') { process.stdout.write('vibe 3.2.4\\n'); process.exit(0); }\n"
+          + "const flag = (name) => argv[argv.indexOf(name) + 1];\n"
+          + 'const configPath = path.join(process.env.VIBE_HOME || \'\', \'config.toml\');\n'
+          + `fs.writeFileSync(${JSON.stringify(recordPath)}, JSON.stringify({ argv, configToml: fs.existsSync(configPath) ? fs.readFileSync(configPath, 'utf8') : null }));\n`
+          + "fs.mkdirSync(flag('--output-dir'), { recursive: true });\n"
+          + "fs.writeFileSync(path.join(flag('--output-dir'), 'export.json'), JSON.stringify({ exit_code: 0, outcome: 'finished' }));\n"
+          + 'process.exit(0);\n',
+        'utf8',
+      );
+      chmodSync(shimPath, 0o755);
+      const args = [
+        SCRIPT,
+        '--executor', 'cli-mistral-vibe',
+        '--loop-type', 'research',
+        '--repo-root', repo,
+        '--prompt-file', join(root, 'prompt.md'),
+        '--state-log', join(root, 'state.jsonl'),
+        '--packet-dir', packet,
+        '--artifact-dir', packet,
+        '--iteration', '1',
+        '--generation', '1',
+        '--session-id', 's',
+        '--model', 'deepseek-flash',
+        '--reasoning-effort', 'null',
+        '--service-tier', 'null',
+        '--sandbox-mode', 'null',
+        '--timeout-seconds', '60',
+        '--spec-folder', 'packet',
+      ];
+      if (budgetFlag !== null) args.push('--context-budget', budgetFlag);
+      const result = spawnSync(process.execPath, args, {
+        cwd: repo,
+        encoding: 'utf8',
+        timeout: 60_000,
+        env: {
+          PATH: `${binDir}:${process.env.PATH}`,
+          HOME: root,
+          TMPDIR: process.env.TMPDIR,
+          VIBE_TOKEN_STORE: 'file',
+          VIBE_TEST_DISABLE_KEYRING: '1',
+          VIBE_CLI_OIDC_ENABLED: '1',
+          [HOST_SESSION_EXECUTOR_ENV]: '1',
+        },
+      });
+      const record = existsSync(recordPath)
+        ? JSON.parse(readFileSync(recordPath, 'utf8')) as { argv: string[]; configToml: string | null }
+        : null;
+      return {
+        status: result.status,
+        stderr: result.stderr ?? '',
+        argv: record?.argv ?? null,
+        env: null,
+        root,
+        repo,
+        packet,
+        configToml: record?.configToml ?? null,
+      };
+    }
+
+    it('keeps the argv unchanged and writes the budget into the home config file', () => {
+      const plain = dispatchVibeBudget(null);
+      const budgeted = dispatchVibeBudget(BUDGET_JSON);
+      expect(budgeted.status, budgeted.stderr).toBe(0);
+      expect(normalizeArgv(budgeted.argv, budgeted.root)).toEqual(normalizeArgv(plain.argv, plain.root));
+      expect(budgeted.configToml).toContain('auto_compact_threshold = 100000');
+      expect(budgeted.configToml).toContain('[tools.bash]');
+      expect(budgeted.configToml).toContain('max_output_bytes = 8000');
+      expect(plain.configToml).not.toContain('auto_compact_threshold');
+      // The unconfirmed project-context key is reported, never guessed.
+      expect(budgeted.stderr).toContain('skipProjectContext not supported');
+    });
+  });
+
+  describe('null budget', () => {
+    const KINDS: [string, string, string, string[]][] = [
+      ['cli-codex', 'codex', 'codex 0.0.0', []],
+      ['cli-pi', 'pi', 'pi 0.0.0', []],
+      ['cli-claude-code', 'claude', '0.0.0', ['CLAUDE_CODE_AUTO_COMPACT_WINDOW']],
+      ['cli-opencode', 'opencode', '2.3.2', ['OPENCODE_DISABLE_PROJECT_CONFIG']],
+    ];
+
+    it.each(KINDS)('%s: a null or empty budget leaves the argv byte-identical to no flag', (executor, command, version, envKeys) => {
+      const plain = dispatchBudget(executor, command, version, envKeys, null);
+      const nullFlag = dispatchBudget(executor, command, version, envKeys, 'null');
+      const emptyObject = dispatchBudget(executor, command, version, envKeys, '{}');
+      expect(plain.status, plain.stderr).toBe(0);
+      expect(nullFlag.status, nullFlag.stderr).toBe(0);
+      expect(emptyObject.status, emptyObject.stderr).toBe(0);
+      expect(normalizeArgv(nullFlag.argv, nullFlag.root)).toEqual(normalizeArgv(plain.argv, plain.root));
+      expect(normalizeArgv(emptyObject.argv, emptyObject.root)).toEqual(normalizeArgv(plain.argv, plain.root));
+      expect(nullFlag.env).toEqual(plain.env);
+      expect(emptyObject.env).toEqual(plain.env);
+    });
   });
 });
