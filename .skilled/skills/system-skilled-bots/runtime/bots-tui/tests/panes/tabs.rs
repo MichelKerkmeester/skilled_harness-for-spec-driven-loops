@@ -393,9 +393,9 @@ fn tabs_background_refusal_keeps_the_shown_history_index() {
     );
 }
 
-/// The strip draws a glyph, a name and a close mark per tab with the active tab reversed; a click
-/// on a tab shows it and a click on its close mark closes it, and the rule under the strip takes
-/// no click.
+/// The strip draws the open tab's state glyph alone, a name and a close mark per tab with the
+/// active tab reversed; a click on a tab shows it and a click on its close mark closes it, and
+/// the rule under the strip takes no click.
 #[test]
 fn click_tab_activates_and_closes() {
     let mut state = world(120, 32);
@@ -404,9 +404,17 @@ fn click_tab_activates_and_closes() {
     let y = strip_row(&drawn);
     let row = &drawn[y];
     let strip = row.split('\u{2502}').nth(1).unwrap_or(row);
-    for label in ["? digest \u{d7}", "? hello \u{d7}", "nightly-report \u{d7}"] {
+    for label in [
+        "digest \u{d7}",
+        "hello \u{d7}",
+        "\u{d7} nightly-report \u{d7}",
+    ] {
         assert!(strip.contains(label), "{label:?} on {strip:?}");
     }
+    assert!(
+        !strip.contains("? digest") && !strip.contains("? hello"),
+        "an inactive tab carries no state glyph: {strip:?}"
+    );
     assert!(
         !strip.contains("Needs you"),
         "a tab names no state word: {strip:?}"
@@ -427,6 +435,8 @@ fn click_tab_activates_and_closes() {
     assert_eq!(active(&state).as_deref(), Some("hello"));
     let drawn = draw_frame(&state, 120, 32, Options::default());
     let row = &drawn[y];
+    assert!(row.contains("? hello \u{d7}"), "{row:?}");
+    assert!(!row.contains("? digest"), "{row:?}");
     let digest = column_of(row, "digest").expect("the tab draws");
     let close = digest + u16::try_from("digest ".len()).expect("fits");
     assert_eq!(row.chars().nth(usize::from(close)), Some(CLOSE));

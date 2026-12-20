@@ -2,8 +2,9 @@
 // MODULE: Tab Strip
 // ───────────────────────────────────────────────────────────────────
 
-//! The strip above the page: one tab per open bot, in the order they were opened, each a state
-//! glyph, the bot's name and a close mark, the shown one in reverse video.
+//! The strip above the page: one tab per open bot, in the order they were opened, the shown one
+//! carrying its bot's state glyph and drawing in reverse video, the others its name and a close
+//! mark alone.
 //!
 //! The layout is worked out once as the slots each tab takes, so the draw and the click read the
 //! same columns. A strip too narrow for every tab draws a window of whole tabs around the shown
@@ -18,7 +19,7 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::components::sidebar::group_mark;
 use crate::ids::BotId;
-use crate::model::RunState;
+use crate::layout::chat::panel_holds_keys;
 use crate::state::{bot_name, group_of, tab_order, Group, State};
 use crate::style::look::Look;
 use crate::text::{clip, printable};
@@ -68,30 +69,25 @@ pub enum TabHit {
 
 const GAP: &str = "   ";
 
-/// A completion stays visible only while the status line announces it.
+/// The mark the open tab carries: the status group glyph of the bot whose page is open. A panel
+/// preview of a bot with no open tab and every tab but the open one carry no mark.
 fn mark(state: &State, look: &Look, bot: &BotId) -> Option<(&'static str, ratatui::style::Style)> {
-    let group = state
+    if state.chat_view.bot.as_ref() != Some(bot) {
+        return None;
+    }
+    if !state.tabs.open.contains(bot) && panel_holds_keys(state) {
+        return None;
+    }
+    let row = state
         .status
         .rows
         .rows
         .iter()
-        .find(|row| row.kind == "bot" && row.bot_id == bot.0)
-        .map(|row| group_of(state, row));
-    let group = match group {
-        Some(group @ (Group::NeedsYou | Group::Failed)) => group,
-        _ => {
-            let finished = state
-                .finished
-                .as_ref()
-                .filter(|run| run.bot == bot.0 && state.now < run.until)?;
-            match finished.state {
-                RunState::Done => Group::Done,
-                RunState::Failed => Group::Failed,
-                _ => return None,
-            }
-        }
-    };
-    Some(group_mark(look, group))
+        .find(|row| row.kind == "bot" && row.bot_id == bot.0)?;
+    match group_of(state, row) {
+        group @ (Group::NeedsYou | Group::Failed | Group::Done) => Some(group_mark(look, group)),
+        _ => None,
+    }
 }
 
 /// The count drawn at the strip's left end for the tabs hidden there, empty with none hidden.
@@ -191,9 +187,9 @@ pub fn layout(state: &State, look: &Look, width: usize) -> Strip {
     }
 }
 
-/// The strip's line at `width` cells. The shown tab draws in reverse video in every tier, the
-/// others in the quiet ink with their glyph in its group's ink, and each count of hidden tabs in
-/// the quiet ink at its end.
+/// The strip's line at `width` cells. The shown tab draws in reverse video in every tier with
+/// its glyph when it is an open tab, the others in the quiet ink with their name and close mark
+/// alone, and each count of hidden tabs in the quiet ink at its end.
 pub fn line(state: &State, look: &Look, width: usize) -> Line<'static> {
     let strip = layout(state, look, width);
     let quiet = look.role(|roles| roles.hint);
@@ -216,9 +212,6 @@ pub fn line(state: &State, look: &Look, width: usize) -> Line<'static> {
                 active,
             ));
         } else {
-            if let Some((glyph, ink)) = mark {
-                spans.push(Span::styled(format!("{glyph} "), ink));
-            }
             spans.push(Span::styled(format!("{} {close}", slot.name), quiet));
         }
     }
@@ -326,12 +319,19 @@ mod tests {
         state.tabs.open.swap(0, 2);
         state.tabs.open[0] = BotId("archive".into());
         state.status.rows.rows[2].bot_id = "archive".into();
-        state.finished = Some(crate::state::Finished {
-            bot: "archive".into(),
-            state: RunState::Done,
-            more: 0,
-            until: state.now + 1,
+        state.status.rows.rows[2].last_run = Some(crate::model::StatusLastRun {
+            run_id: Some("run-1".into()),
+            dispatched_at: Some("2026-11-24T00:00:00.000Z".into()),
+            exit_reason: Some("completed".into()),
+            exit_class: None,
         });
+        state.status.rows.rows[1].last_run = Some(crate::model::StatusLastRun {
+            run_id: Some("run-2".into()),
+            dispatched_at: Some("2026-11-24T00:00:00.000Z".into()),
+            exit_reason: Some("Upload timed out".into()),
+            exit_class: Some("environment".into()),
+        });
+        state.finished = None;
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
         let row = line(&state, &look, 100);
         assert_eq!(text(&row), " ✓ archive ×    hello ×   digest ×");
@@ -345,7 +345,40 @@ mod tests {
         assert_eq!(hello.style.fg, Some(Color::Rgb(172, 172, 172)));
         assert!(!hello.style.add_modifier.contains(Modifier::REVERSED));
         state.now += 1;
-        assert!(text(&line(&state, &look, 100)).starts_with(" archive × "));
+        assert_eq!(
+            text(&line(&state, &look, 100)),
+            " ✓ archive ×    hello ×   digest ×",
+            "a done bot's mark follows its state without a finished-run notice"
+        );
+        state.chat_view.bot = Some(BotId("hello".into()));
+        assert_eq!(
+            text(&line(&state, &look, 100)),
+            "archive ×    × hello ×    digest ×",
+            "the open tab carries its group mark and the other tabs carry none"
+        );
+    }
+
+    /// A panel preview of a bot with no open tab carries no state mark on any tab.
+    #[test]
+    fn a_preview_with_no_open_tab_draws_no_state_glyph() {
+        let mut state = three("nightly-report");
+        state.tabs.open.retain(|bot| bot.0 != "nightly-report");
+        state.size = crate::state::Size {
+            cols: 100,
+            rows: 28,
+        };
+        state.zone = crate::state::Zone::Panel;
+        state.status.rows.rows[2].last_run = Some(crate::model::StatusLastRun {
+            run_id: Some("run-3".into()),
+            dispatched_at: Some("2026-11-24T00:00:00.000Z".into()),
+            exit_reason: Some("Upload timed out".into()),
+            exit_class: Some("environment".into()),
+        });
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        assert_eq!(
+            text(&line(&state, &look, 100)),
+            "digest ×   hello ×    nightly-report × "
+        );
     }
 
     /// A strip too narrow for every tab draws whole tabs only, keeps the shown one and counts the

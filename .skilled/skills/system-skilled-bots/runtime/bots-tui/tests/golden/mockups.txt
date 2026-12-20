@@ -2,7 +2,7 @@
 === Mockup 1 Main screen 100x28 color
  BOTS    Alt+N Next question   2 need you                                        Updated 4s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │    archive ×    ? hello ×   ? digest ×
+   BOTS  4                    │    ✓ archive ×    hello ×   digest ×
  ─────────────────────────────┼   Schedule   Weekdays 09:00 UTC   Next Mon 09:00
    NEEDS YOU  2               │
     ? digest             3m   │   Today                                           PgUp  1 earlier
@@ -36,13 +36,11 @@ style 1:0-99 fg=DarkGray bg=Reset mod=DIM
 style 2:3-6 fg=Reset bg=Reset mod=BOLD
 style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:30-30 fg=DarkGray bg=Reset mod=DIM
-style 2:34-44 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 2:45-47 fg=Reset bg=Reset mod=BOLD
-style 2:48-49 fg=Red bg=Reset mod=BOLD
+style 2:34-46 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:47-49 fg=Reset bg=Reset mod=BOLD
 style 2:50-56 fg=Reset bg=Reset mod=BOLD | DIM
 style 2:57-59 fg=Reset bg=Reset mod=BOLD
-style 2:60-61 fg=Red bg=Reset mod=BOLD
-style 2:62-69 fg=Reset bg=Reset mod=BOLD | DIM
+style 2:60-67 fg=Reset bg=Reset mod=BOLD | DIM
 style 3:1-30 fg=DarkGray bg=Reset mod=DIM
 style 3:34-41 fg=DarkGray bg=Reset mod=NONE
 style 3:66-69 fg=DarkGray bg=Reset mod=NONE
@@ -107,7 +105,7 @@ cursor 78,25
 === Mockup 2 Pinned question 100x28 color
  BOTS    Alt+N Next question   2 need you                                        Updated 4s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4                    │   archive ×    ? hello ×    ? digest ×
+   BOTS  4                    │   archive ×    ? hello ×    digest ×
  ─────────────────────────────┼   Schedule   On demand
    NEEDS YOU  2               │   Today                                           PgUp  1 earlier
     ? digest             3m   │
@@ -143,8 +141,7 @@ style 2:7-9 fg=DarkGray bg=Reset mod=NONE
 style 2:30-30 fg=DarkGray bg=Reset mod=DIM
 style 2:34-42 fg=Reset bg=Reset mod=DIM
 style 2:46-56 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 2:60-61 fg=Red bg=Reset mod=BOLD
-style 2:62-69 fg=Reset bg=Reset mod=DIM
+style 2:60-67 fg=Reset bg=Reset mod=DIM
 style 3:1-30 fg=DarkGray bg=Reset mod=DIM
 style 3:34-41 fg=DarkGray bg=Reset mod=NONE
 style 4:3-11 fg=Red bg=Reset mod=BOLD
@@ -234,7 +231,7 @@ style 27:11-15 fg=Reset bg=Reset mod=BOLD
 === Mockup 3 Bots panel preview 100x26 color
  BOTS    Alt+N Next question   2 need you                                        Updated 4s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   BOTS  4   /   SELECT       │   archive ×   ? hello ×   ? digest ×    × nightly-report ×
+   BOTS  4   /   SELECT       │   archive ×   hello ×   digest ×    nightly-report ×
  ─────────────────────────────┼   PREVIEW   nightly-report                         Enter Open tab
    NEEDS YOU  2               │
     ? digest             3m   │   × Upload timed out
@@ -269,11 +266,9 @@ style 2:10-16 fg=DarkGray bg=Reset mod=DIM
 style 2:17-22 fg=Reset bg=Reset mod=BOLD
 style 2:30-30 fg=DarkGray bg=Reset mod=DIM
 style 2:34-42 fg=Reset bg=Reset mod=DIM
-style 2:46-47 fg=Red bg=Reset mod=BOLD
-style 2:48-54 fg=Reset bg=Reset mod=DIM
-style 2:58-59 fg=Red bg=Reset mod=BOLD
-style 2:60-67 fg=Reset bg=Reset mod=DIM
-style 2:71-90 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:46-52 fg=Reset bg=Reset mod=DIM
+style 2:56-63 fg=Reset bg=Reset mod=DIM
+style 2:67-84 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-30 fg=DarkGray bg=Reset mod=DIM
 style 3:34-40 fg=Reset bg=Reset mod=BOLD
 style 3:44-57 fg=Reset bg=Reset mod=BOLD
