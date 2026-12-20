@@ -173,6 +173,11 @@ pub(super) fn cond_with(state: &State, palette_open: bool) -> Cond {
             || (state.overlay_view.confirm
                 && overlay
                     .is_some_and(|open| matches!(open.phase, Phase::Idle | Phase::Refused(_)))),
+        bypassing: !palette_open
+            && overlay.is_some_and(|open| {
+                matches!(open.phase, Phase::Idle | Phase::Refused(_))
+                    && super::confirming_bypass(open, &state.overlay_view)
+            }),
     }
 }
 

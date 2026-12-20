@@ -389,7 +389,14 @@ fn replies(
         let label = if card && *row == ListRow::Type {
             "Type an answer".to_string()
         } else {
-            crate::state::row_label(overlay, *row, &bot, state.now, state.local_offset)
+            crate::state::row_label(
+                overlay,
+                *row,
+                &bot,
+                state.overlay_view.bypass_hours(),
+                state.now,
+                state.local_offset,
+            )
         };
         // The reply the keys would send draws bold, and the panel puts the mark in the columns its
         // number is indented by.
@@ -585,6 +592,18 @@ pub fn grant_confirm_text(state: &State, overlay: &Overlay) -> Option<String> {
         return None;
     }
     let grant = overlay.item.grants.as_ref()?;
+    if crate::state::confirming_bypass(overlay, &state.overlay_view) {
+        let hours = state.overlay_view.bypass_hours();
+        return Some(format!(
+            "Approve all from {} for {hours} h, until {}? Send, merge, deploy and credentials still ask. \u{2190}\u{2192} changes the length.",
+            printable(&crate::state::bot_name_with_id(state, &overlay.item.bot_id)),
+            short_date(
+                state.now,
+                crate::state::bypass_expiry(state.now, hours),
+                state.local_offset
+            )
+        ));
+    }
     Some(format!(
         "Approve this and stop asking for {} from {} until {}?",
         printable(&grant.kind),
@@ -767,12 +786,20 @@ pub(crate) fn card_answer(state: &State, overlay: &Overlay) -> (String, String) 
     let answer = match selected {
         Some(ListRow::Type) | None if overlay.buffer.is_empty() => "your answer".to_string(),
         Some(ListRow::Type) | None => printable(&overlay.buffer),
-        Some(row) => crate::state::row_label(overlay, row, &bot, state.now, state.local_offset),
+        Some(row) => crate::state::row_label(
+            overlay,
+            row,
+            &bot,
+            state.overlay_view.bypass_hours(),
+            state.now,
+            state.local_offset,
+        ),
     };
     let action = match selected {
         Some(ListRow::Approve) => "Send approval once".to_string(),
         Some(ListRow::Deny) => "Send denial".to_string(),
         Some(ListRow::Grant) => "Confirm grant".to_string(),
+        Some(ListRow::Bypass) => "Confirm bypass".to_string(),
         _ => format!("Send {answer}"),
     };
     (answer, action)
@@ -783,8 +810,14 @@ pub(crate) fn card_answer(state: &State, overlay: &Overlay) -> (String, String) 
 fn card_status(state: &State, overlay: &Overlay, width: usize) -> Vec<ContentLine> {
     let notice = |text: String, ink| lines_of(&text, width, ink);
     if grant_confirm_text(state, overlay).is_some() {
+        let length = match crate::state::confirming_bypass(overlay, &state.overlay_view) {
+            true => format!("\u{2190}\u{2192} length {SEPARATOR} "),
+            false => String::new(),
+        };
         return notice(
-            format!("Enter confirms {SEPARATOR} Esc back {SEPARATOR} nothing is written yet"),
+            format!(
+                "Enter confirms {SEPARATOR} {length}Esc back {SEPARATOR} nothing is written yet"
+            ),
             Ink::Quiet,
         );
     }

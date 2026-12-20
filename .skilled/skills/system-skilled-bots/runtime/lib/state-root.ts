@@ -585,10 +585,8 @@ export function writeStandingGrant(
   input: { botId: string; kind: ActionKind; grantedBy: string; hours: number | null | undefined; target?: GrantTarget | null; now?: Date },
 ): Result<StandingGrant> {
   const hours = input.hours;
-  if (hours === null || hours === undefined || !Number.isInteger(hours) || hours < 1) {
-    return { ok: false, reason: 'grant-expiry-required' };
-  }
-  if (hours > GRANT_MAX_HOURS) return { ok: false, reason: 'grant-expiry-over-cap', detail: String(hours) };
+  const refusedHours = grantHoursRefusal(hours);
+  if (refusedHours !== null) return refusedHours;
   // The fallback kind covers every question the word lists cannot place, so a grant on it would approve them all.
   if (input.kind === 'other') return { ok: false, reason: 'grant-kind-too-wide', detail: 'other' };
   if (!isSafeSegment(input.botId)) return { ok: false, reason: 'bot-id-invalid', detail: input.botId };
@@ -602,7 +600,7 @@ export function writeStandingGrant(
     kind: input.kind,
     grantedBy: input.grantedBy,
     grantedAt: now.toISOString(),
-    expiresAt: new Date(now.getTime() + hours * 3_600_000).toISOString(),
+    expiresAt: new Date(now.getTime() + (hours as number) * 3_600_000).toISOString(),
     ...(target !== null ? { target } : {}),
   };
   return withGrantsLock(stateRoot, identity, 'grant-unwritten', () => writeGrantLocked(stateRoot, identity, grant, target, now));
@@ -651,46 +649,168 @@ export function readLiveGrant(stateRoot: string, identity: string, botId: string
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
   const record = parsed as Record<string, unknown>;
   if (record.schemaVersion !== 1 || record.grantId !== grantId || record.botId !== botId || record.kind !== kind) return null;
-  const grantedBy = record.grantedBy;
-  const grantedAt = record.grantedAt;
-  const expiresAt = record.expiresAt;
-  if (typeof grantedBy !== 'string' || grantedBy.length === 0) return null;
-  if (typeof grantedAt !== 'string' || typeof expiresAt !== 'string') return null;
-  const granted = Date.parse(grantedAt);
-  const expires = Date.parse(expiresAt);
-  if (!Number.isFinite(granted) || !Number.isFinite(expires)) return null;
-  // A grant given after now was dated by a clock that ran ahead, so it could outlive its 24 hours.
-  if (expires <= granted || granted > now.getTime()) return null;
-  if (expires - granted > GRANT_MAX_HOURS * 3_600_000) return null;
-  if (now.getTime() >= expires) return null;
+  if (!grantWindowLive(record, now)) return null;
   // A target that does not read as one could be wider than the operator meant, so the grant grants nothing.
   if (record.target !== undefined && !isGrantTarget(record.target)) return null;
   return record as unknown as StandingGrant;
 }
 
 /**
- * The bot and the action kind a grant id names, or null when the id is not one
- * `grantIdFor` would write.
+ * The refusal a grant's hours earn, or null when they are a whole number from 1 to
+ * `GRANT_MAX_HOURS`, so every grant, of a kind or of a whole bot, ends within a day.
  */
-function grantIdParts(grantId: string): { botId: string; kind: ActionKind } | null {
+function grantHoursRefusal(hours: number | null | undefined): { ok: false; reason: string; detail?: string } | null {
+  if (hours === null || hours === undefined || !Number.isInteger(hours) || hours < 1) {
+    return { ok: false, reason: 'grant-expiry-required' };
+  }
+  if (hours > GRANT_MAX_HOURS) return { ok: false, reason: 'grant-expiry-over-cap', detail: String(hours) };
+  return null;
+}
+
+/**
+ * Whether a grant record names who gave it and holds a window that is open now: given no later than now, ending
+ * after it was given and within `GRANT_MAX_HOURS` of it, and not yet ended. Any doubt reads as closed.
+ */
+function grantWindowLive(record: Record<string, unknown>, now: Date): boolean {
+  const grantedBy = record.grantedBy;
+  const grantedAt = record.grantedAt;
+  const expiresAt = record.expiresAt;
+  if (typeof grantedBy !== 'string' || grantedBy.length === 0) return false;
+  if (typeof grantedAt !== 'string' || typeof expiresAt !== 'string') return false;
+  const granted = Date.parse(grantedAt);
+  const expires = Date.parse(expiresAt);
+  if (!Number.isFinite(granted) || !Number.isFinite(expires)) return false;
+  // A grant given after now was dated by a clock that ran ahead, so it could outlive its 24 hours.
+  if (expires <= granted || granted > now.getTime()) return false;
+  if (expires - granted > GRANT_MAX_HOURS * 3_600_000) return false;
+  return now.getTime() < expires;
+}
+
+/** The word a bypass grant stands under in place of an action kind, in its id, its file and the history. */
+export const BYPASS_KIND = 'bypass' as const;
+
+/**
+ * One bypass grant: every question one bot asks is approved until it ends, except a question about one of the
+ * four ungated kinds, which still asks each time with its argument-bound approval. A bot holds at most one.
+ */
+export interface BypassGrant {
+  schemaVersion: 1;
+  grantId: string;
+  botId: string;
+  kind: typeof BYPASS_KIND;
+  grantedBy: string;
+  grantedAt: string;
+  expiresAt: string;
+  /** A bypass covers the whole bot and is never narrowed to one target. */
+  target?: never;
+}
+
+/** Either grant a bot may hold: one for one action kind, or the bypass for the whole bot. */
+export type AnyGrant = StandingGrant | BypassGrant;
+
+/** The id of the one bypass a bot holds, so a new bypass replaces the old one. Throws `bot-id-invalid` on an unsafe id. */
+export function bypassGrantId(botId: string): string {
+  return `${segmentOrThrow('bot-id', botId)}.${BYPASS_KIND}`;
+}
+
+/**
+ * Write the bypass for one bot, replacing a live one. It ends within the same 1 to `GRANT_MAX_HOURS` whole hours a
+ * kind grant does.
+ *
+ * @returns The bypass written. `grant-expiry-required` or `grant-expiry-over-cap` on hours outside the window,
+ *   `bot-id-invalid` on an unsafe bot id, `grant-unwritten` when the file could not be written and `grants-busy`
+ *   when another grant change holds the lock past the wait. A refusal writes nothing.
+ */
+export function writeBypassGrant(
+  stateRoot: string,
+  identity: string,
+  input: { botId: string; grantedBy: string; hours: number | null | undefined; now?: Date },
+): Result<BypassGrant> {
+  const refusedHours = grantHoursRefusal(input.hours);
+  if (refusedHours !== null) return refusedHours;
+  if (!isSafeSegment(input.botId)) return { ok: false, reason: 'bot-id-invalid', detail: input.botId };
+  const now = input.now ?? new Date();
+  const grant: BypassGrant = {
+    schemaVersion: 1,
+    grantId: bypassGrantId(input.botId),
+    botId: input.botId,
+    kind: BYPASS_KIND,
+    grantedBy: input.grantedBy,
+    grantedAt: now.toISOString(),
+    expiresAt: new Date(now.getTime() + (input.hours as number) * 3_600_000).toISOString(),
+  };
+  return withGrantsLock(stateRoot, identity, 'grant-unwritten', () => {
+    const replaced = readLiveBypass(stateRoot, identity, grant.botId, now) !== null;
+    try {
+      writeStateFile(grantFile(stateRoot, identity, grant.grantId), grant);
+    } catch (error) {
+      return { ok: false, reason: 'grant-unwritten', detail: error instanceof Error ? error.message : String(error) };
+    }
+    appendGrantHistory(stateRoot, identity, {
+      schemaVersion: 1,
+      at: grant.grantedAt,
+      event: replaced ? 'replace' : 'issue',
+      grantId: grant.grantId,
+      botId: grant.botId,
+      kind: BYPASS_KIND,
+      target: null,
+      by: grant.grantedBy,
+      expiresAt: grant.expiresAt,
+    });
+    return { ok: true, value: grant };
+  });
+}
+
+/**
+ * Read the live bypass one bot holds.
+ *
+ * @returns The bypass, or null when there is none or it has ended, and when the file is unreadable, damaged, about
+ *   another bot, carries a target, was given after now or does not end within `GRANT_MAX_HOURS` of when it was
+ *   given, so a doubtful bypass grants nothing and the bot asks.
+ */
+export function readLiveBypass(stateRoot: string, identity: string, botId: string, now: Date = new Date()): BypassGrant | null {
+  if (!isSafeSegment(botId)) return null;
+  const grantId = bypassGrantId(botId);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(grantFile(stateRoot, identity, grantId), 'utf8'));
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
+  const record = parsed as Record<string, unknown>;
+  if (record.schemaVersion !== 1 || record.grantId !== grantId || record.botId !== botId || record.kind !== BYPASS_KIND) return null;
+  // A bypass is never narrowed, so a record carrying a target was not written by this store.
+  if (record.target !== undefined) return null;
+  if (!grantWindowLive(record, now)) return null;
+  return record as unknown as BypassGrant;
+}
+
+/**
+ * The bot and the action kind, or the bypass word, a grant id names, or null when the id is not one `grantIdFor` or
+ * `bypassGrantId` would write.
+ */
+function grantIdParts(grantId: string): { botId: string; kind: ActionKind | typeof BYPASS_KIND } | null {
   if (!isSafeSegment(grantId)) return null;
   const dot = grantId.lastIndexOf('.');
   if (dot < 1) return null;
   const botId = grantId.slice(0, dot);
   const kind = grantId.slice(dot + 1);
-  if (!isSafeSegment(botId) || !(ALL_ACTION_KINDS as readonly string[]).includes(kind)) return null;
+  if (!isSafeSegment(botId)) return null;
+  if (kind === BYPASS_KIND) return { botId, kind: BYPASS_KIND };
+  if (!(ALL_ACTION_KINDS as readonly string[]).includes(kind)) return null;
   return { botId, kind: kind as ActionKind };
 }
 
 /**
- * List every live standing grant one identity holds, oldest grant id first.
- * Each file is read the way the ladder reads it, so a grant that has ended, or
- * one the ladder would not honour, is not listed.
+ * List every live grant one identity holds, kind grants and bypasses, oldest
+ * grant id first. Each file is read the way the runner reads it, so a grant
+ * that has ended, or one the runner would not honour, is not listed.
  *
  * @returns The live grants, none when the folder is missing, or
  *   `grants-unreadable` when the folder exists but cannot be listed.
  */
-export function listLiveGrants(stateRoot: string, identity: string, now: Date = new Date()): Result<StandingGrant[]> {
+export function listLiveGrants(stateRoot: string, identity: string, now: Date = new Date()): Result<AnyGrant[]> {
   let names: string[];
   try {
     names = readdirSync(grantsFolder(stateRoot, identity));
@@ -698,12 +818,14 @@ export function listLiveGrants(stateRoot: string, identity: string, now: Date = 
     if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') return { ok: true, value: [] };
     return { ok: false, reason: 'grants-unreadable', detail: error instanceof Error ? error.message : String(error) };
   }
-  const grants: StandingGrant[] = [];
+  const grants: AnyGrant[] = [];
   for (const name of [...names].sort()) {
     if (!name.endsWith('.json')) continue;
     const parts = grantIdParts(name.slice(0, -'.json'.length));
     if (parts === null) continue;
-    const grant = readLiveGrant(stateRoot, identity, parts.botId, parts.kind, now);
+    const grant = parts.kind === BYPASS_KIND
+      ? readLiveBypass(stateRoot, identity, parts.botId, now)
+      : readLiveGrant(stateRoot, identity, parts.botId, parts.kind, now);
     if (grant !== null) grants.push(grant);
   }
   return { ok: true, value: grants };
@@ -735,7 +857,7 @@ function revokeGrantLocked(
   stateRoot: string,
   identity: string,
   grantId: string,
-  parts: { botId: string; kind: ActionKind },
+  parts: { botId: string; kind: ActionKind | typeof BYPASS_KIND },
   options: { by?: string | null; now?: Date },
 ): Result<string> {
   // The target is read before the file goes, so the revoke line names what was revoked.
@@ -1099,7 +1221,7 @@ export interface GrantHistoryLine {
   event: GrantHistoryEvent;
   grantId: string;
   botId: string;
-  kind: ActionKind;
+  kind: ActionKind | typeof BYPASS_KIND;
   target: GrantTarget | null;
   by: string | null;
   /** When the grant ends, on an issue or a replace, and null on a revoke. */
@@ -1155,7 +1277,7 @@ function isHistoryLine(value: unknown): value is GrantHistoryLine {
     (line.event === 'issue' || line.event === 'replace' || line.event === 'revoke') &&
     typeof line.grantId === 'string' &&
     typeof line.botId === 'string' &&
-    (ALL_ACTION_KINDS as readonly unknown[]).includes(line.kind) &&
+    (line.kind === BYPASS_KIND || (ALL_ACTION_KINDS as readonly unknown[]).includes(line.kind)) &&
     (line.target === null || isGrantTarget(line.target)) &&
     (line.by === null || typeof line.by === 'string') &&
     (line.expiresAt === null || typeof line.expiresAt === 'string')

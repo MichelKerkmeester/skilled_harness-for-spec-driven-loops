@@ -2420,6 +2420,685 @@ style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 23:11-15 fg=Reset bg=Reset mod=BOLD
 
+=== panel: a bypass on offer 80x24 color
+ BOTS
+────────────────────────────────────────────────────────────────────────────────
+  hello ×
+ ──────────────────────────────────────────────────────────────────────────────
+
+ Today
+
+ ┌─ DECISION  1 of 1 ───────────────────────────────────────────┐
+ │ hello asks                                    Expires in 23h │
+ │ Ship the release?                                            │
+ │                                                              │
+ │   1  Approve once                                            │
+ │   2  Approve and stop asking for write from hello until      │
+ │      22:14                                                   │
+ │   3  Approve all from hello for 1 h                          │
+ │   4  Deny                                                    │
+ │   5  Type an answer                                          │
+ │                                                              │
+ │ 1-5 picks a reply                                            │
+ └──────────────────────────────────────────────────────────────┘
+ ──────────────────────────────────────────────────────────────────────────────
+ Close the question to write to hello.
+────────────────────────────────────────────────────────────────────────────────
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 1:0-79 fg=DarkGray bg=Reset mod=DIM
+style 2:1-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 3:1-78 fg=DarkGray bg=Reset mod=DIM
+style 5:1-5 fg=Reset bg=Reset mod=BOLD
+style 7:1-64 fg=Red bg=Reset mod=BOLD
+style 8:1-2 fg=Red bg=Reset mod=BOLD
+style 8:3-12 fg=Reset bg=Reset mod=DIM
+style 8:49-62 fg=DarkGray bg=Reset mod=NONE
+style 8:63-64 fg=Red bg=Reset mod=BOLD
+style 9:1-2 fg=Red bg=Reset mod=BOLD
+style 9:3-19 fg=Reset bg=Reset mod=BOLD
+style 9:63-64 fg=Red bg=Reset mod=BOLD
+style 10:1-2 fg=Red bg=Reset mod=BOLD
+style 10:63-64 fg=Red bg=Reset mod=BOLD
+style 11:1-2 fg=Red bg=Reset mod=BOLD
+style 11:5-19 fg=Reset bg=Reset mod=DIM
+style 11:63-64 fg=Red bg=Reset mod=BOLD
+style 12:1-2 fg=Red bg=Reset mod=BOLD
+style 12:5-57 fg=Reset bg=Reset mod=DIM
+style 12:63-64 fg=Red bg=Reset mod=BOLD
+style 13:1-2 fg=Red bg=Reset mod=BOLD
+style 13:3-12 fg=Reset bg=Reset mod=DIM
+style 13:63-64 fg=Red bg=Reset mod=BOLD
+style 14:1-2 fg=Red bg=Reset mod=BOLD
+style 14:5-37 fg=Reset bg=Reset mod=DIM
+style 14:63-64 fg=Red bg=Reset mod=BOLD
+style 15:1-2 fg=Red bg=Reset mod=BOLD
+style 15:5-11 fg=Reset bg=Reset mod=DIM
+style 15:63-64 fg=Red bg=Reset mod=BOLD
+style 16:1-2 fg=Red bg=Reset mod=BOLD
+style 16:5-21 fg=Reset bg=Reset mod=DIM
+style 16:63-64 fg=Red bg=Reset mod=BOLD
+style 17:1-2 fg=Red bg=Reset mod=BOLD
+style 17:63-64 fg=Red bg=Reset mod=BOLD
+style 18:1-2 fg=Red bg=Reset mod=BOLD
+style 18:3-19 fg=DarkGray bg=Reset mod=NONE
+style 18:63-64 fg=Red bg=Reset mod=BOLD
+style 19:1-64 fg=Red bg=Reset mod=BOLD
+style 20:1-78 fg=DarkGray bg=Reset mod=DIM
+style 21:1-37 fg=Reset bg=Reset mod=DIM
+style 21:77-78 fg=DarkGray bg=Reset mod=DIM
+style 22:0-79 fg=DarkGray bg=Reset mod=DIM
+style 23:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 23:11-15 fg=Reset bg=Reset mod=BOLD
+
+=== panel: a bypass on offer 120x40 color
+ BOTS
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  hello ×
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+ Today
+
+ ┌─ DECISION  1 of 1 ───────────────────────────────────────────┐
+ │ hello asks                                    Expires in 23h │
+ │ Ship the release?                                            │
+ │                                                              │
+ │   1  Approve once                                            │
+ │   2  Approve and stop asking for write from hello until      │
+ │      22:14                                                   │
+ │   3  Approve all from hello for 1 h                          │
+ │   4  Deny                                                    │
+ │   5  Type an answer                                          │
+ │                                                              │
+ │ 1-5 picks a reply                                            │
+ └──────────────────────────────────────────────────────────────┘
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Close the question to write to hello.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 1:0-119 fg=DarkGray bg=Reset mod=DIM
+style 2:1-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 3:1-118 fg=DarkGray bg=Reset mod=DIM
+style 5:1-5 fg=Reset bg=Reset mod=BOLD
+style 7:1-64 fg=Red bg=Reset mod=BOLD
+style 8:1-2 fg=Red bg=Reset mod=BOLD
+style 8:3-12 fg=Reset bg=Reset mod=DIM
+style 8:49-62 fg=DarkGray bg=Reset mod=NONE
+style 8:63-64 fg=Red bg=Reset mod=BOLD
+style 9:1-2 fg=Red bg=Reset mod=BOLD
+style 9:3-19 fg=Reset bg=Reset mod=BOLD
+style 9:63-64 fg=Red bg=Reset mod=BOLD
+style 10:1-2 fg=Red bg=Reset mod=BOLD
+style 10:63-64 fg=Red bg=Reset mod=BOLD
+style 11:1-2 fg=Red bg=Reset mod=BOLD
+style 11:5-19 fg=Reset bg=Reset mod=DIM
+style 11:63-64 fg=Red bg=Reset mod=BOLD
+style 12:1-2 fg=Red bg=Reset mod=BOLD
+style 12:5-57 fg=Reset bg=Reset mod=DIM
+style 12:63-64 fg=Red bg=Reset mod=BOLD
+style 13:1-2 fg=Red bg=Reset mod=BOLD
+style 13:3-12 fg=Reset bg=Reset mod=DIM
+style 13:63-64 fg=Red bg=Reset mod=BOLD
+style 14:1-2 fg=Red bg=Reset mod=BOLD
+style 14:5-37 fg=Reset bg=Reset mod=DIM
+style 14:63-64 fg=Red bg=Reset mod=BOLD
+style 15:1-2 fg=Red bg=Reset mod=BOLD
+style 15:5-11 fg=Reset bg=Reset mod=DIM
+style 15:63-64 fg=Red bg=Reset mod=BOLD
+style 16:1-2 fg=Red bg=Reset mod=BOLD
+style 16:5-21 fg=Reset bg=Reset mod=DIM
+style 16:63-64 fg=Red bg=Reset mod=BOLD
+style 17:1-2 fg=Red bg=Reset mod=BOLD
+style 17:63-64 fg=Red bg=Reset mod=BOLD
+style 18:1-2 fg=Red bg=Reset mod=BOLD
+style 18:3-19 fg=DarkGray bg=Reset mod=NONE
+style 18:63-64 fg=Red bg=Reset mod=BOLD
+style 19:1-64 fg=Red bg=Reset mod=BOLD
+style 36:1-118 fg=DarkGray bg=Reset mod=DIM
+style 37:1-37 fg=Reset bg=Reset mod=DIM
+style 37:117-118 fg=DarkGray bg=Reset mod=DIM
+style 38:0-119 fg=DarkGray bg=Reset mod=DIM
+style 39:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 39:11-15 fg=Reset bg=Reset mod=BOLD
+
+=== panel: a bypass on offer 80x12 color
+ BOTS
+  hello ×  ─────────────────────────────────────────────────────────────────────
+ Today                                                          PgUp  1 earlier
+
+ ┌─ DECISION  1 of 1 ───────────────────────────────────────────┐
+ │ hello asks                                    Expires in 23h │
+ │ Ship the release?                                            │
+ │   1  Approve once                                            │
+   ↓ 7 more lines · Ctrl+O read all
+ Close the question to write to hello.
+────────────────────────────────────────────────────────────────────────────────
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 1:0-0 fg=DarkGray bg=Reset mod=DIM
+style 1:1-9 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
+style 1:10-79 fg=DarkGray bg=Reset mod=DIM
+style 2:1-5 fg=Reset bg=Reset mod=BOLD
+style 2:64-67 fg=Reset bg=Reset mod=BOLD
+style 2:68-78 fg=DarkGray bg=Reset mod=NONE
+style 4:1-64 fg=Red bg=Reset mod=BOLD
+style 5:1-2 fg=Red bg=Reset mod=BOLD
+style 5:3-12 fg=Reset bg=Reset mod=DIM
+style 5:49-62 fg=DarkGray bg=Reset mod=NONE
+style 5:63-64 fg=Red bg=Reset mod=BOLD
+style 6:1-2 fg=Red bg=Reset mod=BOLD
+style 6:3-19 fg=Reset bg=Reset mod=BOLD
+style 6:63-64 fg=Red bg=Reset mod=BOLD
+style 7:1-2 fg=Red bg=Reset mod=BOLD
+style 7:5-19 fg=Reset bg=Reset mod=DIM
+style 7:63-64 fg=Red bg=Reset mod=BOLD
+style 9:1-37 fg=Reset bg=Reset mod=DIM
+style 10:0-79 fg=DarkGray bg=Reset mod=DIM
+style 11:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 11:11-15 fg=Reset bg=Reset mod=BOLD
+
+=== panel: a bypass on offer 80x24 mono
+ BOTS
+────────────────────────────────────────────────────────────────────────────────
+  hello ×
+ ──────────────────────────────────────────────────────────────────────────────
+
+ Today
+
+ ┌─ DECISION  1 of 1 ───────────────────────────────────────────┐
+ │ hello asks                                    Expires in 23h │
+ │ Ship the release?                                            │
+ │                                                              │
+ │   1  Approve once                                            │
+ │   2  Approve and stop asking for write from hello until      │
+ │      22:14                                                   │
+ │   3  Approve all from hello for 1 h                          │
+ │   4  Deny                                                    │
+ │   5  Type an answer                                          │
+ │                                                              │
+ │ 1-5 picks a reply                                            │
+ └──────────────────────────────────────────────────────────────┘
+ ──────────────────────────────────────────────────────────────────────────────
+ Close the question to write to hello.
+────────────────────────────────────────────────────────────────────────────────
+ REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:1-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 3:1-78 fg=Reset bg=Reset mod=DIM
+style 5:1-5 fg=Reset bg=Reset mod=BOLD
+style 7:1-64 fg=Reset bg=Reset mod=BOLD
+style 8:1-2 fg=Reset bg=Reset mod=BOLD
+style 8:3-12 fg=Reset bg=Reset mod=DIM
+style 8:63-64 fg=Reset bg=Reset mod=BOLD
+style 9:1-19 fg=Reset bg=Reset mod=BOLD
+style 9:63-64 fg=Reset bg=Reset mod=BOLD
+style 10:1-2 fg=Reset bg=Reset mod=BOLD
+style 10:63-64 fg=Reset bg=Reset mod=BOLD
+style 11:1-2 fg=Reset bg=Reset mod=BOLD
+style 11:5-19 fg=Reset bg=Reset mod=DIM
+style 11:63-64 fg=Reset bg=Reset mod=BOLD
+style 12:1-2 fg=Reset bg=Reset mod=BOLD
+style 12:5-57 fg=Reset bg=Reset mod=DIM
+style 12:63-64 fg=Reset bg=Reset mod=BOLD
+style 13:1-2 fg=Reset bg=Reset mod=BOLD
+style 13:3-12 fg=Reset bg=Reset mod=DIM
+style 13:63-64 fg=Reset bg=Reset mod=BOLD
+style 14:1-2 fg=Reset bg=Reset mod=BOLD
+style 14:5-37 fg=Reset bg=Reset mod=DIM
+style 14:63-64 fg=Reset bg=Reset mod=BOLD
+style 15:1-2 fg=Reset bg=Reset mod=BOLD
+style 15:5-11 fg=Reset bg=Reset mod=DIM
+style 15:63-64 fg=Reset bg=Reset mod=BOLD
+style 16:1-2 fg=Reset bg=Reset mod=BOLD
+style 16:5-21 fg=Reset bg=Reset mod=DIM
+style 16:63-64 fg=Reset bg=Reset mod=BOLD
+style 17:1-2 fg=Reset bg=Reset mod=BOLD
+style 17:63-64 fg=Reset bg=Reset mod=BOLD
+style 18:1-2 fg=Reset bg=Reset mod=BOLD
+style 18:63-64 fg=Reset bg=Reset mod=BOLD
+style 19:1-64 fg=Reset bg=Reset mod=BOLD
+style 20:1-78 fg=Reset bg=Reset mod=DIM
+style 21:1-37 fg=Reset bg=Reset mod=DIM
+style 21:77-78 fg=Reset bg=Reset mod=DIM
+style 22:0-79 fg=Reset bg=Reset mod=DIM
+style 23:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 23:11-15 fg=Reset bg=Reset mod=BOLD
+
+=== panel: a bypass on offer 80x24 ascii
+ BOTS
+--------------------------------------------------------------------------------
+  hello x
+ ------------------------------------------------------------------------------
+
+ Today
+
+ +- DECISION  1 of 1 -------------------------------------------+
+ | hello asks                                    Expires in 23h |
+ | Ship the release?                                            |
+ |                                                              |
+ |   1  Approve once                                            |
+ |   2  Approve and stop asking for write from hello until      |
+ |      22:14                                                   |
+ |   3  Approve all from hello for 1 h                          |
+ |   4  Deny                                                    |
+ |   5  Type an answer                                          |
+ |                                                              |
+ | 1-5 picks a reply                                            |
+ +--------------------------------------------------------------+
+ ------------------------------------------------------------------------------
+ Close the question to write to hello.
+--------------------------------------------------------------------------------
+ REVIEW    Enter arm    ^v move    1-9 pick    t type    Tab bots
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 1:0-79 fg=DarkGray bg=Reset mod=DIM
+style 2:1-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 3:1-78 fg=DarkGray bg=Reset mod=DIM
+style 5:1-5 fg=Reset bg=Reset mod=BOLD
+style 7:1-64 fg=Red bg=Reset mod=BOLD
+style 8:1-2 fg=Red bg=Reset mod=BOLD
+style 8:3-12 fg=Reset bg=Reset mod=DIM
+style 8:49-62 fg=DarkGray bg=Reset mod=NONE
+style 8:63-64 fg=Red bg=Reset mod=BOLD
+style 9:1-2 fg=Red bg=Reset mod=BOLD
+style 9:3-19 fg=Reset bg=Reset mod=BOLD
+style 9:63-64 fg=Red bg=Reset mod=BOLD
+style 10:1-2 fg=Red bg=Reset mod=BOLD
+style 10:63-64 fg=Red bg=Reset mod=BOLD
+style 11:1-2 fg=Red bg=Reset mod=BOLD
+style 11:5-19 fg=Reset bg=Reset mod=DIM
+style 11:63-64 fg=Red bg=Reset mod=BOLD
+style 12:1-2 fg=Red bg=Reset mod=BOLD
+style 12:5-57 fg=Reset bg=Reset mod=DIM
+style 12:63-64 fg=Red bg=Reset mod=BOLD
+style 13:1-2 fg=Red bg=Reset mod=BOLD
+style 13:3-12 fg=Reset bg=Reset mod=DIM
+style 13:63-64 fg=Red bg=Reset mod=BOLD
+style 14:1-2 fg=Red bg=Reset mod=BOLD
+style 14:5-37 fg=Reset bg=Reset mod=DIM
+style 14:63-64 fg=Red bg=Reset mod=BOLD
+style 15:1-2 fg=Red bg=Reset mod=BOLD
+style 15:5-11 fg=Reset bg=Reset mod=DIM
+style 15:63-64 fg=Red bg=Reset mod=BOLD
+style 16:1-2 fg=Red bg=Reset mod=BOLD
+style 16:5-21 fg=Reset bg=Reset mod=DIM
+style 16:63-64 fg=Red bg=Reset mod=BOLD
+style 17:1-2 fg=Red bg=Reset mod=BOLD
+style 17:63-64 fg=Red bg=Reset mod=BOLD
+style 18:1-2 fg=Red bg=Reset mod=BOLD
+style 18:3-19 fg=DarkGray bg=Reset mod=NONE
+style 18:63-64 fg=Red bg=Reset mod=BOLD
+style 19:1-64 fg=Red bg=Reset mod=BOLD
+style 20:1-78 fg=DarkGray bg=Reset mod=DIM
+style 21:1-37 fg=Reset bg=Reset mod=DIM
+style 21:77-78 fg=DarkGray bg=Reset mod=DIM
+style 22:0-79 fg=DarkGray bg=Reset mod=DIM
+style 23:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 23:11-15 fg=Reset bg=Reset mod=BOLD
+
+=== panel: the bypass confirm line 80x24 color
+ BOTS
+────────────────────────────────────────────────────────────────────────────────
+  hello ×
+ ──────────────────────────────────────────────────────────────────────────────
+ Today                                                          PgUp  1 earlier
+
+ ┌─ DECISION  1 of 1 ───────────────────────────────────────────┐
+ │ hello asks                                    Expires in 23h │
+ │ Ship the release?                                            │
+ │                                                              │
+ │   1  Approve once                                            │
+ │   2  Approve and stop asking for write from hello until      │
+ │      22:14                                                   │
+ │ ❯ 3  Approve all from hello for 4 h                          │
+ │   4  Deny                                                    │
+ │   5  Type an answer                                          │
+ │ Approve all from hello for 4 h, until Tomorrow 01:14? Send,  │
+ │ merge, deploy and credentials still ask. ←→ changes the      │
+ │ length.                                                      │
+   ↓ 4 more lines · Ctrl+O read all
+ ──────────────────────────────────────────────────────────────────────────────
+ Close the question to write to hello.
+────────────────────────────────────────────────────────────────────────────────
+ REVIEW    Enter confirm    ←→ length    Esc back    Tab bots
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 1:0-79 fg=DarkGray bg=Reset mod=DIM
+style 2:1-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 3:1-78 fg=DarkGray bg=Reset mod=DIM
+style 4:1-5 fg=Reset bg=Reset mod=BOLD
+style 4:64-67 fg=Reset bg=Reset mod=BOLD
+style 4:68-78 fg=DarkGray bg=Reset mod=NONE
+style 6:1-64 fg=Red bg=Reset mod=BOLD
+style 7:1-2 fg=Red bg=Reset mod=BOLD
+style 7:3-12 fg=Reset bg=Reset mod=DIM
+style 7:49-62 fg=DarkGray bg=Reset mod=NONE
+style 7:63-64 fg=Red bg=Reset mod=BOLD
+style 8:1-2 fg=Red bg=Reset mod=BOLD
+style 8:3-19 fg=Reset bg=Reset mod=BOLD
+style 8:63-64 fg=Red bg=Reset mod=BOLD
+style 9:1-2 fg=Red bg=Reset mod=BOLD
+style 9:63-64 fg=Red bg=Reset mod=BOLD
+style 10:1-2 fg=Red bg=Reset mod=BOLD
+style 10:5-19 fg=Reset bg=Reset mod=DIM
+style 10:63-64 fg=Red bg=Reset mod=BOLD
+style 11:1-2 fg=Red bg=Reset mod=BOLD
+style 11:5-57 fg=Reset bg=Reset mod=DIM
+style 11:63-64 fg=Red bg=Reset mod=BOLD
+style 12:1-2 fg=Red bg=Reset mod=BOLD
+style 12:3-12 fg=Reset bg=Reset mod=DIM
+style 12:63-64 fg=Red bg=Reset mod=BOLD
+style 13:1-2 fg=Red bg=Reset mod=BOLD
+style 13:3-62 fg=Reset bg=Reset mod=BOLD
+style 13:63-64 fg=Red bg=Reset mod=BOLD
+style 14:1-2 fg=Red bg=Reset mod=BOLD
+style 14:5-11 fg=Reset bg=Reset mod=DIM
+style 14:63-64 fg=Red bg=Reset mod=BOLD
+style 15:1-2 fg=Red bg=Reset mod=BOLD
+style 15:5-21 fg=Reset bg=Reset mod=DIM
+style 15:63-64 fg=Red bg=Reset mod=BOLD
+style 16:1-2 fg=Red bg=Reset mod=BOLD
+style 16:63-64 fg=Red bg=Reset mod=BOLD
+style 17:1-2 fg=Red bg=Reset mod=BOLD
+style 17:63-64 fg=Red bg=Reset mod=BOLD
+style 18:1-2 fg=Red bg=Reset mod=BOLD
+style 18:63-64 fg=Red bg=Reset mod=BOLD
+style 20:1-78 fg=DarkGray bg=Reset mod=DIM
+style 21:1-37 fg=Reset bg=Reset mod=DIM
+style 21:77-78 fg=DarkGray bg=Reset mod=DIM
+style 22:0-79 fg=DarkGray bg=Reset mod=DIM
+style 23:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 23:11-15 fg=Reset bg=Reset mod=BOLD
+
+=== panel: the bypass confirm line 120x40 color
+ BOTS
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  hello ×
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+ Today
+
+ ┌─ DECISION  1 of 1 ───────────────────────────────────────────┐
+ │ hello asks                                    Expires in 23h │
+ │ Ship the release?                                            │
+ │                                                              │
+ │   1  Approve once                                            │
+ │   2  Approve and stop asking for write from hello until      │
+ │      22:14                                                   │
+ │ ❯ 3  Approve all from hello for 4 h                          │
+ │   4  Deny                                                    │
+ │   5  Type an answer                                          │
+ │ Approve all from hello for 4 h, until Tomorrow 01:14? Send,  │
+ │ merge, deploy and credentials still ask. ←→ changes the      │
+ │ length.                                                      │
+ │                                                              │
+ │ Enter confirms · ←→ length · Esc back · nothing is written   │
+ │ yet                                                          │
+ └──────────────────────────────────────────────────────────────┘
+
+
+
+
+
+
+
+
+
+
+
+
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Close the question to write to hello.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ REVIEW    Enter confirm    ←→ length    Esc back    Tab bots
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 1:0-119 fg=DarkGray bg=Reset mod=DIM
+style 2:1-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 3:1-118 fg=DarkGray bg=Reset mod=DIM
+style 5:1-5 fg=Reset bg=Reset mod=BOLD
+style 7:1-64 fg=Red bg=Reset mod=BOLD
+style 8:1-2 fg=Red bg=Reset mod=BOLD
+style 8:3-12 fg=Reset bg=Reset mod=DIM
+style 8:49-62 fg=DarkGray bg=Reset mod=NONE
+style 8:63-64 fg=Red bg=Reset mod=BOLD
+style 9:1-2 fg=Red bg=Reset mod=BOLD
+style 9:3-19 fg=Reset bg=Reset mod=BOLD
+style 9:63-64 fg=Red bg=Reset mod=BOLD
+style 10:1-2 fg=Red bg=Reset mod=BOLD
+style 10:63-64 fg=Red bg=Reset mod=BOLD
+style 11:1-2 fg=Red bg=Reset mod=BOLD
+style 11:5-19 fg=Reset bg=Reset mod=DIM
+style 11:63-64 fg=Red bg=Reset mod=BOLD
+style 12:1-2 fg=Red bg=Reset mod=BOLD
+style 12:5-57 fg=Reset bg=Reset mod=DIM
+style 12:63-64 fg=Red bg=Reset mod=BOLD
+style 13:1-2 fg=Red bg=Reset mod=BOLD
+style 13:3-12 fg=Reset bg=Reset mod=DIM
+style 13:63-64 fg=Red bg=Reset mod=BOLD
+style 14:1-2 fg=Red bg=Reset mod=BOLD
+style 14:3-62 fg=Reset bg=Reset mod=BOLD
+style 14:63-64 fg=Red bg=Reset mod=BOLD
+style 15:1-2 fg=Red bg=Reset mod=BOLD
+style 15:5-11 fg=Reset bg=Reset mod=DIM
+style 15:63-64 fg=Red bg=Reset mod=BOLD
+style 16:1-2 fg=Red bg=Reset mod=BOLD
+style 16:5-21 fg=Reset bg=Reset mod=DIM
+style 16:63-64 fg=Red bg=Reset mod=BOLD
+style 17:1-2 fg=Red bg=Reset mod=BOLD
+style 17:63-64 fg=Red bg=Reset mod=BOLD
+style 18:1-2 fg=Red bg=Reset mod=BOLD
+style 18:63-64 fg=Red bg=Reset mod=BOLD
+style 19:1-2 fg=Red bg=Reset mod=BOLD
+style 19:63-64 fg=Red bg=Reset mod=BOLD
+style 20:1-2 fg=Red bg=Reset mod=BOLD
+style 20:63-64 fg=Red bg=Reset mod=BOLD
+style 21:1-2 fg=Red bg=Reset mod=BOLD
+style 21:3-60 fg=Reset bg=Reset mod=DIM
+style 21:63-64 fg=Red bg=Reset mod=BOLD
+style 22:1-2 fg=Red bg=Reset mod=BOLD
+style 22:3-5 fg=Reset bg=Reset mod=DIM
+style 22:63-64 fg=Red bg=Reset mod=BOLD
+style 23:1-64 fg=Red bg=Reset mod=BOLD
+style 36:1-118 fg=DarkGray bg=Reset mod=DIM
+style 37:1-37 fg=Reset bg=Reset mod=DIM
+style 37:117-118 fg=DarkGray bg=Reset mod=DIM
+style 38:0-119 fg=DarkGray bg=Reset mod=DIM
+style 39:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 39:11-15 fg=Reset bg=Reset mod=BOLD
+
+=== panel: the bypass confirm line 80x12 color
+ BOTS
+  hello ×  ─────────────────────────────────────────────────────────────────────
+ Today                                                          PgUp  1 earlier
+
+ ┌─ DECISION  1 of 1 ───────────────────────────────────────────┐
+ │ hello asks                                    Expires in 23h │
+ │ Ship the release?                                            │
+ │   1  Approve once                                            │
+   ↓ 11 more lines · Ctrl+O read all
+ Close the question to write to hello.
+────────────────────────────────────────────────────────────────────────────────
+ REVIEW    Enter confirm    ←→ length    Esc back    Tab bots
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 1:0-0 fg=DarkGray bg=Reset mod=DIM
+style 1:1-9 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
+style 1:10-79 fg=DarkGray bg=Reset mod=DIM
+style 2:1-5 fg=Reset bg=Reset mod=BOLD
+style 2:64-67 fg=Reset bg=Reset mod=BOLD
+style 2:68-78 fg=DarkGray bg=Reset mod=NONE
+style 4:1-64 fg=Red bg=Reset mod=BOLD
+style 5:1-2 fg=Red bg=Reset mod=BOLD
+style 5:3-12 fg=Reset bg=Reset mod=DIM
+style 5:49-62 fg=DarkGray bg=Reset mod=NONE
+style 5:63-64 fg=Red bg=Reset mod=BOLD
+style 6:1-2 fg=Red bg=Reset mod=BOLD
+style 6:3-19 fg=Reset bg=Reset mod=BOLD
+style 6:63-64 fg=Red bg=Reset mod=BOLD
+style 7:1-2 fg=Red bg=Reset mod=BOLD
+style 7:5-19 fg=Reset bg=Reset mod=DIM
+style 7:63-64 fg=Red bg=Reset mod=BOLD
+style 9:1-37 fg=Reset bg=Reset mod=DIM
+style 10:0-79 fg=DarkGray bg=Reset mod=DIM
+style 11:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 11:11-15 fg=Reset bg=Reset mod=BOLD
+
+=== panel: the bypass confirm line 80x24 mono
+ BOTS
+────────────────────────────────────────────────────────────────────────────────
+  hello ×
+ ──────────────────────────────────────────────────────────────────────────────
+ Today                                                          PgUp  1 earlier
+
+ ┌─ DECISION  1 of 1 ───────────────────────────────────────────┐
+ │ hello asks                                    Expires in 23h │
+ │ Ship the release?                                            │
+ │                                                              │
+ │   1  Approve once                                            │
+ │   2  Approve and stop asking for write from hello until      │
+ │      22:14                                                   │
+ │ ❯ 3  Approve all from hello for 4 h                          │
+ │   4  Deny                                                    │
+ │   5  Type an answer                                          │
+ │ Approve all from hello for 4 h, until Tomorrow 01:14? Send,  │
+ │ merge, deploy and credentials still ask. ←→ changes the      │
+ │ length.                                                      │
+   ↓ 4 more lines · Ctrl+O read all
+ ──────────────────────────────────────────────────────────────────────────────
+ Close the question to write to hello.
+────────────────────────────────────────────────────────────────────────────────
+ REVIEW    Enter confirm    ←→ length    Esc back    Tab bots
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:1-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 3:1-78 fg=Reset bg=Reset mod=DIM
+style 4:1-5 fg=Reset bg=Reset mod=BOLD
+style 4:64-67 fg=Reset bg=Reset mod=BOLD
+style 6:1-64 fg=Reset bg=Reset mod=BOLD
+style 7:1-2 fg=Reset bg=Reset mod=BOLD
+style 7:3-12 fg=Reset bg=Reset mod=DIM
+style 7:63-64 fg=Reset bg=Reset mod=BOLD
+style 8:1-19 fg=Reset bg=Reset mod=BOLD
+style 8:63-64 fg=Reset bg=Reset mod=BOLD
+style 9:1-2 fg=Reset bg=Reset mod=BOLD
+style 9:63-64 fg=Reset bg=Reset mod=BOLD
+style 10:1-2 fg=Reset bg=Reset mod=BOLD
+style 10:5-19 fg=Reset bg=Reset mod=DIM
+style 10:63-64 fg=Reset bg=Reset mod=BOLD
+style 11:1-2 fg=Reset bg=Reset mod=BOLD
+style 11:5-57 fg=Reset bg=Reset mod=DIM
+style 11:63-64 fg=Reset bg=Reset mod=BOLD
+style 12:1-2 fg=Reset bg=Reset mod=BOLD
+style 12:3-12 fg=Reset bg=Reset mod=DIM
+style 12:63-64 fg=Reset bg=Reset mod=BOLD
+style 13:1-64 fg=Reset bg=Reset mod=BOLD
+style 14:1-2 fg=Reset bg=Reset mod=BOLD
+style 14:5-11 fg=Reset bg=Reset mod=DIM
+style 14:63-64 fg=Reset bg=Reset mod=BOLD
+style 15:1-2 fg=Reset bg=Reset mod=BOLD
+style 15:5-21 fg=Reset bg=Reset mod=DIM
+style 15:63-64 fg=Reset bg=Reset mod=BOLD
+style 16:1-2 fg=Reset bg=Reset mod=BOLD
+style 16:63-64 fg=Reset bg=Reset mod=BOLD
+style 17:1-2 fg=Reset bg=Reset mod=BOLD
+style 17:63-64 fg=Reset bg=Reset mod=BOLD
+style 18:1-2 fg=Reset bg=Reset mod=BOLD
+style 18:63-64 fg=Reset bg=Reset mod=BOLD
+style 20:1-78 fg=Reset bg=Reset mod=DIM
+style 21:1-37 fg=Reset bg=Reset mod=DIM
+style 21:77-78 fg=Reset bg=Reset mod=DIM
+style 22:0-79 fg=Reset bg=Reset mod=DIM
+style 23:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 23:11-15 fg=Reset bg=Reset mod=BOLD
+
+=== panel: the bypass confirm line 80x24 ascii
+ BOTS
+--------------------------------------------------------------------------------
+  hello x
+ ------------------------------------------------------------------------------
+ Today                                                          PgUp  1 earlier
+
+ +- DECISION  1 of 1 -------------------------------------------+
+ | hello asks                                    Expires in 23h |
+ | Ship the release?                                            |
+ |                                                              |
+ |   1  Approve once                                            |
+ |   2  Approve and stop asking for write from hello until      |
+ |      22:14                                                   |
+ | > 3  Approve all from hello for 4 h                          |
+ |   4  Deny                                                    |
+ |   5  Type an answer                                          |
+ | Approve all from hello for 4 h, until Tomorrow 01:14? Send,  |
+ | merge, deploy and credentials still ask. <> changes the      |
+ | length.                                                      |
+   v 4 more lines - Ctrl+O read all
+ ------------------------------------------------------------------------------
+ Close the question to write to hello.
+--------------------------------------------------------------------------------
+ REVIEW    Enter confirm    <> length    Esc back    Tab bots
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 1:0-79 fg=DarkGray bg=Reset mod=DIM
+style 2:1-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 3:1-78 fg=DarkGray bg=Reset mod=DIM
+style 4:1-5 fg=Reset bg=Reset mod=BOLD
+style 4:64-67 fg=Reset bg=Reset mod=BOLD
+style 4:68-78 fg=DarkGray bg=Reset mod=NONE
+style 6:1-64 fg=Red bg=Reset mod=BOLD
+style 7:1-2 fg=Red bg=Reset mod=BOLD
+style 7:3-12 fg=Reset bg=Reset mod=DIM
+style 7:49-62 fg=DarkGray bg=Reset mod=NONE
+style 7:63-64 fg=Red bg=Reset mod=BOLD
+style 8:1-2 fg=Red bg=Reset mod=BOLD
+style 8:3-19 fg=Reset bg=Reset mod=BOLD
+style 8:63-64 fg=Red bg=Reset mod=BOLD
+style 9:1-2 fg=Red bg=Reset mod=BOLD
+style 9:63-64 fg=Red bg=Reset mod=BOLD
+style 10:1-2 fg=Red bg=Reset mod=BOLD
+style 10:5-19 fg=Reset bg=Reset mod=DIM
+style 10:63-64 fg=Red bg=Reset mod=BOLD
+style 11:1-2 fg=Red bg=Reset mod=BOLD
+style 11:5-57 fg=Reset bg=Reset mod=DIM
+style 11:63-64 fg=Red bg=Reset mod=BOLD
+style 12:1-2 fg=Red bg=Reset mod=BOLD
+style 12:3-12 fg=Reset bg=Reset mod=DIM
+style 12:63-64 fg=Red bg=Reset mod=BOLD
+style 13:1-2 fg=Red bg=Reset mod=BOLD
+style 13:3-62 fg=Reset bg=Reset mod=BOLD
+style 13:63-64 fg=Red bg=Reset mod=BOLD
+style 14:1-2 fg=Red bg=Reset mod=BOLD
+style 14:5-11 fg=Reset bg=Reset mod=DIM
+style 14:63-64 fg=Red bg=Reset mod=BOLD
+style 15:1-2 fg=Red bg=Reset mod=BOLD
+style 15:5-21 fg=Reset bg=Reset mod=DIM
+style 15:63-64 fg=Red bg=Reset mod=BOLD
+style 16:1-2 fg=Red bg=Reset mod=BOLD
+style 16:63-64 fg=Red bg=Reset mod=BOLD
+style 17:1-2 fg=Red bg=Reset mod=BOLD
+style 17:63-64 fg=Red bg=Reset mod=BOLD
+style 18:1-2 fg=Red bg=Reset mod=BOLD
+style 18:63-64 fg=Red bg=Reset mod=BOLD
+style 20:1-78 fg=DarkGray bg=Reset mod=DIM
+style 21:1-37 fg=Reset bg=Reset mod=DIM
+style 21:77-78 fg=DarkGray bg=Reset mod=DIM
+style 22:0-79 fg=DarkGray bg=Reset mod=DIM
+style 23:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 23:11-15 fg=Reset bg=Reset mod=BOLD
+
 === panel: a long question scrolled 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────

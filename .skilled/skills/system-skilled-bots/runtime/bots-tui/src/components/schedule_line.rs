@@ -88,13 +88,33 @@ pub fn schedule_line(
         left_next.push(Span::styled(when, words));
     }
     let mut flag = Vec::new();
+    // A live bypass names its end in the reader's zone, so the operator sees until when the bot
+    // acts without asking.
+    let bypass = state
+        .chat_view
+        .bot
+        .as_ref()
+        .and_then(|bot| crate::state::bypass_until(state, &bot.0));
+    if let Some(until) = bypass {
+        flag.push(Span::styled("BYPASS", look.role(|roles| roles.flag_bypass)));
+        flag.push(Span::styled(
+            format!(
+                " until {}",
+                crate::text::age::short_date(state.now, until, state.local_offset)
+            ),
+            look.role(|roles| roles.flag_stale),
+        ));
+    }
     if stale {
+        if !flag.is_empty() {
+            flag.push(Span::raw("   "));
+        }
         flag.push(Span::styled("stale", look.role(|roles| roles.flag_stale)));
     }
     let mut keys = flag.clone();
     if let Some(verb) = pause {
         let key = look.role(|roles| roles.footer_key_primary);
-        if stale {
+        if !flag.is_empty() {
             keys.push(Span::raw("   "));
         }
         keys.push(Span::styled("e", key));

@@ -36,8 +36,8 @@ use bots_tui::keys::Key;
 use bots_tui::model::{
     parse_utc, ActivityGroup, ActivityRow, ConversationSummary, Grant, InboxItem, ItemEntry,
     ItemState, KeptTree, ListenerRow, Message, MessageEntry, Role, Routine, RunDelivery, RunDetail,
-    RunEntry, RunExit, RunState, ScheduleEntry, SinceApproval, StatusLastRun, StatusPayload,
-    StatusRow, TimelineEntry, TimelinePayload, Transcript,
+    RunEntry, RunExit, RunState, ScheduleEntry, SinceApproval, StandingGrant, StatusLastRun,
+    StatusPayload, StatusRow, TimelineEntry, TimelinePayload, Transcript,
 };
 use bots_tui::screens;
 use bots_tui::state::{
@@ -872,6 +872,21 @@ fn chat_state(cols: u16, rows: u16) -> State {
 fn bot_page_timeline(cols: u16, rows: u16) -> State {
     let mut state = chat_state(cols, rows);
     chat_support::land_show(&mut state, Ok(chat_support::timeline("show-hello.json")));
+    state
+}
+
+/// The hello bot's page while a bypass for it is live: the mark on its panel row and at the right of
+/// its schedule line.
+fn bot_page_bypass(cols: u16, rows: u16) -> State {
+    let mut state = bot_page_timeline(cols, rows);
+    state.grants.rows = vec![StandingGrant {
+        grant_id: "hello.bypass".to_string(),
+        bot_id: "hello".to_string(),
+        kind: "bypass".to_string(),
+        granted_by: "ada".to_string(),
+        granted_at: "2026-11-25T21:12:04.000Z".to_string(),
+        expires_at: "2026-11-26T01:14:04.000Z".to_string(),
+    }];
     state
 }
 
@@ -1758,6 +1773,30 @@ fn panel_grant_confirm(cols: u16, rows: u16) -> State {
     state
 }
 
+/// The decision item whose kind a bypass reaches, so the prompt offers the grant and the bypass.
+fn bypassable_hello_item() -> InboxItem {
+    let mut item = hello_item();
+    item.grants = Some(Grant {
+        kind: "write".to_string(),
+        rung: "kind".to_string(),
+    });
+    item
+}
+
+/// The answer panel offering the bypass row under the grant row.
+fn panel_bypass(cols: u16, rows: u16) -> State {
+    panel_state(bypassable_hello_item(), Phase::Idle, "", cols, rows)
+}
+
+/// The answer panel with the bypass row's confirm line open at its second length, four hours.
+fn panel_bypass_confirm(cols: u16, rows: u16) -> State {
+    let mut state = panel_state(bypassable_hello_item(), Phase::Idle, "", cols, rows);
+    state.overlay_view.cursor = Some(2);
+    state.overlay_view.confirm = true;
+    state.overlay_view.bypass_length = 1;
+    state
+}
+
 /// The answer panel on a question long enough to scroll, after one page down.
 fn panel_scrolled(cols: u16, rows: u16) -> State {
     let words: Vec<String> = (0..58).map(|index| format!("word{index:02}")).collect();
@@ -2258,6 +2297,7 @@ fn chat_state_entries() -> Vec<Entry> {
         ),
         state_entry("chat: the transcript fixture", CHAT_HEIGHTS, chat_state),
         state_entry("bot page: the timeline", BOT_PAGE, bot_page_timeline),
+        state_entry("bot page: a live bypass", BOT_PAGE, bot_page_bypass),
         state_entry(
             "bot page: runs unavailable",
             BOT_PAGE,
@@ -2369,6 +2409,12 @@ fn panels_entries() -> Vec<Entry> {
             "panel: the grant confirm line",
             PANEL_SHOTS,
             panel_grant_confirm,
+        ),
+        state_entry("panel: a bypass on offer", PANEL_SHOTS, panel_bypass),
+        state_entry(
+            "panel: the bypass confirm line",
+            PANEL_SHOTS,
+            panel_bypass_confirm,
         ),
         state_entry(
             "panel: a long question scrolled",

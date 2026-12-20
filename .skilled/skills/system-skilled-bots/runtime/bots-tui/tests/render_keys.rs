@@ -302,7 +302,19 @@ fn every_bound_label_is_drawn() {
                     } else {
                         Vec::new()
                     },
-                    item: InboxItem::default(),
+                    // The bypass row's length keys bind only while its confirm line is open, on a
+                    // decision whose kind a bypass reaches.
+                    item: if row.when.contains(&When::Bypassing) {
+                        InboxItem {
+                            grants: Some(bots_tui::model::Grant {
+                                kind: "write".to_string(),
+                                rung: "kind".to_string(),
+                            }),
+                            ..InboxItem::default()
+                        }
+                    } else {
+                        InboxItem::default()
+                    },
                     phase: if row.when.contains(&When::Typing) {
                         Phase::Typing
                     } else {
@@ -315,6 +327,9 @@ fn every_bound_label_is_drawn() {
                 // The prompt's confirm line is a mode of its own, drawn while its flag is set.
                 if row.when.contains(&When::Confirming) {
                     state.overlay_view.confirm = true;
+                }
+                if row.when.contains(&When::Bypassing) {
+                    state.overlay_view.cursor = Some(2);
                 }
                 // The card's rows bind while the prompt answers on the card, armed or not.
                 if row.context == Context::Card || row.when.contains(&When::OnCard) {
@@ -2260,10 +2275,18 @@ fn tx_14_r_refresh_from_the_menu_runs_as_the_key_does() {
     press(&mut by_menu, Key::Ctrl('p'));
     type_filter(&mut by_menu, "refresh");
     let menu_effects = press(&mut by_menu, Key::Enter);
-    assert_eq!(menu_effects, key_effects);
-    // Opening the menu reads the grants it offers to revoke, which the key never opens, so that
-    // read's bookkeeping is the one difference left.
+    // Opening the menu reads the grants it offers to revoke, which the key never opens, so the
+    // refresh behind the menu finds that read in flight and leaves out its own. That read and its
+    // bookkeeping are the one difference left.
+    let without_grants = |effects: Vec<bots_tui::state::Effect>| -> Vec<bots_tui::state::Effect> {
+        effects
+            .into_iter()
+            .filter(|effect| !matches!(effect, bots_tui::state::Effect::FetchGrants { .. }))
+            .collect()
+    };
+    assert_eq!(without_grants(menu_effects), without_grants(key_effects));
     by_menu.grants = by_key.grants.clone();
+    by_menu.grants_read_at = by_key.grants_read_at;
     assert_eq!(by_menu, by_key);
 }
 

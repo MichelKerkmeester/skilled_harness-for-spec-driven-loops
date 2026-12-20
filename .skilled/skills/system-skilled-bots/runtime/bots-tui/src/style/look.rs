@@ -264,6 +264,8 @@ pub struct Roles {
     pub flag_failed: Role,
     /// The header's warning that the readings are stale.
     pub flag_stale: Role,
+    /// The mark of a live bypass on the bots panel and the bot page.
+    pub flag_bypass: Role,
     /// The thin rounded rule around a pane that does not hold the keys.
     pub pane_rule: Role,
     /// The rule around the pane that holds the keys.

@@ -186,6 +186,29 @@ mod tests {
         );
     }
 
+    /// A bypass names its length the same way, under its own scope word.
+    #[test]
+    fn answer_argv_carries_the_bypass_scope_and_its_hours() {
+        let program = Program::production(Path::new("/s"), Path::new("/r"));
+        let bypass = program.answer_argv(&ItemId("x".into()), "approve", Scope::Bypass(8));
+        assert_eq!(
+            &bypass[bypass.len() - 10..],
+            strings(&[
+                "answer",
+                "--scope",
+                "bypass",
+                "--expires",
+                "8",
+                "--repo",
+                "/r",
+                "--",
+                "x",
+                "approve"
+            ])
+            .as_slice()
+        );
+    }
+
     #[test]
     fn child_stdin_is_null() {
         const SCRIPT: &str = r#"if [ -t 0 ]; then echo "bots: stdin is a terminal" >&2; exit 3; fi; if IFS= read -r -t 2 line; then echo "bots: stdin had data" >&2; exit 3; fi; printf '{"version":1,"rows":[]}'"#;
@@ -213,7 +236,7 @@ mod tests {
             let argv = program.read_argv(surface);
             assert!(!argv.iter().any(|item| item == "--as"), "{argv:?}");
         }
-        for scope in [Scope::Once, Scope::Deny, Scope::Always(1)] {
+        for scope in [Scope::Once, Scope::Deny, Scope::Always(1), Scope::Bypass(1)] {
             let argv = program.answer_argv(&ItemId("x".into()), "hold", scope);
             assert!(!argv.iter().any(|item| item == "--as"), "{argv:?}");
         }

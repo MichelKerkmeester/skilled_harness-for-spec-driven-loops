@@ -40,7 +40,7 @@ import type { Result } from './repo-config.js';
 import type { QueuedRequest } from './request-record.js';
 import type { EnqueueResult } from './request-queue.js';
 import type { RunRecord } from './run-record.js';
-import type { StandingGrant } from './state-root.js';
+import type { BypassGrant, StandingGrant } from './state-root.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES
@@ -870,10 +870,10 @@ export function buildResumedPrompt(item: NeedsYouItem): Result<string> {
   return { ok: true, value: lines.join('\n') };
 }
 
-/** What the ladder decided for one question, and the live grant that answered it, if one did. */
+/** What the ladder decided for one question, and the live grant that answered it, a kind grant or the bot's bypass, if one did. */
 export interface GrantCheck {
   decision: ApprovalDecision;
-  grant: StandingGrant | null;
+  grant: StandingGrant | BypassGrant | null;
 }
 
 /**
@@ -905,7 +905,7 @@ export function checkStandingGrant(stateRoot: string, identity: string, botId: s
 export function answerByGrant(input: {
   stateRoot: string;
   item: NeedsYouItem;
-  grant: StandingGrant;
+  grant: Pick<StandingGrant, 'grantId' | 'grantedBy'>;
   checkoutRoot: string;
   enqueue: (stateRoot: string, request: QueuedRequest) => Result<EnqueueResult>;
   now?: Date;
@@ -923,7 +923,7 @@ export function answerByGrant(input: {
 function answerByGrantLocked(input: {
   stateRoot: string;
   item: NeedsYouItem;
-  grant: StandingGrant;
+  grant: Pick<StandingGrant, 'grantId' | 'grantedBy'>;
   checkoutRoot: string;
   enqueue: (stateRoot: string, request: QueuedRequest) => Result<EnqueueResult>;
   now?: Date;

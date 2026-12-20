@@ -243,6 +243,19 @@ export function matchedKinds(question: string): ActionKind[] {
 }
 
 /**
+ * Whether a bypass for the whole bot may answer a question: only when its classified kind, every kind its words name
+ * and every kind it declares all have a later gate. The runner and the answer path read the same check, so the card
+ * never offers a bypass the runner would not honour.
+ *
+ * @param kind - The question's classified kind.
+ * @param question - The question as the bot parked it, declaration tokens included.
+ * @returns True when no ungated kind is classified, named or declared.
+ */
+export function bypassReaches(kind: string, question: string): boolean {
+  return ![kind, ...mentionedKinds(question), ...declaredKinds(question)].some((each) => isUngatedActionKind(each));
+}
+
+/**
  * Every kind a question mentions in any form of a listed word, in the ladder's
  * order, with every declaration token stripped. It reads wider than the
  * classifier, so a second kind named as `deletions`, `resend` or `granting

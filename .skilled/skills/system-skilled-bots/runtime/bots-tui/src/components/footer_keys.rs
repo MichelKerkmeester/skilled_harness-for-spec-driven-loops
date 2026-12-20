@@ -216,7 +216,9 @@ fn bar(state: &State, width: usize) -> Bar {
             NextNeedsYou,
             OpenHelp,
         ],
-        Some(Context::Card) if facts.confirming => &[GrantConfirm, GrantBack, ToggleFocus],
+        Some(Context::Card) if facts.confirming => {
+            &[GrantConfirm, BypassLonger, GrantBack, ToggleFocus]
+        }
         Some(Context::Card) if facts.armed => &[SendArmed, Disarm, ToggleFocus],
         Some(Context::Card) if facts.typing => &[Arm, StopTyping, ToggleFocus],
         Some(Context::Card) => &[Arm, MoveUp, Pick(0), EnterText, ToggleFocus, Close],

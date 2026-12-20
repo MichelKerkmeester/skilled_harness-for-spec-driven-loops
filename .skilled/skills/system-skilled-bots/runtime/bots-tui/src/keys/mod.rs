@@ -218,6 +218,8 @@ pub enum When {
     Confirming,
     /// No confirm line is drawn.
     NotConfirming,
+    /// The prompt's confirm line is the bypass row's, whose length the arrows move.
+    Bypassing,
     /// The chat draft holds no text.
     EmptyDraft,
     /// The chat composer is not held by a refusal no typed line can fix.
@@ -406,6 +408,10 @@ pub enum Action {
     StopTyping,
     /// Leave the prompt's confirm line for the list, sending nothing.
     GrantBack,
+    /// Lengthen the bypass the prompt's confirm line names by one step, sending nothing.
+    BypassLonger,
+    /// Shorten the bypass the prompt's confirm line names by one step, sending nothing.
+    BypassShorter,
     /// Append a character to the typed line.
     TypeChar(char),
     /// Delete the last character of the typed line.
@@ -481,6 +487,8 @@ pub struct Cond {
     pub sending: bool,
     /// The menu's or the prompt's confirm line is drawn.
     pub confirming: bool,
+    /// The prompt's confirm line is the bypass row's.
+    pub bypassing: bool,
     /// The chat draft is being typed and the character before its caret is a backslash.
     pub after_backslash: bool,
     /// The chat draft holds no text.
@@ -774,6 +782,7 @@ fn when_holds(when: When, cond: &Cond) -> bool {
         When::AfterBackslash => cond.after_backslash,
         When::Confirming => cond.confirming,
         When::NotConfirming => !cond.confirming,
+        When::Bypassing => cond.bypassing,
         When::EmptyDraft => cond.empty_draft,
         When::NotHeld => !cond.held,
         When::Sending => cond.sending,

@@ -26,6 +26,10 @@ use crate::state::{
 // 2. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
+/// How often the poll reads the grants, which only a bypass given or revoked on another terminal
+/// changes.
+const GRANTS_EVERY_MS: i64 = 30_000;
+
 /// Issues a fetch for every surface that is due and not already in flight, the status read alone
 /// until one names the own identity.
 ///
@@ -58,6 +62,18 @@ pub fn refresh(state: &mut State) -> Vec<Effect> {
         // the merged read and stands after it.
         if let Some(effect) = issue_fetch(&mut state.board, Surface::Board, None) {
             effects.push(effect);
+        }
+        // The panel and the page mark a live bypass, so the poll reads the grants too, but at most
+        // every `GRANTS_EVERY_MS`: a bypass ends on the clock without a read, and one given or
+        // revoked here reads at once.
+        let due = state
+            .grants_read_at
+            .is_none_or(|at| state.now.saturating_sub(at) >= GRANTS_EVERY_MS);
+        if due {
+            if let Some(effect) = super::shell::issue_grants_fetch(state) {
+                state.grants_read_at = Some(state.now);
+                effects.push(effect);
+            }
         }
     }
     state.next_poll_at = state.now + if state.quiet { 10_000 } else { 5_000 };
@@ -846,7 +862,8 @@ mod tests {
                     surface: Surface::Board,
                     bot: None,
                     generation: 1
-                }
+                },
+                Effect::FetchGrants { generation: 1 },
             ]
         );
         assert_eq!(state.next_poll_at, 5000);
@@ -867,9 +884,28 @@ mod tests {
                     surface: Surface::Board,
                     bot: None,
                     generation: 1
-                }
+                },
+                Effect::FetchGrants { generation: 1 },
             ]
         );
+    }
+
+    /// The poll reads the grants on its first pass and then at most every thirty seconds.
+    #[test]
+    fn the_poll_reads_the_grants_at_most_every_thirty_seconds() {
+        let mut state = State::default();
+        let grants = |effects: &[Effect]| {
+            effects
+                .iter()
+                .filter(|effect| matches!(effect, Effect::FetchGrants { .. }))
+                .count()
+        };
+        assert_eq!(grants(&refresh(&mut state)), 1);
+        state.grants.in_flight = false;
+        state.now = 10_000;
+        assert_eq!(grants(&refresh(&mut state)), 0);
+        state.now = 30_000;
+        assert_eq!(grants(&refresh(&mut state)), 1);
     }
 
     #[test]
@@ -890,7 +926,8 @@ mod tests {
                     surface: Surface::Board,
                     bot: None,
                     generation: 1
-                }
+                },
+                Effect::FetchGrants { generation: 1 },
             ]
         );
 
@@ -932,7 +969,8 @@ mod tests {
                     surface: Surface::Board,
                     bot: None,
                     generation: 1
-                }
+                },
+                Effect::FetchGrants { generation: 1 },
             ]
         );
 
@@ -967,6 +1005,7 @@ mod tests {
                     bot: None,
                     generation: 1
                 },
+                Effect::FetchGrants { generation: 1 },
             ]
         );
 
@@ -995,6 +1034,7 @@ mod tests {
                     bot: None,
                     generation: 1
                 },
+                Effect::FetchGrants { generation: 1 },
             ]
         );
     }

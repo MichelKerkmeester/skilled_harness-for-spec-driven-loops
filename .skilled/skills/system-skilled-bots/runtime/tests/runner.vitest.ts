@@ -47,7 +47,7 @@ import { openResultLedger, sendResultEvent } from '../lib/result-ledger.js';
 import { EMPTY_ROUTINE_STATE, fatigueQuestion, readRoutineState, writeRoutineState } from '../lib/routine-state.js';
 import { setSecret } from '../lib/secrets.js';
 import { skillDigest, skillFile } from '../lib/skills.js';
-import { cursorFile, ensureIdentityState, identityStatePaths, readBotCursor, receiptFolder, recordFile, sharedMemoryFile, sharedStatePaths, writeBotCursor, writeStandingGrant } from '../lib/state-root.js';
+import { cursorFile, ensureIdentityState, identityStatePaths, readBotCursor, receiptFolder, recordFile, sharedMemoryFile, sharedStatePaths, writeBotCursor, writeBypassGrant, writeStandingGrant } from '../lib/state-root.js';
 import { enqueueFromCheckout } from '../lib/request-queue.js';
 import { readSwitch, setSwitch } from '../lib/switches.js';
 import { stressIt } from './stress-support.js';
@@ -871,6 +871,70 @@ describe('needs-you decisions', () => {
 function grantBot(id: string, options: string[] = []): string {
   return `---\nid: ${id}\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nEmail the weekly notes when they are ready.\nSTUB:decide=Email the weekly notes to the team?\n${options.map((option) => `STUB:option=${option}\n`).join('')}`;
 }
+
+/** A bot that asks one given question, with the options it offers, so a bypass is tested against each kind of question. */
+function bypassBot(id: string, question: string, options: string[] = []): string {
+  return `---\nid: ${id}\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nTidy the drafts when asked.\nSTUB:decide=${question}\n${options.map((option) => `STUB:option=${option}\n`).join('')}`;
+}
+
+describe('a bypass for the whole bot', () => {
+  /** A run of a bot holding a live bypass that asks the given question, and the item it parked. */
+  async function bypassRun(question: string, options: string[] = [], request: Record<string, unknown> = {}) {
+    const world = botWorld();
+    writeBot(world, 'tidy', bypassBot('tidy', question, options));
+    approveBots(world);
+    const given = writeBypassGrant(world.stateRoot, IDENTITY, { botId: 'tidy', grantedBy: 'ada', hours: 4 });
+    if (!given.ok) throw new Error(given.reason);
+    const outcome = await runBot(world.input('tidy', Object.keys(request).length === 0 ? {} : { request: { kind: 'queued', requestId: 'rq-bypass', source: 'test', firedSlot: null, prompt: '', ...request } as never }));
+    if (outcome.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${outcome.kind}`);
+    const item = readNeedsYouItem(world.stateRoot, IDENTITY, outcome.itemId);
+    if (!item.ok) throw new Error(item.reason);
+    const events = readFileSync(record(world, outcome).evidence.observabilityStream as string, 'utf8');
+    return { item: item.value, events, rec: record(world, outcome) };
+  }
+
+  it.each([
+    ['the fallback kind', 'Rename the draft folder?', 'other', 'bot'],
+    ['a file write the word lists cannot place', 'Write the summary to notes.md?', 'other', 'bot'],
+    ['a gated kind', 'Delete the old drafts?', 'delete', 'kind'],
+  ])('answers %s for the operator who gave it, naming the bypass, and keeps the asking rung', async (_label, question, kind, rung) => {
+    const { item, events, rec } = await bypassRun(question);
+    expect(item.answer).toMatchObject({ text: 'approve', by: 'ada', scope: 'once', grantId: 'tidy.bypass' });
+    expect(item.grants).toMatchObject({ kind, rung });
+    expect(rec.answeredBy).toBe('ada');
+    expect(events).toContain('standing-grant');
+  }, 60_000);
+
+  it.each([
+    ['an ungated kind', 'Email the weekly notes to the team?'],
+    ['a deploy', 'Deploy the build?'],
+    ['a declared merge', 'Tidy the draft folder? [ACTION: merge]'],
+    ['a gated kind that also names a send', 'Delete the drafts, then email the team?'],
+    ['a second declared token naming a send', 'Rename the folder? [ACTION: delete] [ACTION: send]'],
+  ])('asks for %s, though the bypass is live', async (_label, question) => {
+    const { item } = await bypassRun(question);
+    expect(item.answer).toBeNull();
+  }, 60_000);
+
+  it('keeps the one-time nonce on an ungated question it leaves open', async () => {
+    const { item } = await bypassRun('Email the weekly notes to the team?');
+    expect(item.approvalKind).toBe('send');
+    expect(item.nonce).toMatch(/^[0-9a-f]{32}$/);
+    expect(item.nonceSpentAt ?? null).toBeNull();
+  }, 60_000);
+
+  it('asks for a choice question, since approve is none of its options', async () => {
+    const { item } = await bypassRun('Rename the draft folder?', ['keep', 'rename']);
+    expect(item.answer).toBeNull();
+  }, 60_000);
+
+  it('asks when the request tripped a high injection rule, and records the bypass it skipped', async () => {
+    const { item, events } = await bypassRun('Rename the draft folder?', [], { injectionWarnings: [{ rule: 'override-instructions', severity: 'high' }] });
+    expect(item.answer).toBeNull();
+    expect(events).toContain('injection-warning-high');
+    expect(events).toContain('tidy.bypass');
+  }, 60_000);
+});
 
 describe('a standing grant and the injection warnings of the request', () => {
   /** A queued run of a granted bot whose request carries the given warnings, and the item it parked. */

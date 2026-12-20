@@ -356,8 +356,13 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
             outcome,
         } => {
             mark_touched(state);
+            // A landed bypass is read back at once, so its mark draws without waiting on the poll.
+            let bypass = matches!(scope, crate::state::Scope::Bypass(_)) && outcome.is_ok();
             on_answered(state, id, text, scope, outcome);
-            Vec::new()
+            match bypass {
+                true => shell::issue_grants_fetch(state).into_iter().collect(),
+                false => Vec::new(),
+            }
         }
         Msg::VerbSent { verb, bot, outcome } => {
             mark_touched(state);
@@ -1035,6 +1040,8 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
         | Action::PickRow
         | Action::GrantConfirm
         | Action::GrantBack
+        | Action::BypassLonger
+        | Action::BypassShorter
         | Action::Arm
         | Action::SendArmed
         | Action::Disarm
