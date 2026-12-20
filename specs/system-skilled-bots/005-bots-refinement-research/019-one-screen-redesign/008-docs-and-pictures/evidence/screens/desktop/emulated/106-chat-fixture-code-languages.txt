@@ -2,7 +2,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                                │  ✓ archive ×
 ────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
- NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 02:42                           e Edit  p Pause
+ NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 04:45                           e Edit  p Pause
   ? digest                         8m   │   ↑ 83 lines above · PgUp · Staging just failed its smoke test after the deploy.
      Which channel?                     │
   ? hello                          1m   │        2026-11-30T13:58:07Z ERROR ingest::worker giving up after 5 attempts job=checkout-session-
@@ -20,11 +20,11 @@
                                         │                 self.backoff_base_ms = cfg.retry.base_delay_ms;
                                         │             }
                                         │
-                                        │ 07:56  You
+                                        │ 09:59  You
                                         │        Merged, and staging is green again.
                                         │        Last thing for the runbook: what body does the events endpoint actually accept?
                                         │
-                                        │ 07:56  archive
+                                        │ 09:59  archive
                                         │        The parser takes these four fields and silently ignores anything else, so senders can
                                         │        attach extra context freely:
                                         │
@@ -32,10 +32,10 @@
                                         │          "kind": "webhook.delivered",
                                         │          "source": "checkout",
                                         │          "dedupeKey": "session-4471",
-                                        │          "deliveredAt": "2026-12-25T06:54:06.128Z"
+                                        │          "deliveredAt": "2026-12-25T08:57:08.566Z"
                                         │        }
-                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                                        │ WRITE  archive ❯   Message archive
+                                        │ ────────────────────────────────────────────────────────────────────────────────────── ARCHIVE ──
+                                        │ ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
-cursor 59 37 1
+cursor 44 37 1

@@ -21,7 +21,7 @@
 
  Today
 
- 14:00  ✓ Scheduled run finished in 12s
+ 16:03  ✓ Scheduled run finished in 12s
 
 
 
@@ -30,8 +30,8 @@
 
 
 
- ────────────────────────────────────────────
- WRITE  archive ❯ h
+ ───────────────────────────────── ARCHIVE ──
+ ❯ h
 ──────────────────────────────────────────────
  WRITE    Enter Send to archive
-cursor 19 33 1
+cursor 4 33 1

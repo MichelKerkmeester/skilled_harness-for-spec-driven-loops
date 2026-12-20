@@ -8,7 +8,7 @@
 08	wide-activity	-	-	wait Message archive	92x12	settled	emulated/08-wide-activity.png	-
 09	wide-inbox	-	-	wait Message archive	92x12	settled	emulated/09-wide-inbox.png	-
 10	wide-routines	-	-	wait No bot in this repository yet.	92x12	settled	emulated/10-wide-routines.png	-
-11	wide-chat	-	-	wait Three merges	92x12	settled	emulated/11-wide-chat.png	-
+11	wide-chat	-	-	wait cache bump.	92x12	settled	emulated/11-wide-chat.png	-
 12	wide-approval	-	-	wait Message archive ; pause 1 ; key M-n ; wait 1 of 2 ; pause 1 ; key M-n ; wait 2 of 2 ; pause 1	92x12	settled	emulated/12-wide-approval.png	-
 13	wide-typing	-	-	wait Message archive ; type h ; wait ❯ h	92x12	settled	emulated/13-wide-typing.png	-
 14	wide-empty	-	-	wait No bot in this repository yet.	92x12	settled	emulated/14-wide-empty.png	-

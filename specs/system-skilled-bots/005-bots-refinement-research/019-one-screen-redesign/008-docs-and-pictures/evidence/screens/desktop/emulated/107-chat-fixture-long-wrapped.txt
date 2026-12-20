@@ -2,19 +2,19 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                                │  ✓ archive ×
 ────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
- NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 02:42                           e Edit  p Pause
+ NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 04:45                           e Edit  p Pause
   ? digest                         8m   │   ↑ 272 lines above · PgUp · Good. Prep the handoff notes for whoever is on call during the roll…
      Which channel?                     │
   ? hello                          1m   │        Everything else, including the rollback pin, is documented step by step in the runbook
      Ship the release?                  │        linked at the top of the notes, and the escalation order is on-call, then me, then you.
                                         │
- FAILED  1                              │ 08:48  You
+ FAILED  1                              │ 10:51  You
   × nightly-report                 3m   │        Three open questions before tomorrow: do we hold the collaborative-editing flag at five
      timeout                            │        percent through the weekend, does the deprecation warning ship in this release or the
                                         │        next, and who owns the post-release metrics review on Tuesday? Give me your
  DONE  1                                │        recommendation on each.
 ❯ ✓ archive                       59m   │
-     18 files archived                  │ 08:57  archive
+     18 files archived                  │ 11:00  archive
                                         │        My recommendations. On the flag: hold at five percent through the weekend, because the
                                         │        cohort is still small enough that a bump to ten adds signal but also adds blast radius
                                         │        during hours when the full team is not online, and Monday's hundred percent push is the
@@ -25,17 +25,17 @@
                                         │        ticket side of the story, and presents Tuesday at 14:00 with the rollup dashboard, the
                                         │        canary timeline, and the support ticket delta attached.
                                         │
-                                        │ 09:09  You
+                                        │ 11:12  You
                                         │        All sensible. Lock it in, and send me the final checklist at 08:00 tomorrow.
                                         │
-                                        │ 09:24  archive
+                                        │ 11:27  archive
                                         │        Locked. Final checklist lands at 08:00 with the rc4 suite result, the canary error budget
                                         │        number, the rollback rehearsal verdict, and the known-issues publication state, each
                                         │        marked true or pending. One watch item for tomorrow: Priya's sync fix review is the only
                                         │        thing standing between us and a quiet freeze, and it closes tonight unless the reviewer
                                         │        raises the conflict-copy edge case again.
-                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                                        │ WRITE  archive ❯   Message archive
+                                        │ ────────────────────────────────────────────────────────────────────────────────────── ARCHIVE ──
+                                        │ ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
-cursor 59 37 1
+cursor 44 37 1

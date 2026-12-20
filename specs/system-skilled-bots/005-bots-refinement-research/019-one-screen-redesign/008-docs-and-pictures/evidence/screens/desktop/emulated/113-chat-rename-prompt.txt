@@ -2,11 +2,11 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                                │  ✓ archive ×
 ────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
- NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 02:42                           e Edit  p Pause
+ NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 04:45                           e Edit  p Pause
   ? digest                         8m   │
      Which channel?                     │ Today
   ? hello                          1m   │
-     Ship the release?                  │ 13:56  ✓ Scheduled run finished in 12s
+     Ship the release?                  │ 15:59  ✓ Scheduled run finished in 12s
                                         │
  FAILED  1                              │
   × nightly-report                 3m   │
@@ -34,8 +34,8 @@
                                         │
                                         │
                                         │   title: _ · Enter rename · Esc cancel
-                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                                        │ WRITE  archive ❯ Enter to type
+                                        │ ────────────────────────────────────────────────────────────────────────────────────── ARCHIVE ──
+                                        │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Ctrl+D exit
-cursor 39 16 0
+cursor 75 39 0

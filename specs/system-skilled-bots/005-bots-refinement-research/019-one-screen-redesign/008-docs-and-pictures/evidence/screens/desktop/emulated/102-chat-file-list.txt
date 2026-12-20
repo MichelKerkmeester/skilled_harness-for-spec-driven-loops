@@ -1,4 +1,4 @@
- BOTS    Alt+N Next question   2 need you                                                                                Updated 2s ago
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 1s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  1                                │  ? hello ×
 ────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -6,10 +6,10 @@
 ❯ ? hello                          1m   │
      Ship the release?                  │ Today
                                         │
-                                        │ 14:44  You
+                                        │ 16:47  You
                                         │        what changed on main since yesterday?
                                         │
-                                        │ 14:45  hello
+                                        │ 16:48  hello
                                         │        Three merges: the lint fix, the changelog and the CI cache bump.
                                         │
                                         │ ? hello asks · Decision                                                          Expires in 23h
@@ -34,8 +34,8 @@
                                         │     out-desktop/run-meta.txt
                                         │     out-desktop/run.tsv
                                         │   ↑↓ move · Enter insert · Esc close
-                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                                        │ WRITE  hello ❯ @
+                                        │ ──────────────────────────────────────────────────────────────────────────────────────── HELLO ──
+                                        │ ❯ @
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Ctrl+D exit
-cursor 58 37 1
+cursor 45 37 1

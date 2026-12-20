@@ -6,10 +6,10 @@
 ❯ ? hello                          1m   │
      Ship the release?                  │ Today
                                         │
-                                        │ 14:45  You
+                                        │ 16:48  You
                                         │        what changed on main since yesterday?
                                         │
-                                        │ 14:47  hello
+                                        │ 16:49  hello
                                         │        Three merges: the lint fix, the changelog and the CI cache bump.
                                         │
                                         │ ? hello asks · Decision                                                          Expires in 23h
@@ -26,8 +26,8 @@
                                         │
                                         │
                                         │
-                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                                        │ WRITE  hello ❯ Enter to type
+                                        │ ──────────────────────────────────────────────────────────────────────────────────────── HELLO ──
+                                        │ ❯ Enter to type
                                         │
                                         │  ───────────────────────────────────────────────────────────────────────────────────────────────
                                         │  Commands                                                                                 1 of 2

@@ -6,10 +6,10 @@
 ❯ ? hello                          1m   │
      Ship the release?                  │ Today
                                         │
-                                        │ 14:47  You
+                                        │ 16:50  You
                                         │        how is the CI cache key built?
                                         │
-                                        │ 14:48  hello
+                                        │ 16:51  hello
                                         │        The cache key comes from the lockfile, so two jobs share it:
                                         │
                                         │        ◦ lint restores it first
@@ -34,8 +34,8 @@
                                         │
                                         │
                                         │
-                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                                        │ WRITE  hello ❯   Message hello
+                                        │ ──────────────────────────────────────────────────────────────────────────────────────── HELLO ──
+                                        │ ❯   Message hello
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
-cursor 57 37 1
+cursor 44 37 1

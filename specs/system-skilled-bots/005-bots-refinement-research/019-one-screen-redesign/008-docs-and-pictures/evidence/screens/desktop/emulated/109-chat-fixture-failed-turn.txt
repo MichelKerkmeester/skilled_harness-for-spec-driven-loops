@@ -2,40 +2,40 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                                │  ✓ archive ×
 ────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
- NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 02:42                           e Edit  p Pause
+ NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 04:45                           e Edit  p Pause
   ? digest                         8m   │   ↑ 19 lines above · PgUp · nice. run the integration suite against the staging database and tel…
      Which channel?                     │
   ? hello                          1m   │        Integration suite passed on staging: 57 checks green, and migration 0042_add_refund_table
      Ship the release?                  │        applied in 1.8s with no warnings.
                                         │
- FAILED  1                              │ 03:56  You
+ FAILED  1                              │ 05:59  You
   × nightly-report                 3m   │        good. now deploy the payments service to staging so I can demo the refund flow
      timeout                            │
-                                        │ 03:57  archive
+                                        │ 06:00  archive
  DONE  1                                │      × failed: executor exited 1
 ❯ ✓ archive                       59m   │
-     18 files archived                  │ 03:57  You
+     18 files archived                  │ 06:00  You
                                         │        good. now deploy the payments service to staging so I can demo the refund flow
                                         │
-                                        │ 03:59  archive
+                                        │ 06:02  archive
                                         │        Retry succeeded. The payments service is deployed to staging, three replicas are healthy,
                                         │        and the refund flow smoke test passed, so you are clear to demo.
                                         │
-                                        │ 03:59  You
+                                        │ 06:02  You
                                         │        ship the refund flow to staging for the demo too
                                         │
-                                        │ 03:59  archive
+                                        │ 06:02  archive
                                         │      ? needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)
                                         │
-                                        │ 03:59  You
+                                        │ 06:03  You
                                         │        why did the first deploy stall?
                                         │
-                                        │ 04:00  archive
+                                        │ 06:03  archive
                                         │        Looked into why the first deploy stalled: the executor pulled credentials as [redacted:
                                         │        deploy-token], hit the health-check gate and backed off. The retry cleared it, so no
                                         │        action is needed.
-                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                                        │ WRITE  archive ❯   Message archive
+                                        │ ────────────────────────────────────────────────────────────────────────────────────── ARCHIVE ──
+                                        │ ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
-cursor 59 37 1
+cursor 44 37 1

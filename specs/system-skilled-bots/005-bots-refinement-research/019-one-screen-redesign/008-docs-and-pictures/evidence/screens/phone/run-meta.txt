@@ -1,4 +1,4 @@
-Head: d23ec60e4e31314c39f98253b09e6415c7b23a59
+Head: fda0db47c390ec43d99c7fa6f4b8ede725196db8
 tree: clean
 bots-ui: bots-ui 0.1.0 contract 2
 window: skipped

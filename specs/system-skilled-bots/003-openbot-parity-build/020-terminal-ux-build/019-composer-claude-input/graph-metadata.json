@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input",
+  "spec_folder": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input",
+  "parent_id": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "composer claude input",
+      "phase 19 composer claude input",
+      "composer bot name in the rule",
+      "drop the write chip from the composer",
+      "composer claude input plan",
+      "composer claude input tasks",
+      "composer claude input acceptance criteria",
+      "composer claude input goal",
+      "composer claude input implementation summary"
+    ],
+    "key_topics": [
+      "composer",
+      "claude",
+      "input",
+      "phase",
+      "bot",
+      "name",
+      "rule",
+      "drop",
+      "write",
+      "chip",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md",
+      "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md",
+      "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/crate-gate.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "composer.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs",
+        "source": "derived"
+      },
+      {
+        "name": "chat.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs",
+        "source": "derived"
+      },
+      {
+        "name": "bot_page.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md",
+        "source": "derived"
+      },
+      {
+        "name": "mockups.md",
+        "kind": "doc",
+        "path": "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md",
+        "source": "derived"
+      },
+      {
+        "name": "crate-gate.sh",
+        "kind": "script",
+        "path": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/014-loop-finish-the-review-redesign/scratch/verify/crate-gate.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Claude Code",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "No Unmet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Component",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Current Role",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The composer's first input row opens on a `WRITE  <bot>` chip before the `❯` prompt, so the labels take 15 columns at the bot `hello` before the text starts",
+    "created_at": "2026-12-20T15:45:21Z",
+    "last_save_at": "2026-12-20T16:10:28.487Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:5c6c28609940c8ed4650e88bed9b3239e0812f00be7674719e2f57707563a714",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f5589a70f4f658bf2a7b470d6340f55afd82a7ea06a13cf490f6420675e3ee28",
+      "plan.md": "36dfeda2921a0b3a49d07652efc4b34e0315e3fdd0f76acd9efd5542a9012a05",
+      "tasks.md": "5974a751c8c8d65c27ccbf2f8570c669f191887329a40ac69975ecb19a2a966c",
+      "implementation-summary.md": "4f5716afc6b5823ab6eeeb02b8e45704cbfced9d9e30aa02b1eebdfe5c09218c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

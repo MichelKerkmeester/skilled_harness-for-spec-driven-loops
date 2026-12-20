@@ -5,7 +5,7 @@
  NEEDS YOU  2            │ Schedule   On demand
   ? digest          8m   │   ↑ 6 lines above · PgUp · what changed on main sin…
      Which channel?      │
-❯ ? hello           1m   │ 14:46  hello
+❯ ? hello           1m   │ 16:49  hello
      Ship the release?   │        Three merges: the lint fix, the changelog
                          │        and the CI cache bump.
  FAILED  1               │

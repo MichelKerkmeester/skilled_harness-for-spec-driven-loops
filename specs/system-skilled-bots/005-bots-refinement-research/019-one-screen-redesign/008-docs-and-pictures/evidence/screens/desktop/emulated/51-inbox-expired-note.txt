@@ -2,20 +2,20 @@
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │ archive ×   digest ×    ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
- NEEDS YOU  2            │ Schedule   every day at 09:00   Next Tomorrow 02:44
+ NEEDS YOU  2            │ Schedule   every day at 09:00   Next Tomorrow 04:47
   ? digest          8m   │
      Which channel?      │ Today                                PgUp  5 earlier
 ❯ ? hello           1m   │
-     Ship the release?   │ 14:46  You
+     Ship the release?   │ 16:49  You
                          │        what changed on main since yesterday?
  FAILED  1               │
-  × nightly-report  3m   │ 14:48  hello
+  × nightly-report  3m   │ 16:50  hello
      timeout             │        Three merges: the lint fix, the changelog
                          │        and the CI cache bump.
  DONE  1                 │
   ✓ archive        59m   │ ▸ 30 expired questions · Ctrl+P expired shows them
      converged           │
-                         │ 14:54  ◐ run working
+                         │ 16:57  ◐ run working
                          │
                          │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
                          │ │ hello asks                        Expires in 40m │

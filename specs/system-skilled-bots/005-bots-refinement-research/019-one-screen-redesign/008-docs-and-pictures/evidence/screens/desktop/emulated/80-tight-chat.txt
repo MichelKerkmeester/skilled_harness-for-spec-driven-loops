@@ -2,7 +2,7 @@
   ✓ archive ×  ─────────
  Today
 
- 13:59  ✓ Scheduled ru…
+ 16:01  ✓ Scheduled ru…
  ❯   Message archive
 ────────────────────────
  WRITE

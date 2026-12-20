@@ -2,11 +2,11 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                                │  ✓ archive ×
 ────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
- NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 02:43                           e Edit  p Pause
+ NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 04:46                           e Edit  p Pause
   ? digest                         8m   │
      Which channel?                     │ Today
   ? hello                          1m   │
-     Ship the release?                  │ 13:57  ✓ Scheduled run finished in 12s
+     Ship the release?                  │ 16:00  ✓ Scheduled run finished in 12s
                                         │
  FAILED  1                              │
   × nightly-report                 3m   │
@@ -34,8 +34,8 @@
                                         │
                                         │
                                         │
-                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                                        │ WRITE  archive ❯   Message archive
+                                        │ ────────────────────────────────────────────────────────────────────────────────────── ARCHIVE ──
+                                        │ ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
-cursor 59 37 1
+cursor 44 37 1

@@ -2,31 +2,31 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                                │  ✓ archive ×
 ────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
- NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 02:42                           e Edit  p Pause
+ NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 04:45                           e Edit  p Pause
   ? digest                         8m   │
      Which channel?                     │ Today
   ? hello                          1m   │
-     Ship the release?                  │ 13:56  ✓ Scheduled run finished in 12s
+     Ship the release?                  │ 15:59  ✓ Scheduled run finished in 12s
                                         │
  FAILED  1                              │ 25 Dec
   × nightly-report                 3m   │
-     timeout                            │ 02:57  You
+     timeout                            │ 05:00  You
                                         │        how did the release branch hold up overnight?
  DONE  1                                │
-❯ ✓ archive                       59m   │ 02:57  archive
+❯ ✓ archive                       59m   │ 05:00  archive
      18 files archived                  │        Green. Two fixes merged, the flaky auth suite passed three runs straight, and staging
                                         │        deployed at 08:52.
                                         │
-                                        │ 02:57  You
+                                        │ 05:00  You
                                         │        which pull requests still need a reviewer?
                                         │
-                                        │ 02:57  archive
+                                        │ 05:00  archive
                                         │        (empty reply)
                                         │
-                                        │ 02:57  You
+                                        │ 05:00  You
                                         │        any flaky tests left in the last CI run?
                                         │
-                                        │ 02:57  archive
+                                        │ 05:00  archive
                                         │        (empty reply)
                                         │
                                         │
@@ -34,8 +34,8 @@
                                         │
                                         │
                                         │
-                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                                        │ WRITE  archive ❯   Message archive
+                                        │ ────────────────────────────────────────────────────────────────────────────────────── ARCHIVE ──
+                                        │ ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
-cursor 59 37 1
+cursor 44 37 1

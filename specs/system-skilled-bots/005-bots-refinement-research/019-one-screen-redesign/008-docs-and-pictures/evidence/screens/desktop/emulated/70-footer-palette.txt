@@ -1,4 +1,4 @@
- BOTS    Alt+N Next question   2 need you                                                                                Updated 0s ago
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 1s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                                │  ───────────────────────────────────────────────────────────────────────────────────────────────
 ────────────────────────────────────────┼  Commands                                                                                1 of 33
@@ -34,8 +34,8 @@
                                         │    Ctrl+Z suspend     Suspend the screen to the shell, fg brings it back
                                         │    Alt+N next waiting Open the next question waiting on you
                                         │ × bots-ui: chat --list --json printed bot hello, not archive · r retry
-                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                                        │ WRITE  archive ❯ Enter to type
+                                        │ ────────────────────────────────────────────────────────────────────────────────────── ARCHIVE ──
+                                        │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select    Esc close
-cursor 112 35 0
+cursor 130 0 0

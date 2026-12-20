@@ -1,4 +1,4 @@
- RUN DETAIL    hello    /    19 Dec 14:35                                         Esc Back to hello
+ RUN DETAIL    hello    /    19 Dec 16:38                                         Esc Back to hello
  ──────────────────────────────────────────────────────────────────────────────────────────────────
 
  × FAILED    Postcheck failed

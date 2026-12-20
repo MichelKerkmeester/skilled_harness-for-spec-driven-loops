@@ -6,15 +6,15 @@
   ? digest          8m   │
      Which channel?      │ Today
   ? hello           1m   │
-     Ship the release?   │ ────────────────────────────────────────────────────
-                         │ WRITE  archive ❯ Enter to type
+     Ship the release?   │ ───────────────────────────────────────── ARCHIVE ──
+                         │ ❯ Enter to type
  FAILED  1               │
   × nightly-report  3m   │  ──────────────────────────────────────────────────
      timeout             │  Commands                                    1 of 1
                          │
  DONE  1                 │  /rev
 ❯ ✓ archive        59m   │
-     18 files archived   │    revoke   hello: send without asking until 14:37…
+     18 files archived   │    revoke   hello: send without asking until 16:40…
                          │
                          │  confirm  Revoke grant
                          │  grant-20261125T200000Z-7f3a, which lets hello
@@ -22,4 +22,4 @@
                          │  Enter or y.
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter confirm    Esc back    Ctrl+C close    Ctrl+D exit
-cursor 68 23 0
+cursor 70 0 0

@@ -185,6 +185,7 @@ Rows before 020.012 name the crate at `.skilled/crates/bots-tui/`, where it live
 | 16 | `016-astra-mockup-fidelity/` | The drawing gaps between the screen and the approved mockups: the decision card's own surface, the one-row run detail band, the timeline that sank to the bottom of an empty page and the placeholder data in the published captures, all in the Claude palette | Complete |
 | 17 | `017-bot-wide-bypass/` | One answer that lets a trusted bot act without asking for 1 to 24 hours, except send, merge, deploy and credentials, with its card row, `BYPASS` mark and revoke on the screen | Complete |
 | 18 | `018-mockup-pairs-fidelity/` | Published shots 130 to 133 that read as the four approved mockups side by side: the card pinned above the notice, the header's status-read age, no tab on a panel walk, Done open while the panel fits, a `world=mockup` capture world and a heavier render face | Complete |
+| 19 | `019-composer-claude-input/` | A composer that copies Claude Code's input: the bot name in uppercase at the right end of the top rule, and an input line that holds only `❯ ` and the text, with the `WRITE  <bot>` chip gone from it | Complete |
 
 ### Phase Transition Rules
 
@@ -242,6 +243,7 @@ A file two or more children write, or that 019.003 and a 020 child could both wr
 | 015-mockup-gap-followups | 016-astra-mockup-fidelity | [Criteria TBD] | [Verification TBD] |
 | 016-astra-mockup-fidelity | 017-bot-wide-bypass | [Criteria TBD] | [Verification TBD] |
 | 017-bot-wide-bypass | 018-mockup-pairs-fidelity | No Unmet row in 017 | `rg -c '\| Unmet \|' specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/017-bot-wide-bypass/acceptance-criteria.md` prints nothing |
+| 018-mockup-pairs-fidelity | 019-composer-claude-input | No Unmet row in 018 | `rg -c '\| Unmet \|' specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/acceptance-criteria.md` prints nothing |
 
 ### Playbook gaps
 

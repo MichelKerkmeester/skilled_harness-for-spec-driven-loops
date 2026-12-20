@@ -2,11 +2,11 @@
 [2m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 [0m [1mBOTS[0m  4                                [2m│[0m [1;7m ✓ archive × [0m
 [2m────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
-[0m [1mNEEDS YOU  2[0m                           [2m│[0m Schedule   every weekday at 09:00   Next Tomorrow 02:45                           [1me[0m Edit  [1mp[0m Pause
+[0m [1mNEEDS YOU  2[0m                           [2m│[0m Schedule   every weekday at 09:00   Next Tomorrow 04:47                           [1me[0m Edit  [1mp[0m Pause
   [1m?[0m digest                         8m   [2m│[0m
      Which channel?                     [2m│[0m [1mToday[0m
   [1m?[0m hello                          1m   [2m│[0m
-     Ship the release?                  [2m│[0m 13:59  ✓ Scheduled run finished in 12s
+     Ship the release?                  [2m│[0m 16:01  ✓ Scheduled run finished in 12s
                                         [2m│[0m
  [1mFAILED[0m  1                              [2m│[0m
   × nightly-report                 3m   [2m│[0m
@@ -34,7 +34,7 @@
                                         [2m│[0m
                                         [2m│[0m
                                         [2m│[0m
-                                        [2m│[0m [2m─────────────────────────────────────────────────────────────────────────────────────────────────[0m
-                                        [2m│[0m [1mWRITE[0;2m  [0marchive[2m [0;1m❯[0;2m   Message archive[0m                                                             [2m  [0m
+                                        [2m│[0m [2m────────────────────────────────────────────────────────────────────────────────────── ARCHIVE ──[0m
+                                        [2m│[0m [1m❯[0;2m   Message archive[0m                                                                            [2m  [0m
 [2m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 [0;1;7m WRITE [0m   [1mEnter[0m Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question

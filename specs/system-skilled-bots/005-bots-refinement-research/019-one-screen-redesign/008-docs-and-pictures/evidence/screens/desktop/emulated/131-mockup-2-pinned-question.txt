@@ -1,4 +1,4 @@
- BOTS    Alt+N Next question   2 need you                                        Updated 2s ago
+ BOTS    Alt+N Next question   2 need you                                        Updated 1s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                      │ archive ×    ? hello ×    digest ×
 ──────────────────────────────┼─────────────────────────────────────────────────────────────────────
@@ -6,10 +6,10 @@
 ❯ ? hello                8m   │
      Ship the release?        │ Today
   ? digest               3m   │
-     Which channel?           │ 13:57  You
+     Which channel?           │ 16:00  You
                               │        What changed on main since yesterday?
  FAILED  1                    │
-  × nightly-report      12m   │ 13:58  hello
+  × nightly-report      12m   │ 16:01  hello
      Upload timed out         │        Three merges: lint fix, changelog and CI cache update.
                               │
  DONE  1                      │ ┌─ DECISION  1 of 2 ───────────────────────────────────────────┐

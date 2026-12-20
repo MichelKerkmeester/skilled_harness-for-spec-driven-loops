@@ -6,10 +6,10 @@
   ? digest                         8m   │
      Which channel?                     │ Today
 ❯ ? hello                          1m   │
-     Ship the release?                  │ 14:44  You
+     Ship the release?                  │ 16:47  You
                                         │        what changed on main since yesterday?
  FAILED  1                              │
-  × nightly-report                 3m   │ 14:46  hello
+  × nightly-report                 3m   │ 16:49  hello
      error                              │        Three merges: the lint fix, the changelog and the CI cache bump.
                                         │
  DONE  1                                │ ? hello asks · Decision                                                          Expires in 23h
@@ -34,8 +34,8 @@
                                         │
                                         │
                                         │
-                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                                        │ WRITE  hello ❯ Run 20261125T211304Z-e7d1c0a5 failed: crash (environment). What went wrong?
+                                        │ ──────────────────────────────────────────────────────────────────────────────────────── HELLO ──
+                                        │ ❯ Run 20261125T211304Z-e7d1c0a5 failed: crash (environment). What went wrong?
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
-cursor 132 37 1
+cursor 119 37 1

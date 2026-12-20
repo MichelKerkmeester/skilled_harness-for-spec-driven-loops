@@ -6,10 +6,10 @@
 ❯ ? hello                          1m   │
      Ship the release?                  │ Today
                                         │
-                                        │ 14:47  You
+                                        │ 16:50  You
                                         │        what changed on main since yesterday?
                                         │
-                                        │ 14:49  hello
+                                        │ 16:51  hello
                                         │        Three merges: the lint fix, the changelog and the CI cache bump.
                                         │
                                         │ ? hello asks · Decision                                                          Expires in 23h
@@ -34,8 +34,8 @@
                                         │
                                         │
                                         │   history: main · Ctrl+R older · Enter use · Esc cancel
-                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                                        │ WRITE  hello ❯ what changed on main since yesterday?
+                                        │ ──────────────────────────────────────────────────────────────────────────────────────── HELLO ──
+                                        │ ❯ what changed on main since yesterday?
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
-cursor 94 37 1
+cursor 81 37 1

@@ -6,10 +6,10 @@
   ? digest                         8m   │
      Which channel?                     │ Today
 ❯ ? hello                          1m   │
-     Ship the release?                  │ 14:46  You
+     Ship the release?                  │ 16:48  You
                                         │        what changed on main since yesterday?
  FAILED  1                              │
-  × nightly-report                 3m   │ 14:47  hello
+  × nightly-report                 3m   │ 16:50  hello
      timeout                            │        Three merges: the lint fix, the changelog and the CI cache bump.
                                         │
  DONE  1                                │
@@ -28,7 +28,7 @@
                                         │ │ Ship the release?                                            │
                                         │ │                                                              │
                                         │ │   1  Approve once                                            │
-                                        │ │   2  Approve and stop asking for post from hello until 15:58 │
+                                        │ │   2  Approve and stop asking for post from hello until 18:00 │
                                         │ │   3  Approve all from hello for 1 h                          │
                                         │ │   4  Deny                                                    │
                                         │ │   5  Type an answer                                          │

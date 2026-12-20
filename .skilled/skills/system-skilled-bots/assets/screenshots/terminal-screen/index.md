@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui terminal captures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.8.4.0
+version: 1.8.5.0
 ---
 
 # Terminal screen captures
@@ -26,7 +26,7 @@ Open a picture from the tables below, or `contact-sheet.html` to see every frame
 
 ### Run record
 
-Head: d23ec60e4e31314c39f98253b09e6415c7b23a59
+Head: fda0db47c390ec43d99c7fa6f4b8ede725196db8
 tree: clean
 bots-ui: bots-ui 0.1.0 contract 2
 taken: 2026-12-20, one headless desktop run and one headless phone run with `capture.sh --no-window` from the release build of the integration head
@@ -189,7 +189,7 @@ Folders: `desktop/` and `mobile/`. A capture goes in `mobile/` when its grid is 
 | 08 | wide-activity | - | - | `wait Message archive` | 92x12 | settled | mobile/08-wide-activity.png |
 | 09 | wide-inbox | - | - | `wait Message archive` | 92x12 | settled | mobile/09-wide-inbox.png |
 | 10 | wide-routines | - | - | `wait No bot in this repository yet.` | 92x12 | settled | mobile/10-wide-routines.png |
-| 11 | wide-chat | - | - | `wait Three merges` | 92x12 | settled | mobile/11-wide-chat.png |
+| 11 | wide-chat | - | - | `wait cache bump.` | 92x12 | settled | mobile/11-wide-chat.png |
 | 12 | wide-approval | - | - | `wait Message archive ; pause 1 ; key M-n ; wait 1 of 2 ; pause 1 ; key M-n ; wait 2 of 2 ; pause 1` | 92x12 | settled | mobile/12-wide-approval.png |
 | 13 | wide-typing | - | - | `wait Message archive ; type h ; wait ❯ h` | 92x12 | settled | mobile/13-wide-typing.png |
 | 14 | wide-empty | - | - | `wait No bot in this repository yet.` | 92x12 | settled | mobile/14-wide-empty.png |

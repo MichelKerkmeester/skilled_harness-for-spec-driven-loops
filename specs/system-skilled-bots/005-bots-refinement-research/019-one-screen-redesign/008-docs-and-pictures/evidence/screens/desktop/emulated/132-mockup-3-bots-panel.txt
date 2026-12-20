@@ -11,9 +11,9 @@
  FAILED  1                    │ Next run   Tomorrow 02:00 UTC
 ❯ × nightly-report      12m   │
      Upload timed out         │ Last run
-                              │   13:45   ✓ Started on schedule
- DONE  1                      │   13:46   ✓ Generated report
-  ✓ archive              1h   │   13:47   × Upload timed out after 60s
+                              │   15:48   ✓ Started on schedule
+ DONE  1                      │   15:49   ✓ Generated report
+  ✓ archive              1h   │   15:50   × Upload timed out after 60s
      18 files archived        │
                               │ Delivery
                               │   Report generated. Delivery not confirmed.

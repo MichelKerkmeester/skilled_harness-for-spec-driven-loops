@@ -3,7 +3,7 @@
   ↑ 2 more                 │
  FAILED  1                 │ Today
   × nightly-report    3m   │
-     timeout               │ 14:00  ✓ Scheduled run finished in 12s
+     timeout               │ 16:03  ✓ Scheduled run finished in 12s
                            │
  DONE  1                   │
 ❯ ✓ archive          59m   │

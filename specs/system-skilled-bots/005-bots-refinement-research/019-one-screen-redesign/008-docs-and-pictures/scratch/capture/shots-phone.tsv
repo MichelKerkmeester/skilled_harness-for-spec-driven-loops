@@ -8,7 +8,7 @@
 08	wide-activity	92	12	-	-	-	no	Message archive	wait Message archive
 09	wide-inbox	92	12	-	-	-	no	Message archive	wait Message archive
 10	wide-routines	92	12	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.
-11	wide-chat	92	12	status=file:status-one-bot.json	-	-	no	Three merges	wait Three merges
+11	wide-chat	92	12	status=file:status-one-bot.json	-	-	no	cache bump.	wait cache bump.
 12	wide-approval	92	12	inbox=fresh-expiry	-	-	no	2 of 2	wait Message archive ; pause 1 ; key M-n ; wait 1 of 2 ; pause 1 ; key M-n ; wait 2 of 2 ; pause 1
 13	wide-typing	92	12	-	-	-	no	❯ h	wait Message archive ; type h ; wait ❯ h
 14	wide-empty	92	12	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.

@@ -6,10 +6,10 @@
   ? digest                         8m   │
      Which channel?                     │ Today
 ❯ ? hello                          1m   │
-     Ship the release?                  │ 14:44  You
+     Ship the release?                  │ 16:47  You
                                         │        what changed on main since yesterday?
  FAILED  1                              │
-  × nightly-report                 3m   │ 14:45  hello
+  × nightly-report                 3m   │ 16:48  hello
      error                              │        Three merges: the lint fix, the changelog and the CI cache bump.
                                         │
  DONE  1                                │ ? hello asks · Decision                                                          Expires in 23h
@@ -34,8 +34,8 @@
                                         │
                                         │
                                         │
-                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                                        │ WRITE  hello ❯ Enter to type
+                                        │ ──────────────────────────────────────────────────────────────────────────────────────── HELLO ──
+                                        │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    a ask    Ctrl+←→ tabs
 cursor 130 0 0

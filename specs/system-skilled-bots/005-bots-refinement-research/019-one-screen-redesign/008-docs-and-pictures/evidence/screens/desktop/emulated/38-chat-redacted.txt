@@ -6,16 +6,16 @@
 ❯ ? hello                          1m   │
      Ship the release?                  │ Today
                                         │
-                                        │ 14:45  You
+                                        │ 16:48  You
                                         │        what changed on main since yesterday?
                                         │
-                                        │ 14:47  hello
+                                        │ 16:49  hello
                                         │        Three merges: the lint fix, the changelog and the CI cache bump.
                                         │
-                                        │ 14:56  You
+                                        │ 16:59  You
                                         │        where is the release token kept?
                                         │
-                                        │ 14:57  hello
+                                        │ 16:59  hello
                                         │        It is [redacted: release-token], kept in the vault.
                                         │
                                         │ ? hello asks · Decision                                                          Expires in 23h
@@ -34,8 +34,8 @@
                                         │
                                         │
                                         │
-                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                                        │ WRITE  hello ❯   Message hello
+                                        │ ──────────────────────────────────────────────────────────────────────────────────────── HELLO ──
+                                        │ ❯   Message hello
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
-cursor 57 37 1
+cursor 44 37 1

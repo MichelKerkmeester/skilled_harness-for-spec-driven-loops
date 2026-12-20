@@ -6,7 +6,7 @@
   ? digest                         8m   │
      Which channel?                     │ Today
   ? hello                          1m   │
-     Ship the release?                  │ 13:57  ✓ Scheduled run finished in 12s
+     Ship the release?                  │ 16:00  ✓ Scheduled run finished in 12s
                                         │
  FAILED  1                              │
   × nightly-report                 3m   │
@@ -34,8 +34,8 @@
                                         │
                                         │
                                         │
-                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                                        │ WRITE  archive ❯ Enter to type
+                                        │ ────────────────────────────────────────────────────────────────────────────────────── ARCHIVE ──
+                                        │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS    Up/Down Move    Enter Open    Alt+N Next question    ? Help
 cursor 75 39 0
