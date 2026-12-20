@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 1s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                                │  ✓ archive ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 02:44                           e Edit  p Pause
+  ? digest                         8m   │
+     Which channel?                     │ Today
+  ? hello                          1m   │
+     Ship the release?                  │ 13:58  ✓ Scheduled run finished in 12s
+                                        │
+ FAILED  1                              │
+  × nightly-report                 3m   │
+     timeout                            │
+                                        │
+ DONE  1                                │
+❯ ✓ archive                       59m   │
+     18 files archived                  │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  archive ❯ Enter to type
+                                        │
+                                        │  ───────────────────────────────────────────────────────────────────────────────────────────────
+                                        │  Commands                                                                                 1 of 2
+                                        │
+                                        │  /run
+                                        │
+                                        │    run        bots run -- archive
+                                        │    run detail 9d2c7e15 done 59m ago
+                                        │
+                                        │  confirm  Send bots run -- archive? Nothing is sent before Enter or y.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter confirm    Esc back    Ctrl+C close    Ctrl+D exit
+cursor 130 0 0

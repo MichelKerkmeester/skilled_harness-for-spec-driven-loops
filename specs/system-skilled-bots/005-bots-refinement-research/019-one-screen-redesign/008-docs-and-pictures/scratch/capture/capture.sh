@@ -145,6 +145,41 @@ function realReasons(body) {
   });
 }
 
+// A shot that names a world serves that world's payload for every read it leaves at ok: the file
+// named for the bot or run the read asks about first, the world's shared file for the read next.
+// A read the world has no file for falls through to the fake CLI as before.
+if (value === 'ok' && Object.prototype.hasOwnProperty.call(map, 'world')) {
+  const own = map.world + '-' + key + '-' + lastArg + '.json';
+  const shared = map.world + '-' + key + '.json';
+  if (lastArg.indexOf('/') === -1 && fs.existsSync(path.join(HARNESS, 'payloads', own))) {
+    value = 'file:' + own;
+  } else if (fs.existsSync(path.join(HARNESS, 'payloads', shared))) {
+    value = 'file:' + shared;
+  }
+}
+
+// A schedule's next fire is a clock time on a coming day, which a fixed shift cannot give, so a
+// world writes it as a token filled here in the screen's own zone: @day+N@HH:MM is that time N
+// days from today, and @weekday@HH:MM the next Monday to Friday at that time still ahead.
+function pad(n) {
+  return (n < 10 ? '0' : '') + n;
+}
+
+function fillTokens(body) {
+  return body.replace(/@(day\+(\d+)|weekday)@(\d\d):(\d\d)/g, (whole, kind, days, hh, mm) => {
+    const at = new Date();
+    at.setHours(Number(hh), Number(mm), 0, 0);
+    if (kind === 'weekday') {
+      while (at.getTime() <= Date.now() || at.getDay() === 0 || at.getDay() === 6) {
+        at.setDate(at.getDate() + 1);
+      }
+    } else {
+      at.setDate(at.getDate() + Number(days));
+    }
+    return at.getUTCFullYear() + '-' + pad(at.getUTCMonth() + 1) + '-' + pad(at.getUTCDate()) + 'T' + pad(at.getUTCHours()) + ':' + pad(at.getUTCMinutes()) + ':00.000Z';
+  });
+}
+
 // A bot the shot names no timeline for draws the world's own timeline for it when one exists,
 // so its last run has a summary to preview instead of a bare exit code.
 // A run read works the same way by run id, because the fake CLI answers every run with one record.
@@ -170,7 +205,7 @@ if (fresh || value.indexOf('file:') === 0) {
   if (fresh) {
     body = body.replace(/"expiresAt": *"[^"]*"/g, '"expiresAt": "' + FRESH_DEADLINE + '"');
   }
-  process.stdout.write(freshFarExpiry(body));
+  process.stdout.write(fillTokens(freshFarExpiry(body)));
   process.exit(0);
 }
 

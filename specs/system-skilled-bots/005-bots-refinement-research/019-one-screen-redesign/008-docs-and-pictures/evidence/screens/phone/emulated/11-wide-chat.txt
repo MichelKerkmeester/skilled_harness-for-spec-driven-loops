@@ -1,0 +1,13 @@
+ BOTS    Alt+N Next question   2 need you                                Updated 0s ago
+ BOTS  1 ───────────────────  ? hello ×  ───────────────────────────────────────────────────
+ NEEDS YOU  1              │   ↑ 8 lines above · PgUp · what changed on main since yesterd…
+❯ ? hello             1m   │
+     Ship the release?     │        cache bump.
+                           │
+                           │ ? hello asks · Decision                       Expires in 23h
+                           │   Ship the release?
+                           │   approve once · deny
+                           │ ❯   Message hello
+────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
+cursor 31 9 1

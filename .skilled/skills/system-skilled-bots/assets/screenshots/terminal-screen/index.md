@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui terminal captures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.8.3.0
+version: 1.8.4.0
 ---
 
 # Terminal screen captures
@@ -26,11 +26,11 @@ Open a picture from the tables below, or `contact-sheet.html` to see every frame
 
 ### Run record
 
-Head: ef7adeef131c30624bb6f11b54e4045ce46083b0
+Head: d23ec60e4e31314c39f98253b09e6415c7b23a59
 tree: clean
 bots-ui: bots-ui 0.1.0 contract 2
 taken: 2026-12-20, one headless desktop run and one headless phone run with `capture.sh --no-window` from the release build of the integration head
-font: JetBrainsMono Nerd Font 15, line height 1.33, the fallbacks Menlo, Apple Symbols, Arial Unicode and Apple Color Emoji
+font: JetBrains Mono Medium 15 with JetBrainsMono Nerd Font bold and icons, line height 1.33, run with --nerd-font
 window: skipped
 
 Every picture in this set was retaken headless with `capture.sh --no-window` from the fixture world only; none is a photograph of a real window and the Window column is `-` throughout. The set is dark only, the one theme the screen draws. The capture harness lives in `scratch/capture/` with its `shots-desktop.tsv` and `shots-phone.tsv` lists, its `capture-desktop.log` and `capture-phone.log` runs, and `harness.log` records the `--no-window` invocation for every shot. The screen inside tmux draws at truecolor, so each colour shows as the hex the sheet names.
@@ -78,7 +78,7 @@ Folders: `desktop/` and `mobile/`. A capture goes in `mobile/` when its grid is 
 | 12 | routines-error | - | - | `wait bots` | 140x40 | settled | desktop/12-routines-error.png | - |
 | 120 | stacked-list | - | - | `wait Message archive` | 80x24 | settled | desktop/120-stacked-list.png | - |
 | 121 | stacked-page | - | - | `wait Message archive` | 80x24 | settled | desktop/121-stacked-page.png | - |
-| 122 | bot-page-digest | - | - | `wait Message archive ; key Escape ; key M-j ; wait ? digest ×` | 140x40 | settled | desktop/122-bot-page-digest.png | - |
+| 122 | bot-page-digest | - | - | `wait Message archive ; key Escape ; pause 1 ; key M-j ; wait ? digest ×` | 140x40 | settled | desktop/122-bot-page-digest.png | - |
 | 123 | settings-sheet | - | - | `wait Message archive ; key Escape ; key / ; wait Commands ; type s ; wait /s ; type e ; wait /se ; type t ; wait /set ; key Enter ; wait Settings` | 140x40 | settled | desktop/123-settings-sheet.png | - |
 | 124 | panel-filter-needs | - | - | `wait Message archive ; key Escape ; key / ; wait Commands ; type i ; wait /i ; type s ; wait /is ; type : ; wait /is: ; type n ; wait /is:n ; key Enter ; pause 1 ; wait NEEDS YOU  2` | 140x40 | settled | desktop/124-panel-filter-needs.png | - |
 | 125 | ask-refusal | - | - | `wait Message archive ; key Escape ; key / ; wait Commands ; type a ; wait /a ; type s ; wait /as ; type k ; wait /ask ; key Space ; type @ ; wait /ask @ ; type z ; wait /ask @z ; type z ; wait /ask @zz ; key Space ; type x ; wait /ask @zz x ; key Enter ; wait no bot named` | 140x40 | settled | desktop/125-ask-refusal.png | - |
@@ -170,9 +170,9 @@ Folders: `desktop/` and `mobile/`. A capture goes in `mobile/` when its grid is 
 | 97 | chat-history-search | - | - | `wait Message hello ; key Escape ; wait Enter type ; key Enter ; wait ❯ ; pause 1 ; key C-r ; wait history: ; type m ; wait history: m ; type a ; wait history: ma ; type i ; wait history: mai ; type n ; wait history: main` | 140x40 | settled | desktop/97-chat-history-search.png | - |
 | 98 | chat-transcript-search | - | - | `wait Message hello ; key Escape ; wait Enter type ; pause 1 ; key C-f ; wait search: ; type m ; wait search: m ; type a ; wait search: ma ; type i ; wait search: mai ; type n ; wait search: main` | 140x40 | settled | desktop/98-chat-transcript-search.png | - |
 | 99 | chat-transcript-viewer | - | - | `wait Message hello ; key Escape ; wait Enter type ; pause 1 ; key C-o ; wait Esc/Ctrl+O close` | 140x40 | settled | desktop/99-chat-transcript-viewer.png | - |
-| 130 | mockup-1-main-screen | - | - | `wait Message archive` | 100x28 | settled | desktop/130-mockup-1-main-screen.png | - |
-| 131 | mockup-2-pinned-question | - | - | `wait Message archive ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key y ; wait REVIEW` | 100x28 | settled | desktop/131-mockup-2-pinned-question.png | - |
-| 132 | mockup-3-bots-panel | - | - | `wait Message archive ; key Escape ; wait Enter type ; key Tab ; wait Up/Down Move ; key Up ; pause 1 ; wait Last run failed` | 100x26 | settled | desktop/132-mockup-3-bots-panel.png | - |
+| 130 | mockup-1-main-screen | - | `TZ=UTC` | `wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key Escape ; pause 0.5 ; key C-Left ; pause 0.5 ; key C-Left ; wait Archived 18 files ; key Enter ; pause 0.5 ; type Summarize the canary results when ready.` | 100x28 | settled | desktop/130-mockup-1-main-screen.png | - |
+| 131 | mockup-2-pinned-question | - | `TZ=UTC` | `wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key Escape ; pause 0.5 ; key Enter ; pause 0.5 ; type Ship it once the canary is green. ; pause 0.5 ; key M-n ; wait hello asks ; pause 1 ; key y ; wait REVIEW` | 100x28 | settled | desktop/131-mockup-2-pinned-question.png | - |
+| 132 | mockup-3-bots-panel | - | `TZ=UTC` | `wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key Escape ; pause 0.5 ; key C-Left ; pause 0.5 ; key C-Left ; wait Archived 18 files ; key Tab ; wait Up/Down Move ; key Up ; pause 1 ; wait Last run failed` | 100x26 | settled | desktop/132-mockup-3-bots-panel.png | - |
 | 133 | mockup-4-run-detail | - | - | `wait Message archive ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; wait 30 expired questions ; pause 1 ; key C-p ; wait Commands ; type f ; wait /f ; type a ; wait /fa ; type i ; wait /fai ; type l ; wait /fail ; key Enter ; wait WHAT HAPPENED` | 100x27 | settled | desktop/133-mockup-4-run-detail.png | - |
 
 ### Terminal screen, phone grids

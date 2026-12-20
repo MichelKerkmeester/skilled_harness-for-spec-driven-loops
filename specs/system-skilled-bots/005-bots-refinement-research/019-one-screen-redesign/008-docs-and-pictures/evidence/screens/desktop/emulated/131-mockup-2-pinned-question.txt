@@ -1,0 +1,29 @@
+ BOTS    Alt+N Next question   2 need you                                        Updated 2s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                      │ archive ×    ? hello ×    digest ×
+──────────────────────────────┼─────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                 │ Schedule   On demand
+❯ ? hello                8m   │
+     Ship the release?        │ Today
+  ? digest               3m   │
+     Which channel?           │ 13:57  You
+                              │        What changed on main since yesterday?
+ FAILED  1                    │
+  × nightly-report      12m   │ 13:58  hello
+     Upload timed out         │        Three merges: lint fix, changelog and CI cache update.
+                              │
+ DONE  1                      │ ┌─ DECISION  1 of 2 ───────────────────────────────────────────┐
+  ✓ archive              1h   │ │ hello asks                                    Expires in 12m │
+     18 files archived        │ │ Ship the release?                                            │
+                              │ │                                                              │
+                              │ │ ❯ 1  Approve once                                            │
+                              │ │   2  Deny                                                    │
+                              │ │   3  Type an answer                                          │
+                              │ │                                                              │
+                              │ │ REVIEW   Approve once for hello. Nothing sent yet.           │
+                              │ │ Enter    Send approval once             Esc    Change answer │
+                              │ └──────────────────────────────────────────────────────────────┘
+                              │ Draft saved for hello. Close the question to resume writing.
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ REVIEW    Enter Send approval once    Esc Change answer    Tab Back to bots
+cursor 90 0 0

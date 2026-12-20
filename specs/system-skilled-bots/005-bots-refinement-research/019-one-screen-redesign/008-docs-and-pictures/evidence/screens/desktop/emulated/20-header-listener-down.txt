@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                           listener down: telegram
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                                │  ✓ archive ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 02:43                           e Edit  p Pause
+  ? digest                         8m   │
+     Which channel?                     │ Today
+  ? hello                          1m   │
+     Ship the release?                  │ 13:57  ✓ Scheduled run finished in 12s
+                                        │
+ FAILED  1                              │
+  × nightly-report                 3m   │
+     error                              │
+                                        │
+ DONE  1                                │
+❯ ✓ archive                       59m   │
+     18 files archived                  │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  archive ❯   Message archive
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question                              read 0s ago
+cursor 59 37 1

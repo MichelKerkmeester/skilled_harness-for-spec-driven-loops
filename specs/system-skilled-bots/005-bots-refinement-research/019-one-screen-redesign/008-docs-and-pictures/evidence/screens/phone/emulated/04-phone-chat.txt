@@ -1,0 +1,37 @@
+ BOTS    2 need you        Updated 0s ago
+──────────────────────────────────────────────
+ BOTS  1
+ NEEDS YOU  1
+❯ ? hello                               1m
+     Ship the release?
+
+
+
+
+
+
+
+
+
+
+──────────────────────────────────────────────
+  ? hello ×
+ ────────────────────────────────────────────
+ Schedule   On demand
+ Today                        PgUp  1 earlier
+
+ 14:48  You
+        what changed on main since yesterday?
+
+ 14:49  hello
+        Three merges: the lint fix, the
+        changelog and the CI cache bump.
+
+ ? hello asks · Decision     Expires in 23h
+   Ship the release?
+   approve once · deny
+ ────────────────────────────────────────────
+ WRITE  hello ❯   Message hello
+──────────────────────────────────────────────
+ WRITE    Enter Send to hello
+cursor 16 33 1

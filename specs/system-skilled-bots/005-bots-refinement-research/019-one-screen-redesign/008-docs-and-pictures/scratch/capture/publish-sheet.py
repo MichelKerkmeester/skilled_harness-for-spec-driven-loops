@@ -15,7 +15,7 @@ import sys
 FIELDS = 9
 
 # The face every terminal frame is drawn in, printed on the sheet beside the head and the binary.
-FONT_LINE = 'font: JetBrainsMono Nerd Font 15, line height 1.33, run with --nerd-font'
+FONT_LINE = 'font: JetBrains Mono Medium 15 with JetBrainsMono Nerd Font bold and icons, line height 1.33, run with --nerd-font'
 
 
 def read_runs(folder):

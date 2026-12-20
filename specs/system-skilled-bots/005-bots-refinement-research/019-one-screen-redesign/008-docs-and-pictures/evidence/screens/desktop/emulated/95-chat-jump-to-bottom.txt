@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 1s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                                │  ✓ archive ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 02:45                           e Edit  p Pause
+  ? digest                         8m   │   ↑ 246 lines above · PgUp · Book the release retro for Monday and draft the agenda.
+     Which channel?                     │
+  ? hello                          1m   │        One more thing: did the nightly catch anything after the freeze?
+     Ship the release?                  │
+                                        │ 08:21  archive
+ FAILED  1                              │        The nightly ran against the release branch at 01:00 and came back clean, with two notes
+  × nightly-report                 3m   │        worth recording. First, the installer upgrade path test that timed out on the slow runner
+     timeout                            │        last night passed this time, which supports the bad-runner theory but still is not proof,
+                                        │        so it stays on the watch list through Friday. Second, the nightly surfaced a deprecation
+ DONE  1                                │        warning from the legacy import path that does not fail the build but would be noisy for
+❯ ✓ archive                       59m   │        anyone running with strict warnings; Lena is adding it to the known-issues page footnote
+     18 files archived                  │        rather than fixing it, since the format is already scheduled for removal. No new
+                                        │        failures, no new crashes, and the checksum manifest matches what is published.
+                                        │
+                                        │ 08:36  You
+                                        │        Good. Prep the handoff notes for whoever is on call during the rollout weekend.
+                                        │
+                                        │ 08:45  archive
+                                        │        Handoff notes are drafted and cover the weekend window from Friday 18:00 to Monday 09:00.
+                                        │
+                                        │        Rollout state at handoff: canary should sit at twenty percent with the error budget
+                                        │        green, and the final hundred percent push is Monday morning, not the weekend, so the
+                                        │        on-call watches rather than acts unless a threshold trips.
+                                        │
+                                        │        The three thresholds that page immediately are the error rate, the sync conflict ratio,
+                                        │        and crash-free sessions below ninety-nine percent; the performance board breaches only
+                                        │        drop the indexer flag, which the on-call can do with one config flip, no deploy.
+                                        │
+                                        │        Everything else, including the rollback pin, is documented step by step in the runbook
+                                        │
+                                        │   ↓ 4 newer messages · Jump to bottom · End
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  archive ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
+cursor 90 35 0

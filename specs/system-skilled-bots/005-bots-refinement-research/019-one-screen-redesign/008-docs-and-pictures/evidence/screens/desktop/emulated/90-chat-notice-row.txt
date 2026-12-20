@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 3s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  1                                │  ? hello ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  1                           │ Schedule   On demand
+❯ ? hello                          1m   │
+     Ship the release?                  │ Today
+                                        │
+                                        │ 14:47  You
+                                        │        what changed on main since yesterday?
+                                        │
+                                        │ 14:48  hello
+                                        │        Three merges: the lint fix, the changelog and the CI cache bump.
+                                        │
+                                        │ ? hello asks · Decision                                                          Expires in 23h
+                                        │   Ship the release?
+                                        │   approve once · deny
+                                        │
+                                        │        hi
+                                        │   × bots: busy                                           back in the input · Enter sends it again
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  hello ❯ hi
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
+cursor 59 37 1

@@ -1,0 +1,40 @@
+ [1m[38;2;240;240;240mBOTS[0m    [1m[38;2;240;240;240mAlt+N[0m[38;2;172;172;172m Next question   [38;2;215;119;87m2 need you[39m                                                                                [38;2;143;143;143mUpdated 1s ago[39m
+[38;2;63;63;70m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+[39m [1m[38;2;172;172;172mBOTS[0m[38;2;143;143;143m  4[39m                                [38;2;63;63;70m│[39m [1;7m[38;2;240;240;240m[48;2;31;31;31m ✓ archive × [0m
+[38;2;63;63;70m────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+[39m [1m[38;2;215;119;87mNEEDS YOU[0m[38;2;215;119;87m  2[39m                           [38;2;63;63;70m│[39m [38;2;143;143;143mSchedule[39m   [38;2;172;172;172mevery weekday at 09:00[39m   [38;2;143;143;143mNext[39m [38;2;172;172;172mTomorrow 02:45[39m                           [1m[38;2;240;240;240me[0m[38;2;172;172;172m Edit[39m  [1m[38;2;240;240;240mp[0m[38;2;172;172;172m Pause[39m
+  [38;2;215;119;87m?[39m [38;2;240;240;240mdigest[38;2;143;143;143m                         8m[39m   [38;2;63;63;70m│[39m [38;2;240;240;240m  ↑ 246 lines above · PgUp · [38;2;143;143;143mBook the release retro for Monday and draft the agenda.[39m
+ [38;2;172;172;172m    Which channel?[39m                     [38;2;63;63;70m│[39m
+  [38;2;215;119;87m?[39m [38;2;240;240;240mhello[38;2;143;143;143m                          1m[39m   [38;2;63;63;70m│[39m [38;2;172;172;172m[48;2;55;55;55m       [38;2;240;240;240mOne more thing: did the nightly catch anything after the freeze?                          [39m[49m
+ [38;2;172;172;172m    Ship the release?[39m                  [38;2;63;63;70m│[39m
+                                        [38;2;63;63;70m│[39m [38;2;143;143;143m08:21  [1m[38;2;240;240;240marchive[0m
+ [1m[38;2;255;101;104mFAILED[0m[38;2;255;101;104m  1[39m                              [38;2;63;63;70m│[39m [38;2;240;240;240m       The nightly ran against the release branch at 01:00 and came back clean, with two notes[39m
+  [38;2;239;68;68m×[39m [38;2;240;240;240mnightly-report[38;2;143;143;143m                 3m[39m   [38;2;63;63;70m│[39m [38;2;240;240;240m       worth recording. First, the installer upgrade path test that timed out on the slow runner[39m
+ [38;2;172;172;172m    timeout[39m                            [38;2;63;63;70m│[39m [38;2;240;240;240m       last night passed this time, which supports the bad-runner theory but still is not proof,[39m
+                                        [38;2;63;63;70m│[39m [38;2;240;240;240m       so it stays on the watch list through Friday. Second, the nightly surfaced a deprecation[39m
+ [1m[38;2;16;185;129mDONE[0m[38;2;16;185;129m  1[39m                                [38;2;63;63;70m│[39m [38;2;240;240;240m       warning from the legacy import path that does not fail the build but would be noisy for[39m
+[1m[38;2;240;240;240m[48;2;42;39;38m❯[0m[48;2;42;39;38m [38;2;16;185;129m✓[39m [1m[38;2;240;240;240marchive[0m[38;2;143;143;143m[48;2;42;39;38m                       59m[39m  [49m [38;2;63;63;70m│[39m [38;2;240;240;240m       anyone running with strict warnings; Lena is adding it to the known-issues page footnote[39m
+[48;2;42;39;38m [38;2;172;172;172m    18 files archived[39m                 [49m [38;2;63;63;70m│[39m [38;2;240;240;240m       rather than fixing it, since the format is already scheduled for removal. No new[39m
+                                        [38;2;63;63;70m│[39m [38;2;240;240;240m       failures, no new crashes, and the checksum manifest matches what is published.[39m
+                                        [38;2;63;63;70m│[39m
+                                        [38;2;63;63;70m│[39m [38;2;143;143;143m[48;2;55;55;55m08:36  [1m[38;2;240;240;240mYou[0m[38;2;240;240;240m[48;2;55;55;55m                                                                                       [39m[49m
+                                        [38;2;63;63;70m│[39m [38;2;172;172;172m[48;2;55;55;55m       [38;2;240;240;240mGood. Prep the handoff notes for whoever is on call during the rollout weekend.           [39m[49m
+                                        [38;2;63;63;70m│[39m
+                                        [38;2;63;63;70m│[39m [38;2;143;143;143m08:45  [1m[38;2;240;240;240marchive[0m
+                                        [38;2;63;63;70m│[39m [38;2;240;240;240m       Handoff notes are drafted and cover the weekend window from Friday 18:00 to Monday 09:00.[39m
+                                        [38;2;63;63;70m│[39m [38;2;240;240;240m       [39m
+                                        [38;2;63;63;70m│[39m [38;2;240;240;240m       Rollout state at handoff: canary should sit at twenty percent with the error budget[39m
+                                        [38;2;63;63;70m│[39m [38;2;240;240;240m       green, and the final hundred percent push is Monday morning, not the weekend, so the[39m
+                                        [38;2;63;63;70m│[39m [38;2;240;240;240m       on-call watches rather than acts unless a threshold trips.[39m
+                                        [38;2;63;63;70m│[39m [38;2;240;240;240m       [39m
+                                        [38;2;63;63;70m│[39m [38;2;240;240;240m       The three thresholds that page immediately are the error rate, the sync conflict ratio,[39m
+                                        [38;2;63;63;70m│[39m [38;2;240;240;240m       and crash-free sessions below ninety-nine percent; the performance board breaches only[39m
+                                        [38;2;63;63;70m│[39m [38;2;240;240;240m       drop the indexer flag, which the on-call can do with one config flip, no deploy.[39m
+                                        [38;2;63;63;70m│[39m [38;2;240;240;240m       [39m
+                                        [38;2;63;63;70m│[39m [38;2;240;240;240m       Everything else, including the rollback pin, is documented step by step in the runbook[39m
+                                        [38;2;63;63;70m│[39m
+                                        [38;2;63;63;70m│[39m [38;2;240;240;240m  ↓ 4 newer messages · Jump to bottom · End[39m
+                                        [38;2;63;63;70m│[39m [38;2;63;63;70m─────────────────────────────────────────────────────────────────────────────────────────────────[39m
+                                        [38;2;63;63;70m│[39m [1m[38;2;240;240;240mWRITE[0m[38;2;63;63;70m  [38;2;172;172;172marchive[38;2;63;63;70m [38;2;172;172;172m❯ Enter to type[39m                                                                 [38;2;63;63;70m  [39m
+[38;2;63;63;70m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+[1m[38;2;240;240;240m[48;2;55;55;55m WRITE [0m   [1m[38;2;240;240;240mEnter[0m[38;2;172;172;172m type[39m    [38;2;240;240;240mTab[38;2;172;172;172m bots[39m    [38;2;240;240;240m↑↓[38;2;172;172;172m scroll[39m    [38;2;240;240;240mCtrl+W[38;2;172;172;172m close[39m    [38;2;240;240;240m/[38;2;172;172;172m commands[39m

@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                                │  ✓ archive ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 02:43                           e Edit  p Pause
+  ? digest                         8m   │
+     Which channel?                     │
+  ? hello                          1m   │
+     Ship the release?                  │ Today
+                                        │
+ FAILED  1                              │ 13:57  ✓ Scheduled run finished in 12s
+  × nightly-report                 3m   │
+     timeout                            │ 25 Dec
+                                        │
+ DONE  1                                │ 02:43  You
+❯ ✓ archive                       59m   │        @pb-chat give me the sprint 47 wrap-up before the retro
+     18 files archived                  │
+                                        │ 02:43  archive
+                                        │        Sprint 47 Digest
+                                        │
+                                        │        Highlights
+                                        │
+                                        │        The release pipeline stayed green all week, and the flaky auth suite finally settled
+                                        │        after we pinned vite@5.4.2 in the lockfile. Full notes live in the team handbook
+                                        │        (https://example.com/docs).
+                                        │
+                                        │        ▎ Retro theme of the sprint: fewer handoffs, smaller diffs.
+                                        │
+                                        │ 02:43  You
+                                        │        nice. how is the rollout of the new worker queue being tracked?
+                                        │
+                                        │ 02:43  archive
+                                        │        Worker Queue Rollout
+                                        │
+                                        │
+                                        │   ↓ 2 newer messages · Jump to bottom · End
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  archive ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
+cursor 39 16 0

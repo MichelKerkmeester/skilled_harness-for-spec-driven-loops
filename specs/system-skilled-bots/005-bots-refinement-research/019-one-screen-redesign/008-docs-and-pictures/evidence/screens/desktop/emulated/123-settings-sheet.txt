@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 1s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                                │ W───────────────────────────────────────────────────────────────────────────────────────────────
+────────────────────────────────────────┼  Settings
+ NEEDS YOU  2                           │  Set when the screen starts; start it again with a flag to change one.
+  ? digest                         8m   │
+     Which channel?                     │  theme · dark
+  ? hello                          1m   │    --mono or NO_COLOR draws without colour
+     Ship the release?                  │
+                                        │  mouse · on
+ FAILED  1                              │    --no-mouse leaves the mouse to the terminal
+  × nightly-report                 3m   │
+     timeout                            │  notices · off
+                                        │    --bell for waiting questions, --bell-failed for failed runs as well
+ DONE  1                                │
+❯ ✓ archive                       59m   │  motion · on
+     18 files archived                  │    --no-motion keeps the working mark still
+                                        │
+                                        │  icons · on
+                                        │    --nerd-font draws the Nerd Font icons
+                                        │
+                                        │  glyphs · unicode
+                                        │    --ascii draws plain stand-ins
+                                        │
+                                        │  editor · none
+                                        │    VISUAL or EDITOR names the editor Ctrl+G and e open
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    ↑↓ scroll    Esc/Alt+S close    Ctrl+D exit
+cursor 130 0 0

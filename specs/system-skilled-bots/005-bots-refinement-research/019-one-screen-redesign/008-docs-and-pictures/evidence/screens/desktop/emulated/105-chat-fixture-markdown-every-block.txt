@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                                │  ✓ archive ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 02:42                           e Edit  p Pause
+  ? digest                         8m   │   ↑ 37 lines above · PgUp · nice. how is the rollout of the new worker queue being tracked?
+     Which channel?                     │
+  ? hello                          1m   │        2. Promote two canary tenants and confirm job latency
+     Ship the release?                  │        3. Announce the cutover window in the ops channel
+                                        │
+ FAILED  1                              │        Checklist for this week:
+  × nightly-report                 3m   │
+     timeout                            │        ✓ Shadow mode enabled in staging
+                                        │        ✓ Latency report reviewed by the platform team
+ DONE  1                                │        ○ Production canary tenants selected
+❯ ✓ archive                       59m   │
+     18 files archived                  │        The drain command the runbook ships is the one to use:
+                                        │
+                                        │        node scripts/queue/drain.js --tenant canary --dry-run
+                                        │
+                                        │ 02:42  You
+                                        │        any numbers on queue latency from last week?
+                                        │
+                                        │ 02:42  archive
+                                        │        Latency held steady while shadow mode ran beside the legacy worker:
+                                        │
+                                        │        Percentile  Legacy worker  Queue v2
+                                        │        ───────────────────────────────────
+                                        │        p50         120 ms         96 ms
+                                        │        p95         410 ms         350 ms
+                                        │        p99         980 ms         890 ms
+                                        │
+                                        │        ──────────────────────────────────────────────────────────────────────────────────────────
+                                        │
+                                        │        These are staging shadows, so treat the p99 gap as noise until the canary week closes. I
+                                        │        will post the canary table here once it fills in.
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  archive ❯   Message archive
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
+cursor 59 37 1

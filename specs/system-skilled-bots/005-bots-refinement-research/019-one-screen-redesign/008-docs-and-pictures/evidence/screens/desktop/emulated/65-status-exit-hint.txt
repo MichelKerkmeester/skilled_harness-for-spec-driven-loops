@@ -1,0 +1,41 @@
+ BOTS                                                                                                                    Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                                │  ✓ archive ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ FAILED  1                              │ Schedule   every weekday at 09:00   Next Tomorrow 02:44                           e Edit  p Pause
+  × nightly-report                 3m   │
+     timeout                            │ Today
+                                        │
+ DONE  3                                │ 13:58  ✓ Scheduled run finished in 12s
+  ✓ hello                          1m   │
+     awaiting-decision                  │
+  ✓ digest                         8m   │
+     awaiting-decision                  │
+❯ ✓ archive                       59m   │
+     18 files archived                  │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  archive ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands                                             Second Ctrl+C quits
+cursor 139 39 0

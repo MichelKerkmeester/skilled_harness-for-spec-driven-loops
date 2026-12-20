@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 1s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  1                                │  ? hello ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  1                           │ Schedule   On demand
+❯ ? hello                          1m   │
+     Ship the release?                  │ Today
+                                        │
+                                        │ 14:47  You
+                                        │        what changed on main since yesterday?
+                                        │
+                                        │ 14:49  hello
+                                        │        Three merges: the lint fix, the changelog and the CI cache bump.
+                                        │
+                                        │ ? hello asks · Decision                                                          Expires in 23h
+                                        │   Ship the release?
+                                        │   approve once · deny
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │   search: main · 1 match · Enter jump · Esc close
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  hello ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
+cursor 91 35 0

@@ -1,0 +1,13 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 1s ago
+ BOTS  4                                  ❯ Enter to type
+  ↑ 2 more                              │  ───────────────────────────────────────────────────────────────────────────────────────────────
+ FAILED  1                              │  Commands                                                                                 1 of 2
+  × nightly-report                 3m   │
+     timeout                            │  /run
+                                        │
+ DONE  1                                │    run        bots run -- archive
+❯ ✓ archive                       59m   │    run detail 9d2c7e15 done 59m ago
+     18 files archived                  │
+                                           confirm  Send bots run -- archive? Nothing is sent before Enter or y.
+ WRITE    Enter confirm    Esc back    Ctrl+C close    Ctrl+D exit             × bots-ui: chat --list --json printed bot hello, not archive
+cursor 130 0 0

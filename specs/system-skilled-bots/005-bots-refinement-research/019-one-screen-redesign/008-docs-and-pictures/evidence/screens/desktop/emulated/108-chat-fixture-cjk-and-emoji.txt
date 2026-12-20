@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                                │  ✓ archive ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                           │ Schedule   every weekday at 09:00   Next Tomorrow 02:42                           e Edit  p Pause
+  ? digest                         8m   │   ↑ 32 lines above · PgUp · 好的，先把仪表盘的渲染问题定位出来。
+     Which channel?                     │
+  ? hello                          1m   │          return Math.min(Math.trunc(parsed), 100); // 上限は API の制約に合わせる
+     Ship the release?                  │        }
+                                        │
+ FAILED  1                              │        呼び出し側でこの関数を通せば直ります。キャッシュのキーは変えていないので、再ビルドだけで反
+  × nightly-report                 3m   │        映されます。
+     timeout                            │
+                                        │ 02:58  You
+ DONE  1                                │        ممتاز، شكراً على التوضيح. سأفتح طلب السحب الآن.
+❯ ✓ archive                       59m   │        QA also asked whether the event feed survives right-to-left text. Can you check the
+     18 files archived                  │        layout before I merge?
+                                        │
+                                        │ 02:59  archive
+                                        │        レイアウトは方向に依存しない作りなので、右から左の文章でも崩れません。確認用に、空白を含ま
+                                        │        ない長い行を貼っておきます。
+                                        │
+                                        │        本日確認した範囲では日本語と中国語と韓国語が混在した長い文章が空白なしで続いても折り返し位
+                                        │        置は崩れず行の高さも一定に保たれることが分かりましたが幅の狭い端末では単語の途中で改行され
+                                        │        る可能性が残っています
+                                        │
+                                        │        この行は折り返しの計算が文字単位か単語単位かを見分けるのに使えます。
+                                        │
+                                        │ 03:01  You
+                                        │        Perfect, thanks. Two things before the merge: the changelog entry and the PR description.
+                                        │        两者都写日文和英文吗？
+                                        │
+                                        │ 03:02  archive
+                                        │        両方とも二言語で書きます。日本語の見出しのあとに英語の一行要約を置く形です。
+                                        │        PR の説明も同じ構成にして、レビュー依頼を出しておきます。承認が出たら 16
+                                        │        時までにマージできます 🚀
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  archive ❯   Message archive
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
+cursor 59 37 1

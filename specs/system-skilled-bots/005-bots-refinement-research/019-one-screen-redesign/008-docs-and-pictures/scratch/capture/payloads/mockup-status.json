@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "indexPath": "/Users/ada/.local/state/system-skilled-bots/index/status.sqlite",
+  "builtAt": "2026-11-25T09:14:00.000Z",
+  "updatedAt": "2026-11-25T21:13:56.000Z",
+  "stale": false,
+  "staleIdentities": [],
+  "rows": [
+    {
+      "kind": "bot",
+      "identity": "skilled-scratch/hello",
+      "botId": "archive",
+      "state": "ok",
+      "flags": [
+        "ok"
+      ],
+      "path": "/Users/ada/code/hello",
+      "pathState": "present",
+      "previousPath": null,
+      "installed": true,
+      "labels": [],
+      "launchd": [],
+      "reinstall": [],
+      "fix": null,
+      "heldBy": null,
+      "lastRun": {
+        "runId": "20261125T201230Z-9d2c7e15",
+        "dispatchedAt": "2026-11-25T20:12:30.000Z",
+        "exitReason": "completed",
+        "exitClass": null,
+        "needsYouItemId": null,
+        "delivery": [],
+        "branch": null,
+        "worktreePath": null
+      }
+    },
+    {
+      "kind": "bot",
+      "identity": "skilled-scratch/hello",
+      "botId": "hello",
+      "state": "held",
+      "flags": [
+        "held"
+      ],
+      "path": "/Users/ada/code/hello",
+      "pathState": "present",
+      "previousPath": null,
+      "installed": true,
+      "labels": [],
+      "launchd": [],
+      "reinstall": [],
+      "fix": null,
+      "heldBy": "20261125T210530Z-7c1e9a40",
+      "lastRun": {
+        "runId": "20261125T210530Z-7c1e9a40",
+        "dispatchedAt": "2026-11-25T21:05:30.000Z",
+        "exitReason": "awaiting-decision",
+        "exitClass": "operator",
+        "needsYouItemId": "20261125T210530Z-7c1e9a40",
+        "delivery": [],
+        "branch": null,
+        "worktreePath": null
+      }
+    },
+    {
+      "kind": "bot",
+      "identity": "skilled-scratch/hello",
+      "botId": "digest",
+      "state": "held",
+      "flags": [
+        "held"
+      ],
+      "path": "/Users/ada/code/hello",
+      "pathState": "present",
+      "previousPath": null,
+      "installed": true,
+      "labels": [],
+      "launchd": [],
+      "reinstall": [],
+      "fix": null,
+      "heldBy": "20261125T211030Z-3f9d2b11",
+      "lastRun": {
+        "runId": "20261125T211030Z-3f9d2b11",
+        "dispatchedAt": "2026-11-25T21:10:30.000Z",
+        "exitReason": "awaiting-decision",
+        "exitClass": "operator",
+        "needsYouItemId": "20261125T211030Z-3f9d2b11",
+        "delivery": [],
+        "branch": null,
+        "worktreePath": null
+      }
+    },
+    {
+      "kind": "bot",
+      "identity": "skilled-scratch/hello",
+      "botId": "nightly-report",
+      "state": "ok",
+      "flags": [
+        "ok"
+      ],
+      "path": "/Users/ada/code/hello",
+      "pathState": "present",
+      "previousPath": null,
+      "installed": true,
+      "labels": [],
+      "launchd": [],
+      "reinstall": [],
+      "fix": null,
+      "heldBy": null,
+      "lastRun": {
+        "runId": "20261125T210130Z-5e1a8b39",
+        "dispatchedAt": "2026-11-25T21:01:30.000Z",
+        "exitReason": "Upload timed out",
+        "exitClass": "environment",
+        "needsYouItemId": null,
+        "delivery": [
+          {
+            "channel": "telegram",
+            "state": "failed"
+          }
+        ],
+        "branch": null,
+        "worktreePath": null
+      }
+    },
+    {
+      "kind": "needs-you",
+      "identity": "skilled-scratch/hello",
+      "itemId": "20261125T210530Z-7c1e9a40",
+      "botId": "hello",
+      "runId": "20261125T210530Z-7c1e9a40",
+      "state": "needs-you",
+      "createdAt": "2026-11-25T21:05:30.000Z",
+      "expiresAt": "2026-11-25T21:26:30.000Z"
+    },
+    {
+      "kind": "needs-you",
+      "identity": "skilled-scratch/hello",
+      "itemId": "20261125T211030Z-3f9d2b11",
+      "botId": "digest",
+      "runId": "20261125T211030Z-3f9d2b11",
+      "state": "needs-you",
+      "createdAt": "2026-11-25T21:10:30.000Z",
+      "expiresAt": "2026-11-26T21:11:00.000Z"
+    }
+  ],
+  "duplicateRoots": [],
+  "notes": [],
+  "listeners": [
+    {
+      "identity": "skilled-scratch/hello",
+      "channel": "telegram",
+      "state": "up",
+      "since": "2026-11-25T08:14:00.000Z"
+    }
+  ]
+}

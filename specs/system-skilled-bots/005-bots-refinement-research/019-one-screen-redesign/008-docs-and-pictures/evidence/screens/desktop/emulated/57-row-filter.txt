@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 2s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4 · is:needs · 2 hidden          │ archive ×    ? digest ×
+────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  2                           │ Schedule   On demand
+❯ ? digest                         8m   │
+     Which channel?                     │
+  ? hello                          1m   │
+     Ship the release?                  │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │                                       Could not load digest
+                                        │             bots-ui: chat --transcript --json printed conversation hello, not digest
+                                        │                                   r Retry · d Technical details
+                                        │
+                                        │                                Tab            bots panel
+                                        │                                ?              every key
+                                        │                                / Ctrl+P       commands
+                                        │                                click          any bot, row, button
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │ ─────────────────────────────────────────────────────────────────────────────────────────────────
+                                        │ WRITE  digest ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+←→ tabs    Ctrl+W close
+cursor 130 0 0

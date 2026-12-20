@@ -1,0 +1,41 @@
+ BOTS    Alt+N Next question   2 need you                                                                                Updated 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  4                                │ W───────────────────────────────────────────────────────────────────────────────────────────────
+────────────────────────────────────────┼  Health
+ NEEDS YOU  2                           │  digest · held
+  ? digest                         8m   │    held by 20261125T210504Z-3f9d2b11
+     Which channel?                     │
+  ? hello                          1m   │  hello · held
+     Ship the release?                  │    held by 20261125T211204Z-7c1e9a40
+                                        │
+ FAILED  1                              │  archive · ok
+  × nightly-report                 3m   │    launchd job not loaded: com.skilled.bots.skilled-scratch_2fhello.archive.0
+     timeout                            │
+                                        │
+ DONE  1                                │
+❯ ✓ archive                       59m   │
+     18 files archived                  │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+                                        │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    ↑↓ scroll    Esc/Alt+S close    Ctrl+D exit
+cursor 39 16 0
