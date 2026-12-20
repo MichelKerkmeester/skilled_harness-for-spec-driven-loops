@@ -145,7 +145,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 | REQ-004 | A group heading's count draws in the group's ink, and an open group draws no `▾`; a folded group keeps its `▸`. |
 | REQ-005 | Every footer key draws in the text ink with the first key bold, labels in the secondary ink; schedule-line values draw in the secondary ink. |
 | REQ-006 | A finished run event reads as a sentence naming the trigger and the duration, such as `Scheduled run finished in 12s`. |
-| REQ-007 | The run detail step lines read as short sentences in event order with no `…` cut at 100 columns, and the Reason field shows the raw exit reason, not the headline. |
+| REQ-007 | The run detail step lines read as short sentences in event order with no `…` cut at 100 columns, the headline shows a readable phrase for the raw exit reason from a table of the reasons the runtime writes, and the Reason field shows the raw `reason (class)`, not the headline. |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
 > which is the document that decides whether this packet may close.
@@ -212,6 +212,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 ## 10. OPEN QUESTIONS
 
 - None. The palette question was answered 2026-12-20: "Astra layout, Claude palette".
+- The run detail Reason was answered 2026-12-20: "Readable headline table (Recommended)". The mockup's `executor-failed (git)` and "Git rejected the push" are data no run record holds, so the headline maps the real raw reason to a readable phrase, Reason keeps the raw `reason (class)` and the Mockup 4 data uses the real code `postcheck-failed (environment)`.
 <!-- /ANCHOR:questions -->
 
 ---
