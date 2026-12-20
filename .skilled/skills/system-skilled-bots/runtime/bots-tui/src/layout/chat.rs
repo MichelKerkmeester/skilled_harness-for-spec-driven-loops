@@ -1051,10 +1051,11 @@ fn card_rest_window(lines: &[ChatLine], rows: usize) -> RestWindow {
             marker: true,
         };
     }
-    if entries
-        .last()
-        .is_some_and(|at| len - rows <= *at && !lines[at + rows - 2..len].iter().any(entry_line))
-    {
+    // A transcript one row short of the window reaches here too, because the fit above keeps the
+    // divider's two rows spare, so the line count past the window can be negative and saturates.
+    if entries.last().is_some_and(|at| {
+        len.saturating_sub(rows) <= *at && !lines[at + rows - 2..len].iter().any(entry_line)
+    }) {
         return tail;
     }
     if let Some(at) = entries.last().copied() {
@@ -1393,5 +1394,27 @@ pub fn chat_scroll(state: &State) -> ChatScroll {
             page.min(most)
         },
         page,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A card that is the page's only entry, one row short of the window, takes the card's own
+    /// entry cut instead of overflowing: the fit keeps the divider's two rows spare, so this
+    /// transcript is cut, from the card's head, with the marker naming the lines under it.
+    #[test]
+    fn a_lone_card_one_row_short_of_the_window_cuts_from_its_head() {
+        let rows = 8;
+        let lines: Vec<ChatLine> = (0..rows - 1).map(|line| ChatLine::Card(0, line)).collect();
+        assert_eq!(
+            card_rest_window(&lines, rows),
+            RestWindow {
+                start: 0,
+                end: rows - 3,
+                marker: true,
+            }
+        );
     }
 }

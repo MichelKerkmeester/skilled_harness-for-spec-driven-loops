@@ -457,14 +457,18 @@ fn draw_stacked_panel(
     frame
         .buffer_mut()
         .set_line(body.x, rule_row, &line, body.width);
-    // The text keeps the columns the page under it keeps, so the two read as one page.
+    // The text keeps the columns the page under it keeps, so the two read as one page. The list
+    // starts one column further left, in the margin that holds the selection mark, and stops one
+    // short of the pane's edge, the way the side panel's list stops one short of its divider.
     let text = Rect::new(
-        pane.x.saturating_add(2),
+        pane.x,
         pane.y,
-        pane.width.saturating_sub(4),
+        pane.width.saturating_sub(1),
         pane.height.saturating_sub(1),
     );
     let width = usize::from(text.width);
+    let list_x = text.x.saturating_sub(1);
+    let list_width = text.right() - list_x;
     if state.page_over_panel() {
         // The strip names `Esc` only where that key gives the list back, not while an open
         // card, a filter or another nearer step takes it.
@@ -473,15 +477,15 @@ fn draw_stacked_panel(
             &crate::keys::Key::Esc,
             &crate::state::cond(state),
         ) == Some(crate::keys::Action::CollapsePage);
-        let text = Rect::new(text.x - 1, text.y, text.width + 1, text.height);
-        let lines = bot_panel::strip_lines(state, look, width + 1, gives_list_back);
+        let text = Rect::new(list_x, text.y, list_width, text.height);
+        let lines = bot_panel::strip_lines(state, look, usize::from(list_width), gives_list_back);
         crate::components::pane_frame::band(frame, text, &lines, look);
         frame.render_widget(Paragraph::new(lines), text);
         return;
     }
     let title = bot_panel::title(state, look);
     let rows = text.height.saturating_sub(1);
-    let list = Rect::new(text.x - 1, text.y.saturating_add(1), text.width + 1, rows);
+    let list = Rect::new(list_x, text.y.saturating_add(1), list_width, rows);
     // A titled frame names the panel on its own first row, and a shorter one sets the count on
     // the rule under the header line, a blank at each side of it.
     if look.titles_rows() {
@@ -492,7 +496,7 @@ fn draw_stacked_panel(
     } else {
         rule::title_on_rule(frame, (text.x, pane.y), text.width, &title, false, look);
     }
-    let lines = bot_panel::lines(state, look, width + 1, usize::from(rows));
+    let lines = bot_panel::lines(state, look, usize::from(list_width), usize::from(rows));
     crate::components::pane_frame::band(frame, list, &lines, look);
     frame.render_widget(Paragraph::new(lines), list);
 }

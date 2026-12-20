@@ -470,6 +470,17 @@ fn newest_change(state: &State, row: &StatusRow) -> i64 {
         .unwrap_or(i64::MIN)
 }
 
+/// The oldest question a bot row has waiting, else its newest change: the measure the group that
+/// waits sorts by, so a bot with an old question and a newer one ranks by the old one.
+fn longest_wait(state: &State, row: &StatusRow) -> i64 {
+    waiting_items(state)
+        .into_iter()
+        .filter(|item| item.bot_id == row.bot_id)
+        .filter_map(|item| parse_utc(&item.at))
+        .min()
+        .unwrap_or_else(|| newest_change(state, row))
+}
+
 /// The bot rows of the status payload in attention order: by rank, then the wait within the
 /// rank, then the payload's own order, so the bot that needs the operator most stands at the top.
 /// The group that waits lists the question that has waited longest first; every other group
@@ -479,13 +490,9 @@ pub fn bots_by_attention(state: &State) -> Vec<&StatusRow> {
     rows.sort_by(|left, right| {
         let left_group = group_of(state, left);
         let right_group = group_of(state, right);
-        left_group.cmp(&right_group).then_with(|| {
-            let left_change = newest_change(state, left);
-            let right_change = newest_change(state, right);
-            match left_group {
-                Group::NeedsYou => left_change.cmp(&right_change),
-                _ => right_change.cmp(&left_change),
-            }
+        left_group.cmp(&right_group).then_with(|| match left_group {
+            Group::NeedsYou => longest_wait(state, left).cmp(&longest_wait(state, right)),
+            _ => newest_change(state, right).cmp(&newest_change(state, left)),
         })
     });
     rows

@@ -366,6 +366,26 @@ fn click_stacked_lands_on_the_drawn_bot_and_the_strip_brings_the_list_back() {
         u16::try_from(digest).unwrap() < panel.bottom(),
         "{drawn:#?}"
     );
+    // The list stops one short of the pane's last column, so a click there on digest's row
+    // lands on no bot and leaves the shown bot where it was.
+    let before = bots_tui::state::shown_bot(&state).map(str::to_string);
+    let effects = update(
+        &mut state,
+        Msg::Click {
+            column: panel.right() - 1,
+            row: u16::try_from(digest).unwrap(),
+        },
+    );
+    assert_eq!(
+        bots_tui::state::shown_bot(&state).map(str::to_string),
+        before
+    );
+    assert!(
+        !effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::FetchShow { .. })),
+        "{effects:?}"
+    );
     update(
         &mut state,
         Msg::Click {

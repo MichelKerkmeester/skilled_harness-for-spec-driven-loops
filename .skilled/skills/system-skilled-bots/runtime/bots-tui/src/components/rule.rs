@@ -167,8 +167,8 @@ mod tests {
         assert_eq!(ascii[2], "----------------");
     }
 
-    /// A pane with no title keeps its top rule whole, and a long title is cut inside the text
-    /// column so the rule still shows after it.
+    /// A pane with no title keeps its top rule whole, and a long title is cut with an ellipsis
+    /// inside the text column, leaving no room for the rule after it.
     #[test]
     fn a_rule_stays_whole_without_a_title_and_cuts_a_long_one() {
         let rows = drawn(12, 2, "", false);

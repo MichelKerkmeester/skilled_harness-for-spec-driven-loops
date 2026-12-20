@@ -1000,3 +1000,26 @@ fn focus_unknown_and_focused_mark_the_shown_run_at_once() {
     update(&mut state, Msg::Branch { name: None });
     assert!(reads_unseen(&state, "beta"));
 }
+
+/// A bot with an old question and a newer one ranks by the old one, so the waiting group lists
+/// the question that has waited longest first even when that bot also asked something since, and
+/// the next-waiting walk reaches that question first.
+#[test]
+fn a_bot_with_two_questions_ranks_by_its_oldest() {
+    let mut state = desk();
+    state.inbox.rows = vec![
+        open("a-new", "a", "2026-12-01T00:15:00.000Z"),
+        open("a-old", "a", "2026-12-01T00:01:00.000Z"),
+        open("b-mid", "b", "2026-12-01T00:08:00.000Z"),
+    ];
+    state.status.rows.rows = vec![bot("b", "r1"), bot("a", "r1")];
+    let order: Vec<String> = crate::state::bots_by_attention(&state)
+        .into_iter()
+        .map(|row| row.bot_id.clone())
+        .collect();
+    assert_eq!(order, ["a", "b"]);
+    let first = crate::state::waiting_walk(&state)
+        .first()
+        .map(|item| item.bot_id.clone());
+    assert_eq!(first.as_deref(), Some("a"));
+}

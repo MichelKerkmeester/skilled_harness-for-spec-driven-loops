@@ -650,7 +650,15 @@ fn panel_hit_at(state: &State, column: u16, row: u16) -> Option<Hit> {
             .then_some(Hit::List);
     }
     let rect = match split.stacked {
-        true => crate::layout::pane::inset(pane),
+        // The stacked list draws from the mark's column, one left of the pane, to one short of
+        // the pane's last column, so a click outside those columns lands on no bot.
+        true => {
+            let mut list = crate::layout::pane::inset(pane);
+            let end = pane.right().saturating_sub(1);
+            list.x = pane.x.saturating_sub(1);
+            list.width = end.saturating_sub(list.x);
+            list
+        }
         false => crate::screens::bot_panel::list_rect(pane, state.title_row()),
     };
     if !rect.contains(ratatui::layout::Position::new(column, row)) {

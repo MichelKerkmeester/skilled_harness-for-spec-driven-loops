@@ -13,12 +13,11 @@ use std::collections::{BTreeMap, HashMap};
 use std::num::NonZeroU16;
 
 use ratatui::backend::{Backend, ClearType, WindowSize};
-use ratatui::buffer::{Cell, CellDiffOption};
+use ratatui::buffer::{Cell, CellDiffOption, CellWidth};
 use ratatui::layout::{Position, Rect, Size};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 use ratatui::Frame;
-use unicode_width::UnicodeWidthStr;
 
 use crate::layout::pane::geometry;
 use crate::style::look::{Look, Surface};
@@ -336,11 +335,11 @@ const LINK_CLOSE: &str = "\x1b]8;;\x1b\\";
 type Cells = Vec<(u16, u16, Cell)>;
 
 /// The display width of one buffer cell, honouring a forced width a link cell carries.
+///
+/// The width comes from the same measure the buffer and its diff use, so a cell the diff
+/// advances two columns over, such as a halfwidth katakana with its sound mark, is wide here too.
 fn cell_width(cell: &Cell) -> u16 {
-    match cell.diff_option {
-        CellDiffOption::ForcedWidth(width) => width.get(),
-        _ => u16::try_from(UnicodeWidthStr::width(cell.symbol())).unwrap_or(u16::MAX),
-    }
+    CellWidth::cell_width(cell)
 }
 
 /// A backend that sends a web link once per run of cells instead of once per cell, and keeps the
@@ -683,7 +682,7 @@ mod tests {
     use ratatui::style::Color;
     use ratatui::text::Span;
     use ratatui::{Terminal, TerminalOptions, Viewport};
-    use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
+    use unicode_width::UnicodeWidthChar;
 
     use crate::style::look::Tier;
     use crate::style::sheet::SHEET;
@@ -1101,7 +1100,7 @@ mod tests {
         }
         for x in 0..area.width {
             let symbol = buffer[(x, 0)].symbol().to_string();
-            let width = UnicodeWidthStr::width(symbol.as_str());
+            let width = usize::from(CellWidth::cell_width(symbol.as_str()));
             for step in 1..width {
                 let next = x.saturating_add(u16::try_from(step).unwrap_or(u16::MAX));
                 if next < area.width {
@@ -1157,7 +1156,7 @@ mod tests {
                 match glyphs.last_mut() {
                     Some((last, width)) if joins => {
                         last.push(c);
-                        *width = UnicodeWidthStr::width(last.as_str()).max(1);
+                        *width = usize::from(CellWidth::cell_width(last.as_str())).max(1);
                     }
                     _ => glyphs.push((
                         c.to_string(),
@@ -1171,7 +1170,7 @@ mod tests {
                 }
                 let start = x;
                 if let Some(drawing) = cells[start].clone() {
-                    for step in 1..UnicodeWidthStr::width(drawing.as_str()).max(1) {
+                    for step in 1..usize::from(CellWidth::cell_width(drawing.as_str())).max(1) {
                         if start + step < cols {
                             cells[start + step] = Some(" ".to_string());
                         }
@@ -1235,6 +1234,53 @@ mod tests {
         assert_eq!(
             replay_row(usize::from(area.width), &held),
             "x朝会漢字あいうえ"
+        );
+    }
+
+    #[test]
+    fn a_halfwidth_katakana_with_its_sound_mark_keeps_its_two_columns_after_a_redraw() {
+        let area = Rect::new(0, 0, 9, 1);
+        let bytes = Arc::new(Mutex::new(Vec::new()));
+        let mut terminal = Terminal::with_options(
+            LinkRuns::new(CrosstermBackend::new(Sink(Arc::clone(&bytes)))),
+            TerminalOptions {
+                viewport: Viewport::Fixed(area),
+            },
+        )
+        .expect("the test terminal opens");
+        let first = [
+            "\u{ff76}\u{ff9e}",
+            " ",
+            "\u{ff76}\u{ff9e}",
+            " ",
+            "\u{ff76}\u{ff9e}",
+            " ",
+            "\u{ff76}\u{ff9e}",
+            " ",
+            " ",
+        ];
+        terminal
+            .draw(|frame| paint_row(frame, area, &first))
+            .expect("the first frame draws");
+        let second = [
+            "x",
+            "\u{ff76}\u{ff9e}",
+            " ",
+            "\u{ff76}\u{ff9e}",
+            " ",
+            "\u{ff76}\u{ff9e}",
+            " ",
+            "\u{ff76}\u{ff9e}",
+            " ",
+        ];
+        terminal
+            .draw(|frame| paint_row(frame, area, &second))
+            .expect("the second frame draws");
+        drop(terminal);
+        let held = bytes.lock().expect("the sink lock is not poisoned");
+        assert_eq!(
+            replay_row(usize::from(area.width), &held),
+            "x\u{ff76}\u{ff9e}\u{ff76}\u{ff9e}\u{ff76}\u{ff9e}\u{ff76}\u{ff9e}"
         );
     }
 }

@@ -302,7 +302,13 @@ fn schedule_rows(state: &State, look: &Look, width: usize) -> Vec<Line<'static>>
     let label = look.role(|roles| roles.row_meta);
     let value = look.role(|roles| roles.row);
     let column = "Schedule".len().max("Next run".len());
-    let utc = (state.local_offset)(state.now) == 0;
+    // The clock is drawn in the zone of the fire instant, so the label reads that instant's
+    // offset too: across a daylight-saving change the offset now can differ from the one then.
+    let utc = schedule
+        .next_fire_at
+        .as_deref()
+        .and_then(crate::model::parse_utc)
+        .is_some_and(|at| (state.local_offset)(at) == 0);
     let next_run = next_when(state, &schedule).map(|when| match utc {
         true => format!("{when} UTC"),
         false => when,
@@ -1929,5 +1935,55 @@ mod tests {
         chat_pane(state, look, area)
             .1
             .expect("the pane keeps a composer")
+    }
+
+    /// The fire instant this test schedules, an hour after a stand-in daylight-saving change.
+    const FIRE: &str = "2026-11-30T09:00:00.000Z";
+
+    /// A zone at offset zero until an hour before `FIRE` and one hour ahead from then on.
+    fn summer_from_the_fire(at: crate::ids::EpochMs) -> i64 {
+        let fire = crate::model::parse_utc(FIRE).expect("the fire instant parses");
+        if at >= fire - 3_600_000 {
+            3600
+        } else {
+            0
+        }
+    }
+
+    /// The `Next run` row names UTC only when the zone is at offset zero at the fire instant the
+    /// clock is drawn for, not merely now: a fire after a daylight-saving change reads its local
+    /// clock with no UTC label.
+    #[test]
+    fn next_run_names_utc_from_the_offset_at_the_fire() {
+        let (mut state, _) = state_at(100, 26);
+        state.timelines.by_bot.insert(
+            "hello".to_string(),
+            Shown {
+                payload: Some(TimelinePayload {
+                    bot_id: "hello".to_string(),
+                    transcript: "ok".to_string(),
+                    runs: "ok".to_string(),
+                    items: "ok".to_string(),
+                    entries: vec![TimelineEntry::Schedule(ScheduleEntry {
+                        summary: Some("Weekdays 09:00 UTC".to_string()),
+                        next_fire_at: Some(FIRE.to_string()),
+                    })],
+                    ..TimelinePayload::default()
+                }),
+                error: None,
+            },
+        );
+        let next_run = |state: &State| -> String {
+            schedule_rows(state, &look(), 60)
+                .iter()
+                .map(words)
+                .find(|row| row.starts_with("Next run"))
+                .unwrap_or_else(|| panic!("no Next run row"))
+        };
+        assert!(next_run(&state).trim_end().ends_with(" UTC"));
+        state.local_offset = summer_from_the_fire;
+        let row = next_run(&state);
+        assert!(!row.contains("UTC"), "{row:?}");
+        assert!(row.contains("10:00"), "{row:?}");
     }
 }
