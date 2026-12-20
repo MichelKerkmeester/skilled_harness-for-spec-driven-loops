@@ -937,14 +937,8 @@ pub fn composer_index_at(
     } else {
         draft_caret(draft, width, state.chat_view.caret).0
     };
-    // The prompt and its space take the row's first two cells, after the frame's side and the
-    // blank inside it where the input draws its frame.
-    let lead = if framed {
-        2 + crate::layout::chat::composer_lead(state)
-    } else {
-        2
-    };
-    let cell = usize::from(column - g.list.x).saturating_sub(lead);
+    // The prompt and its space take the row's first two cells, framed or bare.
+    let cell = usize::from(column - g.list.x).saturating_sub(2);
     let at = start + usize::from(row - first);
     Some(draft_index_at(draft, width, at, cell))
 }
@@ -1595,7 +1589,7 @@ mod tests {
         }
         // A click on the draft's sixth character puts the caret before it.
         let list = crate::layout::pane::geometry(area, look().titles_rows()).list;
-        let lead = u16::try_from(crate::layout::chat::composer_lead(&state) + 2).unwrap_or(0);
+        let lead = 2;
         let at = composer_index_at(&state, &look(), area, list.x + lead + 5, line);
         assert_eq!(at, Some(5));
     }

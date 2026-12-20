@@ -5865,7 +5865,7 @@ style 23:23-23 fg=Red bg=Reset mod=NONE
 === palette: the filtered menu 80x24 color
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
- WRITE  digest ❯ Enter to type
+ ❯ Enter to type
   ────────────────────────────────────────────────────────────────────────────
   Commands                                                             1 of 14
 
@@ -5889,10 +5889,7 @@ style 23:23-23 fg=Red bg=Reset mod=NONE
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:1-5 fg=Reset bg=Reset mod=BOLD
-style 2:6-7 fg=DarkGray bg=Reset mod=DIM
-style 2:14-14 fg=DarkGray bg=Reset mod=DIM
-style 2:15-29 fg=Reset bg=Reset mod=DIM
+style 2:1-15 fg=Reset bg=Reset mod=DIM
 style 2:77-78 fg=DarkGray bg=Reset mod=DIM
 style 3:2-77 fg=Blue bg=Reset mod=BOLD
 style 4:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -5944,8 +5941,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 
 
 
- ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- WRITE  digest ❯ Enter to type
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────── DIGEST ──
+ ❯ Enter to type
 
   ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
   Commands                                                                                                     1 of 14
@@ -5972,11 +5969,10 @@ style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:1-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-118 fg=DarkGray bg=Reset mod=DIM
-style 16:1-118 fg=DarkGray bg=Reset mod=DIM
-style 17:1-5 fg=Reset bg=Reset mod=BOLD
-style 17:6-7 fg=DarkGray bg=Reset mod=DIM
-style 17:14-14 fg=DarkGray bg=Reset mod=DIM
-style 17:15-29 fg=Reset bg=Reset mod=DIM
+style 16:1-108 fg=DarkGray bg=Reset mod=DIM
+style 16:109-116 fg=Reset bg=Reset mod=DIM
+style 16:117-118 fg=DarkGray bg=Reset mod=DIM
+style 17:1-15 fg=Reset bg=Reset mod=DIM
 style 17:117-118 fg=DarkGray bg=Reset mod=DIM
 style 19:2-117 fg=Blue bg=Reset mod=BOLD
 style 20:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -6042,7 +6038,7 @@ Too small · Ctrl+D exit
 === palette: the filtered menu 80x24 ascii
  BOTS
 --------------------------------------------------------------------------------
- WRITE  digest > Enter to type
+ > Enter to type
   ----------------------------------------------------------------------------
   Commands                                                             1 of 14
 
@@ -6066,10 +6062,7 @@ Too small · Ctrl+D exit
  WRITE    ^v select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:1-5 fg=Reset bg=Reset mod=BOLD
-style 2:6-7 fg=DarkGray bg=Reset mod=DIM
-style 2:14-14 fg=DarkGray bg=Reset mod=DIM
-style 2:15-29 fg=Reset bg=Reset mod=DIM
+style 2:1-15 fg=Reset bg=Reset mod=DIM
 style 2:77-78 fg=DarkGray bg=Reset mod=DIM
 style 3:2-77 fg=Blue bg=Reset mod=BOLD
 style 4:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -6121,8 +6114,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
 
 
 
- ----------------------------------------------------------------------------------------------------------------------
- WRITE  digest > Enter to type
+ ------------------------------------------------------------------------------------------------------------ DIGEST --
+ > Enter to type
 
   --------------------------------------------------------------------------------------------------------------------
   Commands                                                                                                     1 of 14
@@ -6149,11 +6142,10 @@ style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:1-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:1-118 fg=DarkGray bg=Reset mod=DIM
-style 16:1-118 fg=DarkGray bg=Reset mod=DIM
-style 17:1-5 fg=Reset bg=Reset mod=BOLD
-style 17:6-7 fg=DarkGray bg=Reset mod=DIM
-style 17:14-14 fg=DarkGray bg=Reset mod=DIM
-style 17:15-29 fg=Reset bg=Reset mod=DIM
+style 16:1-108 fg=DarkGray bg=Reset mod=DIM
+style 16:109-116 fg=Reset bg=Reset mod=DIM
+style 16:117-118 fg=DarkGray bg=Reset mod=DIM
+style 17:1-15 fg=Reset bg=Reset mod=DIM
 style 17:117-118 fg=DarkGray bg=Reset mod=DIM
 style 19:2-117 fg=Blue bg=Reset mod=BOLD
 style 20:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -6219,7 +6211,7 @@ Too small - Ctrl+D exit
 === palette: the filtered menu 80x24 mono
  BOTS
 ────────────────────────────────────────────────────────────────────────────────
- WRITE  digest ❯ Enter to type
+ ❯ Enter to type
   ────────────────────────────────────────────────────────────────────────────
   Commands                                                             1 of 14
 
@@ -6243,9 +6235,7 @@ Too small - Ctrl+D exit
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
-style 2:1-5 fg=Reset bg=Reset mod=BOLD
-style 2:6-7 fg=Reset bg=Reset mod=DIM
-style 2:14-29 fg=Reset bg=Reset mod=DIM
+style 2:1-15 fg=Reset bg=Reset mod=DIM
 style 2:77-78 fg=Reset bg=Reset mod=DIM
 style 3:2-77 fg=Reset bg=Reset mod=BOLD
 style 4:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -6286,8 +6276,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
                          │                          screen, the second press
                          │                          quits
                          │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    ↑↓ scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -6320,12 +6310,11 @@ style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
-style 20:27-78 fg=DarkGray bg=Reset mod=DIM
+style 20:27-69 fg=DarkGray bg=Reset mod=DIM
+style 20:70-76 fg=Reset bg=Reset mod=DIM
+style 20:77-78 fg=DarkGray bg=Reset mod=DIM
 style 21:25-25 fg=DarkGray bg=Reset mod=DIM
-style 21:27-31 fg=Reset bg=Reset mod=BOLD
-style 21:32-33 fg=DarkGray bg=Reset mod=DIM
-style 21:39-39 fg=DarkGray bg=Reset mod=DIM
-style 21:40-54 fg=Reset bg=Reset mod=DIM
+style 21:27-41 fg=Reset bg=Reset mod=DIM
 style 21:77-78 fg=DarkGray bg=Reset mod=DIM
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -6352,8 +6341,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
                          │                          screen, the second press
                          │                          quits
                          │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    ↑↓ scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -6382,9 +6371,7 @@ style 19:25-25 fg=Reset bg=Reset mod=DIM
 style 20:25-25 fg=Reset bg=Reset mod=DIM
 style 20:27-78 fg=Reset bg=Reset mod=DIM
 style 21:25-25 fg=Reset bg=Reset mod=DIM
-style 21:27-31 fg=Reset bg=Reset mod=BOLD
-style 21:32-33 fg=Reset bg=Reset mod=DIM
-style 21:39-54 fg=Reset bg=Reset mod=DIM
+style 21:27-41 fg=Reset bg=Reset mod=DIM
 style 21:77-78 fg=Reset bg=Reset mod=DIM
 style 22:0-79 fg=Reset bg=Reset mod=DIM
 style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -6411,8 +6398,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
                          |                          screen, the second press
                          |                          quits
                          |
-                         | ----------------------------------------------------
-                         | WRITE  hello > Enter to type
+                         | ------------------------------------------- HELLO --
+                         | > Enter to type
 --------------------------------------------------------------------------------
  WRITE    ^v scroll    Esc/? close    Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -6445,12 +6432,11 @@ style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
-style 20:27-78 fg=DarkGray bg=Reset mod=DIM
+style 20:27-69 fg=DarkGray bg=Reset mod=DIM
+style 20:70-76 fg=Reset bg=Reset mod=DIM
+style 20:77-78 fg=DarkGray bg=Reset mod=DIM
 style 21:25-25 fg=DarkGray bg=Reset mod=DIM
-style 21:27-31 fg=Reset bg=Reset mod=BOLD
-style 21:32-33 fg=DarkGray bg=Reset mod=DIM
-style 21:39-39 fg=DarkGray bg=Reset mod=DIM
-style 21:40-54 fg=Reset bg=Reset mod=DIM
+style 21:27-41 fg=Reset bg=Reset mod=DIM
 style 21:77-78 fg=DarkGray bg=Reset mod=DIM
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -6640,8 +6626,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
   ○                      │
                          │
   ○                      │                 hello · 0 bots ready
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
                          │
                          │  ──────────────────────────────────────────────────
                          │  Detail
@@ -6676,12 +6662,11 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:43-47 fg=Reset bg=Reset mod=BOLD
 style 11:48-62 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:27-78 fg=DarkGray bg=Reset mod=DIM
+style 12:27-69 fg=DarkGray bg=Reset mod=DIM
+style 12:70-76 fg=Reset bg=Reset mod=DIM
+style 12:77-78 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
-style 13:27-31 fg=Reset bg=Reset mod=BOLD
-style 13:32-33 fg=DarkGray bg=Reset mod=DIM
-style 13:39-39 fg=DarkGray bg=Reset mod=DIM
-style 13:40-54 fg=Reset bg=Reset mod=DIM
+style 13:27-41 fg=Reset bg=Reset mod=DIM
 style 13:77-78 fg=DarkGray bg=Reset mod=DIM
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -6774,8 +6759,8 @@ style 9:10-14 fg=Reset bg=Reset mod=BOLD
   .                      |
                          |
   .                      |                 hello - 0 bots ready
-                         | ----------------------------------------------------
-                         | WRITE  hello > Enter to type
+                         | ------------------------------------------- HELLO --
+                         | > Enter to type
                          |
                          |  --------------------------------------------------
                          |  Detail
@@ -6810,12 +6795,11 @@ style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:43-47 fg=Reset bg=Reset mod=BOLD
 style 11:48-62 fg=DarkGray bg=Reset mod=NONE
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:27-78 fg=DarkGray bg=Reset mod=DIM
+style 12:27-69 fg=DarkGray bg=Reset mod=DIM
+style 12:70-76 fg=Reset bg=Reset mod=DIM
+style 12:77-78 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
-style 13:27-31 fg=Reset bg=Reset mod=BOLD
-style 13:32-33 fg=DarkGray bg=Reset mod=DIM
-style 13:39-39 fg=DarkGray bg=Reset mod=DIM
-style 13:40-54 fg=Reset bg=Reset mod=DIM
+style 13:27-41 fg=Reset bg=Reset mod=DIM
 style 13:77-78 fg=DarkGray bg=Reset mod=DIM
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7133,8 +7117,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
                          │    is:answered        list only the bots with an…
                          │    answered today     list only the bots you…
                          │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  digest ❯ Enter to type
+                         │ ────────────────────────────────────────── DIGEST ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -7185,12 +7169,11 @@ style 18:25-25 fg=DarkGray bg=Reset mod=DIM
 style 18:49-71 fg=DarkGray bg=Reset mod=NONE
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
-style 20:27-78 fg=DarkGray bg=Reset mod=DIM
+style 20:27-68 fg=DarkGray bg=Reset mod=DIM
+style 20:69-76 fg=Reset bg=Reset mod=DIM
+style 20:77-78 fg=DarkGray bg=Reset mod=DIM
 style 21:25-25 fg=DarkGray bg=Reset mod=DIM
-style 21:27-31 fg=Reset bg=Reset mod=BOLD
-style 21:32-33 fg=DarkGray bg=Reset mod=DIM
-style 21:40-40 fg=DarkGray bg=Reset mod=DIM
-style 21:41-55 fg=Reset bg=Reset mod=DIM
+style 21:27-41 fg=Reset bg=Reset mod=DIM
 style 21:77-78 fg=DarkGray bg=Reset mod=DIM
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -7217,8 +7200,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
                          │    is:answered        list only the bots with an…
                          │    answered today     list only the bots you…
                          │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  digest ❯ Enter to type
+                         │ ────────────────────────────────────────── DIGEST ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    ↑↓ select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -7251,9 +7234,7 @@ style 19:25-25 fg=Reset bg=Reset mod=DIM
 style 20:25-25 fg=Reset bg=Reset mod=DIM
 style 20:27-78 fg=Reset bg=Reset mod=DIM
 style 21:25-25 fg=Reset bg=Reset mod=DIM
-style 21:27-31 fg=Reset bg=Reset mod=BOLD
-style 21:32-33 fg=Reset bg=Reset mod=DIM
-style 21:40-55 fg=Reset bg=Reset mod=DIM
+style 21:27-41 fg=Reset bg=Reset mod=DIM
 style 21:77-78 fg=Reset bg=Reset mod=DIM
 style 22:0-79 fg=Reset bg=Reset mod=DIM
 style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -7280,8 +7261,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
                          |    is:answered        list only the bots with an...
                          |    answered today     list only the bots you...
                          |
-                         | ----------------------------------------------------
-                         | WRITE  digest > Enter to type
+                         | ------------------------------------------ DIGEST --
+                         | > Enter to type
 --------------------------------------------------------------------------------
  WRITE    ^v select    type to filter    Bksp delete    Enter select
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -7332,12 +7313,11 @@ style 18:25-25 fg=DarkGray bg=Reset mod=DIM
 style 18:49-73 fg=DarkGray bg=Reset mod=NONE
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
-style 20:27-78 fg=DarkGray bg=Reset mod=DIM
+style 20:27-68 fg=DarkGray bg=Reset mod=DIM
+style 20:69-76 fg=Reset bg=Reset mod=DIM
+style 20:77-78 fg=DarkGray bg=Reset mod=DIM
 style 21:25-25 fg=DarkGray bg=Reset mod=DIM
-style 21:27-31 fg=Reset bg=Reset mod=BOLD
-style 21:32-33 fg=DarkGray bg=Reset mod=DIM
-style 21:40-40 fg=DarkGray bg=Reset mod=DIM
-style 21:41-55 fg=Reset bg=Reset mod=DIM
+style 21:27-41 fg=Reset bg=Reset mod=DIM
 style 21:77-78 fg=DarkGray bg=Reset mod=DIM
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -7357,8 +7337,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
                          │
   ○                      │                 digest · 1 bot ready
                          │              Loading the conversation.
-❯ ○ digest               │ ────────────────────────────────────────────────────
-                         │ WRITE  digest ❯ Enter to type
+❯ ○ digest               │ ────────────────────────────────────────── DIGEST ──
+                         │ ❯ Enter to type
                          │
                          │  ──────────────────────────────────────────────────
                          │  Commands                                    0 of 0
@@ -7397,12 +7377,11 @@ style 13:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:2-2 fg=DarkGray bg=Reset mod=NONE
 style 13:4-9 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
-style 13:27-78 fg=DarkGray bg=Reset mod=DIM
+style 13:27-68 fg=DarkGray bg=Reset mod=DIM
+style 13:69-76 fg=Reset bg=Reset mod=DIM
+style 13:77-78 fg=DarkGray bg=Reset mod=DIM
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:27-31 fg=Reset bg=Reset mod=BOLD
-style 14:32-33 fg=DarkGray bg=Reset mod=DIM
-style 14:40-40 fg=DarkGray bg=Reset mod=DIM
-style 14:41-55 fg=Reset bg=Reset mod=DIM
+style 14:27-41 fg=Reset bg=Reset mod=DIM
 style 14:77-78 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7432,8 +7411,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
                          │
   ○                      │                 digest · 1 bot ready
                          │              Loading the conversation.
-❯ ○ digest               │ ────────────────────────────────────────────────────
-                         │ WRITE  digest ❯ Enter to type
+❯ ○ digest               │ ────────────────────────────────────────── DIGEST ──
+                         │ ❯ Enter to type
                          │
                          │  ──────────────────────────────────────────────────
                          │  Commands                                    0 of 0
@@ -7465,9 +7444,7 @@ style 13:4-9 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:25-25 fg=Reset bg=Reset mod=DIM
 style 13:27-78 fg=Reset bg=Reset mod=DIM
 style 14:25-25 fg=Reset bg=Reset mod=DIM
-style 14:27-31 fg=Reset bg=Reset mod=BOLD
-style 14:32-33 fg=Reset bg=Reset mod=DIM
-style 14:40-55 fg=Reset bg=Reset mod=DIM
+style 14:27-41 fg=Reset bg=Reset mod=DIM
 style 14:77-78 fg=Reset bg=Reset mod=DIM
 style 15:25-25 fg=Reset bg=Reset mod=DIM
 style 16:25-25 fg=Reset bg=Reset mod=DIM
@@ -7496,8 +7473,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
                          |
   .                      |                 digest - 1 bot ready
                          |              Loading the conversation.
-> . digest               | ----------------------------------------------------
-                         | WRITE  digest > Enter to type
+> . digest               | ------------------------------------------ DIGEST --
+                         | > Enter to type
                          |
                          |  --------------------------------------------------
                          |  Commands                                    0 of 0
@@ -7536,12 +7513,11 @@ style 13:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:2-2 fg=DarkGray bg=Reset mod=NONE
 style 13:4-9 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
-style 13:27-78 fg=DarkGray bg=Reset mod=DIM
+style 13:27-68 fg=DarkGray bg=Reset mod=DIM
+style 13:69-76 fg=Reset bg=Reset mod=DIM
+style 13:77-78 fg=DarkGray bg=Reset mod=DIM
 style 14:25-25 fg=DarkGray bg=Reset mod=DIM
-style 14:27-31 fg=Reset bg=Reset mod=BOLD
-style 14:32-33 fg=DarkGray bg=Reset mod=DIM
-style 14:40-40 fg=DarkGray bg=Reset mod=DIM
-style 14:41-55 fg=Reset bg=Reset mod=DIM
+style 14:27-41 fg=Reset bg=Reset mod=DIM
 style 14:77-78 fg=DarkGray bg=Reset mod=DIM
 style 15:25-25 fg=DarkGray bg=Reset mod=DIM
 style 16:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7784,8 +7760,8 @@ style 23:10-11 fg=Reset bg=Reset mod=BOLD
                          │
   ○                      │
                          │
-  ○                      │ ────────────────────────────────────────────────────
-                         │ WRITE  digest ❯ Enter to type
+  ○                      │ ────────────────────────────────────────── DIGEST ──
+                         │ ❯ Enter to type
   ○                      │
                          │  ──────────────────────────────────────────────────
                          │  Commands                                    1 of 2
@@ -7817,12 +7793,11 @@ style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:2-2 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:27-78 fg=DarkGray bg=Reset mod=DIM
+style 9:27-68 fg=DarkGray bg=Reset mod=DIM
+style 9:69-76 fg=Reset bg=Reset mod=DIM
+style 9:77-78 fg=DarkGray bg=Reset mod=DIM
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
-style 10:27-31 fg=Reset bg=Reset mod=BOLD
-style 10:32-33 fg=DarkGray bg=Reset mod=DIM
-style 10:40-40 fg=DarkGray bg=Reset mod=DIM
-style 10:41-55 fg=Reset bg=Reset mod=DIM
+style 10:27-41 fg=Reset bg=Reset mod=DIM
 style 10:77-78 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -7857,8 +7832,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                          │
   ○                      │
                          │
-  ○                      │ ────────────────────────────────────────────────────
-                         │ WRITE  digest ❯ Enter to type
+  ○                      │ ────────────────────────────────────────── DIGEST ──
+                         │ ❯ Enter to type
   ○                      │
                          │  ──────────────────────────────────────────────────
                          │  Commands                                    1 of 2
@@ -7887,9 +7862,7 @@ style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 9:27-78 fg=Reset bg=Reset mod=DIM
 style 10:25-25 fg=Reset bg=Reset mod=DIM
-style 10:27-31 fg=Reset bg=Reset mod=BOLD
-style 10:32-33 fg=Reset bg=Reset mod=DIM
-style 10:40-55 fg=Reset bg=Reset mod=DIM
+style 10:27-41 fg=Reset bg=Reset mod=DIM
 style 10:77-78 fg=Reset bg=Reset mod=DIM
 style 11:25-25 fg=Reset bg=Reset mod=DIM
 style 12:25-25 fg=Reset bg=Reset mod=DIM
@@ -7920,8 +7893,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                          |
   .                      |
                          |
-  .                      | ----------------------------------------------------
-                         | WRITE  digest > Enter to type
+  .                      | ------------------------------------------ DIGEST --
+                         | > Enter to type
   .                      |
                          |  --------------------------------------------------
                          |  Commands                                    1 of 2
@@ -7953,12 +7926,11 @@ style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:2-2 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:27-78 fg=DarkGray bg=Reset mod=DIM
+style 9:27-68 fg=DarkGray bg=Reset mod=DIM
+style 9:69-76 fg=Reset bg=Reset mod=DIM
+style 9:77-78 fg=DarkGray bg=Reset mod=DIM
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
-style 10:27-31 fg=Reset bg=Reset mod=BOLD
-style 10:32-33 fg=DarkGray bg=Reset mod=DIM
-style 10:40-40 fg=DarkGray bg=Reset mod=DIM
-style 10:41-55 fg=Reset bg=Reset mod=DIM
+style 10:27-41 fg=Reset bg=Reset mod=DIM
 style 10:77-78 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -8013,8 +7985,8 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
                          │
   ○                      │
                          │
-  ○                      │ ────────────────────────────────────────────────────
-                         │ WRITE  digest ❯ Enter to type
+  ○                      │ ────────────────────────────────────────── DIGEST ──
+                         │ ❯ Enter to type
   ○                      │
                          │  ──────────────────────────────────────────────────
                          │  Commands                                    1 of 2
@@ -8043,9 +8015,7 @@ style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 9:27-78 fg=Reset bg=Reset mod=DIM
 style 10:25-25 fg=Reset bg=Reset mod=DIM
-style 10:27-31 fg=Reset bg=Reset mod=BOLD
-style 10:32-33 fg=Reset bg=Reset mod=DIM
-style 10:40-55 fg=Reset bg=Reset mod=DIM
+style 10:27-41 fg=Reset bg=Reset mod=DIM
 style 10:77-78 fg=Reset bg=Reset mod=DIM
 style 11:25-25 fg=Reset bg=Reset mod=DIM
 style 12:25-25 fg=Reset bg=Reset mod=DIM
@@ -8076,8 +8046,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                          |
   .                      |
                          |
-  .                      | ----------------------------------------------------
-                         | WRITE  digest > Enter to type
+  .                      | ------------------------------------------ DIGEST --
+                         | > Enter to type
   .                      |
                          |  --------------------------------------------------
                          |  Commands                                    1 of 2
@@ -8109,12 +8079,11 @@ style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:2-2 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:27-78 fg=DarkGray bg=Reset mod=DIM
+style 9:27-68 fg=DarkGray bg=Reset mod=DIM
+style 9:69-76 fg=Reset bg=Reset mod=DIM
+style 9:77-78 fg=DarkGray bg=Reset mod=DIM
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
-style 10:27-31 fg=Reset bg=Reset mod=BOLD
-style 10:32-33 fg=DarkGray bg=Reset mod=DIM
-style 10:40-40 fg=DarkGray bg=Reset mod=DIM
-style 10:41-55 fg=Reset bg=Reset mod=DIM
+style 10:27-41 fg=Reset bg=Reset mod=DIM
 style 10:77-78 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=DarkGray bg=Reset mod=NONE
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
@@ -8149,7 +8118,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                          │
   ○                      │
                          │ ────────────────────────────────────────────────────
-  ○                      │   ❯ Enter to type
+  ○                      │ ❯ Enter to type
                          │
   ○                      │  ──────────────────────────────────────────────────
                          │  Commands                                    1 of 2
@@ -8183,8 +8152,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-78 fg=DarkGray bg=Reset mod=DIM
 style 9:2-2 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:27-28 fg=DarkGray bg=Reset mod=DIM
-style 9:29-43 fg=Reset bg=Reset mod=DIM
+style 9:27-41 fg=Reset bg=Reset mod=DIM
 style 9:77-78 fg=DarkGray bg=Reset mod=DIM
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=DarkGray bg=Reset mod=NONE
@@ -8220,7 +8188,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                          │
   ○                      │
                          │ ────────────────────────────────────────────────────
-  ○                      │   ❯ Enter to type
+  ○                      │ ❯ Enter to type
                          │
   ○                      │  ──────────────────────────────────────────────────
                          │  Commands                                    1 of 2
@@ -8249,7 +8217,7 @@ style 7:25-25 fg=Reset bg=Reset mod=DIM
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 8:27-78 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
-style 9:27-43 fg=Reset bg=Reset mod=DIM
+style 9:27-41 fg=Reset bg=Reset mod=DIM
 style 9:77-78 fg=Reset bg=Reset mod=DIM
 style 10:25-25 fg=Reset bg=Reset mod=DIM
 style 11:25-25 fg=Reset bg=Reset mod=DIM
@@ -8281,7 +8249,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                          |
   .                      |
                          | ----------------------------------------------------
-  .                      |   > Enter to type
+  .                      | > Enter to type
                          |
   .                      |  --------------------------------------------------
                          |  Commands                                    1 of 2
@@ -8315,8 +8283,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-78 fg=DarkGray bg=Reset mod=DIM
 style 9:2-2 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:27-28 fg=DarkGray bg=Reset mod=DIM
-style 9:29-43 fg=Reset bg=Reset mod=DIM
+style 9:27-41 fg=Reset bg=Reset mod=DIM
 style 9:77-78 fg=DarkGray bg=Reset mod=DIM
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=DarkGray bg=Reset mod=NONE
@@ -8372,7 +8339,7 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
                          │
   ○                      │
                          │ ────────────────────────────────────────────────────
-  ○                      │   ❯ Enter to type
+  ○                      │ ❯ Enter to type
                          │
   ○                      │  ──────────────────────────────────────────────────
                          │  Commands                                    1 of 2
@@ -8401,7 +8368,7 @@ style 7:25-25 fg=Reset bg=Reset mod=DIM
 style 8:25-25 fg=Reset bg=Reset mod=DIM
 style 8:27-78 fg=Reset bg=Reset mod=DIM
 style 9:25-25 fg=Reset bg=Reset mod=DIM
-style 9:27-43 fg=Reset bg=Reset mod=DIM
+style 9:27-41 fg=Reset bg=Reset mod=DIM
 style 9:77-78 fg=Reset bg=Reset mod=DIM
 style 10:25-25 fg=Reset bg=Reset mod=DIM
 style 11:25-25 fg=Reset bg=Reset mod=DIM
@@ -8433,7 +8400,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                          |
   .                      |
                          | ----------------------------------------------------
-  .                      |   > Enter to type
+  .                      | > Enter to type
                          |
   .                      |  --------------------------------------------------
                          |  Commands                                    1 of 2
@@ -8467,8 +8434,7 @@ style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:27-78 fg=DarkGray bg=Reset mod=DIM
 style 9:2-2 fg=DarkGray bg=Reset mod=NONE
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
-style 9:27-28 fg=DarkGray bg=Reset mod=DIM
-style 9:29-43 fg=Reset bg=Reset mod=DIM
+style 9:27-41 fg=Reset bg=Reset mod=DIM
 style 9:77-78 fg=DarkGray bg=Reset mod=DIM
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:2-2 fg=DarkGray bg=Reset mod=NONE

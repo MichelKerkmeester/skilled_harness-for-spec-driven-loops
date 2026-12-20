@@ -93,8 +93,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │
                          │
                          │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  archive ❯   Message archive
+                         │ ───────────────────────────────────────── ARCHIVE ──
+                         │ ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots
 ```
@@ -138,8 +138,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │
                                     │
                                     │
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  archive ❯   Message archive
+                                    │ ────────────────────────────────────────────────────────────────────── ARCHIVE ──
+                                    │ ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
 ```
@@ -867,8 +867,8 @@ Too small · Ctrl+D exit
                          │
                          │
                          │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+←→ tabs    Ctrl+W close
 ```
@@ -912,8 +912,8 @@ Too small · Ctrl+D exit
                                     │
                                     │
                                     │
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯ Enter to type
+                                    │ ──────────────────────────────────────────────────────────────────────── HELLO ──
+                                    │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+←→ tabs    Ctrl+W close
 ```

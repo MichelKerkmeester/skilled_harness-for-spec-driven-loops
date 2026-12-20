@@ -400,16 +400,6 @@ pub(super) fn chat_window_rows_one_row(state: &State) -> usize {
 /// each end.
 pub const COMPOSER_FRAME_COLUMNS: usize = 4;
 
-/// The fewest draft columns a framed composer row keeps once the chip stands in front of its
-/// prompt. A narrower row leaves the chip out rather than squeeze the draft.
-const CHIP_MIN_DRAFT: usize = 24;
-
-/// The word the composer's chip opens on, the mode the footer names while the composer holds keys.
-pub const CHIP_MODE: &str = "WRITE";
-
-/// The blank columns between the chip's mode word and the bot's name, as the footer spaces its own.
-pub const CHIP_GAP: &str = "  ";
-
 /// Whether the open card of the shown bot holds the keys, so the composer row carries the card's
 /// notice in place of a prompt.
 pub fn card_holds_keys(state: &State) -> bool {
@@ -422,41 +412,24 @@ pub fn card_holds_keys(state: &State) -> bool {
     state.overlay_view.on_card && overlay.item.bot_id == bot.0
 }
 
-/// The shown bot's name the framed composer's chip carries after its mode word, so the row says
-/// where a send goes before the prompt. Absent on a bare composer, while the card's notice stands
-/// in the row and where the chip would leave the draft fewer than `CHIP_MIN_DRAFT` columns.
-pub fn composer_chip(state: &State) -> Option<String> {
-    if !chat_composer_framed(state) || card_holds_keys(state) {
+/// The shown bot's name in capitals, the label the framed composer's top rule carries at its far
+/// end so the reader sees where a send goes without the input row giving up a column for it.
+/// Absent on a bare composer and while the card's notice stands in the row, since neither draws
+/// the rule.
+pub fn composer_label(state: &State) -> Option<String> {
+    if !chat_composer_ruled(state) {
         return None;
     }
     let bot = state.chat_view.bot.as_ref()?;
-    let name = crate::text::printable(&crate::state::bot_name(state, &bot.0));
-    let lead = chip_width(&name);
-    let room = chat_width(state).saturating_sub(lead + 2 + COMPOSER_FRAME_COLUMNS / 2);
-    (room >= CHIP_MIN_DRAFT).then_some(name)
-}
-
-/// The columns a chip naming `name` takes with the blank after it.
-fn chip_width(name: &str) -> usize {
-    UnicodeWidthStr::width(CHIP_MODE) + CHIP_GAP.len() + UnicodeWidthStr::width(name) + 1
-}
-
-/// The columns a framed composer row keeps in front of its prompt: the chip where one stands, the
-/// frame's side and its blank otherwise, and none while the card's notice stands in the row, which
-/// starts in the page's own text column.
-pub fn composer_lead(state: &State) -> usize {
-    if card_holds_keys(state) {
-        return 0;
-    }
-    composer_chip(state).map_or(COMPOSER_FRAME_COLUMNS / 2, |name| chip_width(&name))
+    Some(crate::text::printable(&crate::state::bot_name(state, &bot.0)).to_uppercase())
 }
 
 /// The columns one draft row holds: the composer width less the two the prompt takes, and less the
-/// columns in front of the prompt and the blank and side after the row where the input draws its
-/// frame.
+/// blank and side after the row where the input draws its frame. The prompt opens the row in the
+/// page's own text column, so nothing stands in front of it.
 pub fn chat_draft_width(state: &State) -> usize {
     let frame = if chat_composer_framed(state) {
-        composer_lead(state) + COMPOSER_FRAME_COLUMNS / 2
+        COMPOSER_FRAME_COLUMNS / 2
     } else {
         0
     };

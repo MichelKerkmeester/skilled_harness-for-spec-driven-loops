@@ -269,8 +269,7 @@ fn vr_09_a_reply_head_carries_its_time_and_name_above_the_text() {
 /// The composer's prompt takes the typing weight while a draft is written and the resting weight
 /// when it is not, and the frame keeps one role in both. A prompt that stayed bold once the draft
 /// was sent would read as a line still being written, and a frame that took the typing weight
-/// would redraw while the text inside it changed. The prompt stands past the `WRITE  <bot>` chip
-/// that opens the row.
+/// would redraw while the text inside it changed. The prompt opens the row, as Claude Code's does.
 #[test]
 fn vr_09_composer_mark_turns_bold_while_typing() {
     let look = Look::new(&SHEET, Tier::C256, false, false);
@@ -279,14 +278,13 @@ fn vr_09_composer_mark_turns_bold_while_typing() {
     let typing = look.role(|roles| roles.composer_rule_typing);
 
     let mut state = chat_state_at(80, 24, fresh_transcript());
-    let prompt =
-        u16::try_from(bots_tui::layout::chat::composer_lead(&state)).expect("a narrow lead");
+    let prompt = 0u16;
     let at_rest = composer_at(&state, &look);
     let mark = drawn_line(at_rest.lines[0].clone(), 80);
     assert_eq!(
         mark[(prompt, 0)].symbol(),
         "\u{276f}",
-        "the prompt after the chip"
+        "the prompt opens the row"
     );
     assert_eq!(
         mark[(prompt, 0)].modifier,
@@ -1162,7 +1160,8 @@ fn composer_top_rule(frame: &[String]) -> String {
     frame[top_rule_row(frame)].clone()
 }
 
-/// Ctrl+S sets the draft aside and draws the stash mark in the composer's top rule, and a second
+/// Ctrl+S sets the draft aside and draws the stash mark in the composer's top rule before the bot's
+/// name, and a second
 /// Ctrl+S puts the text back and drops the mark.
 #[test]
 fn tx_13_ctrl_s_stashes_the_draft_and_brings_it_back() {
@@ -1179,7 +1178,7 @@ fn tx_13_ctrl_s_stashes_the_draft_and_brings_it_back() {
     // The boxed page closes the rule on its corner and the ruled page runs it straight on.
     let stashed = stashed.trim_end();
     assert!(
-        stashed.ends_with(" stash ─╮") || stashed.ends_with(" stash ──"),
+        stashed.ends_with(" stash ─ HELLO ─╮") || stashed.ends_with(" stash ─ HELLO ──"),
         "{stashed}"
     );
 

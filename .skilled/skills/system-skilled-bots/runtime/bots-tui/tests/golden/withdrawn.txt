@@ -20,8 +20,8 @@
                          │
                          │
                          │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -58,12 +58,11 @@ style 17:25-25 fg=DarkGray bg=Reset mod=DIM
 style 18:25-25 fg=DarkGray bg=Reset mod=DIM
 style 19:25-25 fg=DarkGray bg=Reset mod=DIM
 style 20:25-25 fg=DarkGray bg=Reset mod=DIM
-style 20:27-78 fg=DarkGray bg=Reset mod=DIM
+style 20:27-69 fg=DarkGray bg=Reset mod=DIM
+style 20:70-76 fg=Reset bg=Reset mod=DIM
+style 20:77-78 fg=DarkGray bg=Reset mod=DIM
 style 21:25-25 fg=DarkGray bg=Reset mod=DIM
-style 21:27-31 fg=Reset bg=Reset mod=BOLD
-style 21:32-33 fg=DarkGray bg=Reset mod=DIM
-style 21:39-39 fg=DarkGray bg=Reset mod=DIM
-style 21:40-54 fg=Reset bg=Reset mod=DIM
+style 21:27-41 fg=Reset bg=Reset mod=DIM
 style 21:77-78 fg=DarkGray bg=Reset mod=DIM
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -90,8 +89,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                          │
                          │
                          │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
@@ -138,13 +137,11 @@ style 17:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 18:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 19:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 20:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 20:27-78 fg=Indexed(238) bg=Reset mod=NONE
+style 20:27-69 fg=Indexed(238) bg=Reset mod=NONE
+style 20:70-76 fg=Indexed(145) bg=Reset mod=NONE
+style 20:77-78 fg=Indexed(238) bg=Reset mod=NONE
 style 21:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 21:27-31 fg=Indexed(255) bg=Reset mod=BOLD
-style 21:32-33 fg=Indexed(238) bg=Reset mod=NONE
-style 21:34-38 fg=Indexed(145) bg=Reset mod=NONE
-style 21:39-39 fg=Indexed(238) bg=Reset mod=NONE
-style 21:40-54 fg=Indexed(145) bg=Reset mod=NONE
+style 21:27-41 fg=Indexed(145) bg=Reset mod=NONE
 style 21:77-78 fg=Indexed(238) bg=Reset mod=NONE
 style 22:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 23:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
@@ -180,8 +177,8 @@ style 23:66-74 fg=Indexed(145) bg=Reset mod=NONE
                          │
                          │
                          │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
@@ -228,13 +225,11 @@ style 17:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 18:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 19:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 20:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 20:27-78 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 20:27-69 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 20:70-76 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 20:77-78 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 21:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 21:27-31 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 21:32-33 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 21:34-38 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 21:39-39 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 21:40-54 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 21:27-41 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 21:77-78 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 22:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 23:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
@@ -270,8 +265,8 @@ style 23:66-74 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
                          │
                          │
                          │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -306,9 +301,7 @@ style 19:25-25 fg=Reset bg=Reset mod=DIM
 style 20:25-25 fg=Reset bg=Reset mod=DIM
 style 20:27-78 fg=Reset bg=Reset mod=DIM
 style 21:25-25 fg=Reset bg=Reset mod=DIM
-style 21:27-31 fg=Reset bg=Reset mod=BOLD
-style 21:32-33 fg=Reset bg=Reset mod=DIM
-style 21:39-54 fg=Reset bg=Reset mod=DIM
+style 21:27-41 fg=Reset bg=Reset mod=DIM
 style 21:77-78 fg=Reset bg=Reset mod=DIM
 style 22:0-79 fg=Reset bg=Reset mod=DIM
 style 23:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -327,8 +320,8 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                          │
                          │
                          │
-                         │ ──────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ───────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ──────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -358,12 +351,11 @@ style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
 style 12:25-25 fg=DarkGray bg=Reset mod=DIM
-style 12:27-68 fg=DarkGray bg=Reset mod=DIM
+style 12:27-59 fg=DarkGray bg=Reset mod=DIM
+style 12:60-66 fg=Reset bg=Reset mod=DIM
+style 12:67-68 fg=DarkGray bg=Reset mod=DIM
 style 13:25-25 fg=DarkGray bg=Reset mod=DIM
-style 13:27-31 fg=Reset bg=Reset mod=BOLD
-style 13:32-33 fg=DarkGray bg=Reset mod=DIM
-style 13:39-39 fg=DarkGray bg=Reset mod=DIM
-style 13:40-54 fg=Reset bg=Reset mod=DIM
+style 13:27-41 fg=Reset bg=Reset mod=DIM
 style 13:67-68 fg=DarkGray bg=Reset mod=DIM
 style 14:0-69 fg=DarkGray bg=Reset mod=DIM
 style 15:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -382,8 +374,8 @@ style 15:10-14 fg=Reset bg=Reset mod=BOLD
                          │
                          │
                          │
-                         │ ──────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ───────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ──────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
@@ -424,13 +416,11 @@ style 9:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 10:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 11:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 12:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 12:27-68 fg=Indexed(238) bg=Reset mod=NONE
+style 12:27-59 fg=Indexed(238) bg=Reset mod=NONE
+style 12:60-66 fg=Indexed(145) bg=Reset mod=NONE
+style 12:67-68 fg=Indexed(238) bg=Reset mod=NONE
 style 13:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 13:27-31 fg=Indexed(255) bg=Reset mod=BOLD
-style 13:32-33 fg=Indexed(238) bg=Reset mod=NONE
-style 13:34-38 fg=Indexed(145) bg=Reset mod=NONE
-style 13:39-39 fg=Indexed(238) bg=Reset mod=NONE
-style 13:40-54 fg=Indexed(145) bg=Reset mod=NONE
+style 13:27-41 fg=Indexed(145) bg=Reset mod=NONE
 style 13:67-68 fg=Indexed(238) bg=Reset mod=NONE
 style 14:0-69 fg=Indexed(238) bg=Reset mod=NONE
 style 15:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
@@ -456,8 +446,8 @@ style 15:55-60 fg=Indexed(145) bg=Reset mod=NONE
                          │
                          │
                          │
-                         │ ──────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ───────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ──────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
@@ -498,13 +488,11 @@ style 9:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 10:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 11:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 12:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 12:27-68 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 12:27-59 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 12:60-66 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 12:67-68 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 13:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 13:27-31 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 13:32-33 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 13:34-38 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
-style 13:39-39 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 13:40-54 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 13:27-41 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 13:67-68 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 14:0-69 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 15:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
@@ -530,8 +518,8 @@ style 15:55-60 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
                          │
                          │
                          │
-                         │ ──────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ───────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ──────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -560,9 +548,7 @@ style 11:25-25 fg=Reset bg=Reset mod=DIM
 style 12:25-25 fg=Reset bg=Reset mod=DIM
 style 12:27-68 fg=Reset bg=Reset mod=DIM
 style 13:25-25 fg=Reset bg=Reset mod=DIM
-style 13:27-31 fg=Reset bg=Reset mod=BOLD
-style 13:32-33 fg=Reset bg=Reset mod=DIM
-style 13:39-54 fg=Reset bg=Reset mod=DIM
+style 13:27-41 fg=Reset bg=Reset mod=DIM
 style 13:67-68 fg=Reset bg=Reset mod=DIM
 style 14:0-69 fg=Reset bg=Reset mod=DIM
 style 15:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -579,8 +565,8 @@ style 15:10-14 fg=Reset bg=Reset mod=BOLD
                          │
                          │
                          │
-                         │ ────────────────────────────────
-                         │   ❯ Enter to type
+                         │ ─────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -605,10 +591,11 @@ style 7:25-25 fg=DarkGray bg=Reset mod=DIM
 style 8:25-25 fg=DarkGray bg=Reset mod=DIM
 style 9:25-25 fg=DarkGray bg=Reset mod=DIM
 style 10:25-25 fg=DarkGray bg=Reset mod=DIM
-style 10:27-58 fg=DarkGray bg=Reset mod=DIM
+style 10:27-49 fg=DarkGray bg=Reset mod=DIM
+style 10:50-56 fg=Reset bg=Reset mod=DIM
+style 10:57-58 fg=DarkGray bg=Reset mod=DIM
 style 11:25-25 fg=DarkGray bg=Reset mod=DIM
-style 11:27-28 fg=DarkGray bg=Reset mod=DIM
-style 11:29-43 fg=Reset bg=Reset mod=DIM
+style 11:27-41 fg=Reset bg=Reset mod=DIM
 style 11:57-58 fg=DarkGray bg=Reset mod=DIM
 style 12:0-59 fg=DarkGray bg=Reset mod=DIM
 style 13:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -625,8 +612,8 @@ style 13:10-14 fg=Reset bg=Reset mod=BOLD
                          │
                          │
                          │
-                         │ ────────────────────────────────
-                         │   ❯ Enter to type
+                         │ ─────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
@@ -661,10 +648,11 @@ style 7:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 8:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 9:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 10:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 10:27-58 fg=Indexed(238) bg=Reset mod=NONE
+style 10:27-49 fg=Indexed(238) bg=Reset mod=NONE
+style 10:50-56 fg=Indexed(145) bg=Reset mod=NONE
+style 10:57-58 fg=Indexed(238) bg=Reset mod=NONE
 style 11:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 11:27-28 fg=Indexed(238) bg=Reset mod=NONE
-style 11:29-43 fg=Indexed(145) bg=Reset mod=NONE
+style 11:27-41 fg=Indexed(145) bg=Reset mod=NONE
 style 11:57-58 fg=Indexed(238) bg=Reset mod=NONE
 style 12:0-59 fg=Indexed(238) bg=Reset mod=NONE
 style 13:0-6 fg=Indexed(255) bg=Indexed(237) mod=BOLD
@@ -686,8 +674,8 @@ style 13:38-44 fg=Indexed(145) bg=Reset mod=NONE
                          │
                          │
                          │
-                         │ ────────────────────────────────
-                         │   ❯ Enter to type
+                         │ ─────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
@@ -722,10 +710,11 @@ style 7:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 8:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 9:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 10:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 10:27-58 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 10:27-49 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 10:50-56 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 10:57-58 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 11:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 11:27-28 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 11:29-43 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
+style 11:27-41 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 11:57-58 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 12:0-59 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 13:0-6 fg=Rgb(240, 240, 240) bg=Rgb(55, 55, 55) mod=BOLD
@@ -747,8 +736,8 @@ style 13:38-44 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
                          │
                          │
                          │
-                         │ ────────────────────────────────
-                         │   ❯ Enter to type
+                         │ ─────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -772,7 +761,7 @@ style 9:25-25 fg=Reset bg=Reset mod=DIM
 style 10:25-25 fg=Reset bg=Reset mod=DIM
 style 10:27-58 fg=Reset bg=Reset mod=DIM
 style 11:25-25 fg=Reset bg=Reset mod=DIM
-style 11:27-43 fg=Reset bg=Reset mod=DIM
+style 11:27-41 fg=Reset bg=Reset mod=DIM
 style 11:57-58 fg=Reset bg=Reset mod=DIM
 style 12:0-59 fg=Reset bg=Reset mod=DIM
 style 13:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED

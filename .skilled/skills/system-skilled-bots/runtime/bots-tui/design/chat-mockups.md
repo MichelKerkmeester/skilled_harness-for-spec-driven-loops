@@ -121,8 +121,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │
                          │
                          │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -166,8 +166,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯ Enter to type
+                                    │ ──────────────────────────────────────────────────────────────────────── HELLO ──
+                                    │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -197,8 +197,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │
                          │
                          │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -242,8 +242,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯ Enter to type
+                                    │ ──────────────────────────────────────────────────────────────────────── HELLO ──
+                                    │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -273,8 +273,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │
                          │
                          │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -318,8 +318,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯ Enter to type
+                                    │ ──────────────────────────────────────────────────────────────────────── HELLO ──
+                                    │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -349,8 +349,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │
                          │
                          │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ is the release ready?
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots
 ```
@@ -394,8 +394,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯ is the release ready?
+                                    │ ──────────────────────────────────────────────────────────────────────── HELLO ──
+                                    │ ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to hello    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
 ```
@@ -425,8 +425,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   approve once · deny
                          │
                          │ ⠦ hello · working… 3s · Esc to stop
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Queue    Ctrl+J New line    Esc Stop    Tab Bots
 ```
@@ -470,8 +470,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯
+                                    │ ──────────────────────────────────────────────────────────────────────── HELLO ──
+                                    │ ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Queue    Ctrl+J New line    Esc Stop    Tab Bots    Alt+N Next question
 ```
@@ -501,8 +501,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │ ? hello asks · Decision             Expires in 23h
                          │   Ship the release?
                          │   approve once · deny
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -546,8 +546,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯ Enter to type
+                                    │ ──────────────────────────────────────────────────────────────────────── HELLO ──
+                                    │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -577,8 +577,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │ ? hello asks · Decision             Expires in 23h
                          │   Ship the release?
                          │   approve once · deny
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -622,8 +622,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯ Enter to type
+                                    │ ──────────────────────────────────────────────────────────────────────── HELLO ──
+                                    │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -653,8 +653,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │   Ship the release?
                          │   approve once · deny
                          │ × bots: chat --message exited 1: exec… · Enter type
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -698,8 +698,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │ × bots: chat --message exited 1: executor exited 1 · Enter type
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯ Enter to type
+                                    │ ──────────────────────────────────────────────────────────────────────── HELLO ──
+                                    │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -729,8 +729,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │ ? hello asks · Decision             Expires in 23h
                          │   Ship the release?
                          │   approve once · deny
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -774,8 +774,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯ Enter to type
+                                    │ ──────────────────────────────────────────────────────────────────────── HELLO ──
+                                    │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -805,8 +805,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │ ? hello asks · Decision             Expires in 23h
                          │   Ship the release?
                          │   approve once · deny
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -850,8 +850,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯ Enter to type
+                                    │ ──────────────────────────────────────────────────────────────────────── HELLO ──
+                                    │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -881,8 +881,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │
                          │   Messages from the last successful read stay on sc…
                          │ × bots: chat --transcript --json exited … · r retry
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -926,8 +926,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │ × bots: chat --transcript --json exited 1: conversation file unreadab… · r retry
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯ Enter to type
+                                    │ ──────────────────────────────────────────────────────────────────────── HELLO ──
+                                    │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -957,8 +957,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                          │
                          │
                          │
-                         │ ────────────────────────────────────────────────────
-                         │ WRITE  hello ❯ Enter to type
+                         │ ─────────────────────────────────────────── HELLO ──
+                         │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```
@@ -1002,8 +1002,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                                     │
                                     │
                                     │
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ WRITE  hello ❯ Enter to type
+                                    │ ──────────────────────────────────────────────────────────────────────── HELLO ──
+                                    │ ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter type    Tab bots    ↑↓ scroll    Ctrl+W close    / commands
 ```

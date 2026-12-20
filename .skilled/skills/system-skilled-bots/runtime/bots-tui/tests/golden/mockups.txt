@@ -24,8 +24,8 @@
                               │
                               │        Wait for the canary results before calling this a win.
                               │
-                              │ ───────────────────────────────────────────────────────────────────
-                              │ WRITE  archive ❯ Summarize the canary results when ready.
+                              │ ──────────────────────────────────────────────────────── ARCHIVE ──
+                              │ ❯ Summarize the canary results when ready.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
@@ -91,17 +91,16 @@ style 21:30-30 fg=DarkGray bg=Reset mod=DIM
 style 22:30-30 fg=DarkGray bg=Reset mod=DIM
 style 23:30-30 fg=DarkGray bg=Reset mod=DIM
 style 24:30-30 fg=DarkGray bg=Reset mod=DIM
-style 24:32-98 fg=DarkGray bg=Reset mod=DIM
+style 24:32-87 fg=DarkGray bg=Reset mod=DIM
+style 24:88-96 fg=Reset bg=Reset mod=DIM
+style 24:97-98 fg=DarkGray bg=Reset mod=DIM
 style 25:30-30 fg=DarkGray bg=Reset mod=DIM
-style 25:32-36 fg=Reset bg=Reset mod=BOLD
-style 25:37-38 fg=DarkGray bg=Reset mod=DIM
-style 25:46-46 fg=DarkGray bg=Reset mod=DIM
-style 25:47-47 fg=Reset bg=Reset mod=BOLD
+style 25:32-32 fg=Reset bg=Reset mod=BOLD
 style 25:97-98 fg=DarkGray bg=Reset mod=DIM
 style 26:0-99 fg=DarkGray bg=Reset mod=DIM
 style 27:0-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 27:10-14 fg=Reset bg=Reset mod=BOLD
-cursor 89,25
+cursor 74,25
 
 === Mockup 2 Pinned question 100x28 color
  BOTS    Alt+N Next question   2 need you                                        Updated 4s ago

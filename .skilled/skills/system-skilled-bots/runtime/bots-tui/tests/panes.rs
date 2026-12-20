@@ -248,9 +248,9 @@ fn draft_row(drawn: &[String]) -> usize {
         .expect("the composer draws the draft")
 }
 
-/// On the dark page the composer stands under one plain rule with no box: the rule names no bot,
-/// the row opens on the `WRITE  <bot>` chip in front of the prompt, and the screen's own rule
-/// under the page closes it.
+/// On the dark page the composer stands under one plain rule with no box, as Claude Code's input
+/// does: the rule ends on the bot's name in capitals, the row opens on the prompt, and the screen's
+/// own rule under the page closes it.
 #[test]
 fn ui_25_the_dark_composer_stands_between_two_plain_rules() {
     let state = composer_state(80, 24);
@@ -259,14 +259,15 @@ fn ui_25_the_dark_composer_stands_between_two_plain_rules() {
     let main = bots_tui::layout::frame::body_rect(&state);
     let pane_row = |y: usize| -> String { drawn[y].chars().skip(usize::from(main.x)).collect() };
     assert!(
-        pane_row(row).starts_with("WRITE  hello \u{276f} zq7"),
-        "the composer row does not open on the chip and the prompt: {:?}",
+        pane_row(row).starts_with("\u{276f} zq7"),
+        "the composer row does not open on the prompt: {:?}",
         pane_row(row)
     );
     let top = pane_row(row - 1);
     assert!(
-        top.trim_start().starts_with('\u{2500}') && !top.contains("hello"),
-        "the bare top rule names no bot: {top:?}"
+        top.trim_start().starts_with('\u{2500}')
+            && top.trim_end().ends_with(" HELLO \u{2500}\u{2500}"),
+        "the top rule ends on the bot's name: {top:?}"
     );
     let bottom = pane_row(row + 1);
     assert!(
@@ -289,7 +290,7 @@ fn ui_25_the_ascii_composer_rules_and_the_bare_short_row() {
     let main = bots_tui::layout::frame::body_rect(&state);
     let top: String = drawn[row - 1].chars().skip(usize::from(main.x)).collect();
     assert!(
-        top.trim_start().starts_with("--") && !top.contains("hello"),
+        top.trim_start().starts_with("--") && top.contains(" HELLO "),
         "the ascii top rule: {top:?}"
     );
     for line in &drawn[row - 1..=row + 1] {
@@ -330,13 +331,13 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
     let drawn = draw_frame(&state, 59, 15, boxed());
     let row = draft_row(&drawn);
     assert!(
-        drawn[row].starts_with(" WRITE  hello \u{276f} zq7"),
+        drawn[row].starts_with(" \u{276f} zq7"),
         "a body of nine rows does not stand the composer between its rules: {:?}",
         drawn[row]
     );
     assert!(
-        drawn[row - 1].trim().starts_with("\u{2500}\u{2500}") && !drawn[row - 1].contains("hello"),
-        "the row above the composer is not the plain top rule: {:?}",
+        drawn[row - 1].trim().starts_with("\u{2500}\u{2500}") && drawn[row - 1].contains(" HELLO "),
+        "the row above the composer is not the top rule naming the bot: {:?}",
         drawn[row - 1]
     );
 }
