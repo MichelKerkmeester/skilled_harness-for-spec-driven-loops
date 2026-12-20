@@ -519,20 +519,8 @@ pub fn timeline_line(
     }
 }
 
-/// The empty rows above the transcript's lines, out of the rows its window draws in and the lines
-/// the window holds.
-///
-/// The air always stands above the lines, so the newest turn sits on the input at every size, the
-/// way a reader of an agent app expects the conversation to meet the place they type. A scrolled
-/// window fills every row it has, so it asks for no air at all.
-fn transcript_pad(rows: usize, drawn: usize) -> usize {
-    rows.saturating_sub(drawn)
-}
-
-/// The transcript's lines, filled out to the rows its window draws in.
-///
-/// The air stands above the lines, so the last turn meets the input while the composer stays where
-/// the body puts it.
+/// Keep the first day beside the schedule. The pane fills unused rows below the transcript
+/// so the composer stays fixed as new turns arrive.
 fn transcript_lines(
     state: &State,
     look: &Look,
@@ -543,14 +531,10 @@ fn transcript_lines(
     let window = chat_window(state, width, rows);
     let items = page_items(state);
     // The transcript reads plain on the page: no exchange stands on a sheet of its own.
-    let lines: Vec<Line<'static>> = window
+    window
         .iter()
         .map(|line| chat_line(state, look, &items, line, bot, width))
-        .collect();
-    let mut padded = vec![Line::from(""); transcript_pad(rows, lines.len())];
-    padded.extend(lines);
-    padded.resize(rows, Line::from(""));
-    padded
+        .collect()
 }
 
 /// Which end of the transcript a click on one cell jumps to: `Some(true)` on the earlier marker,
@@ -565,7 +549,7 @@ pub fn marker_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) 
     let width = geometry(area, look.titles_rows()).width;
     let rows = chat_window_rows(state);
     let window = chat_window(state, width, rows);
-    let pad = chat_top_rows(state) + transcript_pad(rows, window.len());
+    let pad = chat_top_rows(state);
     let mut keys: Vec<Option<bool>> = vec![None; body.lines.len()];
     for (at, line) in window.iter().enumerate() {
         let end = match line {
@@ -610,7 +594,7 @@ pub fn card_reply_at(
         overlay,
         crate::layout::overlay::card_width(crate::layout::chat::chat_width(state)),
     );
-    let pad = chat_top_rows(state) + transcript_pad(rows, window.len());
+    let pad = chat_top_rows(state);
     let mut keys: Vec<Option<usize>> = vec![None; body.lines.len()];
     for (at, line) in window.iter().enumerate() {
         // The card's head is its line 0, so its answer line `n` is the card's line `n + 1`.
@@ -987,7 +971,7 @@ pub fn transcript_rows(
     let width = geometry(area, state.title_row()).width;
     let rows = chat_window_rows(state);
     let window = chat_window(state, width, rows);
-    let pad = chat_top_rows(state) + transcript_pad(rows, window.len());
+    let pad = chat_top_rows(state);
     let from = list.x.saturating_add(SPEAKER_COLUMN as u16);
     window
         .iter()
@@ -1731,71 +1715,56 @@ mod tests {
         assert_eq!(words(&body.title), resting);
     }
 
-    /// A wide and tall body keeps its newest rows on the input too, with the air above the first
-    /// turn, so the conversation sits where the reader types at every size, and the open question
-    /// stands once as a pinned card at the bottom of the conversation.
+    /// Spare rows follow the card so the day stays just below the schedule.
     #[test]
-    fn a_wide_and_tall_body_keeps_the_newest_rows_above_the_input() {
+    fn a_tall_body_starts_the_conversation_at_the_top() {
         let (state, area) = state_at(140, 40);
         let body = pane(&state, &look(), area);
         let drawn = rows(&body);
-        // The titled frame's rule under the header and the rule under the title row each take one
-        // row of the body.
         assert_eq!(body.lines.len(), 32, "the rows the composer leaves");
-        for (at, row) in drawn.iter().enumerate().take(20) {
-            assert_eq!(row, "", "the empty row at {at}");
-        }
-        assert_eq!(drawn[20], "Today");
-        assert_eq!(drawn[21], "");
-        assert_eq!(drawn[22], "21:14  You");
-        assert_eq!(drawn[23], "       what changed on main since yesterday?");
-        assert_eq!(drawn[24], "");
-        assert_eq!(drawn[25], "21:14  hello");
+        assert_eq!(drawn[0], "");
+        assert_eq!(drawn[1], "Today");
+        assert_eq!(drawn[2], "");
+        assert_eq!(drawn[3], "21:14  You");
+        assert_eq!(drawn[4], "       what changed on main since yesterday?");
+        assert_eq!(drawn[5], "");
+        assert_eq!(drawn[6], "21:14  hello");
         assert_eq!(
-            drawn[26],
+            drawn[7],
             "       Three merges: the lint fix, the changelog and the CI cache bump."
         );
-        assert_eq!(drawn[27], "");
-        assert_eq!(drawn[28], "? hello asks · Decision");
-        assert_eq!(drawn[29], "  Ship the release?");
-        assert_eq!(drawn[30], "  approve once · deny");
+        assert_eq!(drawn[8], "");
+        assert_eq!(drawn[9], "? hello asks · Decision");
+        assert_eq!(drawn[10], "  Ship the release?");
+        assert_eq!(drawn[11], "  approve once · deny");
+        assert!(drawn[12..].iter().all(String::is_empty));
     }
 
-    /// A narrow body keeps its newest rows at the bottom, right above the composer, so the reply a
-    /// phone reader is waiting for lands in view rather than under the fold.
+    /// A wrapped reply starts near the top until the conversation outgrows the window.
     #[test]
-    fn a_narrow_body_keeps_the_newest_rows_above_the_composer() {
+    fn a_narrow_body_shows_short_turns_from_the_top_and_keeps_the_newest_lines() {
         let (mut state, area) = state_at(80, 24);
-        // No ask waits, so the row above the composer is the transcript's own blank.
         state.inbox.rows.clear();
-        let body = pane(&state, &look(), area);
-        let drawn = rows(&body);
-        // The page beside the 25-column panel leaves sixteen rows under its title strip and the
-        // rule under it.
-        assert_eq!(body.lines.len(), 16, "the rows the composer leaves");
-        let first = drawn
-            .iter()
-            .position(|row| !row.is_empty())
-            .expect("the newest turn draws");
-        assert_eq!(first, 7, "{drawn:#?}");
-        for (at, row) in drawn.iter().enumerate().take(first) {
-            assert_eq!(row, "", "the empty row at {at}");
-        }
-        assert_eq!(drawn[first], "Today");
-        assert_eq!(drawn[first + 1], "");
-        assert_eq!(drawn[first + 2], "21:14  You");
-        assert_eq!(
-            drawn[first + 3],
-            "       what changed on main since yesterday?"
-        );
-        assert_eq!(drawn[first + 4], "");
-        assert_eq!(drawn[first + 5], "21:14  hello");
-        assert!(drawn[first + 6].contains("Three merges"), "{drawn:#?}");
+        let drawn = rows(&pane(&state, &look(), area));
+        assert_eq!(drawn.len(), 16);
+        assert_eq!(drawn[0], "");
+        assert_eq!(drawn[1], "Today");
+        assert_eq!(drawn[2], "");
+        assert_eq!(drawn[3], "21:14  You");
+        assert_eq!(drawn[4], "       what changed on main since yesterday?");
+        assert_eq!(drawn[5], "");
+        assert_eq!(drawn[6], "21:14  hello");
+        assert!(drawn[7].contains("Three merges"), "{drawn:#?}");
         assert!(
-            drawn[first + 7].contains("CI cache bump."),
+            drawn[8].contains("CI cache bump."),
             "the reply wraps at the narrower page: {drawn:#?}"
         );
-        assert_eq!(drawn[first + 8], "", "the blank row above the composer");
+        assert!(drawn[9..].iter().all(String::is_empty));
+
+        state.chat.rows.messages[1].text = format!("{}latest", "older\n".repeat(20));
+        let drawn = rows(&pane(&state, &look(), area));
+        assert!(drawn[0].contains("lines above · PgUp"), "{drawn:#?}");
+        assert_eq!(drawn[15], "       latest");
     }
 
     /// The open question draws once as a pinned card above the composer, and no separate ask row
@@ -1902,14 +1871,14 @@ mod tests {
         let drawn = rows(&body);
         assert_eq!(body.lines.len(), 6);
         assert!(
-            drawn[0].starts_with("  ↑ 10 lines above · PgUp"),
+            drawn[0].starts_with("  ↑ 9 lines above · PgUp"),
             "{drawn:#?}"
         );
         assert_eq!(drawn[1], "");
-        assert_eq!(drawn[2], "? hello asks · Decision");
-        assert_eq!(drawn[3], "  Ship the release?");
-        assert_eq!(drawn[4], "  approve once · deny");
-        assert_eq!(drawn[5], "", "the blank row above the composer");
+        assert_eq!(drawn[2], "");
+        assert_eq!(drawn[3], "? hello asks · Decision");
+        assert_eq!(drawn[4], "  Ship the release?");
+        assert_eq!(drawn[5], "  approve once · deny");
         let composer = body_composer(&state, &look(), area);
         assert!(
             composer.top.is_none(),

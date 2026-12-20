@@ -300,20 +300,28 @@ pub fn marker_count(drawn: &[String], glyph: char) -> Option<usize> {
     })
 }
 
-/// The gone-item case owns the full snapshot. A refusal has a different sidebar
-/// beside the same card, so compare only the page without rewriting that snapshot.
+/// The refusal has more history above the same closed card. Compare the card from
+/// its own title and the composer from the fixed bottom of the pane.
 pub fn assert_gone_card(drawn: &[String]) {
+    fn card(rows: &[String]) -> Vec<&str> {
+        let start = rows
+            .iter()
+            .position(|row| row.contains("─ DECISION "))
+            .expect("the closed card title");
+        let end = rows[start..]
+            .iter()
+            .position(|row| pane_part(row).contains('└'))
+            .expect("the closed card bottom");
+        rows[start..=start + end]
+            .iter()
+            .map(|row| pane_part(row))
+            .collect()
+    }
+
     let expected = frames::load_frame("Decision overlay, gone", "80x24");
-    let start = expected
-        .iter()
-        .position(|row| row.contains("─ DECISION "))
-        .expect("the closed card title");
-    for row in start..23 {
-        assert_eq!(
-            pane_part(&drawn[row]),
-            pane_part(&expected[row]),
-            "closed card row {row}"
-        );
+    assert_eq!(card(drawn), card(&expected));
+    for row in 20..23 {
+        assert_eq!(pane_part(&drawn[row]), pane_part(&expected[row]));
     }
 }
 

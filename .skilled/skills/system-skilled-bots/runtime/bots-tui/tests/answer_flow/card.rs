@@ -686,11 +686,10 @@ fn card_pinned_once_at_the_bottom_and_alt_n_focuses_its_tab() {
         "the pinned card stands last: {drawn:#?}"
     );
     let composer = rows_with("Enter to type");
+    assert_eq!(rows_with("Today"), [6], "{drawn:#?}");
     assert!(
-        composer
-            .first()
-            .is_some_and(|row| *row > pinned[0] && *row - pinned[0] <= 4),
-        "the card sits on the composer: {drawn:#?}"
+        composer.first().is_some_and(|row| *row > pinned[0] + 4),
+        "spare rows follow the pinned card: {drawn:#?}"
     );
     assert!(rows_with("1 yes").iter().any(|row| *row > pinned[0]));
     // Alt+N from another tab focuses the owning tab on its card.

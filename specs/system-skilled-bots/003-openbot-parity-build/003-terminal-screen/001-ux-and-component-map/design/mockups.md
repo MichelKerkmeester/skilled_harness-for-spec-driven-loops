@@ -230,20 +230,20 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                 │ digest ×    ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-  ? digest          9m   │
+  ? digest          9m   │ Today
      Which channel?      │
-❯ ? hello           2m   │ Today
-     Ship the release?   │
-                         │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
- FAILED  1               │ │ hello asks                        Expires in 23h │
-  × nightly-report  4m   │ │ Ship the release?                                │
-     error               │ │                                                  │
-                         │ │   1  Approve once                                │
- ▸ DONE  1               │ │   2  Deny                                        │
+❯ ? hello           2m   │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
+     Ship the release?   │ │ hello asks                        Expires in 23h │
+                         │ │ Ship the release?                                │
+ FAILED  1               │ │                                                  │
+  × nightly-report  4m   │ │   1  Approve once                                │
+     error               │ │   2  Deny                                        │
                          │ │   3  Type an answer                              │
-                         │ │                                                  │
+ ▸ DONE  1               │ │                                                  │
                          │ │ 1-3 picks a reply                                │
                          │ └──────────────────────────────────────────────────┘
+                         │
+                         │
                          │
                          │ ────────────────────────────────────────────────────
                          │ Close the question to write to hello.
@@ -259,36 +259,36 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                            │ digest ×    ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │
+  ? digest                     9m   │ Today
      Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
-                                    │
- FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │
-                                    │
+❯ ? hello                      2m   │ ┌─ DECISION  2 of 2 ───────────────────────────────────────────┐
+     Ship the release?              │ │ hello asks                                    Expires in 23h │
+                                    │ │ Ship the release?                                            │
+ FAILED  1                          │ │                                                              │
+  × nightly-report             4m   │ │   1  Approve once                                            │
+     error                          │ │   2  Deny                                                    │
+                                    │ │   3  Type an answer                                          │
+ ▸ DONE  1                          │ │                                                              │
+                                    │ │ 1-3 picks a reply                                            │
+                                    │ └──────────────────────────────────────────────────────────────┘
                                     │
                                     │
                                     │
                                     │
-                                    │ Today
                                     │
-                                    │ ┌─ DECISION  2 of 2 ────────────────────────────────────────────────────────────┐
-                                    │ │ hello asks                                                     Expires in 23h │
-                                    │ │ Ship the release?                                                             │
-                                    │ │                                                                               │
-                                    │ │   1  Approve once                                                             │
-                                    │ │   2  Deny                                                                     │
-                                    │ │   3  Type an answer                                                           │
-                                    │ │                                                                               │
-                                    │ │ 1-3 picks a reply                                                             │
-                                    │ └───────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ Close the question to write to hello.
@@ -306,7 +306,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                 │ digest ×    ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-  ? digest          9m   │ Today                                PgUp  1 earlier
+  ? digest          9m   │ Today
      Which channel?      │
 ❯ ? hello           2m   │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
      Ship the release?   │ │ hello asks                        Expires in 23h │
@@ -335,36 +335,36 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                            │ digest ×    ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │
+  ? digest                     9m   │ Today
      Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
-                                    │
- FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
+❯ ? hello                      2m   │ ┌─ DECISION  2 of 2 ───────────────────────────────────────────┐
+     Ship the release?              │ │ hello asks                                    Expires in 23h │
+                                    │ │ Ship the release?                                            │
+ FAILED  1                          │ │                                                              │
+  × nightly-report             4m   │ │   1  Approve once                                            │
+     error                          │ │   2  Deny                                                    │
+                                    │ │   3  Type an answer                                          │
+ ▸ DONE  1                          │ │                                                              │
+                                    │ │ Enter    Review answer                                       │
+                                    │ │ > ship it after the freeze                                   │
+                                    │ └──────────────────────────────────────────────────────────────┘
                                     │
                                     │
-                                    │ Today
                                     │
-                                    │ ┌─ DECISION  2 of 2 ────────────────────────────────────────────────────────────┐
-                                    │ │ hello asks                                                     Expires in 23h │
-                                    │ │ Ship the release?                                                             │
-                                    │ │                                                                               │
-                                    │ │   1  Approve once                                                             │
-                                    │ │   2  Deny                                                                     │
-                                    │ │   3  Type an answer                                                           │
-                                    │ │                                                                               │
-                                    │ │ Enter    Review answer                                                        │
-                                    │ │ > ship it after the freeze                                                    │
-                                    │ └───────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ Close the question to write to hello.
@@ -382,20 +382,20 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                 │ digest ×    ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-  ? digest          9m   │
+  ? digest          9m   │ Today
      Which channel?      │
-❯ ? hello           2m   │ Today
-     Ship the release?   │
-                         │ ┌─ DECISION ───────────────────────────────────────┐
- FAILED  1               │ │ hello asks                        Expires in 23h │
-  × nightly-report  4m   │ │ Ship the release?                                │
-     error               │ │                                                  │
-                         │ │   1  Approve once                                │
- ▸ DONE  1               │ │   2  Deny                                        │
+❯ ? hello           2m   │ ┌─ DECISION ───────────────────────────────────────┐
+     Ship the release?   │ │ hello asks                        Expires in 23h │
+                         │ │ Ship the release?                                │
+ FAILED  1               │ │                                                  │
+  × nightly-report  4m   │ │   1  Approve once                                │
+     error               │ │   2  Deny                                        │
                          │ │   3  Type an answer                              │
-                         │ │                                                  │
+ ▸ DONE  1               │ │                                                  │
                          │ │ Sending your answer to hello…                    │
                          │ └──────────────────────────────────────────────────┘
+                         │
+                         │
                          │
                          │ ────────────────────────────────────────────────────
                          │ Close the question to write to hello.
@@ -411,36 +411,36 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                            │ digest ×    ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │
+  ? digest                     9m   │ Today
      Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
-                                    │
- FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │
-                                    │
+❯ ? hello                      2m   │ ┌─ DECISION ───────────────────────────────────────────────────┐
+     Ship the release?              │ │ hello asks                                    Expires in 23h │
+                                    │ │ Ship the release?                                            │
+ FAILED  1                          │ │                                                              │
+  × nightly-report             4m   │ │   1  Approve once                                            │
+     error                          │ │   2  Deny                                                    │
+                                    │ │   3  Type an answer                                          │
+ ▸ DONE  1                          │ │                                                              │
+                                    │ │ Sending your answer to hello…                                │
+                                    │ └──────────────────────────────────────────────────────────────┘
                                     │
                                     │
                                     │
                                     │
-                                    │ Today
                                     │
-                                    │ ┌─ DECISION ────────────────────────────────────────────────────────────────────┐
-                                    │ │ hello asks                                                     Expires in 23h │
-                                    │ │ Ship the release?                                                             │
-                                    │ │                                                                               │
-                                    │ │   1  Approve once                                                             │
-                                    │ │   2  Deny                                                                     │
-                                    │ │   3  Type an answer                                                           │
-                                    │ │                                                                               │
-                                    │ │ Sending your answer to hello…                                                 │
-                                    │ └───────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ Close the question to write to hello.
@@ -458,20 +458,20 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                 │ digest ×    ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │ Schedule   On demand
-  ? digest          9m   │
+  ? digest          9m   │   ↑ 10 lines above · PgUp · what changed on main si…
      Which channel?      │
-❯ ? hello           2m   │   ↑ 10 lines above · PgUp · what changed on main si…
-     Ship the release?   │
-                         │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
- FAILED  1               │ │ hello asks                        Expires in 23h │
-  × nightly-report  4m   │ │ Ship the release?                                │
-     error               │ │                                                  │
-                         │ │ ❯ 1  Approve once                                │
- ▸ DONE  1               │ │   2  Deny                                        │
+❯ ? hello           2m   │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
+     Ship the release?   │ │ hello asks                        Expires in 23h │
+                         │ │ Ship the release?                                │
+ FAILED  1               │ │                                                  │
+  × nightly-report  4m   │ │ ❯ 1  Approve once                                │
+     error               │ │   2  Deny                                        │
                          │ │   3  Type an answer                              │
-                         │ │                                                  │
+ ▸ DONE  1               │ │                                                  │
                          │ │ bots: answer-not-approver                        │
                          │ └──────────────────────────────────────────────────┘
+                         │
+                         │
                          │
                          │ ────────────────────────────────────────────────────
                          │ Close the question to write to hello.
@@ -488,35 +488,35 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │ Schedule   On demand
   ? digest                     9m   │
-     Which channel?                 │
+     Which channel?                 │ Today
 ❯ ? hello                      2m   │
-     Ship the release?              │
-                                    │
- FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │ Today
-                                    │
-                                    │ 21:02  You
+     Ship the release?              │ 21:02  You
                                     │        what changed on main since yesterday?
+ FAILED  1                          │
+  × nightly-report             4m   │ 21:03  hello
+     error                          │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
-                                    │ 21:03  hello
-                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
+ ▸ DONE  1                          │ ┌─ DECISION  2 of 2 ───────────────────────────────────────────┐
+                                    │ │ hello asks                                    Expires in 23h │
+                                    │ │ Ship the release?                                            │
+                                    │ │                                                              │
+                                    │ │ ❯ 1  Approve once                                            │
+                                    │ │   2  Deny                                                    │
+                                    │ │   3  Type an answer                                          │
+                                    │ │                                                              │
+                                    │ │ bots: answer-not-approver                                    │
+                                    │ └──────────────────────────────────────────────────────────────┘
                                     │
-                                    │ ┌─ DECISION  2 of 2 ────────────────────────────────────────────────────────────┐
-                                    │ │ hello asks                                                     Expires in 23h │
-                                    │ │ Ship the release?                                                             │
-                                    │ │                                                                               │
-                                    │ │ ❯ 1  Approve once                                                             │
-                                    │ │   2  Deny                                                                     │
-                                    │ │   3  Type an answer                                                           │
-                                    │ │                                                                               │
-                                    │ │ bots: answer-not-approver                                                     │
-                                    │ └───────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ Close the question to write to hello.
@@ -534,20 +534,20 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                 │ digest ×    ✓ hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  1            │
-  ? digest          9m   │
+  ? digest          9m   │ Today
      Which channel?      │
-                         │
- FAILED  1               │
-  × nightly-report  4m   │ Today
-     error               │
                          │ ┌─ DECISION ───────────────────────────────────────┐
- ▾ DONE  2               │ │ hello asks                        Expires in 23h │
-❯ ✓ hello           2m   │ │ Ship the release?                                │
-     awaiting-decision   │ │                                                  │
-  ✓ archive         1h   │ │ none                                             │
-     disabled            │ │                                                  │
-                         │ │ Answered elsewhere · Esc leaves the card         │
-                         │ └──────────────────────────────────────────────────┘
+ FAILED  1               │ │ hello asks                        Expires in 23h │
+  × nightly-report  4m   │ │ Ship the release?                                │
+     error               │ │                                                  │
+                         │ │ none                                             │
+ ▾ DONE  2               │ │                                                  │
+❯ ✓ hello           2m   │ │ Answered elsewhere · Esc leaves the card         │
+     awaiting-decision   │ └──────────────────────────────────────────────────┘
+  ✓ archive         1h   │
+     disabled            │
+                         │
+                         │
                          │
                          │ ────────────────────────────────────────────────────
                          │ Close the question to write to hello.
@@ -564,35 +564,35 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │ Schedule   On demand
   ? digest                     9m   │
-     Which channel?                 │
+     Which channel?                 │ Today
 ❯ ? hello                      2m   │
-     Ship the release?              │
-                                    │
- FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │ Today
-                                    │
-                                    │ 21:02  You
+     Ship the release?              │ 21:02  You
                                     │        what changed on main since yesterday?
+ FAILED  1                          │
+  × nightly-report             4m   │ 21:03  hello
+     error                          │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
-                                    │ 21:03  hello
-                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
+ ▸ DONE  1                          │ ┌─ DECISION ───────────────────────────────────────────────────┐
+                                    │ │ hello asks                                    Expires in 23h │
+                                    │ │ Ship the release?                                            │
+                                    │ │                                                              │
+                                    │ │ none                                                         │
+                                    │ │                                                              │
+                                    │ │ Answered elsewhere · Esc leaves the card                     │
+                                    │ └──────────────────────────────────────────────────────────────┘
                                     │
-                                    │ ┌─ DECISION ────────────────────────────────────────────────────────────────────┐
-                                    │ │ hello asks                                                     Expires in 23h │
-                                    │ │ Ship the release?                                                             │
-                                    │ │                                                                               │
-                                    │ │ none                                                                          │
-                                    │ │                                                                               │
-                                    │ │ Answered elsewhere · Esc leaves the card                                      │
-                                    │ └───────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ Close the question to write to hello.
@@ -610,7 +610,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                 │ digest ×    ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-  ? digest          9m   │ Today                                PgUp  1 earlier
+  ? digest          9m   │ Today
      Which channel?      │
 ❯ ? hello           2m   │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
      Ship the release?   │ │ hello asks                        Expires in 23h │
@@ -639,36 +639,36 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                            │ digest ×    ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │
+  ? digest                     9m   │ Today
      Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
-                                    │
- FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
+❯ ? hello                      2m   │ ┌─ DECISION  2 of 2 ───────────────────────────────────────────┐
+     Ship the release?              │ │ hello asks                                    Expires in 23h │
+                                    │ │ Ship the release?                                            │
+ FAILED  1                          │ │                                                              │
+  × nightly-report             4m   │ │   1  Approve once                                            │
+     error                          │ │   2  Approve and stop asking for send from hello until 22:14 │
+                                    │ │   3  Deny                                                    │
+ ▸ DONE  1                          │ │   4  Type an answer                                          │
+                                    │ │                                                              │
+                                    │ │ 1-4 picks a reply                                            │
+                                    │ └──────────────────────────────────────────────────────────────┘
                                     │
                                     │
-                                    │ Today
                                     │
-                                    │ ┌─ DECISION  2 of 2 ────────────────────────────────────────────────────────────┐
-                                    │ │ hello asks                                                     Expires in 23h │
-                                    │ │ Ship the release?                                                             │
-                                    │ │                                                                               │
-                                    │ │   1  Approve once                                                             │
-                                    │ │   2  Approve and stop asking for send from hello until 22:14                  │
-                                    │ │   3  Deny                                                                     │
-                                    │ │   4  Type an answer                                                           │
-                                    │ │                                                                               │
-                                    │ │ 1-4 picks a reply                                                             │
-                                    │ └───────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ Close the question to write to hello.
@@ -686,7 +686,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                 │  ? digest ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-❯ ? digest          9m   │ Today                                PgUp  1 earlier
+❯ ? digest          9m   │ Today
      Which channel?      │
   ? hello           2m   │ ┌─ QUESTION  1 of 2 ───────────────────────────────┐
      Ship the release?   │ │ digest asks                       Expires in 23h │
@@ -715,36 +715,36 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  BOTS  4                            │  ? digest ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-❯ ? digest                     9m   │
+❯ ? digest                     9m   │ Today
      Which channel?                 │
-  ? hello                      2m   │
-     Ship the release?              │
-                                    │
- FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
-                                    │
- ▸ DONE  1                          │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
+  ? hello                      2m   │ ┌─ QUESTION  1 of 2 ───────────────────────────────────────────┐
+     Ship the release?              │ │ digest asks                                   Expires in 23h │
+                                    │ │ Which channel?                                               │
+ FAILED  1                          │ │                                                              │
+  × nightly-report             4m   │ │   1  email                                                   │
+     error                          │ │   2  chat                                                    │
+                                    │ │   3  Deny                                                    │
+ ▸ DONE  1                          │ │   4  Type an answer                                          │
+                                    │ │                                                              │
+                                    │ │ 1-4 picks a reply                                            │
+                                    │ └──────────────────────────────────────────────────────────────┘
                                     │
                                     │
-                                    │ Today
                                     │
-                                    │ ┌─ QUESTION  1 of 2 ────────────────────────────────────────────────────────────┐
-                                    │ │ digest asks                                                    Expires in 23h │
-                                    │ │ Which channel?                                                                │
-                                    │ │                                                                               │
-                                    │ │   1  email                                                                    │
-                                    │ │   2  chat                                                                     │
-                                    │ │   3  Deny                                                                     │
-                                    │ │   4  Type an answer                                                           │
-                                    │ │                                                                               │
-                                    │ │ 1-4 picks a reply                                                             │
-                                    │ └───────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ Close the question to write to digest.
@@ -853,19 +853,19 @@ Too small · Ctrl+D exit
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  1            │ Schedule   On demand
   ? digest          9m   │
-     Which channel?      │
+     Which channel?      │ Today
                          │
- FAILED  1               │
-  × nightly-report  4m   │ Today
+ FAILED  1               │ 21:02  You
+  × nightly-report  4m   │        what changed on main since yesterday?
      error               │
-                         │ 21:02  You
- ▾ DONE  2               │        what changed on main since yesterday?
-❯ ✓ hello           2m   │
-     awaiting-decision   │ 21:03  hello
-  ✓ archive         1h   │        Three merges: the lint fix, the changelog
-     disabled            │        and the CI cache bump.
+                         │ 21:03  hello
+ ▾ DONE  2               │        Three merges: the lint fix, the changelog
+❯ ✓ hello           2m   │        and the CI cache bump.
+     awaiting-decision   │
+  ✓ archive         1h   │   ✓ Approved once for hello
+     disabled            │
                          │
-                         │   ✓ Approved once for hello
+                         │
                          │
                          │ ────────────────────────────────────────────────────
                          │ WRITE  hello ❯ Enter to type
@@ -882,15 +882,15 @@ Too small · Ctrl+D exit
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  1                       │ Schedule   On demand
   ? digest                     9m   │
-     Which channel?                 │
+     Which channel?                 │ Today
                                     │
- FAILED  1                          │
-  × nightly-report             4m   │
+ FAILED  1                          │ 21:02  You
+  × nightly-report             4m   │        what changed on main since yesterday?
      error                          │
-                                    │
- ▾ DONE  2                          │
+                                    │ 21:03  hello
+ ▾ DONE  2                          │        Three merges: the lint fix, the changelog and the CI cache bump.
 ❯ ✓ hello                      2m   │
-     awaiting-decision              │
+     awaiting-decision              │   ✓ Approved once for hello
   ✓ archive                    1h   │
      disabled                       │
                                     │
@@ -902,15 +902,15 @@ Too small · Ctrl+D exit
                                     │
                                     │
                                     │
-                                    │ Today
                                     │
-                                    │ 21:02  You
-                                    │        what changed on main since yesterday?
                                     │
-                                    │ 21:03  hello
-                                    │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
-                                    │   ✓ Approved once for hello
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
                                     │
                                     │ ─────────────────────────────────────────────────────────────────────────────────
                                     │ WRITE  hello ❯ Enter to type

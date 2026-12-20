@@ -367,24 +367,17 @@ pub fn chat_transcript_rows(state: &State) -> usize {
         .saturating_sub(chat_head_rows(state) + composer)
 }
 
-/// The transcript window's rows: the transcript's rows less the blank row above the composer and
-/// one row less again for each draft row the composer draws past its first.
+/// The composer rule already separates the input from the last visible turn.
 pub fn chat_window_rows(state: &State) -> usize {
-    chat_window_rows_one_row(state)
-        .saturating_sub(chat_draft_drawn_rows(state).saturating_sub(1))
-        .max(1)
+    chat_transcript_rows(state).max(1)
 }
 
-/// The transcript window's rows with a one-row composer, which is what the draft rows come out of.
-///
-/// One blank row sets the transcript off from the composer's rule and the ask above it, and is kept
-/// while the body can spare it, so a body of two rows gives both to the newest lines.
+/// Measure the draft's available room before it grows beyond a single row.
 pub(super) fn chat_window_rows_one_row(state: &State) -> usize {
-    let room = state
+    state
         .body_rows()
-        .saturating_sub(chat_head_rows(state) + chat_composer_rows(state));
-    let rows = if room > 2 { room - 1 } else { room };
-    rows.max(1)
+        .saturating_sub(chat_head_rows(state) + chat_composer_rows(state))
+        .max(1)
 }
 
 /// The columns the framed input's sides and their padding take from a row: a side and a blank at
@@ -573,6 +566,7 @@ pub fn page_lines(state: &State, items: &[PageItem], width: usize) -> Vec<ChatLi
     let mut lines = Vec::new();
     let mut day: Option<i64> = None;
     let mut last_was_run = false;
+    let mut card_spacer = None;
     // An open group's cards stand under its line in the order they were asked, so their own days
     // draw no day line between them and the group.
     let mut grouped: Vec<&str> = Vec::new();
@@ -616,6 +610,9 @@ pub fn page_lines(state: &State, items: &[PageItem], width: usize) -> Vec<ChatLi
             }
             PageItem::Card(card) => {
                 if !lines.is_empty() {
+                    if card_overlay(state, card).is_some() {
+                        card_spacer = Some(lines.len());
+                    }
                     lines.push(ChatLine::Blank);
                 }
                 let rows = card_rows(state, card, width);
@@ -663,6 +660,13 @@ pub fn page_lines(state: &State, items: &[PageItem], width: usize) -> Vec<ChatLi
             lines.push(ChatLine::Blank);
         }
         lines.push(ChatLine::StaleNote);
+    }
+    // The open card's border can separate it from the preceding turn when that single
+    // spacer would otherwise push the start of the conversation out of view.
+    if let Some(at) = card_spacer {
+        if lines.len() == chat_window_rows(state) + 1 {
+            lines.remove(at);
+        }
     }
     lines
 }
@@ -962,18 +966,12 @@ pub(super) fn chat_scrolled_room(rows: usize) -> (usize, bool) {
 ///
 /// A scrolled window hides its rows behind the markers, so its last step is the one that brings
 /// the first line to the top of the lines it draws. A window of three rows or fewer keeps the room
-/// its marker rows leave it. A taller window whose transcript all but fills it still opens on its
-/// day divider with lines above the window, so those lines can be paged up to; only a transcript
-/// that fits with the divider's rows to spare takes no scroll.
+/// its marker rows leave it. A transcript that fits needs no marker or scroll.
 fn scroll_limit(rows: usize, len: usize) -> usize {
-    if rows > 3 {
-        if len + 2 <= rows {
-            0
-        } else {
-            len.saturating_sub(chat_scrolled_room(rows).0)
-        }
-    } else if len <= rows {
+    if len <= rows {
         0
+    } else if rows > 3 {
+        len.saturating_sub(chat_scrolled_room(rows).0)
     } else {
         len.saturating_sub(rows.saturating_sub(chat_marker_rows(rows)))
     }
@@ -1038,9 +1036,7 @@ struct RestWindow {
 ///
 /// A window at rest opens on the page's day divider, which carries the count of the lines above it
 /// at its right edge, and draws the lines under it down to the transcript's end, cut by line. A
-/// transcript that fits with the divider's own rows to spare — the blank that sets it off and the
-/// blank that closes the window — draws whole, its divider plain, with no count; one that all but
-/// fills the window cuts instead, so the page opens on its divider and says what it hides.
+/// transcript that fits already includes its day dividers and needs no count.
 ///
 /// While an open question card stands on the shown page the window keeps the card's own cut
 /// instead, so the card still draws from its head rather than line-cut like a turn.
@@ -1049,9 +1045,7 @@ fn rest_window(lines: &[ChatLine], rows: usize, card_open: bool) -> RestWindow {
         return card_rest_window(lines, rows);
     }
     let len = lines.len();
-    // A transcript that fits with the divider's rows to spare, and a window of three rows or
-    // fewer, draw no count and stop nowhere short of the end.
-    if rows <= 3 || len + 2 <= rows {
+    if rows <= 3 || len <= rows {
         return RestWindow {
             start: 0,
             end: len,
@@ -1080,9 +1074,7 @@ fn card_rest_window(lines: &[ChatLine], rows: usize) -> RestWindow {
         end: len,
         marker: false,
     };
-    // A transcript that fits with the divider's rows to spare, and a window of three rows or
-    // fewer, draw no marker and stop nowhere short of the end.
-    if rows <= 3 || len + 2 <= rows {
+    if rows <= 3 || len <= rows {
         return RestWindow {
             start: 0,
             end: len,
@@ -1103,8 +1095,7 @@ fn card_rest_window(lines: &[ChatLine], rows: usize) -> RestWindow {
             marker: true,
         };
     }
-    // A transcript one row short of the window reaches here too, because the fit above keeps the
-    // divider's two rows spare, so the line count past the window can be negative and saturates.
+    // Drop status lines alone without claiming any conversation is hidden.
     if entries.last().is_some_and(|at| {
         len.saturating_sub(rows) <= *at && !lines[at + rows - 2..len].iter().any(entry_line)
     }) {
@@ -1239,7 +1230,7 @@ fn card_window(
 /// marker row of its own, and the lines under it run to the cut's end. The rows the window has
 /// left over set the divider off with a blank above it and close the window with blanks under the
 /// last line, ahead of the marker that names the lines below. A transcript that fits with the
-/// divider's own rows to spare draws whole, its day line plain, with no count.
+/// day line included draws whole, with no count.
 ///
 /// While an open question card stands on the shown page the window keeps the card's own cut
 /// instead: whole entries are dropped from the top, and an entry too tall for the window draws
@@ -1319,7 +1310,7 @@ fn below_count(lines: &[ChatLine], end: usize) -> usize {
 /// A window at rest taller than three rows opens on the day divider of the first day it draws,
 /// which carries the count of the lines above it at its right edge, and draws the lines under it
 /// down to the transcript's end, cut by line, the rows left over taking blanks. A transcript that
-/// fits with the divider's rows to spare draws whole, its divider plain, with no count. While an
+/// fits draws whole, its divider plain, with no count. While an
 /// open question card stands on the shown page the window at rest keeps the card's own cut
 /// instead, so the card still draws from its head.
 ///
@@ -1453,20 +1444,14 @@ pub fn chat_scroll(state: &State) -> ChatScroll {
 mod tests {
     use super::*;
 
-    /// A card that is the page's only entry, one row short of the window, takes the card's own
-    /// entry cut instead of overflowing: the fit keeps the divider's two rows spare, so this
-    /// transcript is cut, from the card's head, with the marker naming the lines under it.
+    /// A card needs no marker rows until it actually overflows.
     #[test]
-    fn a_lone_card_one_row_short_of_the_window_cuts_from_its_head() {
+    fn a_card_can_fill_the_window_without_scrolling() {
         let rows = 8;
-        let lines: Vec<ChatLine> = (0..rows - 1).map(|line| ChatLine::Card(0, line)).collect();
-        assert_eq!(
-            card_rest_window(&lines, rows),
-            RestWindow {
-                start: 0,
-                end: rows - 3,
-                marker: true,
-            }
-        );
+        for len in [rows - 1, rows] {
+            let lines: Vec<_> = (0..len).map(|line| ChatLine::Card(0, line)).collect();
+            assert_eq!(rest_lines(&lines, rows, true), lines);
+            assert_eq!(scroll_limit(rows, len), 0);
+        }
     }
 }
