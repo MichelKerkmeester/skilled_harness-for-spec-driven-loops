@@ -44,10 +44,10 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
-      ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/overlay.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
@@ -91,6 +91,12 @@
         "source": "derived"
       },
       {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
         "name": "state-root.ts",
         "kind": "code",
         "path": ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
@@ -106,12 +112,6 @@
         "name": "answer.ts",
         "kind": "code",
         "path": ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
-        "source": "derived"
-      },
-      {
-        "name": "bots.cjs",
-        "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
         "source": "derived"
       },
       {
@@ -145,12 +145,6 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -170,6 +164,12 @@
       },
       {
         "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -201,7 +201,7 @@
     ],
     "causal_summary": "A standing grant names one bot and one action kind (`grantIdFor` in `runtime/lib/state-root.ts`), and the kind `other` is refused outright (`grant-kind-too-wide`)",
     "created_at": "2026-12-20T07:31:08Z",
-    "last_save_at": "2026-12-20T07:58:16.794Z",
+    "last_save_at": "2026-12-20T11:51:43.016Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,13 +212,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7394d13e29ac0442bc02d293d7931b622dddd59b9b16f7f43da0fd195b826803",
+    "source_fingerprint": "sha256:d21c480aea4d315faf5aa2bc9e2bd36da44b5737fbaed42932e9a55bea0a3e9d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b8cfea90be369c490263c12f37f6c256e439ee0d7b43697067b42a048288aa62",
+      "spec.md": "2ac9b09513c0e78b69f19c89cb435d02aef49f870d5ef5b958d504fd6c691e32",
       "plan.md": "495b70715771c5e3b5d38b5b7806da7994e3e5ae9f3967b342f8dd99c9e45c2c",
-      "tasks.md": "27a5843d7db095fb969ad5da297823ff7e43afa8356d275ced46783f50103b1f",
-      "implementation-summary.md": "2765d7543fafab3df9eb4090638f8fbbcd8b7f8406d5aaa4ddd9344239bc556d"
+      "tasks.md": "06f15b8415867110786ce185066126124c416028cd08c72fbb42888f09bf6fa9",
+      "implementation-summary.md": "4acd524dcfc6f6427caa0c458c622880076737866b4eeb7ad293462f33b4a64f"
     },
     "last_active_child_id": null,
     "last_active_at": null
