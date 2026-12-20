@@ -181,6 +181,7 @@ Rows before 020.012 name the crate at `.skilled/crates/bots-tui/`, where it live
 | 12 | `012-crate-move/` | The move of the `bots-tui` crate from `.skilled/crates/bots-tui/` to `.skilled/skills/system-skilled-bots/runtime/bots-tui/` as one rename commit, then every live path, the skill tools' ignores for the crate's `target/` and the open units' commands. It changes no drawn cell and no key, and it is the crate unit after 020.011 (Q109, Q134) | Complete |
 | 13 | `013-review-redesign-build/` | The build of the operator-approved review of the bots terminal screen: an explicit pick and review line before a question card sends, one focus treatment and a mode chip with ranked footer keys, a failure state for a failed read, stable two-line rows, a next-question cue, timeline backfill, outcome-first diagnostic sheets and date-style distant deadlines, all in the current palette and glyphs. It is the crate unit after 020.012 | Complete |
 | 14 | 014-loop-finish-the-review-redesign/ | [Phase 14 scope] | Complete |
+| 15 | `015-mockup-gap-followups/` | The four mockup gaps 013 left open: the divider row across the right pane, the `WRITE  <bot>` composer chip, a stale working tab that read Done, and the run detail lines in `DESIGN.md` and the user guide. It is the crate unit after 020.014 | Complete |
 
 ### Phase Transition Rules
 

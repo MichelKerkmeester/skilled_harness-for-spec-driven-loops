@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a288b6d7df026e2934e9177e234c5b7e1f76374e52ea3d3df31d9d28206ee935",
+  "manifestHash": "1393e408a0ab928b60db12a0b8aee13e8aa381ac2dccf5795c7dd3d5ff4d7616",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -32210,6 +32210,9 @@
     ],
     "composer extras tasks": [
       "composer extras tasks"
+    ],
+    "composer write chip": [
+      "composer write chip"
     ],
     "composite action and cache tasks": [
       "composite action and cache tasks"
@@ -77528,6 +77531,24 @@
     "mobile viewport testing cli": [
       "mobile viewport testing cli"
     ],
+    "mockup gap followups": [
+      "mockup gap followups"
+    ],
+    "mockup gap followups acceptance criteria": [
+      "mockup gap followups acceptance criteria"
+    ],
+    "mockup gap followups goal": [
+      "mockup gap followups goal"
+    ],
+    "mockup gap followups implementation summary": [
+      "mockup gap followups implementation summary"
+    ],
+    "mockup gap followups plan": [
+      "mockup gap followups plan"
+    ],
+    "mockup gap followups tasks": [
+      "mockup gap followups tasks"
+    ],
     "mode": [
       "mode"
     ],
@@ -107374,6 +107395,9 @@
     "right hooks honest reverts": [
       "Right Hooks, Honest Reverts"
     ],
+    "right pane divider row": [
+      "right pane divider row"
+    ],
     "ripgrep archive search": [
       "Ripgrep archive search"
     ],
@@ -129284,6 +129308,9 @@
     ],
     "stale model counts": [
       "stale model counts"
+    ],
+    "stale open tab mark": [
+      "stale open tab mark"
     ],
     "stale opencode path references": [
       "stale opencode path references"

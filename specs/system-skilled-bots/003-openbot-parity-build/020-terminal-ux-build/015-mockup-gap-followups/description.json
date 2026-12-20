@@ -1,0 +1,30 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/015-mockup-gap-followups",
+  "description": "The review redesign in `013-review-redesign-build` closed with four gaps it named and left for a follow-up",
+  "keywords": [
+    "review",
+    "redesign",
+    "013-review-redesign-build",
+    "closed",
+    "four",
+    "gaps",
+    "named",
+    "left",
+    "follow-up"
+  ],
+  "lastUpdated": "2026-12-20T06:51:19.311Z",
+  "specId": "015",
+  "folderSlug": "mockup-gap-followups",
+  "parentChain": [
+    "system-skilled-bots",
+    "003-openbot-parity-build",
+    "020-terminal-ux-build"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "20-12-26_06-40__merged-785-into-main-c24199b8847-pushed-gate-1238.md",
+    "20-12-26_06-40__mockup-gap-followups-coded-the-right-pane-divider.md",
+    "20-12-26_07-13__mockup-gap-followups-docs-rewritten-for-the-title.md"
+  ]
+}
