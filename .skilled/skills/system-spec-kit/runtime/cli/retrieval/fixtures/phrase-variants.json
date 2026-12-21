@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ee60b6b6fe40b98c629ab09d537e489f89cfd08f6221ae4d459a68f71bf93b6a",
+  "manifestHash": "6c06af8aa410ffc8925d11d147ad9741786aacf785be8be82097174e366ad091",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -39198,6 +39198,9 @@
     ],
     "deep loop intelligence layer phase 010": [
       "deep-loop intelligence layer phase 010"
+    ],
+    "deep loop item context budget": [
+      "deep:loop item context budget"
     ],
     "deep loop lane scheduling plan": [
       "deep-loop lane scheduling plan"
@@ -132650,6 +132653,9 @@
     "system deep loop 2 3 10 0": [
       "system-deep-loop 2.3.10.0"
     ],
+    "system deep loop 2 3 11 0": [
+      "system-deep-loop 2.3.11.0"
+    ],
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
     ],
@@ -132970,6 +132976,9 @@
     ],
     "system deep loop v2 3 10 0": [
       "system-deep-loop v2.3.10.0"
+    ],
+    "system deep loop v2 3 11 0": [
+      "system-deep-loop v2.3.11.0"
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
