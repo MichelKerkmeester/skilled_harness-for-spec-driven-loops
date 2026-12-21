@@ -101,6 +101,7 @@ Each entry also carries a `journal` cross-check read from the session journal ne
 - Turn a default budget on through the research and review config templates, add `--context-budget=<json>|off` to `/deep:research` and `/deep:review`, and let a root fan-out `contextBudget` reach every lineage entry that names none.
 - Apply the failover budget on every helper path (pooled attempts, a call with no pool, a Vibe call) and name each handoff file per call.
 - Point the read rules at the reducer-owned sections (research `SOURCES ALREADY READ`, review `FILES UNDER REVIEW`) as read-only, and regenerate the compiled deep command contracts.
+- Launch the OpenCode, Pi and Vibe items of `/deep:loop` through `quota-failover-run.cjs`, so they take `DEEP_LOOP_CONTEXT_BUDGET` when it is set. Codex, Claude Code and native items keep their executor's own defaults.
 
 ### Out of Scope
 
@@ -137,6 +138,7 @@ Each entry also carries a `journal` cross-check read from the session journal ne
 | `.skilled/commands/deep/assets/compiled/*.contract.markdown` | Regenerate | Compiled contracts fresh against their sources |
 | `.skilled/skills/system-deep-loop/SKILL.md`, its JSON metadata and `changelog/v2.3.9.0.md` | Modify | Hub rule, version 2.3.9.0, changelog |
 | `runtime/tests/unit/executor-config.vitest.ts` | Modify | Root fan-out budget inheritance cases |
+| `.skilled/commands/deep/assets/deep-loop.yaml`, `.skilled/commands/deep/loop.md` and `deep-loop/scripts/tests/loop.test.cjs` | Modify | Launch rule for OpenCode, Pi and Vibe loop items, and its contract test |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -191,6 +193,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-014 | A default budget is on for `/deep:research` and `/deep:review` through the config templates, `--context-budget=<json>\|off` changes or drops it, and a root fan-out `contextBudget` reaches every lineage entry that names none while an entry's own null opts out. |
 | REQ-015 | The failover helper applies the budget to a call with no pool for its model and to a Vibe call, merges an opencode output cap into the inherited inline config, and names each handoff file per call. |
 | REQ-016 | The compiled `/deep:research` and `/deep:review` contracts are fresh against their sources after every source edit in this packet. |
+| REQ-017 | The `/deep:loop` workflow launches OpenCode, Pi and Vibe items through the live tree's `quota-failover-run.cjs`, so a set `DEEP_LOOP_CONTEXT_BUDGET` applies to them, an unset one adds no budget, and every doc that names the loop boundary states the same rule. |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
 > which is the document that decides whether this packet may close.

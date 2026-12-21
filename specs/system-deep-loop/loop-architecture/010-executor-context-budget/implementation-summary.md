@@ -8,27 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/010-executor-context-budget"
-    last_updated_at: "2026-12-21T20:56:31Z"
+    last_updated_at: "2026-12-21T21:05:16Z"
     last_updated_by: "generate-context"
-    recent_action: "Shipped the DEEP_LOOP_CONTEXT_BUDGET repo default"
-    next_safe_action: "Await operator direction; optional /deep:loop budget follow-up"
+    recent_action: "Routed /deep:loop OpenCode, Pi and Vibe items through the budget helper"
+    next_safe_action: "Await operator direction on commit and push"
     packet_purpose: "Purpose: Cut input tokens per step for every executor the runtime dispatches, in every mode, by giving each executor an optional context budget translated through only the controls it actually exposes, and by making the iteration prompts themselves read less."
     blockers: []
     key_files:
-      - ".skilled/skills/system-deep-loop/runtime/scripts/lib/context-budget.cjs"
+      - ".skilled/commands/deep/assets/deep-loop.yaml"
+      - ".skilled/commands/deep/loop.md"
       - ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs"
-      - ".skilled/commands/deep/assets/deep-research.yaml"
-      - ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md"
+      - ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs"
       - ".skilled/changelog/skilled/v4.2.2.1.md"
     session_dedup:
-      fingerprint: "sha256:1dcbdf5c4bbfce91b2e67a390d339fdc766b46c281df5ee260df146838ccc51c"
+      fingerprint: "sha256:57d6ddceca9af8051dc17b230c1ceebaa2a4fdabdabf03e293279c0e774fbc18"
       session_id: "scaffold-010-executor-context-budget"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "fc7c3c0a-4832-47e7-b5b5-2389c401b8d5"
+      sessionId: "807e9a16-ca02-4d83-ab77-3b487274dce4"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-21T20:56:31Z"
+      savedAt: "2026-12-21T21:05:16Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 100
@@ -83,6 +83,10 @@ How each mapping was confirmed:
 - pi 1.10.0: the installed package source shows `--no-context-files`, compaction at the window minus `reserveTokens` from settings files, and fixed 50KB tool caps.
 - vibe 3.2.4: loading Vibe's effective config from a budgeted home read back the threshold on both roster models, `tools.bash.max_output_bytes` and `include_project_context = false` with no warning.
 
+### Loop item budget (2026-12-21)
+
+`/deep:loop` items can now take the budget. The docs said none ever did, but `quota-failover-run.cjs` already applied `DEEP_LOOP_CONTEXT_BUDGET` to any call wrapped in it. The operator chose to use that helper instead of writing a new runner. The workflow's `budget_rule` launches OpenCode, Pi and Vibe items through it. An isolated item uses the live tree's helper, because its copy leaves out the git-ignored `hook-flags.env`.
+
 ### Files Changed
 
 | File | Action | Purpose |
@@ -124,6 +128,8 @@ How each mapping was confirmed:
 | Both deep presentation assets, both YAMLs, `research.md`, `review.md` and both compiled contracts | Modified (repo default) | Setup copies the resolver's output when no flag or marker sets a budget |
 | `.env.example`, ENV-REFERENCE §10, hub `SKILL.md`, `loop.md`, executor-config and fallback-router catalog entries | Modified (repo default) | The variable, its order, `/doctor:env` saving and the `/deep:loop` boundary |
 | `.skilled/changelog/skilled/v4.2.2.1.md`, `system-deep-loop` `changelog/v2.3.10.0.md` and the four hub version files | Modified (repo default) | Release notes in the v4.2.2.0 voice, hub version 2.3.10.0 |
+| `deep-loop.yaml`, `loop.md`, `loop.test.cjs`, hub `SKILL.md`, ENV-REFERENCE, `.env.example`, fallback-router catalog entry | Modified (loop items) | The launch rule, its test and the corrected boundary |
+| `v4.2.2.1.md`, `changelog/v2.3.11.0.md`, three hub JSON files and both compiled contracts | Modified (loop items) | Release notes, hub version 2.3.11.0 and fresh digests |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -194,6 +200,9 @@ The work ran in the order the plan sets: measure the baseline first, then add th
 | Live opencode call under the skip, 2026-12-21, through `quota-failover-run.cjs` | exit 0, answer ok, 12523 prompt tokens (`tokens.input` 11755 plus `tokens.cache.read` 768) against 20035 at the default budget and 18527 under the old skip, counted the same way |
 | Alignment fixes, 2026-12-21: the same six suites | PASS, 6 files, 499 passed, 3 skipped (498 before plus one new test); both new assertions failed before their fixes; `npm run typecheck` exit 0; `check-env-tokens.cjs` unlisted 0 |
 | Repo default, 2026-12-21: the six suites plus the contract drift suite | PASS, 7 files, 516 passed, 3 skipped (499 before in the six suites plus 8 new tests and 9 drift tests); `npm run typecheck` exit 0; `check-env-tokens.cjs` unlisted 0; both changelog entries pass `check_changelog_shape.py` |
+| Loop items, 2026-12-21: `node --test` on the deep-loop script tests | PASS, 230 pass, 0 fail (229 before plus one new test) |
+| Loop items, 2026-12-21: context-budget, quota-failover-run and contract drift suites | PASS, 66 passed, the same count as before |
+| Loop items, 2026-12-21: stub `opencode` and `pi` run through the helper from another folder | A saved budget reached both; with none saved the arguments were unchanged. No live model call, and Vibe was not run |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -210,7 +219,7 @@ The work ran in the order the plan sets: measure the baseline first, then add th
 7. **The old OpenCode skip saved little because of a fallback** With the project switch set, OpenCode falls back to `~/.claude/CLAUDE.md`, the same rules the project AGENTS.md carries, which is why the old skip dropped only about 1.5k tokens. The skip now also sets `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`, and a live call dropped from 20035 to 12523 prompt tokens.
 8. **The default output cap is a no-op on Vibe** Vibe's own `tools.bash.max_output_bytes` default is already 16000, the default budget's value, so only a lower budget changes Vibe's output cap.
 9. **Codex marks `-c` as deprecated** Codex 0.177.4 still accepts and types all three keys through `-c`, but its help calls the flag deprecated, so a later release may need the keys moved into a config file.
-10. **`/deep:loop` items take no budget** The AI dispatches loop items directly, never through the shared command builder, so neither `--context-budget` nor `DEEP_LOOP_CONTEXT_BUDGET` reaches them and each runs with its executor's own defaults. The operator chose to document this boundary; wiring a budget into loop dispatch stays a follow-up.
+10. **`/deep:loop` covers three of five CLIs, only when the variable is set** OpenCode, Pi and Vibe items launch through `quota-failover-run.cjs` and take `DEEP_LOOP_CONTEXT_BUDGET`. Codex and Claude Code items have no such helper and keep their own defaults, and the template default never applies to a loop. The AI follows the launch rule from the workflow text, so nothing in `loop.cjs` enforces it.
 <!-- /ANCHOR:limitations -->
 
 ---

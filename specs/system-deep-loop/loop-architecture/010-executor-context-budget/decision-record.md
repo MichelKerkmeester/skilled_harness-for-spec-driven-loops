@@ -47,6 +47,8 @@ _memory:
 | Q011 | A dispatched @markdown agent creates the v4.2.2.1 release note through /create:changelog. | Not stated. | none | implementation-summary.md |
 | Q012 | DEEP_LOOP_CONTEXT_BUDGET becomes the repo default, read from the process environment then hook-flags.env, resolved by a script at setup and documented so doctor:env lists and saves it. | Not stated. | none | implementation-summary.md |
 | Q013 | /deep:loop keeps each executor's own defaults, and the boundary is documented in the hub SKILL.md, the /deep:loop doc and the changelog, with the follow-up recorded in the packet. | Not stated. | none | implementation-summary.md |
+| Q014 | Take up the recorded follow-up and give /deep:loop items a context budget. | Not stated. | None | T052 |
+| Q015 | Launch OpenCode, Pi and Vibe loop items through quota-failover-run.cjs and correct the docs, with no new runner; Codex and Claude Code items keep their defaults. | Not stated. | Q013 | T052 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -315,6 +317,46 @@ Integrate now
 Answer:
 ```text
 Document the boundary (Recommended)
+```
+
+### Q014
+<!-- source: claude:807e9a16-ca02-4d83-ab77-3b487274dce4:toolu_01V1xVENuAXQ5RJm34K2UVvS:0 -->
+
+Question:
+```text
+Packet 010 (executor context budget) is finished and pushed (origin/main = bedcde614db, tree clean). What should this session work on next?
+```
+
+Options:
+```text
+Budget into /deep:loop (Recommended)
+Something else
+Nothing for now
+```
+
+Answer:
+```text
+Budget into /deep:loop (Recommended)
+```
+
+### Q015
+<!-- source: claude:807e9a16-ca02-4d83-ab77-3b487274dce4:toolu_014AdNF75SB3xjVktKm8vUHk:1 -->
+
+Question:
+```text
+How should a context budget reach /deep:loop items? I found that quota-failover-run.cjs, the existing wrapper for OpenCode, Pi and Vibe calls, already applies DEEP_LOOP_CONTEXT_BUDGET. So the current docs, which say no loop item ever gets a budget, are wrong for items launched through it.
+```
+
+Options:
+```text
+Use the existing wrapper (Recommended)
+New runner for all five CLIs
+Only correct the docs
+```
+
+Answer:
+```text
+Use the existing wrapper (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

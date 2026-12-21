@@ -125,6 +125,12 @@ contextType: "general"
 - [x] T050 Release notes: rewrite `.skilled/changelog/skilled/v4.2.2.1.md` in the v4.2.2.0 voice and add `system-deep-loop` v2.3.10.0 with the version synced across SKILL.md, description.json, hub-router.json and mode-registry.json. Verify: `check_changelog_shape.py` passes both. [EVIDENCE: PASS on both entries; release tag v4.2.2.1 absent on origin (ls-remote exit 2), so the open entry kept its version]
 - [x] T051 Rerun the six suites plus the drift suite, typecheck and syntax checks. [EVIDENCE: 7 files, 516 passed, 3 skipped (the six suites rose from 499 by the 8 new tests, plus 9 drift tests); `npm run typecheck` exit 0; `node -c` OK on `context-budget.cjs` and `quota-failover-run.cjs`]
 
+## Phase 9: Loop item budget (2026-12-21)
+
+- [x] T052 Add `budget_rule` to `step_dispatch_ready` in `deep-loop.yaml`: OpenCode, Pi and Vibe items launch through the live tree's `quota-failover-run.cjs`. Verify: a new workflow test in `loop.test.cjs` passes and the file parses as YAML. [EVIDENCE: 230 pass, 0 fail (229 before); YAML parse prints the rule]
+- [x] T053 Prove a saved budget reaches a call started from another folder, with stub `opencode` and `pi` binaries. Verify: the stubs print the budget when it is saved and unchanged arguments when it is not. [EVIDENCE: opencode received `tool_output.max_bytes` 9000 and `--standalone`, pi received `--no-context-files`; without the variable both received exactly the given arguments; no live model call was made]
+- [x] T054 Correct every statement that no loop item takes a budget: `loop.md`, hub `SKILL.md`, ENV-REFERENCE, `.env.example`, the fallback-router catalog entry and the open `v4.2.2.1.md` note; add `system-deep-loop` v2.3.11.0 and regenerate both compiled contracts. Verify: `check_changelog_shape.py` passes both entries and the contract drift suite passes. [EVIDENCE: shape PASS on both; drift suite passes after regeneration, 2 failures before it]
+
 ---
 
 <!-- ANCHOR:completion -->
