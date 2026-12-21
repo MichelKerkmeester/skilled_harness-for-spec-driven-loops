@@ -1,5 +1,5 @@
 {
-  "manifestHash": "9700e78b1f8d40af29898772b19ce46f0a6975025e5464d9367fb00d2da494ea",
+  "manifestHash": "920eab564f0bd1fdf1cd2b1cc1daa29c4f96a5660191946d86539186ed162fa6",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -82918,6 +82918,9 @@
     "opt in only closure": [
       "opt-in-only closure"
     ],
+    "opt in project context skip": [
+      "opt-in project context skip"
+    ],
     "opt in relation backfill collectors": [
       "opt-in relation backfill collectors"
     ],
@@ -125500,6 +125503,9 @@
     "skilled v4 2 2 0": [
       "skilled v4.2.2.0"
     ],
+    "skilled v4 2 2 1": [
+      "skilled v4.2.2.1"
+    ],
     "skilled verification phase goal": [
       "skilled verification phase goal"
     ],
@@ -141111,6 +141117,9 @@
     ],
     "v4 2 2 0 release notes priority tasks": [
       "v4 2 2 0 release notes priority tasks"
+    ],
+    "v4 2 2 1 release notes": [
+      "v4.2.2.1 release notes"
     ],
     "v4 changelog": [
       "v4 changelog"
