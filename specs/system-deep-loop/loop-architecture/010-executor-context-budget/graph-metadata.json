@@ -20,6 +20,7 @@
       "executor context budget plan",
       "executor context budget tasks",
       "executor context budget acceptance criteria",
+      "010-executor-context-budget operator decisions",
       "executor context budget implementation summary"
     ],
     "key_topics": [
@@ -43,6 +44,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
       ".skilled/skills/system-deep-loop/runtime/scripts/lib/context-budget.cjs",
@@ -57,8 +59,7 @@
       ".skilled/commands/deep/assets/deep-research.yaml",
       ".skilled/skills/system-deep-loop/runtime/tests/unit/dispatch-iteration.vitest.ts",
       ".skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json",
-      ".skilled/commands/deep/research.md",
-      ".skilled/skills/system-deep-loop/SKILL.md"
+      ".skilled/commands/deep/research.md"
     ],
     "entities": [
       {
@@ -83,6 +84,12 @@
         "name": "acceptance-criteria.md",
         "kind": "doc",
         "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -170,12 +177,6 @@
         "source": "derived"
       },
       {
-        "name": "SKILL.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-deep-loop/SKILL.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -208,23 +209,25 @@
     ],
     "causal_summary": "Every executor the system-deep-loop runtime dispatches runs with its own default context handling, and the iteration briefs tell it to read files and state logs completely",
     "created_at": "2026-12-20T18:08:58Z",
-    "last_save_at": "2026-12-20T21:51:23.383Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-21T05:52:50.803Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:bf6757ccddd6948930a305d1ca36e9f8792c0c8de5c91e903bc7ea87583fe9b4",
+    "source_fingerprint": "sha256:aa18172fac71a319bf3f747b7c851533468c6af70f25c8b5071b255af1bba58a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "66bfd969e9fde5f810a33dbbae9b290b36e6ed85616a40b013669fd0055fae79",
       "plan.md": "5a6ff184b932feb012f2d0e0b1273af3d95b84aab2f65b152338a1a0356cf56e",
       "tasks.md": "77dd288db347b6c91f505cfa33af47ac0563268d5f46ec9fb1fe19336d332866",
-      "implementation-summary.md": "4d7c2eab2ebad4d4a4f4b173bd8a86f1179b497b48323a544f1c0f6cfce3b0a5"
+      "decision-record.md": "b59cd909a3b4c11890cf54eb3364eaf006c85d7300c1577f98b70facc7bc48c3",
+      "implementation-summary.md": "334dd4746d709350fa7f958d73c69d542df651686b6ed9dbb4197f10a7b961e6"
     },
     "last_active_child_id": null,
     "last_active_at": null

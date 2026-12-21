@@ -1,4 +1,5 @@
 {
+  "level": "3",
   "specFolder": "system-deep-loop/loop-architecture/010-executor-context-budget",
   "description": "Add an optional contextBudget to the executor config, translated per kind, with usage measurement and a quota failover handoff.",
   "keywords": [
@@ -15,14 +16,15 @@
     "failover",
     "handoff"
   ],
-  "lastUpdated": "2026-12-20T18:28:21.313Z",
+  "lastUpdated": "2026-12-21T05:52:50.803Z",
   "specId": "010",
   "folderSlug": "executor-context-budget",
   "parentChain": [
     "system-deep-loop",
     "loop-architecture"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "3"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "21-12-26_06-52__recorded-the-operator-answers-that-scoped-based.md"
+  ]
 }

@@ -8,22 +8,25 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/010-executor-context-budget"
-    last_updated_at: "2026-12-20T23:30:00Z"
-    last_updated_by: "claude-opus"
-    recent_action: "Refined the executor context budget: confirmed mappings, default on"
-    next_safe_action: "Review the cbud3 lane commits before merge"
-    packet_purpose: "Purpose: bound what each executor step spends on context, translate the budget per executor kind, and make the effect measurable per step."
+    last_updated_at: "2026-12-21T05:52:50Z"
+    last_updated_by: "generate-context"
+    recent_action: "Re-minted the system-deep-loop routing manifest and pushed it"
+    next_safe_action: "Measure other runtimes when their usage returns"
+    packet_purpose: "Purpose: Cut input tokens per step for every executor the runtime dispatches, in every mode, by giving each executor an optional context budget translated through only the controls it actually exposes, and by making the iteration prompts themselves read less."
     blockers: []
     key_files:
-      - ".skilled/skills/system-deep-loop/runtime/scripts/lib/context-budget.cjs"
-      - ".skilled/skills/system-deep-loop/runtime/scripts/usage-per-step.cjs"
-      - ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs"
-      - ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs"
-      - ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts"
+      - ".skilled/bin/lib/compiled-routing/013-live-activation/activation/system-deep-loop/manifest.json"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:15256d98af4f36c18d15aefcdba6f69e12d4b9bb82ed9452a15f90bc4b554d3d"
       session_id: "scaffold-010-executor-context-budget"
       parent_session_id: null
+    session_ref:
+      runtime: "claude"
+      sessionId: "cba13b33-af61-4590-8944-5bed49da6a9a"
+      workspace: "/Users/michelkerkmeester/muesli-recovery/lanes/cbud3/src"
+      savedAt: "2026-12-21T05:52:50Z"
+      locatorKind: "transcript_path"
+      version: 1
     completion_pct: 100
     open_questions: []
     answered_questions: []
