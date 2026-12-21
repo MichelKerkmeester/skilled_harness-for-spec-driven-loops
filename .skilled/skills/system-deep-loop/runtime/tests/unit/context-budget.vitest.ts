@@ -7,7 +7,7 @@
 // quota failover path carrying the budget and the handoff file.
 
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -23,6 +23,7 @@ const requireCjs = createRequire(import.meta.url);
 const {
   applyContextBudget,
   applyConfigToml,
+  buildOpencodePluginConfigDir,
   formatNotSupportedWarnings,
   mergeConfigContent,
 } = requireCjs(join(scriptsDir, 'lib', 'context-budget.cjs')) as {
@@ -34,8 +35,14 @@ const {
     configJson: Record<string, unknown>;
     applied: { control: string; surface: string; detail: string }[];
     notSupported: { control: string; reason: string }[];
+    keepProjectPlugins?: boolean;
   };
   applyConfigToml: (configPath: string, configToml: unknown) => void;
+  buildOpencodePluginConfigDir: (input: {
+    projectRoot: string;
+    env?: Record<string, string | undefined>;
+    os?: { tmpdir: () => string; homedir: () => string };
+  }) => string;
   formatNotSupportedWarnings: (translation: unknown) => string[];
   mergeConfigContent: (base: string | undefined, configJson: Record<string, unknown>) => string | undefined;
 };
@@ -114,6 +121,8 @@ function resolveOpencodeAgentsFromInline({ env }: { env: Record<string, string |
   }];
 }
 
+const STUB_OPENCODE_CONFIG_DIR = '/stub/opencode-config';
+
 // Build one kind's command with and without the budget, into the same lineage
 // directory so the two fingerprints are comparable.
 function buildPair(kind: string) {
@@ -134,6 +143,7 @@ function buildPair(kind: string) {
     repoRoot,
     lineageDir,
     resolveOpencodeAgents: resolveOpencodeAgentsFromInline,
+    buildOpencodePluginConfigDir: () => STUB_OPENCODE_CONFIG_DIR,
   };
   const permission = 'acceptEdits';
   const plain = buildLineageCommand(lineage(null), PROMPT, 'workspace-write', permission, options);
@@ -162,7 +172,11 @@ describe('context-budget lib mapping', () => {
 
     const opencode = applyContextBudget('cli-opencode', BUDGET);
     expect(opencode.args).toEqual([]);
-    expect(opencode.env).toEqual({ OPENCODE_DISABLE_PROJECT_CONFIG: '1' });
+    expect(opencode.env).toEqual({
+      OPENCODE_DISABLE_PROJECT_CONFIG: '1',
+      OPENCODE_DISABLE_CLAUDE_CODE_PROMPT: '1',
+    });
+    expect(opencode.keepProjectPlugins).toBe(true);
     expect(opencode.configJson).toEqual({ tool_output: { max_bytes: 8000 } });
     expect(opencode.notSupported.map((entry) => entry.control)).toEqual(['compactAtTokens']);
 
@@ -287,6 +301,81 @@ describe('context-budget config file surface', () => {
     expect(text.indexOf('max_output_bytes = 8000')).toBeLessThan(text.indexOf('[other]'));
     expect(text).toContain('[new.section]\nk = 1');
   });
+
+  it('keeps the file trailing newline when it appends to the last section and adds a new one', () => {
+    const dir = makeTempDir('ctx-budget-toml-');
+    const configPath = join(dir, 'config.toml');
+    writeFileSync(configPath, 'top = 1\n\n[tools.bash]\nexisting = 2\n');
+    applyConfigToml(configPath, {
+      topLevel: [],
+      sections: [{ name: 'tools.bash', lines: ['max_output_bytes = 8000'] }, { name: 'new.section', lines: ['k = 1'] }],
+    });
+    const text = readFileSync(configPath, 'utf8');
+    expect(text).toBe('top = 1\n\n[tools.bash]\nexisting = 2\nmax_output_bytes = 8000\n\n[new.section]\nk = 1\n');
+  });
+});
+
+describe('context-budget opencode plugin config folder', () => {
+  it('links the global config and gathers the global and every project plugin into one folder', () => {
+    const root = makeTempDir('ctx-budget-oc-');
+    const globalDir = join(root, 'xdg', 'opencode');
+    mkdirSync(join(globalDir, 'plugins'), { recursive: true });
+    mkdirSync(join(globalDir, 'plugin'), { recursive: true });
+    mkdirSync(join(globalDir, 'node_modules'), { recursive: true });
+    writeFileSync(join(globalDir, 'opencode.jsonc'), '{}');
+    writeFileSync(join(globalDir, 'plugins', 'guard.js'), '');
+    writeFileSync(join(globalDir, 'plugin', 'older.ts'), '');
+    const repo = join(root, 'repo');
+    mkdirSync(join(repo, '.git'), { recursive: true });
+    mkdirSync(join(repo, '.opencode', 'plugins'), { recursive: true });
+    writeFileSync(join(repo, '.opencode', 'plugins', 'guard.js'), '');
+    writeFileSync(join(repo, '.opencode', 'plugins', 'spec-gate.mjs'), '');
+    writeFileSync(join(repo, '.opencode', 'plugins', 'README.md'), '');
+    const cwd = join(repo, 'sub', 'dir');
+    mkdirSync(join(cwd, '.opencode', 'plugin'), { recursive: true });
+    writeFileSync(join(cwd, '.opencode', 'plugin', 'local.ts'), '');
+    const tmp = join(root, 'tmp');
+    mkdirSync(tmp);
+
+    const dir = buildOpencodePluginConfigDir({
+      projectRoot: cwd,
+      env: { XDG_CONFIG_HOME: join(root, 'xdg') },
+      os: { tmpdir: () => tmp, homedir: () => join(root, 'home') },
+    });
+
+    expect(dirname(dir)).toBe(tmp);
+    expect(basename(dir)).toMatch(/^skilled-opencode-config-/);
+    // Every global entry but the plugin folders is a link to the global one.
+    expect(readdirSync(dir).sort()).toEqual(['node_modules', 'opencode.jsonc', 'plugins']);
+    expect(readlinkSync(join(dir, 'opencode.jsonc'))).toBe(join(globalDir, 'opencode.jsonc'));
+    expect(lstatSync(join(dir, 'plugins')).isSymbolicLink()).toBe(false);
+    // The plugins folder is real and holds the global, repo and nested project plugins,
+    // with a shared file name kept apart rather than dropped.
+    const plugins = join(dir, 'plugins');
+    expect(readdirSync(plugins).sort()).toEqual(['guard-2.js', 'guard.js', 'local.ts', 'older.ts', 'spec-gate.mjs']);
+    expect(readlinkSync(join(plugins, 'guard.js'))).toBe(join(globalDir, 'plugins', 'guard.js'));
+    expect(readlinkSync(join(plugins, 'guard-2.js'))).toBe(join(repo, '.opencode', 'plugins', 'guard.js'));
+    expect(readlinkSync(join(plugins, 'local.ts'))).toBe(join(cwd, '.opencode', 'plugin', 'local.ts'));
+  });
+
+  it('builds a folder holding only the project plugins when no global config exists', () => {
+    const root = makeTempDir('ctx-budget-oc-');
+    const repo = join(root, 'repo');
+    mkdirSync(join(repo, '.git'), { recursive: true });
+    mkdirSync(join(repo, '.opencode', 'plugins'), { recursive: true });
+    writeFileSync(join(repo, '.opencode', 'plugins', 'spec-gate.js'), '');
+    const tmp = join(root, 'tmp');
+    mkdirSync(tmp);
+
+    const dir = buildOpencodePluginConfigDir({
+      projectRoot: repo,
+      env: { HOME: join(root, 'home') },
+      os: { tmpdir: () => tmp, homedir: () => join(root, 'home') },
+    });
+
+    expect(readdirSync(dir)).toEqual(['plugins']);
+    expect(readdirSync(join(dir, 'plugins'))).toEqual(['spec-gate.js']);
+  });
 });
 
 describe('context-budget adapter wiring', () => {
@@ -360,6 +449,13 @@ describe('context-budget adapter wiring', () => {
     expect(report.notSupported.map((entry) => entry.control)).toEqual(['compactAtTokens']);
   });
 
+  it('points an opencode skip at the per-run plugin config folder, and a plain run at none', () => {
+    const { plain, budgeted } = buildPair('cli-opencode');
+    expect(budgeted.env?.OPENCODE_CONFIG_DIR).toBe(STUB_OPENCODE_CONFIG_DIR);
+    expect(plain.env?.OPENCODE_CONFIG_DIR).toBeUndefined();
+    expect(applyContextBudget('cli-opencode', { toolOutputBytes: 8000 }).keepProjectPlugins).toBeUndefined();
+  });
+
   it('keeps the effective config shape exact when no budget is set', () => {
     const { plain } = buildPair('cli-codex');
     expect(plain.effectiveConfig).not.toHaveProperty('contextBudget');
@@ -385,6 +481,8 @@ account="$(basename "\${XDG_DATA_HOME:-\${PI_CODING_AGENT_DIR%/pi-agent}}")"
   echo "account=$account"
   echo "argv=$*"
   echo "disable_project_config=\${OPENCODE_DISABLE_PROJECT_CONFIG:-}"
+  echo "disable_claude_prompt=\${OPENCODE_DISABLE_CLAUDE_CODE_PROMPT:-}"
+  echo "config_dir=\${OPENCODE_CONFIG_DIR:-}"
   echo "config_content=\${OPENCODE_CONFIG_CONTENT:-}"
 } >> "$FAKE_CALLS"
 if [ "$account" = "spent" ]; then echo "$FAKE_LIMIT_TEXT" >&2; exit 1; fi
@@ -414,6 +512,7 @@ echo "ok from $account"
     const env = {
       PATH: `${bin}:${process.env.PATH}`,
       HOME: root,
+      TMPDIR: root,
       OPENCODE_API_KEY: 'sk-first-account',
       DEEP_LOOP_QUOTA_POOLS_FILE: poolsFile,
       DEEP_LOOP_QUOTA_STATE_FILE: join(root, 'exhausted.json'),
@@ -438,6 +537,13 @@ echo "ok from $account"
     );
     expect(result.status).toBe(0);
     expect(calls()).toContain('disable_project_config=1');
+    expect(calls()).toContain('disable_claude_prompt=1');
+    // Every attempt of the call shares the one plugin folder built for it.
+    const dirs = [...new Set(calls().split('\n').filter((line) => line.startsWith('config_dir=')).map((line) => line.slice('config_dir='.length)))];
+    expect(dirs).toHaveLength(1);
+    expect(basename(dirs[0])).toMatch(/^skilled-opencode-config-/);
+    // The folder outlives every attempt but not the runner.
+    expect(existsSync(dirs[0])).toBe(false);
   });
 
   it('merges the output cap into the inline config an opencode attempt inherits', () => {

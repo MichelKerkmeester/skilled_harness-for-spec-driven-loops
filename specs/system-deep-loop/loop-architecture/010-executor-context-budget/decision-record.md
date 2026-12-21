@@ -38,6 +38,9 @@ _memory:
 | Q002 | Measure only where usage exists, since not every runtime has usage left to measure live. | Not stated. | none | plan.md measurement step |
 | Q003 | Build the per-step usage script and take the baseline from the Vibe exports already measured, measuring other runtimes when their usage returns. | Not stated. | none | plan.md, usage script |
 | Q004 | Land the budget packet on Skilled main and push it. | Not stated. | none | Skilled main 71f4d9c8f07..d8fa2c3e485 |
+| Q005 | Fix the Vibe trailing newline, investigate the small OpenCode skip saving, and keep the repo guard plugins loaded under the OpenCode skip while dropping its subagents and MCP stays acceptable. | Not stated. | None | tasks.md Phase 6, implementation-summary.md limitations 6 and 7, scripts/lib/context-budget.cjs applyConfigToml |
+| Q006 | Investigate why the OpenCode skip saves so little before choosing how the skip should work. | Not stated. | None | implementation-summary.md limitation 7 |
+| Q007 | cli-opencode skipProjectContext sets both project and Claude instruction disable switches and points OPENCODE_CONFIG_DIR at a per-run folder that links the global config and every global and repo plugin. | Not stated. | claude:f4a66635-9730-45e7-b7ac-5568eae33a77:toolu_01TgXkoH3tckvnn5DBN6vtxK:0 | T037, T038, T039, T040 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -125,6 +128,66 @@ Hold in the clone
 Answer:
 ```text
 Land and push
+```
+
+### Q005
+<!-- source: claude:f4a66635-9730-45e7-b7ac-5568eae33a77:toolu_01WNSAmvVS8tc4wDw1Juut51:1 -->
+
+Question:
+```text
+Which code fixes from the context-budget review should I make next? Each would go through tests and validation before any commit.
+```
+
+Options:
+```text
+Warn on OpenCode skip (Recommended)
+Keep Vibe trailing newline
+Look into OpenCode's small saving
+No code fixes
+```
+
+Answer:
+```text
+Keep Vibe trailing newline, Look into OpenCode's small saving, "opencode skip cants skip repo guard plugins, subagents and mcp is fine tho"
+```
+
+### Q006
+<!-- source: claude:f4a66635-9730-45e7-b7ac-5568eae33a77:toolu_01TgXkoH3tckvnn5DBN6vtxK:0 -->
+
+Question:
+```text
+OpenCode has no switch that skips only AGENTS.md: OPENCODE_DISABLE_PROJECT_CONFIG also drops the repo guard plugins. Restoring them needs OPENCODE_CONFIG_DIR, which replaces the global ~/.config/opencode (your provider deny policies and global plugins), so every run would need its own folder linking both back. The skip saves only about 2k tokens on OpenCode. How should skipProjectContext work on cli-opencode?
+```
+
+Options:
+```text
+Report it not supported (Recommended)
+Build a per-run config folder
+Investigate the saving first
+```
+
+Answer:
+```text
+Investigate the saving first
+```
+
+### Q007
+<!-- source: claude:f4a66635-9730-45e7-b7ac-5568eae33a77:toolu_01XymnnVYXPYXczkZpp435J5:0 -->
+
+Question:
+```text
+Investigation result: OpenCode's skip saved only ~2k tokens because OpenCode then loads ~/.claude/CLAUDE.md (the same rules) instead of AGENTS.md. Turning that off as well, plus a per-run OPENCODE_CONFIG_DIR folder that links your global opencode.jsonc and all 23 global and repo plugins, measured 12,119 prompt tokens against 20,035 on the default budget (-40%), with every guard plugin loaded and no warnings. How should cli-opencode's skipProjectContext work?
+```
+
+Options:
+```text
+Build the per-run folder (Recommended)
+Report it not supported
+```
+
+Answer:
+```text
+Build the per-run folder (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

@@ -76,11 +76,12 @@ function notSupportedEntry(kind, control) {
  *
  * @param {string} kind - The executor kind, one of the EXECUTOR_KINDS roster.
  * @param {Object|null} budget - The contextBudget block, or null for no budget.
- * @returns {{kind:string,args:string[],env:Object,configToml:Object,configJson:Object,applied:Array,notSupported:Array}}
+ * @returns {{kind:string,args:string[],env:Object,configToml:Object,configJson:Object,applied:Array,notSupported:Array,keepProjectPlugins?:boolean}}
  *   args holds argv entries, env holds environment entries, configToml holds the
  *   lines a kind writes into its own TOML config file, and configJson holds the
  *   keys a kind merges into its inline JSON config. applied and notSupported
- *   report what each set control mapped to.
+ *   report what each set control mapped to. keepProjectPlugins is set only when the
+ *   caller must point OPENCODE_CONFIG_DIR at buildOpencodePluginConfigDir's folder.
  */
 function applyContextBudget(kind, budget) {
   const result = {
@@ -159,9 +160,19 @@ function applyContextBudget(kind, budget) {
         applied('toolOutputBytes', 'inline-config', `OPENCODE_CONFIG_CONTENT tool_output.max_bytes=${budget.toolOutputBytes}`);
       }
       if (controls.includes('skipProjectContext')) {
-        // One switch gates the project config file and project instruction discovery.
+        // One switch gates the project config file and project instruction discovery, but
+        // with it set OpenCode falls back to ~/.claude/CLAUDE.md, so the Claude Code prompt
+        // switch goes with it. The project switch also drops the repository's plugins,
+        // which carry its guard hooks, so the caller restores them through a per-run
+        // config folder built by buildOpencodePluginConfigDir.
         result.env.OPENCODE_DISABLE_PROJECT_CONFIG = '1';
-        applied('skipProjectContext', 'env', 'OPENCODE_DISABLE_PROJECT_CONFIG=1');
+        result.env.OPENCODE_DISABLE_CLAUDE_CODE_PROMPT = '1';
+        result.keepProjectPlugins = true;
+        applied(
+          'skipProjectContext',
+          'env',
+          'OPENCODE_DISABLE_PROJECT_CONFIG=1 OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1 OPENCODE_CONFIG_DIR=<per-run folder keeping the global config and every global and project plugin>',
+        );
       }
       break;
     case 'cli-pi':
@@ -217,7 +228,12 @@ function formatNotSupportedWarnings(translation) {
 // key or section header is a TOML error.
 function applyConfigToml(configPath, configToml, fs) {
   const fileSystem = fs || require('fs');
-  const lines = fileSystem.readFileSync(configPath, 'utf8').split('\n');
+  // The final newline is set aside before the split, so the empty string it would leave
+  // never counts as the file's last line: keys appended at the end then land inside the
+  // last section, and the newline is restored on write.
+  const text = fileSystem.readFileSync(configPath, 'utf8');
+  const endsWithNewline = text.endsWith('\n');
+  const lines = (endsWithNewline ? text.slice(0, -1) : text).split('\n');
 
   const isSectionHeader = (line) => /^\s*\[\[?[^\]]+\]\]?\s*$/.test(line);
   const keyName = (keyLine) => keyLine.split('=')[0].trim();
@@ -258,7 +274,7 @@ function applyConfigToml(configPath, configToml, fs) {
     }
   }
 
-  fileSystem.writeFileSync(configPath, lines.join('\n'), 'utf8');
+  fileSystem.writeFileSync(configPath, lines.join('\n') + (endsWithNewline ? '\n' : ''), 'utf8');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -294,12 +310,100 @@ function mergeConfigContent(base, configJson) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 6. EXPORTS
+// 6. OPENCODE PLUGIN CONFIG FOLDER
+// ─────────────────────────────────────────────────────────────────────────────
+
+const OPENCODE_PLUGIN_DIRS = ['plugin', 'plugins'];
+const OPENCODE_PLUGIN_FILE = /\.(js|mjs|ts)$/;
+
+// The global OpenCode config folder the run would read without an override.
+function opencodeGlobalConfigDir(env, os) {
+  if (env.OPENCODE_CONFIG_DIR) return env.OPENCODE_CONFIG_DIR;
+  const path = require('path');
+  if (env.XDG_CONFIG_HOME) return path.join(env.XDG_CONFIG_HOME, 'opencode');
+  return path.join(env.HOME || os.homedir(), '.config', 'opencode');
+}
+
+// Every .opencode folder from the project root up to the enclosing git root, outermost
+// first, which are the folders OpenCode reads project plugins from.
+function opencodeProjectDirs(projectRoot, fileSystem) {
+  const path = require('path');
+  const dirs = [];
+  let current = path.resolve(projectRoot);
+  for (;;) {
+    const candidate = path.join(current, '.opencode');
+    if (fileSystem.existsSync(candidate)) dirs.unshift(candidate);
+    if (fileSystem.existsSync(path.join(current, '.git'))) break;
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  return dirs;
+}
+
+/**
+ * Build a per-run OpenCode config folder that keeps the global config and every plugin.
+ *
+ * OPENCODE_CONFIG_DIR replaces the global folder rather than adding to it, and the
+ * project-config switch drops the repository's plugins, so the folder links each global
+ * entry except the plugin folders and gathers the global and project plugin files into one
+ * real plugins folder. The inline plugin config key cannot do this: OpenCode refuses file
+ * entries there and loads nothing from a folder entry. The folder sits in the OS temp
+ * folder, never in a lineage or artifact folder, because those live inside spec packets
+ * where the links could be committed.
+ *
+ * @param {Object} input
+ * @param {string} input.projectRoot - The folder the OpenCode call runs in.
+ * @param {Object} [input.env] - The parent environment.
+ * @param {Object} [input.fs] - A file system module, for tests.
+ * @param {Object} [input.os] - An os module, for tests.
+ * @returns {string} The folder to pass as OPENCODE_CONFIG_DIR.
+ */
+function buildOpencodePluginConfigDir({ projectRoot, env = process.env, fs, os } = {}) {
+  const fileSystem = fs || require('fs');
+  const osModule = os || require('os');
+  const path = require('path');
+  const dir = fileSystem.mkdtempSync(path.join(osModule.tmpdir(), 'skilled-opencode-config-'));
+  const pluginsDir = path.join(dir, 'plugins');
+  fileSystem.mkdirSync(pluginsDir);
+
+  const globalDir = opencodeGlobalConfigDir(env, osModule);
+  const globalEntries = fileSystem.existsSync(globalDir) ? fileSystem.readdirSync(globalDir) : [];
+  for (const entry of globalEntries) {
+    if (OPENCODE_PLUGIN_DIRS.includes(entry)) continue;
+    fileSystem.symlinkSync(path.join(globalDir, entry), path.join(dir, entry));
+  }
+
+  const linked = new Set();
+  const linkPluginsFrom = (base) => {
+    for (const name of OPENCODE_PLUGIN_DIRS) {
+      const from = path.join(base, name);
+      if (!fileSystem.existsSync(from)) continue;
+      for (const file of fileSystem.readdirSync(from).sort()) {
+        if (!OPENCODE_PLUGIN_FILE.test(file)) continue;
+        // Two plugins sharing a file name both load: the later one takes a numbered name.
+        const ext = path.extname(file);
+        const stem = file.slice(0, -ext.length);
+        let target = file;
+        for (let n = 2; linked.has(target); n += 1) target = `${stem}-${n}${ext}`;
+        linked.add(target);
+        fileSystem.symlinkSync(path.join(from, file), path.join(pluginsDir, target));
+      }
+    }
+  };
+  linkPluginsFrom(globalDir);
+  for (const projectDir of opencodeProjectDirs(projectRoot, fileSystem)) linkPluginsFrom(projectDir);
+  return dir;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 7. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
 module.exports = {
   applyContextBudget,
   applyConfigToml,
+  buildOpencodePluginConfigDir,
   formatNotSupportedWarnings,
   mergeConfigContent,
   setControls,

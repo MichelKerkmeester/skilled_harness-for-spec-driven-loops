@@ -1623,7 +1623,12 @@ export function classifyExecutorUnavailable(stdout: string, stderr: string): str
 const DISPATCH_ENV_KEYS: Readonly<Partial<Record<ExecutorKind, readonly string[]>>> = {
   // The context budget reaches the env-surface kinds through this post-filter channel,
   // because the budget must override any inherited value the filter would admit.
-  'cli-opencode': ['OPENCODE_CONFIG_CONTENT', 'OPENCODE_DISABLE_PROJECT_CONFIG'],
+  'cli-opencode': [
+    'OPENCODE_CONFIG_CONTENT',
+    'OPENCODE_DISABLE_PROJECT_CONFIG',
+    'OPENCODE_DISABLE_CLAUDE_CODE_PROMPT',
+    'OPENCODE_CONFIG_DIR',
+  ],
   'cli-claude-code': [
     'CLAUDE_CODE_AUTO_COMPACT_WINDOW',
     'CLAUDE_AUTOCOMPACT_PCT_OVERRIDE',

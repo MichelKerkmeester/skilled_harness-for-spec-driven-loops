@@ -25,7 +25,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { HOST_SESSION_EXECUTOR_ENV, detectFromAncestry } from '../../lib/deep-loop/executor-audit.js';
@@ -2054,13 +2054,25 @@ describe('dispatch-iteration context budget golden argv', () => {
 
   describe.skipIf(detectFromAncestry('cli-opencode'))('cli-opencode', () => {
     it('keeps the argv unchanged and delivers the budget through the child env', () => {
-      const keys = ['OPENCODE_DISABLE_PROJECT_CONFIG', 'OPENCODE_CONFIG_CONTENT'];
+      const keys = [
+        'OPENCODE_DISABLE_PROJECT_CONFIG',
+        'OPENCODE_DISABLE_CLAUDE_CODE_PROMPT',
+        'OPENCODE_CONFIG_DIR',
+        'OPENCODE_CONFIG_CONTENT',
+      ];
       const plain = dispatchBudget('cli-opencode', 'opencode', '2.3.2', keys, null);
       const budgeted = dispatchBudget('cli-opencode', 'opencode', '2.3.2', keys, BUDGET_JSON);
       expect(budgeted.status, budgeted.stderr).toBe(0);
       expect(normalizeArgv(budgeted.argv, budgeted.root)).toEqual(normalizeArgv(plain.argv, plain.root));
       expect(budgeted.env?.OPENCODE_DISABLE_PROJECT_CONFIG).toBe('1');
       expect(plain.env?.OPENCODE_DISABLE_PROJECT_CONFIG).toBeNull();
+      expect(budgeted.env?.OPENCODE_DISABLE_CLAUDE_CODE_PROMPT).toBe('1');
+      expect(plain.env?.OPENCODE_DISABLE_CLAUDE_CODE_PROMPT).toBeNull();
+      // The skip restores the plugins through a per-run config folder the dispatch env admits.
+      const configDir = budgeted.env?.OPENCODE_CONFIG_DIR ?? '';
+      expect(basename(configDir)).toMatch(/^skilled-opencode-config-/);
+      expect(plain.env?.OPENCODE_CONFIG_DIR).toBeNull();
+      rmSync(configDir, { recursive: true, force: true });
       // The output cap merges into the inline config beside the sandbox rules it carries.
       const plainInline = JSON.parse(plain.env?.OPENCODE_CONFIG_CONTENT ?? '{}') as Record<string, unknown>;
       const budgetInline = JSON.parse(budgeted.env?.OPENCODE_CONFIG_CONTENT ?? '{}') as Record<string, unknown>;

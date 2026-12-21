@@ -43,6 +43,7 @@ const {
 const {
   applyContextBudget,
   applyConfigToml,
+  buildOpencodePluginConfigDir,
   formatNotSupportedWarnings,
   mergeConfigContent,
 } = require('./lib/context-budget.cjs');
@@ -4867,6 +4868,13 @@ function buildOpencodeLineageCommand(lineage, prompt, resolvedSandbox, resolvedP
   // sandbox rules or the inherited value, so neither drops the other. With no inline
   // budget key the content stays exactly as it was.
   const budget = contextBudgetTranslation(lineage);
+  if (budget.keepProjectPlugins) {
+    // The project-context skip drops the repository's plugins with its config, so the run
+    // reads a per-run config folder that restores them; the read-only probe below gets the
+    // same folder through the budget env.
+    const buildConfigDir = options.buildOpencodePluginConfigDir || buildOpencodePluginConfigDir;
+    budget.env.OPENCODE_CONFIG_DIR = buildConfigDir({ projectRoot: cwd, env: parentEnv });
+  }
   let configContent = sandboxContent;
   if (Object.keys(budget.configJson).length > 0) {
     try {

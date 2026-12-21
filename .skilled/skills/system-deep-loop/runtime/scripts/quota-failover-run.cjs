@@ -17,6 +17,7 @@ const { detectQuotaExhaustion, parseQuotaResetAt } = require('./lib/cli-guards.c
 const {
   applyConfigToml,
   applyContextBudget,
+  buildOpencodePluginConfigDir,
   formatNotSupportedWarnings,
   mergeConfigContent,
 } = require('./lib/context-budget.cjs');
@@ -126,10 +127,18 @@ function contextBudgetFromEnv(env) {
 
 // The context budget one failover call runs with, translated for its kind once, so a
 // control the kind cannot honor is reported on stderr a single time, never guessed.
+// An OpenCode project-context skip gets its plugin folder here, once per call rather than
+// once per attempt; the call runs in this process's working folder. Every attempt has
+// ended by the time this process exits, so the folder goes with it.
 function failoverBudget(executor, env) {
   const budget = applyContextBudget(executor.kind, contextBudgetFromEnv(env));
   for (const warning of formatNotSupportedWarnings(budget)) {
     process.stderr.write(`${warning}\n`);
+  }
+  if (budget.keepProjectPlugins) {
+    const configDir = buildOpencodePluginConfigDir({ projectRoot: process.cwd(), env });
+    process.once('exit', () => fs.rmSync(configDir, { recursive: true, force: true }));
+    budget.env.OPENCODE_CONFIG_DIR = configDir;
   }
   return budget;
 }
