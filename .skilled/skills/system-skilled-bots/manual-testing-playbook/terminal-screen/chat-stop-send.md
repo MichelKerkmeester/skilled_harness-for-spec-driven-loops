@@ -1,7 +1,7 @@
 ---
 title: "BOT-186 -- Esc stops the chat's own send, draws it as stopped by you and leaves another bot's run alone"
 description: "This scenario proves that Esc on a chat send that is out stops that send's run, that the working line says stopping and offers no second stop, that the turn then reads stopped by you behind the stopped mark rather than a red failure, that the sent line does not come back into the input, that the run record says stopped-by-operator and that a run of another bot keeps going."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-186 -- Esc stops the chat's own send, draws it as stopped by you and leaves another bot's run alone
@@ -90,13 +90,14 @@ wait_for() { i=0; while [ $i -lt $(( $2 * 5 )) ]; do $T capture-pane -p -t pb | 
 # shot <name>: saves the pane as text.
 shot() { $T capture-pane -p -t pb > "$W/$1.txt"; echo "saved: $W/$1.txt"; }
 
-# Turn 1: choose pb-stop and send. The chat opens on the first bot, so Esc leaves the input,
-# Tab gives the bots panel the keys, Down shows pb-stop, Tab gives the page the keys back and
-# Enter starts typing.
+# Turn 1: choose pb-stop and send. The checkout records no last bot and defines two, so the screen
+# opens no tab and the page reads No bot chosen. Tab gives the bots panel the keys, Down shows
+# pb-other, another Down shows pb-stop, the next Tab gives the page the keys and Enter starts
+# typing.
 $T new-session -d -s pb -x 100 -y 30 "$W/pui"
-wait_for "Message pb-other" 20
-$T send-keys -t pb Escape && sleep 0.5 && $T send-keys -t pb Tab && sleep 1
-$T send-keys -t pb Down && sleep 0.5 && $T send-keys -t pb Tab && sleep 1 && $T send-keys -t pb Enter
+wait_for "No bot chosen." 20
+$T send-keys -t pb Tab && sleep 1
+$T send-keys -t pb Down && sleep 0.5 && $T send-keys -t pb Down && sleep 0.5 && $T send-keys -t pb Tab && sleep 1 && $T send-keys -t pb Enter
 wait_for "Message pb-stop" 10
 # A key that follows typed text at once reads as part of a paste, so Enter waits a moment.
 $T send-keys -t pb -l "hello stop" && sleep 0.5 && $T send-keys -t pb Enter

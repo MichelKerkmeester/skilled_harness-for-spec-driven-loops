@@ -1,7 +1,7 @@
 ---
 title: "BOT-193 -- The command menu offers each waiting question as an answer entry and finds a key by its first letters"
 description: "This scenario proves that a waiting item draws in the command menu as `answer` beside `<bot>: <question>`, after the commands and before the keys, that choosing the entry lands on the same question-card prompt `Alt+N` opens with nothing sent, and that typing `nw` lists an answer whose question holds the letters in a run above `Alt+N next waiting`, whose matched letters draw bold, with `Enter` armed only once an arrow picks the row."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-193 -- The command menu offers each waiting question as an answer entry and finds a key by its first letters
@@ -194,7 +194,7 @@ Copy the menu frame of turn 1, the `/answer` frame and the prompt after its `Ent
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/palette.rs` | `Command::Answer`, the `answer` entries with their `<bot>: <question>` detail in oldest-first order, `initials_at` and the third ranking tier, `palette_armed` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/palette_panel.rs` | `matched_letters` returns every matched position and the entry line bolds each one |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `waiting_items` orders the entries oldest first and skips answered and pending items |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs` | Choosing an `answer` entry closes the menu and calls `open_waiting`. The first arrow with no row armed arms the first row |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs` | Choosing an `answer` entry closes the menu and calls `open_card`. The first arrow with no row armed arms the first row |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs` | `open_next_waiting` clears the filters and selection, shows the question card and opens the item's prompt |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `bot`, `? help`, `Alt+N next waiting` and other labels and descriptions the menu lists |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | `the_menu_ranks_an_initials_hit_after_every_run_of_letters` and `an_initials_hit_waits_for_an_arrow_before_enter_runs_it` |

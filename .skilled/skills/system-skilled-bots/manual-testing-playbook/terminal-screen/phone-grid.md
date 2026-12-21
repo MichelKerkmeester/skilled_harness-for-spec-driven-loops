@@ -1,7 +1,7 @@
 ---
 title: "BOT-076 -- The phone sizes stack the panel, pin the card and bare the composer"
 description: "This scenario proves that 46x36 stacks the bots panel above the bot page and leaves the page 16 text rows under its open-bot tab row, that the shown bot's open question is pinned as an inline card whose numbered replies arm on the first Enter, that 92x12 draws the panel beside an eight-row page with the composer as one bare row, and that on a short body a chat read failure is said at the status bar's right end."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # BOT-076 -- The phone sizes stack the panel, pin the card and bare the composer
@@ -14,7 +14,7 @@ This document is the execution contract for `BOT-076`. It names the two phone si
 
 The operator builds the release binary and makes a throwaway world with two bots: a chat bot and an asking bot whose prompt carries the decision marker and two options. The block parks one needs-you item with the asking bot, sends `hello` to the chat bot so the shipped stub executor answers `stub done`, and opens the screen, which chooses the bot the last send went to and finds its transcript already holding both turns.
 
-The operator resizes the window to 46 columns by 36 rows, the portrait shape a phone over SSH gives. At that width the bots panel stacks above the bot page under one rule across the body, and it lists both bots: `Needs you 1` open over the asking bot, `Done 1` folded over the chat bot, and the shown bot on one compact line. The page under it keeps 16 text rows, opens on the open-bot tab row, and keeps the newest turn above a framed composer. `Alt+N` then shows the asking bot's page with the cursor on its pinned question card, headed `? pb-ask asks · Choice`, whose replies are numbered `1. ship now`, `2. wait for review`, `3. Deny` and `4. Type an answer…`; the first `Enter` arms the reply and sends nothing. The operator then resizes to 92 columns by 12 rows, the landscape shape: the panel stands beside the page, the page holds eight text rows, and the composer is one bare row with no frame, with the newest turn still in view.
+The operator resizes the window to 46 columns by 36 rows, the portrait shape a phone over SSH gives. At that width the bots panel stacks above the bot page under one rule across the body, and it lists both bots: `NEEDS YOU  1` open over the asking bot, `DONE  1` open over the chat bot, and each row on two lines, the bot's name and age and then its news under it. The page under it keeps 16 text rows, opens on the open-bot tab row, and keeps the newest turn above a framed composer. `Alt+N` then shows the asking bot's page with the cursor on its pinned question card, headed `? pb-ask asks · Choice`, whose replies are numbered `1. ship now`, `2. wait for review`, `3. Deny` and `4. Type an answer…`; the first `Enter` arms the reply and sends nothing. The operator then resizes to 92 columns by 12 rows, the landscape shape: the panel stands beside the page, the page holds eight text rows, and the composer is one bare row with no frame, with the newest turn still in view.
 
 On the short body the operator drops the chat bot from a second shell and, with the composer at rest, presses `r`: the transcript read fails, and because the composer draws no frame the page has no notice row of its own, so the status bar says the failure at its right end. The operator leaves with `Ctrl+D` twice, reads the constants the turns measured and the JSON inbox the session left.
 
@@ -32,7 +32,7 @@ The pinned card is the third bargain. A question that waits is drawn once, on th
 - Real user request: `Show me my screen the way a phone sees it: the stacked panel and the pinned question card in portrait, the bare composer in landscape, and where a failed read is said.`
 - Prompt: `Show me my screen the way a phone sees it: the stacked panel and the pinned question card in portrait, the bare composer in landscape, and where a failed read is said.`
 - Expected execution process: build the release binary, park one needs-you item and send `hello` in the throwaway world, open the screen, resize to 46x36 and read the stacked panel and the page, press `Alt+N` and read the pinned card and its arming, resize to 92x12 and read the eight-row page and the bare composer, drop the chat bot and press `r` to fail the read, then leave with `Ctrl+D` twice and read the constants and the JSON inbox.
-- Expected signals: at 46x36 the panel's title `Bots 2`, its `Needs you 1` heading and the shown bot on one line above a rule across the body, with the page keeping 16 text rows under the open-bot tab row; the schedule line `↻ no schedule · runs when you ask` with `e edit · p pause` at its right, then `❯ hello` and `● stub done` above the top edge of the composer's frame; the card head `? pb-ask asks · Choice`, the question wrapped, the numbered replies `1. ship now`, `2. wait for review`, `3. Deny`, `4. Type an answer…` and the card's own status line, with `Esc` taking the arming back; at 92x12 a page of eight text rows with the composer as one bare row and `● stub done` in view; `✗ pb-chat is not a bot in this repository.` at the status bar's right end after the failed read; the constants printed with their lines; the item still open in the JSON.
+- Expected signals: at 46x36 the panel's title `Bots 2`, its `NEEDS YOU  1` heading over the asking bot's two lines and its `DONE  1` heading over the shown bot's two lines, above a rule across the body, with the page keeping 16 text rows under the open-bot tab row; the schedule line `Schedule   On demand` with no keys at its right, then `❯ hello` and `● stub done` above the top edge of the composer's frame; the card head `? pb-ask asks · Choice`, the question wrapped, the numbered replies `1. ship now`, `2. wait for review`, `3. Deny`, `4. Type an answer…` and the card's own status line, with `Esc` taking the arming back; at 92x12 a page of eight text rows with the composer as one bare row and `● stub done` in view; `✗ pb-chat is not a bot in this repository.` at the status bar's right end after the failed read; the constants printed with their lines; the item still open in the JSON.
 - Desired user-visible outcome: the operator sees a phone-sized frame keep the panel, the question that waits on them and the newest reply exactly where a phone can reach, and sees a failed read say itself where the short body still has room.
 - Pass/fail: PASS if the stacked panel, the pinned card, the eight-row landscape page and the status-row line draw as named, the newest turn stays above the composer at both sizes, and the constants match the frames. FAIL if a size draws another size's frame, a reply or a question is cut where the turn says it is whole, the card draws without its numbered replies or sends on the first `Enter`, the failed read leaves no line, or the constants disagree with the turns.
 
@@ -100,26 +100,26 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: resize the terminal window to 46 columns by 36 rows, press `Tab`, and wait for the status read to land.
 - Expected: the bots panel takes the top of the body under one rule across its whole width, and the page stands under that rule with 16 text rows of its own. The body holds 32 rows at this size, the panel takes 14 of them plus its own title row, and the page's two rules take the last two.
-- Expected: the panel's title reads `Bots 2` on the panel's own first row, and its groups follow: `Needs you 1` open over the asking bot, a blank row, then `Done 1` folded to a `▸` heading over the chat bot, which is shown. The shown bot stands on one compact line with its age and draws no subtitle under it, because its tab and its page already carry that text.
+- Expected: the panel's title reads `Bots 2` on the panel's own first row, and its groups follow in capitals with two spaces before the count: `NEEDS YOU  1` open over the asking bot, a blank row, then `DONE  1` open over the chat bot, because a quiet group that holds the shown bot always draws open. Each bot takes two lines, its name and age, then its news under it, so the shown bot keeps its second line like every other row.
 - Expected: no bots column stands beside the page, because 46 columns are under the 60 `RULED_SIDEBAR_FROM` names, and the status bar holds the page's keys alone at its left.
 
 ### Turn 2 -- the bot page keeps the newest turn above the framed composer
 
 - Action: press `Tab` and wait for the page to count two messages on the open-bot tab row.
 - Expected: the page's first row is the open-bot tab row and not a caption: ` ✓ pb-chat × ` for the shown bot, drawn in reverse video, and ` ? pb-ask × ` beside it, each tab carrying only its state glyph, its shown name and a `×` close mark.
-- Expected: the schedule line reads `↻ no schedule · runs when you ask` with `e edit · p pause` at its right, then the conversation's own turns `❯ hello` and `● stub done`, each with one muted facts line under it, standing at the bottom of the transcript directly above the top edge of the composer's frame, because the screen seats a short transcript's newest turn on the composer at every size.
-- Expected: the composer draws its two grey rules, and its row reads `❯ Enter to type` at rest. The frame's top rule carries no bot's name; only the hidden-row counts of a long draft stand there, and no folded ask row stands above it because this bot asks nothing.
+- Expected: the schedule line reads `Schedule   On demand` with no keys at its right, because a bot that runs only when asked has no next fire to edit or pause. The conversation's own turns `❯ hello` and `● stub done` follow, each with one muted facts line under it, standing at the bottom of the transcript directly above the top edge of the composer's frame, because the screen seats a short transcript's newest turn on the composer at every size.
+- Expected: the composer draws its two grey rules, and its row reads `❯ Enter to type` at rest. The top rule closes on the shown bot's name in capitals, `PB-CHAT`, at its far end, after the hidden-row counts a long draft adds, and no folded ask row stands above it because this bot asks nothing.
 
 ### Turn 3 -- Alt+N pins the asking bot's card and the first Enter only arms
 
 - Action: press `Alt+N`, then read the card at the foot of the conversation.
 - Expected: the page switches to `pb-ask`, whose tab now draws in reverse video, its panel row stands on one line and its bot page holds the pinned card above the composer with the question filtered out of the timeline above it.
 - Expected: the card's head reads `? pb-ask asks · Choice` with the item's expiry at the right of the row, the question `Ship the release notes now or wait for review?` wraps under it at this width, and the replies follow numbered: `1. ship now`, `2. wait for review`, `3. Deny` and `4. Type an answer…`, the reply under the cursor drawn bold.
-- Expected: the card's own status line reads `Enter arms ship now` and nothing is armed yet.
+- Expected: the card's own status line reads `1-4 picks a reply` and nothing is armed yet, because the card lists four rows.
 - Action: press `Enter`.
 - Expected: the card's status line reads `armed: ship now · Enter sends it · Esc takes it back` and no answer is sent, so the item is still open.
 - Action: press `Esc`.
-- Expected: the arming is taken back, the status line reads `Enter arms ship now` again and the item is still open.
+- Expected: the arming is taken back, the status line reads `1-4 picks a reply` again and the item is still open.
 
 ### Turn 4 -- 92 columns by 12 rows draw eight text rows and the bare composer
 
@@ -151,8 +151,8 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Expected
 
-- At 46x36 the bots panel stacks above the page under one rule across the body, and the page keeps 16 text rows under it; the panel's title reads `Bots 2` and its heading `Needs you 1` stands open over the asking bot.
-- The shown bot stands on one compact line in both panel layouts, and only a page expanded over the stacked panel keeps its name and news on two lines.
+- At 46x36 the bots panel stacks above the page under one rule across the body, and the page keeps 16 text rows under it; the panel's title reads `Bots 2` and its heading `NEEDS YOU  1` stands open over the asking bot's two lines.
+- The shown bot stands on its two lines in both panel layouts, its name and age and then its news under it, and a page expanded over the stacked panel keeps those same two lines in the strip.
 - At 46x36 the page's first row is the open-bot tab row ` ✓ pb-chat × ` with ` ? pb-ask × ` beside it, and the page keeps `❯ hello` and `● stub done` above the top edge of the composer's frame.
 - `Alt+N` shows the asking bot's page with the pinned card headed `? pb-ask asks · Choice`, the question wrapped and the replies `1. ship now`, `2. wait for review`, `3. Deny` and `4. Type an answer…`; the first `Enter` arms `ship now` and sends nothing, and `Esc` takes the arming back.
 - At 92x12 the panel stands beside the page in 27 columns and the page holds eight text rows with the composer as one bare row and no frame, and `● stub done` stays in view.
@@ -207,7 +207,7 @@ Copy the frame at six decisive moments: the stacked panel and the page at 46x36 
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs` | `kind_word` at 31 and `card_line` at 64, the card's head, question and numbered replies |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/overlay.rs` | `replies` at 360, the numbered reply rows, and `card_status` at 726, the card's own status line |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `chat_composer_framed` at 123 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | `chat_hint`, the rest and typing words of the composer's row, and `frame_edge`, the rule that carries only the hidden-row counts |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | `chat_hint`, the rest and typing words of the composer's row, and `frame_edge`, the rule that carries the hidden-row counts and the shown bot's name at its far end |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | `line` at 188, the open-bot tab row |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/status.rs` | `read_failure_text` at 135 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs` | `open_card`, the `Alt+N` step that shows a waiting question's bot on its page and puts the cursor on its card |

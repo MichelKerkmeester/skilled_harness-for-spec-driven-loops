@@ -1,7 +1,7 @@
 ---
 title: "BOT-184 -- Channel setup prints its step sheet without inline code marks"
 description: "This scenario proves that `bots channel setup telegram` at a terminal prints the Telegram sheet's manual steps with the BotFather address bare, `https://t.me/BotFather`, and no backtick on any printed sheet line, while the shipped sheet keeps the address in backticks for the markdown checks, and that the run changes nothing when the first prompt gets no answer."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-184 -- Channel setup prints its step sheet without inline code marks
@@ -66,7 +66,7 @@ git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playboo
 # 2. Turn 1: the shipped sheet keeps the address in backticks.
 grep -c '`https://t.me/BotFather`' "$SHEET"
 # 3. Turn 2: setup at a pseudo-terminal, with no token typed.
-( cd "$W/checkout" && SKILLED_BOTS_STATE_ROOT="$W/state" script -q "$W/setup.txt" "$NODE" "$BOTS_CLI" channel setup telegram --repo "$W/checkout" < /dev/null > /dev/null 2>&1 ); echo "exit=$?"
+( cd "$W/checkout" && SKILLED_BOTS_STATE_ROOT="$W/state" script -q "$W/setup.txt" "$NODE" "$BOTS_CLI" setup channel telegram --repo "$W/checkout" < /dev/null > /dev/null 2>&1 ); echo "exit=$?"
 tr -d '\r' < "$W/setup.txt" | sed -n '1,5p'
 # 4. Turn 3: the printed lines hold the bare address and no backtick.
 tr -d '\r' < "$W/setup.txt" | grep -c '1\. Open BotFather at https://t.me/BotFather and send /newbot\.$'

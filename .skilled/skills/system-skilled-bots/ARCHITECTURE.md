@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.120.0
+version: 1.0.121.0
 ---
 
 # Architecture: system-skilled-bots
@@ -165,7 +165,7 @@ Three facts hold for every verb:
 Allowed dependency direction:
 
 - `.skilled/bin/bots.cjs ──▶ runtime/lib/` through a `tsx` import (`.skilled/bin/bots.cjs:786`).
-- `scripts/bot-check.cjs ──▶ runtime/lib/` for sixteen modules, so the checker and the runtime read a definition the same way (`scripts/bot-check.cjs:125`).
+- `scripts/bot-check.cjs ──▶ runtime/lib/` for seventeen modules, so the checker and the runtime read a definition the same way (`scripts/bot-check.cjs:125`).
 - `runtime/lib/ ──▶ system-deep-loop/runtime/` for atomic file writes, the loop lock, the executor config, the audited executor command and the append gateway (`runtime/lib/runner.ts:48`, `runtime/lib/dispatch.ts:23`, `runtime/lib/result-ledger.ts:35`).
 - `runtime/lib/repo-config.ts ──▶ sk-code` for the shared repository identity resolver (`runtime/lib/repo-config.ts:86`).
 - `runtime/lib/isolation.ts ──▶ sk-git` for the worktree numbering script (`runtime/lib/isolation.ts:47`).
@@ -587,15 +587,16 @@ launchd starts `bots run <id> --schedule-index <n>` with a pinned environment. T
 
 ### The launchd jobs
 
-`installer.ts` is the one module that writes a job file into `~/Library/LaunchAgents` or calls `launchctl` (`runtime/lib/installer.ts:5`, `runtime/lib/installer.ts:490`). Every install reruns a preflight and refuses before it writes anything: the definition checker, the posture check, the stop switches and a run folder test (`runtime/lib/installer.ts:632`). The drain, gateway, listener, intake, daemon and tunnel jobs have no definition, so they skip the checker and the posture check (`runtime/lib/installer.ts:636`, `runtime/lib/installer.ts:765`, `runtime/lib/installer.ts:771`). A first install is held disabled until `bots enable` lifts the hold (`runtime/lib/installer.ts:13`, `runtime/lib/installer.ts:1537`).
+`installer.ts` is the one module that writes a job file into `~/Library/LaunchAgents` or calls `launchctl` (`runtime/lib/installer.ts:5`, `runtime/lib/installer.ts:490`). Every install reruns a preflight and refuses before it writes anything: the definition checker, the posture check, the stop switches and a run folder test (`runtime/lib/installer.ts:632`). The drain, gateway, bridge, listener, intake, daemon and tunnel jobs have no definition, so they skip the checker and the posture check (`runtime/lib/installer.ts:636`, `runtime/lib/installer.ts:765`, `runtime/lib/installer.ts:771`). A first install is held disabled until `bots enable` lifts the hold (`runtime/lib/installer.ts:13`, `runtime/lib/installer.ts:1537`).
 
-`parseLabel` accepts seven label shapes today, one per job kind, and the table below names each one (`runtime/lib/label.ts:214`).
+`parseLabel` accepts seven label shapes, one per job kind. A bridge job's label is built and read beside it in `installer.ts`, whose `parseHubLabel` tries the bridge first (`runtime/lib/label.ts:214`, `runtime/lib/installer.ts:128`, `runtime/lib/installer.ts:141`). The table below names each kind of job the installer writes.
 
 | Job | Label | Process it starts | When it starts | Evidence |
 |---|---|---|---|---|
 | Schedule job, one per schedule of a bot | `com.skilled.bots.<identity slug>.<bot id>.<index>` | `bots run <id> --schedule-index <n> --repo <path> --skilled-tree <path>` | On an interval or on calendar entries translated from the bot's cron string. Never at load | `runtime/lib/label.ts:132`, `runtime/lib/plist-render.ts:184`, `runtime/lib/plist-render.ts:371` |
 | Drain job, one per repository | `com.skilled.bots.<identity slug>.drain` | `bots drain --scheduled` | When a file lands in `requests/inbox/`, at most once every 60 seconds | `runtime/lib/label.ts:142`, `runtime/lib/plist-render.ts:200`, `runtime/lib/plist-render.ts:408`, `runtime/lib/installer.ts:205` |
 | Gateway job, one per repository identity | `com.skilled.bots.<identity slug>.gateway` | `bots gateway serve --repo <path> --skilled-tree <path>` | Whenever the job loads, at login among others, and again after any exit, at most once every 60 seconds. A first install is held disabled, and while the gateway is down a run routed through it is refused rather than sent direct | `runtime/lib/label.ts:156`, `runtime/lib/plist-render.ts:309`, `runtime/lib/plist-render.ts:595`, `runtime/lib/installer.ts:1524` |
+| Bridge job, one per repository identity | `com.skilled.bots.<identity slug>.bridge` | `bots bridge run --repo <path> --skilled-tree <path>` | Whenever the job loads, at login among others, and again after any exit, at most once every 60 seconds. It reads its machine token from the vault, never from its job file | `runtime/lib/installer.ts:118`, `runtime/lib/installer.ts:128`, `runtime/lib/bridge.ts:826`, `runtime/lib/installer.ts:1537` |
 | Listener job, one per channel whose listener is installed | `com.skilled.bots.<identity slug>.listen-<channel>` | `bots channel listen <channel>` | Whenever the job loads, at login among others, and again after any exit, at most once every 60 seconds. A first install is held disabled | `runtime/lib/label.ts:153`, `runtime/lib/plist-render.ts:449`, `runtime/lib/plist-render.ts:469`, `runtime/lib/installer.ts:208` |
 | Daemon job, one for the Signal daemon | `com.skilled.bots.<identity slug>.daemon-signal` | `<pinned signal-cli> daemon --http 127.0.0.1:8080`, with no account argument | Whenever the job loads, at login among others, and again after any exit, at most once every 60 seconds. A first install is held disabled, and `bots channel setup signal` installs and enables it in the same step `[built: channel-setup]` | `runtime/lib/label.ts:167`, `runtime/lib/plist-render.ts:257`, `runtime/lib/installer.ts:1333`, `runtime/lib/channel-setup.ts:435` |
 | Tunnel job, one for the WhatsApp tunnel | `com.skilled.bots.<identity slug>.tunnel-whatsapp` | `<pinned cloudflared> tunnel run skilled-bots`, the named tunnel and the default, or `<pinned cloudflared> tunnel --url http://127.0.0.1:8787` for a quick tunnel | Whenever the job loads, at login among others, and again after any exit, at most once every 60 seconds. A first install is held disabled, and `bots channel setup whatsapp` installs and enables it in the same step `[built: channel-setup]` | `runtime/lib/label.ts:181`, `runtime/lib/plist-render.ts:267`, `runtime/lib/channel-setup.ts:62`, `runtime/lib/installer.ts:1333` |
@@ -865,7 +866,7 @@ Nothing calls into the runtime library except the CLI and the definition checker
 | The grants bar | Every form of `bots grants`, the list included | Nothing | `.skilled/bin/bots.cjs:2275`, `.skilled/bin/bots.cjs:3902` |
 | The post-commit hook | The enqueue for a commit made inside a bot run, so a bot that commits cannot queue itself | A commit by a dispatched session that is not a bot run | `.skilled/scripts/git-hooks/post-commit:136` |
 
-Every write refusal prints `bots: child-write-refused`, with the verb named in most cases, and exits 2 before the runtime loads. `bots runs show` is the one read refusal: it prints `bots: child-read-refused` and exits 2. The pure reads stay open on purpose: `bots inbox`, `bots activity`, `bots routines`, `bots runs` except `runs show`, `bots workflow check` and `bots ui`.
+Every write refusal prints `bots: child-write-refused`, with the verb named in most cases, and exits 2 before the runtime loads. `bots runs show` is the one read refusal: it prints `bots: child-read-refused` and exits 2. The pure reads stay open on purpose: `bots list`, `bots show`, `bots inbox`, `bots activity`, `bots routines`, `bots runs` except `runs show`, `bots workflow check` and `bots ui`.
 
 **What the bar is not.** It is a bar against the ordinary case and not an authentication. A child runs as the same OS user as the operator, so a child that clears the markers is not stopped by it (`.skilled/bin/bots.cjs:371`). The check lives in the CLI. No module in `runtime/lib/` refuses on the markers, so code that imports the library directly is outside the bar. The per-verb and channel checks run after the arguments are parsed, so a malformed command from a child ends in a usage error before it reaches either of them (`.skilled/bin/bots.cjs:3907`). The four bars are the exception, because they read the words ahead of the parser. Nothing runs either way.
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-120 -- The screen draws three bands, the bots panel, the open-bot tabs and a status bar of keys"
 description: "This scenario proves that the screen draws the header line with the brand, the waiting count and the updated age, a full-width rule under it, the bots panel beside the open bot's page with its open-bot tab row and pinned question card, and a status bar that names only keys, with the counts on the bots panel headings, at 132x30 and 80x24 and under mono and ASCII."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-120 -- The screen draws three bands, the bots panel, the open-bot tabs and a status bar of keys
@@ -28,7 +28,7 @@ The screen draws three bands: the header line, the body and the status bar. The 
 - Real user request: `Show me the screen's frame: where the tabs, the panel and the keys stand, and where the counts went.`
 - Prompt: `Show me the screen's frame: where the tabs, the panel and the keys stand, and where the counts went.`
 - Expected execution process: build the binary, make the world, park one question, open the screen at 132x30, read the three bands and the open-bot tab row, resize to 80x24, read them again, press `Alt+N` and read the question card's prompt, close it with `Esc`, leave with `Ctrl+D` twice, then open the screen under `NO_COLOR=1` and under `--ascii` and read the first rows and the tab row.
-- Expected signals: the park prints `exit=5`. Row 0 reads ` BOTS` at the left with the `1 need you` count and the `Alt+N Next question` cue after it and `Updated <age> ago` at its right end. Row 1 is one unbroken full-width grey rule. On row 2 the bots panel opens with `Needs you 1` at the left and the page's title row carries the single open-bot tab `? pb-ask ×` with the shown tab in reverse video. The page shows the schedule line `↻ no schedule · runs when you ask`, the pinned question card `? pb-ask asks · Decision` with `Ship the pane notes?` and `approve once · deny`, and the composer row. The last row holds keys only and no `needs you` or waiting count. At 80x24 the panel still stands beside the page and the open-bot tab row still draws `? pb-ask ×`. After `Alt+N` the card's prompt rows are `1. Approve once`, `2. Deny` and `3. Type an answer…`, and the status bar names `Enter arm` and `Esc close`. The first `Ctrl+D` draws `Second Ctrl+D quits` at the bar's right end. Under `--ascii` the rules draw `-`, the divider draws `|` and the tab close mark draws `x`, with no byte at or above 0x80.
+- Expected signals: the park prints `exit=5`. Row 0 reads ` BOTS` at the left with the `1 need you` count and the `Alt+N Next question` cue after it and `Updated <age> ago` at its right end. Row 1 is one unbroken full-width grey rule. On row 2 the bots panel opens with `Needs you 1` at the left and the page's title row carries the single open-bot tab `? pb-ask ×` with the shown tab in reverse video. The page shows the schedule line `Schedule   On demand` with no edit or pause key after it, the pinned question card `? pb-ask asks · Decision` with `Ship the pane notes?` and `approve once · deny`, and the composer row. The last row holds keys only and no `needs you` or waiting count. At 80x24 the panel still stands beside the page and the open-bot tab row still draws `? pb-ask ×`. After `Alt+N` the card's prompt rows are `1  Approve once`, `2  Deny` and `3  Type an answer`, and the status bar names `Enter arm`, `↑↓ move`, `1-9 pick`, `t type` and `Tab bots` after its `REVIEW` chip. The first `Ctrl+D` draws `Second Ctrl+D quits` at the bar's right end. Under `--ascii` the rules draw `-`, the divider draws `|` and the tab close mark draws `x`, with no byte at or above 0x80.
 - Desired user-visible outcome: the operator finds the open-bot tab row on the page's title row, the bots panel by its headings, the updated age at the header line's right end and the keys on the last row.
 - Pass/fail: PASS if every expected signal holds. FAIL if a count or needs-you notice draws on the status bar or the open-bot tab row, or a band draws in another band's row.
 
@@ -107,7 +107,7 @@ rm -rf "$W" && unset -f bot
 
 - Action: press `Esc` to leave typing and read the body and the last row.
 - Expected: the bots panel carries its title `BOTS  1` on the panel's own first row above its headings and lists the shown bot under its `Needs you 1` heading as a name row, `? pb-ask` with its age at the right edge, with its news line under it carrying the open question `Ship the pane notes?`.
-- Expected: the page shows the schedule line `↻ no schedule · runs when you ask` with `e edit · p pause` at its right end, then the pinned question card `? pb-ask asks · Decision`, the question `Ship the pane notes?` and `approve once · deny`, and the composer reads `❯ Enter to type`.
+- Expected: the page shows the schedule line `Schedule   On demand`, with no edit or pause key after it because the bot runs only when asked, then the pinned question card `? pb-ask asks · Decision`, the question `Ship the pane notes?` and `approve once · deny`, and the composer reads `❯ Enter to type`.
 - Expected: the last row holds keys only and no `needs you` and no waiting count.
 
 ### Turn 3 -- 80x24 keeps the panel beside the page and the tab row
@@ -119,7 +119,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 4 -- Alt+N opens the card's prompt and the exit hint stands on one row
 
 - Action: press `Alt+N`, read the card and the last row, press `Esc`, then press `Ctrl+D`.
-- Expected: the card keeps its head `? pb-ask asks · Decision` and question `Ship the pane notes?` and draws the prompt rows `1. Approve once`, `2. Deny` and `3. Type an answer…`, with the status bar naming `Enter arm`, `1-9 pick`, `t type`, `n deny`, `y approve once`, `Esc close` and `Ctrl+D exit`.
+- Expected: the card keeps its head `? pb-ask asks · Decision` and question `Ship the pane notes?` and draws the prompt rows `1  Approve once`, `2  Deny` and `3  Type an answer`, with the status bar naming `Enter arm`, `↑↓ move`, `1-9 pick`, `t type` and `Tab bots` after its `REVIEW` chip.
 - Expected: after `Esc` and the first `Ctrl+D`, `Second Ctrl+D quits` stands at the right end of the last row; the second `Ctrl+D` leaves.
 
 ### Turn 5 -- mono and ASCII keep the edges
@@ -135,7 +135,7 @@ rm -rf "$W" && unset -f bot
 - Row 1 is the full-width grey rule; row 2 holds the panel heading `Needs you 1` and the open-bot tab row `? pb-ask ×` in reverse video.
 - The bots panel carries the waiting count on its heading, the shown bot draws its name row and its news line, and the last row holds only keys, a toast or the exit hint.
 - At 80x24 the panel still stands beside the page with its tab row.
-- After `Alt+N` the card's prompt draws its numbered replies and the bar names `Enter arm` and `Esc close`.
+- After `Alt+N` the card's prompt draws its numbered replies and the bar names `Enter arm` first and `Tab bots` last, with no `n deny`, `y approve once` or `Ctrl+D exit` among them.
 - Mono keeps the rules, the weights and the reverse-video shown tab; ASCII draws `-`, `|` and `x` with no corner.
 
 ### Evidence

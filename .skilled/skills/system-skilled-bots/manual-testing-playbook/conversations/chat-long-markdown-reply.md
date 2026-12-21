@@ -1,7 +1,7 @@
 ---
 title: "BOT-079 -- A long markdown reply draws its blocks, scrolls and rewraps"
 description: "This scenario proves that one chat send answered with a long markdown document draws its heading, nested bullets, ordered items, task ticks and fenced code as structure rather than as markers, that the 120-column window ends on the reply's newest row, that a reply taller than the window draws its newest rows at rest and counts the lines it leaves above on its first row, that `Up` moves it one line and `PgUp` ten, the first `Up` opening the scrolled window one line above the rows the window at rest drew and giving its last row to the jump marker, over a window cut by line, its `↑ 29 lines above · PgUp` marker counting the lines above the window and cutting the question it names into the row, the count falling ten lines a page and the marker giving way to a blank row once the window reaches the transcript's top, with `↓ Jump to bottom · End` naming the other end and `End` returning it, that `Ctrl+F` opens the transcript search over that reply, counts the one row holding `runbook` and jumps the window to it from the lines the earlier marker names, the searched row and the `↓ Jump to bottom · End` marker standing over the reply's last rows, that `Esc` puts the window back at rest, and that a narrower terminal rewraps the reply with the bullet hangs kept."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-079 -- A long markdown reply draws its blocks, scrolls and rewraps
@@ -333,7 +333,7 @@ Copy the frame with the tab strip on its first row and the working line above th
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/markdown.rs` | The parse of every block kind, and the wrap that keeps an item's hang under it |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a send in flight draws with its spinner and elapsed time |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs` | The earlier, newer and below markers, their counts and the `Jump to bottom`, `End`, `PgUp` and `Ctrl+O read all` words |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/chat.rs` | The order the pane's title, the transcript window, the notice row and the composer draw in |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | The order the pane's title, the transcript window, the notice row and the composer draw in |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | The text column, the transcript lines and the scrolled window the pane draws |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The transcript search's keys, its jump from the searched row to the window, and the lift that keeps a window off the lines a turn taller than it leaves under it |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/conversations/markdown-every-block.json` | The conversation whose second bot message is the reply the stand-in prints |

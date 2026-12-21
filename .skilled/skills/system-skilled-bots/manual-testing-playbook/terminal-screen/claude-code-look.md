@@ -1,7 +1,7 @@
 ---
 title: "BOT-185 -- The chat draws as an open transcript with a ruled input, a status line and no fill on the open-bot tab row"
 description: "This scenario proves that the bot page draws in Claude Code's dark look with no box, your line on a grey band with no mark before it and a reply with no mark before it, the composer between two plain rules with its placeholder `Message <bot>`, the open-bot tab row and the key row with no fill, a ten-line draft held to six rows with a count of the rest, Nerd Font icons only under --nerd-font and the ASCII stand-ins under --ascii."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-185 -- The chat draws as an open transcript with a ruled input, a status line and no fill on the open-bot tab row
@@ -28,7 +28,7 @@ The chat drew as a box inside a box, so it read like a form rather than a conver
 - Real user request: `Show me the chat screen and prove it looks like Claude Code: no boxes, a ruled input and a status line.`
 - Prompt: `Show me the chat screen and prove it looks like Claude Code: no boxes, a ruled input and a status line.`
 - Expected execution process: build the binary, make the world, open the screen at 132x30 in a private tmux server, send one line, read the frame with and without escapes, shrink to 80x24 and read again, type a ten-line draft and read the frame, then start again under `--nerd-font` and under `--ascii` and read the first frame of each.
-- Expected signals: at 132x30 the row holding `hello look` opens on a blank mark and carries the band's background escape, the row holding the reply opens on no mark at all, a row reads `── PB-LOOK ─` as the input's top rule, the header line on row 1 carries `main`, the key row holds `Enter send` since the input stays in typing after a send, no row holds a message count, and no row holds `┌`, `└`, `╭` or `╰`. Row 1 read with escapes carries no background escape, and neither does the last row. At 80x24 row 1 still carries `main` and the key row holds no `Enter`. A ten-line draft leaves the input's top edge reading `↑ 4 more lines`. Under `--nerd-font` the header line carries U+E0A0 before `main` and the input's top edge carries `PB-LOOK` as its last field with no icon before it. Under `--ascii` the input's top rule reads `-- PB-LOOK -` and both transcript rows still open on a blank.
+- Expected signals: at 132x30 the row holding `hello look` opens on a blank mark and carries the band's background escape, the row holding the reply opens on no mark at all, a row reads `── PB-LOOK ─` as the input's top rule, the header line on row 1 carries `main`, the key row holds `Enter Send to pb-look` since the input stays in typing after a send, no row holds a message count, and no row holds `┌`, `└`, `╭` or `╰`. Row 1 read with escapes carries no background escape, and neither does the last row. At 80x24 row 1 still carries `main` and the key row holds no `Enter`. A ten-line draft leaves the input's top edge reading `↑ 4 more lines`. Under `--nerd-font` the header line carries U+E0A0 before `main` and the input's top edge carries `PB-LOOK` as its last field with no icon before it. Under `--ascii` the input's top rule reads `-- PB-LOOK -` and both transcript rows still open on a blank.
 - Desired user-visible outcome: the operator sees an open conversation with one ruled input and a status line, and a open-bot tab row with no fill, the tab they are on drawn in periwinkle.
 - Pass/fail: PASS if every expected signal holds in both variants. FAIL if any box corner, chip or fill other than the band behind your line draws, the header line names no branch, the keys stay at 80 columns, the draft grows past six rows, or an icon draws without `--nerd-font`.
 
@@ -95,7 +95,7 @@ $T send-keys -t pb -l "hello look" && sleep 0.5 && $T send-keys -t pb Enter
 wait_for "look answer" 180
 sleep 1 && shot wide
 grep -n -F 'hello look' "$W/wide.txt"; grep -n -F 'look answer' "$W/wide.txt"; grep -n -F '── PB-LOOK ─' "$W/wide.txt"
-sed -n 1p "$W/wide.txt"; grep -n -F 'Enter send' "$W/wide.txt"; echo "box corners: $(grep -c -E '┌|└|╭|╰' "$W/wide.txt")"
+sed -n 1p "$W/wide.txt"; grep -n -F 'Enter Send to pb-look' "$W/wide.txt"; echo "box corners: $(grep -c -E '┌|└|╭|╰' "$W/wide.txt")"
 echo "row 1 fills: $(sed -n 1p "$W/wide.ans" | grep -o $'\e\\[[0-9;]*48;[0-9;]*m' | wc -l | tr -d ' ')"
 sed -n 1p "$W/wide.ans" | grep -o $'\e\\[[0-9;]*48;[0-9;]*m[^\e]*' | cat -v
 echo "last row fills: $(sed -n 30p "$W/wide.ans" | grep -c $'\e\\[[0-9;]*48;')"
@@ -143,7 +143,7 @@ tmux -L pb185 kill-server 2>/dev/null; rm -rf "$W" && unset -f wait_for shot
 ### Turn 2 -- the input rules, the status line and the strip
 
 - Action: read the rest of `wide.txt` and the escape lines the block prints.
-- Expected: a row holds `── PB-LOOK ─`, row 1 carries `main` in the header line, the key row holds `Enter send` since the input stays in typing after a send, no row holds a message count, `row 1 fills: 0`, `last row fills: 0` and `your line fills: 1`, the band behind your own line.
+- Expected: a row holds `── PB-LOOK ─`, row 1 carries `main` in the header line, the key row holds `Enter Send to pb-look` since the input stays in typing after a send, no row holds a message count, `row 1 fills: 0`, `last row fills: 0` and `your line fills: 1`, the band behind your own line.
 
 ### Turn 3 -- 80 columns drop the keys
 
@@ -187,7 +187,7 @@ Keep `wide.txt`, `narrow.txt`, `draft.txt`, `nerd.txt` and `ascii.txt` and every
 
 1. `missing: Message pb-look`: the screen did not open on the bot. Read `$T capture-pane -p -t pb` for a refusal, and check `"$W/pbots" status` lists `pb-look` as enabled.
 2. The header line names no `main`: the checkout was made without `-b main`, or `git` is not on the stub variant's `PATH`. `git -C "$W/checkout" rev-parse --abbrev-ref HEAD` names what the screen reads.
-3. `row 1 fills` above 0: a chip came back on the dark strip. Compare with `tests/panes/dl_04.rs` and `tests/panes/dl_05.rs`, which assert the same rule at several sizes.
+3. `row 1 fills` above 0: a chip came back on the dark strip. Compare with `tests/panes/dl_04.rs` and `tests/panes/dl_15.rs`, which assert the same rule at several sizes.
 4. `your line fills: 0` with the frame drawn at 256 colours: the band behind your line is gone. Compare with `vr_09_the_dark_operator_turn_stands_on_the_band` in `tests/chat.rs`.
 5. The external reply is longer than one line: the model ignored the body. The look checks still hold, so judge them on the rows the reply took.
 

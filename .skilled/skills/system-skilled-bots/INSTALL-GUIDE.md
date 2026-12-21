@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.44.0
+version: 1.1.45.0
 ---
 
 # Skilled Bots Install Guide
@@ -367,7 +367,7 @@ A release must therefore be published by dispatching `Bots UI Release` from `mai
 `bots channel setup <channel>` takes one channel from nothing to a linked chat. It stores the secrets, writes the channel's config entry, starts its jobs and links this terminal's operator. Every host change waits for a typed yes.
 
 ```bash
-bots channel setup telegram --check
+bots setup channel telegram --check
 ```
 
 ```text
@@ -733,6 +733,10 @@ The success line is the first one, which means the run finished without asking y
 | `worktreeSharedPaths` | Checkout-relative paths a bot worktree links from the main checkout, replacing the launcher's default list | absent, so `SPECKIT_WORKTREE_SHARED_PATHS` applies when set, else the launcher's own list |
 | `skilledTree` | The primary Skilled checkout a verb uses when no `--skilled-tree` flag is passed. A relative value resolves against the checkout | absent, so the tree the CLI lives in |
 | `seatbelt` | Wraps a gate-only kind's write run in a macOS seatbelt profile that allows writes only under the run's roots. `off`, or absent, leaves every run exactly as it was; `required` admits that write posture on macOS and refuses it `seatbelt-unavailable` on any other host | absent, which reads as `off` |
+| `github` | The GitHub App a push mints its token from, as `{"appId": <id>, "installationId": <n>}` with optional `keySecret` and `apiBase`. `appId` and `installationId` are required and the App must be installed on the repository. A missing key is refused `github-app-key-missing` and an installation the App cannot reach is refused `github-installation-not-found` | absent, so a run that pushes ends its pull request step `github-unconfigured` |
+| `delegate` | Turns on delegation to a vendor cloud sandbox, as `{"enabled": true}`. A bot whose kind is `claude-cloud` or `codex-cloud` is refused `delegate-disabled` until it is on | `false` |
+| `egress` | Routes every executor child through the loopback CONNECT proxy and lists the hosts it may reach, as `{"enforce": true, "allow": [...]}`. Section 3.13 covers the policy and the proxy | absent, so no child carries the proxy variables |
+| `sandbox` | The provider a run's sandbox starts in, as `{"provider": <name>}` with `off`, `fake`, `e2b` or `daytona`, plus optional `apiBase`, `keySecret` and `template`. `provider` is required when the block is there. Any name but `off` starts one fresh sandbox for the run and destroys it on every path, and `fake` is the local test provider. A sandboxed run is refused `egress-unavailable` while `egress.enforce` is on, because a sandbox cannot reach the host proxy | absent, which reads as `off` |
 
 A key the file does not name keeps its default. A key the reader does not know is refused `unknown-key` with the key's name, and a value of the wrong shape is refused `<key>-invalid` with what was expected, such as `stateRoot-invalid: expected an absolute path`. A key inside `needsYou`, `retention` or `channels` is named with its block: an unknown one is refused `unknown-key` with `retention.<key>`, and a bad value is refused `retention.seenMarkerDays-invalid: expected a positive integer`.
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-066 -- The d key docks the conversation's fields and d or Esc closes them"
 description: "This scenario proves that on the bot page with no draft `d` docks the conversation's fields at the bottom of the page under the composer, that `d` or Esc closes them and restores the frame, that while a message is typed `d` is a letter in the draft, that on a short body the fields dock above the chat input, and that with no bot chosen `d` opens nothing."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-066 -- The d key docks the conversation's fields and d or Esc closes them
@@ -88,7 +88,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: with the terminal at 90 columns by 30 rows, run the block and read the frame once the first reads have landed.
 - Expected: the park printed `exit=5`, and the screen opens on `pb-ask`'s page, because the park was the last chat this checkout recorded: the open-bot tab row draws the single `? pb-ask ×` tab with the shown tab in reverse video.
-- Expected: the bots panel down the left reads `Needs you 1`, and the shown bot's row is one compact line `? pb-ask` with its age at the right edge and no subtitle line under it.
+- Expected: the bots panel down the left reads `Needs you 1`, and the shown bot's row draws its first line as `? pb-ask` with its age at the right edge and names the question the item asks on its second line, clipped to the panel's width.
 - Expected: the page draws its schedule line, then the pinned question card `? pb-ask asks · Choice` with `Ship the release notes now or wait for review?` and its numbered options above the composer, and the composer's row reads `❯   Message pb-ask` while the composer holds the keys.
 
 ### Turn 2 -- Esc leaves typing and `d` docks the conversation's fields

@@ -1,7 +1,7 @@
 ---
 title: "BOT-059 -- Start-up opens on the bot page with the composer focused"
-description: "This scenario proves that the screen opens on the bot page with the single open-bot `? pb-chat ×` tab in reverse video, `pb-chat · 1 bot ready`, `No run yet` with no key line under it, and `Message pb-chat` in the composer, that typing `1 2 3 ?` keeps every character in the draft with no tab change and no help panel, that Ctrl+U clears the draft and `?` then opens the key list with the `Ctrl+U clear` row, that Esc closes help and Esc again leaves typing to `Enter to type`, that a bare `1` outside typing resolves to no action, and that Ctrl+D twice exits."
-version: 1.0.7.0
+description: "This scenario proves that the screen opens on the bot page with the single open-bot `pb-chat ×` tab in reverse video, `pb-chat · 1 bot ready`, `No run yet` with no key line under it, and `Message pb-chat` in the composer, that typing `1 2 3 ?` keeps every character in the draft with no tab change and no help panel, that Ctrl+U clears the draft and `?` then opens the key list with the `Ctrl+U clear` row, that Esc closes help and Esc again leaves typing to `Enter to type`, that a bare `1` outside typing resolves to no action, and that Ctrl+D twice exits."
+version: 1.0.8.0
 ---
 
 # BOT-059 -- Start-up opens on the bot page with the composer focused
@@ -26,7 +26,7 @@ The first key an operator presses is often the first character of a message, and
 - Real user request: `Open the bots screen and show me it starts on the bot page with the composer taking what I type, that a message can start with a digit, and that two Ctrl+D presses leave.`
 - Prompt: `Open the bots screen and show me it starts on the bot page with the composer taking what I type, that a message can start with a digit, and that two Ctrl+D presses leave.`
 - Expected execution process: build the release binary, build the throwaway world, open the screen at 60x30 or larger, then read the launch frame, type `1 2 3 ?`, press Ctrl+U, press `?`, press Esc twice, press `1`, and press Ctrl+D twice.
-- Expected signals: the open-bot `? pb-chat ×` tab in reverse video, `pb-chat · 1 bot ready`, `No run yet` with no key line under it, and `Message pb-chat` on the launch frame; the draft `1 2 3 ?` in the composer with the bot page still active and no help panel; the `Ctrl+U clear` row in the key list after Ctrl+U and `?`; `Enter to type` in the composer after the second Esc; an unchanged frame after `1`; the screen closing after the second Ctrl+D; an empty transcript.
+- Expected signals: the open-bot `pb-chat ×` tab in reverse video, `pb-chat · 1 bot ready`, `No run yet` with no key line under it, and `Message pb-chat` on the launch frame; the draft `1 2 3 ?` in the composer with the bot page still active and no help panel; the `Ctrl+U clear` row in the key list after Ctrl+U and `?`; `Enter to type` in the composer after the second Esc; an unchanged frame after `1`; the screen closing after the second Ctrl+D; an empty transcript.
 - Desired user-visible outcome: the operator sees the screen open on the bot page with the composer taking the first character, every typed character kept, help only on an empty draft, and the screen leaving on the second Ctrl+D.
 - Pass/fail: PASS if every named string appears in the turn named for it, typing keeps `1 2 3 ?` in the draft, `?` opens help only on the empty draft, the second Esc draws `Enter to type`, a bare `1` changes nothing, two Ctrl+D presses close the screen and the transcript stays empty. FAIL if the screen opens on another bot or with no tab, a typed character is swallowed, a tab changes or help opens while the draft holds text, `?` fails to open help on the empty draft, the composer text differs, a bare `1` acts, one Ctrl+D leaves, or the transcript holds a message.
 
@@ -77,7 +77,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Turn 1 -- the first frame opens on the bot page
 
-- Expected: once the first status and chat reads have landed, the open-bot tab row draws the single `? pb-chat ×` tab with its state glyph, shown name and `×` close mark, the shown tab in reverse video, and the body below is the page carrying the welcome block and the composer.
+- Expected: once the first status and chat reads have landed, the open-bot tab row draws the single `pb-chat ×` tab, its shown name and `×` close mark with no state glyph because the bot has not run yet, the shown tab in reverse video, and the body below is the page carrying the welcome block and the composer.
 - Expected: the welcome block's heading reads `pb-chat · 1 bot ready`, and the line under it reads `No run yet`.
 - Expected: the block stops at those two lines and draws no key line, because a chosen bot's block says what its last run did and the footer already lists the keys.
 - Expected: the composer reads `❯   Message pb-chat`, the prompt glyph and the hint after the caret cell.
@@ -107,7 +107,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Expected
 
-- The launch frame carries the open-bot `? pb-chat ×` tab in reverse video, `pb-chat · 1 bot ready`, `No run yet` with no key line under it, and `❯   Message pb-chat`.
+- The launch frame carries the open-bot `pb-chat ×` tab in reverse video, `pb-chat · 1 bot ready`, `No run yet` with no key line under it, and `❯   Message pb-chat`.
 - Turn 2 keeps `1 2 3 ?` in the draft with no tab change and no help panel.
 - Turn 3 clears the draft and opens the key list with its `Ctrl+U clear` row.
 - Turn 4 returns the composer to `❯ Enter to type`, and a bare `1` changes nothing.
@@ -158,7 +158,7 @@ Each turn's screen text as it appeared: the launch frame in full, the composer r
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/` | The typing rows, the empty-draft help row, the exit row and the overlay's digit row |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` | The heading, the last-run line and the key lines |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The `Message <bot>` and `Enter to type` composer lines |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | The open-bot tab row: one tab per open bot with its state glyph, shown name and close mark, the shown tab in reverse video |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | The open-bot tab row: one tab per open bot with its shown name and close mark, the shown tab in reverse video and carrying a state glyph only for a bot that needs you, has failed or is done |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/help_panel.rs` | Draws the key list the `?` opens |
 
 The open-bot tab row and `Ctrl+D` build on the tabbed screen of [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:205]. Digits picking only inside an overlay is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:206]. The start-up state is [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:549], the typing choice at start-up is [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:322], and the exit hint is [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs:42].

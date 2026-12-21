@@ -1,7 +1,7 @@
 ---
 title: "BOT-124 -- A failed row names its reason, and a fresh done run draws heavier"
 description: "This scenario proves that a failed row draws the reason its run recorded on one quiet line under its name, and that a done run the operator has not looked at draws its glyph and bot name bold until the bot is shown."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-124 -- A failed row names its reason, and a fresh done run draws heavier
@@ -97,7 +97,7 @@ rm -rf "$W" && unset -f bot
 
 - Action: with the bots panel holding the keys, compare the line under `× pb-fail` with the `failed: crash (class environment)` line the first run printed, and read that line again with `capture-pane -e -p`.
 - Expected: the Failed group holds `× pb-fail` with its age, and the one line under it reads `crash`, the reason its own run line printed.
-- Expected: that second line draws in the same dim ink as the age at the row's right end, with no bold sequence before `crash`.
+- Expected: that second line draws in the tile's dim grey, a shade lighter than the fainter grey of the age at the row's right end, with no bold sequence before `crash`.
 - Expected: the row takes exactly those two lines, so the line after the reason is blank or the next group's heading, never a third indented line.
 - Expected: on the external variant, the line under `× pb-fail` reads the one reason its own `failed:` line printed, taken from the board's reason, the run's exit reason or its exit class, `timeout` when the model does not answer inside the bot's 4-second budget. A model that completed instead of failing leaves no Failed group, and the turn is recorded SKIP with that note.
 

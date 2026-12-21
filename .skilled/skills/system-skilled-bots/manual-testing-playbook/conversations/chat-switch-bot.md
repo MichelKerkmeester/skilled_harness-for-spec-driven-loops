@@ -1,7 +1,7 @@
 ---
 title: "BOT-083 -- Switching bots in the chat gives each bot its own conversation"
-description: "This scenario proves that the bots panel moves the page from `pb-chat` to `pb-two`, which draws its own empty conversation and `❯   Message pb-two`, that showing `pb-chat` again brings its `hi one` turns back, that `b` on the page opens no bot list and changes nothing, that a typed draft crosses the switch, and that a line beginning `@pb-two` sent to `pb-chat` appends its two turns to `pb-chat`'s conversation under `pb-two`."
-version: 1.0.20.0
+description: "This scenario proves that the bots panel moves the page from `pb-chat` to `pb-two`, which draws its own empty conversation and `❯   Message pb-two`, that showing `pb-chat` again brings its `hi one` turns back, that `b` on the page opens no bot list and changes nothing, that a typed draft stays on its own bot's page and comes back with it, and that a line beginning `@pb-two` sent to `pb-chat` appends its two turns to `pb-chat`'s conversation under `pb-two`."
+version: 1.0.21.0
 ---
 
 # BOT-083 -- Switching bots in the chat gives each bot its own conversation
@@ -12,23 +12,23 @@ This document is the execution contract for `BOT-083`. It names the keys, the ro
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and makes a throwaway world holding two enabled chat bots, `pb-chat` and `pb-two`, neither of them ever run. The screen opens on the bot page with `pb-chat` chosen and the composer holding the keys, so the operator types `hi one` and presses `Enter` with no other key first. The operator then leaves typing, gives the bots panel the keys, walks to `pb-two` and hands the keys back to its page, and the pane draws that bot's own conversation, which is empty, with its own tab on the pane's first row and its own empty block. A send there lands in `pb-two`'s file. Walking the panel back to `pb-chat` brings the first bot's two turns back, read from the file rather than held in memory. A `b` pressed on the page leaves the bot exactly as it was, because no key opens a bot list of its own. A draft typed under one bot is still there after the switch, and a line beginning `@pb-two` typed in `pb-chat`'s chat is appended to `pb-chat`'s conversation under `pb-two`. The operator leaves with `Ctrl+D` twice and reads both conversations as JSON.
+The operator builds the release binary and makes a throwaway world holding two enabled chat bots, `pb-chat` and `pb-two`, neither of them ever run. The screen opens on the bot page with no bot chosen, which draws `No bot chosen.` with `Press Tab and pick one in the bots list.` under it, so the operator gives the bots panel the keys, picks `pb-chat` there, hands its page the keys and takes the composer before typing `hi one` and pressing `Enter`. The operator then leaves typing, gives the bots panel the keys again, walks to `pb-two` and hands the keys back to its page, and the pane draws that bot's own conversation, which is empty, with its own tab on the pane's first row and its own empty block. A send there lands in `pb-two`'s file. Walking the panel back to `pb-chat` brings the first bot's two turns back, read from the file rather than held in memory. A `b` pressed on the page leaves the bot exactly as it was, because no key opens a bot list of its own. A draft typed under one bot stays on that bot's page and comes back with it while the bot shown next draws its own empty draft, and a line beginning `@pb-two` typed in `pb-chat`'s chat is appended to `pb-chat`'s conversation under `pb-two`. The operator leaves with `Ctrl+D` twice and reads both conversations as JSON.
 
 ### Why This Matters
 
-One composer serves every bot, so the tab on the pane's first row, the transcript and the send must all move together when the panel shows another bot. A pane that keeps the old transcript under the new tab reads as a conversation that was silent when it was not, and a pane that sends to the bot it used to show delivers a message to the wrong bot with nothing on screen to say so. The removed `b` key matters for the same reason in reverse: a key that quietly retargets the composer or opens a list over the conversation costs work that was never confirmed. The draft is kept across a switch by the source, and that is worth proving rather than assuming, because it means the next `Enter` sends the old bot's half-written line to the new bot. An at-bot prefix is the other place a single composer carries a line somewhere unexpected: the line is stored in the conversation the operator is looking at while the bot that answers it is named inside the text, so the reply's head and the file, not the tab, are what say where it went.
+One composer serves every bot, so the tab on the pane's first row, the transcript and the send must all move together when the panel shows another bot. A pane that keeps the old transcript under the new tab reads as a conversation that was silent when it was not, and a pane that sends to the bot it used to show delivers a message to the wrong bot with nothing on screen to say so. The removed `b` key matters for the same reason in reverse: a key that quietly retargets the composer or opens a list over the conversation costs work that was never confirmed. The draft belongs to the page it was typed on and comes back when that page does, which is worth proving rather than assuming, because a draft carried across the switch would send one bot's half-written line to another bot. An at-bot prefix is the other place a single composer carries a line somewhere unexpected: the line is stored in the conversation the operator is looking at while the bot that answers it is named inside the text, so the reply's head and the file, not the tab, are what say where it went.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the bots panel moves the chat between two bots with each bot's own transcript and empty state, that `b` on the page changes nothing, that a typed draft crosses the switch, and that a line beginning `@pb-two` sent to `pb-chat` appends both of its turns to `pb-chat`'s conversation under `pb-two`.
+- Objective: Prove the bots panel moves the chat between two bots with each bot's own transcript and empty state, that `b` on the page changes nothing, that a typed draft stays with its own bot's page, and that a line beginning `@pb-two` sent to `pb-chat` appends both of its turns to `pb-chat`'s conversation under `pb-two`.
 - Real user request: `Show me each bot's own conversation when I switch between them, and tell me where a line that names another bot goes.`
 - Prompt: `Show me each bot's own conversation when I switch between them, and tell me where a line that names another bot goes.`
-- Expected execution process: build the release binary, make the world with two enabled chat bots, open the screen on the bot page with `pb-chat` chosen and the composer holding the keys, send `hi one`, leave typing and give the bots panel the keys with `Tab`, walk to `pb-two` and hand the keys back with `Tab`, send `hi two`, walk the panel back to `pb-chat`, press `b` on the page and see nothing change, type a draft and carry it through a switch, then send `@pb-two hi there` to `pb-chat`, leave with `Ctrl+D` twice and read both conversations as JSON.
-- Expected signals: at the open the pane's first row is the tab strip, which reads ` pb-chat × `, with the composer row `❯   Message pb-chat`. After the walk to `pb-two` that strip names `pb-two` in its shown tab with the block heading `pb-two · 2 bots ready`, the line `No run yet` and the send line `send to pb-two`, and the composer row reads `❯   Message pb-two` once it takes the keys back. Every turn draws as a head naming the time and the speaker, `You` for the operator and the bot's own name for its reply, with the message text on the row under it, so `hi two` and `stub done` stand under `You` and `pb-two`, and `hi one` comes back under `You` and `pb-chat` after the switch back. The same strip survives a `b` pressed on the page. The draft row `❯ draft kept` draws on `pb-two`, and the addressed line draws under `pb-chat`'s strip with its reply head naming `pb-two`. Both transcript objects name `"botId"` `pb-chat` for the first two messages and `pb-two` for the addressed pair.
+- Expected execution process: build the release binary, make the world with two enabled chat bots, open the screen on the bot page with no bot chosen, pick `pb-chat` in the bots panel, take the composer's keys and send `hi one`, leave typing and give the bots panel the keys with `Tab`, walk to `pb-two` and hand the keys back with `Tab`, send `hi two`, walk the panel back to `pb-chat`, press `b` on the page and see nothing change, type a draft, walk the panel away and back and see it come back with its own bot's page, then send `@pb-two hi there` to `pb-chat`, leave with `Ctrl+D` twice and read both conversations as JSON.
+- Expected signals: at the open the page draws `No bot chosen.` with `Press Tab and pick one in the bots list.` under it and the pane's first row carries no tab, and the panel's pick of `pb-chat` leaves the tab strip reading ` pb-chat × ` with the composer row `❯   Message pb-chat` once it takes the keys. After the walk to `pb-two` that strip names `pb-two` in its shown tab with the block heading `pb-two · 2 bots ready`, the line `No run yet` and the send line `send to pb-two`, and the composer row reads `❯   Message pb-two` once it takes the keys back. Every turn draws as a head naming the time and the speaker, `You` for the operator and the bot's own name for its reply, with the message text on the row under it, so `hi two` and `stub done` stand under `You` and `pb-two`, and `hi one` comes back under `You` and `pb-chat` after the switch back. The same strip survives a `b` pressed on the page. The draft row `❯ draft kept` stays on `pb-chat`'s page, `pb-two` draws its own empty draft, and the addressed line draws under `pb-chat`'s strip with its reply head naming `pb-two`. Both transcript objects name `"botId"` `pb-chat` for the first two messages and `pb-two` for the addressed pair.
 - Desired user-visible outcome: the operator watches the pane change bots in one key path and reads, from the tab strip, each turn's head and the two files, which conversation each line went into and which bot answered it.
-- Pass/fail: PASS if each bot draws its own tab on the pane's first row, its own transcript and its own empty state, `b` on the page changes nothing, the draft is still held after a switch, the addressed reply's head names `pb-two` and the file does too while the conversation stays `pb-chat`'s, and both reads exit 0 with the message counts above. FAIL if a transcript survives a switch, a tab names another bot than the transcript under it, `b` opens a list or changes the bot, the draft is gone, or the addressed line reaches `pb-chat` instead of `pb-two`.
+- Pass/fail: PASS if each bot draws its own tab on the pane's first row, its own transcript and its own empty state, `b` on the page changes nothing, the draft stays on its own bot's page and comes back with it, the addressed reply's head names `pb-two` and the file does too while the conversation stays `pb-chat`'s, and both reads exit 0 with the message counts above. FAIL if a transcript survives a switch, a tab names another bot than the transcript under it, `b` opens a list or changes the bot, the draft crosses the switch, or the addressed line reaches `pb-chat` instead of `pb-two`.
 
 ---
 
@@ -84,13 +84,20 @@ pbots chat pb-two --transcript --json; echo "exit=$?"
 rm -rf "$W" && unset -f penv pbots pui
 ```
 
-### Turn 1 -- the screen opens on the chat with pb-chat chosen and the composer holding the keys
+### Turn 1 -- the screen opens on no bot and the panel gives pb-chat its page and the keys
 
-- Action: in the shell where step 1 defined `pui`, run `pui`, and look at the bot page once the first reads have landed.
-- Expected: the screen opens on the bot page with `pb-chat` chosen. The start-up path takes a bot whatever the count, last chatted first, and with no last bot recorded the choice falls to the first bot in sorted order (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:319`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:343`).
-- Expected: the pane's first row is the tab strip, which names the open bots and nothing more. It draws ` pb-chat × ` for the one open tab, the bot's name between a state mark and a close mark, with no state mark while that bot has nothing waiting and nothing finished to report, and the page carries no message count and no conversation title at all (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs:199`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs:1054`).
+- Action: in the shell where step 1 defined `pui`, run `pui`, look at the bot page once the first reads have landed, then press `Tab`, press `Down` until the page shows `pb-chat`, press `Tab`, and press `Enter`.
+- Expected: the screen opens on the bot page with no bot chosen, because the world defines two bots and records no last chat. The start-up path takes the bot last chatted with, else the only bot, and with the checkout naming several bots and recording no chat it takes none, so no tab opens and the composer keeps no keys (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:343`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:355`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs:2973`).
+- Expected: the page draws `No bot chosen.` with `Press Tab and pick one in the bots list.` under it, and the pane's first row carries no tab.
+
+```text
+No bot chosen.
+Press Tab and pick one in the bots list.
+```
+
+- Expected: `Tab` gives the bots panel the keys and `Down` shows `pb-chat` without opening a tab, because while the panel holds the keys the page is only its preview. The next `Tab` gives its page the keys and opens the only tab, so the pane's first row is the tab strip, which names the open bots and nothing more. It draws ` pb-chat × ` for the one open tab, the bot's name between a state mark and a close mark, with no state mark while that bot has nothing waiting and nothing finished to report, and the page carries no message count and no conversation title at all (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs:199`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs:1054`).
 - Expected: the empty block stands on the page with the heading `pb-chat · 2 bots ready` over the line `No run yet`, and it draws no key line under them, because the footer already lists the keys (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs:245`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs:167`).
-- Expected: the composer takes the keys at start-up, so its row reads `❯   Message pb-chat`, the words a composer draws only while it holds the keys, and its two grey rules draw with the top rule naming `pb-chat` (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs:47`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:323`).
+- Expected: `Enter` gives the composer the keys, so its row reads `❯   Message pb-chat`, the words a composer draws only while it holds the keys, and its two grey rules draw with the top rule naming `pb-chat` (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs:47`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs:111`).
 
 ```text
  pb-chat ×
@@ -98,7 +105,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ❯   Message pb-chat
 ```
 
-The empty block is centred in the pane, so the fence above draws the pane's tab strip, the block's own rows and the composer row, not four adjacent rows of one run of text.
+The empty block is centred in the pane, so the two fences above draw the rows each one names, not adjacent rows of one run of text.
 
 ### Turn 2 -- hi one goes to pb-chat and its reply lands
 
@@ -182,25 +189,31 @@ The tab strip stands on the pane's first row and the `Today` line opens the day,
 - Expected: `b` is no key on the page, so nothing opens, no read starts and the page still shows `pb-chat` with `hi one` (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs`). The bots panel and the command menu are the only ways to pick a bot.
 - Expected: the status bar names no `b` key.
 
-### Turn 8 -- a typed draft crosses the switch and comes back on the other bot
+### Turn 8 -- a typed draft stays on its own bot's page and comes back with it
 
 - Action: press `Enter` to take the keys, type `draft kept`, press `Esc` to leave typing, press `Tab`, press `Down` until the page shows `pb-two`, press `Tab`, then press `Enter` once more to take the keys.
-- Expected: leaving typing keeps the draft, which is the arm's stated reason for existing (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs:187`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:782`).
-- Expected: the switch keeps it too. `choose_chat_bot` and `clear_transcript` name the bot, the conversation, the transcript, the error and the scroll, and neither names the draft field, so a switch leaves it held (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:411`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:401`).
-- Expected: the source's answer to whether a draft survives a switch is therefore yes, it is kept, and it is drawn only while the composer holds the keys. At rest the composer draws `Enter to type` and the draft shows again the moment `Enter` takes the keys back.
-- Expected: the row reads `❯ draft kept` while the tab strip names `pb-two` in its shown tab, so the draft typed under one bot is now the draft under the other one.
+- Expected: leaving typing keeps the draft, which is the arm's stated reason for existing (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs:174`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:762`).
+- Expected: the switch does not carry it. `choose_chat_bot` calls `swap_page`, which keeps the page the shown bot holds, draft and all, then puts back the page `pb-two` left behind or opens a fresh page for a bot shown for the first time, and a fresh page clears the draft (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:373`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/tabs.rs:40`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/tabs.rs:154`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/tabs.rs:196`).
+- Expected: so `pb-two` draws its own draft, which is empty. The draft is drawn only while the composer holds the keys, and at rest the composer draws `Enter to type` instead.
+- Expected: the row reads `❯   Message pb-two` with nothing after it, while `draft kept` is still held on `pb-chat`'s page.
+
+```text
+❯   Message pb-two
+```
+
+- Expected: walking the panel back to `pb-chat` puts its own page back, and the draft comes back with it. Press `Esc`, then `Tab`, then `Up` until the page shows `pb-chat`, then `Tab`, then `Enter`, and the row reads `❯ draft kept` under `pb-chat`'s tab.
 
 ```text
 ❯ draft kept
 ```
 
-The two turns of turn 5 stand between the tab strip and this row, and the draft row is the composer's own.
+The two turns of turn 2 stand between the tab strip and this row, and the draft row is the composer's own.
 
-- Expected: name the consequence in the evidence: `Enter` here would send `draft kept` to `pb-two`, and a walk of the bots panel back to `pb-chat` would carry the same draft there without sending it. Clear it with `Ctrl+U` (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs:314`), then press `Esc`, before the next turn.
+- Expected: name the consequence in the evidence: the draft belongs to the page it was typed on, so `Enter` on `pb-two` would send only what `pb-two`'s draft holds. Clear `pb-chat`'s draft with `Ctrl+U` (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs:265`), then press `Esc`, before the next turn.
 
 ### Turn 9 -- the @pb-two line sent to pb-chat lands in pb-chat's conversation under pb-two
 
-- Action: with the draft cleared and `pb-two` chosen, press `Tab`, press `Up` until the page shows `pb-chat`, press `Tab`, press `Enter` to take the keys, type `@pb-two hi there`, then press `Enter`.
+- Action: with the draft cleared and `pb-chat` shown, press `Enter` to take the keys, type `@pb-two hi there`, then press `Enter`.
 - Expected: in the screen `@` at a word start types itself into the draft and opens the at-sign list, which offers `@pb-two` as the name is typed, and the space after the name closes the list and types itself, so every key lands in the draft. The operator's own turn draws as it was typed, never as markdown, so the draft and the turn both read `@pb-two hi there` (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs:269`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:1221`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:40`).
 - Expected: the routing happens at the send, in the CLI and not in the pane. The pane runs `bots chat pb-chat --message "@pb-two hi there"`, whose conversation is `pb-chat`, and the address parser splits the leading token, refuses a name with no `BOT.md` as `bot-unknown` and a bare `@pb-two` as `address-without-message`, and returns `pb-two` as the bot the message routes to while the address stays in the stored text (`.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts:582`).
 - Expected: so the human line is appended to `pb-chat`'s conversation file with `"botId": "pb-two"`, `pb-two`'s run answers it, and the reply is appended to that same file with `"botId": "pb-two"`. The bot recorded as the last one chatted with is `pb-chat`, the conversation's own bot and not the addressed one (`.skilled/bin/bots.cjs:2204`).
@@ -229,29 +242,29 @@ The two turns of turn 5 stand between the tab strip and this row, and the draft 
 
 ### Expected
 
-- The composer row `❯   Message pb-chat` with the tab strip reading ` pb-chat × ` at the open, then the turns `hi one` under `<time>  You` and `stub done` under `<time>  pb-chat`.
+- The open frame `No bot chosen.` with `Press Tab and pick one in the bots list.` under it and no tab, then the panel's pick of `pb-chat` with the tab strip reading ` pb-chat × ` and the composer row `❯   Message pb-chat`, then the turns `hi one` under `<time>  You` and `stub done` under `<time>  pb-chat`.
 - The bots panel listing `pb-chat` and `pb-two`, and each walk of its highlight showing that bot's page.
 - The tab strip naming `pb-two` in its shown tab with the block heading `pb-two · 2 bots ready`, the line `No run yet` and the send line `send to pb-two`, and the composer row `❯   Message pb-two` once it takes the keys back.
 - The turns `hi two` and `stub done` under the heads `You` and `pb-two`, then `hi one` and `stub done` under `You` and `pb-chat` again after the switch back.
 - The page unchanged after `b`, with no list drawn and no `b` key on the status bar.
-- The draft row `❯ draft kept` drawn on `pb-two` under its tab, which is the source's kept-draft answer shown on screen.
+- The draft row `❯ draft kept` back on `pb-chat` under its tab while `pb-two` drew its own empty draft, which is the source's per-page draft answer shown on screen.
 - The turns `@pb-two hi there` and `stub done` at the foot of `pb-chat`'s own, the reply's head naming `pb-two`.
 - `Second Ctrl+D quits` on the first press, the shell prompt after the second, and both reads at `exit=0` with counts `4` and `2` and the `"botId"` values named above.
 
 ### Evidence
 
-Copy the open frame with its tab strip and composer row, the panel frame with both bots, the `pb-two` empty frame before and after its read, the `hi one` turns on both sides of the switch with their heads, the frame after `b`, the draft frame after the switch, and the addressed turns with the reply's head naming `pb-two`. Note that no notice row stands after the first send, and note whether the working line named `pb-chat` or `pb-two` during the addressed send. Copy both transcript objects whole with their exits, and note that the account name appears in the `"by"` of the human entries and nowhere on the pane.
+Copy the open frame on `No bot chosen.`, the panel frame with both bots, the picked frame with its tab strip and composer row, the `pb-two` empty frame before and after its read, the `hi one` turns on both sides of the switch with their heads, the frame after `b`, the empty draft on `pb-two` after the switch and the `draft kept` row back on `pb-chat`, and the addressed turns with the reply's head naming `pb-two`. Note that no notice row stands after the first send, and note whether the working line named `pb-chat` or `pb-two` during the addressed send. Copy both transcript objects whole with their exits, and note that the account name appears in the `"by"` of the human entries and nowhere on the pane.
 
 ### Pass / Fail
 
-- **Pass**: each bot draws its own tab on the pane's first row, its own transcript and its own empty state, the reply's head naming the bot that answered, `b` on the page changes nothing, the draft is still held after a switch, the addressed reply's head carries `pb-two` and `pb-chat`'s file does too while the conversation stays `pb-chat`'s, and both reads exit 0 with four and two messages.
-- **Fail**: a transcript survives a switch, a tab names another bot than the transcript under it, `b` opens a list or changes the bot, the draft is gone after the switch, or the addressed line reaches `pb-chat` instead of `pb-two`.
+- **Pass**: each bot draws its own tab on the pane's first row, its own transcript and its own empty state, the reply's head naming the bot that answered, `b` on the page changes nothing, the draft stays on its own bot's page and comes back with it, the addressed reply's head carries `pb-two` and `pb-chat`'s file does too while the conversation stays `pb-chat`'s, and both reads exit 0 with four and two messages.
+- **Fail**: a transcript survives a switch, a tab names another bot than the transcript under it, `b` opens a list or changes the bot, the draft crosses the switch, or the addressed line reaches `pb-chat` instead of `pb-two`.
 - **Skip**: only when there is no interactive terminal, when `cargo` is missing, or when the release binary fails to build, naming the missing piece as the blocker and the environment as the cause.
 
 ### Failure Triage
 
 1. `error: manifest path ... does not exist`: the crate is missing. Read the crate table in the 020 terminal UX build spec before running any turn.
-2. The screen opens with no bot and `Press Tab and pick one in the bots list.`: the first status read listed no bot. Read the two `exit=` lines of the enable step, then `$W/checkout/bots/pb-two/BOT.md`.
+2. The screen opens on `No bots installed.` instead of `No bot chosen.`: the first status read listed no bot. Read the two `exit=` lines of the enable step, then `$W/checkout/bots/pb-two/BOT.md`.
 3. `b` types a `b` into the draft: the composer is still in the typing context, where a printable key is text. Press `Esc` first, then `b`, and read the typing rows in the key table.
 4. `b` opens a list or changes the bot: a key row still binds `b` on the page. Read the page rows in `src/keys/chat.rs`.
 5. The panel walk shows a third bot first: the panel lists every bot of the checkout in its groups, so keep pressing until the page shows the bot the turn names.
@@ -259,8 +272,8 @@ Copy the open frame with its tab strip and composer row, the panel frame with bo
 7. The `pb-two` transcript holds the addressed line: it went to the chosen bot instead of the one named in the text. Read the `"botId"` of the human entry in the `pb-chat` transcript and the address parser, then the argv of the send.
 8. The addressed reply's head names `pb-chat`: the address never reached the CLI, so the pane sent plain text. Read the `Effect` the send produced and the message text in the file, where the stored text must still begin `@pb-two`.
 9. `bots: bot-unknown: pb-two` on the notice row: the checkout holds no `BOT.md` under `$W/checkout/bots/pb-two`, or the enable step failed. Read the two `exit=` lines and the folder before the code.
-10. The draft is empty after the switch: something cleared it between `Esc` and the pick. Read the `Close` arm and `choose_chat_bot`, which hold no draft write, before calling it a screen fault.
-11. The tab strip carries a state mark in front of the bot's name: that bot needs you, has failed or has finished a run, and `mark` in `src/components/tab_strip.rs` draws the glyph of that group. A bot with no run yet carries no mark, which is why the open frame reads as the name and its close mark alone.
+10. The draft follows the operator to another bot: something carried it across the switch. Read `swap_page` and `capture_page`, where the draft belongs to the page it was typed on, before calling it a screen fault.
+11. The tab strip carries a state mark in front of the bot's name: that bot needs you, has failed or has finished a run, and `mark` in `src/components/tab_strip.rs` draws the glyph of that group. A bot with no run yet carries no mark, which is why the picked frame reads as the name and its close mark alone.
 
 ---
 

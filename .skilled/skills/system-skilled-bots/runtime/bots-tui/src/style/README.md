@@ -18,7 +18,7 @@ version: 1.0.1.0
 
 The sheet has seven parts: 25 inks, 64 roles, 31 glyphs, the working mark's ten spinner frames and their four ASCII stand-ins, one border, two column widths and the surface pairs. An ink is a colour of three tiers. A role is an ink, an optional background and the weights it adds, with a second weight set for the 16-colour tier. A glyph is the character and the ASCII stand-in for it, and one glyph, `branch`, is a Nerd Font icon alone. A surface pair is a fill and the inks chosen against it. The parts are closed lists, so a role, a glyph or a width the sheet does not name does not compile.
 
-There is one sheet. `SHEET` is the sheet as written, chosen for a dark page, and matches Claude Code 2.1.346's dark theme element for element: its inactive grey (246, `#999999`) for every quiet ink, hint and footer label, its periwinkle (147, `#b1b9f9`) for the accent and for what waits on you, Claude orange (173, `#d77757`) for a run at work and its verb alone, its error pink (204) for a failure and its warning amber (214) for a stale reading. It draws a ruled frame with no boxes: grey `#888888` rules, bold white pane titles and no chip behind the shown open-bot tab, which draws in reverse video. Its two fills are the band behind the picked row, `#2a2726`, and the `#373737` band behind the operator's own chat line. [`../../design/DESIGN.md`](../../design/DESIGN.md) writes the sheet down as a style reference, and the `design_md` test fails when an ink here and its row there disagree. `DARK` is `SHEET` unchanged. The system and dark themes draw `SHEET`, and Mono draws it with every colour dropped.
+There is one sheet. `SHEET` is the sheet as written, chosen for a dark page, and its palette follows Claude Code's dark theme: secondary grey (145, `#acacac`) for a quiet ink and a hint, faint grey (245, `#8f8f8f`) for times, meta and the footer words, link blue (33, `#4493f8`) for the accent and for what points somewhere, Claude orange (173, `#d77757`) for what waits on you, glyph and words alike, yellow (220, `#facc15`) for a run at work and its verb, red (203, `#ff6568`) for a failure and amber (178, `#eab308`) for a stale reading. It draws a ruled frame with no boxes: grey `#888888` rules, bold white pane titles and no chip behind the shown open-bot tab, which draws in reverse video. Its two fills are the band behind the picked row, `#2a2726`, and the `#373737` band behind the operator's own chat line. [`../../design/DESIGN.md`](../../design/DESIGN.md) writes the sheet down as a style reference, and the `design_md` test fails when an ink here and its row there disagree. `DARK` is `SHEET` unchanged. The system and dark themes draw `SHEET`, and Mono draws it with every colour dropped.
 
 The sheet is a `const`, so no file is read at run time. There is no parse of a value and no start-up error, and a bad value fails the build at the line that holds it. `Theme::look()` returns the one look a frame draws with. The tier it draws at is read once at start: `COLORTERM` naming `truecolor` or `24bit` gives the 24-bit values, a `TERM` holding `256color` gives the indexed ones and every other terminal gets the 16 words.
 
@@ -30,7 +30,7 @@ Every change starts in `sheet.rs`, which holds one line per entry. Change the va
 
 ### 2.1 A colour
 
-1. Find the ink under `colors` in `src/style/sheet.rs`. The line `dim: tiers(DEFAULT, idx(246), hex("#999999")),` becomes `dim: tiers(DEFAULT, idx(246), hex("#a8a8a8")),`.
+1. Find the ink under `colors` in `src/style/sheet.rs`. The line `dim: tiers(DEFAULT, idx(145), hex("#acacac")),` becomes `dim: tiers(DEFAULT, idx(145), hex("#a8a8a8")),`.
 2. Every role drawn in `Dim` follows, because a role names an ink and never a value. `pane_rule`, `divider`, `row_meta`, `tile`, `composer_rule`, `hint`, `footer`, `md_bullet` and `code_comment` read `Dim` today.
 
 See the result in every component:
@@ -66,7 +66,7 @@ cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/
 - `sheet_glyphs_are_one_cell` names a glyph that draws wider or narrower than one cell.
 - `sheet_stand_ins_are_ascii` names a stand-in that holds a byte at or above 0x80, or the wrong number of characters.
 
-The same filter runs two tests of the Mono rule, `sheet_mono_holds_no_colour` and `sheet_mono_keeps_the_16_colour_weights`, which hold that Mono drops every colour and background and keeps every weight. It also runs `colors_match_the_sheet_inks`, which proves `Theme::colors()` reads the inks at the 16-colour tier and resets all thirteen under Mono.
+The same filter runs two tests of the Mono rule, `sheet_mono_holds_no_colour` and `sheet_mono_keeps_the_16_colour_weights`, which hold that Mono drops every colour and background and keeps every weight. It also runs `colors_match_the_sheet_inks`, which proves `Theme::colors()` reads the inks at the 16-colour tier and resets all twelve under Mono.
 
 A key that nothing draws fails in the gallery. `every_key_reaches_a_cell` changes one key of a copy of the sheet at a time and fails with the name of every key that moves no cell of any state.
 

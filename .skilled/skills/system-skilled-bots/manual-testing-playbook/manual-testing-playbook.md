@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
 description: "Operator index for system-skilled-bots: hub routing across its four bot modes, and runtime scenarios that author, run, queue, isolate, deliver, schedule, report, converse, remember, link a channel, set up a checkout and drive the terminal screen on throwaway bots."
-version: 1.3.56.0
+version: 1.3.57.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
@@ -1994,7 +1994,7 @@ Expected signals: the body at 16,384 bytes runs, the body at 16,385 bytes exits 
 
 ## 23. CHANNELS (`BOT-058`, `BOT-184`)
 
-Two scenarios: the durable send queue, the `unknown` state and the channel list, with the listener line the list prints, and the step sheet `bots channel setup` prints without inline code marks.
+Two scenarios: the durable send queue, the `unknown` state and the channel list, with the listener line the list prints, and the step sheet `bots setup channel` prints without inline code marks.
 
 ### BOT-058 | A queued send is written before the I/O and an unknown send is never retried
 

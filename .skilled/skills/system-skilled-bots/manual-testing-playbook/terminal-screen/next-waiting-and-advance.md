@@ -1,7 +1,7 @@
 ---
 title: "BOT-100 -- One key opens the next question that waits, and an answer moves on to the one after"
 description: "This scenario proves that `Alt+N` opens the oldest open question on the question card from the bot page, that a second `Alt+N` in the open prompt moves to the next question and wraps, and that an approve closes the prompt and leaves its receipt, so the next question takes one more `Alt+N`."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-100 -- One key opens the next question that waits, and an answer moves on to the one after
@@ -100,10 +100,10 @@ sleep 1
 rm -rf "$W" && unset -f bot
 ```
 
-### Turn 1 -- the screen opens on Chat with two questions waiting
+### Turn 1 -- the screen opens with no bot chosen and two questions waiting
 
 - Action: run the block and wait for the first reads to land.
-- Expected: the open-bot tab row shows the `pb-ask-a` tab with its state glyph, name and `×` close mark, the shown tab in reverse video, and the composer row reads `❯   Message pb-ask-a`, because with no bot chatted to before the screen opens on the first bot in id order.
+- Expected: no open-bot tab is drawn and no composer row either, because the checkout lists three bots and remembers none of them, so a first visit chooses no bot. The page draws the `No bot chosen.` block instead, and its second line reads `Press Tab and pick one in the bots list.`
 
 ### Turn 2 -- `Alt+N` opens the oldest question from the bot page
 

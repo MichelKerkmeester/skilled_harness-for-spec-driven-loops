@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.134.0
+version: 1.2.135.0
 ---
 
 # Skilled Bots User Guide
@@ -1169,7 +1169,7 @@ bots: drain enabled
 
 The install prints the same four `bots:` lines as a bot's, with `drain` in place of the bot id. The enable prints its three steps and `bots: drain enabled`.
 
-Four other job ids install a job of their own. Each is held disabled on a first install, so each needs `bots enable <id>` before it starts:
+Seven other job ids install a job of their own. Each is held disabled on a first install, so each needs `bots enable <id>` before it starts:
 
 | Id | What it runs |
 |---|---|
@@ -1177,6 +1177,9 @@ Four other job ids install a job of their own. Each is held disabled on a first 
 | `intake:<provider>` | `bots intake listen <provider> --port <n>` on 127.0.0.1, kept alive the same way |
 | `daemon:signal` | `signal-cli daemon --http 127.0.0.1:8080` |
 | `tunnel:whatsapp` | `cloudflared tunnel --url http://127.0.0.1:8787`, or `cloudflared tunnel run <name>` for a named tunnel |
+| `tunnel:intake` | `cloudflared tunnel --url http://127.0.0.1:<port> run skilled-bots-intake`, forwarding the event intake's port, 47800 unless an install recorded another |
+| `gateway` | `bots gateway serve`, kept alive so the credential gateway outlives a crash and a reboot |
+| `bridge` | `bots bridge run`, kept alive so a registered bridge keeps polling for ready runs |
 
 The channel is any network channel the runtime names: every `CHANNEL_NAMES` entry except `terminal`, with `listen:imessage` installing only under launchd on a Mac, and any other name is refused `listen-channel-invalid` with the accepted names listed. The provider is `clickup`, `github` or `linear`. `bots channel setup signal` installs the daemon job and `bots channel setup whatsapp` installs the tunnel job, because each needs its host tool and the channel's own settings first.
 
@@ -1400,7 +1403,7 @@ bots ui --ascii
 
 `*` is `working`, `+` is `done`, `x` is `failed`, `!` is `needs_you`, `-` is `stopped`, `o` is `scheduled`, `r` is `recurring`, `?` is `unknown`, `>` is the prompt mark and `-` is the rule. A last pass over the frame replaces whatever is left, so no path that draws can leave a byte at or above 0x80 on the screen. That pass reads your own non-ASCII text as well, so a draft or reply holding an accent or emoji draws `?`; `--mono` keeps every glyph and drops only colour.
 
-`--mono` draws without colour, and the binary also draws mono when `NO_COLOR` is set to a non-empty value or `TERM` is `dumb`. In mono every colour and background drops and every weight stays, so bold and dim still carry meaning.
+`bots ui --theme mono` draws without colour, and the binary also draws mono when `NO_COLOR` is set to a non-empty value or `TERM` is `dumb`. In mono every colour and background drops and every weight stays, so bold and dim still carry meaning.
 
 `--theme` opens the screen in `system` (the default), `dark` or `mono`:
 

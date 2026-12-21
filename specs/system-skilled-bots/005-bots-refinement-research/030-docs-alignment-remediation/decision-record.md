@@ -40,6 +40,7 @@ _memory:
 | Q004 | Recorded automatically: Commit via sk-git (Recommended), Strip key in run-lanes, Fix root README guard, Second confirming rerun | Not stated. | None | tasks.md T015, T016, T017, AC-008, AC-009, AC-010 |
 | Q005 | Fix all 105 findings of the second confirming rerun, literal ones by script and judgment ones by Vibe briefs. | Not stated. | None | tasks.md T018, AC-011 |
 | Q006 | Push the commits to origin once the fix round is committed. | Not stated. | None | implementation-summary.md How It Was Delivered |
+| Q007 | Run a third confirming rerun and fix every finding it reports, then commit and push. | Not stated. | None | tasks.md T019, AC-012 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -166,6 +167,25 @@ Don't push
 Answer:
 ```text
 Push after the fix round (Recommended)
+```
+
+### Q007
+
+Question:
+```text
+Round four's 105 bots-doc fixes are committed and pushed, but no alignment check has run since. Should I run a third /local-alignment system-skilled-bots check to prove what's left?
+```
+
+Options:
+```text
+Run it, report only (Recommended)
+Run it and fix all
+Stop here
+```
+
+Answer:
+```text
+Run it and fix all
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

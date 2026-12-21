@@ -18,7 +18,7 @@ Each folder here is a miniature repository holding a bots folder with a config f
 
 `routine-clean` is a second clean checkout with two routine bots and one plain bot, and each `routine-*` defect differs from `routine-clean`, not from `clean`, by one changed file.
 
-`skills-clean` is a third clean checkout: `clean` with one `skills` line naming `system-skilled-bots`. Each `skills-*` defect differs from `clean` by that one line, and each says `system-skilled-bots` except `skills-unknown`, which names `no-such-skill` on purpose, because the checker reads the skills folder it ships in. A later edit that grows one of those `SKILL.md` files past a cap moves its fixture's outcome, and the checker's own line names the size.
+`skills-clean` is a third clean checkout: `clean` with one `skills` line naming `system-skilled-bots`. Each `skills-*` defect differs from `clean` by that one line, and each names the skill its case turns on: `skills-too-large` names `sk-git`, `skills-over-budget` names `sk-code` and `sk-doc`, and `skills-unknown` names `no-such-skill` on purpose, because the checker reads the skills folder it ships in. A later edit that grows one of those `SKILL.md` files past a cap moves its fixture's outcome, and the checker's own line names the size.
 
 `workflow-clean` is a fourth clean checkout: two manual bots, `triage` and `review`, and one workflow file, `bots/review-chain.workflow.yaml`, whose event start is ClickUp `taskStatusUpdated` and whose second step names the precheck `review` declares. Each `workflow-*` defect differs from `workflow-clean` by one changed line of that workflow file.
 

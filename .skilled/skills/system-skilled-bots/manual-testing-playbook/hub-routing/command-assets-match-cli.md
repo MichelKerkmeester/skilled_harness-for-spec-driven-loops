@@ -1,7 +1,7 @@
 ---
 title: "BOT-198 -- The bots command assets match the CLI"
 description: "This scenario runs the command asset suite and checks that every workflow command parses, owned options are covered and drift mutations fail."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-198 -- The bots command assets match the CLI
@@ -75,7 +75,7 @@ Keep the test file summary and the block's exit line.
 
 ### Pass / Fail
 
-- **Pass**: all seven tests pass and exit 0, and the asset lines pass the optional flag only to run, drain and schedule install.
+- **Pass**: all eleven tests pass and exit 0, and the asset lines pass the optional flag only to run, drain and schedule install.
 - **Fail**: an asset command does not parse, an owned option is uncovered, a drift mutation is missed, another command receives `--skilled-tree` or a command exits non-zero.
 - **Skip**: only when Node, pnpm or the runtime package dependencies are unavailable.
 

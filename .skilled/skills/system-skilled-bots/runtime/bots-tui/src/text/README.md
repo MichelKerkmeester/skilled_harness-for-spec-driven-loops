@@ -68,7 +68,7 @@ Each file keeps its tests in a `mod tests` block at the end. They cover the prin
 
 | Boundary | Rule |
 |---|---|
-| Imports | The crate modules this folder may name are `model` and `state`, which the import table in `tests/architecture.rs` holds. `age.rs` names `model::parse_utc` and `state::EpochMs`. `mod.rs` names no crate module. It measures with `unicode_width` and builds its output with `std`. |
+| Imports | The crate modules this folder may name are `ids` and `model`, which the import table in `tests/architecture.rs` holds. `age.rs` names `model::parse_utc` and `ids::EpochMs`. `mod.rs` names no crate module. It measures with `unicode_width` and builds its output with `std`. |
 | Style | No file names a colour, a weight, a border or a glyph, and no file imports `style`. The ellipsis is an argument of `clip`, so the caller owns the mark. |
 | State | The folder reads no `State`. The only state name is the `EpochMs` alias that `age.rs` takes for `now` and `at`. |
 | Side effects | None. No file, no process, no thread, no terminal mode and no environment variable. |

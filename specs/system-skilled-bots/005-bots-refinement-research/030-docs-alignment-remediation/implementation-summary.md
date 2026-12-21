@@ -64,7 +64,7 @@ The system-skilled-bots docs now match the code they describe. The playbook stub
 
 ### Remediate the 154 doc-alignment findings for system-skilled-bots and fix the alignment tooling gaps
 
-The first alignment run found 154 places where the docs had drifted. All of them are fixed, 52 by `apply-fixes.cjs` and 102 by 64 one-file Vibe briefs. The confirming rerun now reads the bots-tui crate as a code root too, so it checked the screen docs against their Rust code for the first time and found 110 findings. You asked for all of them to be fixed, so rounds two and three fixed those 110 the same way. A fourth pass fixed the residual drift the round-three editors reported but had no finding for, mostly frame quotes and line references in the conversation playbook. A second confirming rerun then found 105, none of them P0, and you asked for all of them to be fixed too. Round four fixed them the same way.
+The first alignment run found 154 places where the docs had drifted. All of them are fixed, 52 by `apply-fixes.cjs` and 102 by 64 one-file Vibe briefs. The confirming rerun now reads the bots-tui crate as a code root too, so it checked the screen docs against their Rust code for the first time and found 110 findings. You asked for all of them to be fixed, so rounds two and three fixed those 110 the same way. A fourth pass fixed the residual drift the round-three editors reported but had no finding for, mostly frame quotes and line references in the conversation playbook. A second confirming rerun then found 105, none of them P0, and you asked for all of them to be fixed too. Round four fixed them the same way. A third rerun found 87, 2 of them P0, and round five fixed all of those too.
 
 The alignment tooling also runs Vibe lanes without workarounds now. The shared preset no longer asks for a keychain key that does not exist, and a prune clears Vibe's read-only plugin folders before deleting them.
 
@@ -124,6 +124,7 @@ Each round fed one run's `findings.json` into two paths. Literal findings went t
 | Playbook package validator | PASS: 176 scenarios, 0 violations, 7 `PROMPT_UNSYNCED` warnings |
 | Bots runtime vitest | PASS: HEAD baseline `4 failed / 3554 passed`. Final state `0 failed / 3558 passed / 9 skipped` |
 | Lane key regression | PASS: `pass 100 fail 0`, and the new test fails with `actual: 'inherited-key'` without the fix |
+| Round five | PASS: third rerun `findings=87 P0=2 P1=37 P2=48`. `applied=43 skipped=0`, L4-3 by hand, 29 of 29 briefs `0/finished`, 43 of 43 ids fixed. Two of the four lanes ended with one missing brace each and were repaired by hand |
 | Round four | PASS: `applied=43 skipped=0`, 38 of 38 briefs `0/finished`, 62 of 62 ids fixed, no file changed outside them |
 | Second confirming rerun | PASS: `findings=105 P0=0 P1=34 P2=71 open=105`, against 110 with 6 P0 before. 82 of the 105 sit on docs this packet edited |
 | Scope | PASS: `git diff --name-only` lists no code file and nothing outside the scoped doc and tooling paths |
@@ -134,7 +135,8 @@ Each round fed one run's `findings.json` into two paths. Literal findings went t
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **No third rerun was made after round four.** Round four's fixes rest on each brief's code check, so a fresh `/local-alignment system-skilled-bots` run would show what remains.
+1. **No rerun was made after round five.** Each rerun so far has found fewer findings (154, 110, 105, 87) but never zero, partly because the code keeps moving.
+3. **`run-lanes.cjs` repairs only a missing final brace.** Two lanes of the third rerun dropped a brace in the middle of their answer and were repaired by hand before aggregation.
 2. **INSTALL-GUIDE still names `bots channel setup <channel>`.** `.skilled/bin/bots.cjs` calls that the old name and still accepts it, so the doc works, but it differs from `SKILL.md`, which now uses `bots setup channel <channel>`.
 <!-- /ANCHOR:limitations -->
 

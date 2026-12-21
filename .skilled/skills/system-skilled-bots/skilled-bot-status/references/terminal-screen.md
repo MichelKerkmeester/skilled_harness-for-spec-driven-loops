@@ -9,7 +9,7 @@ trigger_phrases:
   - "bots ui payloads"
 importance_tier: normal
 contextType: reference
-version: 2.0.3.0
+version: 2.0.4.0
 ---
 
 # Bots Terminal Screen
@@ -186,14 +186,14 @@ A glyph is shorthand for a state and is never the only thing that says which sta
 
 | State | Unicode | `--ascii` | What names the state beside it |
 |-------|---------|-----------|--------------------------------|
-| `needs_you` | `●` | `!` | The group heading and count, with the open item's question under the row |
-| `working` | `◑` | `*` | The heading and count, with the working verb and age |
+| `needs_you` | `?` | `!` | The group heading and count, with the open item's question under the row |
+| `working` | `◐` | `*` | The heading and count, with the working verb and age |
 | `scheduled` | `◌` | `o` | The heading and count |
 | `done` | `✓` | `+` | The heading and count |
 | `stopped` | `⊘` | `-` | The heading and count |
 | `failed` | `×` | `x` | The heading and count |
 | `recurring` | `↻` | `r` | The heading and count |
-| unknown | `?` | `?` | The raw state word |
+| unknown | `◇` | `?` | The raw state word |
 
 ### The Other Glyphs
 

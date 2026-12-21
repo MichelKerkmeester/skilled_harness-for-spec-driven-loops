@@ -1,7 +1,7 @@
 ---
 title: "BOT-087 -- The first live conversation through the screen"
 description: "This scenario proves that a first chat send from the composer to a real model draws the working line with a counting elapsed label, lands one non-empty bot turn under the open-bot tab strip ` pb-live ×` that names the bot and carries no count, and leaves a two message transcript and a dispatch receipt that names the route `opencode-go/deepseek-v4.1-flash`."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-087 -- The first live conversation through the screen
@@ -94,7 +94,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: in the shell where step 1 defined `pui`, run `pui`, and look at the bot page once the first reads have landed.
 - Expected: the screen opens on the bot page, and the pane's first row holds the open-bot tab strip, which reads ` pb-live ×`: the one tab for `pb-live`, its state glyph, shown name and `×` close mark, the shown tab in reverse video, and no count stands on it. The page draws no caption, so neither the count of a conversation that holds no message nor the conversation's title stands on a row. The header line on row 0 carries the brand at its left and the read age at its right end, with one full-width rule under it.
-- Expected: the welcome block stands inside the pane under the tab strip while the transcript holds no turn, its send line reading `send to pb-live` under the key `type + Enter`, so the block names the send before the operator makes one.
+- Expected: the welcome block stands inside the pane under the tab strip while the transcript holds no turn, its heading `pb-live · 1 bot ready` over the line `No run yet`, because the bot has not run. It draws no key line under them and no send line, because a chosen bot's block gives its last run in place of the keys, which the footer already lists.
 - Expected: the composer's row, between its two grey rules, reads `❯   Message pb-live`, the words a composer draws only while it holds the keys, and the top rule opens `── pb-live ─` at its left. Typing goes to `pb-live` with no key pressed first.
 
 ```text
@@ -147,7 +147,7 @@ The welcome block stands between the two, so the block above quotes the tab stri
 
 ### Expected
 
-- The composer row `❯   Message pb-live` on the first landed frame, with the tab strip ` pb-live ×` on the pane's first row and the welcome send line naming `pb-live`.
+- The composer row `❯   Message pb-live` on the first landed frame, with the tab strip ` pb-live ×` on the pane's first row and the welcome heading `pb-live · 1 bot ready` naming `pb-live`.
 - The working line `⠋ pb-live · working… <elapsed> · Esc to stop` for the frames the call is out, with an elapsed count that reaches past `0s`, under the same tab strip ` pb-live ×` that the send leaves unchanged.
 - The operator's turn under its head row `<hh:mm>  You`, then one non-empty bot turn under its head row `<hh:mm>  pb-live` and opening on `●`, both under the tab strip ` pb-live ×` that carries the bot alone.
 - The notice row standing empty after the landed send, with no line the executor wrote on it.

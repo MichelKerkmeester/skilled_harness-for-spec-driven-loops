@@ -1,7 +1,7 @@
 ---
 title: "BOT-103 -- A notice names the bot and the question that waits, and a failed run posts its own under --bell-failed"
-description: "This scenario proves that under `--bell-failed` the screen posts one OSC 9 notification per new waiting item naming its bot and the first words of its question, never the old count wording, and one per failed run naming the bot, by counting the bytes the screen wrote."
-version: 1.0.4.0
+description: "This scenario proves that under `--bell-failed` the screen posts one OSC 9 notification naming the bot and the first words of the question that waits, never the old count wording, and one per failed run naming the bot, by counting the bytes the screen wrote."
+version: 1.0.5.0
 ---
 
 # BOT-103 -- A notice names the bot and the question that waits, and a failed run posts its own under --bell-failed
@@ -24,7 +24,7 @@ The notice used to fire only when the open count rose, so an item answered and a
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove that each new waiting item posts one notice naming its bot and question, and that a failed run posts one notice under `--bell-failed`.
+- Objective: Prove that a new waiting question posts one notice naming its bot and question, and that a failed run posts one notice under `--bell-failed`. One read that brings several fresh questions posts a single notice for the oldest with ` (+<n> more)` for the rest.
 - Real user request: `Tell me which bot needs me and what it asks when a notification comes in, and tell me when a run fails.`
 - Prompt: `Tell me which bot needs me and what it asks when a notification comes in, and tell me when a run fails.`
 - Expected execution process: build the binary, make the world, open the screen under `script` with `TERM_PROGRAM=iTerm.app` and `--bell-failed`, park a question from `pb-ask` and run `pb-fail` from a second shell, wait one poll, leave with `Ctrl+D` twice, then count the notices in the recorded bytes.
@@ -151,7 +151,7 @@ Copy the second shell output with its exits and the count line with its exit. Na
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs` | `ring_on_new` posts one notice per waiting item no notice named and one per failed run under the failed kind |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs` | `ring_on_new` posts one notice naming the oldest fresh question and one per failed run under the failed kind |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs` | Writes OSC 9, the tmux wrap and Kitty's OSC 99 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs` | `--bell-failed` turns the bell and the failed kind on |
 

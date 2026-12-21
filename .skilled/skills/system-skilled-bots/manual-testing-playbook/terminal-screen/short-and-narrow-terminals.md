@@ -1,7 +1,7 @@
 ---
 title: "BOT-075 -- Every size from the floor to a wide desktop draws its own frame"
 description: "This scenario proves that 23x8 and 24x7 draw the one line `Too small · Ctrl+D exit` with `Ctrl+D` the only bound key, that 24x8 draws the three bands with a pane of four text rows, that 60x24 stands the bots panel beside the page while the status bar keeps whole labels by priority, that 132x30 keeps the bots panel beside the page and the open-bot tab row above the conversation, that 140x40 keeps the panel and seats the bot page's transcript on the composer with the empty rows above the turns, that the open-bot tab row holds the single `? pb-chat ×` tab at every width, and that a typed draft survives every resize."
-version: 1.1.11.0
+version: 1.1.12.0
 ---
 
 # BOT-075 -- Every size from the floor to a wide desktop draws its own frame
@@ -235,7 +235,7 @@ Copy the frame at each breakpoint: the one line at 23x8, the three bands at 24x8
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs` | `MIN_COLS` 24, `MIN_ROWS` 8, `CHROME_ROWS` 2, `BODY_MARGIN` 1, `RULED_SIDEBAR_FROM` 60, `RULED_SIDEBAR_MIN` 25, `RULED_SIDEBAR_MAX` 40, `TITLE_ROW_FROM_ROWS` 24, `STACKED_PANEL_MIN` 8 and `STACKED_PAGE_MIN` 9 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | The branch at line 63 that draws the too-small line and returns before any band |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/too_small.rs` | The one line, drawn on the first row of an area too small for the shell |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs` | `TOO_SMALL` at line 25, `PANE_GAP` at 28, the three bands at 60 and `split_body` at 84 |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs` | `PANE_GAP` at line 22, the three bands at 60 and `split_body` at 84 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | The open-bot tab row, whose window and ellipsis follow the page's text columns |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs` | `too_small`, `body_rows`, `sidebar` and `column_width` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | `on_resize` at 390 |

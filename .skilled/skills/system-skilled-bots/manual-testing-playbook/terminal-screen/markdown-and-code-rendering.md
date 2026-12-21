@@ -1,7 +1,7 @@
 ---
 title: "BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour"
 description: "This scenario proves that a reply's headings draw without their hashes, that its bullets draw on the sheet's `◦`, that bold, italic and inline code take their own look, that a nested list, a numbered list, a rust, a python and a diff fence, an untagged fence, a table, a blockquote and a link each draw as the screen reads them, and that `Alt+H` turns the block colouring off and back on with every character unchanged, while the operator's own line draws as it was typed."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour
@@ -200,7 +200,7 @@ Copy the whole frame at three moments: after Turn 1, where every mark and every 
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs` | `md_spans` names the ink of each run: the bullet draws the sheet's glyph in place of the marker, the quote bar draws the sheet's bar in place of the `>`, and a block run draws its token's ink while highlighting holds and the one block ink otherwise |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/highlight.rs` | `Token` is the closed set of seven code kinds, `lang` maps `rust`, `python` and `diff` to their tokenizers and returns nothing for any other tag, and the diff walk marks a `-` line removed and a `+` line added |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` | The sheet's `list_bullet` and `quote_bar` glyphs and their ASCII stand-ins, the six mark inks, and the six code inks the block runs draw in |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | `text_line` sends a reply to `reply_line` with the highlight flag and an operator turn to `human_line`, which draws the typed text unchanged, and `meta_line` draws the facts row under a turn |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | `text_line` sends a reply to `reply_line` with the highlight flag and an operator turn to `human_line`, which draws the typed text unchanged, and `head_line` draws the facts row under a turn |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `chat_turn_lines` renders a reply and leaves the operator's own turn as typed |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | The ToggleHighlight arm flips the one field the reply's flag reads |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `Alt+H` row: `Context::Page`, so it is unbound while the composer holds the keys, and the help label `Alt+H highlight` described as `Turn code colouring in replies off or back on` |

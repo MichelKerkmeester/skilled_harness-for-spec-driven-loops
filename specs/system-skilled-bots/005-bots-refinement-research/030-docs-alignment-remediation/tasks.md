@@ -65,6 +65,7 @@ contextType: "general"
 - [x] T016 Restore the root README channel pointer and fix the INSTALL-GUIDE guard locator (`README.md`, `runtime/tests/channel-list-alignment.vitest.ts`). Verify: the guard file prints `8 passed`, and the full bots runtime suite prints `3558 passed | 9 skipped` with 0 failed. [VERIFIED_AT:470aa74bbca]
 - [x] T017 Second confirming rerun with Vibe lanes and critic, the shell key left set. Verify: all four lanes and the critic end `ok`, and `aggregate-findings.cjs --run-dir RUN3` prints `findings=105 P0=0 P1=34 P2=71 open=105`. [VERIFIED_AT:470aa74bbca]
 - [x] T018 Round four: fix the second rerun's 105 findings, 43 literal and 62 judgment through 38 Vibe briefs. Verify: `apply-fixes.cjs --run-dir RUN3` prints `applied=43 skipped=0`, all 38 briefs end `rc=0 0/finished` with 62 of 62 ids fixed, every changed file belongs to a brief or a literal fix, and the bots runtime suite prints `3558 passed | 9 skipped`. [VERIFIED_AT:97266b86df1]
+- [x] T019 Third rerun and round five: the rerun reports `findings=87 P0=2 P1=37 P2=48`. Fix 43 literal by script, L4-3 by hand so the root README keeps the channel guard phrase, and 43 judgment through 29 Vibe briefs. Drop the two `--json` waivers that a corrected step made stale (`runtime/tests/command-assets.vitest.ts`). Verify: `applied=43 skipped=0`, 29 of 29 briefs `0/finished` with 43 of 43 ids fixed, no file changed outside them, and the bots runtime suite prints `3558 passed | 9 skipped`. [VERIFIED_AT:04eda9ee99b]
 <!-- /ANCHOR:phase-3 -->
 
 ---

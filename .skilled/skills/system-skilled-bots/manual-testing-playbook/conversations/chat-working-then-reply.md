@@ -1,7 +1,7 @@
 ---
 title: "BOT-078 -- A send out draws the working line and the waiting draft sends once the reply lands"
 description: "This scenario proves that a send out draws the working line with its spinner and its elapsed count while the composer draws no hint and Enter sends nothing, that a line typed meanwhile waits as the queued row above the composer and keeps its text, that the whole reply lands at once after about six seconds under a head row above the operator's turn, and that the waiting line sends itself as the second turn the moment the reply lands."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-078 -- A send out draws the working line and the waiting draft sends once the reply lands
@@ -26,7 +26,7 @@ A send that takes seconds is the one moment a chat screen can invite a mistake: 
 - Real user request: `Send my bot a check and show me it is working while it waits, keep my next line typed meanwhile, and send it once the reply lands.`
 - Prompt: `Send my bot a check and show me it is working while it waits, keep my next line typed meanwhile, and send it once the reply lands.`
 - Expected execution process: build the world with a stand-in executor that answers after six seconds, open the screen, send `check main`, watch the working line and the composer while the send is out, type `and the release notes` and press `Enter` to hold it as the queued line, wait for the reply and the second send it starts, press `Enter` again on the empty composer, wait for the second reply, then leave the screen and read the conversation.
-- Expected signals: the working line draws a spinner frame and `pb-chat · working… 0s · Esc to stop` with the frames stepping every 250 ms and the seconds climbing, the composer's row holds the prompt alone and the status bar swaps its `Enter send` label for `Enter queue` while the send is out, a second `Enter` sends nothing and holds the line on the row above the composer as `  queued · and the release notes`, the reply `● Checked the three merges. All green.` lands whole after about six seconds under a head row above the operator's turn `❯ check main`, the queued row goes and its line goes out as the second turn the moment that reply lands, and the pane's first row draws the open bot's tab with its glyph and its close mark and no message count. The transcript read holds four messages in order.
+- Expected signals: the working line draws a spinner frame and `pb-chat · working… 0s · Esc to stop` with the frames stepping every 250 ms and the seconds climbing, the composer's row holds the prompt alone and the status bar swaps its `Enter send` label for `Enter queue` while the send is out, a second `Enter` sends nothing and holds the line on the row above the composer as `  queued · and the release notes`, the reply `Checked the three merges. All green.` lands whole after about six seconds under a head row above the operator's turn `check main`, the queued row goes and its line goes out as the second turn the moment that reply lands, and the pane's first row draws the open bot's tab with its glyph and its close mark and no message count. The transcript read holds four messages in order.
 - Desired user-visible outcome: the operator sees the wait counted where the reply will stand, sees the line they typed meanwhile wait on the row above the composer and go out as the next turn, and sees both exchanges in the conversation on disk.
 - Pass/fail: PASS if the working line counts the send out while the composer draws no hint and `Enter` sends nothing, the line typed meanwhile waits as the queued row, keeps its text and survives the reply landing to go out as the second turn on its own, the reply lands whole, and the transcript read holds both exchanges. FAIL if the composer keeps its hint while the send is out, an `Enter` during the send starts a second send while the first is out, sends the line out of order or loses it, the queued row never goes out, the reply never lands or lands in pieces, or the transcript read misses an exchange.
 
@@ -120,7 +120,7 @@ No run yet
 - Expected: the typing went into the draft first, so the composer's row reads `❯ and the release notes` until `Enter`.
 - Expected: the `Enter` sends nothing and holds the line instead: the draft leaves the row the operator typed it in, the row directly above the composer reads `  queued · and the release notes` in the muted ink, the composer's row holds the prompt `❯` alone, and the first send stays the only send out.
 - Expected: the status bar offers no `Enter` row at all while a line waits, because one line waits at a time: it reads `Ctrl+J new line   Esc leave   ? every key   Ctrl+D exit`.
-- Expected: a transcript read the screen polls may land while the send is out, because the conversation file already holds the sent line. When it does, the operator's turn `❯ check main` draws above the working line under its head row of the clock time and `You`. The pane's first row keeps the open bot's tab alone either way, with no message count and no working word.
+- Expected: a transcript read the screen polls may land while the send is out, because the conversation file already holds the sent line. When it does, the operator's turn `check main` draws above the working line under its head row of the clock time and `You`, its words seven cells in with no mark in front of them. The pane's first row keeps the open bot's tab alone either way, with no message count and no working word.
 
 ### Turn 4 -- the reply lands whole and the queued line goes out
 
@@ -128,19 +128,19 @@ No run yet
 
 ```text
 <clock>  You
-❯ check main
+       check main
 
 <clock>  pb-chat
-● Checked the three merges. All green.
+       Checked the three merges. All green.
 
 ⠋ pb-chat · working… 0s · Esc to stop
 ```
 
-- Expected: after about six seconds the working line gives its row back and the transcript draws the two turns: the operator's `❯ check main` under its head row and, under a blank line, the reply `● Checked the three merges. All green.` under a head row of its own.
-- Expected: a turn draws one head row only: the clock time it was recorded at in `HH:MM`, two spaces, then the speaker, `You` for the operator and `pb-chat` for the reply, so the row reads `<clock>  You` above the operator's text and `<clock>  pb-chat` above the reply. No facts line follows either turn's text.
+- Expected: after about six seconds the working line gives its row back and the transcript draws the two turns: the operator's `check main` under its head row and, under a blank line, the reply `Checked the three merges. All green.` under a head row of its own.
+- Expected: a turn draws one head row only: the clock time it was recorded at in `HH:MM`, two spaces, then the speaker, `You` for the operator and `pb-chat` for the reply, so the row reads `<clock>  You` above the operator's text and `<clock>  pb-chat` above the reply. No facts line follows either turn's text. No mark stands in front of either turn's words, and both start seven cells in.
 - Expected: the whole reply lands at once: no row of it draws before the read the send's landing issues brings it, because this chat streams no tokens.
 - Expected: the queued line leaves its row and goes out by itself: the `queued` row above the composer is gone, the composer's row holds the prompt `❯` alone, and the second working line stands under a blank line after the first exchange, counting `pb-chat · working… 0s · Esc to stop` and climbing.
-- Expected: the operator's turn stands on the grey `#373737` band behind its grey `❯`, the one fill in the transcript, and the reply stands on the page behind `●` with no raised sheet behind it, so the band and the two marks tell the turns apart.
+- Expected: the operator's turn stands on the grey `#373737` band, the one fill in the transcript, padded with band cells to the pane's text width, and the reply stands on the page with no raised sheet behind it, so the band alone tells the turns apart.
 
 ### Turn 5 -- Enter on the empty composer holds nothing while the second send is out
 
@@ -152,7 +152,7 @@ No run yet
 ```
 
 - Expected: the `Enter` sends nothing and holds nothing: the draft is empty, so no `queued` row appears above the composer, the composer's row keeps the prompt `❯` alone, and the status bar keeps `Enter queue`.
-- Expected: the second send stays the only send out, because an empty draft queues nothing: the working line keeps its row with its seconds climbing, and a polled read that catches the queued line draws `❯ and the release notes` under its head row above the working line.
+- Expected: the second send stays the only send out, because an empty draft queues nothing: the working line keeps its row with its seconds climbing, and a polled read that catches the queued line draws `and the release notes` under its head row above the working line, seven cells in with no mark in front of it.
 
 ### Turn 6 -- the second reply lands and the conversation holds two exchanges
 
@@ -160,19 +160,19 @@ No run yet
 
 ```text
 <clock>  You
-❯ check main
+       check main
 
 <clock>  pb-chat
-● Checked the three merges. All green.
+       Checked the three merges. All green.
 
 <clock>  You
-❯ and the release notes
+       and the release notes
 
 <clock>  pb-chat
-● Checked the three merges. All green.
+       Checked the three merges. All green.
 ```
 
-- Expected: after about six more seconds the second working line goes and the second exchange stands under the first in the same shapes: `❯ and the release notes` under its head row, a blank line, then `● Checked the three merges. All green.` under a head row of its own.
+- Expected: after about six more seconds the second working line goes and the second exchange stands under the first in the same shapes: `and the release notes` under its head row, a blank line, then `Checked the three merges. All green.` under a head row of its own.
 - Expected: the composer offers the line again, because no send is out: its row reads `❯   Message pb-chat`.
 - Expected: both replies read the same words, because the stand-in prints the one reply file it wrote, so the transcript holds two exchanges, `check main` and `and the release notes`, with one reply under each.
 - Expected: the first exchange's head rows keep the clock time each turn was recorded at, so they stay put while the screen stays open.
@@ -187,7 +187,7 @@ No run yet
 
 - The working line counts the send out, its spinner stepping every 250 ms and its seconds climbing, while the composer draws no hint and `Enter` sends nothing.
 - The line typed meanwhile waits as `  queued · and the release notes` above the composer, keeps its text through the reply landing and goes out as the second turn without another `Enter`.
-- The reply `● Checked the three merges. All green.` lands whole after about six seconds under a head row of its own and the working line goes. The operator's turn and the reply each open on one head row, the clock time, two spaces and the speaker.
+- The reply `Checked the three merges. All green.` lands whole after about six seconds under a head row of its own and the working line goes. The operator's turn and the reply each open on one head row, the clock time, two spaces and the speaker.
 - The transcript read holds four messages in order.
 
 ### Evidence

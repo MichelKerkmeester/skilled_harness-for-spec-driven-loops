@@ -1,7 +1,7 @@
 ---
 title: "BOT-192 -- A working run's age stands on its panel line and a held bot says it needs a look"
 description: "This scenario proves that the bots panel dates a working bot on the right edge of its name line, that a run that died while its executor child still holds the bot reads `needs a look` under its name in the tile ink, and that the working mark is `◐` in the panel and on the run's own line while the tab row carries names alone."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-192 -- A working run's age stands on its panel line and a held bot says it needs a look
@@ -217,7 +217,7 @@ Copy the panel at Turn 1, the whole frame at Turn 2 with the tab row, the run li
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | `working_age`, `reason` and `quiet`, read by the panel for the age and the look; `quiet` is drawn nowhere on the one screen |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `QUIET_MS`, `quiet_for` and `working_row` judge the silence and the fresh live run, and `Group::title` names `Working` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `lines` groups every bot once and keeps the shown bot on one line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/timeline_event.rs` | `event_line` at 91 and `run_words` at 66, the page's `◐ run working` line with its age |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/timeline_event.rs` | `event_line` at 120 and `run_words` at 85, the page's `◐ run working` line with its age |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | `line` at 188, the open-bot tab row |
 | `.skilled/skills/system-skilled-bots/runtime/lib/activity.ts` | The live row's `dispatchedAt`, `progress.lastOutputAt` and `leftover-child` reason and detail |
 | `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | `liveRunsFor` reads the lease side file's seed and progress |
