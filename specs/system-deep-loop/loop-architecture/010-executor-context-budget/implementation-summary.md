@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/010-executor-context-budget"
-    last_updated_at: "2026-12-21T17:53:43Z"
+    last_updated_at: "2026-12-21T18:38:07Z"
     last_updated_by: "generate-context"
-    recent_action: "Moved the budget release entry from tagged v4.2.2.0 into a new v4.2.2.1 note"
-    next_safe_action: "Commit the v4.2.2.0 revert with the v4.2.2.1 note and push"
+    recent_action: "Planned the env default for the budget and the /deep:loop boundary; no file changed yet"
+    next_safe_action: "Implement the DEEP_LOOP_CONTEXT_BUDGET repo-default resolver in context-budget.cjs"
     packet_purpose: "Purpose: Cut input tokens per step for every executor the runtime dispatches, in every mode, by giving each executor an optional context budget translated through only the controls it actually exposes, and by making the iteration prompts themselves read less."
     blockers: []
     key_files:
@@ -21,17 +21,17 @@ _memory:
       - ".skilled/skills/system-deep-loop/runtime/tests/unit/dispatch-iteration.vitest.ts"
       - ".skilled/skills/system-cli-orchestration/cli-opencode/references/cli-reference.md"
     session_dedup:
-      fingerprint: "sha256:83473fca12d1e2877e89706b826a09bba4c7651b98e40c378e284275017fb33e"
+      fingerprint: "sha256:5f1495f6571e8d10fe03fbdc2c879ac6c4a46518eced77e51be31d8015ca5e04"
       session_id: "scaffold-010-executor-context-budget"
       parent_session_id: null
     session_ref:
       runtime: "claude"
       sessionId: "2883ba25-89d8-4f96-9502-6782853ba3aa"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-21T17:53:43Z"
+      savedAt: "2026-12-21T18:38:07Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 100
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---
@@ -119,6 +119,11 @@ How each mapping was confirmed:
 | `.skilled/skills/system-deep-loop/runtime/scripts/lib/context-budget.cjs` and `fanout-run.cjs` | Modified (alignment fixes) | The plugin folder links each real file once; fan-out and dispatch remove their folders on process exit through one shared listener |
 | `context-budget.vitest.ts` and `dispatch-iteration.vitest.ts` | Modified (alignment fixes) | Duplicate-link test; the dispatch test checks the folder is gone after exit |
 | `cli-reference.md`, `.env.example`, executor-config catalog and playbook entries, hub `SKILL.md` | Modified (alignment fixes) | Plugin-folder exclusion and exit removal, the 2.5.1 measurement release, `OPENCODE_CONFIG_DIR`, the `keepProjectPlugins` caller obligation |
+| `.skilled/skills/system-deep-loop/runtime/scripts/lib/context-budget.cjs` and `quota-failover-run.cjs` | Modified (repo default) | `resolve-default` CLI and resolver for `DEEP_LOOP_CONTEXT_BUDGET` (environment, then `hook-flags.env`, then the template); failover reads `hook-flags.env` as its fallback |
+| `context-budget.vitest.ts` and `quota-failover-run.vitest.ts` | Modified (repo default) | Six resolver tests, two failover file-fallback tests, test-owned `HOOK_FLAGS_CONFIG` in both harnesses |
+| Both deep presentation assets, both YAMLs, `research.md`, `review.md` and both compiled contracts | Modified (repo default) | Setup copies the resolver's output when no flag or marker sets a budget |
+| `.env.example`, ENV-REFERENCE §10, hub `SKILL.md`, `loop.md`, executor-config and fallback-router catalog entries | Modified (repo default) | The variable, its order, `/doctor:env` saving and the `/deep:loop` boundary |
+| `.skilled/changelog/skilled/v4.2.2.1.md`, `system-deep-loop` `changelog/v2.3.10.0.md` and the four hub version files | Modified (repo default) | Release notes in the v4.2.2.0 voice, hub version 2.3.10.0 |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -188,6 +193,7 @@ The work ran in the order the plan sets: measure the baseline first, then add th
 | OpenCode boot under the skip env, 2026-12-21, `debug agents`, no model call | exit 0, 23 plugins loaded, no repo plugin missing, 0 warnings, only the 7 built-in agents |
 | Live opencode call under the skip, 2026-12-21, through `quota-failover-run.cjs` | exit 0, answer ok, 12523 prompt tokens (`tokens.input` 11755 plus `tokens.cache.read` 768) against 20035 at the default budget and 18527 under the old skip, counted the same way |
 | Alignment fixes, 2026-12-21: the same six suites | PASS, 6 files, 499 passed, 3 skipped (498 before plus one new test); both new assertions failed before their fixes; `npm run typecheck` exit 0; `check-env-tokens.cjs` unlisted 0 |
+| Repo default, 2026-12-21: the six suites plus the contract drift suite | PASS, 7 files, 516 passed, 3 skipped (499 before in the six suites plus 8 new tests and 9 drift tests); `npm run typecheck` exit 0; `check-env-tokens.cjs` unlisted 0; both changelog entries pass `check_changelog_shape.py` |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -204,6 +210,7 @@ The work ran in the order the plan sets: measure the baseline first, then add th
 7. **The old OpenCode skip saved little because of a fallback** With the project switch set, OpenCode falls back to `~/.claude/CLAUDE.md`, the same rules the project AGENTS.md carries, which is why the old skip dropped only about 1.5k tokens. The skip now also sets `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`, and a live call dropped from 20035 to 12523 prompt tokens.
 8. **The default output cap is a no-op on Vibe** Vibe's own `tools.bash.max_output_bytes` default is already 16000, the default budget's value, so only a lower budget changes Vibe's output cap.
 9. **Codex marks `-c` as deprecated** Codex 0.177.4 still accepts and types all three keys through `-c`, but its help calls the flag deprecated, so a later release may need the keys moved into a config file.
+10. **`/deep:loop` items take no budget** The AI dispatches loop items directly, never through the shared command builder, so neither `--context-budget` nor `DEEP_LOOP_CONTEXT_BUDGET` reaches them and each runs with its executor's own defaults. The operator chose to document this boundary; wiring a budget into loop dispatch stays a follow-up.
 <!-- /ANCHOR:limitations -->
 
 ---

@@ -45,6 +45,8 @@ _memory:
 | Q009 | Run the alignment review lanes and the critic on the vibe-deepseek CLI route rather than native agents. | Not stated. | none | implementation-summary.md verification |
 | Q010 | Fix the duplicate plugin link, the fan-out and dispatch temp-folder leak and the in-scope doc gaps now, leaving the changelog and root README findings to the operator. | Not stated. | none | tasks.md, implementation-summary.md limitations |
 | Q011 | A dispatched @markdown agent creates the v4.2.2.1 release note through /create:changelog. | Not stated. | none | implementation-summary.md |
+| Q012 | DEEP_LOOP_CONTEXT_BUDGET becomes the repo default, read from the process environment then hook-flags.env, resolved by a script at setup and documented so doctor:env lists and saves it. | Not stated. | none | implementation-summary.md |
+| Q013 | /deep:loop keeps each executor's own defaults, and the boundary is documented in the hub SKILL.md, the /deep:loop doc and the changelog, with the follow-up recorded in the packet. | Not stated. | none | implementation-summary.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -274,6 +276,45 @@ Revert only, note later
 Answer:
 ```text
 Dispatch @markdown (Recommended)
+```
+
+### Q012
+<!-- source: claude:2883ba25-89d8-4f96-9502-6782853ba3aa:toolu_01SNgKxJWk6sM6sbechrjsD6:0 -->
+
+Question:
+```text
+How should repo users adjust the deep-loop context budget? Today they can only pass --context-budget per run or edit the vendored config template, which an update overwrites. doctor:env saves preferences to .skilled/hooks/hook-flags.env, which the deep-loop scripts never read.
+```
+
+Options:
+```text
+Env default via doctor:env (Recommended)
+Per-control env vars
+Docs only
+```
+
+Answer:
+```text
+Env default via doctor:env (Recommended)
+```
+
+### Q013
+<!-- source: claude:2883ba25-89d8-4f96-9502-6782853ba3aa:toolu_01SNgKxJWk6sM6sbechrjsD6:1 -->
+
+Question:
+```text
+/deep:loop dispatches each item's executor itself, by composing the CLI call, so it never goes through the runtime command builder that applies the budget. How should the budget relate to /deep:loop?
+```
+
+Options:
+```text
+Document the boundary (Recommended)
+Integrate now
+```
+
+Answer:
+```text
+Document the boundary (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
