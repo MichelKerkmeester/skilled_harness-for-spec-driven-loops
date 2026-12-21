@@ -1,5 +1,5 @@
 {
-  "manifestHash": "920eab564f0bd1fdf1cd2b1cc1daa29c4f96a5660191946d86539186ed162fa6",
+  "manifestHash": "b7870d43a96b68dd63d1d9fc2ae7d2b36ec15f0aef95f94b7046eea51cfb0a72",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -38907,6 +38907,9 @@
     ],
     "deep loop containment data loss": [
       "deep-loop containment data loss"
+    ],
+    "deep loop context budget repo default": [
+      "DEEP_LOOP_CONTEXT_BUDGET repo default"
     ],
     "deep loop convergence audit": [
       "deep loop convergence audit"
@@ -132644,6 +132647,9 @@
     "system deep loop 2 3 1 0": [
       "system-deep-loop 2.3.1.0"
     ],
+    "system deep loop 2 3 10 0": [
+      "system-deep-loop 2.3.10.0"
+    ],
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
     ],
@@ -132961,6 +132967,9 @@
     ],
     "system deep loop v2 3 1 0": [
       "system-deep-loop v2.3.1.0"
+    ],
+    "system deep loop v2 3 10 0": [
+      "system-deep-loop v2.3.10.0"
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
