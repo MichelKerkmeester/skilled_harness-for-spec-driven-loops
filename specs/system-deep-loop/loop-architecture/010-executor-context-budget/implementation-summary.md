@@ -8,30 +8,30 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/010-executor-context-budget"
-    last_updated_at: "2026-12-21T14:43:51Z"
+    last_updated_at: "2026-12-21T17:17:10Z"
     last_updated_by: "generate-context"
-    recent_action: "Fixed Vibe newline; proved per-run OpenCode folder keeps guard plugins"
-    next_safe_action: "Implement the per-run OpenCode config folder, then test and live-check"
+    recent_action: "Fixed alignment findings A-1, A-2 and six doc rows; 499 tests pass, strict validate PASSED"
+    next_safe_action: "Await operator approval to commit and push the alignment fixes"
     packet_purpose: "Purpose: Cut input tokens per step for every executor the runtime dispatches, in every mode, by giving each executor an optional context budget translated through only the controls it actually exposes, and by making the iteration prompts themselves read less."
     blockers: []
     key_files:
       - ".skilled/skills/system-deep-loop/runtime/scripts/lib/context-budget.cjs"
-      - ".skilled/skills/system-deep-loop/runtime/tests/unit/context-budget.vitest.ts"
       - ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs"
-      - ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs"
-      - ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts"
+      - ".skilled/skills/system-deep-loop/runtime/tests/unit/context-budget.vitest.ts"
+      - ".skilled/skills/system-deep-loop/runtime/tests/unit/dispatch-iteration.vitest.ts"
+      - ".skilled/skills/system-cli-orchestration/cli-opencode/references/cli-reference.md"
     session_dedup:
-      fingerprint: "sha256:bc0cae680a382db2d9029a40f1a674fcf57d46cbf4b09bc8f75c216b7defa924"
+      fingerprint: "sha256:7545ea7da9d9f6651945c6295faf22144067456d256fd2a7a409521eee18f53d"
       session_id: "scaffold-010-executor-context-budget"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "f4a66635-9730-45e7-b7ac-5568eae33a77"
+      sessionId: "2883ba25-89d8-4f96-9502-6782853ba3aa"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-21T14:43:51Z"
+      savedAt: "2026-12-21T17:17:10Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -116,6 +116,9 @@ How each mapping was confirmed:
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts` | Modified (review fixes) | Admits `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` and `OPENCODE_CONFIG_DIR` for cli-opencode |
 | `context-budget.vitest.ts` and `dispatch-iteration.vitest.ts` | Modified (review fixes) | Newline test, folder layout and missing-global tests, builder and dispatch env goldens, failover cleanup check |
 | `.skilled/skills/system-cli-orchestration/cli-opencode/references/cli-reference.md` | Modified (review fixes) | Describes the two switches, the per-run folder and what stays off |
+| `.skilled/skills/system-deep-loop/runtime/scripts/lib/context-budget.cjs` and `fanout-run.cjs` | Modified (alignment fixes) | The plugin folder links each real file once; fan-out and dispatch remove their folders on process exit through one shared listener |
+| `context-budget.vitest.ts` and `dispatch-iteration.vitest.ts` | Modified (alignment fixes) | Duplicate-link test; the dispatch test checks the folder is gone after exit |
+| `cli-reference.md`, `.env.example`, executor-config catalog and playbook entries, hub `SKILL.md` | Modified (alignment fixes) | Plugin-folder exclusion and exit removal, the 2.5.1 measurement release, `OPENCODE_CONFIG_DIR`, the `keepProjectPlugins` caller obligation |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -184,6 +187,7 @@ The work ran in the order the plan sets: measure the baseline first, then add th
 | Review fixes, 2026-12-21: context-budget, dispatch-iteration, usage-per-step, executor-config, quota-failover-run and fanout-run suites | PASS, 6 files, 498 passed, 3 skipped (495 before the three new tests); `npm run typecheck` exit 0 |
 | OpenCode boot under the skip env, 2026-12-21, `debug agents`, no model call | exit 0, 23 plugins loaded, no repo plugin missing, 0 warnings, only the 7 built-in agents |
 | Live opencode call under the skip, 2026-12-21, through `quota-failover-run.cjs` | exit 0, answer ok, 12523 prompt tokens (`tokens.input` 11755 plus `tokens.cache.read` 768) against 20035 at the default budget and 18527 under the old skip, counted the same way |
+| Alignment fixes, 2026-12-21: the same six suites | PASS, 6 files, 499 passed, 3 skipped (498 before plus one new test); both new assertions failed before their fixes; `npm run typecheck` exit 0; `check-env-tokens.cjs` unlisted 0 |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -196,7 +200,7 @@ The work ran in the order the plan sets: measure the baseline first, then add th
 3. **Compaction unsupported on opencode and pi** Both compact at the model window minus a buffer, so every default run prints a not-supported line for `compactAtTokens` there. The shared handoff path risk is resolved: each handoff file is named per call.
 4. **SKILL.md version drift pre-existing** The SKILL.md versions had already drifted from their changelogs in this clone before this packet. They were left alone.
 5. **typecheck:tests errors pre-existing** 28 type errors in test fixtures predate the follow-up lane (they come from the contextBudget schema change) and are identical on pristine HEAD; `npm run typecheck` on the sources passes. Left alone under scope lock.
-6. **The OpenCode skip still drops the repo agents and MCP servers** `OPENCODE_DISABLE_PROJECT_CONFIG=1` removes the repo `opencode.json` and the `.opencode` folder as config sources. The runtime restores the plugins, which carry the guard hooks, through a per-run `OPENCODE_CONFIG_DIR` folder in the OS temp folder, so a skipped run loses AGENTS.md, the repo subagents, the `code_mode` MCP server and the build agent's model pin, which the operator accepted. A fan-out or dispatch run leaves its folder of links for the OS to clear, because the command is built before the run and nothing waits for it there. The failover runner removes its own on exit.
+6. **The OpenCode skip still drops the repo agents and MCP servers** `OPENCODE_DISABLE_PROJECT_CONFIG=1` removes the repo `opencode.json` and the `.opencode` folder as config sources. The runtime restores the plugins, which carry the guard hooks, through a per-run `OPENCODE_CONFIG_DIR` folder in the OS temp folder, so a skipped run loses AGENTS.md, the repo subagents, the `code_mode` MCP server and the build agent's model pin, which the operator accepted. Every runner removes its folder of links when its process exits, so a run killed by a signal still leaves one for the OS to clear.
 7. **The old OpenCode skip saved little because of a fallback** With the project switch set, OpenCode falls back to `~/.claude/CLAUDE.md`, the same rules the project AGENTS.md carries, which is why the old skip dropped only about 1.5k tokens. The skip now also sets `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`, and a live call dropped from 20035 to 12523 prompt tokens.
 8. **The default output cap is a no-op on Vibe** Vibe's own `tools.bash.max_output_bytes` default is already 16000, the default budget's value, so only a lower budget changes Vibe's output cap.
 9. **Codex marks `-c` as deprecated** Codex 0.177.4 still accepts and types all three keys through `-c`, but its help calls the flag deprecated, so a later release may need the keys moved into a config file.

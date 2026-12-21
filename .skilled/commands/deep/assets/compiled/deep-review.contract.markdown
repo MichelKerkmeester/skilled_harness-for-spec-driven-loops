@@ -32,7 +32,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/SKILL.md",
-      "sha256": "30b3e0ac7a87a439b82eeec88e08f74cab8310b8fe93da62fe7276c0c422643f",
+      "sha256": "97bf4d076875f8e28db45b27a7b18158f1a7f2164dabb38c0ef0f88e90e79153",
       "section": "full"
     },
     {

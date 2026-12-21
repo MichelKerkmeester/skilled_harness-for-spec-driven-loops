@@ -376,6 +376,26 @@ describe('context-budget opencode plugin config folder', () => {
     expect(readdirSync(dir)).toEqual(['plugins']);
     expect(readdirSync(join(dir, 'plugins'))).toEqual(['spec-gate.js']);
   });
+
+  it('links each plugin once when the global config folder is the project .opencode folder', () => {
+    const root = makeTempDir('ctx-budget-oc-');
+    const repo = join(root, 'repo');
+    mkdirSync(join(repo, '.git'), { recursive: true });
+    mkdirSync(join(repo, '.opencode', 'plugins'), { recursive: true });
+    writeFileSync(join(repo, '.opencode', 'opencode.json'), '{}');
+    writeFileSync(join(repo, '.opencode', 'plugins', 'guard.js'), '');
+    writeFileSync(join(repo, '.opencode', 'plugins', 'spec-gate.mjs'), '');
+    const tmp = join(root, 'tmp');
+    mkdirSync(tmp);
+
+    const dir = buildOpencodePluginConfigDir({
+      projectRoot: repo,
+      env: { OPENCODE_CONFIG_DIR: join(repo, '.opencode') },
+      os: { tmpdir: () => tmp, homedir: () => join(root, 'home') },
+    });
+
+    expect(readdirSync(join(dir, 'plugins')).sort()).toEqual(['guard.js', 'spec-gate.mjs']);
+  });
 });
 
 describe('context-budget adapter wiring', () => {

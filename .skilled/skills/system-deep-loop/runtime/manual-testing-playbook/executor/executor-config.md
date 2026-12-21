@@ -1,7 +1,7 @@
 ---
 title: "DLR-001 -- Executor config"
 description: "Manual validation scenario for Executor config in the runtime/ skill."
-version: 1.4.0.6
+version: 1.4.1.0
 ---
 
 # DLR-001 -- Executor config
@@ -77,7 +77,7 @@ Executor config matches the documented current reality, the source anchors are a
 | File | Role |
 |---|---|
 | `lib/deep-loop/executor-config.ts` | Schema, parsing, defaults, supported flags, sandbox and permission-mode normalization. |
-| `scripts/lib/context-budget.cjs` | Per-kind context budget translation and not-supported reporting. |
+| `scripts/lib/context-budget.cjs` | Per-kind context budget translation, not-supported reporting and the per-run OpenCode plugin config folder a skip run writes under the OS temp folder. |
 | `scripts/dispatch-iteration.cjs` | Single-iteration dispatch; threads the budget flag into the shared command builder. |
 
 ### Validation

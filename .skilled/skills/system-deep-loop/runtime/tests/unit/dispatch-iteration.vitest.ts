@@ -2068,11 +2068,12 @@ describe('dispatch-iteration context budget golden argv', () => {
       expect(plain.env?.OPENCODE_DISABLE_PROJECT_CONFIG).toBeNull();
       expect(budgeted.env?.OPENCODE_DISABLE_CLAUDE_CODE_PROMPT).toBe('1');
       expect(plain.env?.OPENCODE_DISABLE_CLAUDE_CODE_PROMPT).toBeNull();
-      // The skip restores the plugins through a per-run config folder the dispatch env admits.
+      // The skip restores the plugins through a per-run config folder the dispatch env admits,
+      // and the dispatch removes that folder when it exits.
       const configDir = budgeted.env?.OPENCODE_CONFIG_DIR ?? '';
       expect(basename(configDir)).toMatch(/^skilled-opencode-config-/);
       expect(plain.env?.OPENCODE_CONFIG_DIR).toBeNull();
-      rmSync(configDir, { recursive: true, force: true });
+      expect(existsSync(configDir)).toBe(false);
       // The output cap merges into the inline config beside the sandbox rules it carries.
       const plainInline = JSON.parse(plain.env?.OPENCODE_CONFIG_CONTENT ?? '{}') as Record<string, unknown>;
       const budgetInline = JSON.parse(budgeted.env?.OPENCODE_CONFIG_CONTENT ?? '{}') as Record<string, unknown>;

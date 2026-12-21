@@ -375,12 +375,19 @@ function buildOpencodePluginConfigDir({ projectRoot, env = process.env, fs, os }
   }
 
   const linked = new Set();
+  const linkedSources = new Set();
   const linkPluginsFrom = (base) => {
     for (const name of OPENCODE_PLUGIN_DIRS) {
       const from = path.join(base, name);
       if (!fileSystem.existsSync(from)) continue;
       for (const file of fileSystem.readdirSync(from).sort()) {
         if (!OPENCODE_PLUGIN_FILE.test(file)) continue;
+        // The global folder can be a project .opencode folder too (a worktree session
+        // started with OPENCODE_CONFIG_DIR pointing at it), so one file is reached twice.
+        // Link each real file once, or OpenCode loads the same plugin twice.
+        const source = fileSystem.realpathSync(path.join(from, file));
+        if (linkedSources.has(source)) continue;
+        linkedSources.add(source);
         // Two plugins sharing a file name both load: the later one takes a numbered name.
         const ext = path.extname(file);
         const stem = file.slice(0, -ext.length);

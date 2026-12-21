@@ -41,6 +41,9 @@ _memory:
 | Q005 | Fix the Vibe trailing newline, investigate the small OpenCode skip saving, and keep the repo guard plugins loaded under the OpenCode skip while dropping its subagents and MCP stays acceptable. | Not stated. | None | tasks.md Phase 6, implementation-summary.md limitations 6 and 7, scripts/lib/context-budget.cjs applyConfigToml |
 | Q006 | Investigate why the OpenCode skip saves so little before choosing how the skip should work. | Not stated. | None | implementation-summary.md limitation 7 |
 | Q007 | cli-opencode skipProjectContext sets both project and Claude instruction disable switches and points OPENCODE_CONFIG_DIR at a per-run folder that links the global config and every global and repo plugin. | Not stated. | claude:f4a66635-9730-45e7-b7ac-5568eae33a77:toolu_01TgXkoH3tckvnn5DBN6vtxK:0 | T037, T038, T039, T040 |
+| Q008 | Run the alignment battery on the full scope of the two context-budget commits. | Not stated. | none | implementation-summary.md verification |
+| Q009 | Run the alignment review lanes and the critic on the vibe-deepseek CLI route rather than native agents. | Not stated. | none | implementation-summary.md verification |
+| Q010 | Fix the duplicate plugin link, the fan-out and dispatch temp-folder leak and the in-scope doc gaps now, leaving the changelog and root README findings to the operator. | Not stated. | none | tasks.md, implementation-summary.md limitations |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -188,6 +191,68 @@ Report it not supported
 Answer:
 ```text
 Build the per-run folder (Recommended)
+```
+
+### Q008
+<!-- source: claude:4e11c9c8-c14a-4ea7-9a6b-9d278e7a93eb:toolu_01UtJQPHHjzPZEk4N3M8hHPH:0 -->
+
+Question:
+```text
+Alignment scope for the two context-budget commits (e7a60d55fe8..a4f5637586b): 12 files, 9 surfaces fire, 46 battery rows. Run the battery on this scope?
+```
+
+Options:
+```text
+Approve (Recommended)
+Narrow surfaces
+Cancel
+```
+
+Answer:
+```text
+Approve (Recommended)
+```
+
+### Q009
+<!-- source: claude:4e11c9c8-c14a-4ea7-9a6b-9d278e7a93eb:toolu_01HZBZiNXWBinUy9UzpN7Uci:0 -->
+
+Question:
+```text
+Battery: 32 pass, 3 fail (two root README.md rows that look pre-existing, plus OPENCODE_CONFIG_DIR missing from .env.example). Which executor should run the 3 review lanes (A code+CI, B skill docs, C READMEs/changelogs/env) and the critic?
+```
+
+Options:
+```text
+vibe-deepseek CLI (Recommended)
+Native preset
+Battery only
+Cancel
+```
+
+Answer:
+```text
+vibe-deepseek CLI (Recommended)
+```
+
+### Q010
+<!-- source: claude:4e11c9c8-c14a-4ea7-9a6b-9d278e7a93eb:toolu_017p1qaN58fVuy25UGVyfVcv:0 -->
+
+Question:
+```text
+The alignment run on the two context-budget commits found a P1: the plugin folder can link the guard plugin twice when a worktree session sets OPENCODE_CONFIG_DIR, which risks 'Duplicate plugin ID'. It also found doc gaps and a temp-folder leak. What should I fix now, in packet 010-executor-context-budget?
+```
+
+Options:
+```text
+P1 + leak + docs (Recommended)
+P1 only
+P1 + docs, no leak fix
+Nothing now
+```
+
+Answer:
+```text
+P1 + leak + docs (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

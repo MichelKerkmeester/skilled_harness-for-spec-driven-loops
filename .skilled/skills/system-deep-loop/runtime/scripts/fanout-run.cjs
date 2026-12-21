@@ -153,6 +153,26 @@ if (require.main === module && !isTsxLoaded) {
 // 3. HELPERS
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Per-run opencode config folders live until this process exits, since the child that
+// reads one is spawned and awaited here. One exit listener serves every folder, so a
+// fan-out building a folder per lineage and iteration never stacks listeners.
+const opencodeConfigDirsToRemove = new Set();
+function removeOpencodeConfigDirOnExit(dir) {
+  if (opencodeConfigDirsToRemove.size === 0) {
+    process.once('exit', () => {
+      for (const pending of opencodeConfigDirsToRemove) {
+        try {
+          fs.rmSync(pending, { recursive: true, force: true });
+        } catch (_error) {
+          // A folder the OS already cleared, or one still busy, is left behind harmlessly.
+        }
+      }
+      opencodeConfigDirsToRemove.clear();
+    });
+  }
+  opencodeConfigDirsToRemove.add(dir);
+}
+
 function parseArgs(argv = process.argv.slice(2)) {
   const args = {};
   for (let i = 0; i < argv.length; i += 1) {
@@ -4874,6 +4894,7 @@ function buildOpencodeLineageCommand(lineage, prompt, resolvedSandbox, resolvedP
     // same folder through the budget env.
     const buildConfigDir = options.buildOpencodePluginConfigDir || buildOpencodePluginConfigDir;
     budget.env.OPENCODE_CONFIG_DIR = buildConfigDir({ projectRoot: cwd, env: parentEnv });
+    removeOpencodeConfigDirOnExit(budget.env.OPENCODE_CONFIG_DIR);
   }
   let configContent = sandboxContent;
   if (Object.keys(budget.configJson).length > 0) {
