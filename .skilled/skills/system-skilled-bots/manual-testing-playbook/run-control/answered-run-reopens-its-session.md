@@ -1,7 +1,7 @@
 ---
 title: "BOT-144 -- An answered run reopens the harness session its question was asked in"
 description: "This scenario validates run control and recovery for `BOT-144`. It focuses on a cli-claude-code or cli-pi run starting with a session id and its resume reopening that same session once the question is answered."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-144 -- An answered run reopens the harness session its question was asked in
@@ -104,7 +104,7 @@ rm -rf "$W" && unset -f pbots records mkbot commit
 
 ### Expected
 
-- The first run prints the question and `exit=5`.
+- The first run prints `bots: pb-ask run <run id> is waiting on a decision: item <item id>. See bots inbox.` and `exit=5`; the question itself prints in `bots inbox`.
 - The inbox read prints `item: <item id>`, and `records` shows one row with `session={"kind":...,"id":"<session id>","resumed":false}`.
 - The answer prints `exit=0` and the drain prints `<request id> ran` with `exit=0`.
 - The second `records` call shows a second row whose `session=` names the same id with `"resumed":true`.

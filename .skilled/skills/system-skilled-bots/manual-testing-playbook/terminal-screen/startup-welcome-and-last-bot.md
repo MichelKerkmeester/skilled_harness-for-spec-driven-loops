@@ -1,7 +1,7 @@
 ---
 title: "BOT-060 -- The welcome block, the first run page and the bot last chatted with"
 description: "This scenario proves that a repository with no bot draws the first-run check page titled `Your AI teammate` on the bot page with `No bot in this repository yet.` and an empty open-bot tab row, that a second visit with two enabled bots and no recorded last bot opens with no bot chosen and no tab until the operator picks one in the bots panel, and that after a chat with the chosen bot the screen opens on the bot last chatted with."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-060 -- The welcome block, the first run page and the bot last chatted with
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-060`. It names the verbs, the r
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and makes a throwaway world whose checkout holds a config and no bot. The first visit opens the bot page on the first-run check page for a repository with no bot, with the open-bot tab row empty because no bot is open. The operator leaves the screen, adds two bots of one shape, commits them and enables both, and opens the screen again: no bot is chosen and no bot list opens. The operator walks the bots panel to the second bot and sends `hi`; the stub executor answers `stub done`, and the open-bot tab row draws a tab for each bot shown. The third visit opens on the bot last chatted with, with its tab and conversation drawn and no list open. The operator then reads the conversation from the CLI.
+The operator builds the release binary and makes a throwaway world whose checkout holds a config and no bot. The first visit opens the bot page on the first-run check page for a repository with no bot, with the open-bot tab row empty because no bot is open. The operator leaves the screen, adds two bots of one shape, commits them and enables both, and opens the screen again: no bot is chosen and no bot list opens. The operator walks the bots panel to the second bot and sends `hi`; the stub executor answers `stub done`, and the open-bot tab row draws the `pb-two` tab that its page opened. The third visit opens on the bot last chatted with, with its tab and conversation drawn and no list open. The operator then reads the conversation from the CLI.
 
 A separate visit uses `--skilled-tree /nonexistent-tree`. Its failed status read must appear on the bot page instead of the no-bot welcome.
 
@@ -28,7 +28,7 @@ The empty state is the first screen a new operator sees, so a wrong greeting is 
 - Real user request: `Show me what the screen says before any bot exists, and that it remembers the bot I talked to last.`
 - Prompt: `Show me what the screen says before any bot exists, and that it remembers the bot I talked to last.`
 - Expected execution process: build the release binary, open the screen on a world with no bot, read the first-run check page on the bot page, leave, add two bots and commit and enable them, reopen the screen, press `Esc` then `Tab`, show `pb-two` with `Down` and give its page the keys with `Tab`, press `Enter`, type `hi` and send it, leave, open the screen a third time, then read the conversation with the CLI.
-- Expected signals: the first visit draws the first-run check page on the bot page: the title `Your AI teammate`, the sentence `No bot in this repository yet.`, the check lines `bots CLI answered the status read`, `status index built` and `bot none installed`, and the setup line `bots setup sets up this repository and its first bot.`; the open-bot tab row stays empty because no bot is open. The second visit opens with `No bot chosen.` and draws no open-bot tab; the bots panel walk shows `pb-two` and opens its tab; the reply `stub done` lands and the third visit opens on the `pb-two` tab with the conversation drawn.
+- Expected signals: the first visit draws the first-run check page on the bot page: the title `Your AI teammate`, the sentence `No bot in this repository yet.`, the check lines `bots CLI answered the status read`, `status index built` and `bot none installed`, and the setup line `bots setup sets up this repository and its first bot.`; the open-bot tab row stays empty because no bot is open. The second visit opens with `No bot chosen.` and draws no open-bot tab; the bots panel walk shows `pb-two` and opens no tab until its page takes the keys; the reply `stub done` lands and the third visit opens on the `pb-two` tab with the conversation drawn.
 - Desired user-visible outcome: the operator sees an empty state that says what is missing and what closes it, and comes back to the conversation they left, on the bot they last talked to.
 - Pass/fail: PASS if the first visit draws the first-run check page with its title, checks and setup line and the open-bot tab row stays empty, the second visit opens with no bot chosen, the bots panel shows `pb-two` and its tab opens, the reply lands, and the third visit opens on `pb-two`. FAIL if the page greets a bot that does not exist, the page drops its title or its setup line, a bot list opens uninvited, the chosen bot is not the last one chatted with, or the conversation is missing on the third visit.
 - Additional pass rule: PASS if the failed status error appears on the bot page, it does not stay on `Loading`, and it does not say `No bots in this repository yet.`
@@ -119,9 +119,9 @@ rm -rf "$W" && unset -f penv pbots pui pui_missing_tree
 
 - Expected: once the first status read lands, the page draws `No bot chosen.` with `Press Tab and pick one in the bots list.` under it, and the open-bot tab row stays empty. No bot list popup opens, and the composer takes no keys until a bot is chosen from the bots panel.
 
-### Turn 5 -- the bots panel shows pb-two and opens its tab
+### Turn 5 -- the bots panel shows pb-two and its page opens the tab
 
-- Expected: the second visit opens with `No bot chosen.` and `Press Tab and pick one in the bots list.` under it, and no tab draws. After `Tab`, the bots panel holds the keys and no row is marked; `Down` shows `pb-chat` and opens its tab, and another `Down` shows `pb-two` and opens a `pb-two` tab at the right of `pb-chat`'s with the `pb-two` tab in reverse video. After `Tab`, the page holds the keys: the welcome names `pb-two · 2 bots ready` with `No run yet` under it, the send line names `send to pb-two`, and the composer hint reads `❯ Enter to type`.
+- Expected: the second visit opens with `No bot chosen.` and `Press Tab and pick one in the bots list.` under it, and no tab draws. After `Tab`, the bots panel holds the keys and no row is marked. `Down` shows `pb-chat` and another `Down` shows `pb-two`, and neither press opens a tab, because while the panel holds the keys the page is only its preview and the strip keeps the tabs already open. The next `Tab` gives the page the keys and opens the `pb-two` tab as the strip's only tab, in reverse video, and the welcome names `pb-two · 2 bots ready` with `No run yet` under it, the send line names `send to pb-two`, and the composer hint reads `❯ Enter to type`.
 
 ### Turn 6 -- hi goes to pb-two and the reply lands
 
@@ -144,7 +144,7 @@ rm -rf "$W" && unset -f penv pbots pui pui_missing_tree
 - The first run page on the bot page: `Your AI teammate`, `No bot in this repository yet.`, the three check lines with `bot none installed` drawn scheduled, the nested `/bots:create to write the first one`, and the setup line.
 - `exit=0` from both enables on turn 3.
 - The second visit opens on `No bot chosen.` with no open tab, and the bots panel picks `pb-chat` then `pb-two`.
-- The bots panel moving from no marked row to `pb-chat` then `pb-two`, and the page and open-bot tab row following each shown bot.
+- The bots panel moving from no marked row to `pb-chat` then `pb-two`, with the page following each shown bot as the panel's preview and the open-bot tab row drawing no tab for a bot the walk passes over.
 - The working line, then `❯ hi` and `● stub done` on the `pb-two` page.
 - The third visit opens the `pb-two` tab in reverse video, names `pb-two` in the composer hint, draws the conversation, and opens no bot list.
 - The CLI transcript read names `pb-two` and holds `hi` and `stub done`.
@@ -188,15 +188,14 @@ The three screen visits with their turns read off the screen, both enable lines 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` | The welcome block's forms, its key lines and the folded line |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` | The welcome block's forms, its key lines, the folded line and the text a refusal or a failed read draws |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | Stores the initial status error for the page to read |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/error_body.rs` | Draws the failed-read text and first error line |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/parse.rs` | Composes the status failure line from the command exit and stderr |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/first_run.rs` | The first run page's title, checks, nested command and setup line |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The start-up choice and the send |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` | The bots the screen can talk to |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | The exit hint |
-| `.skilled/skills/system-skilled-bots/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The key rows the turns press: `Esc`, `Enter`, `h`, `i`, `Ctrl+D`; the panel's `Tab` and `Down` are in `src/keys/shell.rs` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The key rows the turns press: `Esc`, `Enter`, `h`, `i`, `Ctrl+D`; the panel's `Tab` and `Down` are in `src/keys/shell.rs` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The hints `Enter to type` and `Message <bot>`, and no hint while a send is out |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line drawn where the reply will sit |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The marks a human turn and a reply open on |

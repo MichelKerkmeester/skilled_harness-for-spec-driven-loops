@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots routines"
   - "routine block"
   - "until outcome"
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # Routine layer
@@ -49,7 +49,7 @@ The failure that reaches the threshold writes one needs-you item asking `This bo
 
 ### The routines verb
 
-`bots routines` lists every bot in the checkout that carries a routine block, one tab-separated row each: the bot id, the routine's `what`, the first start phrased for a person, `does`, the outcome, when the outcome was reached, the switch it reads as and `streak <n>`. `bots routines --json` prints the same rows as one document carrying `botId`, `what`, `starts` with their summaries, `does`, `until`, `untilMetAt`, `failureStreak`, `nextFireAt`, `lastRun`, `lastFire`, `missed` and `switch`, and the payload contract stays 1. Each of the four clock keys may be null. `nextFireAt` is the ISO instant of the next fire of the installed, unheld schedule, and null for a start that is not cron, an `event` start among them, or a schedule that is not installed or held. `lastRun` is `{runId, at, outcome}` with an outcome of `completed`, `failed`, `refused` or `awaiting-decision`. `lastFire` is `{scheduledAt, firedAt, latenessSeconds, latenessClass}`. `missed` is `{count, first, last}`, the slots the last fire stood in for and never ran.
+`bots routines` lists every bot in the checkout that carries a routine block, one tab-separated row each: the bot id, the routine's `what`, the first start phrased for a person, `does`, the outcome, when the outcome was reached, the switch it reads as and `streak <n>`. `bots routines --json` prints the same rows as one document carrying `botId`, `what`, `starts` with their summaries, `does`, `until`, `untilMetAt`, `failureStreak`, `nextFireAt`, `lastRun`, `lastFire`, `missed` and `switch`, and the payload contract is 2. Each of the four clock keys may be null. `nextFireAt` is the ISO instant of the next fire of the installed, unheld schedule, and null for a start that is not cron, an `event` start among them, or a schedule that is not installed or held. `lastRun` is `{runId, at, outcome}` with an outcome of `completed`, `failed`, `refused` or `awaiting-decision`. `lastFire` is `{scheduledAt, firedAt, latenessSeconds, latenessClass}`. `missed` is `{count, first, last}`, the slots the last fire stood in for and never ran.
 
 A start is phrased as `by hand`, `on commit`, `on queue <name>`, `on <source> <events>` for an event start, such as `on clickup taskStatusUpdated`, `every 6h`, `every 15m`, `daily 09:00` or `weekdays 09:00`, and a cron the table cannot phrase prints a dash rather than a guess. The switch reads `fatigued`, `disabled`, `completed`, `paused` or `enabled`, the first that applies. A bot with no routine block is not a row, and an empty checkout prints `bots: no routines` with one teaching line under it and exits 0. A routine state file that does not read prints `bots: read failed: routine state <id>` on stderr while its row still prints, with `unknown` where the time the outcome was met would be. When a read failed and no row prints, no empty line prints.
 

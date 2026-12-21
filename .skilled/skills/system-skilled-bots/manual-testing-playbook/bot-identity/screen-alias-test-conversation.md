@@ -1,7 +1,7 @@
 ---
 title: "BOT-178 -- A scripted conversation addresses bots by alias and id from the screen"
 description: "This scenario proves through a scripted three-line conversation typed into the screen that `@<alias>` and `@<id>` in a message reach the addressed bot, that the turns name that bot by its alias, and that an unknown address is refused with the line returned to the draft."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-178 -- A scripted conversation addresses bots by alias and id from the screen
@@ -22,11 +22,11 @@ An alias is only worth having if a message addressed to it reaches the right bot
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove turns 1 and 2 draw `→ hal` on the human line and `hal ·` on the reply, the draft is sent as typed, and turn 3 shows `bots: bot-unknown: nobody` with the line back in the draft.
+- Objective: Prove turns 1 and 2 reach `pb-hal` and draw a reply head naming `hal`, the draft is sent as typed, and turn 3 shows `bots: bot-unknown: nobody` with the line back in the draft.
 - Real user request: `Let me talk to another bot by its nickname from the chat screen.`
 - Prompt: `Let me talk to another bot by its nickname from the chat screen.`
 - Expected execution process: build the world, send one CLI message, open the screen, type the three scripted lines, read the turns, read the records, exit, remove the world.
-- Expected signals: two operator facts lines reading `<account> → hal · <age>` (whole at 140 columns, so the age stays at the end), two replies starting `hal ·`, `bots: bot-unknown: nobody` on the notice row, and two records naming `pb-hal`.
+- Expected signals: two operator heads reading `<time>  You` and two reply heads reading `<time>  hal`, `bots: bot-unknown: nobody` on the notice row, and two records naming `pb-hal`.
 - Desired user-visible outcome: the operator addresses a bot by nickname and sees it answer by that name.
 - Pass/fail: PASS if both addressed lines reach `pb-hal` under its alias and the unknown address is refused. FAIL if a line reaches `pb-chat`, a turn names `pb-hal`, or the unknown address appends a line.
 
@@ -106,12 +106,12 @@ The scripted lines below are typed into the screen's message line in order, one 
 ### Turn 1 -- an alias address
 
 - Action: open the screen at 140 columns by 30 rows on `pb-chat`, press `Enter`, type line 1 of the test conversation exactly and press `Enter`. Wait for the reply and copy the two newest turns.
-- Expected: the human line reads the text as typed, `@hal` included, with its facts line reading `<account> → hal · <age>`, the bot named by its alias after the arrow and the age at the end because the line fits whole at 140 columns, and the reply's facts line starts `hal ·`.
+- Expected: the human line reads the text as typed, `@hal` included, and the head above it reads the time, two spaces, then `You`. The reply's head reads the time the same way, then `hal`, naming the bot by its alias.
 
 ### Turn 2 -- an id address
 
 - Action: type line 2 and press `Enter`, wait for the reply and copy the two newest turns.
-- Expected: the operator's facts line reads `<account> → hal · <age>`, naming the bot by its alias after the arrow (the line fits whole at 140 columns, so its age stays at the end), and the reply's starts `hal ·`. Neither reads `pb-hal`.
+- Expected: the operator's head reads the time, two spaces, then `You`, as turn 1 did. The reply's head reads the time, then `hal`, the same alias turn 1 drew. Neither head reads `pb-hal`.
 
 ### Turn 3 -- an unknown address
 
@@ -125,7 +125,7 @@ The scripted lines below are typed into the screen's message line in order, one 
 
 ### Expected
 
-- Lines 1 and 2 reach `pb-hal` and draw `→ hal` and `hal ·`.
+- Lines 1 and 2 reach `pb-hal` and their reply heads read `<time>  hal`.
 - Line 3 shows `bots: bot-unknown: nobody` and comes back to the draft.
 - The stored replies carry `pb-hal`.
 
@@ -160,7 +160,7 @@ Copy the turns after each line, the notice row at turn 3 and the count. Name the
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/identity.rs` | `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title` and `shown_title` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The facts line names the alias |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The turn head names the alias |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
 
 ---

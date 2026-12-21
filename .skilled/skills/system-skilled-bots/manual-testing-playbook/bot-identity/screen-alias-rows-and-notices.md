@@ -1,7 +1,7 @@
 ---
 title: "BOT-171 -- The bots panel, the question card and the status bar name a bot by its alias and the Detail panel keeps the id"
-description: "This scenario proves that the bots panel row, the waiting question, the status bar's finished-run line and the Chat ask row draw a bot's alias, and that the `Detail` panel's `default bot` field reads the alias with the id beside it."
-version: 1.0.10.0
+description: "This scenario proves that the bots panel row, the pinned question card and the status bar's finished-run line draw a bot's alias, and that the `Detail` panel's `default bot` field reads the alias with the id beside it."
+version: 1.0.11.0
 ---
 
 # BOT-171 -- The bots panel, the question card and the status bar name a bot by its alias and the Detail panel keeps the id
@@ -114,10 +114,10 @@ cd / && rm -rf "$W" && unset -f bot
 - Action: press `Alt+N` and copy the bots panel and the pinned card.
 - Expected: the panel's `Needs you 1` heading counts the one open item, its row reads `asker`, and the page's pinned card asks `Ship the release now?`.
 
-### Turn 4 -- the Chat ask row (stub variant)
+### Turn 4 -- the pinned card's head row (stub variant)
 
-- Action: resize the window to 140 columns by 40 rows (`tmux resize-window -x 140 -y 40`), because the ask row draws only beside the bots column in a body of 28 rows or more. Press `Esc` and wait one second, press `Tab`, press `Down` until the page shows `asker`, press `Tab` and copy the rows above the message line.
-- Expected: the ask row reads `asker asks: Ship the release now?` followed by its key.
+- Action: stay at 140 columns by 30 rows. Press `Esc` and wait one second, press `Tab`, press `Down` until the bots panel stands on `asker`, press `Tab` and copy the rows above the message line.
+- Expected: the open question draws once as a pinned card above the composer, its head row reads `? asker asks · Decision` and the row under it reads `Ship the release now?`. No row on the page reads `asker asks:`, and the same card draws at 80 columns by 24 rows and at 140 columns by 16 rows, so the window size never decides whether it shows.
 
 ### Turn 5 -- a write confirmation names both
 
@@ -126,22 +126,22 @@ cd / && rm -rf "$W" && unset -f bot
 
 - The finished-run line reads ` helper done`.
 - The bots panel's rows read `helper`, `hal`, `asker` and `pb-plain`, and the `Detail` panel's `default bot` field reads `helper (pb-chat)`.
-- Stub variant: the `Needs you 1` heading counts the one open item over an `asker` row, and the ask row reads `asker asks: Ship the release now?`.
+- Stub variant: the `Needs you 1` heading counts the one open item over an `asker` row, and the pinned card's head row reads `? asker asks · Decision`.
 - The command menu's confirm line reads `Send bots pause to helper (pb-chat)?`.
 
 ### Evidence
 
-Copy the status bar line, the bots panel, the `Detail` panel, the confirm line, and in the stub variant the `Needs you` heading and the ask row. Name the variant.
+Copy the status bar line, the bots panel, the `Detail` panel, the confirm line, and in the stub variant the `Needs you` heading and the pinned card. Name the variant.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds in the variant run.
-- **Fail**: a row, a line or the ask row names `pb-chat` or `pb-ask` alone, a `Detail` field or the confirm line lacks the id or the alias, or the pause is sent.
+- **Fail**: a row, a line or the card's head row names `pb-chat` or `pb-ask` alone, a `Detail` field or the confirm line lacks the id or the alias, or the pause is sent.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
 
 ### Failure Triage
 
-1. No ask row draws at turn 4: the window is under 40 rows or under 132 columns. Resize to 140 by 40.
+1. No pinned card shows at turn 4: the page is not on `asker`, or the item was already answered. Step the bots panel to the `asker` row and press `Tab` again.
 2. The Inbox stays empty in the stub variant: the run did not park. Read the record with `"$W/pbots" status --json`.
 3. No finished-run line shows: no read saw the run working, because it ended inside one poll, which is 10 seconds on a quiet screen. Check that `helper` stood under Working while it ran; on the external variant a fast model can end inside one poll, so run it again, up to two more times, and record each try.
 

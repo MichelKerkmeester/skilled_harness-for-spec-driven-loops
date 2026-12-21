@@ -118,7 +118,7 @@ cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/
 cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --lib
 ```
 
-Expected result: each target prints a `test result: ok` line and cargo exits 0. The pane target holds one ignored timing check, which the operator runs locally.
+Expected result: each target prints a `test result: ok` line and cargo exits 0. The pane target holds no ignored check.
 
 All three targets exercise this folder. `--test panes` draws the pane bodies and whole frames at both sizes and compares them against the frames the design fixes, and it reads the line count `body::draw` returns to prove a large payload stays inside the body height. `--test render_keys` draws the whole shell at both sizes, proves every bound key reaches a footer line and reads the size floor line. `--lib` runs the unit tests inside `mod.rs`, which draw one frame and read its rows back.
 

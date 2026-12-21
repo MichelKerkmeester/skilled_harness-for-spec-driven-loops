@@ -1,7 +1,7 @@
 ---
 title: "BOT-044 -- The inbox pane answers with y and n and a closed input writes nothing"
-description: "This scenario proves that the inbox pane lists every open and expired item, that `y` writes `bots answer --scope once` and `n` writes `bots answer --scope deny` with no other key denying, and that a closed input while an item is selected writes no answer and leaves the item open."
-version: 1.0.8.0
+description: "This scenario proves that the inbox pane lists every open and expired item, that `y` writes `bots answer --scope once` on an item that offers no options and `n` writes `bots answer --scope deny` with no other key denying, and that a closed input while an item is selected writes no answer and leaves the item open."
+version: 1.0.9.0
 ---
 
 # BOT-044 -- The inbox pane answers with y and n and a closed input writes nothing
@@ -25,8 +25,8 @@ A screen that answers on the wrong key approves work the operator meant to refus
 - Objective: Prove the two answer keys, the absence of a third denying key and the closed-input case.
 - Real user request: `Show me that y approves and n refuses, that nothing else refuses, and that closing the screen answers nothing.`
 - Prompt: `Show me that y approves and n refuses, that nothing else refuses, and that closing the screen answers nothing.`
-- Expected execution process: run the answer-flow test, read its output, read the argv log it leaves, then read the JSON inbox for the item the closed-input case selected.
-- Expected signals: the test passes, the argv log holds `--scope once` and `--scope deny` lines, no other key produces an answer line, and the closed-input case leaves the item open.
+- Expected execution process: run the answer-flow test, read its output, read the argv the test compares in source, then read the JSON inbox for the item the closed-input case selected.
+- Expected signals: the test passes, the argv it compares reads `--scope once` on the approve key and `--scope deny` on the deny key, no other key produces an answer line, and the closed-input case leaves the item open.
 - Desired user-visible outcome: the operator sees two answers with the right scopes and one selection that wrote nothing.
 - Pass/fail: PASS if the test passes, the two scopes appear on the right keys, no third key answers and the closed input writes nothing. FAIL if a key writes another scope, a third key answers or the closed input writes an answer.
 
@@ -40,7 +40,7 @@ A screen that answers on the wrong key approves work the operator meant to refus
 
 > **No tty.** The loop takes its events from a source the caller supplies, so every case here runs with no terminal on its input, which the block pins with `</dev/null`. That is the property the test exists to prove, not a workaround.
 
-> **No live state.** The fake CLI at `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/bots` prints the payloads under `tests/fixtures/payloads/` and records its argv in a temp folder per test, under whatever temp root the test run is handed. The block hands it `$W/tmp`, which it creates, so the log lands in the same place on every machine and no test reads a live state root.
+> **No live state.** The fake CLI at `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/bots` prints the payloads under `tests/fixtures/payloads/` and records its argv in a temp folder per test, under whatever temp root the test run is handed. That folder belongs to the fixture, which removes it with everything in it when the test ends, so no log survives the run and turn 2 reads the argv the test compares from source instead. The block still hands it `$W/tmp`, which it creates, so the folder lands in the same place on every machine and no test reads a live state root.
 
 ### Commands
 
@@ -65,10 +65,9 @@ pbots enable pb-ask >/dev/null 2>&1
 # 2. Turn 1: run the answer-flow test with a temp root this block owns, and no terminal on its input.
 mkdir -p "$W/tmp"
 TMPDIR="$W/tmp" cargo test --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml" --test answer_flow </dev/null; echo "exit=$?"
-# 3. Turn 2: read the argv the fake CLI recorded, in the temp root the test run was handed.
-find "$W/tmp" -maxdepth 2 -name 'argv.log' -path '*bots-tui-it-*' | sort | tail -5
-rg -n '^answer .*--scope once' "$W/tmp"/bots-tui-it-*/argv.log | head -3
-rg -n '^answer .*--scope deny' "$W/tmp"/bots-tui-it-*/argv.log | head -3
+# 3. Turn 2: read the argv the test compares. The fixture removes its temp folder when the test ends, so no log survives the run.
+rg -n 'pub fn answer_argv' -A 16 "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/argv.rs"
+rg -n 'pub fn answer_line' -A 6 "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/support.rs"
 # 4. Turn 3: read the two scopes the test asserts, and confirm no third scope is asserted.
 rg -n 'answer_line\(fx, "(once|deny)"' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/writes.rs" | head -20
 rg -n 'answer_line\(fx, "(always|conversation)"' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow"; echo "exit=$?"
@@ -85,9 +84,9 @@ rm -rf "$W" && unset -f pbots
 
 - Expected: `cargo test` prints `running` lines for `answer_flow`, then `test result: ok` and `exit=0`.
 
-### Turn 2 -- the argv log holds the answer calls
+### Turn 2 -- the argv the test compares, read from source
 
-- Expected: at least one path printed, ending `bots-tui-it-<number>-<name>/argv.log` under the block's `$W/tmp`, then at least one `rg` line carrying `answer` with `--scope once` and at least one carrying `answer` with `--scope deny`.
+- Expected: `answer_argv` pushing `answer`, `--scope`, the scope word and `--repo` before the `--` that ends the options, with `--expires` only on the grant and bypass scopes, then `answer_line` composing the same line the fake CLI logs, `answer --scope <scope> --repo <dir> -- <id> <text>`.
 
 ### Turn 3 -- the two scopes are asserted in the test
 
@@ -104,13 +103,13 @@ rm -rf "$W" && unset -f pbots
 ### Expected
 
 - `test result: ok` and `exit=0` on the answer-flow test.
-- At least one `--scope once` line and at least one `--scope deny` line across the argv logs under the block's `$W/tmp`.
+- The argv the test compares names `--scope once` for the approve key and `--scope deny` for the deny key, with both asserted in `tests/answer_flow/writes.rs`.
 - No third `answer_line` scope is asserted by the two letter keys; the suite separately asserts the grant row's `answer --scope always --expires 1` line.
 - One open row with a null answer after the closed-input case.
 
 ### Evidence
 
-The whole `cargo test` output with its exit, the argv log path and its answer lines, the scope matches, the park line and both JSON inbox reads.
+The whole `cargo test` output with its exit, the `answer_argv` and `answer_line` blocks, the scope matches, the park line and both JSON inbox reads.
 
 ### Pass / Fail
 
@@ -125,7 +124,7 @@ The whole `cargo test` output with its exit, the argv log path and its answer li
 3. The test fails on the `y` case: the approve key writes another scope. Read the key map under `src/keys/`.
 4. The test fails on the `n` case: the deny key writes another scope. Read the same map and confirm `n` is the only denying key.
 5. The test fails on the closed-input case: the loop answers on end of input. Read the event source and confirm a closed input is one event that writes no effect.
-6. The item reads answered after the closed-input case: the fixture recorded an answer. Read the argv log and find the call.
+6. The item reads answered after the closed-input case: an answer was written where none should be. Read the empty `answers` assertion in `closed_input_writes_nothing` and find the call.
 
 ---
 

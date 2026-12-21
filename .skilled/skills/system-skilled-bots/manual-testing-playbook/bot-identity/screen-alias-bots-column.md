@@ -1,7 +1,7 @@
 ---
 title: "BOT-170 -- The bots column names a bot by its alias"
 description: "This scenario proves that the terminal screen's bots column draws each bot by its alias, and that a bot with no alias keeps its id."
-version: 2.0.3.0
+version: 2.0.4.0
 ---
 
 # BOT-170 -- The bots column names a bot by its alias
@@ -26,7 +26,7 @@ The bots column is where an operator finds a bot at a glance. If it drew the id 
 - Real user request: `Show my bots by the nicknames I gave them in the bots column.`
 - Prompt: `Show my bots by the nicknames I gave them in the bots column.`
 - Expected execution process: build the world, open the screen at 140 columns, read the column, exit, remove the world.
-- Expected signals: a welcome block reading `helper · 3 bots ready` and `send to helper`, and column lines naming `helper`, `hal` and `pb-plain`.
+- Expected signals: a welcome block reading `helper · 3 bots ready`, and column lines naming `helper`, `hal` and `pb-plain`.
 - Desired user-visible outcome: the operator reads each bot by the name they chose.
 - Pass/fail: PASS if the column names the aliases and the bot with none by its id. FAIL if any line is built from `pb-chat` or `pb-hal`.
 
@@ -97,7 +97,7 @@ cd / && rm -rf "$W" && unset -f bot
 ### Turn 0 -- the welcome block names the alias
 
 - Action: open the screen at 140 columns by 30 rows. It opens on the bot page on `pb-chat`, whose conversation is empty, so a welcome block stands in the transcript space. Copy it.
-- Expected: its heading reads `helper · 3 bots ready` and its first key line reads `type + Enter   send to helper`; neither names `pb-chat`.
+- Expected: its heading reads `helper · 3 bots ready` and no key line follows it, because a chosen bot's block shows its last run in place of the keys. Neither line names `pb-chat`.
 
 ### Turn 1 -- the full column names the aliases
 
@@ -106,7 +106,7 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Expected
 
-- The welcome block reads `helper · 3 bots ready` and `send to helper`.
+- The welcome block reads `helper · 3 bots ready` and draws no key line.
 - The column names `helper`, `hal` and `pb-plain`.
 
 ### Evidence
@@ -139,7 +139,7 @@ Copy the welcome block and the column. Name the variant, and for the external va
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/identity.rs` | `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title` and `shown_title` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` | The welcome block's heading and send line |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` | The welcome block's heading and its last-run line |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `first_line` draws the shown name and its tile |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
 

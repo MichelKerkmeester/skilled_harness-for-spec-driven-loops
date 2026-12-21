@@ -1,7 +1,7 @@
 ---
 title: "BOT-076 -- The phone sizes stack the panel, pin the card and bare the composer"
 description: "This scenario proves that 46x36 stacks the bots panel above the bot page and leaves the page 16 text rows under its open-bot tab row, that the shown bot's open question is pinned as an inline card whose numbered replies arm on the first Enter, that 92x12 draws the panel beside an eight-row page with the composer as one bare row, and that on a short body a chat read failure is said at the status bar's right end."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-076 -- The phone sizes stack the panel, pin the card and bare the composer
@@ -86,7 +86,7 @@ pbots chat pb-chat --message "hello"; echo "exit=$?"
 pui
 # 3. Turn 6: read the constants the turns measured.
 rg -n 'RULED_SIDEBAR_FROM|RULED_SIDEBAR_MIN|RULED_SIDEBAR_MAX|STACKED_PANEL_MIN|STACKED_PAGE_MIN|STACKED_PANEL_FLOOR|COMPOSER_FRAMED_ROWS' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs"; echo "exit=$?"
-rg -n 'fn transcript_pad' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs"; echo "exit=$?"
+rg -n 'fn transcript_lines' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs"; echo "exit=$?"
 # 4. Turn 7: read what the session left in the throwaway state root.
 pbots inbox --json; echo "exit=$?"
 ```
@@ -124,9 +124,9 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 4 -- 92 columns by 12 rows draw eight text rows and the bare composer
 
 - Action: press `Tab`, then resize the terminal window to 92 columns by 12 rows.
-- Expected: the bots panel stands beside the page rather than over it, because 92 columns are over the 60 `RULED_SIDEBAR_FROM` names, and it takes 25 columns: a quarter of the terminal's width clamped to the 25-to-40 range.
+- Expected: the bots panel stands beside the page rather than over it, because 92 columns are over the 60 `RULED_SIDEBAR_FROM` names, and it takes 27 columns: three tenths of the terminal's width clamped to the 25-to-40 range.
 - Expected: 12 rows are under the 24 `TITLE_ROW_FROM_ROWS` names, so no pane takes a title row of its own and the page holds eight text rows under the rule beneath the header line: the tab row, the turns, and the composer as its last row.
-- Expected: the composer is one bare row with no frame around it, because eight text rows are under the nine `COMPOSER_FRAMED_ROWS` names, and the newest turn stays in view above it, because `transcript_pad` seats a transcript's newest turn on the composer at every size.
+- Expected: the composer is one bare row with no frame around it, because eight text rows are under the nine `COMPOSER_FRAMED_ROWS` names, and the newest turn stays in view above it, because `transcript_lines` seats a transcript's newest turn on the composer at every size.
 
 ### Turn 5 -- a chat read failure on the short body is said on the status bar
 
@@ -142,7 +142,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: press `Ctrl+D`, read the status bar, then press `Ctrl+D` again inside its two second window, and run the block's step 3.
 - Expected: the first `Ctrl+D` draws `Second Ctrl+D quits` at the status bar's right end and does not quit, because the draft is empty.
 - Expected: the first `rg` prints the size claims: `RULED_SIDEBAR_FROM` 60 at line 34, `RULED_SIDEBAR_MIN` 25 at 37, `RULED_SIDEBAR_MAX` 40 at 41, `STACKED_PANEL_MIN` 8 at 45, `STACKED_PAGE_MIN` 9 at 49, `STACKED_PANEL_FLOOR` 3 at 53 and `COMPOSER_FRAMED_ROWS` 9 at 103, all in `src/style/metrics.rs`.
-- Expected: the second `rg` prints `fn transcript_pad` in `src/screens/bot_page.rs` at line 173, the one rule that seats the newest turn on the composer.
+- Expected: the second `rg` prints `fn transcript_lines` in `src/screens/bot_page.rs` at line 524, the one rule that seats the newest turn on the composer.
 
 ### Turn 7 -- the item the session parked is still open
 
@@ -155,9 +155,9 @@ rm -rf "$W" && unset -f penv pbots pui
 - The shown bot stands on one compact line in both panel layouts, and only a page expanded over the stacked panel keeps its name and news on two lines.
 - At 46x36 the page's first row is the open-bot tab row ` ✓ pb-chat × ` with ` ? pb-ask × ` beside it, and the page keeps `❯ hello` and `● stub done` above the top edge of the composer's frame.
 - `Alt+N` shows the asking bot's page with the pinned card headed `? pb-ask asks · Choice`, the question wrapped and the replies `1. ship now`, `2. wait for review`, `3. Deny` and `4. Type an answer…`; the first `Enter` arms `ship now` and sends nothing, and `Esc` takes the arming back.
-- At 92x12 the panel stands beside the page in 25 columns and the page holds eight text rows with the composer as one bare row and no frame, and `● stub done` stays in view.
+- At 92x12 the panel stands beside the page in 27 columns and the page holds eight text rows with the composer as one bare row and no frame, and `● stub done` stays in view.
 - The failed read draws `✗ pb-chat is not a bot in this repository.` at the status bar's right end, the stale note `  Messages from the last successful read stay on screen.` under the turns, and at rest `❯ bot-unknown: pb-chat` in the bare composer with no `Enter type` on the status bar.
-- The constants print: `RULED_SIDEBAR_FROM` 60, `RULED_SIDEBAR_MIN` 25, `RULED_SIDEBAR_MAX` 40, `STACKED_PANEL_MIN` 8, `STACKED_PAGE_MIN` 9, `STACKED_PANEL_FLOOR` 3 and `COMPOSER_FRAMED_ROWS` 9, then `fn transcript_pad` in `src/screens/bot_page.rs`.
+- The constants print: `RULED_SIDEBAR_FROM` 60, `RULED_SIDEBAR_MIN` 25, `RULED_SIDEBAR_MAX` 40, `STACKED_PANEL_MIN` 8, `STACKED_PAGE_MIN` 9, `STACKED_PANEL_FLOOR` 3 and `COMPOSER_FRAMED_ROWS` 9, then `fn transcript_lines` in `src/screens/bot_page.rs`.
 - The JSON inbox holds the one item open with its question and both options.
 
 ### Evidence
@@ -200,8 +200,8 @@ Copy the frame at six decisive moments: the stacked panel and the page at 46x36 
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs` | `RULED_SIDEBAR_FROM` 60 at 34, `RULED_SIDEBAR_MIN` 25 at 37, `RULED_SIDEBAR_MAX` 40 at 41, `STACKED_PANEL_MIN` 8 at 45, `STACKED_PAGE_MIN` 9 at 49, `STACKED_PANEL_FLOOR` 3 at 53 and `COMPOSER_FRAMED_ROWS` 9 at 103 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs` | `body_rows` at 483, the stack decision `stacked_panel_rows` at 510 and the column width at 554 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | `transcript_pad` at 173, which seats a short transcript's newest turn on the composer at every size, the tab row `strip_line` at 656 and the page assembly `chat_pane` at 677 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `strip_lines` at 234, the shown bot's lines while the page is expanded over the panel, and the panel's `title` at 276 |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | `transcript_lines` at 524, which seats a short transcript's newest turn on the composer at every size, the tab row `strip_line` at 1019 and the page assembly `chat_pane` at 1040 |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `strip_lines` at 249, the shown bot's lines while the page is expanded over the panel, and the panel's `title` at 295 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | `draw_stacked_panel` at 423, which draws the panel and the rule under it, and `draw_sidebar` at 390 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `panel_name_line` at 461, one bot's first panel line with its age, and `panel_news_line` at 498 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs` | `kind_word` at 31 and `card_line` at 64, the card's head, question and numbered replies |

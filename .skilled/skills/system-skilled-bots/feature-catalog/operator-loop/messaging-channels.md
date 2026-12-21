@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots channel"
   - "chat channel transports"
   - "answer a bot from chat"
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # Messaging channels
@@ -21,11 +21,11 @@ A team that works in a chat client answers where the question was asked instead 
 
 ## 2. HOW IT WORKS
 
-`bots channel link <channel>` prints a one-time code on the host that lasts five minutes. Sending it from the chat links that chat to the actor who ran the verb, and `bots channel roster` names the owner and the members. A message whose sender is not the person the chat linked is dropped in silence, and a line from a linked actor the roster does not name queues nothing, and it is answered `M24` when it tries to start a run or `M14` when it answers. An answer from a chat records its surface on the item as `channel:<name>`, `channel:terminal` included, while `bots answer` and the screen record `terminal`.
+`bots channel link <channel>` prints a one-time code on the host that lasts five minutes. Sending it from the chat links that chat to the actor who ran the verb, and `bots channel roster list` names the owner and the members. A message whose sender is not the person the chat linked is dropped in silence, and a line from a linked actor the roster does not name queues nothing, and it is answered `M24` when it tries to start a run or `M14` when it answers. An answer from a chat records its surface on the item as `channel:<name>`, `channel:terminal` included, while `bots answer` and the screen record `terminal`.
 
 A link completed from a group can carry one warning line beside the link reply, so the chat hears at link time that a prompt sent to a group cannot be answered there. Each chat transport passes whether its chat is a group and sends the line after the link reply. A group message is still dropped before pairing, so today no reply carries it: the path is wired and latent.
 
-`bots schedule install listen:<channel>` installs a kept-alive launchd job that runs `bots channel listen <channel>` for telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms, email or matrix, with `RunAtLoad` and `KeepAlive` true and a 60-second restart throttle. The label is `com.skilled.bots.<identity key>.listen-<channel>` and the install record is `installs/listen.<channel>.json`. As with a bot schedule, the first install is held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` and `bots schedule uninstall listen:<channel>` act on the job as they do on the drain job. A channel no listener job runs is refused `listen-channel-invalid`, and `listen:imessage` on a Linux host is refused `listen-platform-refused`, because Messages runs only on a Mac.
+`bots schedule install listen:<channel>` installs a kept-alive launchd job that runs `bots channel listen <channel>` for telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms, email or matrix, with `RunAtLoad` and `KeepAlive` set to `{ SuccessfulExit: false }`, and a 60-second restart throttle. The label is `com.skilled.bots.<identity key>.listen-<channel>` and the install record is `installs/listen.<channel>.json`. As with a bot schedule, the first install is held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` and `bots schedule uninstall listen:<channel>` act on the job as they do on the drain job. A channel no listener job runs is refused `listen-channel-invalid`, and `listen:imessage` on a Linux host is refused `listen-platform-refused`, because Messages runs only on a Mac.
 
 Signal and WhatsApp add one kept-alive job each, `daemon:signal` and `tunnel:whatsapp`, under the labels `com.skilled.bots.<identity key>.daemon-signal` and `.tunnel-whatsapp`, with records at `installs/daemon.signal.json` and `installs/tunnel.whatsapp.json`, and `bots enable`, `bots disable` and `bots schedule uninstall` act on them as they do on a listener job. The daemon job runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag. The tunnel job runs the named `skilled-bots` tunnel by default and a quick tunnel on request, and each job pins its host tool's path at install, so a plain install takes the tool found on PATH and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid`.
 
@@ -49,7 +49,7 @@ Every outbound message is a file in the send queue before it is sent, and `bots 
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/bin/bots.cjs` | Script | The `channel` verb group: link, unlink, roster, list, send, drain, listen and setup |
+| `.skilled/bin/bots.cjs` | Script | The `channel` verb group: link, unlink, roster, list, send, drain, listen, dead, resend, dismiss and setup |
 | `.skilled/skills/system-skilled-bots/runtime/lib/channel.ts` | Shared | The adapter contract, the capability matrix, the config entry, the listen lease, its health read, the run receipt line, the WhatsApp last inbound record and window read and the line an answered prompt ends with |
 | `.skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts` | Shared | The pairing code, the link record, the operators.json roster and the group link warning |
 | `.skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts` | Shared | The approval index, the reply grammar a press or a typed line resolves and the rewrite of an answered prompt |

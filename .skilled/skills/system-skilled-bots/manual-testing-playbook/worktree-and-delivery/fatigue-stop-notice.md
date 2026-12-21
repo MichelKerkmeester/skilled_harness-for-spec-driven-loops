@@ -1,7 +1,7 @@
 ---
 title: "BOT-200 -- A fatigue stop still notifies its target"
 description: "This scenario runs the focused delivery test and verifies the failure reaching the fatigue threshold still tells the failure target."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-200 -- A fatigue stop still notifies its target
@@ -25,7 +25,7 @@ The fatigue item records why the bot stopped. The stop notice also needs to reac
 - Objective: Verify the threshold failure sends a stop notice to the configured failure target.
 - Real user request: `Tell the failure target when the run that disables a bot reaches the fatigue limit.`
 - Prompt: `Tell the failure target when the run that disables a bot reaches the fatigue limit.`
-- Expected execution process: run the focused delivery Vitest test from a throwaway checkout with the state root pinned to the scenario's temporary folder.
+- Expected execution process: run the focused delivery Vitest test from the runtime package, where the test makes its own throwaway world.
 - Expected signals: at a threshold of two, the test sees two notices, the second is addressed to `desktop:oncall` and the bot's disabled switch and fatigue item exist.
 - Desired user-visible outcome: the target hears about the run that stops the bot.
 - Pass/fail: PASS if the focused test confirms the second target notice and exits 0. FAIL if the threshold run is silent or the switch and item are missing.
@@ -40,19 +40,16 @@ The fatigue item records why the bot stopped. The stop notice also needs to reac
 
 ### Commands
 
-Run in a throwaway checkout with the runtime package dependencies installed.
+Run from the runtime package with its dependencies installed. The test makes its own throwaway world, so the command sets no state root.
 
 ```bash
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)"
-mkdir -p "$W/state"
 cd "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
 set +e
-SKILLED_BOTS_STATE_ROOT="$W/state" pnpm exec vitest run tests/delivery.vitest.ts -t "switches a bot off at the repository threshold"
+pnpm exec vitest run tests/delivery.vitest.ts -t "switches a bot off at the repository threshold"
 TEST_EXIT=$?
 set -e
 echo "exit=$TEST_EXIT"
-rm -rf "$W"
 ```
 
 ### Expected

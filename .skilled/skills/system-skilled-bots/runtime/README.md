@@ -50,13 +50,16 @@ Dependency direction: callers import `lib/`. `lib/` imports the deep-loop runtim
 
 ```text
 runtime/
+├── assets/              # Web push client pages, app script and service worker
+├── bots-tui/            # Rust crate that builds bots-ui, the terminal screen
 ├── lib/                 # Domain modules, one concern per file
+├── state-service/       # HTTP service over one SQLite file that holds bot run leases
 ├── tests/               # Vitest suites, the post-commit hook harness and fixtures
 │   └── fixtures/
 ├── package.json         # @skilled-bots/runtime manifest and scripts
 ├── package-lock.json
 ├── tsconfig.json        # Strict compile of lib/ and tests/
-└── vitest.config.ts     # Two projects, light and process, split by whether a file starts a process
+└── vitest.config.ts     # Three projects, light, process and timing, split by process starts and clock bounds
 ```
 
 The `node_modules/` folder is the installed dependency root and is not part of the source surface.
@@ -67,13 +70,13 @@ The `node_modules/` folder is the installed dependency root and is not part of t
 
 | File | Responsibility |
 |---|---|
-| `package.json` | Declares the dependency root and two scripts: `typecheck` runs the system-spec-kit `tsc` with `--noEmit`, and `test` runs `vitest run --no-coverage`. |
+| `package.json` | Declares the dependency root and three scripts: `typecheck` runs the system-spec-kit `tsc` with `--noEmit`, `test` runs `vitest run --no-coverage` and `test:stress` runs the same suite with `SKILLED_BOTS_STRESS=1`, which adds the high-repetition races and the wall-clock budgets. |
 | `tsconfig.json` | Strict ES2022 settings over every TypeScript file in `lib/` and `tests/`. Type roots come from the system-spec-kit dependency root. |
-| `vitest.config.ts` | Node environment and a 30 second test timeout, inherited by two projects. `light` holds the files that start no process and runs first with 8 workers. `process` holds every other suite file and runs after it with 6. Whether a file starts a process decides the split. |
+| `vitest.config.ts` | Node environment and a 30 second test timeout. `light` holds the files that start no process and runs first with 8 workers. `process` holds every other suite file and runs after it with 6 workers, at 120 seconds per test and 60 seconds per hook. `timing` holds the files that assert a wall-clock bound and runs last and alone, keeping the 30 second timeout. Whether a file starts a process, or asserts a clock bound, decides the split. |
 | `package-lock.json` | Locks the dependency tree for reproducible installs. |
 
 <!-- readme-check
-allow-count two scripts | the two scripts are named in the same sentence, typecheck and test, and live in package.json rather than in this folder
+allow-count three scripts | the three scripts are named in the same sentence, typecheck, test and test:stress, and live in package.json rather than in this folder
 -->
 
 ---

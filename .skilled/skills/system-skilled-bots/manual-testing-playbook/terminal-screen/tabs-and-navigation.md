@@ -1,7 +1,7 @@
 ---
 title: "BOT-064 -- Every open-bot tab key reaches its tab and a question opens on the bot's page"
 description: "This scenario proves that `Tab` gives the keys to the bots panel and back, that `Alt+J` opens the next bot's tab, that `Ctrl+Left` and `Ctrl+Right` switch the open-bot tabs and wrap at both ends, that `Alt+N` opens the waiting question on its bot's page and card, that `Esc` closes the prompt, that `r` refreshes and `Ctrl+L` repaints, that a composer draft survives a tab switch, and that `Ctrl+W` closes the active open-bot tab."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-064 -- Every open-bot tab key reaches its tab and a question opens on the bot's page
@@ -98,7 +98,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 2 -- Tab gives the keys to the bots panel
 
 - Action: press `Tab` and read the bots panel and the status bar.
-- Expected: the bots panel holds the keys: its heading reads `Needs you 1`, its shown bot row is one compact line `? pb-ask` with the bot's age at the right edge and no subtitle line under it, and the shown bot's row stands on the selection band. The status bar leads with `Enter open` and names the panel's keys, `Tab page` among them. The open-bot tab row still draws the single `? pb-ask ×` tab with no count.
+- Expected: the bots panel holds the keys: its heading reads `Needs you 1`, its shown bot takes two rows, the name row reading `? pb-ask` with the bot's age at the right edge and the row under it drawing the waiting question, and the shown bot's two rows stand on the selection band. The status bar leads with `Enter open` and names the panel's keys, `Tab page` among them. The open-bot tab row still draws the single `? pb-ask ×` tab with no count.
 
 ### Turn 3 -- Alt+J shows the next bot and opens its tab
 

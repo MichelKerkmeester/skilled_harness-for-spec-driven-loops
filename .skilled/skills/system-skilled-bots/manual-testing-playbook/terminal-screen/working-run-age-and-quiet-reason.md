@@ -1,7 +1,7 @@
 ---
 title: "BOT-192 -- A working run's age stands on its panel line and a held bot says it needs a look"
-description: "This scenario proves that the bots panel dates a working bot on the right edge of its name line over the group's own word, that a run that died while its executor child still holds the bot reads `Working · needs a look` in the warning ink, and that the working mark is `◐` in the panel, the tab row and the run's own line on the page."
-version: 1.0.1.0
+description: "This scenario proves that the bots panel dates a working bot on the right edge of its name line, that a run that died while its executor child still holds the bot reads `needs a look` under its name in the tile ink, and that the working mark is `◐` in the panel and on the run's own line while the tab row carries names alone."
+version: 1.0.2.0
 ---
 
 # BOT-192 -- A working run's age stands on its panel line and a held bot says it needs a look
@@ -14,7 +14,7 @@ This document is the execution contract for `BOT-192`. It names the world, the k
 
 The operator builds the release binary and a throwaway world with two bots that each run once, so the status read knows them. The world then seeds the runtime's own live-run record: `pb-work` is a run still at work, dispatched 43 minutes ago, whose stdout log last grew six minutes ago. `pb-held` is a run that died while its executor child still works in a process group of its own. The screen reads both through the same `bots activity --json` a live dispatch feeds.
 
-With the screen open at 140 columns by 40 rows the bots panel stands beside the page in 35 columns and lists both bots under its open `Working 2` heading, which draws no title above it because the column draws none: `pb-work` carries its glyph, its name on one line and the age `43m` at the right edge, with the group's own word `Working` under it, and `pb-held` carries the same glyph, its name and the age `43m`, with `Working · needs a look` under it, the detail in the stale-warning's ink because a dead run's leftover child is the panel's one warning. The bot page under the tab row draws the run's own line, `◐ run working`, with its age at the right edge. Two `Ctrl+D` presses leave the screen.
+With the screen open at 140 columns by 40 rows the bots panel stands beside the page in 40 columns under its `BOTS  2` title and lists both bots under its open `WORKING  2` heading: `pb-work` carries its glyph, its name on one line and the age `43m` at the right edge, with nothing but its indent under it, and `pb-held` carries the same glyph, its name and the age `43m`, with `needs a look` under it, the detail in the tile ink because a dead run's leftover child is the panel's one warning. The bot page under the tab row draws the run's own line, `◐ run working`, with its age at the right edge. Two `Ctrl+D` presses leave the screen.
 
 The quiet word has no surface on this one screen: `components/activity_row.rs` still builds `quiet <span>` for the removed Activity list, and nothing in `screens/` calls it, so neither the panel nor the page prints one. This scenario therefore asserts no quiet word and would fail if one appeared.
 
@@ -30,9 +30,9 @@ A working run's age used to read `now`, and a bot at work read `Working` with no
 - Real user request: `Tell me how long each run has worked and which one still holds its bot after it died.`
 - Prompt: `Tell me how long each run has worked and which one still holds its bot after it died.`
 - Expected execution process: build the binary, make the world, run both bots once, seed one working run and one dead run whose child still works, open the screen at 140x40, read the panel's two bots, press `Alt+J` to read the held bot's page, read its tab row and its run line, then leave with `Ctrl+D` twice.
-- Expected signals: the panel opens with the heading `Working 2` and no title above it, `pb-work` on one line ending `43m` with `Working` under it, and `pb-held` on one line ending `43m` with `Working · needs a look` under it in the warning ink. `Alt+J` moves the shown bot, whose tab then draws in reverse video as ` ◐ pb-held × `, and the page draws `◐ run working` with its age at the right edge. Neither line carries a `quiet` word. Two `Ctrl+D` presses leave the screen.
+- Expected signals: the panel opens under its `BOTS  2` title with the heading `WORKING  2`, `pb-work` on one line ending `43m` with nothing but its indent under it, and `pb-held` on one line ending `43m` with `needs a look` under it in the tile ink. `Alt+J` moves the shown bot, whose tab then draws in reverse video as ` pb-held × ` with `pb-work ×` beside it, and the page draws `◐ run working` with its age at the right edge. Neither line carries a `quiet` word. Two `Ctrl+D` presses leave the screen.
 - Desired user-visible outcome: the operator reads at a glance how long each run has worked and which bot a dead run's child still holds.
-- Pass/fail: PASS if every line above is drawn in its turn. FAIL if a working bot's first line carries no age, the held bot's second line names no look, the working mark draws as anything but `◐`, a `quiet` word appears on the panel or the page, or the tab row names another glyph.
+- Pass/fail: PASS if every line above is drawn in its turn. FAIL if a working bot's first line carries no age, the held bot's second line names no look, the working mark draws as anything but `◐`, a `quiet` word appears on the panel or the page, or a tab in the row carries a state glyph.
 
 ---
 
@@ -50,7 +50,7 @@ A working run's age used to read `now`, and a bot at work read `Working` with no
 
 > **The spans move with the clock.** The seed stands 43 minutes 5 seconds of work behind the screen's first read, so the first minute reads `43m`. A read a minute later draws the next minute in both places, and the row and the tab always state the same span.
 
-> **The size keeps the panel beside the page.** Open at 140 columns by 40 rows: over 60 columns the panel takes a column of its own, a quarter of the terminal's width clamped to the 25-to-40 range, so at 140 columns it takes 35 and no title stands above its groups. The panel is narrower than the pane once held a detail dock, so a long `needs a look` line is cut with `…` at its column. The visible prefix is what the turn checks.
+> **The size keeps the panel beside the page.** Open at 140 columns by 40 rows: over 60 columns the panel takes a column of its own, three tenths of the terminal's width clamped to the 25-to-40 range, so at 140 columns it takes 40 under its `BOTS  2` title. The panel is narrower than the pane once held a detail dock, so a long `needs a look` line is cut with `…` at its column. The visible prefix is what the turn checks.
 
 ### Commands
 
@@ -156,16 +156,16 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the panel dates both working bots
 
 - Action: wait for the first reads to land, with the screen on the page and no key pressed.
-- Expected: the panel draws no title, because the column beside the page draws none, and its first row is the heading `Working 2`, open because a bot at work asks for a look.
-- Expected: the `pb-work` entry stands on its first line as `◐`, its name and `43m` at the panel's right edge, and its second line reads `Working` alone, because a run still working has nothing else to say.
-- Expected: the `pb-held` entry stands on its first line as `◐`, its name and `43m` at the panel's right edge, and its second line reads `Working · needs a look`, the detail in the stale-warning's ink.
+- Expected: the panel draws the title `BOTS  2` above the rule, and the first group row under it is the heading `WORKING  2`, open because a bot at work asks for a look.
+- Expected: the `pb-work` entry stands on its first line as `◐`, its name and `43m` at the panel's right edge, and its second line carries nothing but its indent, because a run still working has nothing else to say and `Working` stands only in the heading.
+- Expected: the `pb-held` entry stands on its first line as `◐`, its name and `43m` at the panel's right edge, and its second line reads `needs a look`, the detail in the tile ink.
 
 ### Turn 2 -- the held bot's page names the working mark and the span
 
 - Action: press `Alt+J` until the page's tab row names `pb-held`.
-- Expected: the open-bot tab row reads ` ◐ pb-held × ` for the shown bot in reverse video, with ` ◐ pb-work × ` beside it, each tab carrying only its state glyph, its shown name and a `×` close mark.
+- Expected: the open-bot tab row reads ` pb-held × ` for the shown bot in reverse video, with `pb-work ×` beside it, each tab carrying only its shown name and a `×` close mark.
 - Expected: the page's run line reads `◐ run working` with the run's age at the right edge of the row, and the page's own lines carry no `quiet` word.
-- Expected: the panel keeps `◐ pb-held` and `43m` on one line over `Working · needs a look`.
+- Expected: the panel keeps `◐ pb-held` and `43m` on one line over `needs a look`.
 
 ### Turn 3 -- leave the screen
 
@@ -174,10 +174,10 @@ rm -rf "$W" && unset -f bot
 
 ### Expected
 
-- The panel draws no title and opens on the heading `Working 2`.
-- `◐ pb-work` with `43m` at the right edge over `Working`.
-- `◐ pb-held` with `43m` at the right edge over `Working · needs a look` in the warning ink.
-- The tab row reads ` ◐ pb-held × ` with ` ◐ pb-work × ` beside it, and the page draws `◐ run working` with its age.
+- The panel draws the title `BOTS  2` and opens on the heading `WORKING  2`.
+- `◐ pb-work` with `43m` at the right edge over a line that carries nothing but its indent.
+- `◐ pb-held` with `43m` at the right edge over `needs a look` in the tile ink.
+- The tab row reads ` pb-held × ` with `pb-work ×` beside it, and the page draws `◐ run working` with its age.
 - No `quiet` word stands on the panel or the page.
 
 ### Evidence
@@ -195,7 +195,7 @@ Copy the panel at Turn 1, the whole frame at Turn 2 with the tab row, the run li
 1. No working row: the seeded lease's owner is no longer alive, so the runtime drops the run. Rerun the seed block and open the screen again.
 2. The span reads `?` or `0s`: the seeded `dispatchedAt` did not parse or stands ahead of the screen's clock. Rerun the seed block.
 3. No `needs a look` on the held bot's second line: the leftover child's group has ended, so the runtime no longer reports the run's reason. Rerun the seed block and read the screen again.
-4. The panel draws a `Bots N` title: the frame stacked the panel above the page, which only happens under 60 columns. Confirm the window is 140 columns wide.
+4. No column stands beside the page: the frame stacked the panel above the page, which only happens under 60 columns. Confirm the window is 140 columns wide.
 5. The page's tab row is missing: the tab row stands on the page's first row and costs the transcript no row, so a page with no bot shows no row. Read the status line for a failed read before reading the tab row.
 
 ---

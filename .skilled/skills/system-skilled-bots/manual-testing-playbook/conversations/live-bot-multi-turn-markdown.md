@@ -1,7 +1,7 @@
 ---
 title: "BOT-088 -- A live bot draws a markdown reply, the follow-up carries the turn before and the drag copies the code block"
 description: "This scenario proves that a live DeepSeek V4.1 Flash reply through opencode-go lands on the bot page drawn as markdown with the sheet's list glyph and a coloured bash block that Alt+H strips and restores, that the second send carries the first exchange to the model so the follow-up answer refers back to the list, that a drag over the block's lines copies them with a Copied N characters toast, and that every send stayed inside the scratch state root under the route opencode-go/deepseek-v4.1-flash."
-version: 1.0.20.0
+version: 1.0.21.0
 ---
 
 # BOT-088 -- A live bot draws a markdown reply, the follow-up carries the turn before and the drag copies the code block
@@ -92,13 +92,13 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the live route answers from the shell
 
 - Action: in the shell where step 1 defined `pbots`, run the smoke send of step 1c and wait for it to return.
-- Expected: stderr prints `· pb-live · working…` while the model runs (bots.cjs:1547), then the audit line `[executor-audit] child stdout N bytes, not echoed` (`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1666`; on a real run it counted 162 bytes), then the reply on stdout as `pb-live › ` followed by one short sentence, and `exit=0`.
+- Expected: stderr prints `· pb-live · working…` while the model runs (bots.cjs:2212), then the audit line `[executor-audit] child stdout N bytes, not echoed` (`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1666`; on a real run it counted 162 bytes), then the reply on stdout as `pb-live › ` followed by one short sentence, and `exit=0`.
 - Expected: the send appended one human and one bot message to the conversation `pb-live` (spec.md:152), and the dispatch receipt beside the run record names the route `opencode-go/deepseek-v4.1-flash`, which the grep of step 3 prints from the state root.
 
 ### Turn 2 -- the screen opens on the conversation the smoke send wrote
 
 - Action: run `pui`, and look at the bot page once the first reads have landed.
-- Expected: the screen opens on the bot page (the `state/` module) with the bot already chosen, because the smoke send left the last-chat record (conversation.ts:481), and the composer in typing mode (the `state/` module), so the markdown turn below is typed with no key pressed first, while the pane's own scroll and toggle keys wait for the `Esc` its third turn names. The caption on the pane's first row names the bot, the conversation's own title and the count, `pb-live · Reply with one short sentence: what is a terminal UI? · 2 messages` (pane_title.rs:107), the title being the one `autoTitle` derived from the smoke prompt the block sent rather than any wording of the reply (conversation.ts:1164), whole in the 100-column window these turns are read in and cut with `…` at the row's end on a narrower one (USER-GUIDE.md:1461), and the smoke exchange stands under it, the operator's line on the grey `❯` on its band (sheet.rs:170, turn.rs:120) and the reply on `●` (sheet.rs:148), each turn with its facts line under the mark.
+- Expected: the screen opens on the bot page (the `state/` module) with the bot already chosen, because the smoke send left the last-chat record (conversation.ts:481), and the composer in typing mode (the `state/` module), so the markdown turn below is typed with no key pressed first, while the pane's own scroll and toggle keys wait for the `Esc` its third turn names. The pane's first row is the tab strip, which reads `pb-live ×` and names neither the conversation's title nor a count (tab_strip.rs:199, tab_strip.rs:203), and the smoke exchange stands under it: the operator's head line, the clock time then `You`, on its band across the full width (turn.rs:32, turn.rs:40, sheet.rs:149), the prompt under it, then the reply's head line, the clock time then `pb-live`, and its body, a turn being its head, its body and nothing under it.
 
 ### Turn 3 -- the markdown prompt draws as markdown
 
@@ -114,7 +114,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: type `Which of those three is the most common? Answer in one sentence.` and press `Enter`. Wait for the reply.
 - Expected: the reply is one short sentence that names one of the three uses of the first turn. The expectation is sourced, not guessed: the drain renders each chat run's prompt from the conversation file just before the run, as a `<conversation>` block that holds the stored messages with the run's own message last (request-drain.ts:340, conversation.ts:708), so the earlier turns are sent to the model on every send, and two exchanges sit far under the block's cap of the newest 40 messages or 8,000 characters (conversation.ts:39, conversation.ts:42, spec.md:164), so no part of the first exchange can be cut.
-- Expected: the caption on the pane's first row reads `pb-live · Reply with one short sentence: what is a terminal UI? · 6 messages` once the reply lands, the same conversation's title and the count of the six messages the two turns appended.
+- Expected: the pane's first row still reads `pb-live ×`, the tab strip carrying neither the conversation's title nor a count, and the six messages the two turns appended are counted in the transcript read of the last turn (spec.md:157).
 
 ### Turn 5 -- a drag over the block lines copies them
 
@@ -184,7 +184,7 @@ Copy the smoke send's three lines with `exit=0`. Copy the frame the screen opens
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a send in flight draws where the reply will land |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs` | The bullet glyph, the coloured block runs and the one plain look when the colouring is off |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/highlight.rs` | The tag table that names `bash` a shell language |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_title.rs` | The pane title that names the bot, counts its messages and carries the working word |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | The tab strip on the pane's first row, which names the open bots and carries neither a count nor a working word |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs` | The earlier marker that counts what left the transcript window |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/clipboard.rs` | The toast a copy leaves on the status bar |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/argv.rs` | The `bots chat --message -` argv the screen builds for one send |

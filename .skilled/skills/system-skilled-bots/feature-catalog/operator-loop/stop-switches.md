@@ -6,7 +6,7 @@ trigger_phrases:
   - "pause the bot"
   - "disable a bot"
   - "bots enable"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Stop switches (bots disable, bots pause)
@@ -33,7 +33,7 @@ A disabled or paused run is refused before dispatch with a record and no notice.
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/switches.ts` | Shared | Switch paths, set, clear and read for disable and pause |
+| `.skilled/skills/system-skilled-bots/runtime/lib/switches.ts` | Shared | Switch paths, set, clear and read for disable, pause and completed |
 | `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | Shared | Enable and disable of an installed schedule |
 | `.skilled/bin/bots.cjs` | Handler | The `enable`, `disable`, `pause` and `resume` verbs |
 

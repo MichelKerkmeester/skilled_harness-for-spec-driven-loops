@@ -1,7 +1,7 @@
 ---
 title: "BOT-065 -- The help panel lists the focused zone's keys and the command menu runs nothing until a confirm line is confirmed"
 description: "This scenario proves that `?` outside typing opens a key panel whose rows are the bound keys of the bot page and, after `Tab`, of the bots panel, that PgDn pages it and `?`, Esc or Ctrl+C closes it, that `/` and Ctrl+P open a `Commands` panel with a filter line, an entry count, arrow moves and a filter that narrows the list, that a verb entry draws its confirm line and Esc cancels it without running the verb, and that Ctrl+C draws `Second Ctrl+C quits` before a second press leaves."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-065 -- The help panel lists the focused zone's keys and the command menu runs nothing until a confirm line is confirmed
@@ -112,7 +112,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Expected: `Tab` gives the keys to the bots panel: the panel's shown bot row stands on the selection band and the status bar switches to the panel's labels, with `Enter open` leading.
 - Expected: `?` opens the panel on the bots panel's keys, so ` ↑↓ bot                  Show the bot above or below in the panel` and ` Enter open              Open the shown bot's page and give it the keys` are listed.
-- Expected: paging the whole panel shows no ` t title`, ` Home End jump` or ` Enter type` row, so the list is the bots panel's and not the bot page's.
+- Expected: paging the whole panel reaches a ` The page` heading with the bot page's keys under it, ` Enter type`, ` t title` and ` Home End jump` among them, because the panel names the zone a Tab reaches as well as its own.
 - Expected: the status bar is the panel's own again, `↑↓ scroll` first, then `Esc/? close`, then `Ctrl+D exit`, on the one line with no separator between pairs.
 
 ### Turn 5 -- `/` opens the command menu with its title, count, filter line and entries
@@ -123,7 +123,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: the read commands follow, named as `Command::name` spells them: `health` with `what each bot needs from you`, `settings` with `the flags this screen started with`, the three filters `needs you` with `list only the bots that need you`, `answered` with `list only the bots with an answered question` and `answered today` with `list only the bots you answered today`, and `ask` with `ask @bot @bot <text>: one message to each bot named`. An `expired` entry stands among them only while the page holds old questions, and one `revoke` entry stands per live standing grant, each behind a confirm line.
 - Expected: the key entries follow in the key table's order, each name padded into the sheet's name column and its description beside it: `? help` with `Open this list of keys for what you are on`, `r refresh` with `Read the bots and the page again now`, `Ctrl+F search` with `Search the transcript, then n and N to step`, `Ctrl+O transcript` with `Read the whole transcript full screen`, `Enter type` with `Start typing a message to the bot`, `t title` with `Rename the conversation on screen`, `Ctrl+L redraw` with `Clear the terminal and draw the whole screen again`, `Alt+H highlight` with `Turn code colouring in replies off or back on`, `d detail` with `Open the conversation's fields under the transcript`, `Ctrl+Z suspend` with `Suspend the screen to the shell, fg brings it back`, `Alt+N next waiting` with `Open the next question waiting on you` and `Alt+S health` with `Open the health page: what each bot needs from you`.
 - Expected: those rows are the whole list, which the count the title names measures. A label whose keys run more than one action, such as `↑↓ scroll`, is no entry, because one Enter cannot scroll two directions at once.
-- Expected: the status bar names the menu's keys on one line, `↑↓ select`, then `type to filter`, `Bksp delete`, `Enter select`, `Esc close` and `Ctrl+D exit`, with no separator between pairs.
+- Expected: the status bar opens with the `WRITE` chip and then the menu's keys on the one line, `↑↓ select`, `type to filter` and `Bksp delete`, with four spaces between pairs. The bar holds five hints at most and this width takes three, so `Enter select`, `Esc close` and `Ctrl+D exit` stay off the line.
 - Expected: `Down` moves the mark to the second entry and the title's count becomes `2 of <n>` for the same `<n>`. `Up` puts the mark and the count back to `1 of <n>`.
 
 ### Turn 6 -- a filter narrows the list and a verb draws a confirm line that Esc cancels
@@ -154,7 +154,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - The help panel opens on the bot page with its page key rows under the rule, no title row, the page rows `Enter type`, `t title`, `Home End jump` and `Ctrl+P commands` in the list, and the panel's own keys on the status bar.
 - PgDn moves the list by a page and the `Typing a message` and `Command menu` headings stand above their keys.
 - `?`, Esc and Ctrl+C each close the panel, and Ctrl+C in the panel arms no exit hint.
-- On the bots panel the list holds ` ↑↓ bot` and ` Enter open` and no bot page row.
+- On the bots panel the list holds ` ↑↓ bot` and ` Enter open` first, then a ` The page` heading over the bot page's keys.
 - The menu carries ` Commands` and the entry count the source builds, the filter line ` /`, the command rows and the key rows, and its own status bar.
 - `Down` and `Up` move the mark and the count between `1 of <n>` and `2 of <n>`, the same `<n>` the list builds.
 - `p a u` narrows the list to ` /pau` with `1 of 1`, Enter draws ` confirm  Send bots pause -- pb-chat? Nothing is sent before Enter or y.`, and Esc removes the line and keeps the menu.
@@ -177,7 +177,7 @@ Each turn's screen text as it appeared: the composer row after Esc, the panel's 
 2. A compile error: read the error and the file it names before running the screen again.
 3. The panel opens on the typing keys instead of the focused zone's own: the Esc before `?` did not leave typing, so the stack is still the typing context. Read the `Esc leave` row in `keys.rs` and the stack `help_stack` builds.
 4. The first row under the rule is a key row that is not ` Ctrl+←→ tabs`: the panel is scrolled from an earlier press. Press PgUp to the top, or close and reopen.
-5. The bots panel's list holds ` t title`: the groups were built for the wrong zone. Read the context checks in `help_groups`.
+5. The bots panel's list holds no ` The page` heading: the groups were built for the wrong zone. Read the context checks in `help_groups`.
 6. A title row is expected where the help panel opens: `src/state/help.rs` builds no title string, and `draw_help` draws the rule and the paged rows only, so the panel has no title row. Treat a title row as a change to the crate, not as this run's result.
 7. The title's count is not what the rows below it number: one entry the source builds is missing or extra. Read `palette_listed` at `src/state/palette.rs:182`: six verbs and `print` for the chosen bot, its conversations, its page runs, `health`, `settings`, the three filters, `ask`, `expired` while old questions stand, one `revoke` per live grant, and every key label that resolves to one action.
 8. A key entry the source builds is off the panel: the entries do not fit and the panel pages them. Resize to 60x30 or taller, or press Down to walk the window.

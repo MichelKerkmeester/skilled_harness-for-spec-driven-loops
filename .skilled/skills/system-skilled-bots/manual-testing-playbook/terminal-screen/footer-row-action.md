@@ -1,7 +1,7 @@
 ---
 title: "BOT-104 -- The footer leads with the key that acts on the selected row and names one exit key"
 description: "This scenario proves that the status bar names the keys of the focused zone and one status line, that the bots panel leads with `Enter open`, that the open-bot tab row and the status bar carry no counts, and that the bar is one row whose labels stand apart by spaces, with no second line under it and no `Ctrl+C exit` drawn."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-104 -- The footer leads with the key that acts on the selected row and names one exit key
@@ -31,11 +31,11 @@ The key that answers the selected row was listed in help only, so the bar named 
 - Real user request: `Show me in the footer what Enter does on the row I am on.`
 - Prompt: `Show me in the footer what Enter does on the row I am on.`
 - Expected execution process: build the binary, make the world, park one question, open the screen, press `Tab`, select the needs-you row, read the status bar, press `Enter`, press `Esc`, press `Alt+N`, read the bar, leave with `Ctrl+D` twice.
-- Expected signals: the park prints `exit=5`; on Activity with the needs-you row selected the status bar names `Enter answer` first, then `Ctrl+←→ tabs`, `↑↓ select`, `/ commands`, `? help` and `Ctrl+D exit`, with no `·` between the pairs; `Enter` opens the prompt for `pb-ask`, and the bar names `Esc close` while the panel stands; on Inbox the bar names `Enter open` first, with the same labels after it; the bar is the screen's one bottom row, with no second line under it and no `Ctrl+C exit` drawn.
+- Expected signals: the park prints `exit=5`; on Activity with the needs-you row selected the status bar names `Enter open` first, then `Ctrl+←→ tabs`, `↑↓ select`, `/ commands`, `? help` and `Ctrl+D exit`, with no `·` between the pairs; `Enter` opens the prompt for `pb-ask`, and the bar names `Esc close` while the panel stands; on Inbox the bar names `Enter open` first, with the same labels after it; the bar is the screen's one bottom row, with no second line under it and no `Ctrl+C exit` drawn.
 - Narrow-screen signals: at 60 columns by 30 rows the Chat footer contains `Ctrl+D exit`, `Enter send`, `? every key` and `Esc leave` in priority order, and the empty Inbox footer contains neither `Enter open` nor `↑↓ select`.
 - Desired user-visible outcome: the operator reads what `Enter` does first on the footer.
 - Additional desired outcome: the operator can still see the Chat send and help keys at narrow widths, and an empty Inbox does not advertise actions on rows that do not exist.
-- Pass/fail: PASS if the bar names the row action first on both tabs and `Enter` opens the question. FAIL if `Enter answer` is missing or not first, if a second bar line stands under the first, or if `Ctrl+C exit` is drawn.
+- Pass/fail: PASS if the bar names the row action first on both tabs and `Enter` opens the question. FAIL if `Enter open` is missing or not first, if a second bar line stands under the first, or if `Ctrl+C exit` is drawn.
 
 ---
 
@@ -107,10 +107,10 @@ rm -rf "$W" && unset -f bot
 - Action: resize the first screen session to 60 columns by 30 rows, press `Tab` to open Chat and read the footer, then press `Alt+N` to open the empty Inbox.
 - Expected: Chat shows `Ctrl+D exit`, `Enter send`, `? every key` and `Esc leave` in that priority order. The empty Inbox footer omits `Enter open` and `↑↓ select`. Press `Ctrl+D` twice to leave; the UI exits 0.
 
-### Turn 1 -- the Activity footer leads with `Enter answer`
+### Turn 1 -- the Activity footer leads with `Enter open`
 
 - Action: press `Tab`, then `Up` or `Down` until the `pb-ask` row under the needs-you heading is selected.
-- Expected: the status bar names `Enter answer` first, then `Ctrl+←→ tabs`, `↑↓ select`, `/ commands`, `? help` and `Ctrl+D exit`, with no `·` between the pairs and no second line under the bar.
+- Expected: the status bar names `Enter open` first, then `Ctrl+←→ tabs`, `↑↓ select`, `/ commands`, `? help` and `Ctrl+D exit`, with no `·` between the pairs and no second line under the bar.
 
 ### Turn 2 -- `Enter` answers the row
 
@@ -126,7 +126,7 @@ rm -rf "$W" && unset -f bot
 
 - The empty-screen UI exits 0. At 60 columns Chat keeps `Enter send` and `? every key` before `Esc leave`, and Inbox omits `Enter open` and `↑↓ select`.
 - `exit=5` for the park.
-- `Enter answer` first on the Activity bar and `Enter open` first on Inbox.
+- `Enter open` first on the Activity bar and on the Inbox bar.
 - `Enter` on the Activity row opens the `pb-ask` prompt.
 - No second bar line, and no `Ctrl+C exit` drawn on the bar.
 
@@ -164,11 +164,10 @@ Copy the status bar on each tab, the bar the answer panel draws while it stands,
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/lists.rs` | The `Enter answer` row on a needs-you Activity row |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/mod.rs` | `leads` marks the selected row's action, which the bar draws first |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | Chat footer labels for send, help and leave |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | Priority fitting and empty-Inbox removal of row-action labels |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | `Ctrl+C exit` is listed in help only |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The panel's `Enter open` row and `Ctrl+C exit` listed in help only |
 
 ---
 

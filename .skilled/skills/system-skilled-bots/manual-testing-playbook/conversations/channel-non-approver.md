@@ -1,7 +1,7 @@
 ---
 title: "BOT-034 -- A chat whose actor left the roster cannot answer an item"
 description: "This scenario proves that `bots channel roster` is the only writer of `operators.json`, that removing the last owner is refused `channel-roster-owner`, and that a terminal chat whose actor is no longer on the roster is refused `answer-not-approver` with reply M14, the item unchanged and no resume queued."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-034 -- A chat whose actor left the roster cannot answer an item
@@ -160,7 +160,7 @@ Both roster adds with their exits, the list output, the whole `operators.json` b
 1. `bots: unknown verb: channel`: phase 011 has not landed. Read the verb table in `.skilled/bin/bots.cjs`.
 2. The removal exits 0: the last-owner guard is missing. Read the `channel-roster-owner` row in `specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md`.
 3. The answer exits 0 with no M14 line: the roster check runs after the write or not at all. Read the check order in `answer.ts` and confirm it runs before the answer is written.
-4. The answer prints reply M17 instead: the roster file is absent or unreadable. Check the path under the identity's state root.
+4. The answer prints reply M17 instead: the roster file is absent. Check the path under the identity's state root.
 5. The item's `by` names `bob`: the actor came from the roster rather than from the transport. Read `isApprover` and confirm it matches the actor the transport passed.
 6. A resume runs: the refusal happens after the request is built. Read the order in `specs/system-skilled-bots/003-openbot-parity-build/contracts/answer-seam.md`.
 

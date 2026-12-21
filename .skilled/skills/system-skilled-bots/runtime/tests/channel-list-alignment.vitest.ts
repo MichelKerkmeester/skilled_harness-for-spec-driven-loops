@@ -286,7 +286,7 @@ function buildSites(): Site[] {
     },
     {
       group: 'operator', name: 'INSTALL-GUIDE first-run prompts exclude imessage', path: 'INSTALL-GUIDE.md',
-      view: (text) => between(text, 'The twenty steps, in the order', 'The `font` step'),
+      view: (text) => between(text, 'steps, in the order the run walks them', 'The `font` step'),
       mode: 'enumerated', required: NETWORK,
       exclusions: [{ channel: 'imessage', reason: 'first run asks no imessage prompt; the gate needs a Mac and the operator terms review' }],
     },

@@ -1,7 +1,7 @@
 ---
 title: "BOT-043 -- The ui verb refuses a missing crate and a missing binary, and the crate is MIT and Apache-2.0"
 description: "This scenario proves that `bots ui` refuses `ui-unavailable` with exit 4 when the skilled tree holds no crate, refuses `ui-not-built` with exit 4 and the build command when the crate is present and the binary is absent, passes a stub binary's exit code through, and that the crate declares the `MIT AND Apache-2.0` licence with no GPL header."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-043 -- The ui verb refuses a missing crate and a missing binary, and the crate is MIT and Apache-2.0
@@ -53,7 +53,7 @@ NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/tree" "$W/bin"
-printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "bots-ui 0.0.0 contract 1"; exit 0; fi\necho "stub argv: $*"\nexit 7\n' > "$W/bin/bots-tui"
+printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "bots-ui 0.0.0 contract 2"; exit 0; fi\necho "stub argv: $*"\nexit 7\n' > "$W/bin/bots-tui"
 chmod +x "$W/bin/bots-tui"
 # 2. Turn 1: the tree holds no crate.
 "$NODE" "$BOTS_CLI" ui --repo "$REPO_ROOT" --skilled-tree "$W/tree" < /dev/null; echo "exit=$?"
@@ -116,7 +116,7 @@ Both refusal lines with their exits, the build command line, the stub's argv lin
 2. Turn 1 exits 0: the crate check is missing. Read the binary resolution branch.
 3. Turn 2 exits 0: the binary check is missing. Read the same branch and confirm it tests the binary path after the crate path.
 4. The build command is absent: the refusal prints the name only. Read the message and add the command.
-5. Turn 3 exits 4: the verb ignores `BOTS_UI_BIN`, or the stub's `--version` line does not end with `contract 1`. Read the resolution order and the contract check.
+5. Turn 3 exits 4: the verb ignores `BOTS_UI_BIN`, or the stub's `--version` line does not end with `contract 2`. Read the resolution order and the contract check.
 6. Turn 3 exits 0: the verb swallows the child's code. Read the exec branch and return the child's status.
 7. The licence line reads another value: read `Cargo.toml` and `THIRD-PARTY-NOTICES.md`. The field stays `MIT AND Apache-2.0` while any Apache-2.0 code ships in the crate, so dropping either half is the fault.
 

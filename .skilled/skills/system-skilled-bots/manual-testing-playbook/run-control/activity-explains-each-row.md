@@ -1,7 +1,7 @@
 ---
 title: "BOT-149 -- bots activity --explain prints why each of a bot's rows is where it is"
 description: "This scenario validates run control and recovery for `BOT-149`. It focuses on the `reason` and `detail` fields on every activity row and the `--explain <bot>` form that prints them as sentences."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-149 -- bots activity --explain prints why each of a bot's rows is where it is
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-Every activity row now carries `reason` and `detail`. A failed row names its refusal cause or exit reason, with the exit detail or the class as detail. A stopped row names its reason and detail. A done row names `no-update` when the run had nothing new. A queued row names what it waits on, such as `provider-unavailable`, with `waits until <time>`. `bots activity --explain <bot>` prints one line per row of that bot, `<bot> <state> <time> run <run id>: <reason> (<detail>)`, and `bots: no activity for <bot>` when it has none.
+Every activity row now carries `reason` and `detail`. A failed row names its refusal cause or exit reason, with the exit detail or the class as detail. A stopped row names its reason and detail. A done row names `no-update` when the run had nothing new. Only a deferred queued row names what it waits on, such as `provider-unavailable`, with `waits until <time>`. A request taken straight off `bots enqueue` records no cause and no wait time, so its scheduled row carries a null `reason` and `detail` and `--explain` prints `no reason recorded`. `bots activity --explain <bot>` prints one line per row of that bot, `<bot> <state> <time> run <run id>: <reason> (<detail>)`, and `bots: no activity for <bot>` when it has none.
 
 ### Why This Matters
 
@@ -95,8 +95,8 @@ rm -rf "$W" && unset -f pbots records mkbot commit
 ### Expected
 
 - Stub: the run prints `failed: crash (class environment)` and `exit=1`.
-- Stub: the JSON read prints `failed keys: reason=true detail=true progress=true reason=crash`.
-- Stub: the explain prints `pb-fails failed <time> run <run id>: crash (class environment)` and `exit=0`.
+- Stub: the JSON read prints `needs_you keys: reason=true detail=true progress=true reason=null` first, then `failed keys: reason=true detail=true progress=true reason=crash`. The first line is the failure notice that a first failed run of a `local-only` bot leaves in the inbox.
+- Stub: the explain prints the same two rows as two lines, `pb-fails needs_you <time> run <run id>: no reason recorded` then `pb-fails failed <time> run <run id>: crash (class environment)`, and `exit=0`.
 - The idle explain prints `bots: no activity for pb-idle` and `exit=0`.
 - External: the run completes, the JSON read prints `done keys: reason=true detail=true progress=true reason=null`, and the explain line ends `: no reason recorded`.
 

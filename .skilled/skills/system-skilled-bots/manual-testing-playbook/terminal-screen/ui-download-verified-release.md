@@ -1,7 +1,7 @@
 ---
 title: "BOT-182 -- bots ui --download installs a verified release binary after a typed yes, and refuses a tampered one with nothing installed"
 description: "This scenario proves that bots ui --download, at a real terminal, names what it will download, check and install, reads a typed yes, installs the binary only when the release speaks the CLI's contract, its SHA-256 matches the release manifest and gh attestation verify ties it to the release workflow, refuses a tampered binary, a failed attestation and a missing gh with nothing installed, and refuses without a terminal."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-182 -- bots ui --download installs a verified release binary after a typed yes, and refuses a tampered one with nothing installed
@@ -26,7 +26,7 @@ A host without cargo could not run the screen. The download is a supply chain st
 - Real user request: `Get me the terminal screen without installing Rust.`
 - Prompt: `Get me the terminal screen without installing Rust.`
 - Expected execution process: build a release folder and a throwaway Skilled tree, run the download under `expect`, check the installed binary, tamper with the release and run it again, run it with no terminal, run one bot, then remove the world.
-- Expected signals: the four offer lines, `bots: bots-ui 0.1.0 (contract 1, <target>) verified sha256 <hex>, installed at <path>`, `installed: bots-ui 0.1.0 contract 1`, `bots: ui-checksum-mismatch: ... nothing installed`, `tampered target: absent`, `bots: ui-download-needs-terminal` with `exit=4`, and a completed bot run.
+- Expected signals: the four offer lines, `bots: bots-ui 0.1.0 (contract 2, <target>) verified sha256 <hex>, installed at <path>`, `installed: bots-ui 0.1.0 contract 2`, `bots: ui-checksum-mismatch: ... nothing installed`, `tampered target: absent`, `bots: ui-download-needs-terminal` with `exit=4`, and a completed bot run.
 - Desired user-visible outcome: one yes gives a working screen binary, and a changed byte never lands.
 - Pass/fail: PASS if the verified binary installs and runs, the tampered one is refused with nothing written and the no-terminal run is refused. FAIL otherwise.
 
@@ -118,10 +118,10 @@ rm -rf "$W" && unset -f pbots download tree landed
 
 ### Expected
 
-- `Darwin`, an `expect` path with `expect: exit=0`, `contract: 1`, `target: <target>`, `manifest: exit=0` and `gh without a stand-in: none`.
-- The first download prints four offer lines: `  download <rel>/bots-ui-manifest.json and <rel>/bots-ui-<target>`, `  check its SHA-256 against the manifest and its contract against 1`, `  check its build attestation with gh attestation verify --repo MichelKerkmeester/skilled-agent-harness_spec-driven-loops --signer-workflow MichelKerkmeester/skilled-agent-harness_spec-driven-loops/.github/workflows/bots-ui-release.yml --source-ref refs/heads/main` and `  install it at <tree>/.../bots-tui/target/release/bots-ui`, then `bots: bots-ui 0.1.0 (contract 1, <target>) verified sha256 <64 hex>, installed at <path>` and `exit=0`.
+- `Darwin`, an `expect` path with `expect: exit=0`, `contract: 2`, `target: <target>`, `manifest: exit=0` and `gh without a stand-in: none`.
+- The first download prints four offer lines: `  download <rel>/bots-ui-manifest.json and <rel>/bots-ui-<target>`, `  check its SHA-256 against the manifest and its contract against 2`, `  check its build attestation with gh attestation verify --repo MichelKerkmeester/skilled-agent-harness_spec-driven-loops --signer-workflow MichelKerkmeester/skilled-agent-harness_spec-driven-loops/.github/workflows/bots-ui-release.yml --source-ref refs/heads/main` and `  install it at <tree>/.../bots-tui/target/release/bots-ui`, then `bots: bots-ui 0.1.0 (contract 2, <target>) verified sha256 <64 hex>, installed at <path>` and `exit=0`.
 - `gh called with: attestation verify <private copy>/bots-ui-<target> --repo MichelKerkmeester/skilled-agent-harness_spec-driven-loops --signer-workflow MichelKerkmeester/skilled-agent-harness_spec-driven-loops/.github/workflows/bots-ui-release.yml --source-ref refs/heads/main`.
-- `installed: bots-ui 0.1.0 contract 1`.
+- `installed: bots-ui 0.1.0 contract 2`.
 - The tampered download prints the four offer lines, then `bots: ui-checksum-mismatch: <target> hashes to <hex>, the manifest says <hex>; nothing installed` and `exit=4`, `skilled2 target: absent` and `gh calls so far: 1`, since the checksum refuses before gh is asked.
 - The failing attestation prints the four offer lines, then `bots: ui-attestation-failed: gh attestation verify did not verify the binary against <signer workflow>: X Failed to verify: no attestations matched the signer workflow; nothing installed`, `exit=4` and `skilled3 target: absent`.
 - The missing gh prints the four offer lines, then `bots: ui-attestation-unavailable: gh is not on PATH, so the build attestation cannot be checked; install the GitHub CLI and sign in with gh auth login; nothing installed`, `exit=4` and `skilled4 target: absent`.

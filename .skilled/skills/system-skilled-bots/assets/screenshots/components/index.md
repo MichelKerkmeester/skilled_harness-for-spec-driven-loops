@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui component pictures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.2.0.0
+version: 1.2.1.0
 ---
 
 # Component reference
@@ -35,7 +35,7 @@ Inputs are the arguments besides the area, the look and the width.
 
 | # | Component | File | Inputs | States | Roles | Picture |
 |---|---|---|---|---|---|---|
-| 1 | header | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/header.rs` | state | full, stale flag, status failed, listener down, waiting elsewhere, flag overflow (6) | app_title, flag_failed, flag_stale, separator | [header.png](./desktop/header.png) |
+| 1 | header | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/header.rs` | state | full, branch, stale flag, status failed, listener down, waiting elsewhere, flag overflow (7) | app_title, flag_failed, flag_stale, separator | [header.png](./desktop/header.png) |
 | 2 | rule | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/rule.rs` | width | focused with counts, quiet, a long title (3) | rule | [rule.png](./desktop/rule.png) |
 | 3 | too_small | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/too_small.rs` | none | one (1) | note | [too-small.png](./desktop/too-small.png) |
 | 4 | pane_frame | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_frame.rs` | body, composer | narrow, wide list, wide chat, open chat (4) | divider, detail | [pane-frame.png](./desktop/pane-frame.png) |

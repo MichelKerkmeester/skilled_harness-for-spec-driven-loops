@@ -1,7 +1,7 @@
 ---
 title: "BOT-150 -- bots runs show prints what one run did, its answer included"
 description: "This scenario validates run control and recovery for `BOT-150`. It focuses on `bots runs show <run-id> [--json] [--all]` printing a run's exit, delivery, kept worktree and redacted answer, staying within the checkout's repository, and being refused inside a bot run."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-150 -- bots runs show prints what one run did, its answer included
@@ -97,7 +97,7 @@ rm -rf "$W" && unset -f pbots records mkbot commit
 
 - The run prints `completed` and `exit=0`.
 - The text form prints `run <run id>`, `bot pb-answer (local/bots-playbook)`, `exit converged`, a `run folder` line and `answer:` followed by the answer, then `exit=0`. The stub answer is `stub done`; the external answer is `Tidied four notes.` or close to it.
-- The JSON line prints `json: version=1 bot=pb-answer exit=converged answer="<the same answer>"`.
+- The JSON line prints `json: version=2 bot=pb-answer exit=converged answer="<the same answer>"`.
 - The unknown id prints `run-unknown` on stderr and `exit=4`.
 - `--all` prints `run <run id>` and `all: exit=0`.
 - The bot-run read prints `bots: child-read-refused: runs show prints run answers and runs no form inside a bot run` and `child: exit=2`.

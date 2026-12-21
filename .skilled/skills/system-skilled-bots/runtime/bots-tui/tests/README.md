@@ -37,13 +37,13 @@ tests/
 ├── panes.rs            # Target: the pane bodies, their states and the frames they match
 ├── pty_smoke.rs        # Target: the built binary answering one item on a real pseudo-terminal
 ├── render_keys.rs      # Target: every bound key drawn, and the shell bands at both sizes
-├── answer_flow/        # The modules `answer_flow.rs` loads: lock, no_write, prompt_list, quit, refusal, support, typing, writes
-├── chat/               # The modules `chat.rs` loads: flow, identity, snapshot, support
+├── answer_flow/        # The modules `answer_flow.rs` loads: card, lock, no_write, prompt_list, quit, refusal, support, typing, writes
+├── chat/               # The modules `chat.rs` loads: flow, identity, snapshot, support, timeline
 ├── common/             # `common/fixture.rs` builds a fake CLI, `common/frames.rs` loads a design frame and writes one back
 ├── fixtures/           # The fake bots CLI and the payloads it prints
-├── gallery/            # The five entry modules `gallery.rs` loads: chat, frame, lists, panels, states
+├── gallery/            # The six entry modules `gallery.rs` loads: chat, frame, lists, panels, states, timeline
 ├── golden/             # The recorded blocks `golden.rs` compares: lists.txt, chat.txt, panels.txt, tiers.txt, keys.txt
-└── panes/              # The 25 modules `panes.rs` loads: activity, budget, chat, clip, column, dl_04, dl_07 to dl_09, dl_11, dl_15, dl_17, filter, first_run, fold, inbox, markers, panel, reorder, routines, sanitize, snapshot, states, support, wide, and `end_to_end.rs`, `gallery.rs` and `golden.rs` load its support module
+└── panes/              # The 14 modules `panes.rs` loads: budget, chat, column, dl_04, dl_11, dl_15, dl_17, first_run, panel, snapshot, support, tabs, timeline, wide, and `end_to_end.rs`, `gallery.rs` and `golden.rs` load its support module
 ```
 
 ---
@@ -59,7 +59,7 @@ tests/
 | `conversations` | The six seeded conversations under `fixtures/conversations/`, each landed on the chat tab and drawn: the caption's message count, the turns that must survive whole, the markers a renderer strips, the tail the desktop size follows, wide and combining text, the failed, parked and redacted turns and the placeholder an empty reply draws. Links draw their text and then their target, and block quotes, tables, rules and task items draw as structure with none of the characters that typed them. One test writes two frames of the wide transcript through the terminal's own diff and replays the bytes into a grid of cells, so a keycap row keeps the character after it on the incremental write a scroll sends too. | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test conversations` |
 | `design_md` | The dark sheet and its written design agree. It reads the `colors: Inks` block of `SHEET` in `src/style/sheet.rs` and the token table in `../design/DESIGN.md` as text, and fails, naming the drifting ink, when the two disagree on a hex, a 256 index or a 16-colour word, or when one side holds an ink the other lacks. A second test drives the same comparison on edited copies, so the check cannot go quiet. | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test design_md` |
 | `end_to_end` | The scripted loop, from the fake CLI to a drawn frame, compared cell for cell with the design at 80x24 and 120x40. | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test end_to_end` |
-| `gallery` | Every component of the library in every state, drawn from a fixture and a fixed clock. `STATES` holds the 34 component files and their 153 states, `every_component_has_every_state` holds the table and the folder together, `every_state_draws` fails a blank state and a draw that leaves its area, `every_key_reaches_a_cell` proves every ink, role, glyph, stand-in and column width of the sheet moves a cell, and `gallery_shows_every_component` prints the library as ANSI and writes the same frames under the target tmpdir. | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test gallery` |
+| `gallery` | Every component of the library in every state, drawn from a fixture and a fixed clock. `STATES` holds the 30 component files and their 118 states, `every_component_has_every_state` holds the table and the folder together, `every_state_draws` fails a blank state and a draw that leaves its area, `every_key_reaches_a_cell` proves every ink, role, glyph, stand-in and column width of the sheet moves a cell, and `gallery_shows_every_component` prints the library as ANSI and writes the same frames under the target tmpdir. | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test gallery` |
 | `golden` | Every drawn cell, every run of styled cells and the cursor of a fixed list of frames, recorded in `golden/lists.txt`, `golden/chat.txt`, `golden/panels.txt`, `golden/tiers.txt` and `golden/keys.txt` and compared cell for cell. The tests are `golden_lists`, `golden_chat`, `golden_panels`, `golden_tiers` and `golden_key_table`, and `state_table_is_complete` holds each entry list and its recorded blocks together so a state cannot drop out unseen. | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test golden` |
 | `interposer` | The input interposer's restore, run as a child of the test binary on a real pseudo-terminal: with the interposer and the guard in, a panic and a clean return each leave the alternate screen after entering it and put the real terminal back on descriptor 0 with raw mode off, and the panic prints only after the restore. Bytes left on the slave never hold the restore. An Esc followed within 5 ms by a mouse report, an arrow key or a paste reaches crossterm's own unmodified reader as Esc and that one event. | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test interposer` |
 | `notices` | The files lifted from OpenAI Codex quote the source project's NOTICE copyright line byte for byte, no-break spaces included, so a hand-typed copy that loses them fails. | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test notices` |
@@ -159,11 +159,7 @@ The same run writes each component's frames as `.ans` and `.txt` under `CARGO_TA
 
 Expected result: every target prints a `test result: ok` line and cargo exits 0.
 
-One `panes` test is ignored by default. `two_thousand_rows_draw_under_16ms` in `panes/budget.rs` carries `#[ignore = "a timing check the operator runs locally, so a loaded runner cannot fail the gate"]`. Run it on its own:
-
-```bash
-cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test panes -- --ignored two_thousand_rows_draw_under_16ms
-```
+The `panes` timing check runs with the rest of its target. `two_thousand_bots_draw_the_panel_under_16ms` in `panes/budget.rs` times five whole-frame draws of a 2,000-bot payload at 140x40 and then at 80x24. It keeps the best of the five and asserts it stays under 16 ms. A loaded machine can push a draw past that budget, so rerun on a quiet machine before treating a failure as a regression.
 
 ---
 

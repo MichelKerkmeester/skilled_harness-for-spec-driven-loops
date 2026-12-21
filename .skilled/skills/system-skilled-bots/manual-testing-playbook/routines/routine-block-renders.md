@@ -1,7 +1,7 @@
 ---
 title: "BOT-035 -- A routine block renders on the routines verb and its conflicts are refused"
 description: "This scenario proves that `bots routines` and `bots routines --json` list every bot carrying a routine block with its what, its parsed start, its does, its until and its switch, and that a routine beside a trigger and a tell beside a delivery target are each refused by name."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-035 -- A routine block renders on the routines verb and its conflicts are refused
@@ -97,7 +97,7 @@ rm -rf "$W" && unset -f pbots
 
 ### Turn 3 -- the JSON row carries every field
 
-- Expected: one object `{"version": 1, "routines": [...]}` whose single row carries `botId`, `what`, `starts`, `does`, `until`, `untilMetAt`, `failureStreak`, `nextFireAt`, `lastRun`, `lastFire`, `missed` and `switch`.
+- Expected: one object `{"version": 2, "routines": [...]}` whose single row carries `botId`, `what`, `starts`, `does`, `until`, `untilMetAt`, `failureStreak`, `nextFireAt`, `lastRun`, `lastFire`, `missed` and `switch`.
 - Expected: `starts` holds one entry with the parsed trigger and a `summary`, `does` reads `act`, `untilMetAt` reads `null`, `failureStreak` reads `0`, `nextFireAt`, `lastRun`, `lastFire` and `missed` read `null` because no schedule is installed and no run has fired, and `switch` reads `enabled`.
 
 ### Turn 4 -- a routine beside a trigger is refused

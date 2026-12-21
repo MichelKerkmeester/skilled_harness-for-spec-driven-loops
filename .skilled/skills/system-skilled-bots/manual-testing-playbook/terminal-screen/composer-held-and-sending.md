@@ -1,7 +1,7 @@
 ---
 title: "BOT-062 -- A send out draws the working line and a refusal holds the composer"
 description: "This scenario proves that a send out draws the working line with its spinner and its elapsed count while the composer draws no hint and a second Enter sends nothing, that the reply lands when the stand-in executor answers after eight seconds, and that a bot dropped from the checkout while the screen is open refuses the next send, keeps the draft, draws the refusal and its next step on the notice row, and holds the composer at rest with `Enter` unbound."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-062 -- A send out draws the working line and a refusal holds the composer
@@ -95,7 +95,9 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: type `slow one` and press `Enter`.
 - Expected: the draft leaves the composer and the transcript's one line becomes the working line: a spinner frame, a space, then `pb-chat · working… 0s · Esc to stop`.
-- Expected: the chat pane's caption on its first row reads `pb-chat · 0 messages · working`, and the welcome block clears for as long as the send is out, so it never covers the working line.
+- Expected: the chat pane's first row is the open-bot tab strip, which draws the shown tab as its name and its close mark, `pb-chat ×`, in reverse video, and carries no message count and no working word.
+- Expected: the strip draws a state glyph only for Needs you, Failed or Done, so this bot, which has no run yet, shows none.
+- Expected: the welcome block clears for as long as the send is out, so it never covers the working line.
 
 ### Turn 3 -- the send is out: the spinner steps, the composer draws no hint and Enter sends nothing
 
@@ -108,7 +110,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: wait under the working line.
 - Expected: after about eight seconds the working line gives its row back and the transcript draws the operator's turn `❯ slow one` and, under a blank line, the reply `● done after a pause`, each with one muted facts line under it.
-- Expected: the chat pane's caption on its first row reads `pb-chat · slow one · 2 messages`, the bot, then the conversation's own title taken from its first message, then the count, and the composer offers the line again: its row reads `❯   Message pb-chat`.
+- Expected: the chat pane's first row is still the open-bot tab strip, which reads `pb-chat ×` and carries neither the conversation's title nor a message count, and the composer offers the line again: its row reads `❯   Message pb-chat`.
 
 ### Turn 5 -- the bot is dropped while the screen is open and the send is refused
 
@@ -123,7 +125,8 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: press `Esc`, then press `r` to read the conversation again.
 - Expected: the composer's row reads `❯ bot-unknown: pb-chat`, the refusal drawn in place of the draft.
 - Expected: the read that `r` asks for is refused as `bot-unknown`, so the notice row says the refusal in words with the retry key at rest, `✗ pb-chat is not a bot in this repository. · r retry`, and the row under it reads `Pick another bot in the bots list, or run /bots:create.`
-- Expected: the status bar names `Ctrl+←→ tabs` first and keeps `↑↓ scroll`, `/ commands`, `? help`, `t title` and `Ctrl+D exit`, with no `Enter type`, because the main `Enter` row binds only while the composer is not held, so `Enter` does nothing. The bar no longer names `[ ] cycle` or `PgUp/PgDn page`, which still work.
+- Expected: the status bar names `Tab bots` first, then `↑↓ scroll` and `Ctrl+W close`, and its second line keeps `/ commands`, `? help`, `t title` and `Ctrl+D exit`, with no `Enter type`, because the main `Enter` row binds only while the composer is not held, so `Enter` does nothing.
+- Expected: no `Ctrl+←→ tabs` row stands on the bar, because that row binds only while more than one tab is open and this world holds one bot, so those keys do nothing. The bar no longer names `[ ] cycle` or `PgUp/PgDn page`, and `PgUp/PgDn page` still works.
 - Expected: `Tab` gives the bots panel the keys, the way out the next step names, and `Tab` gives them back to the page.
 
 ### Turn 7 -- the conversation on disk holds both turns and no refused line
@@ -177,9 +180,10 @@ Copy the frame at five decisive moments: the working line with its spinner and e
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | Draws the working line, its spinner mark and the elapsed count |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | Draws the composer's hint, drops it while a send is out and draws the held refusal in its place |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_title.rs` | Draws the pane title's count and the working word |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | Draws the chat pane's first row: the open bots as tabs, each with its name and its close mark |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` | Draws the welcome block the pane shows before the first send |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/chat.rs` | Assembles the chat pane: the welcome block, the notice row, the step row and the composer |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | Assembles the chat pane: the welcome block, the notice row, the step row and the composer |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | Places the chat pane in the body and draws the page frame around it |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` | Holds the send in flight, the held-composer words and the refusal's next step |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The EnterText guard a held composer refuses |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | Binds `Enter send` while no send is out and the main `Enter` row while the composer is not held |
@@ -187,7 +191,7 @@ Copy the frame at five decisive moments: the working line with its spinner and e
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs` | Ticks the working mark every 250 ms while a send is out |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | Asserts a held composer offers no typing and keeps its step |
 
-The spinner frames and the 250 ms tick are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/002-status-signals/spec.md:119]. The working line, the pane title and the composer's rules are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md:133]. The main `Enter` row with no `Enter type` while the composer is held is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/design/key-map.md:228].
+The spinner frames and the 250 ms tick are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/002-status-signals/spec.md:119]. The working line, the tab strip and the composer's rules are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md:133]. The main `Enter` row with no `Enter type` while the composer is held is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/design/key-map.md:228].
 
 ---
 

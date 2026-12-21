@@ -1,7 +1,7 @@
 ---
 title: "BOT-029 -- A denied scope records a denial and an unsupported scope is refused"
 description: "This scenario proves that `--scope deny` records a denial on the item's grant, that `--scope conversation` is refused `grant-scope-unsupported` with exit 2 and leaves the item open, and that a bare `no` records a denial with no scope flag."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-029 -- A denied scope records a denial and an unsupported scope is refused
@@ -119,7 +119,7 @@ rm -rf "$W" && unset -f pbots records item
 
 ### Turn 7 -- the resumed run records carry the denial
 
-- Expected: three record lines, the two resumed ones each ending in a `request.grant` object whose `scope` is `deny` and whose `kind` is one of the seven action kinds, and the parked one ending in `null`.
+- Expected: three record lines, the two resumed ones each ending in a `request.grant` object whose `scope` is `deny` and whose `kind` is one of the nine action kinds, and the parked one ending in `null`.
 - Expected: the two `itemId` values in those objects are the two ids the earlier turns printed.
 
 ### Expected

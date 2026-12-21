@@ -1,7 +1,7 @@
 ---
 title: "BOT-188 -- bots ui draws in the current terminal and opens a window only for a named terminal"
 description: "This scenario proves that plain bots ui runs the screen in the current terminal at a desktop TTY, that a named terminal runs in place inside tmux, without a TTY, over SSH and inside a window it opened, that --terminal here and --nerd-font reach the screen, that an unknown --terminal is a usage error, and that a named terminal that is not installed exits 2 naming the ones found."
-version: 1.1.0.0
+version: 1.1.1.0
 ---
 
 # BOT-188 -- bots ui draws in the current terminal and opens a window only for a named terminal
@@ -52,7 +52,7 @@ Run from the repository root in a POSIX shell, inside a detached tmux session st
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
-printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "bots-ui 0.1.0 contract 1"; exit 0; fi\nprintf "%%s\\n" "$@" > "%s/argv.txt"\nexit 7\n' "$W" > "$W/bots-ui" && chmod +x "$W/bots-ui"
+printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "bots-ui 0.1.0 contract 2"; exit 0; fi\nprintf "%%s\\n" "$@" > "%s/argv.txt"\nexit 7\n' "$W" > "$W/bots-ui" && chmod +x "$W/bots-ui"
 export BOTS_UI_BIN="$W/bots-ui"
 # pty <cmd...>: runs a command on a pseudo-terminal with no tmux in its env, as a desktop terminal would.
 pty() { env -u TMUX -u STY script -q /dev/null "$@" < /dev/null; }

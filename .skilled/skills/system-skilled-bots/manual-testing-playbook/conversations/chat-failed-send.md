@@ -1,7 +1,7 @@
 ---
 title: "BOT-081 -- A failed chat send draws the failed turn and the notice row, and the resend lands the reply"
-description: "This scenario proves that a chat send whose executor prints `partial output` to stderr and exits 1 draws the failed turn `✗ failed: crash` with its facts line, puts the send's exit line beside `Enter sends it again` on the notice row above the composer's top rule, keeps the sent line in the draft and in the history, so a `Ctrl+U` clear followed by `Up` brings it back, and that the resend against a succeeding stand-in lands `● The report is ready.` while the file after exit holds four messages with the failed reply and the good reply both kept."
-version: 1.0.10.0
+description: "This scenario proves that a chat send whose executor prints `partial output` to stderr and exits 1 draws the failed turn `× failed: crash` with its facts line, puts the send's exit line beside `Enter sends it again` on the notice row above the composer's top rule, keeps the sent line in the draft and in the history, so a `Ctrl+U` clear followed by `Up` brings it back, and that the resend against a succeeding stand-in lands `● The report is ready.` while the file after exit holds four messages with the failed reply and the good reply both kept."
+version: 1.0.11.0
 ---
 
 # BOT-081 -- A failed chat send draws the failed turn and the notice row, and the resend lands the reply
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-081`. It names the send, the ke
 
 ## 1. OVERVIEW
 
-The operator builds the release binary, makes a throwaway world holding one chat bot, and writes a stand-in `codex` that prints `partial output` to its stderr and exits 1 without printing a reply. The screen opens on the bot page with the bot already chosen and the composer holding the keys, so the operator types `run the report` and presses `Enter` with no other key. The runtime appends the human message, dispatches the run, the executor exits 1, and the run appends one bot message whose text is `failed: crash`. The pane draws that turn under `✗`, and it draws the send's exit line with `Enter sends it again` on the notice row directly above the composer's top rule. The failed send puts the line back in the draft, so `Enter` is what sends it again with no recall. `Ctrl+U` clears that draft and leaves the line as the newest history line, so `Up` is what brings it back onto the screen.
+The operator builds the release binary, makes a throwaway world holding one chat bot, and writes a stand-in `codex` that prints `partial output` to its stderr and exits 1 without printing a reply. The screen opens on the bot page with the bot already chosen and the composer holding the keys, so the operator types `run the report` and presses `Enter` with no other key. The runtime appends the human message, dispatches the run, the executor exits 1, and the run appends one bot message whose text is `failed: crash`. The pane draws that turn under `×`, and it draws the send's exit line with `Enter sends it again` on the notice row directly above the composer's top rule. The failed send puts the line back in the draft, so `Enter` is what sends it again with no recall. `Ctrl+U` clears that draft and leaves the line as the newest history line, so `Up` is what brings it back onto the screen.
 
 The operator then swaps the stand-in, from a second shell, for one that prints `$W/reply.md`, presses `Ctrl+U`, then `Up` and `Enter` in the screen, and the line goes out again. This time the run completes, the transcript gains `● The report is ready.`, and the notice row is gone, because the only line that send wrote to stderr was the executor's audit note, which the screen drops. The operator leaves with `Ctrl+D` twice and reads the conversation as JSON, which holds four messages: the line, the failed reply, the line again and the reply.
 
@@ -30,7 +30,7 @@ The resend is the other half. A failed turn is not a lost message: the line is s
 - Real user request: `Send my bot a line, show me the failure on the screen when the run fails, then send the same line again once the executor works and show me both replies were kept.`
 - Prompt: `Send my bot a line, show me the failure on the screen when the run fails, then send the same line again once the executor works and show me both replies were kept.`
 - Expected execution process: build the binary, make the world with one chat bot, write the stand-in that fails every run, open the screen at 120 columns by 30 rows with the composer holding the keys, type `run the report` and press `Enter`, read the failed turn and the notice row, swap the stand-in from a second shell for one that prints `$W/reply.md`, press `Ctrl+U`, then `Up` and `Enter`, watch the reply land, leave with `Ctrl+D` twice, then read the transcript as JSON.
-- Expected signals: the working line `⠋ pb-chat · working… 0s · Esc to stop` and the pane's title `pb-chat · 0 messages · working` on the pane's first row while the send is out. The failed turn `✗ failed: crash` with the facts line `  pb-chat · now` under the pane's title `pb-chat · run the report · 2 messages`. The notice row `✗ bots: chat --message exited 1: partial output · Enter sends it again`. The kept draft `❯ run the report`, the composer's empty input row `❯   Message pb-chat` inside its frame once `Ctrl+U` clears that draft, then the draft `❯ run the report` back after `Up`. The pane's title `pb-chat · run the report · 4 messages` on the pane's first row with the reply `● The report is ready.`, the notice row cleared and `✓ pb-chat done` at the status bar's right end. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and four messages whose texts are `run the report`, `failed: crash`, `run the report` and `The report is ready.`.
+- Expected signals: the working line `⠋ pb-chat · working… 0s · Esc to stop` and the pane's title `pb-chat · 0 messages · working` on the pane's first row while the send is out. The failed turn `× failed: crash` with the facts line `  pb-chat · now` under the pane's title `pb-chat · run the report · 2 messages`. The notice row `× bots: chat --message exited 1: partial output · Enter sends it again`. The kept draft `❯ run the report`, the composer's empty input row `❯   Message pb-chat` inside its frame once `Ctrl+U` clears that draft, then the draft `❯ run the report` back after `Up`. The pane's title `pb-chat · run the report · 4 messages` on the pane's first row with the reply `● The report is ready.`, the notice row cleared and `✓ pb-chat done` at the status bar's right end. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and four messages whose texts are `run the report`, `failed: crash`, `run the report` and `The report is ready.`.
 - Desired user-visible outcome: the operator sees the failed send as a turn and a line that says why, clears that draft, recalls the line with `Up` and sends it again, and finds both replies in the file once the screen is gone.
 - Pass/fail: PASS if the failed turn, the notice row with the exit line and `Enter sends it again`, the kept draft, the landed reply and the four stored messages all draw and read as named here. FAIL if the failed turn is missing, the notice row is missing or names another line or key, the line is gone from the draft after the failed send, `Up` after a `Ctrl+U` clear brings nothing back, the reply is missing or the file holds another count, order or text.
 
@@ -112,14 +112,14 @@ pb-chat · 0 messages · working
 ⠋ pb-chat · working… 0s · Esc to stop
 ```
 
-- Expected: the stand-in exits 1 without printing a reply, so the run appends one bot turn whose text begins `failed: `. The transcript draws that turn under the mark `✗`, the mark every reply that begins `failed: ` opens on, followed by the reason the run recorded, which is `crash` for a child that exited with a status other than 0. The facts line under it names the bot and the age, two columns in, as it does under every reply.
+- Expected: the stand-in exits 1 without printing a reply, so the run appends one bot turn whose text begins `failed: `. The transcript draws that turn under the mark `×`, the mark every reply that begins `failed: ` opens on, followed by the reason the run recorded, which is `crash` for a child that exited with a status other than 0. The facts line under it names the bot and the age, two columns in, as it does under every reply.
 
 ```text
 pb-chat · run the report · 2 messages
 ❯ run the report
   <account> → pb-chat · now
 
-✗ failed: crash
+× failed: crash
   pb-chat · now
 ```
 
@@ -127,7 +127,7 @@ pb-chat · run the report · 2 messages
 - Expected: the notice row is the last body row above the composer's top rule, and it opens on the same failed mark, then the send's exit line, then the separator and the key. The exit line is the CLI's `bots: chat --message exited 1: ` and then `partial output`, the one line the stand-in wrote to its own stderr, because the run echoes its child's stderr to the CLI's own stderr. The key label reads `Enter sends it again`, because the chat is still typing.
 
 ```text
-✗ bots: chat --message exited 1: partial output · Enter sends it again
+× bots: chat --message exited 1: partial output · Enter sends it again
 ```
 
 - Expected: the executor's audit note, `[executor-audit] child stdout 0 bytes, not echoed`, is not on the row, though the dispatch wrote it to the send's stderr ahead of the stand-in's line, because the screen drops every audit note before it picks the sentence a row draws. An audit note reports how much child output the run kept back, which is a diagnostic of a send that went through and never a sentence a failure row carries.
@@ -167,7 +167,7 @@ pb-chat · run the report · 4 messages
 ❯ run the report
   <account> → pb-chat · now
 
-✗ failed: crash
+× failed: crash
   pb-chat · now
 
 ❯ run the report
@@ -213,8 +213,8 @@ The block above is the four messages reduced to the two keys this scenario reads
 
 - The composer row `❯   Message pb-chat` and the pane's caption `pb-chat · 0 messages` on the pane's first row in the first landed frame.
 - The working line `⠋ pb-chat · working… 0s · Esc to stop` and the pane's title `pb-chat · 0 messages · working` for the frames the first send is out.
-- The failed turn `✗ failed: crash` with the facts line `  pb-chat · now`, under the pane's title `pb-chat · run the report · 2 messages`.
-- The notice row `✗ bots: chat --message exited 1: partial output · Enter sends it again` on the last body row above the composer's top rule.
+- The failed turn `× failed: crash` with the facts line `  pb-chat · now`, under the pane's title `pb-chat · run the report · 2 messages`.
+- The notice row `× bots: chat --message exited 1: partial output · Enter sends it again` on the last body row above the composer's top rule.
 - The kept draft `❯ run the report`, then the reply `● The report is ready.` under the pane's title `pb-chat · run the report · 4 messages`, with the notice row cleared and `✓ pb-chat done` at the status bar's right end.
 - The composer's empty input row `❯   Message pb-chat` inside its frame once `Ctrl+U` clears the kept draft, then the draft `❯ run the report` back after `Up` recalls it from the history.
 - `Second Ctrl+D quits` at the status bar's right end on the first press, the shell prompt after the second, and `exit=0` with four messages in the order human, bot, human, bot, whose bot texts are `failed: crash` and `The report is ready.`.
@@ -235,14 +235,14 @@ Copy the first landed frame with the pane's caption on its first row and the com
 2. No notice row, and the status bar's right end carries the failure instead: the body is under `COMPOSER_FRAMED_ROWS` rows, so the composer draws no rules and the row has nowhere to stand. Resize to 30 rows and repeat the send.
 3. The row reads `bots: chat --message exited 1: ` and the turn lands as `failed:`: the recursion guard failed the dispatch because the screen ran inside an AI session, and a chat send reports that as a failed run, never as exit 3. Run it from a plain terminal.
 4. The transcript gains no turn and the row names a refusal: the send appended nothing, which is exit 2 or 4, so the text came straight back to the draft. Read the sentence, then press `Enter` to send the kept line again without recalling it.
-5. The row reads `✗ bots: chat --message exited 1 · Enter sends it again`, with no colon and no sentence after it: every line the send wrote to stderr was one the screen drops, so the stand-in printed nothing of its own to its stderr. Check that the stand-in is the one the send resolved with `ls -l "$W/bin/codex"`.
+5. The row reads `× bots: chat --message exited 1 · Enter sends it again`, with no colon and no sentence after it: every line the send wrote to stderr was one the screen drops, so the stand-in printed nothing of its own to its stderr. Check that the stand-in is the one the send resolved with `ls -l "$W/bin/codex"`.
 6. The turn reads another reason than `crash`: the audit recorded a different failure for the dispatch, such as a timeout or an unavailable executor. Read the reason word against the audit's own failure rows in the world's state root.
 7. The resend still fails after the swap: the second shell wrote to another world, or the file is not executable. Run `ls -l "$W/bin/codex"` and `cat "$W/reply.md"` in the same shell, then send again.
 8. The reply lands but the row still names `partial output`: the row was not cleared, so the failed send's line outlived a send that drew no warning. Read `on_chat_sent`, which clears the line a chat send drew when the next send draws none.
 9. The draft is empty after the failed send: nothing was put back, so the failed run was read as one that appended nothing. Read `restore_failed_text`, which a run that fails after its message was appended calls, then send again.
 10. The mark draws as `x`, the bullet as `+` and the separator as `-`: the screen is in its `--ascii` form, so every glyph falls back. Run without `--ascii`.
 11. The working line never appears: the stand-in answers in milliseconds, so the send can return before a frame draws the line. Read the line's source before calling it missing, because the row is built only while a send is out.
-12. The status bar briefly reads `✗ pb-chat failed`: a run that just finished holds that end for five seconds. The failure's own line stays on the notice row, which is the row this scenario reads.
+12. The status bar briefly reads `× pb-chat failed`: a run that just finished holds that end for five seconds. The failure's own line stays on the notice row, which is the row this scenario reads.
 
 ---
 

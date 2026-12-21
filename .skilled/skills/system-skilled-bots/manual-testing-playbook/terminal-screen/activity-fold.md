@@ -1,7 +1,7 @@
 ---
 title: "BOT-121 -- The Activity list folds its quiet groups when it outgrows the pane"
-description: "This scenario proves that the Activity list folds Scheduled, Done, Stopped and Recurring to one heading line each when the whole list is taller than its pane, that a folded heading opens while it or one of its rows is selected, that a list that fits draws every group open, and that ASCII draws the fold marks as plus and minus."
-version: 1.0.5.0
+description: "This scenario proves that the Activity list folds Scheduled, Done and Idle to one heading line each when the whole list is taller than its pane, that a folded group opens once the shown bot stands in it or its heading is clicked, that a list that fits draws every group open, and that ASCII draws the fold mark as a plus."
+version: 1.0.6.0
 ---
 
 # BOT-121 -- The Activity list folds its quiet groups when it outgrows the pane
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-121`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one asking bot and four bots that finish, runs them all and opens the screen at 80 columns by 12 rows. The list, the question with its two lines and the four finished runs, is taller than the eight text rows the pane holds, so the Done group draws folded on one line, `▸ Done 4`, under the open `Needs you 1`. Moving the selection down onto the heading opens it, and moving back up folds it again. At 120 by 40 the whole list fits, so every group draws open with no fold mark. Under `--ascii` the folded heading reads `+ Done 4`.
+The operator builds the release binary and a throwaway world with one asking bot and four bots that finish, runs them all and opens the screen at 80 columns by 12 rows. The list, the question with its two lines and the four finished runs, is taller than the eight text rows the pane holds, so the Done group draws folded on one line, `▸ DONE  4`, under the open `NEEDS YOU  1`. Stepping the shown bot down into the Done group opens it, because a quiet group draws open while the shown bot stands in it, and stepping back up to the question folds it again. Clicking a heading folds or opens its group. At 120 by 40 the whole list fits, so every group draws open with no fold mark. Under `--ascii` the folded heading reads `+ DONE  4`.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
@@ -24,13 +24,13 @@ On a small terminal the finished and scheduled runs pushed the rows that need th
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the quiet groups fold when the list outgrows the pane, open while selected and draw open when the list fits.
+- Objective: Prove the quiet groups fold when the list outgrows the pane, open while the shown bot stands in them and draw open when the list fits.
 - Real user request: `Keep what needs me on one screen when the activity list gets long.`
 - Prompt: `Keep what needs me on one screen when the activity list gets long.`
-- Expected execution process: build the binary, make the world, park one question, run four finishing bots, open the screen at 80x12, read the list, move down onto the Done heading and back up, resize to 120x40, read the list, leave with `Ctrl+D` twice, then open the screen under `--ascii` at 80x12 and read the heading.
-- Expected signals: the park prints `exit=5` and each finishing run `exit=0`; at 80x12 the list shows `Needs you 1` open and `▸ Done 4` on one line with no `✓` row under it; with the selection on the heading the line reads `❯ Done 4` and the four `✓` rows draw under it; back on the question the heading reads `▸ Done 4` again; at 120x40 `Done 4` draws with no fold mark and its four rows; under `--ascii` the folded heading reads `+ Done 4`.
-- Desired user-visible outcome: the operator sees the question and the folded quiet groups on a small screen, and opens a group by moving onto it.
-- Pass/fail: PASS if every expected signal holds. FAIL if a quiet group draws its rows while neither its heading nor a row of it is selected and the list outgrows the pane, if the heading never opens, or if a list that fits draws folded.
+- Expected execution process: build the binary, make the world, park one question, run four finishing bots, open the screen at 80x12, read the list, step the shown bot down into the Done group and back up to the question, resize to 120x40, read the list, leave with `Ctrl+D` twice, then open the screen under `--ascii` at 80x12 and read the heading.
+- Expected signals: the park prints `exit=5` and each finishing run `exit=0`. At 80x12 the list shows `NEEDS YOU  1` open and `▸ DONE  4` on one line with no `✓` row under it. With the shown bot in the Done group the heading drops its mark and the four `✓` rows draw under it. Back on the question the heading reads `▸ DONE  4` again. At 120x40 `DONE  4` draws with no fold mark and its four rows. Under `--ascii` the folded heading reads `+ DONE  4`.
+- Desired user-visible outcome: the operator sees the question and the folded quiet groups on a small screen, and opens a group by stepping into it or clicking its heading.
+- Pass/fail: PASS if every expected signal holds. FAIL if a quiet group draws its rows while the shown bot stands outside it and the list outgrows the pane, if the group never opens, or if a list that fits draws folded.
 
 ---
 
@@ -103,48 +103,48 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the quiet group folds at 80x12
 
 - Action: press `Tab` and read the bots panel.
-- Expected: `Needs you 1` draws open with the `pb-ask` row and its question, then a blank row, then `▸ Done 4` on one line.
+- Expected: `NEEDS YOU  1` draws open with the `pb-ask` row and its question, then a blank row, then `▸ DONE  4` on one line.
 - Expected: no `✓ pb-note` row draws while the selection is on the question.
 
-### Turn 2 -- a selected heading opens its group
+### Turn 2 -- a group opens while the shown bot stands in it
 
-- Action: press `Down` until the selection reaches the Done heading, and read the pane.
-- Expected: the heading reads `❯ Done 4` in the periwinkle accent with no band behind it, and the `✓ pb-note-N` rows draw under it, as many as the eight text rows hold; the rest come into view as the selection moves down.
+- Action: press `Down` once to step the shown bot from `pb-ask` onto the first `✓` row, and read the pane.
+- Expected: the Done heading drops its fold mark and the `✓ pb-note-N` rows draw under it, as many as the eight text rows hold. The rest come into view as the shown bot moves down the group.
 - Action: press `Down` once more, then read the heading.
-- Expected: the selection is on the first `✓` row and the heading reads `▾ Done 4`.
+- Expected: the heading stays open with no mark before it while the shown bot moves on down the group.
 
 ### Turn 3 -- leaving the group folds it
 
-- Action: press `Up` until the selection is back on the question.
-- Expected: the heading reads `▸ Done 4` again and its rows are gone.
+- Action: press `Up` until the shown bot is back on the question.
+- Expected: the heading reads `▸ DONE  4` again and its rows are gone.
 
 ### Turn 4 -- a list that fits draws open
 
 - Action: resize to 120 columns by 40 rows and read the pane, then press `Ctrl+D` twice.
-- Expected: `Done 4` draws with no `▸` or `▾` before it, and its four rows draw under it while the selection stays on the question.
+- Expected: `DONE  4` draws with no mark before it, and its four rows draw under it while the shown bot stays on the question.
 
 ### Turn 5 -- ASCII marks
 
 - Action: resize back to 80x12, open the screen under `--ascii` from step 3, read the pane, then press `Ctrl+D` twice.
-- Expected: the folded heading reads `+ Done 4`, and on the heading's selection it reads `> Done 4` with its rows open.
+- Expected: the folded heading reads `+ DONE  4`, and with the shown bot inside the group it reads `DONE  4` with its rows open.
 
 
 ### Expected
 
 - `exit=5` for the park and `exit=0` for each of the four runs.
-- At 80x12 the Done group folds to `▸ Done 4` while the question is selected.
-- A selected heading opens its group; leaving it folds it again.
+- At 80x12 the Done group folds to `▸ DONE  4` while the shown bot is on the question.
+- A group opens while the shown bot stands in it and folds again once the bot leaves.
 - At 120x40 every group draws open with no fold mark.
 - ASCII draws `+` before a folded heading.
 
 ### Evidence
 
-Copy the bots panel rows at 80x12 with the selection on the question, on the heading and on the first `✓` row, the pane at 120x40, and the ASCII pane. Copy the run lines with their exits. Name the variant, and for the external variant the model the dispatch receipt names.
+Copy the bots panel rows at 80x12 with the shown bot on the question, on the first `✓` row and on a later `✓` row, the pane at 120x40, and the ASCII pane. Copy the run lines with their exits. Name the variant, and for the external variant the model the dispatch receipt names.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: a quiet group draws its rows at 80x12 while the selection is outside it, the heading never opens, or the 120x40 list draws a fold mark.
+- **Fail**: a quiet group draws its rows at 80x12 while the shown bot stands outside it, the group never opens, or the 120x40 list draws a fold mark.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never asking, naming the blocker
 
 ### Failure Triage
@@ -167,10 +167,11 @@ Copy the bots panel rows at 80x12 with the selection on the question, on the hea
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/rows.rs` | `activity_folding` measures the list against the pane, `group_open` opens a group while it is selected |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/activity.rs` | Draws a folded group as its heading line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/group_heading.rs` | `fold_line`, the heading with its fold mark |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/fold.rs` | `the_quiet_groups_draw_folded`, `a_selected_heading_opens_its_group`, `a_list_that_fits_draws_every_group_open` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `open` measures the list against the pane and opens a quiet group while the shown bot stands in it, `fold_or_open` keeps the operator's last fold or open |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | `draw_sidebar` and `draw_stacked_panel` draw the grouped list through `bot_panel::lines` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/group_heading.rs` | `panel_line`, the heading with its fold mark |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/panel.rs` | `panel_click_reads_the_rows_the_draw_laid_out` folds and opens a quiet group's heading |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/column.rs` | `every_defined_bot_is_listed_and_a_new_one_stands_last` draws a folded group and opens it again |
 
 ---
 

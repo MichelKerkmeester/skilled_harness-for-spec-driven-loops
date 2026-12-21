@@ -26,7 +26,7 @@ Each folder here is a miniature repository holding a bots folder with a config f
 
 ## 2. DIRECTORY TREE
 
-Every folder has the shape of `clean` or `routine-clean`. Only `duplicate-id` adds a file, and only `apps-unknown-server` adds `.utcp_config.json` at its root, which is the config its checker run reads rather than an injected defect.
+Every folder has the shape of `clean` or `routine-clean`. Only `duplicate-id`, `deliver-github-unconfigured` and `acceptance-invalid` add a file, and only `apps-unknown-server` adds `.utcp_config.json` at its root, which is the config its checker run reads rather than an injected defect.
 
 ```text
 fixtures/
@@ -52,6 +52,7 @@ fixtures/
 │       ├── config.json
 │       └── nightly-digest/
 │           └── BOT.md
+├── acceptance-invalid/
 ├── bad-budget/
 ├── cron-untranslatable/
 ├── delivery-channel-unknown/
@@ -137,6 +138,7 @@ The clean bot is `nightly-digest`: a `cron` trigger at `0 9 * * *`, the `cli-cod
 | `runtime-unknown-key/` | `definition.unknown-key` |
 | `git-hook-disabled/` | `trigger.git-hook-disabled` |
 | `spec-folder-missing/` | `spec-folder-missing` |
+| `acceptance-invalid/` | `acceptance-invalid` |
 | `clean/` | none, it passes |
 | `routine-clean/` | none, it passes |
 | `routine-trigger-conflict/` | `definition.routine-trigger-conflict` |

@@ -12,7 +12,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-This folder is the executable test surface for the bots runtime. Each .vitest.ts file covers one `lib/` module or one end-to-end behavior of a verb. Five support files build the temp worlds those suites share. One shell harness drives the post-commit hook leg.
+This folder is the executable test surface for the bots runtime. Each .vitest.ts file covers one `lib/` module or one end-to-end behavior of a verb. Six support files back those suites, five building the temp worlds they share and one switching the stress run on. A shell harness drives the post-commit hook leg, and another drives the post-rewrite leg.
 
 Every test works in temp folders outside the checkout: a temp state root, temp repositories, a temp Skilled tree and a temp agents folder. Executors are stubs first on a PATH that holds nothing else, and `launchctl` is answered by an in-process stand-in. Channel suites send through a scripted fake transport, so no test opens a socket. No test calls a model or the real scheduler, and none writes the operator's state root or agents folder.
 
@@ -28,7 +28,9 @@ tests/
 ├── queue-support.ts          # Queue folders, records and one drain pass
 ├── status-support.ts         # Run records, install records and a launchctl stand-in
 ├── channel-support.ts        # Channel worlds, a fake transport and the conformance driver
+├── stress-support.ts         # The stress-run switch and the repetitions a case asks for
 ├── post-commit-leg.test.sh   # Hook harness, run by hand
+├── post-rewrite-leg.test.sh  # Amend and rebase harness, run by hand
 └── *.vitest.ts               # One suite per module or behavior
 ```
 
@@ -45,6 +47,7 @@ tests/
 | `queue-support.ts` | Names a world's queue folders and run records, writes needs-you items to the state root and runs one drain pass with the recursion guard's host reads pinned empty. |
 | `status-support.ts` | Builds run records, needs-you items, install records with their job files and a stand-in for `launchctl`, all in temp folders. |
 | `channel-support.ts` | Builds a temp state root with the bots CLI pointed at it, a scripted fake transport that opens no socket, the capability-matrix driver and a fake platform standing where each provider's API stands. The fake platform answers the Telegram and Slack edit calls, and a conformance edit case names a message id in each channel's own form. |
+| `stress-support.ts` | The stress-run switch, read from `SKILLED_BOTS_STRESS=1`: the cases and groups that run only under it and the repetition count a case asks for. |
 
 ### Contracts and Schedule
 
@@ -141,6 +144,7 @@ tests/
 | `recipe-gate.vitest.ts` | The seven shipped recipes, each with its plain-text definition and `recipe.json` and no markdown, filled with their samples so the definition checker passes every one, and a fill that keeps the origin comment and prints the operator commands. The gate fails the recipe whose definition carries an unknown frontmatter key, lost its origin line or gained a fourth parameter key. A fill refuses an invalid, parent-relative or absolute bot id, a bots or bot folder that is a link, a dangling `BOT.md` link, a value holding a line feed or carriage return or a shell command, a second fill of one id, an unknown recipe and an undeclared parameter. |
 | `recipe-smoke.vitest.ts` | Every shipped recipe folder read off disk and run once through the stub codex on PATH as a manual run with the network off, the guard that ran printed as one `network-off:` line chosen from `sandbox-exec`, `unshare -rn` and a Node preload. The `/deep:*` recipe is smoked for admission only, and a fake secret stored for a run reaches no run record, run folder or printed line. |
 | `post-commit-leg.test.sh` | Commits through the real post-commit hook in temp repositories and counts what lands in the watched folder of a temp state root. Vitest does not collect it. |
+| `post-rewrite-leg.test.sh` | Amends and rebases through the real post-commit and post-rewrite hooks in temp repositories, and counts the live request each bot keeps for the new sha. Vitest does not collect it. |
 
 ### Channels
 
@@ -239,10 +243,11 @@ Expected result: every suite passes and Vitest exits 0.
 
 The suite runs as two projects. `light` holds the files that start no process and runs first with 8 workers. `process` holds every other suite file and runs after it with 6. Whether a file starts a process decides the split, and `suite-shape.vitest.ts` holds the split to a partition.
 
-The hook harness is a separate script. It prints one `PASS:` or `FAIL:` line per row and exits 0 only when every row passes.
+The hook harnesses are separate scripts. Each prints one `PASS:` or `FAIL:` line per row and exits 0 only when every row passes.
 
 ```bash
 bash .skilled/skills/system-skilled-bots/runtime/tests/post-commit-leg.test.sh
+bash .skilled/skills/system-skilled-bots/runtime/tests/post-rewrite-leg.test.sh
 ```
 
 ---
@@ -255,5 +260,5 @@ bash .skilled/skills/system-skilled-bots/runtime/tests/post-commit-leg.test.sh
 - [Checker fixtures](../../scripts/fixtures/README.md)
 
 <!-- readme-check
-allow-count Five support files | the five support files are named in the DIRECTORY TREE and the Support table, and the folder also holds the .vitest.ts suites and the shell harness
+allow-count Six support files | the six support files are named in the DIRECTORY TREE and the Support table, and the folder also holds the .vitest.ts suites and the two shell harnesses
 -->

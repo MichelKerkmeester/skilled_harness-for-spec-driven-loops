@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot run record"
   - "awaiting-decision exit"
   - "run result event"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Run record and result ledger
@@ -23,7 +23,7 @@ The run record is the join every later surface reads: the queue links a request 
 
 A record carries the bot and repository identity, the request it answers, a dispatch summary, the budget, the honored posture, the exit with its reason and failure class, the evidence locations, any worktree evidence and the delivery entries. Its strings reuse the existing stop, failure and delivery vocabularies. Failure classes are `author`, `operator`, `environment`, `hub` and `budget`. The one value it adds is `awaiting-decision`, a terminal exit for a run that parked a question. Every record write advances the identity's generation stamp.
 
-Each run ends on exactly one result event of type `skilled-bots.run.result-recorded`, written through the deep-loop mode append gateway rather than appended by hand. The gateway validates the event, authorizes it under the bots policy, admits it by an authority record under the user-level state root and stores it under an idempotency key derived from the run id. A failed write is retried by re-sending the same event, so a re-sent event is stored once and the run is never dispatched a second time. A run whose result event cannot be recorded fails with one record and no lease left behind.
+A run that dispatched ends on exactly one result event of type `skilled-bots.run.result-recorded`, written through the deep-loop mode append gateway rather than appended by hand. A run refused before dispatch ends with one record and no result event, and so does a run closed on a fenced, reclaimed or signalled lease or by a throw. Each of those records leaves `resultEventId` null. The gateway validates the event, authorizes it under the bots policy, admits it by an authority record under the user-level state root and stores it under an idempotency key derived from the run id. A failed write is retried by re-sending the same event, so a re-sent event is stored once and the run is never dispatched a second time. A run whose result event cannot be recorded fails with one record and no lease left behind.
 
 ---
 

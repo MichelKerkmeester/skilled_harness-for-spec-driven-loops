@@ -1,7 +1,7 @@
 ---
 title: "BOT-063 -- The notice row above the composer names a failed send and a failed read"
 description: "This scenario proves that a chat send which appends a failed turn draws its exit line and `Enter sends it again` on the notice row above the composer, that the failed send keeps its line in the draft so `Enter` sends it again, that a send whose only stderr line is the executor's audit note clears the row instead of drawing it, and that a failed conversation read draws the row with `r retry`, or `Esc r retry` while typing, until the file is readable again."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-063 -- The notice row above the composer names a failed send and a failed read
@@ -30,7 +30,7 @@ A row that named a failure without the key would leave the operator to guess whi
 - Real user request: `Show me why my chat message and my conversation read both failed, on the row above the composer, and which key fixes each one.`
 - Prompt: `Show me why my chat message and my conversation read both failed, on the row above the composer, and which key fixes each one.`
 - Expected execution process: build the release binary, write a stand-in executor that prints nothing and exits 1, open the screen at 60 columns by 30 rows, send `will fail`, press `Enter` again on the line the failed send kept, clear the draft with `Ctrl+U`, remove the stand-in so the stub answers, make the conversation file unreadable and press `r`, read the typing form of that key, restore the file and press `r` again, leave with `Ctrl+D` twice, then read the conversation as JSON.
-- Expected signals: the failed bot turn drawn under the mark `✗` with a text beginning `failed: `, the notice row reading `✗ bots: chat --message exited 1 · Enter sends it again`, the kept line drawn in the draft as `❯ will fail` after each failed send, a second failed turn after that line is sent again, no notice row after the stub's successful send while the status bar reads `✓ pb-chat done`, the failed read's row ending `· r retry` at rest and `· Esc r retry` while typing, and no notice row once the file is readable again.
+- Expected signals: the failed bot turn drawn under the mark `×` with a text beginning `failed: `, the notice row reading `× bots: chat --message exited 1 · Enter sends it again`, the kept line drawn in the draft as `❯ will fail` after each failed send, a second failed turn after that line is sent again, no notice row after the stub's successful send while the status bar reads `✓ pb-chat done`, the failed read's row ending `· r retry` at rest and `· Esc r retry` while typing, and no notice row once the file is readable again.
 - Desired user-visible outcome: the operator sees why a send and a read failed, on the row above the composer where the page already puts its notices, and the key that acts on each failure is in reach.
 - Pass/fail: PASS if each failed send and the failed read draw the row named below with the mark, the sentence and the key label it names, the stub's send leaves no row, the transcript keeps every turn it held, and the restored read leaves no row. FAIL if a named row is missing, its sentence or its key label differs, a row stays after the send or the read that clears it, or the transcript loses a turn.
 
@@ -89,18 +89,18 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: type `will fail`, then press `Enter`.
 - Expected: while the send is out, the working line stands where the reply will land and reads `pb-chat · working…` with the elapsed time after it, the pane's title ends `· working`, and the composer's own row is empty because the draft left with the send, while the hint row under the frame reads `Enter queue` where the resting screen reads `Enter send`.
-- Expected: the stand-in prints nothing and exits 1, so the send appends one bot turn whose text begins `failed: `. The transcript draws that turn under the mark `✗`, the mark every reply that begins `failed: ` opens on, followed by the bot's name and the age.
-- Expected: the notice row is the last body row above the composer's top rule, and it reads `✗ bots: chat --message exited 1 · Enter sends it again`. At 100 columns the whole sentence and the key label fit on that row with no `…`, because the exit sentence carries no stderr text after it.
+- Expected: the stand-in prints nothing and exits 1, so the send appends one bot turn whose text begins `failed: `. The transcript draws that turn under the mark `×`, the mark every reply that begins `failed: ` opens on, followed by the bot's name and the age.
+- Expected: the notice row is the last body row above the composer's top rule, and it reads `× bots: chat --message exited 1 · Enter sends it again`. At 100 columns the whole sentence and the key label fit on that row with no `…`, because the exit sentence carries no stderr text after it.
 - Expected: the sentence is the send's own exit line, which is `bots: chat --message exited 1` and then `: ` and the first line the runtime wrote to stderr. Nothing follows the exit here, because the only line this send wrote to stderr was the executor's audit note `[executor-audit] child stdout 0 bytes, not echoed`, and the screen drops every audit note: it reports how much child output the run kept back, which is a diagnostic of a send that went through and never a sentence the failure row draws.
 - Expected: the label at the row's right is `Enter sends it again`, because the chat is still typing, and `Enter` is the key that label names. At rest the same row would read `Enter type`.
-- Expected: the line came back to the draft, because the run failed after the message was appended, so the row's key has something to send: the composer's one row reads `❯ will fail`, the hint row under the frame reads `Enter send` at its left, and the status bar at its right reads `✗ pb-chat failed`.
+- Expected: the line came back to the draft, because the run failed after the message was appended, so the row's key has something to send: the composer's one row reads `❯ will fail`, the hint row under the frame reads `Enter send` at its left, and the status bar at its right reads `× pb-chat failed`.
 
 ### Turn 2 -- the recalled line is sent again and the row names that send
 
 - Action: press `Up`, then press `Enter`.
 - Expected: the draft the failed send refilled already reads `❯ will fail`, and `Up` recalls that same line, because the send kept it as the newest history line, so the composer draws the line under its prompt either way.
-- Expected: `Enter` sends it a second time: a second bot turn whose text begins `failed: ` lands in the transcript under `✗`, and the notice row keeps the same mark, sentence and label, because this send wrote the same exit and the same first stderr line.
-- Expected: the second failed send puts the line back again, so the composer's one row still reads `❯ will fail` and the row still reads `✗ bots: chat --message exited 1 · Enter sends it again` while the status bar reads `✗ pb-chat failed`.
+- Expected: `Enter` sends it a second time: a second bot turn whose text begins `failed: ` lands in the transcript under `×`, and the notice row keeps the same mark, sentence and label, because this send wrote the same exit and the same first stderr line.
+- Expected: the second failed send puts the line back again, so the composer's one row still reads `❯ will fail` and the row still reads `× bots: chat --message exited 1 · Enter sends it again` while the status bar reads `× pb-chat failed`.
 
 ### Turn 3 -- a send that succeeds clears the row though the audit note was written
 
@@ -112,7 +112,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 4 -- a failed conversation read draws the row with `r retry`
 
 - Action: press `Esc` to leave typing, so a letter is a key rather than text, press `Ctrl+Z`, run `chmod 000 "$W/state/local%2Fbots-playbook/conversations/pb-chat.jsonl"`, run `fg` to resume, then press `r`.
-- Expected: the read fails, and the notice row reads `✗ bots: chat --transcript --json exited 1: ` then the runtime's own error naming the file it could not open, then ` · r retry`. The row clips the sentence with `…` before the key label where the whole line does not fit, which a full path usually makes happen.
+- Expected: the read fails, and the notice row reads `× bots: chat --transcript --json exited 1: ` then the runtime's own error naming the file it could not open, then ` · r retry`. The row clips the sentence with `…` before the key label where the whole line does not fit, which a full path usually makes happen.
 - Expected: the label is `r retry`, because the chat is at rest and `r` reaches the refresh key there.
 - Expected: the transcript keeps every turn it held, because a failed read records its line and leaves the rows alone.
 - Expected: the status bar does not repeat the failure, because the row above the composer carries it. On a body too short for the composer's frame the same line moves to the status bar, so the failure is never lost.
@@ -134,10 +134,10 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Expected
 
-- The failed send draws a bot turn under `✗` whose text begins `failed: `, the notice row reads `✗ bots: chat --message exited 1 · Enter sends it again`, and the sent line comes back in the draft as `❯ will fail`.
+- The failed send draws a bot turn under `×` whose text begins `failed: `, the notice row reads `× bots: chat --message exited 1 · Enter sends it again`, and the sent line comes back in the draft as `❯ will fail`.
 - The recalled line sends again and draws a second failed turn with the same row.
 - The stub's send draws `stub done` under `●`, leaves no notice row, and puts `✓ pb-chat done` on the status bar.
-- The unreadable conversation draws `✗ bots: chat --transcript --json exited 1: ` and the runtime's error, ending `· r retry`, and `· Esc r retry` while the composer is typing.
+- The unreadable conversation draws `× bots: chat --transcript --json exited 1: ` and the runtime's error, ending `· r retry`, and `· Esc r retry` while the composer is typing.
 - The readable conversation leaves no notice row, the transcript keeps every turn, and the transcript read prints the whole conversation with `exit=0`.
 
 ### Evidence

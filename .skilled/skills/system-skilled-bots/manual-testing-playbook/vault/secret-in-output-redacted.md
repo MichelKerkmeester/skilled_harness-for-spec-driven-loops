@@ -1,7 +1,7 @@
 ---
 title: "BOT-055 -- A secret printed by the child is redacted and the run is not delivered"
 description: "This scenario proves that every stored value joins the known-secret map, that a child which prints its value has the line redacted in `stdout.log`, that the run record carries `secret-in-output` and the run is not delivered, and that a body holding the value is refused `body-secret` before dispatch."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-055 -- A secret printed by the child is redacted and the run is not delivered
@@ -141,7 +141,7 @@ The store line, the run line with its exit, the log path, both searches with the
 4. The run is delivered: the delivery runs before the scan. Read the order and move the scan first.
 5. The pasted body runs: the literal check is missing from the definition read. Read the check and refuse `body-secret`.
 6. The scan records two causes: the answer scan and the log scan both fire. Read both and keep one cause name.
-7. A truncated log from a killed child is skipped: the scan reads whole lines only. Read the scan and confirm it reads the file as written.
+7. A value in a truncated log from a killed child survives: the scan reads line by line and skips a last line with no newline. Read the scan and confirm it reads the whole file at once.
 
 ---
 

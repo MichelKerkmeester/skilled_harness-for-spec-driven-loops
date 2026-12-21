@@ -10,7 +10,7 @@ trigger_phrases:
   - "recipe gallery"
   - "first-run setup"
 last_updated: "2026-12-10"
-version: 1.0.38.0
+version: 1.0.39.0
 ---
 
 # system-skilled-bots: Feature Catalog
@@ -365,7 +365,7 @@ Parks a run that needs a human decision as an item under the user-level state ro
 
 #### Current Reality
 
-A child that prints `[NEEDS-DECISION] ` parks: the runner writes one item with the question and options and ends the run at exit 5. Item state is derived on read, and items expire after seven days by default. An open decision item, a damaged item that may be the bot's or an unlistable folder holds the bot's later runs, while a review item and a failure notice hold no bot. The kinds are `decision`, `memory-proposal`, `skill-proposal` and `failure-notice`.
+A child that prints `[NEEDS-DECISION] ` parks: the runner writes one item with the question and options and ends the run at exit 5. Item state is derived on read, and items expire after seven days by default. An open decision item, a damaged item that may be the bot's or an unlistable folder holds the bot's later runs, while a review item and a failure notice hold no bot. The kinds are `decision`, `memory-proposal`, `skill-proposal`, `failure-notice` and `fixture-candidate`.
 
 #### Source Files
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-070 -- The status bar, the bell and the terminal title"
 description: "This scenario proves that the terminal title reads `bots` on launch and `! 1 waiting - bots` once one item waits on an answer, that a chat send that finishes draws `✓ pb-chat done` at the status bar's right end for about five seconds, that a double-click copy draws `Copied <n> characters with <tool>` for about three, that a first `Ctrl+C` draws `Second Ctrl+C quits` for one to two seconds, that a parked ask raises the bots panel's `Needs you` count to 1 and the terminal title to `! 1 waiting - bots`, with no waiting count on the status bar or the open-bot tab row, and raises one `bots: pb-release asks: Ship the release notes now or wait for review?` notification under `--bell`, and that exit puts the old title back."
-version: 1.1.4.0
+version: 1.1.5.0
 ---
 
 # BOT-070 -- The status bar, the bell and the terminal title
@@ -44,7 +44,7 @@ The status bar is the one line every tab shares, so a signal that never draws th
 
 > **A real terminal only.** Run this from a real interactive terminal, never from inside an AI runtime session, because the recursion guard refuses a chat send whose ancestry names an executor. Turn 4 sends a line, so it needs a plain shell.
 
-> **The size matters.** Resize the terminal to 80 columns by 24 rows before the first turn. The bots sidebar draws from 132 columns and changes the frame the turns read, so keep the width the turns name.
+> **The size matters.** Resize the terminal to 80 columns by 24 rows before the first turn. The bots sidebar draws from 60 columns and changes the frame the turns read, so keep the width the turns name.
 
 > **The bell depends on the terminal.** Under `--bell` a new waiting item posts one OSC 9 notification on iTerm2, WezTerm and Ghostty and rings the plain bell on any other terminal. Both are the documented behaviour, so Turn 4 passes either way and names which one the operator's terminal took.
 

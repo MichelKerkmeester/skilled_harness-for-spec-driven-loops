@@ -25,7 +25,7 @@ Every module builds a `State` through the helpers in `support.rs` and draws the 
 |---|---|---|
 | `budget.rs` | The stacked layout keeps eight panel rows and a usable page, 2,000 bots draw the panel within its own rows and under 16ms at 140x40 and 80x24, and a wide bot name is cut on a whole cell with the ellipsis. | `stacked_budget_keeps_eight_panel_rows_and_a_usable_page`, `two_thousand_bots_draw_the_panel_under_16ms`, `a_wide_bot_name_is_cut_on_a_cell_boundary` |
 | `chat.rs` | The page draws the transcript's first turn with its facts line and builds no more lines than its window holds. | `chat_body_draws_the_first_message` |
-| `column.rs` | The column of bots: from 100 columns a quarter of the width between its two bounds, no column below that, and every bot the checkout defines listed, a bot that never ran last with its idle mark. | `from_100_columns_the_ruled_column_grows_with_the_width`, `the_column_breakpoint_sits_between_99_and_100_columns`, `every_defined_bot_is_listed_and_a_new_one_stands_last` |
+| `column.rs` | The column of bots: from 60 columns three tenths of the width between its two bounds, no column below that, and every bot the checkout defines listed, a bot that never ran last with its idle mark. | `from_100_columns_the_ruled_column_grows_with_the_width`, `the_column_breakpoint_sits_between_59_and_60_columns`, `every_defined_bot_is_listed_and_a_new_one_stands_last` |
 | `dl_04.rs` | The header line stands on the page itself at every width and tier, and the key row with it but the mode chip's own band. | `dl_04_top_bar_and_key_row_draw_no_band` |
 | `dl_11.rs` | A reply that holds a web address writes a whole hyperlink pair into every cell the address covers, so any part of the address a redraw paints still opens and closes on the page it named. Taking the pairs out of every cell leaves the frame the same one drawn with no link at all. An address of another scheme, a mono screen and an ASCII screen each write no sequence. | `dl_11_an_http_url_carries_an_osc8_pair`, `dl_11_other_schemes_mono_and_ascii_write_none` |
 | `dl_15.rs` | The chat composer stands on the page between its two rules inside the pane, its rules and every input row keeping no fill, while a mono screen draws the same words and a page with no bot chosen, which keeps no composer, raises nothing. | `dl_15_composer_stands_on_the_raised_pair` |
@@ -34,8 +34,9 @@ Every module builds a `State` through the helpers in `support.rs` and draws the 
 | `panel.rs` | The bots panel: a bot that failed and asks draws once under Needs you, each state reads by its own glyph and word at every tier, and a click reads the rows the draw laid out, hands the bot to the page, and on the stacked layout lands on the drawn bot while the strip brings the list back. | `panel_draws_a_failed_bot_that_asks_once_in_needs_you`, `panel_glyph_and_word_name_each_state_at_every_tier`, `panel_click_reads_the_rows_the_draw_laid_out`, `panel_click_hands_the_bot_to_the_page`, `click_stacked_lands_on_the_drawn_bot_and_the_strip_brings_the_list_back` |
 | `snapshot.rs` | Every whole frame the table names matches the design at 80x24 and 120x40, the header with a failed status read and the filtered command menu, and every correction names a frame the table draws. | `frames!` expands each table row into `<name>_80x24` and `<name>_120x40`, and `corrections_name_only_real_frames` checks the corrections |
 | `support.rs` | The shared helpers: the fixture readers, the state builders, the key press, the draw calls and the frame comparison. | `NOW`, `now`, `activity_fixture`, `inbox_fixture`, `routines_fixture`, `status_fixture`, `chat_fixture`, `eight`, `surface_of`, `bump`, `base`, `opened`, `land`, `fail`, `land_stale`, `PANE_FRAMES`, `press`, `frame_state`, `draw_body`, `draw_frame`, `reversed_rows`, `Correction`, `CORRECTIONS`, `expected_frame`, `write_frame`, `assert_rows`, `assert_body`, `boxed`, `in_pane`, `in_last_pane`, `in_second_pane` |
+| `tabs.rs` | The bots open as tabs above the page: opening, focusing, switching back to a page as it was left, closing, the strip's clicks and overflow, the panel row of the open bot, the lines the page no longer repeats, a bot that leaves the board and the sizes the strip draws at. | `tabs_open_focuses_the_existing_tab_and_restores_its_page`, `tabs_open_restores_the_transcript_without_waiting_for_a_read`, `tabs_open_send_landing_after_its_tab_is_backgrounded`, `tabs_open_refused_send_returns_to_its_own_tab`, `tabs_background_refusal_keeps_the_shown_history_index`, `click_tab_activates_and_closes`, `click_tab_on_titled_frame_matches_the_drawn_strip`, `tabs_close_last_leaves_the_choose_a_bot_page`, `narrow_panel_keeps_each_age_beside_its_name`, `panel_tab_active_row_keeps_its_subtitle`, `deduped_chrome_at_every_size_and_tier`, `tabs_size_sweep`, `tabs_layout_overflow_at_60_columns`, `tabs_removed_when_a_board_read_leaves_the_bot_out`, `b_key_removal_keeps_conversations_and_the_first_visit_ask`, `a_panel_walk_opens_no_tab_until_the_page_takes_the_keys` |
 | `timeline.rs` | A run's detail opens from the menu entry for the page's run, reads that run and draws its reason, times and steps on the sheet at 80x24, 70x16 and 60x14 with nothing cut, its menu entry leads with the run id's short form and ends on an ellipsis where it does not fit at 80, 70 and 60 columns, a failed read says so and a late reply for another run is dropped; thirty questions that can no longer be answered draw as one folded line with their count at the same sizes, the menu opens and folds the group, an open question stays a card until the clock passes its expiry, and an expired question's parked turn folds with it. | `run_detail_opens_from_the_menu_and_draws_reason_times_and_steps`, `run_detail_entry_names_its_run_and_fits_the_menu`, `run_detail_says_a_failed_read_and_drops_a_late_reply`, `expired_questions_fold_into_one_group_with_a_count`, `expired_group_leaves_open_questions_and_takes_their_parked_turns`, `an_open_question_joins_the_group_when_the_clock_passes_its_expiry`, `expired_sample_draws_one_group_of_thirty` |
-| `wide.rs` | The column of bots arrives from 100 columns with its divider and its two lines per bot, a bot's second line says the first thing that holds for it, an old read claims no work, the 92x12 landscape cuts no key and a turn of the terminal redraws the whole frame. | `vr_14_sidebar_draws_from_100_columns_and_takes_no_key`, `vr_14_sidebar_line_follows_the_first_rule_that_applies`, `vr_14_sidebar_never_claims_work_from_an_old_read`, `vr_15_landscape_draws_every_screen_without_a_cut_key`, `vr_15_a_turn_redraws_the_whole_frame` |
+| `wide.rs` | The column of bots arrives from 60 columns with its divider and its two lines per bot, a bot's second line says the first thing that holds for it, an old read claims no work, the 92x12 landscape cuts no key and a turn of the terminal redraws the whole frame. | `vr_14_sidebar_draws_from_60_columns_and_takes_no_key`, `vr_14_sidebar_line_follows_the_first_rule_that_applies`, `vr_14_sidebar_never_claims_work_from_an_old_read`, `vr_15_landscape_draws_every_screen_without_a_cut_key`, `vr_15_a_turn_redraws_the_whole_frame` |
 
 The list screens' tests went with the screens; the rewrite or reason for each is recorded in the phase that removed them. The sanitize test is rewritten against the panel and page as `hostile_text_never_reaches_the_frame_raw` in `../render_keys.rs`.
 
@@ -43,7 +44,7 @@ The list screens' tests went with the screens; the rewrite or reason for each is
 
 The five `vr_` tests in `wide.rs` prove, one line each:
 
-- `vr_14_sidebar_draws_from_100_columns_and_takes_no_key` the column of bots arrives at 100 columns, a 99-column body and a status read with no bot draw no column at all, the divider runs down every body row and joins the rule above, and a Down press still moves the panel's selection.
+- `vr_14_sidebar_draws_from_60_columns_and_takes_no_key` the column of bots arrives at 60 columns, a 59-column body and a status read with no bot draw no column at all, the divider runs down every body row and joins the rule above, and a Down press still moves the panel's selection.
 - `vr_14_sidebar_line_follows_the_first_rule_that_applies` a bot's second line says the first thing that holds for it, so a failed exit reads `Run failed`, a parked run or a run with no class reads `Run ended`, a bot that never ran reads `No run yet` and a failed exit is never dressed as an ending.
 - `vr_14_sidebar_never_claims_work_from_an_old_read` a bot reads as working only from an Activity read inside the freshness window, and an old or a missing read leaves its last run in the past.
 - `vr_15_landscape_draws_every_screen_without_a_cut_key` 92x12 docks no detail, gives the chat one bare composer row, drops the approval title and keeps both key lines whole.
@@ -69,17 +70,13 @@ The headings this target compares are the header with a failed status read and t
 
 ---
 
-## 4. THE IGNORED TIMING TEST
+## 4. THE TIMING TEST
 
-`two_thousand_rows_draw_under_16ms` in `budget.rs` is ignored by default. Its attribute gives the reason:
+`two_thousand_bots_draw_the_panel_under_16ms` in `budget.rs` runs with the rest of the target.
 
-```text
-#[ignore = "a timing check the operator runs locally, so a loaded runner cannot fail the gate"]
-```
+The test lands a status read of 2,000 bots with the first one shown, then times five draws of the whole frame through `screens::draw` on a `TestBackend` at 140x40 and again at 80x24. It asserts the best of the five stays under `Duration::from_millis(16)`, the budget for one 60 Hz frame. The same draw must name at least one bot row and no more rows than the size holds, with the last bot of the 2,000 left out of the frame.
 
-The test lands the payload of 2,000 rows on the activity tab, draws one warm-up frame, then times ten draws of the whole frame through `screens::draw` on a `TestBackend` at 120x40. It asserts the slowest draw stays under `Duration::from_millis(16)`, the budget for one 60 Hz frame, and prints every sample so a slow run shows which draw went over.
-
-Run it on a quiet machine. A loaded runner can push a draw past the budget without the screen being slower.
+A loaded runner can push a draw past the budget without the screen being slower, so rerun on a quiet machine before you treat a failure as a regression.
 
 ---
 
@@ -89,12 +86,11 @@ Run from the repository root.
 
 ```bash
 cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test panes
-cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test panes -- --ignored two_thousand_rows_draw_under_16ms
 ```
 
-Expected result for the first command: a `test result: ok` line that also reports the ignored test, and exit 0.
+Expected result: a `test result: ok` line with no ignored test reported, and exit 0.
 
-The second command runs the timing test locally, on a quiet machine.
+The timing test runs with the rest, so a loaded machine can fail it. Rerun on a quiet machine before treating that failure as a regression.
 
 ---
 

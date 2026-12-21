@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This folder holds the modules of the `chat` integration test target. The target root, `tests/chat.rs`, is a crate root, so it names each module by its file under this folder. `support.rs` builds the states the frames are drawn from, `snapshot.rs` compares whole frames against the approved chat mockups, `flow.rs` drives the send, the footer and the quit through the real reducer, and `identity.rs` reads a bot's alias and a conversation's title wherever the screen names them.
+This folder holds the modules of the `chat` integration test target. The target root, `tests/chat.rs`, is a crate root, so it names each module by its file under this folder. `support.rs` builds the states the frames are drawn from, `snapshot.rs` compares whole frames against the approved chat mockups, `flow.rs` drives the send, the footer and the quit through the real reducer, and `identity.rs` reads a bot's alias and a conversation's title wherever the screen names them. `timeline.rs` draws the bot page as one timeline, its schedule line first and the newest turn just above the composer. It draws one card per open question and marks a source that did not read instead of blanking it.
 
 The folder reads two things outside itself. It opens payload fixtures under `../fixtures/payloads/` by file name, and it loads chat frames out of `../../design/chat-mockups.md` by heading and size. It writes nothing.
 
@@ -24,6 +24,7 @@ tests/chat.rs
   mod identity  -> tests/chat/identity.rs
   mod snapshot  -> tests/chat/snapshot.rs
   mod support   -> tests/chat/support.rs
+  mod timeline  -> tests/chat/timeline.rs
 ```
 
 ---

@@ -1,7 +1,7 @@
 ---
 title: "BOT-086 -- The conversation fixtures render their transcript rows as built"
-description: "This scenario proves that each conversation transcript the crate ships as a fixture, seeded one JSON message per line into the world's own state root, draws the rows the built screen draws: markdown as structure with no marker reaching a cell, fenced code coloured per tag with Alt+H putting the colour away, long paragraphs wrapped between words, CJK and emoji holding two cells with no drift in the rows below, the failed, parked and redacted turns on their own marks with the fields panel naming the redacted secret, and a reply with nothing to say drawing its mark and `(empty reply)` over the blank rows its own text keeps."
-version: 1.0.7.0
+description: "This scenario proves that each conversation transcript the crate ships as a fixture, seeded one JSON message per line into the world's own state root, draws the rows the built screen draws: markdown as structure with no marker reaching a cell, fenced code coloured per tag with Alt+H putting the colour away, long paragraphs wrapped between words, CJK and emoji holding two cells with no drift in the rows below, the failed and parked turns on their own marks, the redacted reply drawn as text with its token, and a reply with nothing to say drawing `(empty reply)` over the blank rows its own text keeps."
+version: 1.0.8.0
 ---
 
 # BOT-086 -- The conversation fixtures render their transcript rows as built
@@ -14,23 +14,23 @@ This document is the execution contract for `BOT-086`. It names the six fixtures
 
 The operator builds the release binary, makes a throwaway world holding one chat bot, and defines a `seed` shell function that converts one of the crate's conversation fixtures into the one-JSON-message-per-line file the runtime stores. Six fixtures live at `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/conversations/`: `markdown-every-block.json` (6 messages: headings at three levels, bold, italic, inline code, a link, nested bullets, a numbered list, a task list, a blockquote, a table, a rule and a fenced `bash` block), `code-languages.json` (12 messages: fenced blocks tagged `rust`, `python`, `typescript`, `yaml`, `bash`, `json` and `diff`, one untagged log block and one curl line over 120 characters), `long-wrapped.json` (40 messages of single paragraphs over 400 characters), `cjk-and-emoji.json` (8 messages of Japanese, Chinese, Korean and Arabic text, a ZWJ family emoji, a flag, a skin tone, keycaps, a long CJK line with no space and a code block with CJK comments), `failed-turn.json` (12 messages: a failed reply, the same request sent again and answered, a parked `needs you:` reply and a reply holding `[redacted: deploy-token]`) and `empty-reply.json` (6 messages: one reply with empty text and one holding only blank lines and spaces).
 
-For each fixture the operator seeds the world, opens the screen at 100 columns by 50 rows, reads the rows the transcript draws, and leaves with `Ctrl+D` twice. Every fixture draws inside the chat pane, under the caption on its first row that names the conversation and counts its messages, on the marks, hangs and facts lines the turn builder builds, with the transcript window opening on the newest turns under an `↑ N lines above · PgUp` marker whenever the conversation is longer than its window. After the last fixture the operator reads the transcript as JSON, which prints the six messages of the last seeded file.
+For each fixture the operator seeds the world, opens the screen at 100 columns by 50 rows, reads the rows the transcript draws, and leaves with `Ctrl+D` twice. Every fixture draws inside the chat pane, under the tab strip on its first row that names the open bot and carries its close mark, on the head rows and the seven-cell lead the turn builder builds, with the transcript window opening on the newest turns under an `↑ N lines above · PgUp` marker whenever the conversation is longer than its window. After the last fixture the operator reads the transcript as JSON, which prints the six messages of the last seeded file.
 
 ### Why This Matters
 
-The fixtures are the crate's own long, realistic conversations, written so that one file exercises a whole renderer at once: a reply that draws its heading but drops a bullet, or colours five code tags and misses the sixth, or wraps a real paragraph but cuts a word at the column, passes short unit strings and fails exactly where an operator reads. Seeding the file the runtime stores, rather than sending messages one by one, puts the same record the CLI writes in front of the same read the screen makes, so the rows prove the whole path from the JSONL file to the cells. The odd turns matter as much as the pretty ones: a failed reply, a parked question and a redacted secret each draw a mark and a panel row an operator acts on, and a reply with nothing to say must still draw the mark and the muted placeholder that say a reply came.
+The fixtures are the crate's own long, realistic conversations, written so that one file exercises a whole renderer at once: a reply that draws its heading but drops a bullet, or colours five code tags and misses the sixth, or wraps a real paragraph but cuts a word at the column, passes short unit strings and fails exactly where an operator reads. Seeding the file the runtime stores, rather than sending messages one by one, puts the same record the CLI writes in front of the same read the screen makes, so the rows prove the whole path from the JSONL file to the cells. The odd turns matter as much as the pretty ones: a failed reply, a parked question and a redacted secret each draw a mark and a panel row an operator acts on, and a reply with nothing to say must still draw the muted placeholder that says a reply came.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove each of the six conversation fixtures, seeded into the world's state root, draws the transcript rows the built screen draws: markdown as structure, code coloured per tag with the `Alt+H` toggle leaving the text unchanged, long paragraphs wrapped between words, wide characters holding two cells with no drift, the failed, parked and redacted turns on their own marks with the fields panel naming the secret, and an empty reply drawing its mark with `(empty reply)` after it.
+- Objective: Prove each of the six conversation fixtures, seeded into the world's state root, draws the transcript rows the built screen draws: markdown as structure, code coloured per tag with the `Alt+H` toggle leaving the text unchanged, long paragraphs wrapped between words, wide characters holding two cells with no drift, the failed and parked turns on their own marks, the redacted reply drawn as text, and an empty reply drawing `(empty reply)` at the speaker's column with no mark in front of it.
 - Real user request: `Seed each conversation fixture the crate ships into my bot's chat, one at a time, and show me the transcript rows each one draws.`
 - Prompt: `Seed each conversation fixture the crate ships into my bot's chat, one at a time, and show me the transcript rows each one draws.`
 - Expected execution process: build the binary, make the world with one chat bot, define the seed function, then for each of the six fixtures seed the world, open the screen at 100 columns by 50 rows, read the rows, leave with `Ctrl+D` twice, and read the transcript as JSON after the last one.
-- Expected signals: the pane titles `pb-chat · give me the sprint 47 wrap-up before the retro · 6 messages`, `pb-chat · Morning! I picked up the webhook ingest ticket. Can you… · 12 messages`, `pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 40 messages`, `pb-chat · did the nightly build for the payments service finish? · 12 messages` and `pb-chat · how did the release branch hold up overnight? · 6 messages`, and the wide fixture's caption `pb-chat · おはようございます。今日はリリース判定の日なので、まず朝会のメモを共有します 🇯🇵 …` with its count cut at 100 columns. Headings drawn without their hashes, bullets on the sheet's `◦`, task rows on the sheet's `✓` and `○`, the blockquote behind its `▎` bar, the table as aligned columns over a rule and the `---` as a rule. The seven code tags each coloured by its kind with no fence row and no language tag on screen, and `Alt+H` taking the colour off and back on with every character unchanged. The long paragraphs breaking only between words. CJK, the flag, the family emoji, the keycaps and the skin tone each two cells wide with the rows below undrifted and the no-space line broken at forty-six characters a row. `✗ failed: executor exited 1`, `● needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)` and the fields panel rows `title         did the nightly build for the payments service finish?` and `redacted      deploy-token`. `● (empty reply)` for both replies with nothing to say and the blank rows kept under the whitespace reply. `exit=0` and a transcript of six messages from the last read.
+- Expected signals: the pane's first row holding the one open tab, `pb-chat ×`, one cell in from the pane's first column, the tab drawn in reverse video with no conversation title and no message count on the row, the same row for every fixture. Headings drawn without their hashes, bullets on the sheet's `◦`, task rows on the sheet's `✓` and `○`, the blockquote behind its `▎` bar, the table as aligned columns over a rule and the `---` as a rule. The seven code tags each coloured by its kind with no fence row and no language tag on screen, and `Alt+H` taking the colour off and back on with every character unchanged. The long paragraphs breaking only between words. CJK, the flag, the family emoji, the keycaps and the skin tone each two cells wide with the rows below undrifted and the no-space line broken at thirty characters a row. `× failed: executor exited 1`, `? needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)` and the fields panel rows `title         did the nightly build for the payments service fin…`, `messages      12` and `redacted      deploy-token`. `(empty reply)` for both replies with nothing to say and the blank rows kept under the whitespace reply. `exit=0` and a transcript of six messages from the last read.
 - Desired user-visible outcome: the operator sees each fixture read from its file and drawn as the built screen draws it, and can compare any row against the fixture's own text.
-- Pass/fail: PASS if each pane title that fits the pane counts its messages, the wide fixture's caption carries the start of its title, the rows its turn names draw as named, and each scrolled window fills its 41 rows, under the earlier marker its block names or, where the window stands at the top of its conversation, on two blank rows with the first turn on the third, one `PgUp` ending on a line the window drew before the key. FAIL if a `#`, a bullet `-` or `*`, a backtick, a fence row, a `[x]` or `[ ]`, a table `|` or a `>` reaches a cell, a wrap cuts a word, a wide row shifts the rows under it, a mark draws on the wrong state, a scrolled window draws fewer than its 41 rows, a `PgUp` steps over the line its window drew before the key or an `Up` or a `Down` moves the text by other than one line, the fields panel names another secret or another title, a pane title counts another number, or the read holds another count.
+- Pass/fail: PASS if the pane's first row holds the one open tab, `pb-chat ×`, in reverse video with no title and no count on it, the rows its turn names draw as named, and each scrolled window fills its 41 rows, under the earlier marker its block names or, where the window stands at the top of its conversation, on two blank rows with the conversation's own blank first line and its day heading under them, one `PgUp` ending on a line the window drew before the key. FAIL if a `#`, a bullet `-` or `*`, a backtick, a fence row, a `[x]` or `[ ]`, a table `|` or a `>` reaches a cell, a wrap cuts a word, a wide row shifts the rows under it, a mark draws on the wrong state, a scrolled window draws fewer than its 41 rows, a `PgUp` steps over the line its window drew before the key or an `Up` or a `Down` moves the text by other than one line, the fields panel names another secret or another title, the first row names another bot or counts a number, or the read holds another count.
 
 ---
 
@@ -42,11 +42,11 @@ The fixtures are the crate's own long, realistic conversations, written so that 
 
 > **A real terminal only.** Run this from a real interactive terminal, never from inside an AI runtime session, because the recursion guard refuses a chat send whose ancestry names an executor.
 
-> **The conversation is seeded, not written.** The block defines a `seed` function that converts one fixture into the file the runtime stores, `<stateRoot>/local%2Fbots-playbook/conversations/pb-chat.jsonl`, one JSON message per line, so the screen reads a whole conversation without a send per message. Every seeded human message records the actor the fixture was written with, `ada`, in its `by` key, and the pane draws the stored name rather than the login of whoever ran the screen. Nothing here reads a live state root.
+> **The conversation is seeded, not written.** The block defines a `seed` function that converts one fixture into the file the runtime stores, `<stateRoot>/local%2Fbots-playbook/conversations/pb-chat.jsonl`, one JSON message per line, so the screen reads a whole conversation without a send per message. Every seeded human message records the actor the fixture was written with, `ada`, in its `by` key, and the head row over that turn reads `You`, so the stored actor never draws and neither does the login of whoever ran the screen. Nothing here reads a live state root.
 
-> **The size matters.** Open the screen at 100 columns by 50 rows and keep it there for every fixture. The pane holds 46 text rows at this size, the terminal's rows less the header line, the rule under it, the open-bot tab row and the status bar, and its text column is 94 cells: the terminal's 100 less a one-cell margin each side and the pane's rule and one blank column at each side. A turn's own text draws in 92 of them, under its mark or its two-cell hang, so every wrap point and every count below is the one this size gives. The framed composer takes four of the 46 rows: its top edge, its one input row, its bottom edge and the status line under it. One blank row sets the transcript off from it, so the transcript window is 41 rows. A window the operator scrolls draws 37 conversation lines between its marker rows, so one press of `PgUp` from a scrolled window moves the text 36 lines, one less than the window draws, and the first line the window drew before the key is the last line it draws after. A `PgUp` from the window at rest ends on the first conversation line that window drew, and every press stops at the fixture's own highest scroll. A shorter window changes which rows the turns name, and a terminal under 24 columns or 8 rows draws `Too small · Ctrl+D exit` alone.
+> **The size matters.** Open the screen at 100 columns by 50 rows and keep it there for every fixture. The pane holds 46 text rows at this size, the terminal's 50 less the header line, the rule under it, the rule over the status bar and the status bar itself, and its text column is 67 cells: the terminal's 100 less the 30-cell bots panel, the pane's rule and one blank column at each side. A turn's own text draws in 60 of them, the seven cells before it holding the head's time and a reply's mark, so every wrap point and every count below is the one this size gives. The open-bot tab row, the rule under it and the schedule line take three of the 46 rows, and the framed composer's top edge and its one input row take two more, so the transcript window is 41 rows. A window the operator scrolls draws 37 conversation lines between its marker rows, so one press of `PgUp` from a scrolled window moves the text 36 lines, one less than the window draws, and the first line the window drew before the key is the last line it draws after. A `PgUp` from the window at rest ends on the first conversation line that window drew, unless the fixture holds fewer lines above it than a page, where the press stops at the top of the conversation instead, and every press stops at the fixture's own highest scroll. A shorter window changes which rows the turns name, and a terminal under 24 columns or 8 rows draws `Too small · Ctrl+D exit` alone.
 
-> **The ages are the clock's.** The facts line under a seeded turn counts that message's own timestamp against the operator's clock, so the ages in the blocks below are the counts the fixtures stand at on the day the blocks were copied, five and six days back; on a later day each count grows, and a clock that stands before the fixtures draws the `in Nd` form instead. Record the ages this run draws. `now` is the age of a turn that lands under a minute before the frame, so a seeded turn never draws it.
+> **The times are the clock's.** The head row over a seeded turn prints that message's own timestamp on the operator's clock as `HH:MM`, two spaces and then the speaker, `You` for an operator turn and the bot's own name for a reply. The times in the blocks below are what a machine on UTC reads for the six fixtures, and a machine in another zone reads the same instants on its own clock. Record the times this run draws, and note that no age row and no sender row draws under a turn.
 
 ### Commands
 
@@ -100,428 +100,466 @@ pbots chat pb-chat --transcript --json; echo "exit=$?"
 rm -rf "$W" && unset -f penv pbots pui
 ```
 
-The rows below quote the transcript rows as the screen draws them at 100 columns by 50 rows. Every drawn row pads its text out to the pane's text width. The blocks drop that padding along with the blank columns at each side of the text, and they drop the pane's empty rows wherever they stand. A window keeps those empty rows above its lines, whether or not the conversation fits it, so its last line, the newest turn's facts line or the `↓ N newer messages` marker, stands on the transcript's last row, the row above the blank one over the composer. Rows the turn does not read stand between the quoted rows where the blocks show a gap.
+The rows below quote the transcript rows as the screen draws them at 100 columns by 50 rows. Every drawn row pads its text out to the pane's text column. The blocks drop that padding and the pane's rule and blank column at its left, right-trim every row, and drop a window's spare blank rows at the end of a frame. A window that cuts its conversation ends on the transcript's last row, the newest turn's last text row or the `↓ N newer messages` marker, and the composer's top edge stands directly under it. A window that holds its whole conversation draws from the top and keeps its spare blank rows under its lines. Rows the turn does not read stand between the quoted rows where the blocks show a gap.
 
-A window the operator scrolls, which the `PgUp` presses below show, fills all 41 of its rows and is cut by line rather than at the start of a turn: the earlier marker takes the first row, one blank row follows it, the conversation's own 37 lines fill the rest, and the blank row over the `↓ N newer messages · Jump to bottom · End` marker closes the window. A window that stands at the top of its conversation draws no earlier marker: its first row and the row under it are blank and the conversation opens on the third. The cut can land inside a turn, so a scrolled window's first conversation row can be the middle of a message with no mark in front of it. One `Up` moves the text down a line, so an earlier line enters at the top and every other line stands one row lower, and one `Down` moves it back up a line, so the frame one step above rest returns to rest. At the top of the conversation `Up` moves nothing. The `↑` count names the display lines above the window's first line, and the words after it name the newest operator line among the messages wholly above the window. The `↓` count names the messages whose first line still stands below it.
+A window the operator scrolls, which the `PgUp` presses below show, fills all 41 of its rows and is cut by line rather than at the start of a turn: the earlier marker takes the first row, one blank row follows it, the conversation's own 37 lines fill the rest, and the blank row over the `↓ N newer messages · Jump to bottom · End` marker closes the window. A window that stands at the top of its conversation draws no earlier marker: its first row and the row under it are blank, the conversation's own first line is a blank row too, and its day heading stands on the fourth. The cut can land inside a turn, so a scrolled window's first conversation row can be the middle of a message with no mark in front of it. One `Up` moves the text down a line, so an earlier line enters at the top and every other line stands one row lower, and one `Down` moves it back up a line, so the frame one step above rest returns to rest. At the top of the conversation `Up` moves nothing. The `↑` count names the display lines above the window's first line, and the words after it name the newest operator line among the messages wholly above the window. The `↓` count names the messages whose first line still stands below it.
 
 ### Turn 1 -- the markdown fixture draws every block kind as structure
 
-- Keys: run `seed markdown-every-block.json`, run `pui`, wait for the two reads, read the rows the window opens on, press `Esc` and then `PgUp` twice (the first press ends on a frame under `↑ 7 lines above` and the second stops at the top of the conversation), read the rows there, then press `Ctrl+D` twice.
-- Expected: the caption on the pane's first row reads `pb-chat · give me the sprint 47 wrap-up before the retro · 6 messages`, the conversation's own title standing between the bot and the count. The window opens on the two newest turns, under the marker that counts the 43 lines of the four messages it hides and names the operator line above them.
+- Keys: run `seed markdown-every-block.json`, run `pui`, wait for the two reads, read the rows the window opens on, press `Esc` and then `PgUp` once, which stops at the top of the conversation, read the rows there, then press `Ctrl+D` twice.
+- Expected: the pane's first row holds the one open tab, `pb-chat ×`, one cell in from the pane's first column, the tab drawn in reverse video with no conversation title and no message count on the row. The conversation's title and its message count stand in the fields panel `d` opens, `title         give me the sprint 47 wrap-up before the retro` over `messages      6`. The window opens on the tail of the rollout reply and the two newest turns, under the marker that counts the 28 lines it hides and names the operator line above them.
 
 ```text
-  ↑ 43 lines above · PgUp · nice. how is the rollout of the new worker queue being tracked?
+  ↑ 28 lines above · PgUp · nice. how is the rollout of the new wo…
 
-❯ any numbers on queue latency from last week?
-  ada → pb-chat · 6d ago
+       ◦ Shadow traffic mirrors real jobs with no side effects
+         ◦ Compare queue depth against the legacy worker every hour
+       ◦ Canary tenants get the new queue behind WORKER_QUEUE_V2
+       ◦ Full cutover flips the default once canaries hold for 48h
 
-● Latency held steady while shadow mode ran beside the legacy worker:
+       The steps the on-call owns, in order:
 
-  Percentile  Legacy worker  Queue v2
-  ───────────────────────────────────
-  p50         120 ms         96 ms
-  p95         410 ms         350 ms
-  p99         980 ms         890 ms
+       1. Watch the shadow-diff dashboard during peak hours
+       2. Promote two canary tenants and confirm job latency
+       3. Announce the cutover window in the ops channel
 
-  ────────────────────────────────────────────────────────────────────────────────────────────
+       Checklist for this week:
 
-  These are staging shadows, so treat the p99 gap as noise until the canary week closes. I
-  will post the canary table here once it fills in.
-  pb-chat · 6d ago
+       ✓ Shadow mode enabled in staging
+       ✓ Latency report reviewed by the platform team
+       ○ Production canary tenants selected
+
+       The drain command the runbook ships is the one to use:
+
+       node scripts/queue/drain.js --tenant canary --dry-run
+
+09:00  You
+       any numbers on queue latency from last week?
+
+09:00  pb-chat
+       Latency held steady while shadow mode ran beside the legacy
+       worker:
+
+       Percentile  Legacy worker  Queue v2
+       ───────────────────────────────────
+       p50         120 ms         96 ms
+       p95         410 ms         350 ms
+       p99         980 ms         890 ms
+
+       ────────────────────────────────────────────────────────────
+
+       These are staging shadows, so treat the p99 gap as noise
+       until the canary week closes. I will post the canary table
+       here once it fills in.
 ```
 
-- Expected: the table draws as aligned columns under its header, `Percentile  Legacy worker  Queue v2`, over a `─` rule of 35 cells, with `|` in no cell; the `---` the reply typed draws as one rule across the 92-cell text column; the reply's paragraph breaks only between words, and the facts line under the reply is the transcript's newest row.
-- Expected: after `Esc` and the first `PgUp`, the window ends on the line the at-rest window opened its conversation with. Its first conversation row is `The release pipeline stayed green all week, and the flaky auth suite finally settled after`, its last is `❯ any numbers on queue latency from last week?`, its earlier marker reads `  ↑ 7 lines above · PgUp · @pb-chat give me the sprint 47 wrap-up before the retro`, and the `  ↓ 1 newer message · Jump to bottom · End` marker closes the pane. The window fills all 41 rows at that step too, its 37 conversation lines between the marker rows.
-- Expected: after the second `PgUp`, the window stands at the top of the conversation, where nothing is above it, so no earlier marker draws: its first row and the row under it are blank and the first turn opens on the third row. The window fills all 41 rows and is cut by line, so the first four turns draw and the fourth is cut inside its checklist after `○ Production canary tenants selected`, which leaves the drain command it closes with and its fenced `bash` block below the window, with one blank row and the `  ↓ 2 newer messages · Jump to bottom · End` marker closing the pane. The heading rows draw without the hashes they were written with: `Sprint 47 Digest` on the reply's own mark, `Highlights` two cells in, `Worker Queue Rollout` on the later reply's mark, three levels and no `#` anywhere.
+- Expected: the table draws as aligned columns under its header, `Percentile  Legacy worker  Queue v2`, over a `─` rule of 35 cells, with `|` in no cell. The `---` the reply typed draws as one rule across the 60-cell text column, the reply's paragraph breaks only between words, and the reply's last text row is the transcript's newest row.
+- Expected: after `Esc` and the `PgUp`, the window stands at the top of the conversation, where nothing is above it, so no earlier marker draws: its first row and the row under it are blank, the conversation's own first line is a blank row too, and the `30 Nov` day heading stands on the fourth with a blank row under it. The window fills all 41 rows and is cut by line, so the first four turns draw and the fourth is cut inside its numbered list after `2. Promote two canary tenants and confirm job latency`, which leaves the third step, the checklist, the drain command and its fenced `bash` block below the window, with one blank row and the `  ↓ 2 newer messages · Jump to bottom · End` marker closing the pane. The heading rows draw without the hashes they were written with: `Sprint 47 Digest` opens the reply's own rows, `Highlights` stands in the same column, `Worker Queue Rollout` opens the later reply's rows, three levels and no `#` anywhere.
 
 ```text
 
 
-❯ @pb-chat give me the sprint 47 wrap-up before the retro
-  ada → pb-chat · 6d ago
 
-● Sprint 47 Digest
+30 Nov
 
-  Highlights
+09:00  You
+       @pb-chat give me the sprint 47 wrap-up before the retro
 
-  The release pipeline stayed green all week, and the flaky auth suite finally settled after
-  we pinned vite@5.4.2 in the lockfile. Full notes live in the team handbook
-  (https://example.com/docs).
+09:00  pb-chat
+       Sprint 47 Digest
 
-  ▎ Retro theme of the sprint: fewer handoffs, smaller diffs.
-  pb-chat · 6d ago
+       Highlights
 
-❯ nice. how is the rollout of the new worker queue being tracked?
-  ada → pb-chat · 6d ago
+       The release pipeline stayed green all week, and the flaky
+       auth suite finally settled after we pinned vite@5.4.2 in
+       the lockfile. Full notes live in the team handbook
+       (https://example.com/docs).
 
-● Worker Queue Rollout
+       ▎ Retro theme of the sprint: fewer handoffs, smaller diffs.
 
-  The rollout runs in three passes, and each pass owns its own gate:
+09:00  You
+       nice. how is the rollout of the new worker queue being
+       tracked?
 
-  ◦ Shadow traffic mirrors real jobs with no side effects
-    ◦ Compare queue depth against the legacy worker every hour
-  ◦ Canary tenants get the new queue behind WORKER_QUEUE_V2
-  ◦ Full cutover flips the default once canaries hold for 48h
+09:00  pb-chat
+       Worker Queue Rollout
 
-  The steps the on-call owns, in order:
+       The rollout runs in three passes, and each pass owns its
+       own gate:
 
-  1. Watch the shadow-diff dashboard during peak hours
-  2. Promote two canary tenants and confirm job latency
-  3. Announce the cutover window in the ops channel
+       ◦ Shadow traffic mirrors real jobs with no side effects
+         ◦ Compare queue depth against the legacy worker every hour
+       ◦ Canary tenants get the new queue behind WORKER_QUEUE_V2
+       ◦ Full cutover flips the default once canaries hold for 48h
 
-  Checklist for this week:
+       The steps the on-call owns, in order:
 
-  ✓ Shadow mode enabled in staging
-  ✓ Latency report reviewed by the platform team
-  ○ Production canary tenants selected
+       1. Watch the shadow-diff dashboard during peak hours
+       2. Promote two canary tenants and confirm job latency
 
   ↓ 2 newer messages · Jump to bottom · End
 ```
 
 - Expected: `release pipeline` draws in the bold ink, `flaky` in the italic ink and `vite@5.4.2` and `WORKER_QUEUE_V2` in the code ink, each as its own word with no `**`, `*` or backtick in a cell. The link draws its text and then its target, `team handbook (https://example.com/docs).`, with no square bracket in the row.
-- Expected: every bullet draws the sheet's `◦`, never the `-` the reply typed, and the nested item's `◦` stands two cells further in than its parent's, its text under its parent's text. The ordered rows keep their own `1.`, `2.` and `3.` after the turn's two-cell lead, and the task rows draw the sheet's `✓` and `○` in place of the boxes, `✓ Shadow mode enabled in staging`, with no `[x]` or `[ ]` in a cell.
+- Expected: every bullet draws the sheet's `◦`, never the `-` the reply typed, and the nested item's `◦` stands two cells further in than its parent's, its text under its parent's text. The ordered rows keep their own `1.`, `2.` and `3.` at the speaker's column, and the task rows draw the sheet's `✓` and `○` in place of the boxes, `✓ Shadow mode enabled in staging`, with no `[x]` or `[ ]` in a cell.
 - Expected: the blockquote draws behind the sheet's `▎` bar, `▎ Retro theme of the sprint: fewer handoffs, smaller diffs.`, with no `>` in the row. The fenced `bash` block at the second reply's end stands below the window's reach at this height; the fence never draws a row of its own, which Turn 2 shows at every tag the fixtures carry.
-- Expected: the facts line under a seeded human turn names the sender the file records, so it reads `  ada → pb-chat · 6d ago`: `ada` is the actor every fixture carries in its `by` key, and the age is the count the clock gives that message's timestamp. The reply's own facts line reads `  pb-chat · 6d ago`.
+- Expected: the head row over a seeded human turn reads `09:00  You`, that message's own clock time in the muted ink, two spaces and then the speaker in the bold ink, and the head row over a reply reads `09:00  pb-chat`. No sender row and no age row draws under a turn, so a turn's body rows and the blank row under them are all that follow its head.
 
 ### Turn 2 -- the code fixture colours every tag and Alt+H puts the colour away
 
-- Keys: run `seed code-languages.json`, run `pui`, read the rows the window opens on, press `Esc`, then `Alt+H`, then `Alt+H` again, then `PgUp`, then `PgUp` again (the window stops at the top), then press `Ctrl+D` twice.
-- Expected: the caption on the pane's first row reads `pb-chat · Morning! I picked up the webhook ingest ticket. Can you… · 12 messages`, the conversation's automatic title cut short with its own ellipsis and the count kept after it. The window opens on the last four turns, under the marker that counts the 66 lines of the eight messages it hides. The untagged log block draws each log line as code in the one block look, and the longest of them, `2026-11-30T13:58:07Z ERROR ingest::worker giving up after 5 attempts job=checkout-session-4471`, is 94 cells, so it wraps hard between characters after `checkout-session-44`. The `diff` block draws its rows with the removed line and the added line each in their own ink, and the `json` block draws its braces and strings in the JSON looks, every fence row and every language tag gone.
+- Keys: run `seed code-languages.json`, run `pui`, read the rows the window opens on, press `Esc`, then `Alt+H`, then `Alt+H` again, then `PgUp`, then `PgUp` again (the second press leaves 20 lines still above the window), then press `Ctrl+D` twice.
+- Expected: the pane's first row holds the one open tab, `pb-chat ×`, drawn in reverse video with no title and no count on it, the same row every fixture draws. The window opens inside the log reply and runs to the newest turn, under the marker that counts the 92 lines it hides. The untagged log block draws each log line as code in the one block look, and the longest of them, `2026-11-30T13:58:07Z ERROR ingest::worker giving up after 5 attempts job=checkout-session-4471`, is 94 cells, so it takes two rows of the 60-cell measure, cut after `after 5`. The `diff` block draws its rows with the removed line and the added line each in their own ink, and the `json` block draws its braces and strings in the JSON looks, every fence row and every language tag gone.
 
 ```text
-  ↑ 66 lines above · PgUp · Ops keeps asking for retry knobs they can edit without a rebuild.
+  ↑ 92 lines above · PgUp · Staging just failed its smoke test aft…
 
-❯ Staging just failed its smoke test after the deploy.
-❯ Can you pull what the worker logged around 13:58?
-  ada → pb-chat · 5d ago
+       Here is the tail of the staging log.
+       The retries burn through and the job gives up right after
+       the config reload:
 
-● Here is the tail of the staging log.
-  The retries burn through and the job gives up right after the config reload:
+       2026-11-30T13:58:02Z WARN ingest::worker retry attempt 3 fai
+       led status=500
+       2026-11-30T13:58:04Z WARN ingest::worker retry attempt 4 fai
+       led status=500
+       2026-11-30T13:58:07Z ERROR ingest::worker giving up after 5
+       attempts job=checkout-session-4471
 
-  2026-11-30T13:58:02Z WARN ingest::worker retry attempt 3 failed status=500
-  2026-11-30T13:58:04Z WARN ingest::worker retry attempt 4 failed status=500
-  2026-11-30T13:58:07Z ERROR ingest::worker giving up after 5 attempts job=checkout-session-44
-  71
+       The reload clobbers max_attempts with a zero from the
+       partial file.
+       This patch clamps it:
 
-  The reload clobbers max_attempts with a zero from the partial file.
-  This patch clamps it:
+       --- a/crates/ingest/src/worker.rs
+       +++ b/crates/ingest/src/worker.rs
+       @@ -41,4 +41,4 @@ impl Worker {
+            fn on_reload(&mut self, cfg: &WorkerConfig) {
+       -        self.max_attempts = cfg.retry.max_attempts;
+       +        self.max_attempts = cfg.retry.max_attempts.max(1);
+                self.backoff_base_ms = cfg.retry.base_delay_ms;
+            }
 
-  --- a/crates/ingest/src/worker.rs
-  +++ b/crates/ingest/src/worker.rs
-  @@ -41,4 +41,4 @@ impl Worker {
-       fn on_reload(&mut self, cfg: &WorkerConfig) {
-  -        self.max_attempts = cfg.retry.max_attempts;
-  +        self.max_attempts = cfg.retry.max_attempts.max(1);
-           self.backoff_base_ms = cfg.retry.base_delay_ms;
+14:14  You
+       Merged, and staging is green again.
+       Last thing for the runbook: what body does the events
+       endpoint actually accept?
+
+14:14  pb-chat
+       The parser takes these four fields and silently ignores
+       anything else, so senders can attach extra context freely:
+
+       {
+         "kind": "webhook.delivered",
+         "source": "checkout",
+         "dedupeKey": "session-4471",
+         "deliveredAt": "2026-11-30T14:12:00Z"
        }
-  pb-chat · 5d ago
-
-❯ Merged, and staging is green again.
-❯ Last thing for the runbook: what body does the events endpoint actually accept?
-  ada → pb-chat · 5d ago
-
-● The parser takes these four fields and silently ignores anything else, so senders can
-  attach extra context freely:
-
-  {
-    "kind": "webhook.delivered",
-    "source": "checkout",
-    "dedupeKey": "session-4471",
-    "deliveredAt": "2026-11-30T14:12:00Z"
-  }
-  pb-chat · 5d ago
 ```
 
 - Expected: with the colouring off, every run of every block on screen takes the one block look and every character stays where it was; with it back on, the inks return. The text never changes.
-- Expected: after the first `PgUp`, the earlier marker counts the 30 lines of the three messages above, and the `typescript`, `yaml` and `bash` blocks draw. The cut lands on the python reply's last text row, so `The jitter term keeps the pollers from waking up in lockstep.` is the first conversation row, right under the marker's blank row, with no turn mark in front of it, while the reply's `def`, `delay` and `return` rows stand above the window. The curl line is 253 cells, so it wraps hard between characters into three rows of the 92-cell measure, and this window draws all three. This window cuts after the opening row of the next turn, `❯ Staging just failed its smoke test after the deploy.`, and the `  ↓ 3 newer messages · Jump to bottom · End` marker closes the pane. Each row keeps its own kind of code across the break.
+- Expected: after the first `PgUp`, the earlier marker counts the 56 lines above it, and the `typescript`, `yaml` and `bash` blocks draw. The cut lands inside the typescript block's last guard row, so `lse;` is the first conversation row, right under the marker's blank row, with no turn mark in front of it, while the block's opening rows, the python reply's `def`, `delay` and `return` rows and every turn above them stand above the window. The curl line is 253 cells, so it wraps hard between characters into five rows of the 60-cell measure, and this window draws all five. This window cuts after the log reply's opening row, `Here is the tail of the staging log.`, and the `  ↓ 2 newer messages · Jump to bottom · End` marker closes the pane. Each row keeps its own kind of code across the break.
 
 ```text
-  ↑ 30 lines above · PgUp · The scheduler job is Python though.
+  ↑ 56 lines above · PgUp · Frontend side, the delivery chart keep…
 
-  The jitter term keeps the pollers from waking up in lockstep.
-  pb-chat · 6d ago
+       lse;
+         return (value as { kind?: unknown }).kind === 'webhook.del
+       ivered';
+       }
 
-❯ Frontend side, the delivery chart keeps crashing whenever an event arrives malformed.
-❯ What does the guard in the dashboard client look like?
-  ada → pb-chat · 6d ago
+       Events that fail the guard fall through to the dead-letter
+       table instead of the chart.
 
-● The dashboard narrows the payload before the chart ever touches it.
+14:08  You
+       Ops keeps asking for retry knobs they can edit without a
+       rebuild.
+       Can you wire those into the worker config?
 
-  export function isWebhookEvent(value: unknown): value is WebhookEvent {
-    if (typeof value !== 'object' || value === null) return false;
-    return (value as { kind?: unknown }).kind === 'webhook.delivered';
-  }
+14:09  pb-chat
+       The worker already reads its knobs from
+       /etc/ingest/worker.yaml.
 
-  Events that fail the guard fall through to the dead-letter table instead of the chart.
-  pb-chat · 6d ago
+       retry:
+         base_delay_ms: 250
+         max_attempts: 5
+         ceiling_ms: 30000
+         jitter_ratio: 0.25
 
-❯ Ops keeps asking for retry knobs they can edit without a rebuild.
-❯ Can you wire those into the worker config?
-  ada → pb-chat · 5d ago
+       After a reload, ops smoke-tests the endpoint with this call:
 
-● The worker already reads its knobs from /etc/ingest/worker.yaml.
+       curl -sS -X POST 'https://ingest.internal.example.com/api/v1
+       /events?source=webhook&dedupeKey=checkout-session-4471&windo
+       w=PT30S&traceparent=00-4bf92f3577b34da6a3ce929d0e0e4736-00f0
+       67aa0ba902b7-01' -H 'content-type: application/json' --data
+       @payload.json
 
-  retry:
-    base_delay_ms: 250
-    max_attempts: 5
-    ceiling_ms: 30000
-    jitter_ratio: 0.25
+14:11  You
+       Staging just failed its smoke test after the deploy.
+       Can you pull what the worker logged around 13:58?
 
-  After a reload, ops smoke-tests the endpoint with this call:
-
-  curl -sS -X POST 'https://ingest.internal.example.com/api/v1/events?source=webhook&dedupeKey
-  =checkout-session-4471&window=PT30S&traceparent=00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa
-  0ba902b7-01' -H 'content-type: application/json' --data @payload.json
-  pb-chat · 5d ago
-
-❯ Staging just failed its smoke test after the deploy.
-
-  ↓ 3 newer messages · Jump to bottom · End
-```
-
-- Expected: after the second `PgUp`, the window stands at the top of the conversation, where nothing is above it, so no earlier marker draws and its first two rows are blank. The `rust` and `python` blocks draw whole. The rust block draws its keywords, its string-free body and its numbers each in their own ink, and the python block does the same for its def line. The window ends on the operator's guard question and the blank row under it, so the third reply stands wholly below the window, with `  ↓ 7 newer messages · Jump to bottom · End` closing the pane.
-
-```text
-
-
-❯ Morning! I picked up the webhook ingest ticket.
-❯ Can you show me the retry helper the Rust ingest service uses? I want the new worker to
-❯ match it.
-  ada → pb-chat · 6d ago
-
-● Here is the helper the ingest service ships today.
-  Attempts cap at five, and the delay doubles per attempt with a thirty second ceiling.
-  A quarter of the delay is added back as jitter.
-
-  pub(crate) fn backoff_delay(attempt: u32) -> Duration {
-      let base_ms = 250u64;
-      let capped = base_ms.saturating_mul(1u64 << attempt.min(7)).min(30_000);
-      Duration::from_millis(capped + rand::rng().random_range(0..=capped / 4))
-  }
-
-  Copy it as-is. Those constants are the contract both services share.
-  pb-chat · 6d ago
-
-❯ The scheduler job is Python though.
-❯ Port it with the same knobs so ops tunes both services from one place.
-  ada → pb-chat · 6d ago
-
-● Same shape for the scheduler job.
-  It reads the same RETRY_BASE_MS, RETRY_MAX_ATTEMPTS and RETRY_CEILING_MS variables as the
-  Rust service.
-
-  def backoff_delay(attempt: int, base_ms: int = 250, ceiling_ms: int = 30_000) -> float:
-      delay = min(base_ms * (1 << min(attempt, 7)), ceiling_ms)
-      return delay + random.uniform(0, delay / 4)
-
-  The jitter term keeps the pollers from waking up in lockstep.
-  pb-chat · 6d ago
-
-❯ Frontend side, the delivery chart keeps crashing whenever an event arrives malformed.
-❯ What does the guard in the dashboard client look like?
-  ada → pb-chat · 6d ago
-
-
-  ↓ 7 newer messages · Jump to bottom · End
-```
-
-- Expected: the code rows keep the indent they came with inside the reply's two-cell hang, and no block draws a row for its fence or a cell for its tag. Every code line stays one row when it fits the 92-cell text column and wraps hard between characters when it does not, never dropping a character.
-
-### Turn 3 -- the long fixture wraps its paragraphs with no cut word
-
-- Keys: run `seed long-wrapped.json`, run `pui`, wait for the two reads, read the rows the window opens on, then press `Ctrl+D` twice.
-- Expected: the caption on the pane's first row reads `pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 40 messages`. The window opens on the two newest exchanges, under the marker that counts the 265 lines of the thirty-six messages it hides, so four messages draw under thirteen blank rows and every break lands on the space between two words. The handoff reply above them would take the window's lines past the 39 rows under the marker rows, so it stays above.
-
-```text
-  ↑ 265 lines above · PgUp · Good. Prep the handoff notes for whoever is on call during the r…
-
-❯ Three open questions before tomorrow: do we hold the collaborative-editing flag at five
-❯ percent through the weekend, does the deprecation warning ship in this release or the next,
-❯ and who owns the post-release metrics review on Tuesday? Give me your recommendation on
-❯ each.
-  ada → pb-chat · 5d ago
-
-● My recommendations. On the flag: hold at five percent through the weekend, because the
-  cohort is still small enough that a bump to ten adds signal but also adds blast radius
-  during hours when the full team is not online, and Monday's hundred percent push is the
-  right moment for a bigger step. On the deprecation warning: ship it in this release, since
-  the format removal is two releases out, warning now gives downstream users two full cycles
-  to migrate, and suppressing it just moves the pain into 2.16 with less runway. On the
-  metrics review: give it to Dana, who covered support triage this week, sees the ticket side
-  of the story, and presents Tuesday at 14:00 with the rollup dashboard, the canary timeline,
-  and the support ticket delta attached.
-  pb-chat · 5d ago
-
-❯ All sensible. Lock it in, and send me the final checklist at 08:00 tomorrow.
-  ada → pb-chat · 5d ago
-
-● Locked. Final checklist lands at 08:00 with the rc4 suite result, the canary error budget
-  number, the rollback rehearsal verdict, and the known-issues publication state, each marked
-  true or pending. One watch item for tomorrow: Priya's sync fix review is the only thing
-  standing between us and a quiet freeze, and it closes tonight unless the reviewer raises
-  the conflict-copy edge case again.
-  pb-chat · 5d ago
-```
-
-- Expected: a wrapped reply row hangs two cells in, under the reply's `●`, and a wrapped row of the operator's turn stands behind its own grey `❯` on its band, and no row carries a word cut at the column or a hyphen the writer never typed. The operator's own turn stands on the page with no fill behind it, so nothing on screen marks its width.
-
-### Turn 4 -- the wide fixture holds its two-cell columns
-
-- Keys: run `seed cjk-and-emoji.json`, run `pui`, read the rows the window opens on, press `Esc` and then `PgUp` once (the window stops at the top), read the rows there, then press `Ctrl+D` twice.
-- Expected: the caption on the pane's first row reads `pb-chat · おはようございます。今日はリリース判定の日なので、まず朝会のメモを共有します 🇯🇵 …` and nothing follows it on the row: the conversation's title alone is wider than the pane, so the `8 messages` count is cut at this width and the bot's name and the start of the title are what the caption carries, cut with its `…`. The window opens on the last five turns, under the marker that counts the 17 lines of the three messages it hides. The long CJK line with no space breaks at the column, forty-six characters of CJK per row, and the rows under it start at the same two-cell hang, so no row drifts.
-
-```text
-  ↑ 17 lines above · PgUp · 好的，先把仪表盘的渲染问题定位出来。
-
-● 分页参数的问题确认了。类型断言把字符串放了过去，所以它一路流到了查询构造层。
-
-  // ページサイズは数値であること
-  export function normalizePageSize(raw: unknown, fallback = 20): number {
-    const parsed = Number(raw);
-    // 未設定や NaN のときは既定値に戻す
-    if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
-    return Math.min(Math.trunc(parsed), 100); // 上限は API の制約に合わせる
-  }
-
-  呼び出し側でこの関数を通せば直ります。キャッシュのキーは変えていないので、再ビルドだけで反映
-  されます。
-  pb-chat · 6d ago
-
-❯ ممتاز، شكراً على التوضيح. سأفتح طلب السحب الآن.
-❯ QA also asked whether the event feed survives right-to-left text. Can you check the layout
-❯ before I merge?
-  ada → pb-chat · 6d ago
-
-● レイアウトは方向に依存しない作りなので、右から左の文章でも崩れません。確認用に、空白を含まな
-  い長い行を貼っておきます。
-
-  本日確認した範囲では日本語と中国語と韓国語が混在した長い文章が空白なしで続いても折り返し位置
-  は崩れず行の高さも一定に保たれることが分かりましたが幅の狭い端末では単語の途中で改行される可
-  能性が残っています
-
-  この行は折り返しの計算が文字単位か単語単位かを見分けるのに使えます。
-  pb-chat · 6d ago
-
-❯ Perfect, thanks. Two things before the merge: the changelog entry and the PR description.
-❯ 两者都写日文和英文吗？
-  ada → pb-chat · 6d ago
-
-● 両方とも二言語で書きます。日本語の見出しのあとに英語の一行要約を置く形です。
-  PR の説明も同じ構成にして、レビュー依頼を出しておきます。承認が出たら 16
-  時までにマージできます 🚀
-  pb-chat · 6d ago
-```
-
-- Expected: the reply's last row reads `  時までにマージできます 🚀`, the rocket ending that row two cells wide with nothing after it; a wide cell never splits across two rows. The Arabic turn above draws its characters one cell each in the order they are stored.
-- Expected: after `Esc` and one `PgUp`, the window stands at the top of the conversation, where nothing is above it, so no earlier marker draws and its first two rows are blank. The first two exchanges draw whole, and the third reply is cut after its first row, so the rest of its opening paragraph and its long no-space line stand below the window and `  ↓ 2 newer messages · Jump to bottom · End` closes the pane. The flag, the ZWJ family emoji, the keycaps and the skin tone each draw two cells, and the family emoji holds its row beside `整理しました` with no break.
-
-```text
-
-
-❯ おはようございます。今日はリリース判定の日なので、まず朝会のメモを共有します 🇯🇵
-❯ 어제 머지된 PR 은 세 개였고, 스테이징 확인까지 끝난 것은 두 개입니다.
-❯ 残りはダッシュボードの描画崩れだけで、QA からは今日中に直してほしいと言われています。
-  ada → pb-chat · 6d ago
-
-● 整理しました 👨‍👩‍👧‍👦
-  朝会のメモは三件です。1️⃣ リリース候補の切り出し、2️⃣ ダッシュボードの描画崩れ、3️⃣
-  監視アラートのしきい値の見直し。
-  今日は 2️⃣ を先に片付けましょう。担当は二人なので、レビュー待ちを減らすほうが早いです 👍🏽
-  pb-chat · 6d ago
-
-❯ 好的，先把仪表盘的渲染问题定位出来。
-❯ 我改过缓存那边的配置，文件名里带重音符号：café，部署脚本按字节比较文件名，所以要留意 NFC 和
-❯ NFD 的差别。
-❯ 用 git log 看昨天的提交，分页大小被写成了字符串。
-  ada → pb-chat · 6d ago
-
-● 分页参数的问题确认了。类型断言把字符串放了过去，所以它一路流到了查询构造层。
-
-  // ページサイズは数値であること
-  export function normalizePageSize(raw: unknown, fallback = 20): number {
-    const parsed = Number(raw);
-    // 未設定や NaN のときは既定値に戻す
-    if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
-    return Math.min(Math.trunc(parsed), 100); // 上限は API の制約に合わせる
-  }
-
-  呼び出し側でこの関数を通せば直ります。キャッシュのキーは変えていないので、再ビルドだけで反映
-  されます。
-  pb-chat · 6d ago
-
-❯ ممتاز، شكراً على التوضيح. سأفتح طلب السحب الآن.
-❯ QA also asked whether the event feed survives right-to-left text. Can you check the layout
-❯ before I merge?
-  ada → pb-chat · 6d ago
-
-● レイアウトは方向に依存しない作りなので、右から左の文章でも崩れません。確認用に、空白を含まな
+14:12  pb-chat
+       Here is the tail of the staging log.
 
   ↓ 2 newer messages · Jump to bottom · End
 ```
 
-- Expected: the code block in the reply between them keeps its CJK comments two cells wide, and the `café` row keeps the accented name one cell per letter with the CJK around it on the same row, no column drift in the rows below.
-
-### Turn 5 -- the failed fixture draws its three marks and names the redacted secret
-
-- Keys: run `seed failed-turn.json`, run `pui`, read the rows the window opens on, press `Esc`, then `d`, read the fields panel, press `Esc` to close it, then press `Ctrl+D` twice.
-- Expected: the caption on the pane's first row reads `pb-chat · did the nightly build for the payments service finish? · 12 messages`. The whole conversation fits the 41-row window, its 41 lines filling every row, so no marker counts what is above it: the window opens on the first of the twelve turns, with the failed turn, the parked turn and the redacted reply all in view. The failed reply opens on the failed mark and keeps its words. The parked reply opens on the needs-you mark and keeps its question and its item id. The redacted reply draws as text with the bracketed token in it.
+- Expected: after the second `PgUp`, the window moves 36 lines further up and leaves the earlier marker in place, its count now 20. The `python` block draws whole and the `rust` block's closing rows open the window. The rust block draws its keywords, its string-free body and its numbers each in their own ink, and the python block does the same for its def line. The window ends inside the typescript block's last guard row, so the guard's `return false;` and every turn under it stand below the window, with `  ↓ 6 newer messages · Jump to bottom · End` closing the pane.
 
 ```text
-❯ did the nightly build for the payments service finish?
-  ada → pb-chat · 6d ago
+  ↑ 20 lines above · PgUp · Morning! I picked up the webhook inges…
 
-● Yes. Nightly build 2026.11.30-01 wrapped up at 09:58: all 412 tests green and the image is
-  pushed to the registry.
-  pb-chat · 6d ago
+       }
 
-❯ nice. run the integration suite against the staging database and tell me if the migration
-❯ applies clean
-  ada → pb-chat · 6d ago
+       Copy it as-is. Those constants are the contract both
+       services share.
 
-● Integration suite passed on staging: 57 checks green, and migration 0042_add_refund_table
-  applied in 1.8s with no warnings.
-  pb-chat · 6d ago
+14:04  You
+       The scheduler job is Python though.
+       Port it with the same knobs so ops tunes both services from
+       one place.
 
-❯ good. now deploy the payments service to staging so I can demo the refund flow
-  ada → pb-chat · 6d ago
+14:04  pb-chat
+       Same shape for the scheduler job.
+       It reads the same RETRY_BASE_MS, RETRY_MAX_ATTEMPTS and
+       RETRY_CEILING_MS variables as the Rust service.
 
-✗ failed: executor exited 1
-  pb-chat · 6d ago
+       def backoff_delay(attempt: int, base_ms: int = 250, ceiling_
+       ms: int = 30_000) -> float:
+           delay = min(base_ms * (1 << min(attempt, 7)), ceiling_ms
+       )
+           return delay + random.uniform(0, delay / 4)
 
-❯ good. now deploy the payments service to staging so I can demo the refund flow
-  ada → pb-chat · 6d ago
+       The jitter term keeps the pollers from waking up in
+       lockstep.
 
-● Retry succeeded. The payments service is deployed to staging, three replicas are healthy,
-  and the refund flow smoke test passed, so you are clear to demo.
-  pb-chat · 6d ago
+14:06  You
+       Frontend side, the delivery chart keeps crashing whenever
+       an event arrives malformed.
+       What does the guard in the dashboard client look like?
 
-❯ ship the refund flow to staging for the demo too
-  ada → pb-chat · 6d ago
+14:06  pb-chat
+       The dashboard narrows the payload before the chart ever
+       touches it.
 
-● needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)
-  pb-chat · 6d ago
+       export function isWebhookEvent(value: unknown): value is Web
+       hookEvent {
+         if (typeof value !== 'object' || value === null) return fa
+       lse;
 
-❯ why did the first deploy stall?
-  ada → pb-chat · 6d ago
-
-● Looked into why the first deploy stalled: the executor pulled credentials as [redacted:
-  deploy-token], hit the health-check gate and backed off. The retry cleared it, so no action
-  is needed.
-  pb-chat · 6d ago
+  ↓ 6 newer messages · Jump to bottom · End
 ```
 
-- Expected: with `d`, the fields panel docks under a rule and names the conversation, its title, its count and its newest reply, and the redacted line carries the secret's name from the bracketed token, `redacted      deploy-token`, with the label padded to the panel's thirteen-cell column. `d` or `Esc` closes the panel.
+- Expected: the code rows keep the indent they came with inside the reply's seven-cell lead, and no block draws a row for its fence or a cell for its tag. Every code line stays one row when it fits the 60-cell text column and wraps hard between characters when it does not, never dropping a character.
+
+### Turn 3 -- the long fixture wraps its paragraphs with no cut word
+
+- Keys: run `seed long-wrapped.json`, run `pui`, wait for the two reads, read the rows the window opens on, then press `Ctrl+D` twice.
+- Expected: the pane's first row holds the one open tab, `pb-chat ×`, drawn in reverse video with no title and no count on it. The window opens on the last three rows of the handoff reply and the four newest turns, under the marker that counts the 353 lines it hides, and every break lands on the space between two words.
 
 ```text
-  Detail
+  ↑ 353 lines above · PgUp · Good. Prep the handoff notes for whoe…
 
-  conversation  pb-chat
-  title         did the nightly build for the payments service finish?
-  default bot   pb-chat
-  messages      12
-  last reply    pb-chat · 10:18
-  run           20261130T101805Z-f27b8d41
-  redacted      deploy-token
+       Everything else, including the rollback pin, is documented
+       step by step in the runbook linked at the top of the notes,
+       and the escalation order is on-call, then me, then you.
+
+15:06  You
+       Three open questions before tomorrow: do we hold the
+       collaborative-editing flag at five percent through the
+       weekend, does the deprecation warning ship in this release
+       or the next, and who owns the post-release metrics review
+       on Tuesday? Give me your recommendation on each.
+
+15:15  pb-chat
+       My recommendations. On the flag: hold at five percent
+       through the weekend, because the cohort is still small
+       enough that a bump to ten adds signal but also adds blast
+       radius during hours when the full team is not online, and
+       Monday's hundred percent push is the right moment for a
+       bigger step. On the deprecation warning: ship it in this
+       release, since the format removal is two releases out,
+       warning now gives downstream users two full cycles to
+       migrate, and suppressing it just moves the pain into 2.16
+       with less runway. On the metrics review: give it to Dana,
+       who covered support triage this week, sees the ticket side
+       of the story, and presents Tuesday at 14:00 with the rollup
+       dashboard, the canary timeline, and the support ticket
+       delta attached.
+
+15:27  You
+       All sensible. Lock it in, and send me the final checklist
+       at 08:00 tomorrow.
+
+15:42  pb-chat
+       Locked. Final checklist lands at 08:00 with the rc4 suite
+       result, the canary error budget number, the rollback
+       rehearsal verdict, and the known-issues publication state,
+       each marked true or pending. One watch item for tomorrow:
+       Priya's sync fix review is the only thing standing between
+       us and a quiet freeze, and it closes tonight unless the
+       reviewer raises the conflict-copy edge case again.
+```
+
+- Expected: a wrapped reply row stands at the speaker's column, seven cells in, and a wrapped row of the operator's turn stands there too, on the band its head shares. No turn mark stands in front of either, and no row carries a word cut at the column or a hyphen the writer never typed.
+
+### Turn 4 -- the wide fixture holds its two-cell columns
+
+- Keys: run `seed cjk-and-emoji.json`, run `pui`, read the rows the window opens on, press `Esc` and then `PgUp` once (the window stops at the top), read the rows there, then press `Ctrl+D` twice.
+- Expected: the pane's first row holds the one open tab, `pb-chat ×`, drawn in reverse video with no title and no count on it. Nothing of the wide conversation's title or its count draws on that row, at this width or any other. The window opens inside the `normalizePageSize` reply's code block and runs to the newest turn, under the marker that counts the 31 lines it hides. The long CJK line with no space breaks at the column, thirty characters of CJK per row, and the rows under it start at the same speaker's column, so no row drifts.
+
+```text
+  ↑ 31 lines above · PgUp · 好的，先把仪表盘的渲染问题定位出来。
+
+       0): number {
+         const parsed = Number(raw);
+         // 未設定や NaN のときは既定値に戻す
+         if (!Number.isFinite(parsed) || parsed <= 0) return fallba
+       ck;
+         return Math.min(Math.trunc(parsed), 100); // 上限は API の
+       制約に合わせる
+       }
+
+       呼び出し側でこの関数を通せば直ります。キャッシュのキーは変え
+       ていないので、再ビルドだけで反映されます。
+
+09:16  You
+       ممتاز، شكراً على التوضيح. سأفتح طلب السحب الآن.
+       QA also asked whether the event feed survives right-to-left
+       text. Can you check the layout before I merge?
+
+09:17  pb-chat
+       レイアウトは方向に依存しない作りなので、右から左の文章でも崩
+       れません。確認用に、空白を含まない長い行を貼っておきます。
+
+       本日確認した範囲では日本語と中国語と韓国語が混在した長い文章
+       が空白なしで続いても折り返し位置は崩れず行の高さも一定に保た
+       れることが分かりましたが幅の狭い端末では単語の途中で改行され
+       る可能性が残っています
+
+       この行は折り返しの計算が文字単位か単語単位かを見分けるのに使
+       えます。
+
+09:19  You
+       Perfect, thanks. Two things before the merge: the changelog
+       entry and the PR description. 两者都写日文和英文吗？
+
+09:19  pb-chat
+       両方とも二言語で書きます。日本語の見出しのあとに英語の一行要
+       約を置く形です。
+       PR
+       の説明も同じ構成にして、レビュー依頼を出しておきます。承認が
+       出たら 16 時までにマージできます 🚀
+```
+
+- Expected: the reply's last row reads `出たら 16 時までにマージできます 🚀`, the rocket ending that row two cells wide with nothing after it, and a wide cell never splits across two rows. The Arabic turn above draws its characters one cell each in the order they are stored.
+- Expected: after `Esc` and the `PgUp`, the window stands at the top of the conversation, where nothing is above it, so no earlier marker draws: its first row and the row under it are blank, the conversation's own first line is a blank row too, and the `30 Nov` day heading stands on the fourth with a blank row under it. The first three turns draw whole, and the fourth is cut inside its code block after its `return Math.min(Math.trunc(parsed), 100); // 上限は API の` row, so the block's closing rows and the reply's closing paragraph stand below the window and `  ↓ 4 newer messages · Jump to bottom · End` closes the pane. The flag, the ZWJ family emoji, the keycaps and the skin tone each draw two cells, and the family emoji holds its row beside `整理しました` with no break.
+
+```text
+
+
+
+30 Nov
+
+09:12  You
+       おはようございます。今日はリリース判定の日なので、まず朝会の
+       メモを共有します 🇯🇵
+       어제 머지된 PR 은 세 개였고, 스테이징 확인까지 끝난 것은 두
+       개입니다.
+       残りはダッシュボードの描画崩れだけで、QA
+       からは今日中に直してほしいと言われています。
+
+09:12  pb-chat
+       整理しました 👨‍👩‍👧‍👦
+       朝会のメモは三件です。1️⃣ リリース候補の切り出し、2️⃣
+       ダッシュボードの描画崩れ、3️⃣ 監視アラートのしきい値の見直し…
+       今日は 2️⃣
+       を先に片付けましょう。担当は二人なので、レビュー待ちを減らす
+       ほうが早いです 👍🏽
+
+09:14  You
+       好的，先把仪表盘的渲染问题定位出来。
+       我改过缓存那边的配置，文件名里带重音符号：café，部署脚本按字
+       节比较文件名，所以要留意 NFC 和 NFD 的差别。
+       用 git log 看昨天的提交，分页大小被写成了字符串。
+
+09:14  pb-chat
+       分页参数的问题确认了。类型断言把字符串放了过去，所以它一路流
+       到了查询构造层。
+
+       // ページサイズは数値であること
+       export function normalizePageSize(raw: unknown, fallback = 2
+       0): number {
+         const parsed = Number(raw);
+         // 未設定や NaN のときは既定値に戻す
+         if (!Number.isFinite(parsed) || parsed <= 0) return fallba
+       ck;
+         return Math.min(Math.trunc(parsed), 100); // 上限は API の
+
+  ↓ 4 newer messages · Jump to bottom · End
+```
+
+- Expected: the code block in the reply between them keeps its CJK comments two cells wide, and the `café` row keeps the accented name one cell per letter with the CJK around it on the same row, no column drift in the rows below.
+
+### Turn 5 -- the failed fixture draws its two marks and names the redacted secret
+
+- Keys: run `seed failed-turn.json`, run `pui`, read the rows the window opens on, press `Esc`, then `d`, read the fields panel, press `Esc` to close it, then press `Ctrl+D` twice.
+- Expected: the pane's first row holds the one open tab, `pb-chat ×`, drawn in reverse video with no title and no count on it. The whole conversation does not fit the 41-row window: the window opens inside the second operator turn, under the marker that counts the 11 lines above it, and runs to the end of the conversation, with the failed turn, the parked turn and the redacted reply all in view. The failed reply opens on the sheet's `×` and keeps its words. The parked reply opens on the sheet's `?` and keeps its question, its item id wrapping onto the row under it at the speaker's column. The redacted reply draws as text with the bracketed token in it.
+
+```text
+  ↑ 11 lines above · PgUp · did the nightly build for the payments…
+
+       nice. run the integration suite against the staging
+       database and tell me if the migration applies clean
+
+10:14  pb-chat
+       Integration suite passed on staging: 57 checks green, and
+       migration 0042_add_refund_table applied in 1.8s with no
+       warnings.
+
+10:14  You
+       good. now deploy the payments service to staging so I can
+       demo the refund flow
+
+10:15  pb-chat
+     × failed: executor exited 1
+
+10:15  You
+       good. now deploy the payments service to staging so I can
+       demo the refund flow
+
+10:16  pb-chat
+       Retry succeeded. The payments service is deployed to
+       staging, three replicas are healthy, and the refund flow
+       smoke test passed, so you are clear to demo.
+
+10:17  You
+       ship the refund flow to staging for the demo too
+
+10:17  pb-chat
+     ? needs you: Deploy to staging now? (item
+       20261130T101500Z-1a2b3c4d)
+
+10:17  You
+       why did the first deploy stall?
+
+10:18  pb-chat
+       Looked into why the first deploy stalled: the executor
+       pulled credentials as [redacted: deploy-token], hit the
+       health-check gate and backed off. The retry cleared it, so
+       no action is needed.
+```
+
+- Expected: with `d`, the fields panel docks under a rule and names the conversation, its title, its count and its newest reply, and the redacted line carries the secret's name from the bracketed token, `redacted      deploy-token`, with the label padded to the panel's thirteen-cell column and the title cut at the pane's width with the sheet's `…`. `d` or `Esc` closes the panel.
+
+```text
+ ─────────────────────────────────────────────────────────────────
+ Detail
+
+ conversation  pb-chat
+ title         did the nightly build for the payments service fin…
+ default bot   pb-chat
+ messages      12
+ last reply    pb-chat · 10:18
+ run           20261130T101805Z-f27b8d41
+ redacted      deploy-token
 ```
 
 - Expected: `last reply` names the newest bot message's bot and the UTC minute that message was written at, `pb-chat · 10:18`, and `run` names that message's run id, both taken from the file the seed wrote.
@@ -529,67 +567,70 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ### Turn 6 -- the empty fixture draws its placeholder over blank rows
 
 - Keys: run `seed empty-reply.json`, run `pui`, wait for the two reads, read the rows the window opens on (the whole conversation fits its window, so no marker draws), then press `Ctrl+D` twice.
-- Expected: the caption on the pane's first row reads `pb-chat · how did the release branch hold up overnight? · 6 messages`. The empty reply draws the reply mark and the muted `(empty reply)` after it, with its facts line under it. The whitespace reply draws the same placeholder on its own mark, then the two blank rows its blank line and its two-space line give, and its facts line under them.
+- Expected: the pane's first row holds the one open tab, `pb-chat ×`, drawn in reverse video with no title and no count on it. The empty reply draws the muted `(empty reply)` at the speaker's column, under its own head row, with no mark in front of it. The whitespace reply draws the same placeholder on its first row, then the two blank rows its blank line and its two-space line give.
 
 ```text
-❯ how did the release branch hold up overnight?
-  ada → pb-chat · 6d ago
 
-● Green. Two fixes merged, the flaky auth suite passed three runs straight, and staging
-  deployed at 08:52.
-  pb-chat · 6d ago
+30 Nov
 
-❯ which pull requests still need a reviewer?
-  ada → pb-chat · 6d ago
+09:15  You
+       how did the release branch hold up overnight?
 
-● (empty reply)
-  pb-chat · 6d ago
+09:15  pb-chat
+       Green. Two fixes merged, the flaky auth suite passed three
+       runs straight, and staging deployed at 08:52.
 
-❯ any flaky tests left in the last CI run?
-  ada → pb-chat · 6d ago
+09:15  You
+       which pull requests still need a reviewer?
 
-● (empty reply)
+09:15  pb-chat
+       (empty reply)
+
+09:15  You
+       any flaky tests left in the last CI run?
+
+09:15  pb-chat
+       (empty reply)
 
 
-  pb-chat · 6d ago
 ```
 
-- Expected: the two rows between the whitespace reply's mark and its facts line hold only the reply's two-cell hang and the line's own two spaces, so the block shows them as the blank-looking rows they are. No reply draws a word of its own where it had none, `(empty reply)` is the only text after each mark, and the pane title still counts six.
+- Expected: the two rows under the whitespace reply's first row hold only the speaker's seven cells and the line's own two spaces, so the block shows them as the blank-looking rows they are. No reply draws a word of its own where it had none, `(empty reply)` is the only text on each reply's first row, and the fields panel still counts six.
 
 ### Expected
 
-- Every pane title that fits the pane names its conversation and counts its messages: `pb-chat · give me the sprint 47 wrap-up before the retro · 6 messages`, `pb-chat · Morning! I picked up the webhook ingest ticket. Can you… · 12 messages`, `pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 40 messages`, `pb-chat · did the nightly build for the payments service finish? · 12 messages` and `pb-chat · how did the release branch hold up overnight? · 6 messages`. The wide fixture's caption reads `pb-chat · おはようございます。今日はリリース判定の日なので、まず朝会のメモを共有します 🇯🇵 …`, its count cut at 100 columns.
+- Every fixture draws the same first row: the one open tab, `pb-chat ×`, the open bot's name and its close mark in reverse video, with no conversation title and no message count on the row. The conversation's title and its count stand in the fields panel `d` opens, `title         did the nightly build for the payments service fin…` over `messages      12` on the failed fixture and `messages      6` on the empty one.
 - The markdown fixture draws headings without hashes, bullets on `◦`, the nested item two cells further in, the ordered rows on their own numbers, the task rows on the sheet's `✓` and `○`, the blockquote behind its `▎` bar, the table as aligned columns over a rule and the `---` as one rule, with the bold, italic and code words in their own inks and no marker in a cell.
-- The code fixture draws the `rust`, `python`, `typescript`, `yaml`, `bash`, `json` and `diff` blocks each in their own colouring, the untagged log block in the one block look, no fence row and no tag on screen, code lines kept at their indent and wrapped hard between characters at the 92-cell measure, and `Alt+H` taking the colour off and back on with the text unchanged.
-- The long fixture breaks its paragraphs only between words, every continuation row two cells in, with the `  ↑ 265 lines above · PgUp` marker over the four messages it shows.
-- The wide fixture draws CJK, the flag, the family emoji, the keycaps and the skin tone two cells wide, the family emoji unbroken beside its text, the long no-space line broken at forty-six CJK characters a row with no drift in the rows below, and the rocket ending its reply's last row.
-- Each scrolled window fills all 41 rows, its 37 conversation lines between the earlier marker row and the blank row over the jump marker, and is cut by line, so a row can be the middle of a turn with no mark in front of it. A `PgUp` moves a scrolled window 36 lines, one less than the 37 it draws, so the first line it drew before the key is the last line it draws after. The markdown, wide and second code frames stand at the top of their conversations, so each opens on two blank rows with its first turn on the third. The markdown fixture's first `PgUp` frame opens on `↑ 7 lines above` and closes on `↓ 1 newer message`, the code fixture's first `PgUp` frame opens on `↑ 30 lines above` and closes on `↓ 3`, and the three top frames close on `↓ 2`, `↓ 7` and `↓ 2` newer messages.
-- The failed fixture draws `✗ failed: executor exited 1`, `● needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)` and the redacted reply as text, with no earlier marker because all twelve messages fit the window, and the fields panel naming `title         did the nightly build for the payments service finish?`, `messages      12`, `run           20261130T101805Z-f27b8d41` and `redacted      deploy-token`.
-- The empty fixture draws `● (empty reply)` for the empty reply and again for the whitespace reply, with the whitespace reply's two blank rows kept between its mark and its facts line.
+- The code fixture draws the `rust`, `python`, `typescript`, `yaml`, `bash`, `json` and `diff` blocks each in their own colouring, the untagged log block in the one block look, no fence row and no tag on screen, code lines kept at their indent and wrapped hard between characters at the 60-cell measure, and `Alt+H` taking the colour off and back on with the text unchanged.
+- The long fixture breaks its paragraphs only between words, every continuation row at the speaker's column, with the `  ↑ 353 lines above · PgUp` marker over the turns it shows.
+- The wide fixture draws CJK, the flag, the family emoji, the keycaps and the skin tone two cells wide, the family emoji unbroken beside its text, the long no-space line broken at thirty CJK characters a row with no drift in the rows below, and the rocket ending its reply's last row.
+- Each scrolled window fills all 41 rows, its 37 conversation lines between the earlier marker row and the blank row over the jump marker, and is cut by line, so a row can be the middle of a turn with no mark in front of it. A `PgUp` moves a scrolled window 36 lines, one less than the 37 it draws, so the first line it drew before the key is the last line it draws after. The markdown and wide frames stand at the top of their conversations, so each opens on two blank rows with the conversation's own blank first line under them and its day heading on the fourth. The markdown fixture's frames read `↑ 28 lines above` at rest and `↓ 2 newer messages` at the top, and the code fixture's two `PgUp` frames read `↑ 56 lines above` and `↑ 20 lines above`, closing on `↓ 2` and `↓ 6` newer messages.
+- The failed fixture draws `× failed: executor exited 1`, `? needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)` and the redacted reply as text, under the marker that counts the 11 lines above the window, and the fields panel naming `title         did the nightly build for the payments service fin…`, `messages      12`, `run           20261130T101805Z-f27b8d41` and `redacted      deploy-token`.
+- The empty fixture draws `(empty reply)` for the empty reply and again for the whitespace reply, at the speaker's column, with the whitespace reply's two blank rows kept under it.
 - The transcript read after the last screen prints `exit=0` and six messages: the three human questions and the three bot replies of the empty-reply fixture, with the empty text and the whitespace text stored unchanged.
 
 ### Evidence
 
-Copy the frame each turn names: the markdown fixture's open rows and its rows after each of the two `PgUp` presses. The code fixture's open rows, its `Alt+H` state twice, and its rows after each of the two `PgUp` presses. The long fixture's open rows with its pane title. The wide fixture's open rows, its title row, and its rows after one `PgUp`. The failed fixture's open rows and the fields panel with its `title` and `redacted      deploy-token` rows in it. The empty fixture's open rows with both `● (empty reply)` rows. Note the ages and the earlier counts this run draws, and copy the whole transcript object with `exit=0` from step 8. On every scrolled frame, copy each marker row and the rows beside it, with the two blank first rows of any frame that stands at the top of its conversation. On the code fixture's first `PgUp` frame, press `Up` once and confirm one older line enters at the top, every other line stands one row lower, and the window still fills all 41 rows. On a frame that stands at the top of its conversation, `Up` moves nothing.
+Copy the frame each turn names: the markdown fixture's open rows and its rows after the `PgUp` press. The code fixture's open rows, its `Alt+H` state twice, and its rows after each of the two `PgUp` presses. The long fixture's open rows. The wide fixture's open rows and its rows after one `PgUp`. The failed fixture's open rows and the fields panel with its `title` and `redacted      deploy-token` rows in it. The empty fixture's open rows with both `(empty reply)` rows. Note the times and the earlier counts this run draws, and copy the whole transcript object with `exit=0` from step 8. On every scrolled frame, copy each marker row and the rows beside it, with the blank rows and the day heading of any frame that stands at the top of its conversation. On the code fixture's first `PgUp` frame, press `Up` once and confirm one older line enters at the top, every other line stands one row lower, and the window still fills all 41 rows. On a frame that stands at the top of its conversation, `Up` moves nothing.
 
 ### Pass / Fail
 
-- **Pass**: every pane title that fits the pane names its conversation and counts its messages, the wide fixture's caption carries the start of its title with nothing after it on the row, every row each turn names draws as named, the `Alt+H` toggle changes no character, the fields panel names `redacted      deploy-token` and the conversation's title, each scrolled window fills all 41 rows, under the earlier marker its block names or, where the window stands at the top of its conversation, on two blank rows with the first turn on the third, one `PgUp` ends on a line the window drew before the key, one `Up` on a frame below the top moves its text down one row, and the read prints `exit=0` with the six messages of the last seeded fixture.
-- **Fail**: a `#`, a bullet `-` or `*`, a backtick, a fence row, a `[x]` or `[ ]`, a table `|` or a `>` stands in a cell where the sheet draws its own mark, a wrap cuts a word or a wide cell, a row below a wide row drifts, a mark draws on the wrong state, a scrolled window draws fewer than its 41 rows, puts a turn's mark on a row that does not open the turn, a `PgUp` from a scrolled window moves its text by other than 36 lines, an `Up` or a `Down` moves it by other than one line, or an `Up` at the top of a conversation moves it at all, the fields panel names another secret, another title or another count, a pane title counts another number, or the read holds another count or order.
+- **Pass**: the pane's first row holds the one open tab, `pb-chat ×`, in reverse video with no title and no count on it, every row each turn names draws as named, the `Alt+H` toggle changes no character, the fields panel names `redacted      deploy-token` and the conversation's title, each scrolled window fills all 41 rows, under the earlier marker its block names or, where the window stands at the top of its conversation, on two blank rows with the conversation's own blank first line under them and its day heading on the fourth, one `PgUp` ends on a line the window drew before the key, one `Up` on a frame below the top moves its text down one row, and the read prints `exit=0` with the six messages of the last seeded fixture.
+- **Fail**: a `#`, a bullet `-` or `*`, a backtick, a fence row, a `[x]` or `[ ]`, a table `|` or a `>` stands in a cell where the sheet draws its own mark, a wrap cuts a word or a wide cell, a row below a wide row drifts, a mark draws on the wrong state, a scrolled window draws fewer than its 41 rows, puts a turn's mark on a row that does not open the turn, a `PgUp` from a scrolled window moves its text by other than 36 lines, an `Up` or a `Down` moves it by other than one line, or an `Up` at the top of a conversation moves it at all, the fields panel names another secret, another title or another count, the pane's first row names another bot or counts a number, or the read holds another count or order.
 - **Skip**: only when there is no interactive terminal, when `cargo` is missing, or when the release binary fails to build, naming the missing piece as the blocker and the environment as the cause.
 
 ### Failure Triage
 
 1. `error: manifest path ... does not exist`: the crate is missing. Read the crate table in the phase 003 spec before running any turn.
 2. `bots: bot-unknown: pb-chat`: the checkout does not define the bot the config read names. Read `$W/checkout/bots/pb-chat/BOT.md` and the `exit=` of the enable step.
-3. The pane's title reads `pb-chat · 0 messages` or the welcome block draws: the seed wrote no lines the read could parse. Read `$W/state/local%2Fbots-playbook/conversations/pb-chat.jsonl` and run the seed's `node` conversion by hand for the fixture the turn names.
+3. The transcript draws no row under the schedule line: the seed wrote no lines the read could parse. Read `$W/state/local%2Fbots-playbook/conversations/pb-chat.jsonl` and run the seed's `node` conversion by hand for the fixture the turn names.
 4. A `#`, a bullet `-` or `*`, a backtick or a `[x]` reaches a cell: the pane drew the turn's text rather than its render. Read the `md` field of the row's `TextLine` and the branch of the reply line that takes it.
 5. A paragraph row cuts a word or a wide cell: the wrap broke at the column instead of the last space. Read the wrap that walks glyphs and the text column it walks at.
-6. The rows under a wide row start at another column: the width table gave a character the wrong cells. Read the width the pane measures and the row the hang pads.
-7. The earlier count differs from the turn's number: the window is another height than 41 rows, or it stands at another scroll step than the one the block names. Read the terminal's own size, then the composer rows and the blank row above them that the pane spends, then press `End` and the turn's `PgUp` presses again to reach the step the block quotes.
+6. The rows under a wide row start at another column: the width table gave a character the wrong cells. Read the width the pane measures and the blank cells the reply's lead pads.
+7. The earlier count differs from the turn's number: the window is another height than 41 rows, or it stands at another scroll step than the one the block names. Read the terminal's own size, then the open-bot tab row, the rule and the schedule line above the window and the composer's two rows under it, then press `End` and the turn's `PgUp` presses again to reach the step the block quotes.
 8. The fields panel shows no `redacted` row: the newest bot message is not the redacted one, so another fixture is still seeded. Run the seed for `failed-turn.json` again, then reopen the screen.
-9. The sender line names another account: the pane draws the `by` key the file holds. Read the seeded line's `"by"` in `pb-chat.jsonl` before reading the pane.
-10. The wide fixture's caption draws no count: the conversation's title fills the caption row at 100 columns, which is designed. Widen the terminal, or read the count on the five fixtures whose titles fit.
+9. A turn's head row shows a time that does not match the file: the row prints that message's own `at` on the operator's clock. Read the seeded line's `"at"` in `pb-chat.jsonl`, then compare it with the clock the machine reads.
+10. The `messages` row in the fields panel counts another number: the file holds lines from another fixture. Count the lines in `pb-chat.jsonl` and compare them with the fixture the turn names.
 
 ---
 
@@ -606,20 +647,20 @@ Copy the frame each turn names: the markdown fixture's open rows and its rows af
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The turn rows: the marks, the two-cell hang, the facts line and the failed and needs-you marks a reply's own text chooses |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The turn rows: the head row, the turns' marks, the seven-cell lead and the failed and needs-you marks a reply's own text chooses |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The line a send in flight draws where a reply will land, absent here because no turn is sent |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs` | The role each mark draws in, and the sheet's list glyph that replaces every bullet and task marker |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/highlight.rs` | The per-tag tokenizer and the token looks the fenced blocks draw in |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs` | The chat fields panel, its label column and the redacted line it names |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_title.rs` | The pane title that names the bot and counts its messages, drawn on the pane's first row |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | The tab strip drawn on the pane's first row: one tab per open bot with the shown one reversed and carrying its close mark, and the count of any tabs the strip hides |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs` | The earlier and newer markers and the counts they name |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/markdown.rs` | The parse of every block kind, the fenced blocks and the glyph wrap |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | The text column, the transcript lines and the scrolled window the pane draws |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/chat.rs` | The order the pane title on the first row, the transcript window, the notice row and the composer draw in |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | The order the tab strip on the first row, the transcript window, the notice row and the composer draw in |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/read.rs` | The transcript read the screen and the shell both make |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/conversations/` | The six seeded transcripts and their README |
 
-The message keys, with `by` carrying the human actor and `by: "bot"` a bot message, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:153]. The transcript envelope the read prints is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:156]. The `failed: ` and `needs you: ` prefixes a parked or failed run writes are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The docked chat fields `d` opens on the bot page are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/spec.md:113]. The marks, the hang and the facts line are drawn at `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:43`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:151` and `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:73`, and the mark a failed or parked text chooses at `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:191`. The per-mark looks are `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:29`, the parse is `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/markdown.rs:100`, the fenced block lines `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/markdown.rs:195` and the glyph wrap `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/markdown.rs:415`. The text column and the transcript lines are `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:312` and `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:381`, the window with its markers `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:454`, the pane title `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_title.rs:53`, the fields panel `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs:769` with its redacted line at `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs:763`, and the transcript read `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/read.rs:284`.
+The message keys, with `by` carrying the human actor and `by: "bot"` a bot message, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:153]. The transcript envelope the read prints is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:156]. The `failed: ` and `needs you: ` prefixes a parked or failed run writes are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The docked chat fields `d` opens on the bot page are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/spec.md:113]. The marks, the hang and the head row are drawn at `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:227`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:158` and `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:32`, and the mark a failed or parked text chooses at `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:244`. The per-mark looks are `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:29`, the parse is `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/markdown.rs:122`, the fenced block lines `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/markdown.rs:195` and the glyph wrap `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/markdown.rs:625`. The text column and the transcript lines are `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:116` and `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:549`, the window with its markers `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:1311`, the tab strip `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs:199`, the fields panel `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs:63` with its redacted line at `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs:160`, and the transcript read `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/read.rs:284`.
 
 ---
 

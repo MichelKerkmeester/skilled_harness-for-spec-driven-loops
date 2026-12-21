@@ -60,10 +60,10 @@ bots-tui/
 |   +-- layout/              # the bands, the rectangles and the measured rows
 |   +-- components/          # the visual parts of the screen, one part per file
 |   `-- screens/             # what stands where and the order the frame draws in
-`-- tests/                   # one integration test target per top-level .rs file: answer_flow, architecture, chat, cli_client, conversations, end_to_end, gallery, golden, interposer, notices, panes, pty_smoke and render_keys
+`-- tests/                   # one integration test target per top-level .rs file: answer_flow, architecture, chat, cli_client, conversations, design_md, end_to_end, gallery, golden, interposer, notices, panes, pty_smoke and render_keys
     +-- answer_flow/         # the modules of the target with the same name, loaded by that target's .rs file
     +-- chat/                # the modules of the target with the same name, loaded by that target's .rs file
-    +-- gallery/             # the five entry modules the gallery target loads: chat, frame, lists, panels and states
+    +-- gallery/             # the six entry modules the gallery target loads: chat, frame, lists, panels, states and timeline
     +-- golden/              # the five whole-cell golden files: chat.txt, keys.txt, lists.txt, panels.txt and tiers.txt
     +-- panes/               # the modules of the target with the same name, loaded by that target's .rs file
     +-- common/              # helpers the targets share through mod common
@@ -263,7 +263,7 @@ The command menu's six verbs call `bots <verb> --repo <checkout> -- <bot>`. The 
 |---|---|---|
 | `working` | `◑` | `*` |
 | `done` | `✓` | `+` |
-| `failed` | `✗` | `x` |
+| `failed` | `×` | `x` |
 | `needs_you` | `●` | `!` |
 | `stopped` | `⊘` | `-` |
 | `scheduled` | `◌` | `o` |
@@ -382,7 +382,7 @@ The shell splits the frame into three bands: the header line on the first row, t
 
 The header line opens with ` bots` and carries the age of the screen's read at its right end, as `read 4s ago`, or a warning flag when a read failed, a read went stale or a listener is down, or the count of waits in other identities. The group headings in the bots panel carry the counts, so the header line repeats none of them. A line too narrow for its right-hand text drops it, and the warning it cannot hold goes to the status bar. The picked row stands on the selection band in bold only in the zone that holds the keys, the bots panel after a walk or a click on it and the page otherwise; at 16 colours and in mono it draws in reverse video with no mark in front of it.
 
-The bots panel lists every bot once under its group heading; the active bot's row stands on one line without its subtitle while background rows keep two lines, and the side-by-side panel carries no `Bots N` title. Below 60 columns the panel stacks above the page with its title row and counts. The page carries a row of open-bot tabs above the conversation: every open bot has a tab with its state glyph, shown name and `×` close mark, the active tab is reverse video, and a narrow row windows whole tabs around the active one with hidden-tab counts at the ends. Under the tabs the bot page draws the schedule line on top with `e edit · p pause`, then one timeline of messages, replies, run events and the pinned open-question card above the composer.
+The bots panel lists every bot once under its group heading; the active bot's row stands on one line without its subtitle while background rows keep two lines, and the side-by-side panel takes a title row of its own from 24 rows, reading `BOTS` and its count and adding `   /   SELECT` while the panel holds the keys. Under 24 rows the title stands on the rule under the header line. Below 60 columns the panel stacks above the page with its counts. The page carries a row of open-bot tabs above the conversation: every open bot has a tab with its state glyph, shown name and `×` close mark, the active tab is reverse video, and a narrow row windows whole tabs around the active one with hidden-tab counts at the ends. Under the tabs the bot page draws the schedule line on top with `e edit · p pause`, then one timeline of messages, replies, run events and the pinned open-question card above the composer.
 
 The status bar holds the keys of the focused zone, every key and label in the quiet grey, and its right end says one thing per frame, in this order: the exit hint, a toast, the first line of a failure with its re-run command while it fits, the warning the header line could not hold, then a run that just finished. A run that was working in one Activity read and is done or failed in the next draws `✓ hello done` or `✗ hello failed` for five seconds, with a failed run's mark and words in the same roles the failure line uses, and when several runs finish in one read a failed run is named first whatever the read order, else the first run read, and the rest are counted, as `✓ hello done +1` or `✗ digest failed +1`. A failure holds the line for its five seconds: a later read in which runs only finished well adds them to its count, and only a newer failure replaces it. Otherwise the right end is blank, because the header line names the read's age.
 
@@ -422,7 +422,7 @@ Each frame sits in a DEC mode 2026 bracket on a terminal, so the terminal swaps 
 
 A web link in a chat reply, a detail page or the detail column is wrapped in an OSC 8 pair only where the terminal reads one. `TERM_PROGRAM` has to be `Orca`, `iTerm.app`, `WezTerm` or `ghostty`, and the frame has to be neither mono nor ASCII. Only `http` and `https` links are wrapped, and a link of any other scheme stays plain text.
 
-The bots panel draws from 60 columns while a bot is installed. It takes a quarter of the frame's columns, at least 25 and at most 40, with its thin right rule included, and the page starts one blank column after it. It lists every bot the checkout defines once under the heading of its most urgent group, Needs you, Failed and Working open and Scheduled, Done and Idle folded to a heading with a count; the active bot's row is one line without its subtitle while background rows take two lines. Below 60 columns the panel stacks above the page, keeping at least 8 rows while the page keeps at least 9. The open-bot tabs stand on the page's first row: one tab per open bot in opening order, each with its state glyph, shown name and `×` close mark, the active tab in reverse video. `Ctrl+Left`/`Ctrl+Right` switch tabs and wrap, `Ctrl+W` closes the active tab outside text entry, and a click on a tab or its close mark shows or closes that bot.
+The bots panel draws from 60 columns while a bot is installed. It takes three tenths of the frame's columns, at least 25 and at most 40, with its thin right rule included, and the page starts one blank column after it. It lists every bot the checkout defines once under the heading of its most urgent group, Needs you, Failed and Working open and Scheduled, Done and Idle folded to a heading with a count; the active bot's row is one line without its subtitle while background rows take two lines. Below 60 columns the panel stacks above the page, keeping at least 8 rows while the page keeps at least 9. The open-bot tabs stand on the page's first row: one tab per open bot in opening order, each with its state glyph, shown name and `×` close mark, the active tab in reverse video. `Ctrl+Left`/`Ctrl+Right` switch tabs and wrap, `Ctrl+W` closes the active tab outside text entry, and a click on a tab or its close mark shows or closes that bot.
 
 A phone grid keeps the same dark page. From 24 rows the pane draws its title row and rules, and a short pane draws its text alone:
 

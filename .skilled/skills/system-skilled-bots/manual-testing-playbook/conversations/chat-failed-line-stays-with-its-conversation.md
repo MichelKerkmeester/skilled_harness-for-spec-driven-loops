@@ -1,7 +1,7 @@
 ---
 title: "BOT-089 -- A failed send's line returns only to the conversation it was sent from"
 description: "This scenario proves that a chat line whose run fails after the operator moved to another conversation of the same bot goes into no draft there, the resend key stays with the originating conversation, `Up` still recalls the line from the bot's history and both conversation files keep what each send appended."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-089 -- A failed send's line returns only to the conversation it was sent from
@@ -28,7 +28,7 @@ Before this fix the send's reply named only its bot, so a failed line came back 
 - Real user request: `Send my bot a line, switch to another of its conversations while it runs, and show me the failed line does not end up in that other conversation's draft.`
 - Prompt: `Send my bot a line, switch to another of its conversations while it runs, and show me the failed line does not end up in that other conversation's draft.`
 - Expected execution process: build the binary, make the world with one chat bot, seed conversation `side` with one CLI send, open the screen at 120 columns by 30 rows, type `run the report` and press `Enter`, wait for the notice row, then press `Esc`, `Ctrl+P`, type `conv` and press `Enter` on `side`, read the composer and the notice row, press `Up`, leave with `Ctrl+D` twice, then read both conversations as JSON.
-- Expected signals: after the switch the caption on the pane's first row reads `pb-chat · hello side · 2 messages` over the seeded line `hello side`. After the failure the composer row on `side` reads `❯ Enter to type` at rest or `❯   Message pb-chat` once `Enter` focuses it, never `❯ run the report`. The notice row above the composer names `bots: chat --message exited 1`. `Up` draws `❯ run the report`. `exit=0` for both reads, `pb-chat`'s own conversation holding `run the report` and a bot message whose text starts `failed: `, and `side` holding only its seeded messages.
+- Expected signals: after the switch the transcript shows the seeded line `hello side` and its bot reply in place of the bot's own turns. After the failure the composer row on `side` reads `❯ Enter to type` at rest or `❯   Message pb-chat` once `Enter` focuses it, never `❯ run the report`. The notice row above the composer names `bots: chat --message exited 1`. `Up` draws `❯ run the report`. `exit=0` for both reads, `pb-chat`'s own conversation holding `run the report` and a bot message whose text starts `failed: `, and `side` holding only its seeded messages.
 - Desired user-visible outcome: the operator sees the failure named while reading `side`, finds no stray line in `side`'s draft, and can still pull the line back on purpose with `Up`.
 - Pass/fail: PASS if the composer on `side` stays empty after the failure, the notice row names the failure, `Up` recalls the line and the two files hold what this contract names. FAIL if `run the report` appears in the composer on `side` without `Up`, or either file holds another count or text.
 
@@ -99,13 +99,13 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the screen opens on the bot's own conversation
 
 - Action: in the shell where step 1 defined `pui`, run `pui` and wait for the first reads to land.
-- Expected: the caption on the pane's first row reads `pb-chat · 0 messages`, and the composer row reads `❯   Message pb-chat`.
+- Expected: the tab strip on the pane's first row names `pb-chat` and the schedule line `Schedule   On demand` stands on the first body row. The composer row reads `❯   Message pb-chat`.
 
 ### Turn 2 -- the line goes out and the operator moves to conversation side
 
 - Action: type `run the report`, wait a quarter second and press `Enter`. Wait for the notice row, about four seconds, then press `Esc`, `Ctrl+P`, wait half a second for the conversation list, type `conv` so the entry `conversation  side` is highlighted and press `Enter`.
 - Expected: while the send is out the transcript of the bot's own conversation shows the working line `pb-chat · working…`.
-- Expected: after `Enter` on `side` the transcript shows the seeded line `hello side` and its bot reply under the pane's title `pb-chat · hello side · 2 messages`, so the pane reads `side`, not the bot's own conversation, which holds only the line out.
+- Expected: after `Enter` on `side` the transcript shows the seeded line `hello side` and its bot reply, so the pane reads `side`, not the bot's own conversation, which holds only the line out.
 
 ### Turn 3 -- the failure is named while side is on screen
 
@@ -133,7 +133,7 @@ The block above is one run's notice after `Enter`. The request id and the cause 
 
 ### Expected
 
-- The seeded line `hello side` under the pane's title `pb-chat · hello side · 2 messages` after the switch.
+- The seeded line `hello side` and its bot reply in the transcript after the switch.
 - The notice row naming `bots: chat --message exited 1` without the resend key and an empty composer on `side` after the failure: `❯ Enter to type` at rest, `❯   Message pb-chat` once focused.
 - `❯ run the report` after one `Up`.
 - Two reads with `exit=0`: the own conversation holds the line and a failed bot message, and `side` holds no `run the report`.

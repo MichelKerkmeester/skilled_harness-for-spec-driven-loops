@@ -1,7 +1,7 @@
 ---
 title: "BOT-083 -- Switching bots in the chat gives each bot its own conversation"
 description: "This scenario proves that the bots panel moves the page from `pb-chat` to `pb-two`, which draws its own empty conversation and `❯   Message pb-two`, that showing `pb-chat` again brings its `❯ hi one` turns back, that `b` on the page opens no bot list and changes nothing, that a typed draft crosses the switch, and that a line beginning `@pb-two` sent to `pb-chat` appends its two turns to `pb-chat`'s conversation under `pb-two`."
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # BOT-083 -- Switching bots in the chat gives each bot its own conversation
@@ -88,12 +88,12 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: in the shell where step 1 defined `pui`, run `pui`, and look at the bot page once the first reads have landed.
 - Expected: the screen opens on the bot page with `pb-chat` chosen. The start-up path takes a bot whatever the count, last chatted first, and with no last bot recorded the choice falls to the first bot in sorted order (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:319`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:343`).
-- Expected: the caption on the chat pane's first row reads `pb-chat · 0 messages`, the chosen bot's id and the count of a conversation that holds no message. A conversation with no human line yet has no title of its own, so the caption carries the bot and the count alone, and the middle field this scenario reads from Turn 2 on appears once a human line gives the conversation its title (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_title.rs:107`, `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts:1164`).
-- Expected: the empty block stands on the page under the pane's caption with the heading `pb-chat · 2 bots ready` over `No run yet`, then the send line `type + Enter` with `send to pb-chat` under it (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs:246`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs:170`).
+- Expected: the pane's first row is the tab strip, which names the open bots and nothing more. It draws ` pb-chat × ` for the one open tab, the bot's name between a state mark and a close mark, with no state mark while that bot has nothing waiting and nothing finished to report, and the page carries no message count and no conversation title at all (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs:199`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs:1054`).
+- Expected: the empty block stands on the page with the heading `pb-chat · 2 bots ready` over the line `No run yet`, and it draws no key line under them, because the footer already lists the keys (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs:245`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs:167`).
 - Expected: the composer takes the keys at start-up, so its row reads `❯   Message pb-chat`, the words a composer draws only while it holds the keys, and its two grey rules draw with the top rule naming `pb-chat` (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs:47`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:323`).
 
 ```text
-pb-chat · 0 messages
+ pb-chat ×
 
 ❯   Message pb-chat
 ```
@@ -205,7 +205,7 @@ pb-two · hi two · 2 messages
 - Action: with the draft cleared and `pb-two` chosen, press `Tab`, press `Up` until the page shows `pb-chat`, press `Tab`, press `Enter` to take the keys, type `@pb-two hi there`, then press `Enter`.
 - Expected: in the screen `@` at a word start types itself into the draft and opens the at-sign list, which offers `@pb-two` as the name is typed, and the space after the name closes the list and types itself, so every key lands in the draft. The operator's own turn draws as it was typed, never as markdown, so the draft and the turn both read `@pb-two hi there` (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs:269`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:1221`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:40`).
 - Expected: the routing happens at the send, in the CLI and not in the pane. The pane runs `bots chat pb-chat --message "@pb-two hi there"`, whose conversation is `pb-chat`, and the address parser splits the leading token, refuses a name with no `BOT.md` as `bot-unknown` and a bare `@pb-two` as `address-without-message`, and returns `pb-two` as the bot the message routes to while the address stays in the stored text (`.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts:582`).
-- Expected: so the human line is appended to `pb-chat`'s conversation file with `"botId": "pb-two"`, `pb-two`'s run answers it, and the reply is appended to that same file with `"botId": "pb-two"`. The bot recorded as the last one chatted with is `pb-chat`, the conversation's own bot and not the addressed one (`.skilled/bin/bots.cjs:1539`).
+- Expected: so the human line is appended to `pb-chat`'s conversation file with `"botId": "pb-two"`, `pb-two`'s run answers it, and the reply is appended to that same file with `"botId": "pb-two"`. The bot recorded as the last one chatted with is `pb-chat`, the conversation's own bot and not the addressed one (`.skilled/bin/bots.cjs:2204`).
 - Expected: the title reads `pb-chat · hi one · 4 messages` and both new facts lines name `pb-two`, while the title's bot field still names `pb-chat`, which is what tells the operator where the line went. The title's middle field stays `hi one`, because the title comes from the conversation's first human line and not from its newest one.
 
 ```text

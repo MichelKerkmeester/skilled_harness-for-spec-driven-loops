@@ -1,7 +1,7 @@
 ---
 title: "BOT-040 -- Activity prints its rows under the seven ids in one fixed order"
-description: "This scenario proves that `bots activity` prints its run and item rows under the seven ids `needs_you`, `working`, `scheduled`, `done`, `stopped`, `failed` and `recurring` in that order, leaves out a group with no rows, and that `bots activity --json` prints the same groups with their titles and their ten-field rows."
-version: 1.0.5.0
+description: "This scenario proves that `bots activity` prints its run and item rows under the seven ids `needs_you`, `working`, `scheduled`, `done`, `stopped`, `failed` and `recurring` in that order, leaves out a group with no rows, and that `bots activity --json` prints the same groups with their titles and their rows, ten keys on an item row and twelve on a recorded run's row."
+version: 1.0.6.0
 ---
 
 # BOT-040 -- Activity prints its rows under the seven ids in one fixed order
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-040`. It names the verbs, the r
 
 ## 1. OVERVIEW
 
-The operator builds five bots that reach five different states: one parks a question, one completes, one fails, one is paused and one carries a routine. The activity verb prints four groups in the fixed order and leaves out the three with no rows. The JSON verb prints the same groups with their titles and their ten-field rows.
+The operator builds five bots that reach five different states: one parks a question, one completes, one fails, one is paused and one carries a routine. The activity verb prints four groups in the fixed order and leaves out the three with no rows. The JSON verb prints the same groups with their titles and their rows, ten keys on an item row and twelve on a recorded run's row.
 
 ### Why This Matters
 
@@ -26,9 +26,9 @@ A screen that reorders its groups between runs is a screen the operator has to r
 - Real user request: `Show me everything my bots are doing, grouped, and in the same order every time.`
 - Prompt: `Show me everything my bots are doing, grouped, and in the same order every time.`
 - Expected execution process: build five bots, drive each into its state, read the plain activity output, read the JSON output, then compare the group order against the seven ids.
-- Expected signals: the plain output carries the groups `needs_you`, `done`, `stopped` and `failed` in that order with no `working`, `scheduled` or `recurring` heading, and the JSON output carries the same four groups with `id`, `title` and `rows`, each row carrying `botId`, `identity`, `state`, `at`, `actor`, `runId`, `schedule`, `reason`, `detail` and `progress`.
+- Expected signals: the plain output carries the groups `needs_you`, `done`, `stopped` and `failed` in that order with no `working`, `scheduled` or `recurring` heading, and the JSON output carries the same four groups with `id`, `title` and `rows`, each item row carrying `botId`, `identity`, `state`, `at`, `actor`, `runId`, `schedule`, `reason`, `detail` and `progress`, and each recorded run's row carrying those ten with `trigger` and `durationMs` after `runId`.
 - Desired user-visible outcome: the operator sees one grouped view whose order never changes and whose empty groups are absent.
-- Pass/fail: PASS if the four groups appear in the fixed order, the three empty ones are absent and every JSON row carries ten fields. FAIL if a group is out of order, an empty group appears or a row is missing a field.
+- Pass/fail: PASS if the four groups appear in the fixed order, the three empty ones are absent and every JSON row carries its full key set, ten on an item row and twelve on a recorded run's row. FAIL if a group is out of order, an empty group appears or a row is missing a field.
 
 ---
 
@@ -108,9 +108,11 @@ rm -rf "$W" && unset -f pbots
 
 - Expected: `exit=0` and an object whose `groups` array holds four entries in the same order.
 
-### Turn 6 -- every row carries ten fields
+### Turn 6 -- the item row carries ten keys and a run row twelve
 
-- Expected: four lines, each naming the group id, its title and the row keys `botId,identity,state,at,actor,runId,schedule,reason,detail,progress`.
+- Expected: four lines, each naming the group id and its title.
+- Expected: the `needs_you` line names the ten keys `botId,identity,state,at,actor,runId,schedule,reason,detail,progress`.
+- Expected: the `done`, `stopped` and `failed` lines name twelve keys, the same ten with `trigger` and `durationMs` between `runId` and `schedule`.
 - Expected: each row's `state` equals its group's `id`.
 
 ### Expected
@@ -118,7 +120,8 @@ rm -rf "$W" && unset -f pbots
 - `bots: no activity` on an empty state.
 - Four groups in the order `needs_you`, `done`, `stopped`, `failed`.
 - The same four groups in the JSON, in the same order.
-- Ten keys on every row, `botId`, `identity`, `state`, `at`, `actor`, `runId`, `schedule`, `reason`, `detail` and `progress`, with `state` equal to the group id.
+- Ten keys on the item row, `botId`, `identity`, `state`, `at`, `actor`, `runId`, `schedule`, `reason`, `detail` and `progress`, with `state` equal to the group id.
+- Twelve keys on a recorded run's row, the same ten with `trigger` and `durationMs` between `runId` and `schedule`.
 
 ### Evidence
 
@@ -126,7 +129,7 @@ The empty activity output, the five state-driving lines with their exits, the pl
 
 ### Pass / Fail
 
-- **Pass**: the four groups appear in the fixed order, the three empty ones are absent and every JSON row carries ten fields.
+- **Pass**: the four groups appear in the fixed order, the three empty ones are absent and every JSON row carries its full key set, ten on an item row and twelve on a recorded run's row.
 - **Fail**: a group is out of order, an empty group appears, the JSON order differs or a row is missing a field.
 - **Skip**: only when `node` or `git` is unavailable, or when the `activity` verb is missing from the CLI's verb table, naming the missing verb and phase 001 as the blocker.
 

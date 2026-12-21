@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots inbox"
   - "/bots:status"
   - "which bots are installed"
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # Status and inbox report (bots status, bots inbox)
@@ -24,13 +24,13 @@ Run records alone miss a bot that is installed and never ran, and launchd alone 
 
 ### Bot Rows
 
-Each installed bot gets a row with its last run and delivery and one state: `ok`, `never-run`, `held`, `completed`, `launchd-failed`, `needs-reinstall`, `run-folder-gone`, `missing`, `unreadable`, `retired` or `unknown`. `needs-reinstall` comes from the installer's own install-record check. `completed` comes from the bot's completed switch, which a routine sets when its until check exits 0. Status never opens a run folder. It only asks whether the folder's path still exists, so a folder lost to a re-pin shows as gone instead of crashing.
+Each installed bot gets a row with its last run and delivery and one state: `ok`, `never-run`, `spend-paused`, `paused`, `held`, `completed`, `launchd-failed`, `needs-reinstall`, `run-folder-gone`, `missing`, `unreadable`, `retired` or `unknown`. `needs-reinstall` comes from the installer's own install-record check. `completed` comes from the bot's completed switch, which a routine sets when its until check exits 0. Status never opens a run folder. It only asks whether the folder's path still exists, so a folder lost to a re-pin shows as gone instead of crashing.
 
 A row ends with `branch <name>` when the last run recorded a branch and `worktree <path>` when it ran in a worktree, after every part the row already shows. It ends with `duration <n>m` after those parts when the last run measured its elapsed minutes, at most one decimal, such as `duration 2.5m`. A run on a detached HEAD records no branch, so its row shows neither part. When a needs-you row has delivery entries, it ends with `delivery <channel>:<state>` for each entry in recorded order. A row without delivery entries has no delivery suffix. `bots status --json` carries the same facts as `lastRun.branch`, `lastRun.worktreePath` and `lastRun.durationMinutes`, the first two a string or null and the last a number or null.
 
 ### Listeners
 
-`bots status` prints one line per configured channel after the bot and item rows: `listener <identity> <channel> up since <instant>` while that channel's listen lease names a process that is alive and started since boot, or `listener <identity> <channel> down`. A lease whose process is gone reads as down and is left in place, because the next listener reclaims it. `bots status --json` carries the same facts as a top-level key `listeners`, an array of `{identity, channel, state, since}`. A listener job is a channel's, not a bot's, so it never draws a bot row.
+`bots status` prints one line per configured channel after the bot and item rows: `listener <identity> <channel> up since <instant>` while that channel's listen lease names a process that is alive and started since boot, or `listener <identity> <channel> down`. The health file each listener writes beside its lease refines the up line, so a listener reads as one of five states: `up`, `degraded`, `credential-rejected`, `halted` or `down`. A live listener whose consecutive failures reach three prints `degraded since <instant> (<n> failed polls in a row)`, and one waiting out a provider limit prints `degraded since <instant> (waiting out a provider limit, resumes at <instant>)`. A live listener whose health file is missing, unreadable or another process's keeps the `up` word and adds `(no current health file)` after the instant, so a missing heartbeat never reads as a healthy one. A listener that stopped on a refused credential prints `credential-rejected at <instant>`, and one the provider stopped for another reason a relaunch cannot fix prints `halted at <instant> (<reason>)`, both read from the health file so each still names its listener once the lease is gone. A lease whose process is gone and whose health file records no stop reads as down and is left in place, because the next listener reclaims it. `bots status --json` carries the same facts as a top-level key `listeners`, an array of `{identity, channel, state, since, failures, lastPollAt, healthStale, reason, resumesAt}`. A listener job is a channel's, not a bot's, so it never draws a bot row.
 
 ### Quarantined Requests
 

@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.42.0
+version: 1.1.43.0
 ---
 
 # Skilled Bots Install Guide
@@ -118,6 +118,7 @@ channel:webpush missing: secret:webpush: missing
 channel:sms missing: secret:sms: missing
 channel:email missing: secret:email: missing
 channel:matrix missing: secret:matrix: missing
+executor-login skipped: no executors in use
 ```
 
 On a host with `cargo` on `PATH` the row reads `tool:cargo done`. In a tree with no `.skilled/skills/system-skilled-bots/runtime/bots-tui` the two rows read `tool:cargo skipped: no crate to build in <path>` and `screen unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in <path>`. A row reads `<id> <state>` or `<id> <state>: <detail>`. The states are `done`, `missing`, `manual`, `skipped`, `failed` and `unavailable`. `--json` prints the same rows as one document.
@@ -142,7 +143,7 @@ bots: setup-waiting: config: setup-waiting
 
 Each command a yes would run prints first, with two leading spaces, then `Type yes to run them: ` on stderr. Only the answer `yes` proceeds, and no flag answers it in advance. Setup proposes `skilledTree` only when a linked tree resolves to one, and `identity` only when neither `GITHUB_REPOSITORY` nor the origin remote supplies one. A key the file already holds is kept and printed as `bots: kept <key> as <json>`.
 
-The twenty steps, in the order the run walks them:
+The twenty-one steps, in the order the run walks them:
 
 | Step | What it asks | A yes does | A no does |
 |---|---|---|---|
@@ -166,6 +167,7 @@ The twenty steps, in the order the run walks them:
 | `channel:sms` | `Set up sms now? yes, no or later [later]: ` | Hands the yes to `bots channel setup sms` | `no` records `skipped: operator said no`. `later` records `skipped: later` |
 | `channel:email` | `Set up email now? yes, no or later [later]: ` | Hands the yes to `bots channel setup email` | `no` records `skipped: operator said no`. `later` records `skipped: later` |
 | `channel:matrix` | `Set up matrix now? yes, no or later [later]: ` | Hands the yes to `bots channel setup matrix` | `no` records `skipped: operator said no`. `later` records `skipped: later` |
+| `executor-login` | One `  send one test prompt to <kind>` per executor kind your bots use, then `Type yes to run them: ` | Sends one fixed prompt to each kind and records `done` with the kinds it covered | `skipped`, detail `operator said no to the login probe`. With no executor in use it asks nothing and reads `skipped: no executors in use` |
 
 The `font` step offers JetBrainsMono Nerd Font, the font the screen's own window opens in. It reads the two macOS font folders, so off macOS it reads `unavailable: the font is read from the macOS font folders only`.
 
@@ -183,7 +185,7 @@ One `  bots run <id>` line per bot id in the checkout, sorted, then `  bots stat
 
 Setup never runs a bot and never enables a bot's own schedule. Nothing in your checkout, your scheduler or your installed tools changes without a typed yes. Two things are written with no question: the state folders, and the setup record under the state root. It needs a terminal: without one it prints the commands a yes would run, one per line with two leading spaces, then prints `bots: setup-needs-tty: nothing changed` and exits 4.
 
-When the runtime dependencies are missing, stage one runs before the twenty steps. It checks `node`, `npm` and `deps` and prints one row each. A `bots setup --check` on that machine prints only those three rows and exits 1. The run itself prints three lines before the yes:
+When the runtime dependencies are missing, stage one runs before the twenty-one steps. It checks `node`, `npm` and `deps` and prints one row each. A `bots setup --check` on that machine prints only those three rows and exits 1. The run itself prints three lines before the yes:
 
 ```text
 bots: setup installs the runtime dependencies in <tree>
@@ -234,10 +236,10 @@ bots --help | head -n 1
 ```
 
 ```text
-usage: bots <verb> [id] [--repo <path>] [--skilled-tree <path>]
+usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
 ```
 
-`bots --help` prints the full verb list under that line, then the exit codes and the order a bot asks for approval in.
+`bots --help` prints the short list of the daily verbs under that line, then one line saying `bots help all lists every verb with its options, and the exit codes.` The full verb list, the exit codes and the order a bot asks for approval in print only for `bots help all`.
 
 **Check:** the usage line prints and the command exits 0. If your shell reports that `bots` is not found, the alias is not set, so run the alias line again in the same shell.
 
@@ -330,22 +332,22 @@ The build prints one `Compiling` line per crate it compiles. Its last lines, wit
 ```text
    Compiling bots-tui v0.1.0 (<path>)
     Finished `release` profile [optimized] target(s) in <time>
-bots-ui 0.1.0 contract 1
+bots-ui 0.1.0 contract 2
 ```
 
-Before the build, a tree with no crate folder prints `bots: ui-unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in <path>. The screen ships only in a source checkout, so build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml. Meanwhile bots status, bots activity, bots inbox and bots routines show the same data`. A tree with the crate and no binary prints `bots: ui-not-built: no bots-ui binary at <path>. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or on macOS download the checked release with bots ui --download. Meanwhile bots status, bots activity, bots inbox and bots routines show the same data`.
+Before the build, a tree with no crate folder prints `bots: ui-unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in <path>. The screen ships only in a source checkout, so build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml. Meanwhile bots list and bots show <bot> show the same data`. A tree with the crate and no binary prints `bots: ui-not-built: no bots-ui binary at <path>. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or on macOS download the checked release with bots ui --download. Meanwhile bots list and bots show <bot> show the same data`.
 
 At a terminal, with `cargo` on `PATH` and outside a bot run, `bots ui` offers the build first. It prints `  cargo build --release --locked --manifest-path <manifest>` and `Type yes to run them: `, and a typed yes runs the build and opens the screen.
 
-On macOS you can skip the build: `bots ui --download` installs the prebuilt screen from the release tagged `bots-ui-contract-1`, one release per payload contract, which the repository's `Bots UI Release` workflow publishes. Until that release exists the verb prints `bots: ui-download-failed` and the build stays the path. It prints what it will do and asks one typed yes:
+On macOS you can skip the build: `bots ui --download` installs the prebuilt screen from the release tagged `bots-ui-contract-2`, one release per payload contract, which the repository's `Bots UI Release` workflow publishes. Until that release exists the verb prints `bots: ui-download-failed` and the build stays the path. It prints what it will do and asks one typed yes:
 
 ```text
   download <release>/bots-ui-manifest.json and <release>/bots-ui-aarch64-apple-darwin
-  check its SHA-256 against the manifest and its contract against 1
+  check its SHA-256 against the manifest and its contract against 2
   check its build attestation with gh attestation verify --repo <repo> --signer-workflow <repo>/.github/workflows/bots-ui-release.yml --source-ref refs/heads/main
   install it at <path>/bots-tui/target/release/bots-ui
 Type yes to run them: yes
-bots: bots-ui 0.1.0 (contract 1, aarch64-apple-darwin) verified sha256 <hex>, installed at <path>
+bots: bots-ui 0.1.0 (contract 2, aarch64-apple-darwin) verified sha256 <hex>, installed at <path>
 ```
 
 The download needs the GitHub CLI, `gh`, on `PATH` and signed in (`gh auth login`). The binary lands only when three checks pass, and each guards against one thing:
@@ -358,7 +360,7 @@ The download needs the GitHub CLI, `gh`, on `PATH` and signed in (`gh auth login
 
 A release must therefore be published by dispatching `Bots UI Release` from `main`; a release built from any other branch is refused on every download. gh gets 60 seconds to answer, since it fetches the attestation over the network. The attestation is checked on a private copy that is neither executable nor at the install path, so a binary that fails it is never installed or made runnable. Otherwise it prints `bots: ui-checksum-mismatch`, `bots: ui-release-target-missing`, `bots: ui-contract-mismatch`, `bots: ui-attestation-unavailable` (no `gh`), `bots: ui-attestation-timeout` (no answer within 60 seconds), `bots: ui-attestation-failed`, `bots: ui-download-insecure` (a redirect away from https), `bots: ui-install-failed` (a disk error, with no staged file left) or `bots: ui-download-failed`, installs nothing and exits 4. There is no flag that skips a check. A no prints `bots: ui-download-declined: nothing downloaded`. Without a terminal or inside a bot run it prints `bots: ui-download-needs-terminal` and downloads nothing. On Linux there is no prebuilt binary, so build it with cargo. `BOTS_UI_RELEASE_URL` names a mirror or a folder that holds the same files.
 
-**Check:** the version line ends `contract 1`, the payload contract the CLI speaks. A different number prints `bots: ui-contract-mismatch: <path> speaks contract <n>, this verb speaks contract 1. Rebuild it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` and exits 4, so run the build again.
+**Check:** the version line ends `contract 2`, the payload contract the CLI speaks. A different number prints `bots: ui-contract-mismatch: <path> speaks contract <n>, this verb speaks contract 2. Rebuild it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` and exits 4, so run the build again.
 
 ### 3.8 Set up a messaging channel in one command (optional)
 
@@ -649,11 +651,12 @@ channel:webpush missing: secret:webpush: missing
 channel:sms missing: secret:sms: missing
 channel:email missing: secret:email: missing
 channel:matrix missing: secret:matrix: missing
+executor-login missing: not proven: cli-codex
 ```
 
 On a host with `cargo` on `PATH` the row reads `tool:cargo done`. In a tree with no `.skilled/skills/system-skilled-bots/runtime/bots-tui` the two rows read `tool:cargo skipped: no crate to build in <path>` and `screen unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in <path>`. A built screen reads `screen done`.
 
-Each line is `<id> <state>` or `<id> <state>: <detail>`. The twenty rows come in the order a setup run walks them. The state word is one of six:
+Each line is `<id> <state>` or `<id> <state>: <detail>`. The twenty-one rows come in the order a setup run walks them. The state word is one of six:
 
 | State | What it means |
 |---|---|
@@ -820,7 +823,7 @@ The dry run lists every installed bot whose definition approval or skill pins no
 
 A rerun leaves alone what it finds already done. A drain job you installed, enabled or not, reads as found and is never taken over. A drain job a stopped setup installed and never enabled is enabled by the rerun. A key `bots/config.json` already holds is kept and reported as `bots: kept <key> as <json>`. A screen build or a `brew install rust` you declined records the step `skipped` with the command that builds it later, and the run goes on to the channels. A tree with no crate reads the screen step `unavailable` and never asks.
 
-`bots ui` compares the payload contract the binary speaks with the contract the CLI speaks. When they differ it prints `bots: ui-contract-mismatch: <path> speaks contract <n>, this verb speaks contract 1. Rebuild it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` and exits 4. Run the build again:
+`bots ui` compares the payload contract the binary speaks with the contract the CLI speaks. When they differ it prints `bots: ui-contract-mismatch: <path> speaks contract <n>, this verb speaks contract 2. Rebuild it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` and exits 4. Run the build again:
 
 ```bash
 cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml
@@ -832,16 +835,18 @@ cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bo
 
 A build with nothing to do prints only that line. A build that recompiles prints one `Compiling` line per crate above it.
 
-`needs-reinstall` means the install record and the job on disk no longer agree. The check gives eight reasons by name: `runner-missing`, `runner-retargeted`, `kind-changed`, `pin-changed`, `record-missing`, `identity-changed`, `state-root-changed` and `executor-missing`. The status row carries the reasons and the command that fixes it, for example `needs-reinstall (runner-missing): bots schedule install digest`. Run that command.
+`needs-reinstall` means the install record and the job on disk no longer agree. The check gives nine reasons by name: `runner-missing`, `runner-retargeted`, `kind-changed`, `pin-changed`, `record-missing`, `identity-changed`, `state-root-changed`, `executor-missing` and `restart-rule-changed`. The status row carries the reasons and the command that fixes it, for example `needs-reinstall (runner-missing): bots schedule install digest`. Run that command.
 
-`bots status` shows the row for a bot's schedule. The other five job kinds are re-checked by the verb that installs them, and each reinstalls with its own id:
+`bots status` shows the row for a bot's schedule. The other seven job kinds are re-checked by the verb that installs them, and each reinstalls with its own id:
 
 | Job | Reinstall with |
 |---|---|
 | a bot's schedule | `bots schedule install <id>` |
 | the queue drain | `bots schedule install drain` |
 | a channel listener | `bots schedule install listen:<channel>` |
+| the credential gateway | `bots schedule install gateway` |
 | a provider intake | `bots schedule install intake:<provider>` |
+| an intake tunnel | `bots schedule install tunnel:intake` |
 | the Signal daemon | `bots schedule install daemon:signal` |
 | the WhatsApp tunnel | `bots schedule install tunnel:whatsapp` |
 
@@ -937,7 +942,7 @@ Each row names the line you see, what produced it and the one thing that clears 
 
 | What you see | What it means | What to do |
 |---|---|---|
-| `bots: ui-unavailable` | The Skilled tree you pointed at holds no `.skilled/skills/system-skilled-bots/runtime/bots-tui`, so there is no screen to build. The screen ships only in a source checkout. The line ends `Meanwhile bots status, bots activity, bots inbox and bots routines show the same data` | Run `bots ui --skilled-tree <path>` naming a source checkout |
+| `bots: ui-unavailable` | The Skilled tree you pointed at holds no `.skilled/skills/system-skilled-bots/runtime/bots-tui`, so there is no screen to build. The screen ships only in a source checkout. The line ends `Meanwhile bots list and bots show <bot> show the same data` | Run `bots ui --skilled-tree <path>` naming a source checkout |
 | `bots: ui-not-built` | The crate is there and the binary is not, so nothing has been built yet. The line ends with the same fallback sentence | Run `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` |
 | `bots: ui-contract-mismatch` | The binary speaks a payload contract the CLI does not, so the two cannot talk. From `bots ui --download` it means the release was built for another contract, and nothing was installed | Run `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` again |
 | `bots: ui-checksum-mismatch` | The downloaded binary does not hash to the SHA-256 the release manifest names for your Mac, so it was not installed | Run `bots ui --download` again. If it repeats, build with cargo and report the release |

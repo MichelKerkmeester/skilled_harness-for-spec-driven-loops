@@ -1,7 +1,7 @@
 ---
 title: "BOT-194 -- A failed run offers `a ask` and opens Chat with an unsent question, setting a typed draft aside"
 description: "This scenario proves that on a failed run of a chat bot the footer draws `a ask`, that `a` opens Chat on that bot with the line `Run <run id> failed: crash (environment). What went wrong?` in typing mode, and that a typed draft is set aside by the same rule `Ctrl+S` uses rather than overwritten, with a second press leaving the composer as it stands."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-194 -- A failed run offers `a ask` and opens Chat with an unsent question, setting a typed draft aside
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-194`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator uses a throwaway world with one chat bot, `pb-fail`, whose one manual run ends failed. The screen opens at 140 columns by 40 rows on the bot page with the composer focused. The operator types `half a line`, leaves the composer with `Esc`, and presses `Alt+N`. The Inbox holds one failure notice for `pb-fail` and the first footer line names `a ask`. Pressing `a` opens the bot page on `pb-fail` with `Run <run id> failed: crash (environment). What went wrong?` in the composer, the word `stash` on its top edge and the notice `Your draft is set aside; Ctrl+S brings it back`. `Ctrl+S` puts `half a line` back. A second `a` from the Inbox leaves the composer as it stands and says `The composer holds a draft and a set-aside one, so the question was not written`.
+The operator uses a throwaway world with one chat bot, `pb-fail`, whose one manual run ends failed. The screen opens at 140 columns by 40 rows on the bot page with the composer focused. The operator types `half a line`, leaves the composer with `Esc`, and the first footer line names `a ask`. Pressing `a` opens the bot page on `pb-fail` with `Run <run id> failed: crash (environment). What went wrong?` in the composer, the word `stash` on its top edge and the notice `Your draft is set aside; Ctrl+S brings it back`. `Ctrl+S` puts `half a line` back. A second `a` leaves the composer as it stands and says `The composer holds a draft and a set-aside one, so the question was not written`.
 
 The scenario runs once, with the shipped stub executor, because the failed run is forced with `STUB:exit=1` and a real model cannot be asked to fail on demand.
 
@@ -27,8 +27,8 @@ A failed run is the moment the operator wants to ask the bot what happened. Rety
 - Objective: Prove the footer offers `a ask` on a failed run, that `a` opens Chat on the failed bot with the unsent question in typing mode, and that the set-aside rule protects a draft already in the composer.
 - Real user request: `A bot run failed. Let me ask it what went wrong without losing the line I was typing.`
 - Prompt: `A bot run failed. Let me ask it what went wrong without losing the line I was typing.`
-- Expected execution process: make the world, run `pb-fail` once and read its failed line, open the screen, type `half a line`, press `Esc`, read the Chat footer, press `Alt+N`, read the Inbox footer, press `a`, read the composer and the notices, press `Ctrl+S`, read the composer, press `Esc`, `Alt+N` and `a` again, read the composer and the notice, then leave with `Ctrl+D` twice.
-- Expected signals: the run prints `bots: pb-fail run <run id> failed: crash (class environment)` and `exit=1`. The first footer line names `a ask` on the bot page at rest and on the question card with the `pb-fail` notice selected. `a` opens the page titled `pb-fail · 0 messages` with `Run <run id> failed: crash (environment). What went wrong?` in the composer, `stash` on its top edge and `Your draft is set aside; Ctrl+S brings it back` at the status bar's right end. `Ctrl+S` puts `half a line` back. A second `a` leaves it there and says `The composer holds a draft and a set-aside one, so the question was not written`.
+- Expected execution process: make the world, run `pb-fail` once and read its failed line, open the screen, type `half a line`, press `Esc`, read the Chat footer, press `a`, read the composer and the notices, press `Ctrl+S`, read the composer, press `Esc` and `a` again, read the composer and the notice, then leave with `Ctrl+D` twice.
+- Expected signals: the run prints `bots: pb-fail run <run id> failed: crash (class environment)` and `exit=1`. The first footer line names `a ask` on the bot page at rest while `pb-fail`'s last run is failed. `a` opens the page titled `pb-fail · 0 messages` with `Run <run id> failed: crash (environment). What went wrong?` in the composer, `stash` on its top edge and `Your draft is set aside; Ctrl+S brings it back` at the status bar's right end. `Ctrl+S` puts `half a line` back. A second `a` leaves it there and says `The composer holds a draft and a set-aside one, so the question was not written`.
 - Desired user-visible outcome: the operator gets an editable question about the failed run and keeps the draft they were writing.
 - Pass/fail: PASS if every expected line holds. FAIL if the footer misses `a ask`, `a` opens something other than Chat on `pb-fail`, the composer misses the question or its run id or reason, the typed draft is gone or overwritten, or a notice misses its words.
 
@@ -48,7 +48,7 @@ A failed run is the moment the operator wants to ask the bot what happened. Rety
 
 > **The size matters.** Open the terminal at 140 columns by 40 rows. The composer's top edge carries the word `stash` only while the width holds it, and the status bar's right end carries its notice whole.
 
-> **Keys from tmux.** A runner driving the screen through tmux sends `a` as `send-keys a`, `Esc` as `Escape`, `Alt+N` as `M-2`, `Ctrl+S` as `C-s` and `Ctrl+D` as `C-d`, and reads a frame with `capture-pane -p`.
+> **Keys from tmux.** A runner driving the screen through tmux sends `a` as `send-keys a`, `Esc` as `Escape`, `Ctrl+S` as `C-s` and `Ctrl+D` as `C-d`, and reads a frame with `capture-pane -p`.
 
 ### Commands
 
@@ -95,8 +95,6 @@ rm -rf "$W" && unset -f bot
 
 - Action: wait for the composer to read `Message pb-fail`, type `half a line`, press `Esc`, and read the first footer line.
 - Expected: the composer at rest reads `Enter to type`, and the first footer line on the bot page names `a ask`.
-- Action: press `Alt+N` and read the question card and the first footer line.
-- Expected: the Inbox lists one failure notice for `pb-fail` and its row is selected, and the first footer line names `a ask`.
 
 ### Turn 2 -- `a` opens Chat with the unsent question and sets the draft aside
 
@@ -111,7 +109,7 @@ rm -rf "$W" && unset -f bot
 
 ### Turn 4 -- a second `a` leaves both drafts as they stand
 
-- Action: press `Esc`, press `Alt+N`, press `a`, and read the frame.
+- Action: press `Esc`, press `a`, and read the frame.
 - Expected: the page titled `pb-fail · 0 messages` is shown again, the composer still holds `half a line`, and the top edge still carries `stash`.
 - Expected: the status bar's right end reads `The composer holds a draft and a set-aside one, so the question was not written`.
 
@@ -122,13 +120,13 @@ rm -rf "$W" && unset -f bot
 
 ### Expected
 
-- The first footer line names `a ask` on the bot page at rest and on the question card with the `pb-fail` failure notice selected.
+- The first footer line names `a ask` on the bot page at rest while `pb-fail`'s last run is failed.
 - `a` opens Chat on `pb-fail` with `Run <run id> failed: crash (environment). What went wrong?` in the composer, the word `stash` on its top edge and `Your draft is set aside; Ctrl+S brings it back` at the status bar's right end.
 - `Ctrl+S` puts `half a line` back, and a second `a` leaves it there and says `The composer holds a draft and a set-aside one, so the question was not written`.
 
 ### Evidence
 
-Copy the Inbox frame with `a ask` and the selected `pb-fail` notice. Copy the Chat frame with the composer line, the `stash` edge and the set-aside notice. Copy the frame after `Ctrl+S` with `half a line`, and the frame after the second `a` with its notice. Name the run id from the `failed:` line the run printed.
+Copy the bot page frame at rest with `a ask` in the first footer line. Copy the Chat frame with the composer line, the `stash` edge and the set-aside notice. Copy the frame after `Ctrl+S` with `half a line`, and the frame after the second `a` with its notice. Name the run id from the `failed:` line the run printed.
 
 ### Pass / Fail
 
@@ -139,7 +137,7 @@ Copy the Inbox frame with `a ask` and the selected `pb-fail` notice. Copy the Ch
 ### Failure Triage
 
 1. `a` types into the composer instead of asking: the composer still has the keys. Press `Esc` first. The first footer line must name `a ask`.
-2. The Inbox footer misses `a ask`: the selected row is not the `pb-fail` failure notice, or the status read has not landed. Wait one poll, reselect the notice and read again.
+2. The first footer line misses `a ask`: the page does not show `pb-fail`, or the status read has not landed. Show `pb-fail`'s page again, wait one poll and read again.
 3. The composer misses `stash`: the terminal is narrower than 140 columns, so the top edge drops the word. Resize to 140 columns by 40 rows.
 4. The notice is gone before it is read: it lasts a few seconds. Press `a` again and read the status bar at once.
 
@@ -160,7 +158,7 @@ Copy the Inbox frame with `a ask` and the selected `pb-fail` notice. Copy the Ch
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `failed_draft` picks the failed run, and `failed_line` builds `Run <id> failed: <reason> (<detail>). What went wrong?` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `draft_failed_run` opens Chat, writes the line, sets a typed draft aside and draws the two notices |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The two `a ask` rows, in the Main and Inbox contexts, under `When::FailedRun` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The one `a ask` row, in the Main context, under `When::FailedRun` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | `failed_run` sets that condition from `failed_draft`, so the footer draws the key only when a run is in reach |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The composer's top edge carries the word `stash` while a draft is set aside |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/status_line.rs` | The status bar's right end draws the set-aside notice |

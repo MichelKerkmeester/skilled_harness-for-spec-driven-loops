@@ -1,7 +1,7 @@
 ---
 title: "BOT-075 -- Every size from the floor to a wide desktop draws its own frame"
 description: "This scenario proves that 23x8 and 24x7 draw the one line `Too small · Ctrl+D exit` with `Ctrl+D` the only bound key, that 24x8 draws the three bands with a pane of four text rows, that 60x24 stands the bots panel beside the page while the status bar keeps whole labels by priority, that 132x30 keeps the bots panel beside the page and the open-bot tab row above the conversation, that 140x40 keeps the panel and seats the bot page's transcript on the composer with the empty rows above the turns, that the open-bot tab row holds the single `? pb-chat ×` tab at every width, and that a typed draft survives every resize."
-version: 1.1.9.0
+version: 1.1.10.0
 ---
 
 # BOT-075 -- Every size from the floor to a wide desktop draws its own frame
@@ -133,7 +133,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: at 60 columns by 24 rows press `Tab` for the bots panel, read the bots panel and the status bar on the last row, then resize to 40 columns by 24 rows and read the status bar once more.
 - Expected: at 60 columns by 24 rows the bots panel stands beside the page with its group heading and the `pb-chat` row, the open-bot tab row above the conversation draws `? pb-chat ×`, and the status bar holds whole labels only, with no count on the bar.
-- Expected: the status bar holds the keys that act now, each key and its label in the one quiet grey, with spaces between the pairs and no `·` between them. `[ ] cycle`, `jk select` and `PgUp/PgDn page` are not named even though those keys still work.
+- Expected: the status bar holds the keys that act now, each key and its label in the one quiet grey, with spaces between the pairs and no `·` between them. `[`, `]` and `jk` bind nothing in the panel or on the page, and `PgUp/PgDn page` acts only once the page holds the keys, so the bar names none of them here. The panel's select keys are the arrows.
 - Expected: at 40 columns the status bar still keeps whole labels by priority down to the floor and no count draws on the bar.
 - Expected: at 40 columns the status bar still names `? help` and `Ctrl+D exit`, the two labels that survive every width down to the floor, and every label it drops is dropped whole rather than cut, so no pair of cells holds half a word.
 
@@ -147,7 +147,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 7 -- 132 columns by 30 rows keeps the bots panel beside the page
 
 - Action: resize to 132 columns by 30 rows and read the frame's left side and the pane that carries the bots.
-- Expected: the bots panel draws at the body's left edge open on the page with no box, behind one thin rule at its right edge, with its group heading and the `pb-chat` row, and no `Bots 1` title because the side-by-side panel carries no title row.
+- Expected: the bots panel draws at the body's left edge open on the page with no box, behind one thin rule at its right edge, with its title row reading ` BOTS  1`, its group heading and the `pb-chat` row, because 30 rows clears the 24 rows from which the frame gives a pane a title row of its own.
 - Expected: the panel takes its columns at the left behind its thin `│` rule, one blank column follows it, and the page starts beside it, with no `┬` tee anywhere on the frame.
 - Expected: the shown bot's row marks it without a `▌` mark in front of its name.
 - Expected: the page beside the panel keeps its columns for the open-bot tab row and the conversation.
@@ -189,7 +189,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Three bands at 24x8 with a pane of four text rows, the open-bot tab row in its compact bare form and the composer in one bare row.
 - The bots panel beside the page at 60x24, the open-bot tab row above the conversation, and the status bar drawing whole labels only.
 - The page beside the bots panel at 60x24 with its open-bot tab row holding `? pb-chat ×`.
-- The bots panel beside the page with `pb-chat` under its group heading, no `Bots 1` title row, no `┬` tee and no `▌` mark anywhere on the frame.
+- The bots panel beside the page with its ` BOTS  1` title row, `pb-chat` under its group heading, no `┬` tee and no `▌` mark anywhere on the frame.
 - The open-bot tab row `? pb-chat ×` on the page's title row, with the turns just above the composer and the empty rows above them at 140x40 and at 60x24.
 - The open-bot tab row drawing `? pb-chat ×` at 140, 55, 40 and 24 columns, with the header line carrying ` bots` at the left and `read 0s ago` at the right edge and no `·` between the status bar's key pairs.
 - `❯ draft survives` in the composer after every resize, the long exit hint naming the draft at the right end of the status bar, and the transcript read holding the send and its reply with `exit=0`.
@@ -237,7 +237,7 @@ Copy the frame at each breakpoint: the one line at 23x8, the three bands at 24x8
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/too_small.rs` | The one line, drawn on the first row of an area too small for the shell |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs` | `TOO_SMALL` at line 25, `PANE_GAP` at 28, the three bands at 60 and `split_body` at 84 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | The open-bot tab row, whose window and ellipsis follow the page's text columns |
-| `.skilled/skills/system-skilled-bots/system-skilled-bots/runtime/bots-tui/src/state/mod.rs` | `too_small`, `body_rows`, `sidebar` and `column_width` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs` | `too_small`, `body_rows`, `sidebar` and `column_width` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | `on_resize` at 390 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | `exit_hint_text` at 43 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The too-small row at 524 |
@@ -245,13 +245,13 @@ Copy the frame at each breakpoint: the one line at 23x8, the three bands at 24x8
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/lists.rs` | The `NoDetailColumn` condition on `d detail` at 104 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | `key_line` at 119 and `bar_line` at 186, which keep the whole labels that fit by priority |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | `Form` at 54, `Form::ORDER` at 68 and `row` at 142, the first form that fits |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/chat.rs` | `transcript_pad` at 124 and `transcript_lines` at 132, which put a short transcript's empty rows above its first turn at every size, and the test `a_wide_and_tall_body_keeps_the_newest_rows_above_the_input` at 1076 |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | `transcript_lines` at 524, which draws the page's transcript window so a short transcript's empty rows stand above its first turn at every size, and the test `vr_09_newest_turn_meets_the_input_at_every_size` at 433 in `tests/chat.rs` holds it |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | The `Bots N` caption from `title` at 273, `tile` at 134 and `second_line` at 326, the two lines per bot with the shown bot's tile filled |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | `too_small_draws_resize_line_only` at 662 and `ui_09_too_small_keeps_one_ctrl_d` at 2026 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden.rs` | `BANDS` at 94 and `small_sizes` at 298, the sweep from 1x1 to 40x10 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/README.md` | Section 15, the three bands, the 24x8 floor, the bots column and the phone sizes |
 
-The size floor and the one too-small line are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/008-screen-captures/spec.md:113]. The four forms the open-bot tab row tries are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md:127]. The transcript seated on the composer at every size is [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/chat.rs:118], which replaced the top-anchored desktop transcript of [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md:133]. The bots column from 132 columns is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md:138]. The status bar's label priority is [SOURCE: .skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md:270].
+The size floor and the one too-small line are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/008-screen-captures/spec.md:113]. The four forms the open-bot tab row tries are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md:127]. The transcript seated on the composer at every size is [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs:524], which replaced the top-anchored desktop transcript of [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md:133]. The bots column from 132 columns is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md:138]. The status bar's label priority is [SOURCE: .skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md:270].
 
 ---
 

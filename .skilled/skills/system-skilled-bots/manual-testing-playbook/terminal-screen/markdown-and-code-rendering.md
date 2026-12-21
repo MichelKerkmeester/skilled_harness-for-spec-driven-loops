@@ -1,7 +1,7 @@
 ---
 title: "BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour"
 description: "This scenario proves that a reply's headings draw without their hashes, that its bullets draw on the sheet's `◦`, that bold, italic and inline code take their own look, that a nested list, a numbered list, a rust, a python and a diff fence, an untagged fence, a table, a blockquote and a link each draw as the screen reads them, and that `Alt+H` turns the block colouring off and back on with every character unchanged, while the operator's own line draws as it was typed."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour
@@ -128,7 +128,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Turn 2 -- Esc and Alt+H draw every block in one ink and move no character
 
-- Action: press `Esc` to leave typing, then press `Alt+H`. The `Esc` is not optional: while the composer holds the keys the Chat context replaces the main one, so the `Alt+H` row is not bound there.
+- Action: press `Esc` to leave typing, then press `Alt+H`. The `Esc` is not optional: while the composer holds the keys only the Composer context answers, so the `Alt+H` row is not bound there.
 - Expected: the whole reply's text is unchanged, so every row of Turn 1 stands with the same words in the same columns, and the bullet rows still open on `◦`.
 - Expected: every fenced block now draws in the one plain block ink, so `fn main() {` and the `let x = 1;` under it share one ink, `def greet(name):` and `return name` share one ink, and `-old line` and `+new line` share one ink with each other and with the rust rows.
 - Expected: the untagged block's ink does not change, because it was the plain block ink before the press.
@@ -175,7 +175,7 @@ Copy the whole frame at three moments: after Turn 1, where every mark and every 
 4. The bullet draws as `-` and the reply mark as `+`: the screen is in its `--ascii` form, where every glyph falls back to a stand-in. Run without `--ascii`.
 5. A fence line still shows its backticks: the reply holds a block the tokenizer did not close, because a closing fence must use the same character and be at least as long as the opening one. Read `$W/reply.md` and close the block.
 6. A tagged block draws plain: the tag names no language the tokenizer knows, so check the fence line against `rust`, `python` and `diff`. Capitalisation is not the cause, because the tag is lowercased before it is read.
-7. The second `Alt+H` does nothing: the press landed while the composer held the keys, where the Chat context replaces the main one and the row is not bound. Press `Esc` first, then `Alt+H`.
+7. The second `Alt+H` does nothing: the press landed while the composer held the keys, where only the Composer context answers and the row is not bound. Press `Esc` first, then `Alt+H`.
 8. Only the bottom of the reply is on screen: the body is shorter than the reply and the pane keeps the newest rows. Press `↑` to scroll back, or resize to 45 rows and read it whole.
 9. The send draws no turn and the composer keeps the line: the send appended nothing, which is exit 2 or 4. Read the notice row for the exit line, then send the kept line again.
 10. The send appends a turn whose text is `stub done`: `$W/bin/codex` did not win on `PATH`, so the shipped stub answered. Run `ls "$W/bin"` and rewrite the stand-in.
@@ -203,7 +203,7 @@ Copy the whole frame at three moments: after Turn 1, where every mark and every 
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | `text_line` sends a reply to `reply_line` with the highlight flag and an operator turn to `human_line`, which draws the typed text unchanged, and `meta_line` draws the facts row under a turn |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `chat_turn_lines` renders a reply and leaves the operator's own turn as typed |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | The ToggleHighlight arm flips the one field the reply's flag reads |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `Alt+H` row: `Context::Main`, the bot page guard, so it is unbound while the composer holds the keys, and the help label `Alt+H highlight` described as `Turn code colouring in replies off or back on` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `Alt+H` row: `Context::Page`, so it is unbound while the composer holds the keys, and the help label `Alt+H highlight` described as `Turn code colouring in replies off or back on` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | `tx_04_the_operators_own_turn_keeps_its_markers` draws the operator's starred and backticked line as typed while the reply under it drops the same markers |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs` | The `--ascii` and `--theme` options, and the three theme names the argument parser accepts |
 | `.skilled/bin/bots.cjs` | `sendMessage` appends the line, queues the run and drains it, so the reply is appended before the send returns, and `--transcript --json` prints both messages back |

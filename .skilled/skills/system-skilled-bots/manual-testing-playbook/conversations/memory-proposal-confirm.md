@@ -1,7 +1,7 @@
 ---
 title: "BOT-031 -- A remember line becomes a proposal and only confirm appends it"
 description: "This scenario proves that a `[REMEMBER]` line in a clean run's answer writes a `memory-proposal` item under the `memory-proposals` sentinel, that an answer other than `confirm` or `reject` is refused `review-answer-invalid` with exit 4, that `confirm` appends the fact with its actor and source, and that `reject` appends nothing."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-031 -- A remember line becomes a proposal and only confirm appends it
@@ -40,7 +40,7 @@ A bot that writes its own memory is a bot that can be talked into remembering an
 
 > **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
 
-> **Executor stand-in.** This scenario writes its own three-line executor at `$W/bin/codex`, ahead of the shipped stub on PATH, because the shipped stub has no `[REMEMBER]` directive. The stand-in reads the prompt from stdin, discards it and prints one `[REMEMBER]` line, so no model is called.
+> **Executor stand-in.** This scenario writes its own executor at `$W/bin/codex`, ahead of the shipped stub on PATH, because the shipped stub has no `[REMEMBER]` directive. The stand-in reads the prompt from stdin and discards it, so no model is called. It prints one `[REMEMBER]` line and names a different fact on the second run, because a fact the memory already holds raises no second proposal.
 
 ### Commands
 
@@ -58,7 +58,7 @@ git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s"}\n' "$W/state" > "$W/checkout/bots/config.json"
 printf -- '---\nid: pb-ask\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nPrepare the release notes.\n' > "$W/checkout/bots/pb-ask/BOT.md"
-printf '#!/bin/sh\ncat > /dev/null\nprintf "[REMEMBER] reference The release notes ship on Friday.\\n"\n' > "$W/bin/codex"
+printf '#!/bin/sh\ncat > /dev/null\nF="%s/ran-once"\nif [ -f "$F" ]\nthen\nprintf "[REMEMBER] reference Release notes go out every second Friday.\\n"\nelse\n: > "$F"\nprintf "[REMEMBER] reference The release notes ship on Friday.\\n"\nfi\n' "$W" > "$W/bin/codex"
 chmod +x "$W/bin/codex"
 # 2. Commit the world and define three helpers.
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook add -A
@@ -132,7 +132,7 @@ rm -rf "$W" && unset -f pbots records items
 ### Expected
 
 - `exit=0` and `completed` on both runs.
-- One `memory-proposal` item under `memory-proposals` with options `["confirm","reject"]`.
+- Two `memory-proposal` items under `memory-proposals`, one per run, each with options `["confirm","reject"]`.
 - `bots: review-answer-invalid` and `exit=4` on the third answer.
 - `bots: item <item id> answered; memory-proposal review recorded` on both review answers.
 - One memory entry after the confirm and the same one entry after the reject.
@@ -156,6 +156,7 @@ Both run lines with their exits, both record lines, the inbox output, the three 
 4. The item's `botId` reads `pb-ask`: the sentinel is not applied. Read the `MEMORY_PROPOSALS_BOT_ID` constant in `label.ts`, which `runner.ts` stamps on the item.
 5. `maybe` exits 0: the review answer is not validated. Read the `review-answer-invalid` row in `specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md`.
 6. The reject appends: the settle branch does not branch on the answer. Read the review seam in `answer.ts`.
+7. The second run writes no item: the stand-in named a fact the memory already holds, and a stored fact or an open duplicate raises no proposal. Read `memoryProposalBlock` in `runner.ts`.
 
 ---
 

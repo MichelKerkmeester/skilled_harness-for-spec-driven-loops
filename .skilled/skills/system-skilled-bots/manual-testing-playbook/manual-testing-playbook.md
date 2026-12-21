@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
 description: "Operator index for system-skilled-bots: hub routing across its four bot modes, and runtime scenarios that author, run, queue, isolate, deliver, schedule, report, converse, remember, link a channel, set up a checkout and drive the terminal screen on throwaway bots."
-version: 1.3.54.0
+version: 1.3.55.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
@@ -17,7 +17,7 @@ This is the operator index for the bots hub and its runtime. The routing scenari
 
 ## 1. OVERVIEW
 
-The playbook holds 174 scenarios in twenty categories. The package validator counts 6 routing-gold scenarios and 168 operator scenarios. The 6 are BOT-001 to BOT-006, whose frontmatter carries a non-empty `expected_workflow_mode` and at least one `expected_leaf_resources` pair. BOT-007 and BOT-008 are the two defer scenarios with an empty leaf list, so the routing-gold signature does not match and the validator counts them as operator scenarios. The 166 runtime scenarios carry no routing fields. The admission check keys on `expected_workflow_mode`, so it replays all eight hub-routing prompts through the compiled router.
+The playbook holds 176 scenarios in twenty categories. The package validator counts 6 routing-gold scenarios and 170 operator scenarios. The 6 are BOT-001 to BOT-006, whose frontmatter carries a non-empty `expected_workflow_mode` and at least one `expected_leaf_resources` pair. BOT-007 and BOT-008 are the two defer scenarios with an empty leaf list, so the routing-gold signature does not match and the validator counts them as operator scenarios. The 166 runtime scenarios carry no routing fields. The admission check keys on `expected_workflow_mode`, so it replays all eight hub-routing prompts through the compiled router.
 
 ### Realistic Test Model
 
@@ -57,7 +57,7 @@ The playbook holds 174 scenarios in twenty categories. The package validator cou
 - Each runtime scenario gives one bash block, run in order in one shell. The block builds the world in step 1, commits it and defines its helpers in step 2 and removes the world in its last step.
 - `pbots <verb> ...` runs `.skilled/bin/bots.cjs` with HOME inside the world, PATH starting at the stub executor and `--repo` pointing into the world, plus `--skilled-tree` when the scenario needs a skill tree. The live-model scenarios BOT-087 and BOT-088 are the exception: they keep the operator's own HOME and no stub on PATH, because the real `pi` CLI reads its opencode-go login from that home, and their state root and skill tree keep every bots write inside the world.
 - `records` prints one line per run record under the world's state root: run id, bot id, exit reason, exit class, delivery entries, worktree path and worktree evidence, separated by ` | `.
-- `echo "exit=$?"` after a command shows its exit status: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message that waits for a busy bot or its provider.
+- `echo "exit=$?"` after a command shows its exit status: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message that waits for a busy bot or its provider, 70 internal error.
 
 ---
 
@@ -600,7 +600,7 @@ Verify `scripts/capability-report.cjs` joins the shipped catalog to a real vites
 #### Scenario Contract
 Prompt: `Which of my bot features actually have passing tests right now?`
 
-Expected signals: `foundations/capability-report ... pass`, `requests/request-queue ... pass automated 5/5`, `terminal-screen/terminal-screen ... fail`, `features 36: pass 2, fail 1, not run 33` with `report: exit=1`, and `no results: 36 not run of 36`.
+Expected signals: `foundations/capability-report ... pass`, `requests/request-queue ... pass automated 5/5`, `terminal-screen/terminal-screen ... fail`, `features 37: pass 2, fail 1, not run 34` with `report: exit=1`, and `no results: 37 not run of 37`.
 
 #### Test Execution
 > **Feature File:** [BOT-183](status-and-inbox/capability-report-rows.md)
@@ -736,7 +736,7 @@ Verify the first chat send draws the human turn, the working line and the reply.
 #### Scenario Contract
 Prompt: `Send my bot a first message from the screen and show me it answered, then show me the conversation that was saved.`
 
-Expected signals: the composer row `❯   Message pb-chat` before the send. The working line `⠋ pb-chat · working… 0s · Esc to stop` and the pane's title `pb-chat · 0 messages · working` while the send is out. The operator's turn `❯ hello there` with the sender line `  <account> → pb-chat · now`. The reply `● stub done` with `  pb-chat · now`. The pane's title `pb-chat · hello there · 2 messages`. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and two messages whose `"role"` values are `human` then `bot`.
+Expected signals: the composer row `❯   Message pb-chat` before the send. The working line `⠋ pb-chat · working… 0s · Esc to stop` while the send is out, under the pane's first row, which is the tab strip holding `pb-chat` and its close mark. The operator's turn `❯ hello there` opening on its head with the clock time and `You`, the reply `● stub done` opening on its head with the clock time and `pb-chat`, and no sender line, conversation title or message count on any row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and two messages whose `"role"` values are `human` then `bot`.
 
 #### Test Execution
 > **Feature File:** [BOT-077](conversations/chat-first-send-and-reply.md)
@@ -775,7 +775,7 @@ Verify a send to a disabled bot draws the refused run's turn and the send's exit
 #### Scenario Contract
 Prompt: `Send my bot a message while it is disabled, show me the refusal on the screen, then enable it and show me the next message gets through.`
 
-Expected signals: the working line `⠋ pb-chat · working… 0s · Esc to stop` and the pane's title `pb-chat · 0 messages · working` on the pane's first row while the send is out. The refused run's turn `✗ failed: disabled` with the facts line `  pb-chat · now` under the pane's title `pb-chat · are you there · 2 messages`. The notice row `✗ bots: chat --message exited 1 · Enter sends it again`. The sent line back in the draft as `❯ are you there`, then the composer's words `❯   Message pb-chat` once `Ctrl+U` clears it, with that line kept as the newest history line. `bots: pb-chat no longer disabled` with `exit=0` from the second shell and the same two turns redrawn after `r`. The reply `● stub done` with `  pb-chat · now` under the pane's title `pb-chat · are you there · 4 messages` and the refused send's notice row cleared to a blank row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and four messages whose texts are `are you there`, `failed: disabled`, `still there?` and `stub done`.
+Expected signals: the working line `⠋ pb-chat · working… 0s · Esc to stop` while the send is out, under the pane's first row, which is the tab strip holding `pb-chat` and its close mark. The refused run's turn `✗ failed: disabled` opening on its head with the clock time and `pb-chat`, with no facts line under it. The notice row `✗ bots: chat --message exited 1 · Enter sends it again`. The sent line back in the draft as `❯ are you there`, then the composer's words `❯   Message pb-chat` once `Ctrl+U` clears it, with that line kept as the newest history line. `bots: pb-chat no longer disabled` with `exit=0` from the second shell and the same two turns redrawn after `r`. The reply `● stub done` under its own head with the refused send's notice row cleared to a blank row, and no conversation title or message count on any row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and four messages whose texts are `are you there`, `failed: disabled`, `still there?` and `stub done`.
 
 #### Test Execution
 > **Feature File:** [BOT-080](conversations/chat-refused-send.md)
@@ -788,7 +788,7 @@ Verify a failed chat send draws the failed turn and the notice row, and the rese
 #### Scenario Contract
 Prompt: `Send my bot a line, show me the failure on the screen when the run fails, then send the same line again once the executor works and show me both replies were kept.`
 
-Expected signals: the working line `⠋ pb-chat · working… 0s · Esc to stop` and the pane's title `pb-chat · 0 messages · working` on the pane's first row while the send is out. The failed turn `✗ failed: crash` with the facts line `  pb-chat · now` under the pane's title `pb-chat · run the report · 2 messages`. The notice row `✗ bots: chat --message exited 1: partial output · Enter sends it again`. The kept draft `❯ run the report`, the composer's empty input row `❯   Message pb-chat` inside its frame once `Ctrl+U` clears that draft, then the draft `❯ run the report` back after `Up`. The pane's title `pb-chat · run the report · 4 messages` on the pane's first row with the reply `● The report is ready.`, the notice row cleared and `✓ pb-chat done` at the status bar's right end. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and four messages whose texts are `run the report`, `failed: crash`, `run the report` and `The report is ready.`.
+Expected signals: the working line `⠋ pb-chat · working… 0s · Esc to stop` while the send is out, under the pane's first row, which is the tab strip holding `pb-chat` and its close mark. The failed turn `✗ failed: crash` opening on its head with the clock time and `pb-chat`, with no facts line under it. The notice row `✗ bots: chat --message exited 1: partial output · Enter sends it again`. The kept draft `❯ run the report`, the composer's empty input row `❯   Message pb-chat` inside its frame once `Ctrl+U` clears that draft, then the draft `❯ run the report` back after `Up`. The reply `● The report is ready.` as the newest row under its own head, the notice row cleared and `✓ pb-chat done` at the status bar's right end, with no conversation title or message count on any row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and four messages whose texts are `run the report`, `failed: crash`, `run the report` and `The report is ready.`.
 
 #### Test Execution
 > **Feature File:** [BOT-081](conversations/chat-failed-send.md)
@@ -1652,7 +1652,7 @@ Verify `bots ui --download` reads a typed yes at a pseudo-terminal, installs the
 #### Scenario Contract
 Prompt: `Get me the terminal screen without installing Rust.`
 
-Expected signals: `bots: bots-ui 0.1.0 (contract 1, <target>) verified sha256 <hex>, installed at <path>`, `gh called with: attestation verify <private copy>/... --repo ... --signer-workflow .../bots-ui-release.yml --source-ref refs/heads/main`, `installed: bots-ui 0.1.0 contract 1`, `bots: ui-checksum-mismatch` with `skilled2 target: absent`, `bots: ui-attestation-failed` and `bots: ui-attestation-unavailable` each with an absent target, and `bots: ui-download-needs-terminal` with exit 4.
+Expected signals: `bots: bots-ui 0.1.0 (contract 2, <target>) verified sha256 <hex>, installed at <path>`, `gh called with: attestation verify <private copy>/... --repo ... --signer-workflow .../bots-ui-release.yml --source-ref refs/heads/main`, `installed: bots-ui 0.1.0 contract 1`, `bots: ui-checksum-mismatch` with `skilled2 target: absent`, `bots: ui-attestation-failed` and `bots: ui-attestation-unavailable` each with an absent target, and `bots: ui-download-needs-terminal` with exit 4.
 
 #### Test Execution
 > **Feature File:** [BOT-182](terminal-screen/ui-download-verified-release.md)
@@ -2004,7 +2004,7 @@ Verify a queued send is written before the I/O and an unknown send is never retr
 #### Scenario Contract
 Prompt: `Show me a send that lands in the queue first, show me an uncertain send is never retried, and show me the queue depth in the channel list.`
 
-Expected signals: one file in `queue/`, the entry holding `unknown`, the stand-in's request log holding one line after two drain passes, the `signal` line of `channel list` holding a `1` and a `listener signal down` line under it, no token value anywhere under `queue/` and `DELIVERY_CHANNELS` holding five names.
+Expected signals: one file in `queue/`, the entry holding `unknown`, the stand-in's request log holding one line after two drain passes, the `signal` line of `channel list` holding a `1` and a `listener signal down` line under it, no token value anywhere under `queue/` and `DELIVERY_CHANNELS` holding `desktop` plus every network channel in `CHANNEL_NAMES`.
 
 #### Test Execution
 > **Feature File:** [BOT-058](channels/queue-unknown-not-retried.md)

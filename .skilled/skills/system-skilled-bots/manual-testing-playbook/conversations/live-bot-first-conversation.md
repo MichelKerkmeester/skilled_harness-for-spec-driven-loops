@@ -1,7 +1,7 @@
 ---
 title: "BOT-087 -- The first live conversation through the screen"
-description: "This scenario proves that a first chat send from the composer to a real model draws the working line with a counting elapsed label, lands one non-empty bot turn under the pane's title `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…`, which carries the bot, the conversation's title and the count, cut where the 80 columns run out, and leaves a two message transcript and a dispatch receipt that names the route `opencode-go/deepseek-v4.1-flash`."
-version: 1.0.9.0
+description: "This scenario proves that a first chat send from the composer to a real model draws the working line with a counting elapsed label, lands one non-empty bot turn under the open-bot tab strip ` pb-live ×` that names the bot and carries no count, and leaves a two message transcript and a dispatch receipt that names the route `opencode-go/deepseek-v4.1-flash`."
+version: 1.0.10.0
 ---
 
 # BOT-087 -- The first live conversation through the screen
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-087`. It names the keys, the ro
 
 ## 1. OVERVIEW
 
-The operator builds the release binary, makes a throwaway world holding one bot whose runtime is `cli-pi` with `model: opencode-go/deepseek-v4.1-flash`, and opens the screen with a scratch state root pinned inside that world. The screen opens on the bot page with the bot chosen and the composer holding the keys, so the operator types `Reply with one short sentence: what is a terminal UI?` and presses `Enter` with no other key first. The call behind that send is a real model call, so the working line stands where the reply will land while it counts whole seconds. When the call returns, one bot turn lands under the operator's, the pane's title counts two messages, and the reads after exit hold the same two messages in the conversation file and the composed route in the dispatch receipt beside the run record.
+The operator builds the release binary, makes a throwaway world holding one bot whose runtime is `cli-pi` with `model: opencode-go/deepseek-v4.1-flash`, and opens the screen with a scratch state root pinned inside that world. The screen opens on the bot page with the bot chosen and the composer holding the keys, so the operator types `Reply with one short sentence: what is a terminal UI?` and presses `Enter` with no other key first. The call behind that send is a real model call, so the working line stands where the reply will land while it counts whole seconds. When the call returns, one bot turn lands under the operator's, the tab strip on the pane's first row keeps the bot's name alone, and the reads after exit hold the same two messages in the conversation file and the composed route in the dispatch receipt beside the run record.
 
 Under the frame the send is one `bots chat pb-live --message -` run. That child writes `· pb-live · working…` on its stderr and the reply as `pb-live › <reply>` on its stdout, and the screen draws neither, because its own working line and its own turn carry both. The screen drops that progress line, and it keeps no line of the executor's own as the send's warning: a send's notice carries only the first line the bots CLI wrote itself, marked `bots: `, so a send that lands clean draws no notice row at all.
 
@@ -24,13 +24,13 @@ Every other chat scenario in this group answers from the shipped stub executor, 
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove a first chat send from the composer to a real model draws the working line with a counting elapsed label, lands one non-empty bot turn under the pane's title that counts two messages, and leaves a transcript of two messages plus the route `opencode-go/deepseek-v4.1-flash` in the state the world holds, with no bots state written to the operator's real root.
+- Objective: Prove a first chat send from the composer to a real model draws the working line with a counting elapsed label, lands one non-empty bot turn under the open-bot tab strip on the pane's first row, and leaves a transcript of two messages plus the route `opencode-go/deepseek-v4.1-flash` in the state the world holds, with no bots state written to the operator's real root.
 - Real user request: `Talk to my bot for real from the screen, show me its answer, and show me the evidence that says which model it called.`
 - Prompt: `Talk to my bot for real from the screen, show me its answer, and show me the evidence that says which model it called.`
 - Expected execution process: build the binary, make the world with the live bot, run the three preconditions on the `pi` CLI, open the screen on the bot page with the composer holding the keys, type the question, press `Enter` once, watch the working line and then the reply land, leave with `Ctrl+D` twice, then read the transcript as JSON and the state of the world from the shell.
-- Expected signals: the composer row `❯   Message pb-live` between its two grey rules, under the pane's title `pb-live · 0 messages`. The pane's title `pb-live · 0 messages · working` and the working line `⠋ pb-live · working… <elapsed> · Esc to stop` while the call is out, with an elapsed count that grows. The operator's turn, then one bot turn opening on `●` with a non-empty first line and the facts line `  pb-live · now`, under the pane's title `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…`, the bot, the title the list read takes from the question and the count, cut where the 80 columns run out. `Second Ctrl+D quits` on the first exit key. `exit=0` on the transcript read with two messages whose `"role"` values are `human` then `bot`. `exit=0` on both state listings, with the identity folder inside each, and one `opencode-go/deepseek-v4.1-flash` line from the route search.
+- Expected signals: the composer row `❯   Message pb-live` between its two grey rules, under the open-bot tab strip ` pb-live ×` on the pane's first row, which names the bot and its close mark and carries no count. The working line `⠋ pb-live · working… <elapsed> · Esc to stop` while the call is out, with an elapsed count that grows and the tab strip above it unchanged. The operator's turn, then one bot turn opening on `●` with a non-empty first line and the facts line `  pb-live · now`, under that same tab strip, which takes no title from the conversation and counts no turn. `Second Ctrl+D quits` on the first exit key. `exit=0` on the transcript read with two messages whose `"role"` values are `human` then `bot`. `exit=0` on both state listings, with the identity folder inside each, and one `opencode-go/deepseek-v4.1-flash` line from the route search.
 - Desired user-visible outcome: the operator watches a real model answer without the screen going quiet, then reads the same exchange in the saved conversation and the route the run used, with their own bots state untouched.
-- Pass/fail: PASS if a non-empty bot reply lands in the pane with the pane's title counting two messages, the transcript read exits zero with two messages whose roles are `human` then `bot`, and the state under the world yields the route `opencode-go/deepseek-v4.1-flash`. FAIL if no reply lands, the reply is empty, the pane's title or the transcript counts another number, the transcript holds another order or role, the route is absent from the world, or the conversation, record or receipt landed outside the world. The wording of the reply is not graded.
+- Pass/fail: PASS if a non-empty bot reply lands in the pane under a tab strip that names the bot alone, the transcript read exits zero with two messages whose roles are `human` then `bot`, and the state under the world yields the route `opencode-go/deepseek-v4.1-flash`. FAIL if no reply lands, the reply is empty, the tab strip on the pane's first row draws a count or a title, the transcript holds another count, order or role, the route is absent from the world, or the conversation, record or receipt landed outside the world. The wording of the reply is not graded.
 
 ---
 
@@ -93,37 +93,37 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the screen opens on the chat with the composer holding the keys
 
 - Action: in the shell where step 1 defined `pui`, run `pui`, and look at the bot page once the first reads have landed.
-- Expected: the screen opens on the bot page, and the caption on the pane's first row reads `pb-live · 0 messages`, the chosen bot's id and the count of a conversation that holds no message. The page's title row carries the open-bot tab row with the one tab for `pb-live`, its state glyph, shown name and `×` close mark, the shown tab in reverse video, and no count stands on it. The header line on row 0 carries the brand at its left and the read age at its right end, with one full-width rule under it.
-- Expected: the welcome block stands inside the pane under its title while the transcript holds no turn, its send line reading `send to pb-live` under the key `type + Enter`, so the block names the send before the operator makes one.
+- Expected: the screen opens on the bot page, and the pane's first row holds the open-bot tab strip, which reads ` pb-live ×`: the one tab for `pb-live`, its state glyph, shown name and `×` close mark, the shown tab in reverse video, and no count stands on it. The page draws no caption, so neither the count of a conversation that holds no message nor the conversation's title stands on a row. The header line on row 0 carries the brand at its left and the read age at its right end, with one full-width rule under it.
+- Expected: the welcome block stands inside the pane under the tab strip while the transcript holds no turn, its send line reading `send to pb-live` under the key `type + Enter`, so the block names the send before the operator makes one.
 - Expected: the composer's row, between its two grey rules, reads `❯   Message pb-live`, the words a composer draws only while it holds the keys, and the top rule opens `── pb-live ─` at its left. Typing goes to `pb-live` with no key pressed first.
 
 ```text
-pb-live · 0 messages
+ pb-live ×
 
 ❯   Message pb-live
 ```
 
-The welcome block stands between the two, so the block above quotes the caption that sits on the pane's first row and the composer row rather than four adjacent rows.
+The welcome block stands between the two, so the block above quotes the tab strip that sits on the pane's first row and the composer row rather than four adjacent rows.
 
 ### Turn 2 -- the question goes out to the model and one answer lands
 
 - Action: with the composer focused, type `Reply with one short sentence: what is a terminal UI?` and press `Enter` once, then watch the pane until the reply lands. The `?` at the end is a letter here, because `?` opens help only while the draft holds no text.
 - Expected: while typing, the composer draws the draft as it was typed, `❯ Reply with one short sentence: what is a terminal UI?`, and the words `Message pb-live` give way to it, because those words say what the next key does and the draft is what it acts on.
-- Expected: while the call is out, the pane's title reads `pb-live · 0 messages · working` and the transcript holds one row, the working line where the reply will land: `⠋ pb-live · working… <elapsed> · Esc to stop`. The title carries no middle field yet, because a conversation is titled by its first human line and the list read that brings that title has not run, so the bot and the count stand alone. The mark steps through `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` every 250 ms and the label counts whole seconds since the send, so a live call shows `0s`, then `1s`, `2s` and up. Record the largest count you see: a screen that reaches only `0s` never drew a second tick.
+- Expected: while the call is out, the tab strip on the pane's first row keeps the bot's name alone, because a send in flight adds no word to it, and the transcript holds one row, the working line where the reply will land: `⠋ pb-live · working… <elapsed> · Esc to stop`. The working word stands on that line and never on the tab strip. The mark steps through `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` every 250 ms and the label counts whole seconds since the send, so a live call shows `0s`, then `1s`, `2s` and up. Record the largest count you see: a screen that reaches only `0s` never drew a second tick.
 - Expected: the composer keeps the keys but draws no hint while the send is out, because `Enter` is unbound until the send returns.
 
 ```text
-pb-live · 0 messages · working
+ pb-live ×
 
 ⠋ pb-live · working… <elapsed> · Esc to stop
 ```
 
 - Expected: when the call returns, the operator's turn draws first, opening on the grey `❯` with the question as typed and the facts line `  <account> → pb-live · now` under it, where `<account>` is the operator's own account name and the age reads `now` because a turn under a minute old never counts seconds.
 - Expected: one bot turn follows, opening on `●` with a non-empty text that answers the question in one or two sentences, and its facts line reads `  pb-live · now`, two leading columns then the bot and the age. A turn that opens on `✗` instead is a failed run, because a bot text beginning `failed: ` draws the failed mark.
-- Expected: the caption on the pane's first row reads `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…` once the re-read lands, so the count follows the conversation and not the pane. The question is this conversation's title, because the list read titles a conversation by its first human line and the pane draws that title between the bot and the count. The caption row holds 72 cells of title at 80 columns, so the caption ends on the pane's own `…` and the `2` in front of it is the count.
+- Expected: the tab strip on the pane's first row still reads ` pb-live ×` once the re-read lands, because the strip takes no title from the conversation and counts no turn. The question becomes this conversation's title, because the list read titles a conversation by its first human line, and that title never stands on a row. The count of two is proved by the transcript read in step 3.
 
 ```text
-pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…
+ pb-live ×
 
 ❯ Reply with one short sentence: what is a terminal UI?
   <account> → pb-live · now
@@ -147,21 +147,21 @@ pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…
 
 ### Expected
 
-- The composer row `❯   Message pb-live` on the first landed frame, with the pane's title `pb-live · 0 messages` and the welcome send line naming `pb-live`.
-- The pane's title `pb-live · 0 messages · working` and the working line `⠋ pb-live · working… <elapsed> · Esc to stop` for the frames the call is out, with an elapsed count that reaches past `0s`.
-- The operator's turn, then one non-empty bot turn opening on `●` with the facts line `  pb-live · now`, under the pane's title `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…`, the bot, the conversation's title and the count cut to the pane.
+- The composer row `❯   Message pb-live` on the first landed frame, with the tab strip ` pb-live ×` on the pane's first row and the welcome send line naming `pb-live`.
+- The working line `⠋ pb-live · working… <elapsed> · Esc to stop` for the frames the call is out, with an elapsed count that reaches past `0s`, under the same tab strip ` pb-live ×` that the send leaves unchanged.
+- The operator's turn, then one non-empty bot turn opening on `●` with the facts line `  pb-live · now`, both under the tab strip ` pb-live ×` that carries the bot alone.
 - The notice row standing empty after the landed send, with no line the executor wrote on it.
 - `Second Ctrl+D quits` on the first press, the shell prompt after the second, and `exit=0` with two messages, `human` then `bot`, from the transcript read.
 - `exit=0` from both state listings, with the identity folder `local%2Fbots-playbook` inside each, and one `opencode-go/deepseek-v4.1-flash` line from the route search.
 
 ### Evidence
 
-Copy the frame that catches the working line with its elapsed count and the working title, and note the largest count it reached. Copy the frame with both turns, the facts line `  pb-live · now` and the caption on the pane's first row `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…`, and note whether the notice row stood empty. Copy the whole transcript object with `exit=0`, and note the account name the human message carries against the operator's own login and the run id the bot message carries. Copy the three precondition outputs. Copy both state listings and the route line with their exits, and name the receipt file the route was found in when you open it: the route sits in `args`, beside the read-only tool allowlist the run's `sandbox: read-only` adds.
+Copy the frame that catches the working line with its elapsed count, and note the largest count it reached. Copy the frame with both turns, the facts line `  pb-live · now` and the tab strip on the pane's first row, ` pb-live ×` naming the bot alone, and note whether the notice row stood empty. Copy the whole transcript object with `exit=0`, and note the account name the human message carries against the operator's own login and the run id the bot message carries. Copy the three precondition outputs. Copy both state listings and the route line with their exits, and name the receipt file the route was found in when you open it: the route sits in `args`, beside the read-only tool allowlist the run's `sandbox: read-only` adds.
 
 ### Pass / Fail
 
-- **Pass**: the composer holds the keys on `pb-live`, the working line draws with an elapsed count that grows, a non-empty bot reply lands with the pane's title reading `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…` and the notice row empty, the transcript read exits zero with two messages whose roles are `human` then `bot`, and the state under the world yields `opencode-go/deepseek-v4.1-flash`.
-- **Fail**: the send draws no turn, the reply is empty or missing, the working line never counts past `0s`, the pane's title counts another number, the facts line names another bot, the transcript holds another count, order or role, the route is absent from `$W/state`, or the conversation, record or receipt landed outside the world.
+- **Pass**: the composer holds the keys on `pb-live`, the working line draws with an elapsed count that grows, a non-empty bot reply lands under the tab strip that still reads ` pb-live ×` with the notice row empty, the transcript read exits zero with two messages whose roles are `human` then `bot`, and the state under the world yields `opencode-go/deepseek-v4.1-flash`.
+- **Fail**: the send draws no turn, the reply is empty or missing, the working line never counts past `0s`, the tab strip on the pane's first row draws a count or a title, the facts line names another bot, the transcript holds another count, order or role, the route is absent from `$W/state`, or the conversation, record or receipt landed outside the world.
 - **Skip**: only when there is no interactive terminal, when `cargo` is missing, when the release binary fails to build, when `pi` is not on `PATH`, when `pi auth check --provider opencode-go` does not print `ready`, when `pi --list-models deepseek-v4.1-flash` lists no `opencode-go` row, or when the host has no network access, naming the missing piece as the blocker and the environment as the cause.
 
 ### Failure Triage
@@ -170,7 +170,7 @@ Copy the frame that catches the working line with its elapsed count and the work
 2. `cli-pi executor unavailable: command -v pi failed`: the child never started, because the `pi` binary is not on the `PATH` the send inherits. Run `command -v pi` in the same shell as the screen, then in a `penv` subshell, because `penv` sets no `PATH` of its own.
 3. `No API key found for the selected model`: the child reached pi and pi had no credential for `opencode-go`. Read the run's own output text, never the exit code, then run `pi auth check --provider opencode-go` and log in again before the next send.
 4. A refusal or a failed dispatch naming `cli-pi model ... is not in the enforced allowlist`, `executor-kind-not-allowed`, `posture-unhonorable` or `executor-config-invalid`: the bot's runtime or sandbox is refused before any model call. Read `$W/checkout/bots/pb-live/BOT.md` against the roster and the sandbox values the runtime accepts.
-5. The caption on the pane's first row stays `pb-live · 0 messages` and no turn draws: the send was refused or it failed before the append. Read the notice row, then the transcript read in the shell, and read the run folder's state log under `$W/skilled/.skilled/skills/.state/system-skilled-bots/`.
+5. The tab strip on the pane's first row keeps `pb-live` alone and no turn draws: the send was refused or it failed before the append. Read the notice row, then the transcript read in the shell, and read the run folder's state log under `$W/skilled/.skilled/skills/.state/system-skilled-bots/`.
 6. The operator's turn draws and no reply follows it: the run failed or parked. Read the notice row, then the transcript, where a bot message beginning `failed: ` or `needs you: ` is the outcome the run wrote, and the record's `exit.reason` is the same fact.
 7. The reply draws on `✗` instead of `●`: the stored bot text begins `failed: `, so the run failed and the text is that failure. Read the record's `exit.class` and the run's state log rather than sending again.
 8. The notice row draws a line the executor wrote, such as `✗ [executor-audit] child stdout <N> bytes, not echoed` or pi's `Warning: No project session found with id '<id>'`, after a send that appended both messages: only the first line the bots CLI wrote itself, which starts `bots: `, may stand there, so an executor line is a failure of the send's notice path. Do not press `Enter` to send again, because the two messages are already there and the empty draft sends nothing. Report the row against the notice's warning path.
@@ -195,9 +195,9 @@ Copy the frame that catches the working line with its elapsed count and the work
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a live call draws for as long as it runs, with the elapsed label in the line, and its test for `hello · working… 3s · Esc to stop` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The prompt row that names the bot the draft will go to, and stays blank while a send is out |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_title.rs` | The pane title that names the bot, counts its messages and adds the working word, drawn on the pane's first row |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | The tab strip on the pane's first row, which names the open bots and carries no count and no working word |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The two turn marks, the facts line under each turn and the `now` label a fresh turn carries |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/chat.rs` | The order the pane title, the transcript, the notice row and the composer draw in, with its tests for the title and the facts lines |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | The order the tab strip, the transcript, the notice row and the composer draw in, in `chat_pane`, with its tests for the title row |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/write.rs` | The send the screen runs, the progress line it drops and the warning it keeps |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The send, the empty draft that sends nothing and the read the landing issues |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/age.rs` | The elapsed count the working line names |

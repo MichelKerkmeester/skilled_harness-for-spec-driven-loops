@@ -1,7 +1,7 @@
 ---
 title: "BOT-074 -- A modified click opens a reply's link and a missing opener says why"
 description: "This scenario proves that a Cmd-click on macOS, or a Ctrl-click elsewhere, opens an `https` link from a reply in the browser, that a plain click on the link selects nothing, that a double-click selects the link as one word and copies it on release, that a modified click on a file path opens nothing, and that a screen whose `PATH` holds no opener reads `Open failed:` with the reason on the status bar."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-074 -- A modified click opens a reply's link and a missing opener says why
@@ -132,7 +132,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 6 -- a missing opener names itself on the status bar
 
 - Action: press `Ctrl+D`, read the hint `Second Ctrl+D quits`, press `Ctrl+D` again, then run the block's third step, which opens the screen with a `PATH` that holds only the node dir and the stand-in dir. In that screen, modified-click `https://example.com/docs` in the reply row once more.
-- Expected: the status bar reads `Open failed: open not found` on macOS or `Open failed: xdg-open not found` elsewhere, drawn with the failed mark the sheet holds, `✗` in the coloured form and `x` in the ASCII form, because the opener is spawned by name and the name is not on this `PATH`.
+- Expected: the status bar reads `Open failed: open not found` on macOS or `Open failed: xdg-open not found` elsewhere, drawn with the failed mark the sheet holds, `×` in the coloured form and `x` in the ASCII form, because the opener is spawned by name and the name is not on this `PATH`.
 - Expected: the browser opens nothing, and within three seconds the status bar returns to what it drew before the click, because that is the toast's whole life.
 - Expected: the reply row is unchanged, because a failed open draws a line and nothing else.
 

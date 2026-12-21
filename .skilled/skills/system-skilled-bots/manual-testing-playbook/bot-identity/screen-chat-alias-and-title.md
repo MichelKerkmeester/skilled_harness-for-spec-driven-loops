@@ -1,7 +1,7 @@
 ---
 title: "BOT-172 -- The Chat pane names its bot by alias and its conversation by title"
-description: "This scenario proves that the Chat pane's title reads the bot's alias and the conversation's title, that the turns and the composer name the alias, and that the Chat fields keep the id beside it."
-version: 1.0.5.0
+description: "This scenario proves that the Chat pane's title reads the bot's alias, that the detail fields name the conversation's title and keep the id beside it, and that the turns and the composer name the alias."
+version: 1.0.6.0
 ---
 
 # BOT-172 -- The Chat pane names its bot by alias and its conversation by title
@@ -16,18 +16,18 @@ The operator sends one message to `pb-chat` from the CLI, so the conversation ex
 
 ### Why This Matters
 
-The pane title is the line that says which bot and which session the operator is typing into. A title that names neither the operator's nickname nor the session's name makes two sessions with one bot look the same.
+The pane title is the line that says which bot the operator is typing into, and the detail fields name the session. A title that names no alias and fields that name no conversation leave two sessions with one bot looking the same.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the pane title reads `helper · Plan the release notes for Friday · 2 messages`, the turns name `helper`, and the fields read `default bot` `helper (pb-chat)`.
+- Objective: Prove the pane title is the tab strip ` helper × `, the turns name `helper`, and the fields read `title` `Plan the release notes for Friday`, `messages` with the count and `default bot` `helper (pb-chat)`.
 - Real user request: `Show which bot and which session I am in at the top of the chat.`
 - Prompt: `Show which bot and which session I am in at the top of the chat.`
 - Expected execution process: build the world, send one CLI message, open the screen, read the pane title, the turns, the composer and the fields, exit, remove the world.
-- Expected signals: the pane title `helper · Plan the release notes for Friday · 2 messages`, a bot turn line starting `helper ·`, a composer top edge naming `helper`, and fields `title` and `default bot  helper (pb-chat)`.
-- Desired user-visible outcome: the operator reads both names at the top of the pane.
+- Expected signals: the pane title the tab strip ` helper × `, a bot turn line starting `helper ·`, a composer top edge naming `helper`, and fields `title` and `default bot  helper (pb-chat)`.
+- Desired user-visible outcome: the operator reads the bot's name in the pane title and the conversation's name in the fields.
 - Pass/fail: PASS if the title, the turns, the composer and the fields hold. FAIL if any names `pb-chat` alone or the title is missing.
 
 ---
@@ -95,15 +95,15 @@ cd "$W/checkout" && "$W/pui"
 cd / && rm -rf "$W" && unset -f bot
 ```
 
-### Turn 1 -- the pane title names both
+### Turn 1 -- the first row names the open bot and the title stands in the fields
 
 - Action: open the screen at 140 columns by 30 rows. It opens on the bot page with `pb-chat`, the bot last chatted with. Copy the pane's first row.
-- Expected: the pane's caption reads `helper · Plan the release notes for Friday · 2 messages`.
+- Expected: the pane's first row is the tab strip, which names the open bots and nothing more, so its one tab reads ` helper × ` in reverse video, with the bot's state glyph in front of the name when the tab carries one. The strip draws no conversation title and no message count. The title stands only in the `title` line of the detail block that `d` opens, which Turn 3 reads.
 
 ### Turn 2 -- the turns and the composer name the alias
 
 - Action: copy the transcript and the composer.
-- Expected: the human turn's facts line reads `<account> → helper · <age>`, naming the bot by its shown name after the arrow (the line fits whole at 140 columns, so its age stays at the end), the bot turn's facts line starts `helper ·`, and the top edge of the composer's frame names `helper`. No line names `pb-chat`.
+- Expected: each turn draws one head line, `<time>  You` for the operator and `<time>  helper` for the reply, so the reply names the bot by its shown name and the operator's head names no account. Neither head carries an arrow or an age after the name, and no facts line stands under either turn. The top edge of the composer's frame names `helper`. No line names `pb-chat`.
 
 ### Turn 3 -- the fields keep the id
 
@@ -112,9 +112,9 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Expected
 
-- Pane title `helper · Plan the release notes for Friday · 2 messages`.
+- Pane title the tab strip ` helper × `, which names the open bot alone and carries no conversation title or message count.
 - Turns and composer name `helper`.
-- Fields read `title  Plan the release notes for Friday` and `default bot  helper (pb-chat)`.
+- Fields read `title  Plan the release notes for Friday`, `messages` with the count and `default bot  helper (pb-chat)`.
 
 ### Evidence
 
@@ -123,12 +123,12 @@ Copy the pane title, the transcript, the composer and the fields panel. Name the
 ### Pass / Fail
 
 - **Pass**: every expected line above holds in the variant run.
-- **Fail**: the title lacks the conversation title, a turn or the composer names `pb-chat`, or the fields lack the id.
+- **Fail**: the title lacks `helper` or carries a conversation title, a turn or the composer names `pb-chat`, or the fields lack the id or the title.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
 
 ### Failure Triage
 
-1. The title reads `helper · 2 messages`: the list read never landed. Run `"$W/pbots" chat pb-chat --list --json` and look for `"title"`.
+1. The panel shows no `title` field: the list read never landed. Run `"$W/pbots" chat pb-chat --list --json` and look for `"title"`.
 2. The screen opens on no bot: the CLI message did not land. Read `chat: exit=` above.
 
 ---
@@ -147,7 +147,8 @@ Copy the pane title, the transcript, the composer and the fields panel. Name the
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/identity.rs` | `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title` and `shown_title` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_title.rs` | `chat_title` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | `line`, the pane title: the tabs of the open bots |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs` | `chat_detail`, the `conversation`, `title`, `default bot` and `messages` fields |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The facts line |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
 

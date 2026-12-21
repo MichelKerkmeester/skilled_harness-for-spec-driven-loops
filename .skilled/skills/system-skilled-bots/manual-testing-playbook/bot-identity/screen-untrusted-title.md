@@ -1,7 +1,7 @@
 ---
 title: "BOT-174 -- A hostile, long or wide conversation title draws safely inside the pane"
 description: "This scenario proves that a conversation title holding a terminal escape and a direction override draws as plain text with neither taking effect, and that a long title of wide characters is cut inside the pane's text columns without breaking the frame."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-174 -- A hostile, long or wide conversation title draws safely inside the pane
@@ -25,10 +25,10 @@ A title is text the screen did not write: a hand edit, a bug or a crafted file c
 - Objective: Prove the hand-written title draws its words in order with no effect, and the wide title is cut with `…` inside the pane's text columns at three widths.
 - Real user request: `Make sure a strange session title cannot break my screen.`
 - Prompt: `Make sure a strange session title cannot break my screen.`
-- Expected execution process: build the world, write the two titles, open the screen at three sizes, read the pane title each time, exit, remove the world.
-- Expected signals: a pane title holding `Ship evil plan` with the screen not cleared and no reversed text, and a wide caption ending `…` on one row, its last cell at or left of the composer's top rule's last column, at 80, 120 and 140 columns.
+- Expected execution process: build the world, write the two titles, open the screen at three sizes, read the fields panel's `title` field each time, exit, remove the world.
+- Expected signals: a menu entry holding `Ship evil plan` with the screen not cleared and no reversed text, and the fields panel's `title` field cut with `…` on one row, its last cell at or left of the panel rule's last column, at 80, 120 and 140 columns.
 - Desired user-visible outcome: any title draws as harmless text that fits.
-- Pass/fail: PASS if neither escape nor override takes effect and the wide title fits at every width. FAIL if the screen clears, text reverses, the caption wraps or overruns the pane, or the screen exits.
+- Pass/fail: PASS if neither escape nor override takes effect and the wide title fits at every width. FAIL if the screen clears, text reverses, the title field wraps or overruns the panel, or the screen exits.
 
 ---
 
@@ -46,7 +46,7 @@ A title is text the screen did not write: a hand edit, a bug or a crafted file c
 
 > **The world.** Three bots: `pb-chat` carries `alias: helper`, `pb-hal` carries `alias: hal` and `pb-plain` carries no alias.
 
-> **The sizes matter.** Read the pane title at 140 by 30, 120 by 30 and 80 by 24.
+> **The sizes matter.** Read the fields panel's `title` field at 140 by 30, 120 by 30 and 80 by 24.
 
 > **The screen opens with the message line holding the keys.** The bot page opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
 
@@ -104,8 +104,8 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- the wide title fits at every width
 
-- Action: open the screen at 140 columns by 30 rows on the bot page with `pb-chat`'s own conversation and copy the caption on the pane's first row with the composer frame's top edge. Resize to 120 by 30, then 80 by 24, and copy both each time.
-- Expected: at each width the caption starts `helper · 漢漢`, is cut with `…`, ends with the count `2 messages` or is cut before it, and stays on its one row. The open chat pane draws no rule, so the caption is cut to the pane's text columns: its last cell stands at or left of the last column of the composer's top rule, the pane's last text column, at every width. The screen does not exit.
+- Action: open the screen at 140 columns by 30 rows on the bot page with `pb-chat`'s own conversation, press `Esc` and wait one second, then press `d` to open the conversation's fields and copy the `title` field with the rule above it. Resize to 120 by 30 and then to 80 by 24, copying the field each time, then press `Esc` to close the fields.
+- Expected: the pane's first row is the tab strip, which names the open bots alone as `helper ×` and never the conversation's title. At each width the `title` field holds the wide characters after the key `title` and is cut with `…` on its one row. The panel stands one column in from each pane edge and cuts its fields to its rule's width, so the field's last cell stands at or left of the panel rule's last column at every width. The screen does not exit.
 
 ### Turn 2 -- the hostile title draws as text
 
@@ -114,17 +114,17 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Expected
 
-- The wide caption is cut with `…` and ends at or left of the composer's top rule's last column at three widths.
+- The wide title is cut with `…` in the fields panel's `title` field and ends at or left of the panel rule's last column at three widths.
 - The hostile title reads `Ship evil plan` with no effect on the screen.
 
 ### Evidence
 
-Copy the caption and the composer's top edge at three widths and the whole screen at turn 2. Name the variant.
+Copy the fields panel's `title` field and the rule above it at three widths and the whole screen at turn 2. Name the variant.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds in the variant run.
-- **Fail**: the screen clears or recolours, a word draws reversed, the caption wraps or overruns the pane, a rule breaks, or the screen exits.
+- **Fail**: the screen clears or recolours, a word draws reversed, the title field wraps or overruns the panel, a rule breaks, or the screen exits.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
 
 ### Failure Triage

@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots activity"
   - "what every bot is doing"
   - "activity groups"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Activity report (bots activity)
@@ -15,7 +15,7 @@ version: 1.0.5.0
 
 Shows what every bot is doing, grouped into needs you, working, scheduled, done, stopped, failed and recurring, with the actor and the run on every row.
 
-A roster member reads one screen instead of opening a run folder per bot, and the same seven groups in the same order are what the terminal screen draws. `bots activity --json` prints the same read as one document, so a script and a person see one payload.
+A roster member reads one screen instead of opening a run folder per bot. The terminal screen draws its own six groups: `needs_you`, `failed`, `working`, `scheduled`, `done` and `idle`, with a stopped run folded into `done` and a recurring fire into `scheduled`. `bots activity --json` prints the same read as one document, so a script and a person see one payload.
 
 ---
 
@@ -45,7 +45,7 @@ A parked run draws no row of its own, because its open item draws the `needs_you
 
 ### The row
 
-Every row carries the same ten fields whatever its group: `botId`, `identity`, `state`, `at`, `actor`, `runId`, `schedule`, `reason`, `detail` and `progress`. `state` always equals the id of the group the row sits in. `at` is the instant the row is about, which is the dispatch time of a run, the creation time of an item, the enqueue time of a request or the next fire of a schedule. `schedule` is set only on a schedule row and holds the phrase for its start, such as `every 6h`, `daily 09:00` or `weekdays 09:00`, and is null when the expression cannot be phrased. `reason` says why the row is where it is in the runtime's own words, such as a failed run's refusal cause or `no-update` for a quiet completed run, `detail` adds what the reason alone does not say, and `progress` holds a live run's output size, last output time and last event, read from its log and never its text. Each is null where it does not apply.
+Every row carries the same fields whatever its group: `botId`, `identity`, `state`, `at`, `actor`, `runId`, `schedule`, `reason`, `detail` and `progress`, and a recorded run's row also carries `trigger` and `durationMs`. `state` always equals the id of the group the row sits in. `at` is the instant the row is about, which is the dispatch time of a run, the creation time of an item, the enqueue time of a request or the next fire of a schedule. `schedule` is set only on a schedule row and holds the phrase for its start, such as `every 6h`, `daily 09:00` or `weekdays 09:00`, and is null when the expression cannot be phrased. `reason` says why the row is where it is in the runtime's own words, such as a failed run's refusal cause or `no-update` for a quiet completed run, `detail` adds what the reason alone does not say, and `progress` holds a live run's output size, last output time and last event, read from its log and never its text. Each is null where it does not apply.
 
 Rows inside a group are ordered by `at` first, then by identity, bot id and run id, so the order never depends on the order the sources were gathered in. `scheduled` and `recurring` read oldest first, because the next fire is what a reader acts on. The other five read newest first.
 

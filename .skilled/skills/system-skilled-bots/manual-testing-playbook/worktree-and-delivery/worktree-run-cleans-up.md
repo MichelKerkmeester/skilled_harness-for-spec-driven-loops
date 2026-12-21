@@ -1,7 +1,7 @@
 ---
 title: "BOT-016 -- A worktree bot runs in its own tree and the clean tree is removed"
 description: "This scenario validates worktree isolation for `BOT-016`. It focuses on a run happening in a numbered tree outside the checkout and that tree being removed after a clean run."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-016 -- A worktree bot runs in its own tree and the clean tree is removed
@@ -100,7 +100,7 @@ The run line, the `records` line, the base listing, the worktree list and the em
 ### Failure Triage
 
 1. Exit 4 with a worktree base refusal: `SPECKIT_WORKTREE_BASE` did not reach the run. Check the `export` step.
-2. Exit 4 with `worktree-shared-paths-unresolved`: the config rewrite did not land. Check `$W/checkout/bots/config.json`.
+2. Exit 4 with `worktree-shared-paths-unresolved`: an entry is not a relative path inside the checkout, or the launcher could not be read or holds no default list. Check `$W/checkout/bots/config.json` and the launcher script. A rewrite that did not land does not refuse the run, it falls back to `SPECKIT_WORKTREE_SHARED_PATHS` and then to the launcher's own list, so the tree links that list instead of none.
 3. Disposition `kept`: read `keptReason` in the record. A tree is kept on purpose as `dirty` when it holds changes and as `ignored-changes` when its only changes are gitignored files, so check whether the stub wrote into it.
 4. Read `runtime/lib/isolation.ts` for the numbering, link and removal order.
 

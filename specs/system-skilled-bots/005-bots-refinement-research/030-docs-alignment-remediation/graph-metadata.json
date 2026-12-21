@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation",
+  "spec_folder": "system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation",
+  "parent_id": "system-skilled-bots/005-bots-refinement-research",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "docs alignment remediation",
+      "bots doc alignment findings",
+      "docs alignment remediation plan",
+      "docs alignment remediation tasks",
+      "docs alignment remediation acceptance criteria",
+      "030-docs-alignment-remediation operator decisions",
+      "docs alignment remediation implementation summary"
+    ],
+    "key_topics": [
+      "docs",
+      "alignment",
+      "remediation",
+      "bots",
+      "doc",
+      "findings",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "030-docs-alignment-remediation",
+      "operator"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/commands/README.txt",
+      ".skilled/commands/assets/local-skilled-alignment/executors.json",
+      ".skilled/commands/assets/local-skilled-alignment/prune-runs.cjs",
+      ".skilled/commands/assets/local-skilled-alignment/tests/prune-runs.test.cjs",
+      ".skilled/commands/assets/local-doc-alignment/topics.json",
+      ".skilled/commands/assets/local-skilled-alignment/run-lanes.cjs",
+      ".skilled/commands/assets/local-skilled-alignment/tests/run-lanes.test.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/tests/channel-list-alignment.vitest.ts",
+      "scratch/.gitignore"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.txt",
+        "kind": "file",
+        "path": ".skilled/commands/README.txt",
+        "source": "derived"
+      },
+      {
+        "name": "executors.json",
+        "kind": "config",
+        "path": ".skilled/commands/assets/local-skilled-alignment/executors.json",
+        "source": "derived"
+      },
+      {
+        "name": "prune-runs.cjs",
+        "kind": "file",
+        "path": ".skilled/commands/assets/local-skilled-alignment/prune-runs.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "prune-runs.test.cjs",
+        "kind": "file",
+        "path": ".skilled/commands/assets/local-skilled-alignment/tests/prune-runs.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "topics.json",
+        "kind": "config",
+        "path": ".skilled/commands/assets/local-doc-alignment/topics.json",
+        "source": "derived"
+      },
+      {
+        "name": "run-lanes.cjs",
+        "kind": "file",
+        "path": ".skilled/commands/assets/local-skilled-alignment/run-lanes.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "run-lanes.test.cjs",
+        "kind": "file",
+        "path": ".skilled/commands/assets/local-skilled-alignment/tests/run-lanes.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "channel-list-alignment.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/channel-list-alignment.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": ".gitignore",
+        "kind": "file",
+        "path": "scratch/.gitignore",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Every",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "File Path",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The system-skilled-bots docs have drifted from the code they describe",
+    "created_at": "2026-12-20T21:58:32Z",
+    "last_save_at": "2026-12-21T08:34:17.115Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:719f3eb1b17fb61ff823124785d8c56d19c496a59c877b54bf03cd937ae6a018",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6e73c50a8822316ecc38b265516700026663baac51d1148a6e5596928ec1e501",
+      "plan.md": "618c9b2f87d4ebce97ce94a44eb5db811f41d888848300000f55c35696989aea",
+      "tasks.md": "0d2bc4abd718fe210c06d14bdcc0aab5164db42db6aeefcc38ce1acaec6af2f9",
+      "decision-record.md": "56803cfdd8e6787cc903540d3d4bf8f757b2fbef8c69bdce2da59555aa52163a",
+      "implementation-summary.md": "c57cf2cea6c84f11ca8248d0d169efaa86949dcf7caf241a43cd24e721645187"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,7 +1,7 @@
 ---
 title: "BOT-186 -- Esc stops the chat's own send, draws it as stopped by you and leaves another bot's run alone"
 description: "This scenario proves that Esc on a chat send that is out stops that send's run, that the working line says stopping and offers no second stop, that the turn then reads stopped by you behind the stopped mark rather than a red failure, that the sent line does not come back into the input, that the run record says stopped-by-operator and that a run of another bot keeps going."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-186 -- Esc stops the chat's own send, draws it as stopped by you and leaves another bot's run alone
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-186`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with two chat bots, starts a long run of `pb-other` in the background and opens the screen at 60 columns by 30 rows in a private tmux server. They choose `pb-stop`, send `hello stop` and, while the run works, press Esc. The working line turns to `stopping…` and drops its key, a second Esc does nothing, and the turn then reads `stopped by you`. The input comes back empty with `Esc leave` on its status line, `bots status` names the run `stopped-by-operator`, and `pb-other`'s run is still alive.
+The operator builds the release binary and a throwaway world with two chat bots, starts a long run of `pb-other` in the background and opens the screen at 100 columns by 30 rows in a private tmux server. They choose `pb-stop`, send `hello stop` and, while the run works, press Esc. The working line turns to `stopping…` and drops its key, a second Esc does nothing, and the turn then reads `stopped by you`. The input comes back empty with `Esc Leave` on the status bar, `bots status` names the run `stopped-by-operator`, and `pb-other`'s run is still alive.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stub executor, whose events each hold eight seconds, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash` asked for a long answer.
 
@@ -28,7 +28,7 @@ A chat send used to wait on its run with no way out, so a bot that went the wron
 - Real user request: `Stop the bot's answer while it is still working and show me it stopped only that run.`
 - Prompt: `Stop the bot's answer while it is still working and show me it stopped only that run.`
 - Expected execution process: build the binary, make the world, start `pb-other`'s run, open the screen, choose `pb-stop`, send one line, press Esc twice while it works, wait for the stopped turn and the returned input, then read `bots status`.
-- Expected signals: before the stop the working line ends `· Esc to stop`. After the first Esc it reads `pb-stop · stopping…` with no `Esc to stop`. A row then reads `⊘ stopped by you`, and no row holds `failed: stopped-by-operator`. Once the send returns, the input row reads `Message pb-stop`, the status line holds `Enter send` and `Esc leave`, and the stopped turn is still drawn. `bots status` prints `stopped-by-operator` on the `pb-stop` row. In the stub variant `other run alive: yes`.
+- Expected signals: before the stop the working line ends `· Esc to stop`. After the first Esc it reads `pb-stop · stopping…` with no `Esc to stop`. A row then reads `⊘ stopped by you`, and no row holds `failed: stopped-by-operator`. Once the send returns, the input row reads `Message pb-stop`, the status bar holds `Enter Send to pb-stop` and `Esc Leave`, and the stopped turn is still drawn. `bots status` prints `stopped-by-operator` on the `pb-stop` row. In the stub variant `other run alive: yes`.
 - Desired user-visible outcome: the operator ends a send with one key, sees it ended by them, and finds every other run going on as before.
 - Pass/fail: PASS if every expected signal holds in both variants. FAIL if the run keeps going, the turn draws `failed`, the line comes back into the input, a second Esc leaves the input, or another bot's run ends.
 
@@ -110,8 +110,8 @@ $T send-keys -t pb Escape && sleep 0.3
 
 # Turn 3: the stopped turn, then the input back.
 wait_for "stopped by you" 60
-wait_for "Enter send" 60 && sleep 1 && shot stopped
-grep -n -F 'stopped by you' "$W/stopped.txt"; grep -n -F 'Message pb-stop' "$W/stopped.txt"; grep -n -F 'Esc leave' "$W/stopped.txt" | head -1
+wait_for "Enter Send to pb-stop" 60 && sleep 1 && shot stopped
+grep -n -F 'stopped by you' "$W/stopped.txt"; grep -n -F 'Message pb-stop' "$W/stopped.txt"; grep -n -F 'Esc Leave' "$W/stopped.txt" | head -1
 echo "raw failure rows: $(grep -c -F 'failed: stopped-by-operator' "$W/stopped.txt")"
 
 # Turn 4: the record and the other run.
@@ -138,7 +138,7 @@ tmux -L pb186 kill-server 2>/dev/null; [ -n "$OTHER" ] && kill "$OTHER" 2>/dev/n
 ### Turn 3 -- the stopped turn and the input
 
 - Action: the block waits for the stopped turn and for the send to return.
-- Expected: `found: stopped by you` and `found: Enter send`. A row reads `⊘ stopped by you`, the input row reads `Message pb-stop`, a status row holds `Esc leave`, and `raw failure rows: 0`.
+- Expected: `found: stopped by you` and `found: Enter Send to pb-stop`. A row reads `⊘ stopped by you`, the input row reads `Message pb-stop`, a status row holds `Esc Leave`, and `raw failure rows: 0`.
 
 ### Turn 4 -- the record and the other run
 
@@ -166,7 +166,7 @@ Keep `working.txt`, `stopping.txt`, `stopped.txt` and every line the block print
 
 1. `missing: Message pb-stop`: the bots panel walk did not show the bot. Read `$T capture-pane -p -t pb` and check both bots are listed in the bots panel.
 2. `missing: stopped by you` in the external variant: the model may have finished before the Esc. Read the transcript for a full reply and record a `SKIP` naming that.
-3. The status line keeps `Esc stop` long after the stopped turn: the CLI did not exit. Check `ps` for a `bots.cjs chat` process; the screen kills its group ten seconds after the signal.
+3. The status line keeps `Esc Stop` long after the stopped turn: the CLI did not exit. Check `ps` for a `bots.cjs chat` process; the screen kills its group ten seconds after the signal.
 4. The status row names the run as failed: that row comes from the Activity read, which files an operator stop under failed. It is a known runtime finding and does not fail this scenario, which reads the turn and the record.
 
 ---

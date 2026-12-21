@@ -1,0 +1,26 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation",
+  "description": "Remediate the 154 doc-alignment findings for system-skilled-bots and fix the alignment tooling gaps",
+  "keywords": [
+    "remediate",
+    "doc-alignment",
+    "findings",
+    "system-skilled-bots",
+    "alignment",
+    "tooling",
+    "gaps"
+  ],
+  "lastUpdated": "2026-12-21T07:40:57.759Z",
+  "specId": "030",
+  "folderSlug": "docs-alignment-remediation",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "20-12-26_23-17__remediated-the-system-skilled-bots-doc-alignment.md",
+    "21-12-26_08-40__remediated-every-system-skilled-bots-doc.md"
+  ]
+}

@@ -1,7 +1,7 @@
 ---
 title: "BOT-084 -- A copied reply returns through the composer as text or as one chip"
-description: "This scenario proves that a triple click copies the reply's own text and a double click the file path inside it as one word, each leaving `Copied N characters with pbcopy` on the status bar while `pbpaste` in a second shell prints what was taken, that a short paste lands in the composer as its text and a paste over ten lines lands as one chip that one `Backspace` takes whole, and that the send draws the pasted text as typed under its sender line with the stand-in reply under it, and the read after exit holds four messages, human, bot, human, bot."
-version: 1.0.8.0
+description: "This scenario proves that a triple click copies the reply's own text and a double click the file path inside it as one word, each leaving `Copied N characters with pbcopy` on the status bar while `pbpaste` in a second shell prints what was taken, that a short paste lands in the composer as its text and a paste over ten lines lands as one chip that one `Backspace` takes whole, and that the send draws the pasted text as typed under its head row with the stand-in reply under it, and the read after exit holds four messages, human, bot, human, bot."
+version: 1.0.9.0
 ---
 
 # BOT-084 -- A copied reply returns through the composer as text or as one chip
@@ -14,7 +14,7 @@ This document is the execution contract for `BOT-084`. It names the send, the tw
 
 The operator builds the release binary, writes the stand-in executor's reply file, and opens the screen on a throwaway world that holds one chat bot. The operator sends `how do I test it?`, and the stand-in answers with the one line `Run cargo test --locked in the crate folder, then open target/release/bots-ui.`, so the transcript holds a reply with a drawn row worth copying.
 
-The operator then takes the reply apart with the mouse. A triple click takes the whole drawn row, and the release copies the message's own text, the reply mark and the space after it left out, so the status bar names the count and the tool it took while `pbpaste` in a second shell prints the line. A double click on the path inside that row takes it as one word that ends before the sentence's full stop, and the release copies that too.
+The operator then takes the reply apart with the mouse. A triple click takes the whole drawn row, and the release copies the message's own text, the blank inset in front of it left out, so the status bar names the count and the tool it took while `pbpaste` in a second shell prints the line. A double click on the path inside that row takes it as one word that ends before the sentence's full stop, and the release copies that too.
 
 The operator then hands the copy back through the composer. `Enter` drops the selection the double click drew and the paste lands in the draft as its text, because a paste only draws as the chip `[pasted N lines]` over ten lines. A second paste of twelve staged lines lands as one chip, and one `Backspace` takes the chip whole and leaves the path before it. `Enter` sends the pasted text, the reply lands again, and the read after exit holds the two exchanges, the pasted text stored as it was typed.
 
@@ -30,9 +30,9 @@ A reply is the one text the operator does not want to retype: it names the comma
 - Real user request: `Copy a line out of my bot's reply, paste it back into the message box, and send it.`
 - Prompt: `Copy a line out of my bot's reply, paste it back into the message box, and send it.`
 - Expected execution process: build the release binary, write the stand-in reply, open the screen at 100 columns by 30 rows, send `how do I test it?`, triple-click the reply row and read `pbpaste`, double-click the path and read `pbpaste`, press `Enter` and paste the path, stage twelve lines and paste them, press `Backspace`, press `Enter` to send, leave with `Ctrl+D` twice, then read the transcript as JSON.
-- Expected signals: the reply row `● Run cargo test --locked in the crate folder, then open target/release/bots-ui.` whole on one row. `Copied 78 characters with pbcopy` after the triple click and `pbpaste` printing the reply's own text, its mark left out. `Copied 22 characters with pbcopy` after the double click and `pbpaste` printing the path without the full stop. The composer row `❯ target/release/bots-ui` after the short paste. The chip row `❯ target/release/bots-ui[pasted 12 lines]` and the row `❯ target/release/bots-ui` after one `Backspace`. The working line `⠋ pb-chat · working… 0s · Esc to stop` and the caption on the pane's first row `pb-chat · how do I test it? · 2 messages · working` while the send is out. The human turn `❯ target/release/bots-ui` with the sender line `  <account> → pb-chat · now` and the reply again under the pane's title `pb-chat · how do I test it? · 4 messages`. `exit=0` and four messages, human, bot, human, bot, from the read.
+- Expected signals: the reply's line `Run cargo test --locked in the crate folder, then open target/release/bots-ui.` whole on one row under its head row `pb-chat`, its words with no mark in front of them. `Copied 78 characters with pbcopy` after the triple click and `pbpaste` printing the reply's own text, the inset left out. `Copied 22 characters with pbcopy` after the double click and `pbpaste` printing the path without the full stop. The composer row `❯ target/release/bots-ui` after the short paste. The chip row `❯ target/release/bots-ui[pasted 12 lines]` and the row `❯ target/release/bots-ui` after one `Backspace`. The working line `⠋ pb-chat · working… 0s · Esc to stop` and the caption on the pane's first row `pb-chat · how do I test it? · 2 messages · working` while the send is out. The human turn `target/release/bots-ui` under its head row `<hh:mm>  You` and the reply again under the pane's title `pb-chat · how do I test it? · 4 messages`. `exit=0` and four messages, human, bot, human, bot, from the read.
 - Desired user-visible outcome: the operator takes a reply apart with the mouse, hands a piece of it back through the composer, and sees the round trip land on the screen and in the file exactly as selected.
-- Pass/fail: PASS if each click copies the message's own text it marks, the reply row's mark left out of the triple click's copy, with the count it names, the short paste lands as its text and the long one as one chip that `Backspace` takes whole, and the send draws the pasted text as typed with the reply under it and the read holds four messages. FAIL if a click copies text the row does not hold or names another count, the short paste draws a chip or the long one draws its own lines, `Backspace` leaves part of a chip, the human turn draws other text than was pasted, or the read holds another count, order or role.
+- Pass/fail: PASS if each click copies the message's own text it marks, the inset left out of the triple click's copy, with the count it names, the short paste lands as its text and the long one as one chip that `Backspace` takes whole, and the send draws the pasted text as typed with the reply under it and the read holds four messages. FAIL if a click copies text the row does not hold or names another count, the short paste draws a chip or the long one draws its own lines, `Backspace` leaves part of a chip, the human turn draws other text than was pasted, or the read holds another count, order or role.
 
 ---
 
@@ -95,26 +95,26 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: type `how do I test it?` and press `Enter` once, then watch the pane until the reply lands. The composer holds the keys from start-up, so no other key is pressed first.
 - Expected: while typing, the composer draws the draft after its prompt, `❯ how do I test it?`. While the send is out, the caption on the pane's first row adds the working word, so that row reads `pb-chat · 0 messages · working`, and the working line `⠋ pb-chat · working… 0s · Esc to stop` stands on its own row inside the pane where the reply will land, its mark stepping every 250 ms.
 
-- Expected: when the send returns, the operator's turn and the reply draw inside the pane with a blank row between them, and the caption on the pane's first row names the bot, the conversation's own title and the count, `pb-chat · how do I test it? · 2 messages`, because the runtime names a conversation after its first human message. The operator's turn opens on the grey mark `❯` on its band, the reply opens on the mark `●`, each with one muted facts line under it, and both stand as plain text on the page with no fill behind them:
+- Expected: when the send returns, the operator's turn and the reply draw inside the pane with a blank row between them, and the caption on the pane's first row names the bot, the conversation's own title and the count, `pb-chat · how do I test it? · 2 messages`, because the runtime names a conversation after its first human message. Each turn opens on its head row, the clock time and `You` on the operator's turn and the clock time and `pb-chat` on the reply, and the words of both start on the column `You` stands in, because the operator's mark is a blank cell and a plain reply opens on no mark:
 
 ```text
-❯ how do I test it?
-  <account> → pb-chat · now
+<hh:mm>  You
+       how do I test it?
 
-● Run cargo test --locked in the crate folder, then open target/release/bots-ui.
-  pb-chat · now
+<hh:mm>  pb-chat
+       Run cargo test --locked in the crate folder, then open target/release/bots-ui.
 ```
 
-- Expected: `<account>` is the operator's own account name, the name the conversation records in the message's `by` key, so the line reads the login of whoever ran the screen and not a fixed word. The ages read `now` because a turn under a minute old never counts seconds.
+- Expected: `<hh:mm>` is the turn's clock time on the operator's own clock, the hour and minute the message was written, so each turn carries the clock of the message under it. The head row names the operator `You` and a reply's speaker by the bot's name, and no other row stands between a head row and its words.
 - Expected: watch the notice row, the row directly above the composer's top rule. `bots-ui` drops the executor's audit note, `[executor-audit] child stdout 79 bytes, not echoed`, before it picks a warning, and on a send that exits 0 a notice may carry only a line the bots CLI wrote itself, marked `bots: `, so after a send that appended both messages the row stands empty and the two messages and the count stay as they are.
 
 ### Turn 2 -- the triple click copies the reply row whole
 
 - Action: press the left button three times on the reply row, the presses within half a second on the same cell, then let go. Read the copy in the second shell with `pbpaste`.
-- Expected: the whole drawn row reverses while it is selected, the reply mark and the space after it included, and the muted facts line under it is not part of the selection, because a triple click takes the one drawn row under the pointer.
+- Expected: the whole drawn row reverses while it is selected, the blank inset in front of the words included, and the head row above it takes no part, because a triple click takes the one drawn row under the pointer.
 - Expected: on release the status bar's right end holds the toast `Copied 78 characters with pbcopy` for the three seconds the toast holds it, while the keys that act now stay on its left.
 
-- Expected: `pbpaste` in the second shell prints `Run cargo test --locked in the crate folder, then open target/release/bots-ui.`, the reply's own text rather than the drawn row, because a copy leaves the turn's mark out: the row is 80 cells and the copy holds its 78 characters of text, and the text stays on the clipboard after the row's three seconds are gone.
+- Expected: `pbpaste` in the second shell prints `Run cargo test --locked in the crate folder, then open target/release/bots-ui.`, the reply's own text rather than the drawn row, because a copy leaves the inset out: the row is 85 cells and the copy holds its 78 characters of text, and the text stays on the clipboard after the row's three seconds are gone.
 - Expected: on Linux the toast names the first tool that took the copy, one of `wl-copy`, `xclip` and `xsel`, and inside tmux it appends `and tmux`.
 
 ### Turn 3 -- the double click copies the path as one word
@@ -160,17 +160,17 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: press `Enter` once, then watch the pane until the reply lands.
 - Expected: while the send is out, the caption on the pane's first row adds the working word, `pb-chat · how do I test it? · 2 messages · working`, and the working line `⠋ pb-chat · working… 0s · Esc to stop` stands where the reply will land.
 
-- Expected: when the send returns, the human turn draws the pasted text as typed, because an operator's turn never draws as markdown, and the reply lands again under its mark, with the caption on the pane's first row counting four, `pb-chat · how do I test it? · 4 messages`. The first exchange stands above these rows, so the block below is the newest exchange rather than six adjacent rows from the title down:
+- Expected: when the send returns, the human turn draws the pasted text as typed, because an operator's turn never draws as markdown, and the reply lands again under its own head row, with the caption on the pane's first row counting four, `pb-chat · how do I test it? · 4 messages`. The first exchange stands above these rows, so the block below is the newest exchange rather than the whole transcript from the title down:
 
 ```text
-❯ target/release/bots-ui
-  <account> → pb-chat · now
+<hh:mm>  You
+       target/release/bots-ui
 
-● Run cargo test --locked in the crate folder, then open target/release/bots-ui.
-  pb-chat · now
+<hh:mm>  pb-chat
+       Run cargo test --locked in the crate folder, then open target/release/bots-ui.
 ```
 
-- Expected: the sent text is the path without the full stop, the text the selection copied and the draft held, and not the drawn row with its mark, because the double click dropped the full stop before the copy and the paste carried what the clipboard held.
+- Expected: the sent text is the path without the full stop, the text the selection copied and the draft held, and not the drawn row, because the double click dropped the full stop before the copy and the paste carried what the clipboard held.
 
 ### Turn 7 -- the screen is left and the conversation is read
 
@@ -181,11 +181,11 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Expected
 
-- The reply draws on one row at 100 columns, `● Run cargo test --locked in the crate folder, then open target/release/bots-ui.`, under the pane's title `pb-chat · how do I test it? · 2 messages`.
-- The triple click leaves `Copied 78 characters with pbcopy` at the status bar's right end and `pbpaste` prints the reply's own text with the turn's mark left out.
+- The reply's words stand on one row at 100 columns, `Run cargo test --locked in the crate folder, then open target/release/bots-ui.` with no mark in front of them, under the pane's title `pb-chat · how do I test it? · 2 messages`.
+- The triple click leaves `Copied 78 characters with pbcopy` at the status bar's right end and `pbpaste` prints the reply's own text with the inset left out.
 - The double click leaves `Copied 22 characters with pbcopy` at the status bar's right end and `pbpaste` prints the path without the full stop.
 - The short paste lands as its text, `❯ target/release/bots-ui`, and the twelve-line paste lands as one chip, `❯ target/release/bots-ui[pasted 12 lines]`, which one `Backspace` takes whole.
-- The send leaves the working line `⠋ pb-chat · working… 0s · Esc to stop` and the caption on the pane's first row `pb-chat · how do I test it? · 2 messages · working` while it is out, then the human turn `❯ target/release/bots-ui` with the sender line `  <account> → pb-chat · now` and the reply again under the pane's title `pb-chat · how do I test it? · 4 messages`.
+- The send leaves the working line `⠋ pb-chat · working… 0s · Esc to stop` and the caption on the pane's first row `pb-chat · how do I test it? · 2 messages · working` while it is out, then the human turn `target/release/bots-ui` under its head row `<hh:mm>  You` and the reply again under the pane's title `pb-chat · how do I test it? · 4 messages`.
 - `Second Ctrl+D quits` at the status bar's right end on the first press, the shell prompt after the second, and `exit=0` with four messages, human, bot, human, bot, from the read, the third carrying `"text": "target/release/bots-ui"`.
 
 ### Evidence
@@ -212,8 +212,8 @@ Copy the frame that catches the working line and the working title of the first 
 10. The notice row reads `✗ [executor-audit] child stdout 79 bytes, not echoed · Enter sends it again` after a send that appended both messages: the send's own stderr line became its warning and the pane drew it as a failure. Do not press `Enter` to send again, because the messages are already there and the empty draft sends nothing. Report the row against the notice's warning path.
 11. `bots: bot-unknown: pb-chat`: the checkout does not define the bot the config read names. Read `$W/checkout/bots/pb-chat/BOT.md` and the enable step's exit.
 12. The pane's caption names the bot and the count only, `pb-chat · 2 messages`, with no conversation title: the bot's list read has not landed since the first message, so the title the runtime derives from that message is not in the screen's state yet. Wait for the next read, so the top bar's `read Ns ago` starts over, and read the caption again.
-13. The triple click copies 80 characters and `pbpaste` prints the row with its mark: the copy took the drawn row rather than the message's own text. Read `transcript_rows` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/chat.rs` and `text_in` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/selection.rs`, which leave the turn's mark out of a copy.
-14. The reply draws `● needs you:` in the needs-you ink instead of a plain `●` reply, and the second send draws `✗ failed: held-needs-you`: the executor asked a question instead of answering the body's line, so the runtime parked the turn, and a request for a bot with an open question is quarantined rather than run. Read `reply_mark` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` and the `awaiting-decision-hold` arm in `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts`. Answer the item on its question card and rerun the scenario, because its Expected rows hold only on the fixed reply the body names.
+13. The triple click copies 85 characters and `pbpaste` prints the row with the blank inset in front of it: the copy took the drawn row rather than the message's own text. Read `transcript_rows` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` and `text_in` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/selection.rs`, which leave the inset out of a copy.
+14. The reply draws `● needs you:` in the needs-you ink where a plain reply opens on no mark, and the second send draws `✗ failed: held-needs-you`: the executor asked a question instead of answering the body's line, so the runtime parked the turn, and a request for a bot with an open question is quarantined rather than run. Read `reply_mark` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` and the `awaiting-decision-hold` arm in `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts`. Answer the item on its question card and rerun the scenario, because its Expected rows hold only on the fixed reply the body names.
 
 ---
 
@@ -237,7 +237,7 @@ Copy the frame that catches the working line and the working title of the first 
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | Lands a paste in the draft and takes a chip whole on `Backspace` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/draft.rs` | The chip threshold a paste of more than ten lines crosses and the spans a chip draws in |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | Draws the hint row and the draft row the pastes land in |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The human turn drawn as typed and the reply turn under its mark, with the facts line under each |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The head row of a turn, the words of its message and the state mark a reply opens on |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a send in flight draws where the reply will land |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_title.rs` | The pane's title: the bot, the conversation's own title and the message count |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/chat.rs` | The transcript rows a copy reads, each message's text named from the column after the turn's mark |

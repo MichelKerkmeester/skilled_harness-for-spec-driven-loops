@@ -42,7 +42,7 @@ tests/gallery.rs
 | `panels.rs` | `panel`, `palette_panel`, `palette_confirm`, `help_panel`, `health_page` | 15 |
 | `timeline.rs` | `question_card`, `schedule_line`, `timeline_event` | 11 |
 
-The six counts add up to the 113 states the `STATES` table in `tests/gallery.rs` names. That table holds one row for each of the 29 component files under `src/components`, `activity_row` among them with no state of its own, and every component named in this folder's entries has a row there.
+The six counts add up to the 118 states the `STATES` table in `tests/gallery.rs` names. That table holds one row for each of the 30 component files under `src/components`, `activity_row` among them with no state of its own, and every component named in this folder's entries has a row there.
 
 ---
 

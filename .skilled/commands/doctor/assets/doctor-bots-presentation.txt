@@ -58,7 +58,7 @@ Show every finding line exactly as the checker prints it, one `PASS`, `FAIL`, `W
 
 ### Workflow Findings
 
-Show the lines whose invariant id is `workflow`, `workflow-steps`, `workflow-chain` or starts with `workflow.` in their own block, directly under the bot findings, in the order the checker printed them. A workflow file is `bots/<workflow-id>.workflow.yaml`, and each of its lines names the file and, for a step, the step. When no such line exists, show `Workflow findings: none`.
+Show the lines whose invariant id is `workflow`, `workflow-steps`, `workflow-chain` or starts with `workflow.` in their own block, directly under the bot findings, in the order the checker printed them. Most of those lines concern a workflow file, `bots/<workflow-id>.workflow.yaml`, and they name the file and, for a step, the step. Two report the queue rather than a workflow file: `workflow.quarantined-events` counts event requests held in the identity's quarantine folder and `workflow.seen-folder-large` counts its seen markers over the advisory limit. When no such line exists, show `Workflow findings: none`.
 
 ```text
 Workflow findings
@@ -95,7 +95,7 @@ Listener check
 - slack [secret]: no message metadata since [since]. The workspace refused metadata, so unknown Slack sends can never be looked up. Once the Slack app accepts message metadata, delete [file] to turn lookups back on.
 ```
 
-A disabled channel with no listener is not named. When every listener is up, show `Listener check: every listener up`. When no channel is configured or the read could not run, show `Listener check: not run` with the output quoted. The listener check never changes the STATUS line.
+A disabled channel with no listener is not named. When every listener is up, show `Listener check: every listener up`. When the read could not run, show `Listener check: not run` with the output quoted. The listener check never changes the STATUS line.
 
 ### Readiness Check
 

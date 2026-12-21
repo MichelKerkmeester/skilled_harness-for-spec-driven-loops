@@ -1,7 +1,7 @@
 ---
 title: "BOT-078 -- A send out draws the working line and the waiting draft sends once the reply lands"
 description: "This scenario proves that a send out draws the working line with its spinner and its elapsed count while the composer draws no hint and Enter sends nothing, that a line typed meanwhile waits as the queued row above the composer and keeps its text, that the whole reply lands at once after about six seconds with the sender line under the operator's turn, and that the waiting line sends itself as the second turn the moment the reply lands."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-078 -- A send out draws the working line and the waiting draft sends once the reply lands
@@ -89,7 +89,7 @@ pb-chat · 1 bot ready
 No run yet
 ```
 
-- Expected: the two rows above are the welcome block's heading, centred over the transcript, with its key lines under it: `type + Enter`, `Tab`, `?`, `/ Ctrl+P` and, while the mouse is captured, `click`.
+- Expected: the two rows above are the whole welcome block, centred over the transcript: the heading `pb-chat · 1 bot ready`, then `No run yet` under it, because the bot has not run. A chosen bot's block draws no key lines, because the footer already lists the keys.
 - Expected: the composer holds the keys, and its one row reads `❯   Message pb-chat`.
 
 ### Turn 2 -- the send goes out and the working line stands where the reply will

@@ -1,7 +1,7 @@
 ---
 title: "BOT-049 -- The memory block reaches the prompt and a false flag keeps it out"
 description: "This scenario proves that `buildBotPrompt` inserts the shared file's block and then the bot's file's block at the memory position, each inside one `<memory file=\"<path>\">` block, that a bot with `memory: false` receives neither, that any other value is refused `memory-invalid`, and that a bot with no memory file of its own receives the shared block alone because a block is omitted for an empty file."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-049 -- The memory block reaches the prompt and a false flag keeps it out
@@ -142,7 +142,7 @@ Both append lines, the `blocks` output for each run, the index line, the refusal
 3. The bot block comes first: the order is reversed. Read the insert order and put the shared file first.
 4. `pb-nomem` carries a block: the flag is not read. Read the definition parser and the prompt builder.
 5. `pb-bad` runs: the boolean check is missing. Read the parser and add `memory-invalid`.
-6. The block sits at index zero: it is prepended rather than inserted at the memory position. Read the insertion and the nine-block order.
+6. The block sits at index zero: it is prepended rather than inserted at the memory position. Read the insertion and the fifteen-block order.
 7. A block appears for an empty file: the empty check is missing. Read the renderer and omit an empty file.
 
 ---

@@ -155,12 +155,13 @@ cargo test -q --locked --manifest-path .skilled/skills/system-skilled-bots/runti
 
 Expected result: the run prints each component name, each state name and the drawn rows as ANSI, writes the same frames under the crate's target tmpdir as `<component>.ans` and `<component>.txt`, and ends with `test result: ok. 5 passed`.
 
-The gallery holds four checks:
+The gallery holds five checks:
 
-- `every_component_has_every_state` compares the `STATES` table with the files on disk, so a file without a row, a row without a file, a wrong count and a state drawn twice all fail. The table names 161 states across the 36 component files.
+- `every_component_has_every_state` compares the `STATES` table with the files on disk, so a file without a row, a row without a file, a wrong count and a state drawn twice all fail. The table names 118 states across the 30 component files.
 - `every_state_draws` draws each entry into a test terminal a margin larger than its area, so a blank state and a draw that lands outside its area both fail.
 - `every_key_reaches_a_cell` moves one line of the style sheet at a time and fails when no drawn state changes, so a key that no part reads is named.
 - `gallery_shows_every_component` prints and writes the frames.
+- `composer_surroundings_keep_their_order_and_the_cursor_in_the_composer` draws the chat page at five sizes with every neighbour the composer has today, and again with the fields panel, the command menu and help docked, so a neighbour that changes its order, shares the composer's row or covers the top bar fails, and so does a typed character that leaves the cursor off the prompt row.
 
 The architecture test holds the two rules above.
 

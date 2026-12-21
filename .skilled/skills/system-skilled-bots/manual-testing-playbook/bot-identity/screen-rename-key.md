@@ -1,7 +1,7 @@
 ---
 title: "BOT-175 -- The t key renames the conversation on screen and Esc cancels"
 description: "This scenario proves that `t` on the bot page opens a title prompt, that `Enter` renames the conversation through the CLI and the pane title follows, that `Esc` closes the prompt with nothing run, and that the key is listed on the status bar and in help."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-175 -- The t key renames the conversation on screen and Esc cancels
@@ -98,7 +98,7 @@ cd / && rm -rf "$W" && unset -f bot
 ### Turn 1 -- the key is listed
 
 - Action: open the screen at 140 columns by 30 rows and copy the status bar. Press `?`, copy the help panel's rows, and press `Esc`.
-- Expected: the status bar lists `t title` between `b bot` and `Ctrl+D exit`. The help panel lists `t title` with `Rename the conversation on screen`.
+- Expected: the status bar lists `t title` between `? help` and `Ctrl+D exit`. The help panel lists `t title` with `Rename the conversation on screen`.
 
 ### Turn 2 -- the prompt opens and renames
 

@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots verb aliases"
   - "bots setup channel"
   - "bare bots command"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # CLI short help and verb aliases
@@ -24,7 +24,7 @@ The full help was one flat list of every verb, so the ten an operator reaches fo
 
 `bots --help` and `bots help` print the short help: `list`, `show`, `run`, `stop`, `chat`, `answer`, `schedule`, the switches `enable`, `disable`, `pause` and `resume` as one line, `setup` and `ui`, in under 40 lines. `bots help all` prints the full list with every verb's options and the exit codes. `bots help <verb>` and `bots <verb> --help` print only that verb's lines of the full list, and `bots help <word>` for a word that is no verb exits 2. A usage refusal, such as an unknown verb, exits 2 with the short help on stderr.
 
-An old name runs its own read and prints the same stdout with the same exit code as before. When a person types it, one line on stderr, after the verb's own output, names the new verb, for example `bots: 'activity' is now 'bots list'; the old name keeps working`. `status`, `activity`, `routines` and `inbox` point at `bots list`, `activity --explain` and `runs show` at `bots show <bot>`, and `channel setup` at `setup channel`. No notice prints under `--json` or `--with`, so the screen's reads and every JSON consumer stay clean, and none prints when `SKILLED_BOTS_SCHEDULED_FIRE` is set. The forms installed jobs and the git hook run, `run --schedule-index`, `drain --scheduled`, `channel listen`, `intake listen` and `enqueue --git-commit`, are current names and never print one.
+An old name runs its own read and prints the same stdout with the same exit code as before. When a person types it, one line on stderr, after the verb's own output, names the new verb, for example `bots: 'activity' is now 'bots list'; the old name keeps working`. `status`, `activity`, `routines` and `inbox` point at `bots list`, `activity --explain` and `runs show` at `bots show <bot>`, and `channel setup` at `setup channel`. No notice prints under `--json` or `--with`, so the screen's reads and every JSON consumer stay clean, and none prints when `SKILLED_BOTS_SCHEDULED_FIRE` is set. None prints inside a bot run either, where `SKILLED_BOT_RUN_ID` is set or `AI_SESSION_CHILD` is 1, because a bot's own child writes that stderr to a log. The forms installed jobs and the git hook run, `run --schedule-index`, `drain --scheduled`, `channel listen`, `intake listen` and `enqueue --git-commit`, are current names and never print one.
 
 Bare `bots` opens the screen, as `bots ui` does, when both stdin and stdout are a terminal, and otherwise prints what `bots list` prints. `bots setup channel <channel>` takes the options of `bots channel setup <channel>` and does the same work, and a bot run is refused both forms. The payload contract is 2, so `bots ui` refuses a screen binary built for contract 1 and `bots ui --download` refuses a contract-1 release manifest.
 

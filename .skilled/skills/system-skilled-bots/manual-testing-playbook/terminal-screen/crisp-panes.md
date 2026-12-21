@@ -1,7 +1,7 @@
 ---
 title: "BOT-120 -- The screen draws three bands, the bots panel, the open-bot tabs and a status bar of keys"
-description: "This scenario proves that the screen draws the header line with the brand and the read age, a full-width rule under it, the bots panel beside the open bot's page with its open-bot tab row and pinned question card, and a status bar that names only keys, with the counts on the bots panel headings, at 132x30 and 80x24 and under mono and ASCII."
-version: 1.0.6.0
+description: "This scenario proves that the screen draws the header line with the brand, the waiting count and the updated age, a full-width rule under it, the bots panel beside the open bot's page with its open-bot tab row and pinned question card, and a status bar that names only keys, with the counts on the bots panel headings, at 132x30 and 80x24 and under mono and ASCII."
+version: 1.0.7.0
 ---
 
 # BOT-120 -- The screen draws three bands, the bots panel, the open-bot tabs and a status bar of keys
@@ -12,13 +12,13 @@ This document is the execution contract for `BOT-120`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one asking bot, parks its question and opens the screen at 132 columns by 30 rows. Row 0 is the header line: ` bots` at the left and `read <age> ago` at the right edge. Row 1 is one full-width grey rule. On row 2 the bots panel opens with its `Needs you 1` heading at the left while the page's title row carries the open-bot tab row: one tab per open bot with its state glyph, shown name and `×` close mark, the shown tab in reverse video. The last row is the status bar, which names the keys that act now and nothing else: the waiting bot is counted on the bots panel's `Needs you 1` heading, never on the status bar or the tab row. The operator resizes to 80 by 24, opens the question card's prompt with `Alt+N`, and opens the screen again under `NO_COLOR=1` and under `--ascii`.
+The operator builds the release binary and a throwaway world with one asking bot, parks its question and opens the screen at 132 columns by 30 rows. Row 0 is the header line: ` BOTS` at the left, the `1 need you` count and the `Alt+N Next question` cue after it, and `Updated <age> ago` at the right edge. Row 1 is one full-width grey rule. On row 2 the bots panel opens with its `Needs you 1` heading at the left while the page's title row carries the open-bot tab row: one tab per open bot with its state glyph, shown name and `×` close mark, the shown tab in reverse video. The last row is the status bar, which names the keys that act now and nothing else: the waiting bot is marked on the bots panel's `Needs you 1` heading, never on the status bar or the tab row. The operator resizes to 80 by 24, opens the question card's prompt with `Alt+N`, and opens the screen again under `NO_COLOR=1` and under `--ascii`.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
-The screen draws three bands: the header line, the body and the status bar. The body holds the grouped bots panel and the shown bot's page, with the open-bot tab row on the page's title row. Counts stand on the bots panel's group headings, the read age stands at the header line's right edge, and the last row keeps the keys, so no count is charged twice and the frame keeps clean edges between its parts.
+The screen draws three bands: the header line, the body and the status bar. The body holds the grouped bots panel and the shown bot's page, with the open-bot tab row on the page's title row. Group counts stand on the bots panel's headings, the waiting count and the updated age stand on the header line, and the last row keeps the keys, so the counts stay off the status bar and the frame keeps clean edges between its parts.
 
 ---
 
@@ -28,9 +28,9 @@ The screen draws three bands: the header line, the body and the status bar. The 
 - Real user request: `Show me the screen's frame: where the tabs, the panel and the keys stand, and where the counts went.`
 - Prompt: `Show me the screen's frame: where the tabs, the panel and the keys stand, and where the counts went.`
 - Expected execution process: build the binary, make the world, park one question, open the screen at 132x30, read the three bands and the open-bot tab row, resize to 80x24, read them again, press `Alt+N` and read the question card's prompt, close it with `Esc`, leave with `Ctrl+D` twice, then open the screen under `NO_COLOR=1` and under `--ascii` and read the first rows and the tab row.
-- Expected signals: the park prints `exit=5`. Row 0 reads ` bots` at the left with `read <age> ago` at its right end. Row 1 is one unbroken full-width grey rule. On row 2 the bots panel opens with `Needs you 1` at the left and the page's title row carries the single open-bot tab `? pb-ask ×` with the shown tab in reverse video. The page shows the schedule line `↻ no schedule · runs when you ask`, the pinned question card `? pb-ask asks · Decision` with `Ship the pane notes?` and `approve once · deny`, and the composer row. The last row holds keys only and no `needs you` or waiting count. At 80x24 the panel still stands beside the page and the open-bot tab row still draws `? pb-ask ×`. After `Alt+N` the card's prompt rows are `1. Approve once`, `2. Deny` and `3. Type an answer…`, and the status bar names `Enter arm` and `Esc close`. The first `Ctrl+D` draws `Second Ctrl+D quits` at the bar's right end. Under `--ascii` the rules draw `-`, the divider draws `|` and the tab close mark draws `x`, with no byte at or above 0x80.
-- Desired user-visible outcome: the operator finds the open-bot tab row on the page's title row, the bots panel by its headings, the read age at the header line's right end and the keys on the last row.
-- Pass/fail: PASS if every expected signal holds. FAIL if a count or needs-you notice draws on the status bar or the open-bot tab row, the header line carries a bot count, or a band draws in another band's row.
+- Expected signals: the park prints `exit=5`. Row 0 reads ` BOTS` at the left with the `1 need you` count and the `Alt+N Next question` cue after it and `Updated <age> ago` at its right end. Row 1 is one unbroken full-width grey rule. On row 2 the bots panel opens with `Needs you 1` at the left and the page's title row carries the single open-bot tab `? pb-ask ×` with the shown tab in reverse video. The page shows the schedule line `↻ no schedule · runs when you ask`, the pinned question card `? pb-ask asks · Decision` with `Ship the pane notes?` and `approve once · deny`, and the composer row. The last row holds keys only and no `needs you` or waiting count. At 80x24 the panel still stands beside the page and the open-bot tab row still draws `? pb-ask ×`. After `Alt+N` the card's prompt rows are `1. Approve once`, `2. Deny` and `3. Type an answer…`, and the status bar names `Enter arm` and `Esc close`. The first `Ctrl+D` draws `Second Ctrl+D quits` at the bar's right end. Under `--ascii` the rules draw `-`, the divider draws `|` and the tab close mark draws `x`, with no byte at or above 0x80.
+- Desired user-visible outcome: the operator finds the open-bot tab row on the page's title row, the bots panel by its headings, the updated age at the header line's right end and the keys on the last row.
+- Pass/fail: PASS if every expected signal holds. FAIL if a count or needs-you notice draws on the status bar or the open-bot tab row, or a band draws in another band's row.
 
 ---
 
@@ -99,21 +99,21 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the header line, the rule and the open-bot tab row at 132x30
 
 - Action: read rows 0, 1 and 2 of the launch frame.
-- Expected: row 0 reads ` bots` at the left and `read <age> ago` at its right end, where the age is a few seconds, and carries no bot count and no state word.
+- Expected: row 0 reads ` BOTS` at the left and `Updated <age> ago` at its right end, where the age is a few seconds, with the `Alt+N Next question` cue and the `1 need you` count between them and no state word.
 - Expected: row 1 is one unbroken full-width grey rule.
 - Expected: row 2 carries the bots panel's `Needs you 1` heading at the left and the page's open-bot tab `? pb-ask ×` at the right, with the shown tab in reverse video. No `Activity`, `Inbox`, `Routines` or `Chat` label draws, and the tab carries no count.
 
 ### Turn 2 -- the bots panel, the pinned card and the status bar
 
 - Action: press `Esc` to leave typing and read the body and the last row.
-- Expected: the bots panel lists the shown bot on one compact line, `? pb-ask` with its age at the right edge, under its `Needs you 1` heading, with no `Bots 1` title above the headings in the side-by-side panel and no subtitle line under the shown bot's name.
+- Expected: the bots panel carries its title `BOTS  1` on the panel's own first row above its headings and lists the shown bot under its `Needs you 1` heading as a name row, `? pb-ask` with its age at the right edge, with its news line under it carrying the open question `Ship the pane notes?`.
 - Expected: the page shows the schedule line `↻ no schedule · runs when you ask` with `e edit · p pause` at its right end, then the pinned question card `? pb-ask asks · Decision`, the question `Ship the pane notes?` and `approve once · deny`, and the composer reads `❯ Enter to type`.
 - Expected: the last row holds keys only and no `needs you` and no waiting count.
 
 ### Turn 3 -- 80x24 keeps the panel beside the page and the tab row
 
 - Action: resize to 80 columns by 24 rows and read rows 0, 1 and 2 and the last row.
-- Expected: row 0 still carries ` bots` at the left and `read <age> ago` at the right, row 1 is the full-width rule, and row 2 still carries `Needs you 1` at the left with `? pb-ask ×` in the page's title row.
+- Expected: row 0 still carries ` BOTS` at the left and `Updated <age> ago` at the right, with the `Alt+N Next question` cue and the `1 need you` count between them, row 1 is the full-width rule, and row 2 still carries `Needs you 1` at the left with `? pb-ask ×` in the page's title row.
 - Expected: the bots panel still stands beside the page from 60 columns and the last row still holds keys only.
 
 ### Turn 4 -- Alt+N opens the card's prompt and the exit hint stands on one row
@@ -125,15 +125,15 @@ rm -rf "$W" && unset -f bot
 ### Turn 5 -- mono and ASCII keep the edges
 
 - Action: from step 3, open the screen under `NO_COLOR=1`, read row 0 and the open-bot tab row, leave with `Ctrl+D` twice; open it under `--ascii`, read row 0, row 1 and the tab row, leave the same way.
-- Expected: under `NO_COLOR=1` no cell carries a colour, the ` bots` brand stays bold, the shown open-bot tab still draws in reverse video with its state glyph, name and `×`, and the rules and the panel's heading counts stay.
+- Expected: under `NO_COLOR=1` no cell carries a colour, the ` BOTS` brand stays bold, the shown open-bot tab still draws in reverse video with its state glyph, name and `×`, and the rules and the panel's heading counts stay.
 - Expected: under `--ascii` the rules draw `-`, the divider draws `|`, the tab's close mark draws `x`, no pane draws a corner, and no byte at or above 0x80 draws.
 
 ### Expected
 
 - `exit=5` for the park.
-- Row 0 holds ` bots` at the left and the read age at its right end, with no counts.
+- Row 0 holds ` BOTS` at the left and the `Updated <age> ago` age at its right end, with the `Alt+N Next question` cue and the `1 need you` count between them.
 - Row 1 is the full-width grey rule; row 2 holds the panel heading `Needs you 1` and the open-bot tab row `? pb-ask ×` in reverse video.
-- The bots panel carries the waiting count on its heading, the shown row takes one compact line, and the last row holds only keys, a toast or the exit hint.
+- The bots panel carries the waiting count on its heading, the shown bot draws its name row and its news line, and the last row holds only keys, a toast or the exit hint.
 - At 80x24 the panel still stands beside the page with its tab row.
 - After `Alt+N` the card's prompt draws its numbered replies and the bar names `Enter arm` and `Esc close`.
 - Mono keeps the rules, the weights and the reverse-video shown tab; ASCII draws `-`, `|` and `x` with no corner.
@@ -145,7 +145,7 @@ Copy rows 0, 1, 2 and the last row at 132x30 and at 80x24, the card and the last
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: a count or notice draws on the last row or on the open-bot tab row, the header line names a bot count, a panel row repeats the shown bot's subtitle, or the ASCII frame draws a box glyph.
+- **Fail**: a count or notice draws on the last row or on the open-bot tab row, the panel drops its title or the shown bot's news line, or the ASCII frame draws a box glyph.
 
 ### Failure Triage
 
@@ -170,7 +170,7 @@ Copy rows 0, 1, 2 and the last row at 132x30 and at 80x24, the card and the last
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs` | The three bands: header line, body and status bar |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/header.rs` | The header line's brand and its read age or flag at the right edge |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/header.rs` | The header line's brand, its waiting count and cue, and its updated age or flag at the right edge |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | The open-bot tab row: one tab per open bot with its state glyph, shown name and close mark, the shown tab in reverse video |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | The bots panel's headings, counts and compact shown row |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs` | The pinned question card and its answer prompt |

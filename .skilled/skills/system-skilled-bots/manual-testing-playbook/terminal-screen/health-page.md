@@ -1,7 +1,7 @@
 ---
 title: "BOT-190 -- Alt+S opens a health page that names what each bot needs and reads calm when nothing does"
 description: "This scenario proves that `Alt+S` and the command menu's `Alt+S health` entry open a health page titled `Health`, that it reads `Nothing needs a look.` while no bot needs a look, a bot that has never run included, that a bot held by a parked question gets a block naming its state word and the item that holds it, and that Esc and `Alt+S` close the page without writing anything."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-190 -- Alt+S opens a health page that names what each bot needs and reads calm when nothing does
@@ -159,7 +159,7 @@ Copy the frame of each page with its title and the status bar. Copy the second s
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs` | `health_rows` builds a block for each bot that needs a look, a line for each listener that is down and the calm line, every string through `printable` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/health_page.rs` | Draws the page under its rule with its title and pages it through its own scroll |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/health.rs` | The page's keys: scroll, page, Esc and `Alt+S` to close |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | `Alt+S health` in the Main and Inbox contexts, which the command menu lists |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | `Alt+S health` in the Main context, which the command menu lists, and the same key in the Composer context from `keys/chat.rs` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs` | The optional status row fields the page reads, so an older payload still parses, and `calm_state_word`, the one set of calm state words the page and the bots column share |
 
 ---
