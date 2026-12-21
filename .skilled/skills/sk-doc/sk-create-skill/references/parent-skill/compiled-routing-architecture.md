@@ -9,7 +9,7 @@ trigger_phrases:
   - "default-on hubs cohort"
 importance_tier: important
 contextType: implementation
-version: 1.2.14.0
+version: 1.2.15.0
 ---
 
 # Compiled-Routing Architecture For Parent Hubs
@@ -78,7 +78,7 @@ A compiled-serving hub's routing decision passes through four layers on disk, in
 
 A hub earns the **`compiled-serving`** verdict when its compiled decision matches the legacy (prose-router replay) decision on **every** scenario in its benchmark set — zero drift, zero unsafe over-detection, zero silent defers on a scenario legacy actually routes. The Lane C harness measured it, and that harness was retired with its lane, so the verdicts recorded here stand as measured and no current tool re-measures them.
 
-The bar for any new hub changed with the harness that replaced it. `.skilled/bin/compiled-route-admission.cjs` runs each hub's compiled decision against the routing gold its playbook already authors: the expected workflow mode and leaf resources, where every gold mode must be routed and negative, `UNKNOWN` or `defer` gold counts any compiled route as a failure. A `clarify` counts as a non-route. A hub outside the default-on cohort must also meet the coverage floors: at least one scored scenario for every declared workflow mode, and at least one negative or `defer` scenario. The admitted hubs get the same coverage measurement as a report. CI runs the check warn-only in the Routing Registry Drift Guard workflow.
+The bar for any new hub changed with the harness that replaced it. `.skilled/bin/compiled-route-admission.cjs` runs each hub's compiled decision against the routing gold its playbook already authors: the expected workflow mode and leaf resources, where every gold mode must be routed and negative, `UNKNOWN` or `defer` gold counts any compiled route as a failure. A `clarify` counts as a non-route. A hub outside the default-on cohort must also meet the coverage floors: at least one scored scenario for every declared workflow mode, and at least one negative or `defer` scenario. The admitted hubs get the same coverage measurement as a report. CI runs the check in the Routing Registry Drift Guard workflow, blocking for `system-deep-loop` and warn-only for every other hub.
 
 Only a `compiled-serving` hub may be added to `DEFAULT_ON_HUBS` — the per-hub cohort the resolver consults when the flag is unset. As of this reference, the eight hubs in Section 2 carry that verdict and are in the cohort (verify directly in `hub-registry.json`: each entry has `defaultOn: true`).
 
