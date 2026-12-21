@@ -94,6 +94,15 @@ contextType: "general"
 
 ---
 
+## Phase 6: Logic review and low-cost live test (2026-12-21)
+
+- [x] T032 Review the translator and its callers with no model call (`$R/scripts/lib/context-budget.cjs`, `$R/scripts/fanout-run.cjs`, `$R/scripts/dispatch-iteration.cjs`, `$R/scripts/quota-failover-run.cjs`, `$R/lib/deep-loop/executor-audit.ts`). Verify: each opencode, pi, vibe and codex branch maps only to a control the CLI exposes and a null budget changes nothing. [EVIDENCE: no logic defect found; one cosmetic nit, `applyConfigToml` drops the Vibe config's trailing newline when it appends a section]
+- [x] T033 Build each kind's command through `buildLineageCommand` with the default budget, with `skipProjectContext` added and with no budget, without spawning. Verify: the argv and env carry the mapped controls, the no-budget build is unchanged, and the invocation fingerprint is the same for all three budgets in one lineage folder. [EVIDENCE: codex adds the three `-c` keys before `-`, pi adds `--no-context-files` before the prompt, opencode merges `tool_output.max_bytes` into the inline config and sets `OPENCODE_DISABLE_PROJECT_CONFIG=1`, vibe writes the three keys into the home config; fingerprints equal for all four kinds]
+- [x] T034 Read back each CLI's accepted config with no model call. Verify: every budget key is a key the installed CLI knows. [EVIDENCE: opencode 2.5.1 `--standalone debug config` shows `tool_output` in the inline source and the binary reads `tool_output.max_bytes`; the skip drops the repo `opencode.json` and `.opencode` sources; vibe 3.2.4 `config schema` carries all three keys; pi 1.10.0 `--help` lists `--no-context-files`; codex 0.177.4 rejects a wrong type for both token keys and an unknown key, and `project_doc_max_bytes=0` cuts `debug prompt-input` from 85482 to 56297 bytes]
+- [x] T035 Run one tiny live call per CLI with the default budget and with the skip added, from the repo root. Verify: each call answers `ok` and the input tokens are read from the CLI's own usage output or `usage-per-step.cjs`. [EVIDENCE: all eight calls exit 0 and answer ok; input tokens default to skip: opencode 19672 to 17731, pi 20869 to 13971, vibe 21998 to 14979, codex 21742 to 15283]
+
+---
+
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 

@@ -168,6 +168,10 @@ The work ran in the order the plan sets: measure the baseline first, then add th
 | Mirror checks (refinement) | `check-agent-mirror-sync.cjs --all`: 11 agents in sync, OK; `sync-runtime-mirrors.cjs --check`: PASS, 123 mirrors across 4 trees |
 | `npm run typecheck` and `typecheck:tests` (refinement) | typecheck exit 0; typecheck:tests 29 errors, the same set as the HEAD export |
 | `npm run typecheck` (follow-up lane) | PASS, exit 0; `typecheck:tests` shows the same 28 pre-existing errors as pristine HEAD, none in the files this lane touched |
+| Logic review, 2026-12-21: context-budget, dispatch-iteration, usage-per-step and executor-config suites | PASS, 4 files, 221 passed, 3 skipped |
+| Command build without spawn, 2026-12-21: opencode, pi, vibe and codex at no budget, the default budget and the default plus skip | Each kind carries only its mapped controls; the invocation fingerprint is equal across the three budgets in one lineage folder |
+| Config readback, 2026-12-21, no model call | opencode 2.5.1 inline source carries `tool_output.max_bytes`; vibe 3.2.4 schema has all three keys; pi 1.10.0 has `--no-context-files`; codex 0.177.4 types both token keys and `project_doc_max_bytes=0` cuts the prompt input from 85482 to 56297 bytes |
+| Live calls, 2026-12-21, "Reply with exactly: ok", default budget then default plus skip | All eight exit 0 and answer ok. Input tokens: opencode (DeepSeek Flash, go-a) 19672 to 17731, pi (same route) 20869 to 13971, vibe (deepseek-flash, `usage-per-step.cjs`) 21998 to 14979, codex (gpt-6-luna, high) 21742 to 15283 |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -180,6 +184,10 @@ The work ran in the order the plan sets: measure the baseline first, then add th
 3. **Compaction unsupported on opencode and pi** Both compact at the model window minus a buffer, so every default run prints a not-supported line for `compactAtTokens` there. The shared handoff path risk is resolved: each handoff file is named per call.
 4. **SKILL.md version drift pre-existing** The SKILL.md versions had already drifted from their changelogs in this clone before this packet. They were left alone.
 5. **typecheck:tests errors pre-existing** 28 type errors in test fixtures predate the follow-up lane (they come from the contextBudget schema change) and are identical on pristine HEAD; `npm run typecheck` on the sources passes. Left alone under scope lock.
+6. **The OpenCode skip drops more than instruction files** `OPENCODE_DISABLE_PROJECT_CONFIG=1` removes the repo `opencode.json` and the `.opencode` folder as config sources. A skipped run loses AGENTS.md, and also the repo guard plugins in `.opencode/plugins`, the repo subagents, the `code_mode` MCP server and the build agent's model pin. The default budget leaves the skip off, so no default run is affected.
+7. **The OpenCode skip saves less than the other kinds** AGENTS.md is about 7k tokens, and pi, vibe and codex each drop about that much under the skip. OpenCode drops only about 2k, though a probe call confirmed the file is gone. What adds the difference back is UNKNOWN. A debug-level OpenCode log or a captured request body would resolve it.
+8. **The default output cap is a no-op on Vibe** Vibe's own `tools.bash.max_output_bytes` default is already 16000, the default budget's value, so only a lower budget changes Vibe's output cap.
+9. **Codex marks `-c` as deprecated** Codex 0.177.4 still accepts and types all three keys through `-c`, but its help calls the flag deprecated, so a later release may need the keys moved into a config file.
 <!-- /ANCHOR:limitations -->
 
 ---
