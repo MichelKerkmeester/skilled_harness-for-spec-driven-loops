@@ -209,7 +209,7 @@
     ],
     "causal_summary": "Every executor the system-deep-loop runtime dispatches runs with its own default context handling, and the iteration briefs tell it to read files and state logs completely",
     "created_at": "2026-12-20T18:08:58Z",
-    "last_save_at": "2026-12-21T17:17:10.117Z",
+    "last_save_at": "2026-12-21T17:40:48.191Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,13 +220,13 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:90aa67bed754c7a3be11fe9940c69f5d1fd202e5e59b6c49e43aa063d884d0dc",
+    "source_fingerprint": "sha256:c55156122c5cadcf5d5a63b85808236d6503f729e44fb05fb92a034c2914668e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "66bfd969e9fde5f810a33dbbae9b290b36e6ed85616a40b013669fd0055fae79",
       "plan.md": "5a6ff184b932feb012f2d0e0b1273af3d95b84aab2f65b152338a1a0356cf56e",
       "tasks.md": "20b578ce11034d980b52a9c9cc10dd50d96f71b0574a844c6a4449f3d71efae7",
-      "decision-record.md": "bd8e9bd89746ee20c1d088068cdc5a42d52f777392038d54f60eb58036ab8512",
+      "decision-record.md": "12679d78e14aecc3dde2d096e29bf6e96cde97459b0f553a3586630afb053361",
       "implementation-summary.md": "f94e8b437c52f47c8545179323446cac04c76f5117bcfcf505e3bc4536b0c998"
     },
     "last_active_child_id": null,

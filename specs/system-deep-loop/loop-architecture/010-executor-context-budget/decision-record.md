@@ -37,7 +37,7 @@ _memory:
 | Q001 | Keep native agent loops in scope of the context budget work. | Not stated. | none | spec.md scope |
 | Q002 | Measure only where usage exists, since not every runtime has usage left to measure live. | Not stated. | none | plan.md measurement step |
 | Q003 | Build the per-step usage script and take the baseline from the Vibe exports already measured, measuring other runtimes when their usage returns. | Not stated. | none | plan.md, usage script |
-| Q004 | Land the budget packet on Skilled main and push it. | Not stated. | none | Skilled main 71f4d9c8f07..d8fa2c3e485 |
+| Q004 | Land the budget packet on Skilled main and push it. | Not stated. | none | implementation-summary.md (landed on Skilled main as 71f4d9c8f07..d8fa2c3e485) |
 | Q005 | Fix the Vibe trailing newline, investigate the small OpenCode skip saving, and keep the repo guard plugins loaded under the OpenCode skip while dropping its subagents and MCP stays acceptable. | Not stated. | None | tasks.md Phase 6, implementation-summary.md limitations 6 and 7, scripts/lib/context-budget.cjs applyConfigToml |
 | Q006 | Investigate why the OpenCode skip saves so little before choosing how the skip should work. | Not stated. | None | implementation-summary.md limitation 7 |
 | Q007 | cli-opencode skipProjectContext sets both project and Claude instruction disable switches and points OPENCODE_CONFIG_DIR at a per-run folder that links the global config and every global and repo plugin. | Not stated. | claude:f4a66635-9730-45e7-b7ac-5568eae33a77:toolu_01TgXkoH3tckvnn5DBN6vtxK:0 | T037, T038, T039, T040 |
