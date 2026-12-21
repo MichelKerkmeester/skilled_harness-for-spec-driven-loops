@@ -159,7 +159,7 @@ Rules:
 | `executor_reasoning` | N | flag `--reasoning-effort`, marker `executor_reasoning`, or executor default | none | N |
 | `executor_service_tier` | N | flag `--service-tier`, marker `executor_service_tier`, or executor default | none | N |
 | `executor_timeout` | N | flag `--executor-timeout`, marker `executor_timeout`, or default | `900` | N |
-| `executor_context_budget` | N | flag `--context-budget=<json>` or `--context-budget=off`, marker `executor_context_budget`, or the config template | `{"compactAtTokens":160000,"toolOutputBytes":16000,"skipProjectContext":null}` | N |
+| `executor_context_budget` | N | flag `--context-budget=<json>` or `--context-budget=off`, marker `executor_context_budget`, or the repo default from `DEEP_LOOP_CONTEXT_BUDGET`, else the config template | `{"compactAtTokens":160000,"toolOutputBytes":16000,"skipProjectContext":null}` | N |
 | `resource_map_emit` | N | flag `--no-resource-map`, marker `resource_map_emit`, or default | `true` | N |
 | `frontier_scope` | N | internal marker `frontier_scope`, written by `fanout-run.cjs` for an expansive fan-out lineage | none | N |
 | `config.fanout_lineage_artifact_dir` | N | internal flag `--fanout-lineage-artifact-dir=PATH` or marker `config.fanout_lineage_artifact_dir` | none | N |
@@ -220,7 +220,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh` | `max` | `ultra`)
    |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
    |-- --executor-timeout=<seconds> -> config.executor.timeoutSeconds (positive integer, default `900`)
-   |-- --context-budget=<json>|off -> config.executor.contextBudget for a single executor, and the root contextBudget of config.fanout for a fan-out, which every lineage without its own budget takes (a JSON object with any of compactAtTokens, toolOutputBytes, skipProjectContext; `off` writes null, which runs every executor with its own defaults; absent keeps the config template default `{"compactAtTokens":160000,"toolOutputBytes":16000,"skipProjectContext":null}`)
+   |-- --context-budget=<json>|off -> config.executor.contextBudget for a single executor, and the root contextBudget of config.fanout for a fan-out, which every lineage without its own budget takes (a JSON object with any of compactAtTokens, toolOutputBytes, skipProjectContext; `off` writes null, which runs every executor with its own defaults; absent writes the repo default that `node .skilled/skills/system-deep-loop/runtime/scripts/lib/context-budget.cjs resolve-default --template .skilled/skills/system-deep-loop/deep-review/assets/deep-review-config.json` prints on stdout: `DEEP_LOOP_CONTEXT_BUDGET` from the environment, else from `.skilled/hooks/hook-flags.env`, else the config template default `{"compactAtTokens":160000,"toolOutputBytes":16000,"skipProjectContext":null}`; copy its stdout verbatim, and stop with its stderr when it exits 2)
    |-- --no-resource-map -> config.resource_map.emit = false
    |-- --fanout-lineage-artifact-dir=PATH -> config.fanout_lineage_artifact_dir = PATH (internal single-lineage command invocation only)
    |-- --executor=<type> [--model=X] [--config-dir=PATH] [--reasoning-effort=Y] [--service-tier=Z] [--sandbox-mode=MODE] [--executor-timeout=N] [--iters=N] [--label=X] [--count=N]
@@ -248,6 +248,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    - `--service-tier` -> `config.executor.serviceTier`
    - `--executor-timeout` -> `config.executor.timeoutSeconds`
    - `--context-budget` -> `config.executor.contextBudget`, and for a fan-out also `config.fanout.contextBudget`
+     (no flag and no marker: the stdout of the resolve-default call above, never a value worked out by hand)
    - `--convergence-mode` -> `antiConvergence.convergenceMode`
    - `--depth-mode` -> `antiConvergence.depthMode`
 

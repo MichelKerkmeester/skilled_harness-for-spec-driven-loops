@@ -26,6 +26,7 @@ Thin router for building and running a bounded, verified loop in its owning pack
 - The owning folder is always a child phase of a phase parent. Pass the candidate to `node .skilled/skills/system-deep-loop/runtime/scripts/phased-folder.cjs resolve --mode loop --candidate '<path>' --topic '<situation>' --resume --apply` and bind the printed `runFolder`. `--resume` keeps a folder that already records a loop on that loop, because a recorded loop resumes before a new one is drafted. Exit 2 (`refuse` or `needs-folder`) binds nothing: in `:auto` stop and print the reason, and in `:confirm` ask the folder question again with that reason. A track gets a new phase parent, a phase parent or one of its children gets the next child, and a plain packet is refused. When the loop stops, the workflow appends the follow-up phases its result calls for.
 - Keep `goal.md`, `loop.md` and `loop-state.jsonl` in that owning packet.
 - The AI dispatches ready items. Never use `loop.cjs` as the executor or worker dispatcher.
+- Loop items take no executor context budget. They run with each executor's own defaults, because the `--context-budget` flag and the `DEEP_LOOP_CONTEXT_BUDGET` default reach only `/deep:research` and `/deep:review` dispatches.
 - Do not load the workflow until the situation, owner folder, round cap and execution mode are resolved. A resume needs the owner folder and the mode only, because the recorded contract already names the work and its cap.
 
 ---

@@ -7,12 +7,12 @@
   "sourceDigests": [
     {
       "path": ".skilled/commands/deep/review.md",
-      "sha256": "32cb446d2d72f6d0aacd7ff328429020b3249e4cac4c192643baec51d7ca3d8d",
+      "sha256": "059eadfbe2d45a1c682dadd6de1f90efd8f73b2f184428098fdacd1850410468",
       "section": "full"
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review-presentation.txt",
-      "sha256": "7166683ce11349b48fb07ab66e976dc91215cafdcef12e4b503a55eae5a81d77",
+      "sha256": "c35b725c5bc708e26382ce113a27146047fa57aa5d28a399db7c501219ee3dcd",
       "section": "full"
     },
     {
@@ -22,17 +22,17 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review.yaml",
-      "sha256": "4b84822a32a8456b8b69fb58212e4cda346b7ae2678d5e0cd535c30ff52f94e2",
+      "sha256": "4ce9f82235664564b1509c74520578491b08a31554705f36581ecc18eda39340",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/mode-registry.json",
-      "sha256": "a22f9d9f830a57a3bd5ab870799b86915cc44e327f1cea2351e852fab207bb67",
+      "sha256": "4ba733d11c143b1115f401254ab10060a4eb5e8f6cc50d5ca196a790c1f4f645",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/SKILL.md",
-      "sha256": "97bf4d076875f8e28db45b27a7b18158f1a7f2164dabb38c0ef0f88e90e79153",
+      "sha256": "918451c5941cd24429c9a5d608454270ce2906011825ed943a3acede6a5c80bc",
       "section": "full"
     },
     {
@@ -81,7 +81,7 @@
       "section": "full"
     }
   ],
-  "compiledBodyDigest": "14fab0ab0fa1c0b37865482f92cab7a87491cae6181c489cee5e68002ae95141"
+  "compiledBodyDigest": "049d0da6c14d5c6fba1bcd7c6723f129b93f7d5eff3879e774ce40efb4ae88ec"
 }
 GENERATED_COMMAND_CONTRACT_HEADER_END -->
 # Compiled Command Contract: /deep:review
@@ -242,7 +242,7 @@ Rules:
 | `executor_reasoning` | N | flag `--reasoning-effort`, marker `executor_reasoning`, or executor default | none | N |
 | `executor_service_tier` | N | flag `--service-tier`, marker `executor_service_tier`, or executor default | none | N |
 | `executor_timeout` | N | flag `--executor-timeout`, marker `executor_timeout`, or default | `900` | N |
-| `executor_context_budget` | N | flag `--context-budget=<json>` or `--context-budget=off`, marker `executor_context_budget`, or the config template | `{"compactAtTokens":160000,"toolOutputBytes":16000,"skipProjectContext":null}` | N |
+| `executor_context_budget` | N | flag `--context-budget=<json>` or `--context-budget=off`, marker `executor_context_budget`, or the repo default from `DEEP_LOOP_CONTEXT_BUDGET`, else the config template | `{"compactAtTokens":160000,"toolOutputBytes":16000,"skipProjectContext":null}` | N |
 | `resource_map_emit` | N | flag `--no-resource-map`, marker `resource_map_emit`, or default | `true` | N |
 | `frontier_scope` | N | internal marker `frontier_scope`, written by `fanout-run.cjs` for an expansive fan-out lineage | none | N |
 | `config.fanout_lineage_artifact_dir` | N | internal flag `--fanout-lineage-artifact-dir=PATH` or marker `config.fanout_lineage_artifact_dir` | none | N |
@@ -311,7 +311,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh` | `max` | `ultra`)
    |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
    |-- --executor-timeout=<seconds> -> config.executor.timeoutSeconds (positive integer, default `900`)
-   |-- --context-budget=<json>|off -> config.executor.contextBudget for a single executor, and the root contextBudget of config.fanout for a fan-out, which every lineage without its own budget takes (a JSON object with any of compactAtTokens, toolOutputBytes, skipProjectContext; `off` writes null, which runs every executor with its own defaults; absent keeps the config template default `{"compactAtTokens":160000,"toolOutputBytes":16000,"skipProjectContext":null}`)
+   |-- --context-budget=<json>|off -> config.executor.contextBudget for a single executor, and the root contextBudget of config.fanout for a fan-out, which every lineage without its own budget takes (a JSON object with any of compactAtTokens, toolOutputBytes, skipProjectContext; `off` writes null, which runs every executor with its own defaults; absent writes the repo default that `node .skilled/skills/system-deep-loop/runtime/scripts/lib/context-budget.cjs resolve-default --template .skilled/skills/system-deep-loop/deep-review/assets/deep-review-config.json` prints on stdout: `DEEP_LOOP_CONTEXT_BUDGET` from the environment, else from `.skilled/hooks/hook-flags.env`, else the config template default `{"compactAtTokens":160000,"toolOutputBytes":16000,"skipProjectContext":null}`; copy its stdout verbatim, and stop with its stderr when it exits 2)
    |-- --no-resource-map -> config.resource_map.emit = false
    |-- --fanout-lineage-artifact-dir=PATH -> config.fanout_lineage_artifact_dir = PATH (internal single-lineage command invocation only)
    |-- --executor=<type> [--model=X] [--config-dir=PATH] [--reasoning-effort=Y] [--service-tier=Z] [--sandbox-mode=MODE] [--executor-timeout=N] [--iters=N] [--label=X] [--count=N]
@@ -339,6 +339,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    - `--service-tier` -> `config.executor.serviceTier`
    - `--executor-timeout` -> `config.executor.timeoutSeconds`
    - `--context-budget` -> `config.executor.contextBudget`, and for a fan-out also `config.fanout.contextBudget`
+     (no flag and no marker: the stdout of the resolve-default call above, never a value worked out by hand)
    - `--convergence-mode` -> `antiConvergence.convergenceMode`
    - `--depth-mode` -> `antiConvergence.depthMode`
 

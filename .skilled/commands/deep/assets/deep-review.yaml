@@ -486,8 +486,9 @@ workflow:
       expanded or end the argument. Write an empty file when no focus or no target was
       given; the runner reads an empty focus as none and an empty target as the spec folder.
       {config.fanout_json} carries the root contextBudget: the --context-budget value, null for
-      --context-budget=off, or the config template's executor.contextBudget when the flag is
-      absent. fanout-run.cjs gives it to every lineage entry that names no budget of its own.
+      --context-budget=off, or, when the flag is absent, the repo default that
+      node .skilled/skills/system-deep-loop/runtime/scripts/lib/context-budget.cjs resolve-default --template .skilled/skills/system-deep-loop/deep-review/assets/deep-review-config.json
+      prints (DEEP_LOOP_CONTEXT_BUDGET, else the template's executor.contextBudget). fanout-run.cjs gives it to every lineage entry that names no budget of its own.
       A cli-opencode lineage inside this fan-out is an explicit parallel-detached OpenCode
       session with a separate lineage directory and session id; it is not the single-executor
       self-invocation path. fanout-run.cjs owns the stack-only recursion guard for that
@@ -933,6 +934,7 @@ workflow:
         action: "Create deep-review-config.json from template with review-specific fields"
         dry_run_boundary: "state-mutation"
         template: .skilled/skills/system-deep-loop/deep-review/assets/deep-review-config.json
+        note_context_budget_default: "When neither --context-budget nor the executor_context_budget marker set a budget, executor.contextBudget takes the stdout of `node .skilled/skills/system-deep-loop/runtime/scripts/lib/context-budget.cjs resolve-default --template .skilled/skills/system-deep-loop/deep-review/assets/deep-review-config.json`, copied verbatim. It reads DEEP_LOOP_CONTEXT_BUDGET from the environment, then from .skilled/hooks/hook-flags.env, then the template, prints null for off, and exits 2 naming the variable on a malformed value, which stops setup."
         lineage_values:
           generation_init: "{prior_generation + 1} when lineage_mode == 'restart', else 1"
           lineage_mode_init: "restart when lineage_mode == 'restart', else new"
