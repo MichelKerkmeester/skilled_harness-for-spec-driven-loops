@@ -1,7 +1,7 @@
 ---
 title: "BOT-198 -- The bots command assets match the CLI"
 description: "This scenario runs the command asset suite and checks that every workflow command parses, owned options are covered and drift mutations fail."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-198 -- The bots command assets match the CLI
@@ -64,7 +64,7 @@ rm -rf "$W"
 ### Expected
 
 - The test `runs every command a route names through the CLI` passes.
-- The suite reports seven passing tests, including the mutations that drop `--scope` or a CLI verb owner.
+- The suite reports eleven passing tests, including the mutations that drop `--scope` or a CLI verb owner.
 - The asset search prints the optional input declarations and the workflow command rows for both run modes and both schedule modes, with `--skilled-tree` only on the allowed commands; it prints `asset-read exit=0`.
 - The cancelled search prints a count of at least 1 for each of the four bots presentation files, so every `/bots` route has a result block for a cancel, and it prints `cancelled-read exit=0`.
 - The block prints `exit=0`.

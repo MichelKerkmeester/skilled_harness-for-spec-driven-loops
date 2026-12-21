@@ -87,7 +87,7 @@ src/screens/
 | `bot_page.rs` | `chat_pane` | Builds the transcript window and the composer, and returns them as a `Body` and an optional `Composer`. |
 | `bot_page.rs` | `chat_line`, `STALE_NOTE` | Turns one `ChatLine` into a line through the scroll marker, the turn, the working line or the stale note. |
 
-A pane screen builds a `Body` and never draws it. `pane_frame::Body` carries the title and the lines, and `pane_frame::Composer` carries the draft rows and the caret. In a tall body it also carries the frame's two plain edges and the status line under it; the top edge names no bot because the open-bot tab already carries its name.
+A pane screen builds a `Body` and never draws it. `pane_frame::Body` carries the title and the lines, and `pane_frame::Composer` carries the draft rows and the caret. In a tall body with a bot open it also carries one plain rule above the draft rows, drawn while no open card holds the keys. That rule names the bot in capitals at its far end, after any stash flag and any arrow counting the draft lines the window hides. Nothing closes the composer below and no status line stands under it, because the keys live on the status bar.
 
 ---
 

@@ -38,9 +38,9 @@ tests/gallery.rs
 | `frame.rs` | `header`, `sidebar`, `rule`, `selection_mark`, `too_small`, `pane_frame`, `status_line`, `footer_keys` | 35 |
 | `lists.rs` | `group_heading`, `status_mark`, `detail_block` | 15 |
 | `chat.rs` | `welcome`, `turn`, `markdown`, `highlight`, `scroll_marker`, `working_line`, `composer` | 32 |
-| `states.rs` | `empty_state`, `first_run` | 5 |
+| `states.rs` | `empty_state`, `first_run`, `tab_strip` | 8 |
 | `panels.rs` | `panel`, `palette_panel`, `palette_confirm`, `help_panel`, `health_page` | 15 |
-| `timeline.rs` | `question_card`, `schedule_line`, `timeline_event` | 11 |
+| `timeline.rs` | `question_card`, `schedule_line`, `timeline_event` | 13 |
 
 The six counts add up to the 118 states the `STATES` table in `tests/gallery.rs` names. That table holds one row for each of the 30 component files under `src/components`, `activity_row` among them with no state of its own, and every component named in this folder's entries has a row there.
 
@@ -60,6 +60,7 @@ The five tests of `tests/gallery.rs`:
 - `every_state_draws` fails when a state leaves its whole area blank, and when a draw lands in a cell outside the area the entry names.
 - `every_key_reaches_a_cell` fails when a sheet key, moved alone in a copy of the sheet, changes no drawn cell of any entry, and the failure lists each key by name as `ink <name>`, `role <name>`, `glyph <name>`, `stand-in <name>` or `spacing <name>`.
 - `gallery_shows_every_component` fails when the gallery folder or one of its files cannot be written, and otherwise prints every component's rows as ANSI and writes the `.ans` and `.txt` pair.
+- `composer_surroundings_keep_their_order_and_the_cursor_in_the_composer` draws the whole screen at five sizes in eight chat cases and fails when a neighbour of the composer loses its order, when the prompt row is not drawn, when the cursor leaves that row while typing, or when the fields panel, the command menu or the help panel covers the input or the top bar.
 
 ---
 

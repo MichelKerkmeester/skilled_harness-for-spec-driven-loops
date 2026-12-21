@@ -1,7 +1,7 @@
 ---
 title: "BOT-058 -- A queued send is written before the I/O and an unknown send is never retried"
 description: "This scenario proves that every outbound message reaches the durable send queue before the I/O, that a send whose result is uncertain is recorded `unknown` and never retried, that `bots channel list` reports one linked chat, a queue depth of `0` and a listener that is down, that the entry holds no token value, and that `delivery.ts` names `desktop` plus every network channel in `CHANNEL_NAMES`."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-058 -- A queued send is written before the I/O and an unknown send is never retried
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-058`. It names the verbs, the r
 
 ## 1. OVERVIEW
 
-The operator puts the OS user on the roster, links a Signal channel and seeds the link record for one chat. A stand-in daemon then accepts the JSON-RPC request and closes the socket without answering, and the operator sends one message. The send is written to the queue before the request leaves, the result is uncertain, and the entry reads `unknown`. A second drain pass sends nothing. `bots channel list` reports one linked chat and a queue depth of `0`, because an `unknown` entry is not pending. The entry holds the secret's name and never its value. The delivery constant names `desktop` plus every network channel in `CHANNEL_NAMES`.
+The operator puts the OS user on the roster, links a Signal channel and seeds the link record for one chat. A stand-in daemon then accepts the JSON-RPC request and closes the socket without answering, and the operator sends one message. The send is written to the queue before the request leaves, the result is uncertain, and the entry reads `unknown`. A second drain pass sends nothing. `bots channel list` reports one linked chat and a queue depth of `0`, because an `unknown` entry is not pending. The entry holds no secret value. The secret's name lives in the channel config under `channels/config.json`, which `bots channel list` prints. The delivery constant names `desktop` plus every network channel in `CHANNEL_NAMES`.
 
 ### Why This Matters
 
@@ -80,7 +80,7 @@ wc -l < "$W/requests.log"
 # 5. Turn 4: the list reports the channel, its linked chats and its queue depth.
 pbots channel list; echo "exit=$?"
 pbots channel list | grep 'signal' | grep -c 'linked 1 queued 0'
-# 6. Turn 5: the entry holds the secret's name and never its value.
+# 6. Turn 5: the entry holds no secret value.
 grep -rc 'pb-signal-token-7f3a' "$W"/state/*/channels/queue/ | grep -c ':0$'
 # 7. Turn 6: read CHANNEL_NAMES at runtime and expect desktop plus every network channel.
 "$NODE" -e 'const s=require("node:fs").readFileSync(process.argv[1],"utf8");const m=s.match(/export const CHANNEL_NAMES = \[([^\]]*)\] as const;/);const names=(m?m[1]:"").match(/\x27[a-z0-9-]+\x27/g)?.map(x=>x.replace(/\x27/g,""))??[];const n=["desktop",...names.filter(x=>x!=="terminal")];console.log(n.join(" "));console.log("count="+n.length)' "$RT/lib/channel.ts"
@@ -145,7 +145,7 @@ The secret, roster and link exits, the port line, the queue file count, the `unk
 8. The request log reads `0` after the first send: the stand-in never received the request, so the port is wrong or the transport refused before the I/O. Read the send's stderr.
 9. The list prints no `signal` line: the channel is not in `$W/state/*/channels/config.json`. Read the link and confirm it writes the entry with `enabled: true`.
 10. The `queued` field reads `1` instead of `0`: the `unknown` entry is counted as pending. Read the depth filter and confirm it counts only `queued` and `sending`.
-11. The token count reads `0` instead of `1`: a file under `queue/` holds the value. Read the entry writer and store the secret's name only.
+11. The token count reads `0` instead of `1`: a file under `queue/` holds the value. Read the entry writer and confirm it writes no secret value.
 12. `count` is not `CHANNEL_NAMES.length`: the delivery set does not hold `desktop` plus every network channel. Read `delivery.ts` and `channel.ts` and align the set with `CHANNEL_NAMES`.
 
 ---

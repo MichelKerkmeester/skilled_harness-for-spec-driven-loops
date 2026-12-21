@@ -1,7 +1,7 @@
 ---
 title: "BOT-063 -- The notice row above the composer names a failed send and a failed read"
 description: "This scenario proves that a chat send which appends a failed turn draws its exit line and `Enter sends it again` on the notice row above the composer, that the failed send keeps its line in the draft so `Enter` sends it again, that a send whose only stderr line is the executor's audit note clears the row instead of drawing it, and that a failed conversation read draws the row with `r retry`, or `Esc r retry` while typing, until the file is readable again."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-063 -- The notice row above the composer names a failed send and a failed read
@@ -183,7 +183,7 @@ Copy the whole frame at five decisive moments: after Turn 1, where the failed tu
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` | `notice_key_label` names the key in each mode |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `on_chat_sent` draws the warning and puts the text back only for a send that appended nothing |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/status.rs` | `read_failure_text` composes the read's words |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/chat.rs` | The notice row's mark, its clipped sentence and the separator before the key label, and the click target on that label |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | `notice_line` draws the notice row's mark, its clipped sentence and the separator before the key label, and `notice_at` reads the click on that label |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/write.rs` | `chat_send_in` maps exit 2 and 4 to no appended message and composes the exit line the row draws |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The failed mark a reply whose text begins `failed: ` opens on |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/status_line.rs` | The status bar leaves out a failure the notice row carries, and folds it in on a short body |

@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots drain"
   - "drain the bot queue"
   - "bot request quarantine"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # Queue drain (bots drain)
@@ -35,11 +35,11 @@ After a run it dispatched completes, the drain follows a declared workflow. A pl
 
 ### Setup Failures And Backoff
 
-Only a setup fault that would hit every request alike stops the pass: no identity, no usable run folder or `executor-unavailable`, an executor that is not on the PATH the runs get. The claimed request is put back and no attempt is counted, so a broken setup never burns the queue. `bots drain` then exits 1. The installed drain job throttles its fires and backs off with a growing delay after repeated failed passes.
+Only a fault that would hit every request alike stops the pass: no identity, no usable run folder or `executor-unavailable`, an executor that is not on the PATH the runs get. A refusal that started no run stops it the same way when its cause is `process-stopping`, and so does a run refused with `host-not-active` or `host-file-invalid`. A standby host never reaches a request, because the pass itself is refused `host-not-active` before it claims anything, and an invalid host file is refused `host-file-invalid` the same way. The claimed request is put back and no attempt is counted, so a broken setup never burns the queue. `bots drain` then exits 1. The installed drain job throttles its fires and backs off with a growing delay after repeated failed passes.
 
 ### Output
 
-The pass prints one line per request with its id and outcome (`ran`, `retry`, `deferred`, `quarantined` or `lost-claim`). A request skipped for its `notBefore` prints no line. When requests are left in the watched folder for a later pass, `bots drain` reports the count and exits 1.
+The pass prints one line per request with its id and outcome (`ran`, `retry`, `deferred`, `quarantined` or `lost-claim`), plus one more after a `ran` line when a chain step could not be queued: `chain step lost: <reason>`, which names no request id. A request skipped for its `notBefore` prints no line. When requests are left in the watched folder for a later pass, `bots drain` reports the count and exits 1.
 
 ---
 

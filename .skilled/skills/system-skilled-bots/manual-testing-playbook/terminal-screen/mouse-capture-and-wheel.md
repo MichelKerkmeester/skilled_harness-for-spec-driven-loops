@@ -1,7 +1,7 @@
 ---
 title: "BOT-071 -- The wheel moves one step at a time and the terminal keeps its own selection"
 description: "This scenario proves that with the mouse captured the wheel scrolls the chat transcript one line per notch, also while a draft is typed and wherever the pointer stands, that it scrolls the help panel one row and walks the command menu one entry, that the terminal's own selection still works with the drag key the terminal names, and that `--no-mouse`, `--mouse` and `TERM=dumb` each set capture as the flag and the terminal say."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-071 -- The wheel moves one step at a time and the terminal keeps its own selection
@@ -247,7 +247,7 @@ Copy the whole frame at seven decisive moments. Take one after Turn 1 at the bot
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/palette_panel.rs` | The `Commands` title with the selection's position and the entry count |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | The focus mark `❯` and the weight that name the selected row |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/group_heading.rs` | The heading that carries the group's own count in capitals, as the panel's `DONE` heading does |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | `tx_26_the_wheel_moves_the_list_and_scrolls_help`, `tx_26_the_wheel_walks_the_menu_and_stops_at_the_confirm_line`, `tx_26_the_wheel_and_the_click_do_nothing_without_the_flag` and `tx_26_help_names_the_mouse_only_under_the_flag` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | `tx_26_the_wheel_walks_the_menu_and_stops_at_the_confirm_line` and `tx_26_help_names_the_mouse_only_under_the_flag` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | `tx_26_a_wheel_step_scrolls_the_transcript_one_step`, which pins a notch to one scroll step and the same step while a draft is typed, and `tx_26_every_wheel_notch_moves_the_transcript_one_line`, which pins a full scrolled window, one line per notch at every turn height, and an earlier count that falls by one or none |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/conversations/long-wrapped.json` | The forty-message conversation the block seeds, long enough to overflow the transcript window |
 | `.skilled/skills/system-skilled-bots/runtime/lib/activity.ts` | The seven group ids and titles, of which `done` gives the `Done` heading |

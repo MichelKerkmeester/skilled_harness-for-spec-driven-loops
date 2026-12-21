@@ -1,7 +1,7 @@
 ---
 title: "BOT-171 -- The bots panel, the question card and the status bar name a bot by its alias and the Detail panel keeps the id"
 description: "This scenario proves that the bots panel row, the pinned question card and the status bar's finished-run line draw a bot's alias, and that the `Detail` panel's `default bot` field reads the alias with the id beside it."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-171 -- The bots panel, the question card and the status bar name a bot by its alias and the Detail panel keeps the id
@@ -162,7 +162,7 @@ Copy the status bar line, the bots panel, the `Detail` panel, the confirm line, 
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/identity.rs` | `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title` and `shown_title` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | The Activity row's name |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/inbox_row.rs` | The Inbox item's bot line |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | The panel rows and the Inbox item's bot line |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs` | The detail heads |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
 

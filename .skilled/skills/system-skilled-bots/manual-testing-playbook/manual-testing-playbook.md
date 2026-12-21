@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
 description: "Operator index for system-skilled-bots: hub routing across its four bot modes, and runtime scenarios that author, run, queue, isolate, deliver, schedule, report, converse, remember, link a channel, set up a checkout and drive the terminal screen on throwaway bots."
-version: 1.3.55.0
+version: 1.3.56.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
@@ -17,7 +17,7 @@ This is the operator index for the bots hub and its runtime. The routing scenari
 
 ## 1. OVERVIEW
 
-The playbook holds 176 scenarios in twenty categories. The package validator counts 6 routing-gold scenarios and 170 operator scenarios. The 6 are BOT-001 to BOT-006, whose frontmatter carries a non-empty `expected_workflow_mode` and at least one `expected_leaf_resources` pair. BOT-007 and BOT-008 are the two defer scenarios with an empty leaf list, so the routing-gold signature does not match and the validator counts them as operator scenarios. The 166 runtime scenarios carry no routing fields. The admission check keys on `expected_workflow_mode`, so it replays all eight hub-routing prompts through the compiled router.
+The playbook holds 176 scenarios in twenty categories. The package validator counts 6 routing-gold scenarios and 170 operator scenarios. The 6 are BOT-001 to BOT-006, whose frontmatter carries a non-empty `expected_workflow_mode` and at least one `expected_leaf_resources` pair. BOT-007 and BOT-008 are the two defer scenarios with an empty leaf list, so the routing-gold signature does not match and the validator counts them as operator scenarios. The 168 runtime scenarios carry no routing fields. The admission check keys on `expected_workflow_mode`, so it replays all eight hub-routing prompts through the compiled router.
 
 ### Realistic Test Model
 
@@ -2559,7 +2559,7 @@ The runtime's vitest suite covers the same behavior with stubbed hosts. These sc
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes.rs` | The four tabs | BOT-045 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs` | The health page's blocks, its down-listener lines, its calm line and the calm words it shares with the bots column, an older payload and its printable text | BOT-190 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/end_to_end.rs` | The bell that waits for the terminal to lose focus | BOT-191 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/activity.rs` | The working row's age cell | BOT-192 |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | The working row's age cell | BOT-192 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/attention_tests.rs` | The menu's `answer` entries oldest first and the landing `Alt+N` gives. The failed-run question, its bot and the set-aside draft | BOT-193, BOT-194 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | The first-letters rank and the arrow that arms it. The footer, help and menu rows for `a ask` | BOT-193, BOT-194 |
 | `.skilled/skills/system-skilled-bots/runtime/tests/run-record.vitest.ts` | The working-place line on the record | BOT-046 |

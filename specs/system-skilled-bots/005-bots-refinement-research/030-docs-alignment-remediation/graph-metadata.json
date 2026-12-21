@@ -50,6 +50,7 @@
       ".skilled/commands/assets/local-skilled-alignment/run-lanes.cjs",
       ".skilled/commands/assets/local-skilled-alignment/tests/run-lanes.test.cjs",
       ".skilled/skills/system-skilled-bots/runtime/tests/channel-list-alignment.vitest.ts",
+      ".skilled/bin/bots.cjs",
       "scratch/.gitignore"
     ],
     "entities": [
@@ -138,6 +139,12 @@
         "source": "derived"
       },
       {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
         "name": ".gitignore",
         "kind": "file",
         "path": "scratch/.gitignore",
@@ -190,17 +197,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The system-skilled-bots docs have drifted from the code they describe",
     "created_at": "2026-12-20T21:58:32Z",
-    "last_save_at": "2026-12-21T08:34:17.115Z",
+    "last_save_at": "2026-12-21T09:39:30.281Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,14 +212,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:719f3eb1b17fb61ff823124785d8c56d19c496a59c877b54bf03cd937ae6a018",
+    "source_fingerprint": "sha256:303cd2b5b36ecf2449c7874ab4d1f825d71d9ca56fa17e9ac9206074cef2b790",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "6e73c50a8822316ecc38b265516700026663baac51d1148a6e5596928ec1e501",
       "plan.md": "618c9b2f87d4ebce97ce94a44eb5db811f41d888848300000f55c35696989aea",
-      "tasks.md": "0d2bc4abd718fe210c06d14bdcc0aab5164db42db6aeefcc38ce1acaec6af2f9",
-      "decision-record.md": "56803cfdd8e6787cc903540d3d4bf8f757b2fbef8c69bdce2da59555aa52163a",
-      "implementation-summary.md": "c57cf2cea6c84f11ca8248d0d169efaa86949dcf7caf241a43cd24e721645187"
+      "tasks.md": "dd2f9ac797ec357cb9fa9e1703ee01900698cc51449821df278129a724ae14d4",
+      "decision-record.md": "7bbf3cf8924aff875ff998687a4e591a67a6eb6d95709dd21750dc3c66f948d3",
+      "implementation-summary.md": "907de1c7bb5d8208ad3f04375658903ea59f34e0314db93ae22a015af89011c7"
     },
     "last_active_child_id": null,
     "last_active_at": null

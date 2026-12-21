@@ -64,7 +64,7 @@ The system-skilled-bots docs now match the code they describe. The playbook stub
 
 ### Remediate the 154 doc-alignment findings for system-skilled-bots and fix the alignment tooling gaps
 
-The first alignment run found 154 places where the docs had drifted. All of them are fixed, 52 by `apply-fixes.cjs` and 102 by 64 one-file Vibe briefs. The confirming rerun now reads the bots-tui crate as a code root too, so it checked the screen docs against their Rust code for the first time and found 110 findings. You asked for all of them to be fixed, so rounds two and three fixed those 110 the same way. A fourth pass fixed the residual drift the round-three editors reported but had no finding for, mostly frame quotes and line references in the conversation playbook.
+The first alignment run found 154 places where the docs had drifted. All of them are fixed, 52 by `apply-fixes.cjs` and 102 by 64 one-file Vibe briefs. The confirming rerun now reads the bots-tui crate as a code root too, so it checked the screen docs against their Rust code for the first time and found 110 findings. You asked for all of them to be fixed, so rounds two and three fixed those 110 the same way. A fourth pass fixed the residual drift the round-three editors reported but had no finding for, mostly frame quotes and line references in the conversation playbook. A second confirming rerun then found 105, none of them P0, and you asked for all of them to be fixed too. Round four fixed them the same way.
 
 The alignment tooling also runs Vibe lanes without workarounds now. The shared preset no longer asks for a keychain key that does not exist, and a prune clears Vibe's read-only plugin folders before deleting them.
 
@@ -89,7 +89,7 @@ The alignment tooling also runs Vibe lanes without workarounds now. The shared p
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Each round fed one run's `findings.json` into two paths. Literal findings went through `apply-fixes.cjs`, and judgment findings went to one Vibe DeepSeek Flash brief per doc file, each told to confirm every claim against the code or a real render before editing. Every brief's `export.json` and verdict lines were read, and `git diff --name-only` was checked after each round for any file outside the scoped doc paths or any code file. The rerun used Vibe for its four lanes and its critic. The bots runtime suite ran at HEAD in a worktree for the baseline and again on the final state. The tooling suites ran after the tooling fixes. At closeout you asked for a commit, so the docs, the root README sentence, the guard test and this packet were committed on main, and nothing was pushed. The alignment tooling under `.skilled/commands/assets/local-*` is gitignored, so its fixes stay local.
+Each round fed one run's `findings.json` into two paths. Literal findings went through `apply-fixes.cjs`, and judgment findings went to one Vibe DeepSeek Flash brief per doc file, each told to confirm every claim against the code or a real render before editing. Every brief's `export.json` and verdict lines were read, and `git diff --name-only` was checked after each round for any file outside the scoped doc paths or any code file. The rerun used Vibe for its four lanes and its critic. The bots runtime suite ran at HEAD in a worktree for the baseline and again on the final state. The tooling suites ran after the tooling fixes. At closeout you asked for a commit, so the docs, the root README sentence, the guard test and this packet were committed on main, and you chose to push once round four was committed. The alignment tooling under `.skilled/commands/assets/local-*` is gitignored, so its fixes stay local.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -124,6 +124,7 @@ Each round fed one run's `findings.json` into two paths. Literal findings went t
 | Playbook package validator | PASS: 176 scenarios, 0 violations, 7 `PROMPT_UNSYNCED` warnings |
 | Bots runtime vitest | PASS: HEAD baseline `4 failed / 3554 passed`. Final state `0 failed / 3558 passed / 9 skipped` |
 | Lane key regression | PASS: `pass 100 fail 0`, and the new test fails with `actual: 'inherited-key'` without the fix |
+| Round four | PASS: `applied=43 skipped=0`, 38 of 38 briefs `0/finished`, 62 of 62 ids fixed, no file changed outside them |
 | Second confirming rerun | PASS: `findings=105 P0=0 P1=34 P2=71 open=105`, against 110 with 6 P0 before. 82 of the 105 sit on docs this packet edited |
 | Scope | PASS: `git diff --name-only` lists no code file and nothing outside the scoped doc and tooling paths |
 <!-- /ANCHOR:verification -->
@@ -133,7 +134,8 @@ Each round fed one run's `findings.json` into two paths. Literal findings went t
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The second rerun still reports 105 open findings, 34 P1 and 71 P2.** Some name code that moved after the earlier rounds, such as the `bypass` grant for `--expires` and a third Vitest project. They wait for the next fix round's go-ahead.
+1. **No third rerun was made after round four.** Round four's fixes rest on each brief's code check, so a fresh `/local-alignment system-skilled-bots` run would show what remains.
+2. **INSTALL-GUIDE still names `bots channel setup <channel>`.** `.skilled/bin/bots.cjs` calls that the old name and still accepts it, so the doc works, but it differs from `SKILL.md`, which now uses `bots setup channel <channel>`.
 <!-- /ANCHOR:limitations -->
 
 ---

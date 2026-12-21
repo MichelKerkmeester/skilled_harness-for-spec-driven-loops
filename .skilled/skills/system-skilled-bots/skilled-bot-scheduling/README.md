@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-scheduling"
 description: "Schedule mode of system-skilled-bots: install or remove a cron bot's launchd schedule, and enable, disable, pause or resume a bot."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # skilled-bot-scheduling
@@ -27,7 +27,7 @@ Every schedule request reaches this mode through the hub's `skilled-bot-scheduli
 
 ## 2. VERBS
 
-Each verb takes `--repo <path>` for the consumer checkout. `bots schedule install` also takes `--full-access`.
+Each verb takes `--repo <path>` for the consumer checkout. `bots schedule install` also takes `--full-access`, `--metered`, `--port <n>`, `--team <id>` for the ClickUp team intake polls, and `--tunnel named|own`.
 
 ```text
 bots schedule preview <id> --repo <path>

@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.119.0
+version: 1.0.120.0
 ---
 
 # Architecture: system-skilled-bots
@@ -31,7 +31,7 @@ The package owns five main zones:
 
 - The hub root (`SKILL.md`, `ROUTER.md`, `mode-registry.json`, `hub-router.json`, `graph-metadata.json`) routes a request to one of four modes and holds no bot logic.
 - The four mode folders `skilled-bot-creation/`, `skilled-bot-execution/`, `skilled-bot-scheduling/` and `skilled-bot-status/` carry each mode's contract and its references.
-- `runtime/` carries the library of 67 flat modules, its tests and its own `node_modules`, plus the terminal app's Rust crate in `runtime/bots-tui/`.
+- `runtime/` carries the library of 103 flat modules, its tests and its own `node_modules`, plus the terminal app's Rust crate in `runtime/bots-tui/`.
 - `scripts/` carries the definition checker `bot-check.cjs` and its fixtures, the release manifest helper `bots-ui-release.cjs` and the capability report `capability-report.cjs`.
 - `assets/` carries the bot template and the architecture map.
 
@@ -68,7 +68,7 @@ One part lives outside the skill folder: the CLI at `.skilled/bin/bots.cjs`. The
 │                                    ▼ tsx import                  │          │
 │                      ┌───────────────────────────┐      ┌────────┴────────┐ │
 │                      │ Runtime library           │─────▶│ Bot run         │ │
-│                      │ runtime/lib, 67 modules   │      │ one headless    │ │
+│                      │ runtime/lib, 103 modules  │      │ one headless    │ │
 │                      └──────┬─────────────┬──────┘      │ executor child  │ │
 │                             ▼             ▼             └─────────────────┘ │
 │           ┌──────────────────────┐ ┌──────────────────────┐                 │
@@ -81,7 +81,7 @@ One part lives outside the skill folder: the CLI at `.skilled/bin/bots.cjs`. The
 
 ### The CLI and its verbs
 
-The CLI has 30 verbs (`.skilled/bin/bots.cjs`, `VERB_SPECS`). `main` runs four bars, parses the arguments, hands the verbs that leave early to their own function, runs the child refusals, loads the runtime and dispatches (`.skilled/bin/bots.cjs:3882`). `bots ui`, `bots setup`, `bots workflow check`, `bots channel` and `bots intake` leave `main` after the four bars and before the other child refusals (`.skilled/bin/bots.cjs:3920`, `.skilled/bin/bots.cjs:3922`, `.skilled/bin/bots.cjs:3924`, `.skilled/bin/bots.cjs:3925`, `.skilled/bin/bots.cjs:3926`), and the first of those refusals sits at `.skilled/bin/bots.cjs:3933`. The `uiVerb` handler never loads the runtime (`.skilled/bin/bots.cjs:3754`, `.skilled/bin/bots.cjs:3759`), and the channel group carries its own refusal (`.skilled/bin/bots.cjs:2505`, `.skilled/bin/bots.cjs:2519`). The setup, intake, workflow and grants bars are the four checks that run before the arguments are parsed (`.skilled/bin/bots.cjs:3884`, `.skilled/bin/bots.cjs:3890`, `.skilled/bin/bots.cjs:3896`, `.skilled/bin/bots.cjs:3902`, `.skilled/bin/bots.cjs:3907`). `setupBarRefusal` scans the words ahead of the parser and refuses every form of `bots setup` and `bots channel setup` inside a bot run, the check form and a malformed form included. `main` calls it first, and `runChannelVerb` and `runSetupVerb` call it again before their own parse (`.skilled/bin/bots.cjs:2205`, `.skilled/bin/bots.cjs:3884`, `.skilled/bin/bots.cjs:2510`, `.skilled/bin/bots.cjs:2573`).
+The CLI has 30 verbs (`.skilled/bin/bots.cjs`, `VERB_SPECS`). `main` runs four bars, parses the arguments, hands the verbs that leave early to their own function, runs the child refusals, loads the runtime and dispatches (`.skilled/bin/bots.cjs:5559`). `bots ui`, `bots setup`, `bots git-credential`, `bots workflow check`, `bots channel`, `bots intake` and `bots gateway` leave `main` after the four bars and before the other child refusals (`.skilled/bin/bots.cjs:5625`, `.skilled/bin/bots.cjs:5627`, `.skilled/bin/bots.cjs:5630`, `.skilled/bin/bots.cjs:5632`, `.skilled/bin/bots.cjs:5633`, `.skilled/bin/bots.cjs:5634`, `.skilled/bin/bots.cjs:5635`), and the first of those refusals sits at `.skilled/bin/bots.cjs:5642`. The `uiVerb` handler never loads the runtime (`.skilled/bin/bots.cjs:5159`, `.skilled/bin/bots.cjs:5625`), and the channel group carries its own refusal (`.skilled/bin/bots.cjs:3535`, `.skilled/bin/bots.cjs:3549`). The setup, intake, workflow and grants bars are the four checks that run before the arguments are parsed (`.skilled/bin/bots.cjs:5562`, `.skilled/bin/bots.cjs:5568`, `.skilled/bin/bots.cjs:5574`, `.skilled/bin/bots.cjs:5580`, `.skilled/bin/bots.cjs:5604`). `setupBarRefusal` scans the words ahead of the parser and refuses every form of `bots setup` and `bots channel setup` inside a bot run, the check form and a malformed form included. `main` calls it first, and `runChannelVerb` and `runSetupVerb` call it again before their own parse (`.skilled/bin/bots.cjs:3219`, `.skilled/bin/bots.cjs:5562`, `.skilled/bin/bots.cjs:3540`, `.skilled/bin/bots.cjs:3606`).
 
 | Verb | What it does | Inside a bot run | Handler |
 |---|---|---|---|
@@ -153,7 +153,7 @@ Three facts hold for every verb:
     ├── assets/                       # bot-template.txt and the architecture map
     ├── scripts/bot-check.cjs         # The definition checker
     └── runtime/
-        ├── lib/                      # 67 flat TypeScript modules, no build step
+        ├── lib/                      # 103 flat TypeScript modules, no build step
         ├── tests/                    # Vitest suites, one per module and per CLI leg
         ├── package.json              # Its own dependency root: tsx, yaml, better-sqlite3
         └── bots-tui/                 # The terminal app crate, binary bots-ui
@@ -176,7 +176,7 @@ Nothing in `runtime/lib/` imports the CLI or the crate.
 
 ### Runtime library modules
 
-The library is flat: every module sits in `runtime/lib/` and imports a sibling by file name. The group tables below list 57 of its 67 files, and the table of modules a tagged change adds names nine more. `event-adapters.ts` shares the `event-intake.ts` row in that table, and `ui-window.ts` appears in neither. "Calls into" and "Called by" count value imports between siblings. A type-only import is listed apart because it creates no call. The evidence column cites the module's sibling import lines, or its first export when it imports no sibling.
+The library is flat: every module sits in `runtime/lib/` and imports a sibling by file name. The group tables below list 66 of its 103 files, and the table of modules a tagged change adds names nine more. `event-adapters.ts` shares the `event-intake.ts` row in that table, and `ui-window.ts` appears in neither. "Calls into" and "Called by" count value imports between siblings. A type-only import is listed apart because it creates no call. The evidence column cites the module's sibling import lines, or its first export when it imports no sibling.
 
 **Contracts and state.**
 
@@ -423,7 +423,7 @@ The skill is a parent hub: one advisor identity over four modes. `mode-registry.
 | skilled-bot-creation | `skilled-bot-creation/` | `/bots:create` | No shell at all. The mode writes a `BOT.md` and hands the check to `/doctor:bots` | `mode-registry.json:23`, `mode-registry.json:35` |
 | skilled-bot-execution | `skilled-bot-execution/` | `/bots:run` | `node .skilled/bin/bots.cjs`, with no file writes | `mode-registry.json:43` |
 | skilled-bot-scheduling | `skilled-bot-scheduling/` | `/bots:schedule` | `node .skilled/bin/bots.cjs`, with no file writes | `mode-registry.json:63` |
-| skilled-bot-status | `skilled-bot-status/` | `/bots:status` | Only the four read verbs: status, inbox, activity and routines | `mode-registry.json:83`, `mode-registry.json:90` |
+| skilled-bot-status | `skilled-bot-status/` | `/bots:status` | Only these twelve read commands: list, show, status, inbox, activity, routines, runs, grants list, channel list, remember --list, workflow check and help | `mode-registry.json:83`, `mode-registry.json:90` |
 
 - **Routing.** A prompt reaches the hub through the skill advisor, which finds it by the metadata in `graph-metadata.json` and `description.json`. Every mode has the routing class `metadata` (`mode-registry.json:38`). Inside the hub, `ROUTER.md` and `hub-router.json` pick the mode. The compiled route is the first choice (`ROUTER.md:102`). A tie resolves in the order status, create, schedule, run, and there is no default mode (`hub-router.json:7`, `hub-router.json:5`).
 - **Commands.** Each mode has one slash command in `.skilled/commands/bots/` with an `auto` and a `confirm` workflow file beside it. The advisor keeps one bridge row per command (`.skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/command-bridges.generated.json:13`).

@@ -1,12 +1,12 @@
 ---
 title: "skilled-bot-status"
 description: "Status mode of system-skilled-bots: read installed bots, last runs, deliveries, activity, routines and needs-you items. Read-only."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # skilled-bot-status
 
-> The status mode of `system-skilled-bots`. It reads installed bots, their last runs and deliveries, the activity groups, the routine bots and the needs-you inbox through `bots status`, `bots activity`, `bots inbox` and `bots routines`, and what a bot did and holds through the pure reads `bots runs`, `bots grants list`, `bots channel list`, `bots remember --list`, `bots workflow check` and `bots help`. It writes nothing in the consumer checkout.
+> The status mode of `system-skilled-bots`. It reads installed bots, their last runs and deliveries, the activity groups, the routine bots and the needs-you inbox through `bots list` and `bots show <bot>`, and what a bot did and holds through the pure reads `bots runs`, `bots grants list`, `bots channel list`, `bots remember --list`, `bots workflow check` and `bots help`. It writes nothing in the consumer checkout.
 
 ---
 

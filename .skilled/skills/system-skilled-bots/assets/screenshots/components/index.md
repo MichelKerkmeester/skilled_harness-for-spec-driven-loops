@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui component pictures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.2.1.0
+version: 1.2.2.0
 ---
 
 # Component reference
@@ -41,7 +41,7 @@ Inputs are the arguments besides the area, the look and the width.
 | 4 | pane_frame | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_frame.rs` | body, composer | narrow, wide list, wide chat, open chat (4) | divider, detail | [pane-frame.png](./desktop/pane-frame.png) |
 | 5 | group_heading | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/group_heading.rs` | text | plain, clipped, folded, open, selected (5) | group_heading | [group-heading.png](./desktop/group-heading.png) |
 | 6 | status_mark | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/status_mark.rs` | run state | needs you, working, scheduled, done, stopped, failed, recurring, unknown (8) | mark_*, the run glyphs | [status-mark.png](./desktop/status-mark.png) |
-| 7 | activity_row | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | row, selected | needs you, working, scheduled, done, stopped, failed, recurring, unknown, selected, failed with a reason, working with progress, done and not yet seen (12) | row, row_selected, focus_mark, bot_column, activity_state_column | [activity-row.png](./desktop/activity-row.png) |
+| 7 | activity_row | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | row, selected | none of its own, the sidebar draws its helpers (0) | row, row_selected, focus_mark, bot_column, activity_state_column | [activity-row.png](./desktop/activity-row.png), the frame that names it and draws no state |
 | 8 | detail_block | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs` | the selected row | activity, inbox, inbox with a grant, routine, chat, none (6) | detail, detail_label, chat_detail_label, separator | [detail-block.png](./desktop/detail-block.png) |
 | 9 | turn | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | message | human, human wrapped, human unanswered, bot done, bot list, bot needs you, bot failed, unknown role (8) | turn_label, turn_text, mark_*, arrow_to | [turn.png](./desktop/turn.png) |
 | 10 | scroll_marker | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs` | count | earlier, newer whole, newer short, newer bare, below whole, below bare (6) | note, arrow_up, arrow_down | [scroll-marker.png](./desktop/scroll-marker.png) |

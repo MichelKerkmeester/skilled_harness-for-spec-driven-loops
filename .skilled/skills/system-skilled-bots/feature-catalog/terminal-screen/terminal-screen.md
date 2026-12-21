@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots ui"
   - "bots ui open-bot tabs"
   - "answer a bot from the terminal screen"
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # Terminal screen
@@ -33,7 +33,7 @@ The verb passes `--repo` and `--skilled-tree` to the binary, adds `--mono` when 
 
 ### The one screen
 
-The frame has three bands: the header line on the first row, the body, and the status bar on the last row. The header line opens with ` bots` at its left and carries either the read age `read <age> ago` or one flag at its right: `status failed`, the stale label `stale <age>`, `listener down: <channels>` in the error colour, or `<n> waiting elsewhere` for open items in other identities. The group headings in the bots panel carry the counts, so the header line repeats none of them.
+The frame has three bands: the header line on the first row, the body, and the status bar on the last row. The header line opens with ` bots` at its left. Its right end carries one flag when there is one: `status failed`, the stale label `stale <age>` or `listener down: <channels>` in the error colour. With no flag it carries `<n> waiting elsewhere` for open items in other identities, and with neither it carries the read age `Updated <age>`, so a screen that has never read says nothing there. The status bar carries `read <age> ago` at its right end while the header line holds a flag or that count. The group headings in the bots panel carry the counts, so the header line repeats none of them.
 
 From 60 columns the bots panel stands at the left of the body, three tenths of the terminal's width between 25 and 40 columns including its right rule, and a grey `│` parts it from the page; below 60 columns the panel stacks above the page, keeping at least 8 rows while the page keeps at least 9, and on a titled frame the panel keeps its `Bots N` title row. The panel lists every bot once under the heading of its most urgent group: Needs you, Failed and Working stand open and Scheduled, Done and Idle fold to a `▸` heading with a count until opened. A background bot takes two lines: its group glyph, name, alias when it has one, age, then its group word and what it asks for now. The shown bot's row in the side-by-side panel stands on one line without its subtitle, because its tab and page already carry that text. A click on a bot's line shows it, as `Alt+J` and `Alt+K` do, and a click on a quiet heading folds or opens its group.
 

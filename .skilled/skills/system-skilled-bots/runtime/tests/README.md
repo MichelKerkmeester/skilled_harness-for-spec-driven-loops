@@ -141,7 +141,7 @@ tests/
 | `status.vitest.ts` | Reading `launchctl print`, every row state, needs-you rows, the routine next fire, the reinstall flag and unregister. Each configured channel's listener in the report and its text line. The rule that a listener job draws no bot row. The duration part on a row, quarantined requests by reason and the count `--unregister` hid. |
 | `run-history.vitest.ts` | Run records newest first with the tie order between two runs of one instant and an unmeasured duration or cost kept null, and the `bots runs` verb in text, in JSON and inside a bot run. |
 | `bot-check.vitest.ts` | Runs `../../scripts/bot-check.cjs` on a temp copy of every fixture under `../../scripts/fixtures/` and checks one defect per hard invariant, a folder that differs from its bot id included, and the workflow fixtures with their seven hard ids and two advisories. |
-| `recipe-gate.vitest.ts` | The seven shipped recipes, each with its plain-text definition and `recipe.json` and no markdown, filled with their samples so the definition checker passes every one, and a fill that keeps the origin comment and prints the operator commands. The gate fails the recipe whose definition carries an unknown frontmatter key, lost its origin line or gained a fourth parameter key. A fill refuses an invalid, parent-relative or absolute bot id, a bots or bot folder that is a link, a dangling `BOT.md` link, a value holding a line feed or carriage return or a shell command, a second fill of one id, an unknown recipe and an undeclared parameter. |
+| `recipe-gate.vitest.ts` | The eight shipped recipes, each with its plain-text definition and `recipe.json` and no markdown, filled with their samples so the definition checker passes every one, and a fill that keeps the origin comment and prints the operator commands. The gate fails the recipe whose definition carries an unknown frontmatter key, lost its origin line or gained a fourth parameter key. A fill refuses an invalid, parent-relative or absolute bot id, a bots or bot folder that is a link, a dangling `BOT.md` link, a value holding a line feed or carriage return or a shell command, a second fill of one id, an unknown recipe and an undeclared parameter. |
 | `recipe-smoke.vitest.ts` | Every shipped recipe folder read off disk and run once through the stub codex on PATH as a manual run with the network off, the guard that ran printed as one `network-off:` line chosen from `sandbox-exec`, `unshare -rn` and a Node preload. The `/deep:*` recipe is smoked for admission only, and a fake secret stored for a run reaches no run record, run folder or printed line. |
 | `post-commit-leg.test.sh` | Commits through the real post-commit hook in temp repositories and counts what lands in the watched folder of a temp state root. Vitest does not collect it. |
 | `post-rewrite-leg.test.sh` | Amends and rebases through the real post-commit and post-rewrite hooks in temp repositories, and counts the live request each bot keeps for the new sha. Vitest does not collect it. |
@@ -221,7 +221,7 @@ tests/
 
 | File | Responsibility |
 |---|---|
-| `suite-shape.vitest.ts` | The two projects the config declares. Both hold a numeric worker cap and `process` never gets more than `light`. The group orders are 0 and 1. Every .vitest.ts file in this folder is matched by exactly one project. |
+| `suite-shape.vitest.ts` | The three projects the config declares. Each holds a numeric worker cap and `process` never gets more than `light`. The group orders are 0, 1 and 2. Every .vitest.ts file in this folder is matched by exactly one project. |
 
 ### Documentation Truth
 
@@ -241,7 +241,7 @@ cd .skilled/skills/system-skilled-bots/runtime && npm test
 
 Expected result: every suite passes and Vitest exits 0.
 
-The suite runs as two projects. `light` holds the files that start no process and runs first with 8 workers. `process` holds every other suite file and runs after it with 6. Whether a file starts a process decides the split, and `suite-shape.vitest.ts` holds the split to a partition.
+The suite runs as three projects. `light` holds the files that start no process and runs first with 8 workers. `process` holds every other suite file that starts a process and runs after it with 6. `timing` holds the file that asserts a wall-clock bound, `tests/spend-window-timing.vitest.ts`, and runs last with 1 worker. Whether a file starts a process or measures a clock decides the split, and `suite-shape.vitest.ts` holds the split to a partition.
 
 The hook harnesses are separate scripts. Each prints one `PASS:` or `FAIL:` line per row and exits 0 only when every row passes.
 

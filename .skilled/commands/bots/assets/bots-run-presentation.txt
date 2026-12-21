@@ -17,7 +17,7 @@ For `:auto`, resolve the inputs from `$ARGUMENTS` and defaults. Ask only for a r
 | `item_id` | Yes | Required for answer, read from bots list or bots show <bot-id>. |
 | `answer_text` | Yes | Required for answer. |
 | `scope` | No | Optional for answer, passed as --scope once, deny, always or bypass. Records the answer's scope on the item's grant. The CLI validates the value, so pass it through as given. |
-| `expires` | No | Optional for answer, passed as --expires <hours>. Sets how long a standing grant lasts, 1 to 24 whole hours, beside --scope always only. |
+| `expires` | No | Optional for answer, passed as --expires <hours>. Sets how long a standing grant lasts, 1 to 24 whole hours, beside --scope always or bypass. |
 | `source` | Yes | Required for enqueue. The event source name, passed as --source <name>. |
 | `key` | Yes | Required for enqueue. The dedupe key, passed as --key <key>. This route always passes --key; to dedupe on a source event id, give the key as <source>:<event-id>, which is the key --event-id would derive. |
 | `message` | Yes | Required for chat, passed as --message <text>. A value of - reads the text from stdin. |

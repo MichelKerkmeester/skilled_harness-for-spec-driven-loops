@@ -1,7 +1,7 @@
 ---
 title: "BOT-094 -- The desktop-grade look reads in a real terminal window at the desktop size and both phone grids"
 description: "This scenario proves that the desktop-grade look holds in a real terminal window: at 140 columns by 40 rows the band behind your own chat line reads as distinct from the page and the shown open-bot tab draws in reverse video, the bots panel's shown row and the selected row read as marked while the open-bot tab row, the status bar, the composer and the reply stand on the page, that a 24-bit background fill draws as a grey block, that open-bot tab key presses and a chat scroll draw no torn frame and no `?2026` text, that 46x36 still stacks the panel above the page and 92x12 still draws the bare composer, and that the same three frames are read headless in a private tmux server."
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # BOT-094 -- The desktop-grade look reads in a real terminal window at the desktop size and both phone grids
@@ -229,7 +229,7 @@ Copy the three panes step 3 captured, each under the count and the `exit=` its g
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs` | `MIN_COLS` 24 at 12, `MIN_ROWS` 8 at 15, `CHROME_ROWS` 2 at 19, `RULED_SIDEBAR_FROM` 60 at 34, `STACKED_PANEL_MIN` 8 at 45, `STACKED_PAGE_MIN` 9 at 49, `STACKED_PANEL_FLOOR` 3 at 53, `STACKED_PANEL_EXPANDED` 2 at 57 and `COMPOSER_FRAMED_ROWS` 9 at 103, the constants the three headless sizes sit on |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs` | `write_sync_bracket` at 111, crossterm's `BeginSynchronizedUpdate` at 121 and `EndSynchronizedUpdate` at 123, and the tests that pin `\x1b[?2026h` at 740 and `\x1b[?2026l` at 745 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_frame.rs` | The page frame: `list_rect` at 67, `row_at` at 76, `band` at 126, `column_rule` at 178, `paint` at 201, `paint_open` at 215 and `paint_framed` at 228 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | The page drawn open: `top_lines` at 100, `timeline_line` at 129 and `transcript_pad` at 173 |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | The page drawn open: `top_lines` at 106, `timeline_line` at 481 and `transcript_lines` at 524 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The composer's rules, `frame_edge` at 188 |
 | `terminal-screen/phone-grid.md` | The sizes, the stacked panel's rows, the bare composer row and the status bar this scenario re-reads in a window |
 | `conversations/live-bot-first-conversation.md` | The live bot file, its budget line, its preconditions and the reason `HOME` is left alone |

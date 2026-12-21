@@ -12,13 +12,13 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-Each folder here is a miniature repository holding a bots folder with a config file and one or two BOT.md definitions. The `clean` folder passes `../bot-check.cjs` with exit 0. Every other folder injects exactly one defect into a copy of `clean` and must fail with exit 1 and a `FAIL:` line naming its hard invariant. The one exception is `three-defects`, which carries three parse defects in one BOT.md on purpose, to prove one run prints a `FAIL:` line for each.
+Each folder here is a miniature repository holding a bots folder with a config file and one, two or three BOT.md definitions. The `clean` folder passes `../bot-check.cjs` with exit 0. Every other folder injects exactly one defect into a copy of `clean` and must fail with exit 1 and a `FAIL:` line naming its hard invariant. The one exception is `three-defects`, which carries three parse defects in one BOT.md on purpose, to prove one run prints a `FAIL:` line for each.
 
 `../../runtime/tests/bot-check.vitest.ts` enforces two rules over this folder. The set of folders must equal `clean`, `routine-clean`, `skills-clean` and `workflow-clean` plus one folder per hard invariant, so a new invariant cannot land without its fixture. Each defect folder must differ from `clean` by one added or changed file, with at most two changed lines.
 
 `routine-clean` is a second clean checkout with two routine bots and one plain bot, and each `routine-*` defect differs from `routine-clean`, not from `clean`, by one changed file.
 
-`skills-clean` is a third clean checkout: `clean` with one `skills` line naming `system-skilled-bots`. Each `skills-*` defect differs from `clean` by that one line, and each names real skills from this tree, because the checker reads the skills folder it ships in. A later edit that grows one of those `SKILL.md` files past a cap moves its fixture's outcome, and the checker's own line names the size.
+`skills-clean` is a third clean checkout: `clean` with one `skills` line naming `system-skilled-bots`. Each `skills-*` defect differs from `clean` by that one line, and each says `system-skilled-bots` except `skills-unknown`, which names `no-such-skill` on purpose, because the checker reads the skills folder it ships in. A later edit that grows one of those `SKILL.md` files past a cap moves its fixture's outcome, and the checker's own line names the size.
 
 `workflow-clean` is a fourth clean checkout: two manual bots, `triage` and `review`, and one workflow file, `bots/review-chain.workflow.yaml`, whose event start is ClickUp `taskStatusUpdated` and whose second step names the precheck `review` declares. Each `workflow-*` defect differs from `workflow-clean` by one changed line of that workflow file.
 

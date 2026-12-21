@@ -1,7 +1,7 @@
 ---
 title: "BOT-201 -- A declined first-run setup step returns one waiting result"
 description: "This scenario validates first-run setup for `BOT-201`. It focuses on declining the config write and getting the exact waiting line with exit 5, without the no-tty `nothing changed` line."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-201 -- A declined first-run setup step returns one waiting result
@@ -14,7 +14,7 @@ This document records the command, expected output and pass rule for `BOT-201`.
 
 The operator runs `bots setup` in a real terminal on a throwaway checkout with an origin identity, no bots/config.json and a state root pinned inside the temporary world. The state-root step settles without a question. At the config step, the operator declines the proposal to write bots/config.json.
 
-The command ends with the exact result line `bots: setup-waiting: config: setup-waiting` and exit 5. It does not print `bots: nothing changed`, which is the separate no-tty result.
+The command ends with the exact result line `bots: setup-waiting: config: setup-waiting` and exit 5. It does not print `bots: setup-needs-tty: nothing changed`, which is the separate no-tty result.
 
 ### Why This Matters
 

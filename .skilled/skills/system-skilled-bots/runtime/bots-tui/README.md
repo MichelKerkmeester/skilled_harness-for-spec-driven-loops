@@ -64,7 +64,7 @@ bots-tui/
     +-- answer_flow/         # the modules of the target with the same name, loaded by that target's .rs file
     +-- chat/                # the modules of the target with the same name, loaded by that target's .rs file
     +-- gallery/             # the six entry modules the gallery target loads: chat, frame, lists, panels, states and timeline
-    +-- golden/              # the five whole-cell golden files: chat.txt, keys.txt, lists.txt, panels.txt and tiers.txt
+    +-- golden/              # the seven whole-cell golden files: chat.txt, keys.txt, lists.txt, mockups.txt, panels.txt, tiers.txt and withdrawn.txt
     +-- panes/               # the modules of the target with the same name, loaded by that target's .rs file
     +-- common/              # helpers the targets share through mod common
     `-- fixtures/            # the bots file, a fake bots CLI the answer_flow, chat, cli_client, end_to_end and pty_smoke targets run instead of the real one
@@ -261,14 +261,14 @@ The command menu's six verbs call `bots <verb> --repo <checkout> -- <bot>`. The 
 
 | State | Glyph | Fallback |
 |---|---|---|
-| `working` | `◑` | `*` |
+| `working` | `◐` | `*` |
 | `done` | `✓` | `+` |
 | `failed` | `×` | `x` |
-| `needs_you` | `●` | `!` |
+| `needs_you` | `?` | `!` |
 | `stopped` | `⊘` | `-` |
 | `scheduled` | `◌` | `o` |
 | `recurring` | `↻` | `r` |
-| `unknown` | `?` | `?` |
+| `unknown` | `◇` | `?` |
 
 These eight rows are the state glyphs of `SHEET.glyphs` in [`src/style/sheet.rs`](src/style/sheet.rs), each with its `--ascii` stand-in beside it. The sheet holds twenty-five more entries, the marks the shell itself draws, and the table below names the main ones as the dark page draws them:
 
@@ -324,7 +324,7 @@ The `ui` verb returns 4 when the crate folder is missing, the binary is missing 
 | `src/keys/` | The key table, its contexts and the label each row draws |
 | `src/model.rs` | The payload shapes (status, activity, inbox, routines, board and show), the chat transcript and the conversation list |
 | `src/cli/` | Runs the bots verbs as child processes, the one refresh call `read_refresh`, the chat calls and the verb writes included |
-| `src/data.rs` | The worker thread that runs every read, the merged refresh as `Job::FetchRefresh`, the answer and the four flag verbs, the thread each menu `run` takes and the chat worker that runs each send |
+| `src/data.rs` | The worker thread that runs every read, the merged refresh as `Job::FetchRefresh`, the answer and the five flag verbs, the thread each menu `run` takes and the chat worker that runs each send |
 | `src/event.rs` | The terminal events and the clock |
 | `src/terminal.rs` | The terminal guard, the signal handling, the focus reports turned on beside mouse capture and off on every way out, the synchronized-output bracket around each frame and the suspend |
 | `src/input/` | The pseudo-terminal interposer in front of crossterm's own reader: the saved real terminal, the copy thread, the filter that takes a stray mode-2031 colour-scheme report out, the pause around the editor and a stop, and the restore |

@@ -1,7 +1,7 @@
 ---
 title: "BOT-179 -- A scripted conversation names itself, is renamed from the screen and keeps the name"
-description: "This scenario proves through a scripted conversation typed into the screen that a new conversation takes its first message as its title in the pane, that `t` renames it, and that a later message keeps the operator's title."
-version: 1.0.3.0
+description: "This scenario proves through a scripted conversation typed into the screen that a new conversation takes its first message as its title in the conversation's fields, that `t` renames it, and that a later message keeps the operator's title."
+version: 1.0.4.0
 ---
 
 # BOT-179 -- A scripted conversation names itself, is renamed from the screen and keeps the name
@@ -22,13 +22,13 @@ A new session is named by what was said first, so the operator should see that n
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the pane title reads `helper · Plan the release notes for Friday · 2 messages` after turn 1, `helper · Release notes · 2 messages` after turn 2, `helper · Release notes · 4 messages` after turn 3, and the list JSON carries `titleSource` `operator`.
+- Objective: Prove the conversation's fields read a `title` row of `Plan the release notes for Friday` with a `messages` row of `2` after turn 1, a `title` row of `Release notes` with a `messages` row of `2` after turn 2, a `title` row of `Release notes` with a `messages` row of `4` after turn 3, and that the list JSON carries `titleSource` `operator`.
 - Real user request: `Name my new chat for me, and let me rename it from the screen.`
 - Prompt: `Name my new chat for me, and let me rename it from the screen.`
-- Expected execution process: build the world, open the screen, choose the bot, type the scripted lines, read the pane title after each, read the list JSON, exit, remove the world.
-- Expected signals: the three pane titles above in order and `"titleSource": "operator"` in the list JSON.
+- Expected execution process: build the world, open the screen, choose the bot, type the scripted lines, press `d` and read the conversation's fields after each, read the list JSON, exit, remove the world.
+- Expected signals: the `title` and `messages` rows at each of the three turns and `"titleSource": "operator"` in the list JSON.
 - Desired user-visible outcome: the operator sees the session named and renamed in place.
-- Pass/fail: PASS if the three titles and the JSON hold. FAIL if a title is missing after its turn, the third message replaces the rename, or the JSON says `auto`.
+- Pass/fail: PASS if the three title rows and the JSON hold. FAIL if a `title` row is missing after its turn, the third message replaces the rename, or the JSON says `auto`.
 
 ---
 
@@ -98,24 +98,24 @@ The scripted lines below are typed into the screen's message line in order, one 
 
 | Turn | Line typed | What it proves |
 |---|---|---|
-| 1 | `Plan the release notes for Friday` | The first message names the conversation and the pane title follows |
+| 1 | `Plan the release notes for Friday` | The first message names the conversation and the `title` row follows |
 | 2 | (the `t` key) `Release notes` | A rename from the screen replaces the title |
 | 3 | `What goes in first?` | A later message keeps the operator's title |
 
 ### Turn 1 -- the first message names the conversation
 
-- Action: open the screen at 140 columns by 30 rows. The screen opens on `pb-chat`, the first bot; if the page shows another bot, press `Tab`, walk the bots panel to `helper` and press `Tab`. Press `Enter` to type, type line 1 and press `Enter`. Wait for the reply and copy the pane caption.
-- Expected: within a few seconds of the reply the caption reads `helper · Plan the release notes for Friday · 2 messages`.
+- Action: open the screen at 140 columns by 30 rows. The screen opens on `pb-chat`, the first bot; if the page shows another bot, press `Tab`, walk the bots panel to `helper` and press `Tab`. Press `Enter` to type, type line 1 and press `Enter`. Wait for the reply, press `d` and copy the `title` and `messages` rows of the conversation's fields.
+- Expected: within a few seconds of the reply the `title` row reads `Plan the release notes for Friday` and the `messages` row reads `2`.
 
 ### Turn 2 -- the rename from the screen
 
-- Action: press `Esc`, press `t`, type `Release notes`, press `Enter` and copy the status bar and the caption.
-- Expected: `Renamed to Release notes`, then `helper · Release notes · 2 messages`.
+- Action: press `Esc` to close the fields, press `t`, type `Release notes`, press `Enter` and copy the status bar, then press `d` and copy the `title` and `messages` rows.
+- Expected: `Renamed to Release notes`, then the `title` row reads `Release notes` and the `messages` row still reads `2`.
 
 ### Turn 3 -- a later message keeps the name
 
-- Action: press `Enter`, type line 3, press `Enter`, wait for the reply and copy the caption.
-- Expected: `helper · Release notes · 4 messages`.
+- Action: press `Esc` to close the fields, press `Enter`, type line 3, press `Enter`, wait for the reply, press `d` and copy the `title` and `messages` rows.
+- Expected: the `title` row reads `Release notes` and the `messages` row reads `4`.
 
 ### Turn 4 -- the CLI agrees
 
@@ -124,13 +124,14 @@ The scripted lines below are typed into the screen's message line in order, one 
 
 ### Expected
 
-- The caption reads the first message as the title after turn 1.
+- The `title` row reads the first message as the title after turn 1.
 - The rename shows after turn 2 and survives turn 3.
+- The page's own title line names the bot as `helper` and never carries the conversation title, so the fields are where the title is read.
 - The list JSON carries `titleSource` `operator`.
 
 ### Evidence
 
-Copy the caption after each turn, the toast and the list JSON. Name the variant.
+Copy the fields after each turn, the toast and the list JSON. Name the variant.
 
 ### Pass / Fail
 
@@ -140,7 +141,7 @@ Copy the caption after each turn, the toast and the list JSON. Name the variant.
 
 ### Failure Triage
 
-1. The caption reads `helper · 2 messages` after turn 1: the list read on landing did not run. Run `"$W/pbots" chat pb-chat --list --json`.
+1. The fields open with no `title` row after turn 1: the list read on landing did not run. Run `"$W/pbots" chat pb-chat --list --json`.
 2. `t` types into the message: press `Esc` first.
 
 ---
@@ -160,6 +161,7 @@ Copy the caption after each turn, the toast and the list JSON. Name the variant.
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `list_owed_conversations`, `open_rename`, `rename_key` and `on_renamed` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/identity.rs` | `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title` and `shown_title` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs` | `chat_detail` and the `title` and `messages` rows it draws |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
 
 ---

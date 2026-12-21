@@ -1,7 +1,7 @@
 ---
 title: "BOT-172 -- The Chat pane names its bot by alias and its conversation by title"
 description: "This scenario proves that the Chat pane's title reads the bot's alias, that the detail fields name the conversation's title and keep the id beside it, and that the turns and the composer name the alias."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-172 -- The Chat pane names its bot by alias and its conversation by title
@@ -26,7 +26,7 @@ The pane title is the line that says which bot the operator is typing into, and 
 - Real user request: `Show which bot and which session I am in at the top of the chat.`
 - Prompt: `Show which bot and which session I am in at the top of the chat.`
 - Expected execution process: build the world, send one CLI message, open the screen, read the pane title, the turns, the composer and the fields, exit, remove the world.
-- Expected signals: the pane title the tab strip ` helper × `, a bot turn line starting `helper ·`, a composer top edge naming `helper`, and fields `title` and `default bot  helper (pb-chat)`.
+- Expected signals: the pane title the tab strip ` helper × `, a bot turn head line reading `<time>  helper`, a composer top edge naming `helper`, and fields `title` and `default bot  helper (pb-chat)`.
 - Desired user-visible outcome: the operator reads the bot's name in the pane title and the conversation's name in the fields.
 - Pass/fail: PASS if the title, the turns, the composer and the fields hold. FAIL if any names `pb-chat` alone or the title is missing.
 

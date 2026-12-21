@@ -43,7 +43,7 @@ tests/chat.rs
 
 The composer is two muted rules with the bot named in the top one and one row for the mark and the draft, and a body under eight rows keeps that row with no rules.
 
-The eight look tests in the crate root, one line each:
+The seven look tests in the crate root, one line each:
 
 | Test | What it proves |
 |---|---|
@@ -51,8 +51,8 @@ The eight look tests in the crate root, one line each:
 | `vr_09_a_reply_head_carries_its_time_and_name_above_the_text` | A reply's head row holds its clock time in the muted ink and the bot's name in the head ink above the text, and no facts line follows the text. |
 | `vr_09_composer_mark_turns_bold_while_typing` | The composer's mark takes the typing weight while a draft is written and the resting weight when it is not, and both rules keep one weight. |
 | `vr_09_composer_is_one_bare_row_under_nine_body_rows` | A body of eight text rows gives the composer one bare row, and a body of nine gives it the two rules as well. |
-| `vr_09_folded_ask_draws_from_28_body_rows` | The folded ask stands above the composer's top rule beside the sidebar from 28 body rows, and a narrower body hands the same sentence to the status row. |
-| `vr_09_transcript_starts_at_the_top_on_a_desktop` | A desktop transcript that fits reads from the top, two rows under the caption, while a narrow or short body keeps its newest turn above the composer and a filled desktop window keeps that same bottom edge. |
+| `vr_09_folded_ask_draws_from_16_body_rows` | The folded ask stands above the composer's top rule beside the sidebar from 16 body rows, and a narrower body hands the same sentence to the status row. |
+| `vr_09_newest_turn_meets_the_input_at_every_size` | A desktop transcript that fits reads from the top, two rows under the caption, while a narrow or short body keeps its newest turn above the composer and a filled desktop window keeps that same bottom edge. |
 | `vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row` | A desktop window that cannot hold the whole conversation ends on the newest turn's last text row, with its empty rows above its lines, and a scrolled window spends that last row on the jump marker. |
 
 ---

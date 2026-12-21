@@ -10,7 +10,7 @@ trigger_phrases:
   - "recipe gallery"
   - "first-run setup"
 last_updated: "2026-12-10"
-version: 1.0.39.0
+version: 1.0.40.0
 ---
 
 # system-skilled-bots: Feature Catalog
@@ -481,7 +481,7 @@ Routes a bot request to the create, run, schedule or status mode through the hub
 
 #### Current Reality
 
-`hub-router.json` picks one of four modes, a bundle or a defer, and `mode-registry.json` maps it to its packet and command: `/bots:create`, `/bots:run`, `/bots:schedule` or `/bots:status`. Every signal but `~link chat` is anchored on the word bot or the bot-only term needs-you, and a bot request that names no mode defers.
+`hub-router.json` picks one of four modes, a bundle or a defer, and `mode-registry.json` maps it to its packet and command: `/bots:create`, `/bots:run`, `/bots:schedule` or `/bots:status`. Every signal but `~link chat`, the `link my` channel aliases, `standing grant`, `revoke the grant`, `approve the workflow` and `channel listener` is anchored on the word bot or the bot-only term needs-you, and a bot request that names no mode defers.
 
 #### Source Files
 

@@ -38,6 +38,8 @@ _memory:
 | Q002 | The three alignment tooling fixes are made: keychainKey false in vibe-deepseek, chmod before delete in prune-runs.cjs and bots-tui in the topic's codeRoots. | Not stated. | None | REQ-004, spec.md Files to Change |
 | Q003 | The confirming rerun stays on Vibe, because the plan still has usage. The lane error came from an inherited `MISTRAL_API_KEY` on a spent plan, so the lanes run with that key unset. | The operator stated Vibe has usage, and a ping with the key unset answered `ok` where the same ping with it set failed. | None | REQ-006, tasks.md T011 |
 | Q004 | Recorded automatically: Commit via sk-git (Recommended), Strip key in run-lanes, Fix root README guard, Second confirming rerun | Not stated. | None | tasks.md T015, T016, T017, AC-008, AC-009, AC-010 |
+| Q005 | Fix all 105 findings of the second confirming rerun, literal ones by script and judgment ones by Vibe briefs. | Not stated. | None | tasks.md T018, AC-011 |
+| Q006 | Push the commits to origin once the fix round is committed. | Not stated. | None | implementation-summary.md How It Was Delivered |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -126,6 +128,44 @@ Second confirming rerun
 Answer:
 ```text
 Commit via sk-git (Recommended), Strip key in run-lanes, Fix root README guard, Second confirming rerun
+```
+
+### Q005
+
+Question:
+```text
+The second alignment rerun found 105 open findings in the bots docs (0 P0, 34 P1, 71 P2), against 110 before. Should I start another fix round?
+```
+
+Options:
+```text
+Fix P1 only (Recommended)
+Fix all 105
+Stop here
+```
+
+Answer:
+```text
+Fix all 105
+```
+
+### Q006
+
+Question:
+```text
+Commit 97266b86df1 is on local main, 1 ahead of origin/main. Should I push it?
+```
+
+Options:
+```text
+Push after the fix round (Recommended)
+Push now
+Don't push
+```
+
+Answer:
+```text
+Push after the fix round (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

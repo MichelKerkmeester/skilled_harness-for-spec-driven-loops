@@ -1,7 +1,7 @@
 ---
 title: "BOT-095 -- The seven main screens captured by hand from a real terminal window"
 description: "This scenario proves that the seven main screens of the terminal screen can be shot by hand from a 140 by 40 macOS Terminal window, that each of the seven frames holds the rows its published picture holds, and that the seven pictures land in the skill's capture set under the window- prefix the set's index gives a real-window shot."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-095 -- The seven main screens captured by hand from a real terminal window
@@ -279,7 +279,7 @@ Copy the seven text files and the count and exit each grep printed. Copy the sev
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `lines` at 304 groups every bot once, and its group headings are where the `NEEDS YOU  1` line the frame holds comes from |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | `strip_line` at 656 draws the open-bot tab row and `chat_pane` at 677 assembles the transcript, the notice row and the composer |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | `line` at 188 draws each tab's state glyph, shown name and close mark |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/first_run.rs` | `TITLE` at 30, `NO_BOT` at 33, `TAB_ROWS` at 58 and `first_run_body` at 119, the page the empty world draws |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/first_run.rs` | `TITLE` at 27, `NO_BOT` at 30 and `first_run_body` at 113, the page the empty world draws |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs` | `card_line` at 64 draws the card's head, its question and its replies, and `kind_word` at 31 names the ask's kind |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/overlay.rs` | `card_content` at 629 and `replies` at 360 build the card's numbered reply rows and its status line |
 | `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md` | The seven shot names, the 140x40 grid they were taken at and the `window-` prefix a real-window shot takes |

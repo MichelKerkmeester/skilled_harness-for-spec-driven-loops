@@ -42,7 +42,7 @@ The two redesign tests in the crate root: `vr_10_approve_waits_until_the_ask_is_
 
 `flow` calls `fixture(name, scenario)` from `../common/fixture.rs`. That helper makes a temp folder named after the process and the test, then builds a `Program` whose `program` is `bash` and whose `leading` is the fake CLI at `../fixtures/bots` followed by `--fixture-log <log>` and `--fixture-scenario <scenario>`. The fake CLI appends its own argv to the log before it answers, so the log holds one line per call. `Fixture::logged()` reads the log back as lines, `answers` keeps the lines that start with `answer` and `answer_line` builds the exact line a test expects.
 
-`flow` then opens a `TestBackend` terminal at 80x24, builds an `App` from `fx.program.clone()` and `Options::default()`, sends `Msg::Resize` and `Msg::Tick { now: NOW_MS }` and settles. It presses `Key::Alt('2')` to reach the inbox, settles again and asserts the row count and the selection. Only then does the test body run.
+`flow` then opens a `TestBackend` terminal at 80x24, builds an `App` from `fx.program.clone()` and `Options::default()`, sends `Msg::Resize` and `Msg::Tick { now: NOW_MS }` and settles. It opens on the inbox rather than the chat, settles, and asserts the row count and that no card holds the keys. Only then does the test body run.
 
 ```text
 test body

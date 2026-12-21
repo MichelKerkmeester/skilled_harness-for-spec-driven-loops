@@ -1,6 +1,6 @@
 ---
 description: Preview, install or remove a cron bot's schedule or a listener, daemon, tunnel, intake or drain job, or enable, disable, pause or resume a bot. :auto/:confirm.
-argument-hint: "<preview|install|uninstall|enable|disable|pause|resume> <bot-id|drain|listen:<channel>|daemon:signal|tunnel:whatsapp|tunnel:intake|intake:<provider>> [--repo <path>] [--skilled-tree <path>] [--full-access] [--metered] [--port <n>] [--team <id>] [--tunnel named|own] [:auto|:confirm]"
+argument-hint: "<preview|install|uninstall|enable|disable|pause|resume> <bot-id|drain|listen:<channel>|daemon:signal|tunnel:whatsapp|tunnel:intake|intake:<provider>|gateway> [--repo <path>] [--skilled-tree <path>] [--full-access] [--metered] [--port <n>] [--team <id>] [--tunnel named|own] [:auto|:confirm]"
 allowed-tools: Read, Bash, Grep, Glob
 ---
 

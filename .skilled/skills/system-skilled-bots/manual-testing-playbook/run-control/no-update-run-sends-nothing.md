@@ -1,7 +1,7 @@
 ---
 title: "BOT-142 -- A run that answers with the no-update marker is recorded as no update and delivers nothing"
 description: "This scenario validates run control and recovery for `BOT-142`. It focuses on an answer starting with `[NO-UPDATE]` marking the run `noUpdate` and leaving its declared delivery unsent."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-142 -- A run that answers with the no-update marker is recorded as no update and delivers nothing
@@ -94,7 +94,7 @@ rm -rf "$W" && unset -f pbots records mkbot commit
 ### Expected
 
 - The run prints `bots: pb-quiet run <run id> completed` and `exit=0`.
-- `records` prints `pb-quiet | <time> | converged | null | null | noUpdate=true | session=null`.
+- `records` prints `<run id> | pb-quiet | <time> | converged | null | null | noUpdate=true | session=null`.
 - `runs show` prints a line `duration <n>m cost <cost> no update` and an `answer:` block holding `[NO-UPDATE] Nothing new in the notes.`
 - The explain line reads `pb-quiet done <time> run <run id>: no-update`.
 

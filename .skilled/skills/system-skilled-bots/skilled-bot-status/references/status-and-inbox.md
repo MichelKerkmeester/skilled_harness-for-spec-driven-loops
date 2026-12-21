@@ -7,7 +7,7 @@ trigger_phrases:
   - "which bots are installed"
 importance_tier: normal
 contextType: reference
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # Bot Status and Inbox
@@ -47,7 +47,7 @@ Give the status mode the four read verbs and the flags that change what they sho
 | `bots activity --json` | The same groups as one JSON document | Yes |
 | `bots routines` | Every bot with a routine block: its start, what it does, its outcome, the switch it reads as and its failure streak | Yes |
 | `bots routines --json` | The same rows as one JSON document | Yes |
-| `bots runs` | Every run record under the state root, newest first, one tab-separated line per run: the dispatch instant, identity, bot, run id, exit reason, a `duration <n>m` or `duration -` column and a `cost $<n>` or `cost -` column | No: this mode's Bash grant covers only the status reads, so name it as the operator's command |
+| `bots runs` | Every run record under the state root, newest first, one tab-separated line per run: the dispatch instant, identity, bot, run id, exit reason, a `duration <n>m` or `duration -` column and a `cost $<n>` or `cost -` column | Yes: `bots runs` is on this mode's Bash grant |
 | `bots runs --json` | The same runs as one document with `version`, `runs` and `skipped` | No: the same grant, so name it for the operator |
 | `bots ui` | The interactive terminal screen, drawn from the four read verbs' payloads | No: the operator runs it in a terminal |
 

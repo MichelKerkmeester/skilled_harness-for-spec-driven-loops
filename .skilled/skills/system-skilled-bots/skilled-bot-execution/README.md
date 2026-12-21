@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution"
 description: "Run mode of system-skilled-bots: run, queue, drain or answer a bot, chat, link a channel and write memory or a skill proposal."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # skilled-bot-execution
@@ -61,6 +61,7 @@ bots stop <bot> --repo <path>
 | 4 | Refused before dispatch |
 | 5 | Awaiting decision: the run parked a needs-you item |
 | 6 | Waiting for a free bot: a chat message that was saved and queued, which runs when the bot is free |
+| 70 | Internal error: the CLI broke on something it did not expect |
 
 Report exit 5 as a parked question rather than a failure. A run that ends at exit 5 holds every later run of that bot until its item is answered. Report exit 6 as a saved message that waits rather than a failure, since only a chat send returns it and its line is already in the conversation.
 

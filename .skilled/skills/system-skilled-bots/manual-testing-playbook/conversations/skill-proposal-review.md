@@ -1,7 +1,7 @@
 ---
 title: "BOT-032 -- A skill proposal writes a draft and a review item, and a stale target is refused"
 description: "This scenario proves that `bots skill propose <run-id>` writes a draft and a `proposal.json` with six keys, writes one `skill-proposal` item under the `skill-proposals` sentinel, refuses a run id with no record, and refuses `proposal-stale` when the target changed after the proposal was read."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-032 -- A skill proposal writes a draft and a review item, and a stale target is refused
@@ -115,7 +115,7 @@ rm -rf "$W" && unset -f pbots records items
 ### Turn 6 -- the stale target is refused
 
 - Expected: `bots: proposal-stale: pb-notes` and `exit=4`.
-- Expected: the item is still `open`, so the operator can propose again.
+- Expected: the item is still `open`, because the refused answer wrote nothing. A second propose for the same run id refuses `review-already-exists` rather than writing a new review.
 
 ### Turn 7 -- the hand edit survives
 

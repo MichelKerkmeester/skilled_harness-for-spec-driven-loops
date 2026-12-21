@@ -1,7 +1,7 @@
 ---
 title: "BOT-092 -- A run past its timeout ends every process its executor started"
 description: "This scenario validates the manual runner for `BOT-092`. It focuses on a run that outlives `timeoutSeconds` ending the executor and every process it started, not only the direct child."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-092 -- A run past its timeout ends every process its executor started
@@ -32,7 +32,7 @@ Operators run the exact prompt and command sequence for `BOT-092` and confirm th
 - Expected execution process: build the world with a bot that starts a long sleep of its own, enable it, time one run, check whether that sleep survived, read the record, then remove the world.
 - Expected signals: stderr `bots: pb-hang run <run id> failed: timeout (class environment)` with `exit=1` and `seconds=` well under 30. The process the executor started is gone, and `records` prints a line with reason `timeout` and class `environment`.
 - Desired user-visible outcome: the operator sees the hang end at the bound and the process the executor started is gone with it.
-- Pass/fail: PASS if exit 1, the timeout line, a wall time well under 30 seconds, `grandchild gone` and the matching record. FAIL if `grandchild alive`, the run lasts the full child sleep, completes or names another reason. The live variant passes on `no sleep 300 left` and skips when the model never started the command.
+- Pass/fail: PASS if exit 1, the timeout line, a wall time well under 30 seconds, `grandchild gone` and the matching record. FAIL if `grandchild alive`, the run lasts the full child sleep, completes or names another reason. The live variant passes on `left in group: 0` and skips when the model never started the command.
 
 ---
 
