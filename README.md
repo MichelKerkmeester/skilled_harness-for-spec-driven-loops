@@ -795,5 +795,5 @@ It runs as a small background service behind one command, so every runtime can c
 - **[Spec Kit Feature Catalog](.skilled/skills/system-spec-kit/feature-catalog/feature-catalog.md)** - the Spec Kit's shipped features by area
 
 <!-- readme-check
-allow-count two files | the install writes the two Claude Code config files, not files in this folder
+allow-ref CLAUDE.md | the instruction file Claude Code reads, which this repository does not ship
 -->
