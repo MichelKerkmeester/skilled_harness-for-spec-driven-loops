@@ -26,6 +26,8 @@ const {
   buildOpencodePluginConfigDir,
   formatNotSupportedWarnings,
   mergeConfigContent,
+  parseBudgetText,
+  resolveDefaultBudget,
 } = requireCjs(join(scriptsDir, 'lib', 'context-budget.cjs')) as {
   applyContextBudget: (kind: string, budget: unknown) => {
     kind: string;
@@ -45,6 +47,12 @@ const {
   }) => string;
   formatNotSupportedWarnings: (translation: unknown) => string[];
   mergeConfigContent: (base: string | undefined, configJson: Record<string, unknown>) => string | undefined;
+  parseBudgetText: (raw: string | undefined, label: string) => Record<string, unknown> | null | undefined;
+  resolveDefaultBudget: (input: {
+    env?: Record<string, string | undefined>;
+    fileConfig?: Record<string, string>;
+    templateBudget?: Record<string, unknown> | null;
+  }) => { budget: Record<string, unknown> | null; source: string };
 };
 const { buildLineageCommand } = requireCjs(join(scriptsDir, 'fanout-run.cjs')) as {
   buildLineageCommand: (
@@ -539,6 +547,9 @@ echo "ok from $account"
       PI_CODING_AGENT_DIR: piSource,
       FAKE_CALLS: join(root, 'calls.log'),
       FAKE_LIMIT_TEXT: 'Error: OpenCode Go monthly usage limit reached.',
+      // Points the hook config reader at a file of the test's own, so a value the
+      // operator saved in the real hook-flags.env never reaches these runs.
+      HOOK_FLAGS_CONFIG: join(root, 'hook-flags.env'),
     };
     const run = (args: string[], extraEnv: Record<string, string> = {}) => spawnSync(
       'node',
@@ -595,6 +606,22 @@ echo "ok from $account"
     expect(argvLine.startsWith('argv=--standalone run')).toBe(true);
   });
 
+  it('reads the budget from hook-flags.env when the environment has none', () => {
+    const { root, run, calls } = setupFailover();
+    writeFileSync(join(root, 'hook-flags.env'), `DEEP_LOOP_CONTEXT_BUDGET='${JSON.stringify({ skipProjectContext: true })}'\n`);
+    const result = run(['opencode', 'run', '-m', MODEL, 'say ok']);
+    expect(result.status).toBe(0);
+    expect(calls()).toContain('disable_project_config=1');
+  });
+
+  it('lets an environment value of off override a budget saved in hook-flags.env', () => {
+    const { root, run, calls } = setupFailover();
+    writeFileSync(join(root, 'hook-flags.env'), `DEEP_LOOP_CONTEXT_BUDGET='${JSON.stringify({ skipProjectContext: true })}'\n`);
+    const result = run(['opencode', 'run', '-m', MODEL, 'say ok'], { DEEP_LOOP_CONTEXT_BUDGET: 'off' });
+    expect(result.status).toBe(0);
+    expect(calls()).not.toContain('disable_project_config=1');
+  });
+
   it('runs a call with no pool and no budget exactly as given', () => {
     const { run, calls } = setupFailover();
     const result = run(['opencode', 'run', '-m', 'other/model', 'say ok']);
@@ -649,5 +676,73 @@ echo "ok from $account"
     expect(retryArgv).toHaveLength(2);
     expect(retryArgv[1]).not.toContain('Read ');
     expect(retryArgv[1]).toContain('say ok');
+  });
+});
+
+describe('context-budget repo default', () => {
+  const TEMPLATE_BUDGET = { compactAtTokens: 160000, toolOutputBytes: 16000, skipProjectContext: null };
+  const ENV_KEY = 'DEEP_LOOP_CONTEXT_BUDGET';
+
+  it('takes the environment over hook-flags.env', () => {
+    const result = resolveDefaultBudget({
+      env: { [ENV_KEY]: JSON.stringify({ toolOutputBytes: 4000 }) },
+      fileConfig: { [ENV_KEY]: JSON.stringify({ toolOutputBytes: 8000 }) },
+      templateBudget: TEMPLATE_BUDGET,
+    });
+    expect(result).toEqual({ budget: { toolOutputBytes: 4000 }, source: 'environment' });
+  });
+
+  it('takes hook-flags.env over the template', () => {
+    const result = resolveDefaultBudget({
+      env: {},
+      fileConfig: { [ENV_KEY]: JSON.stringify({ toolOutputBytes: 8000 }) },
+      templateBudget: TEMPLATE_BUDGET,
+    });
+    expect(result).toEqual({ budget: { toolOutputBytes: 8000 }, source: 'hook-flags.env' });
+  });
+
+  it('falls back to the template when neither source sets a value', () => {
+    const result = resolveDefaultBudget({ env: { [ENV_KEY]: '  ' }, fileConfig: {}, templateBudget: TEMPLATE_BUDGET });
+    expect(result).toEqual({ budget: TEMPLATE_BUDGET, source: 'template' });
+  });
+
+  it('reads off as no budget and stops there', () => {
+    const result = resolveDefaultBudget({
+      env: { [ENV_KEY]: 'off' },
+      fileConfig: { [ENV_KEY]: JSON.stringify({ toolOutputBytes: 8000 }) },
+      templateBudget: TEMPLATE_BUDGET,
+    });
+    expect(result).toEqual({ budget: null, source: 'environment' });
+  });
+
+  it('refuses a malformed value, naming the variable and its source', () => {
+    expect(() => resolveDefaultBudget({ env: {}, fileConfig: { [ENV_KEY]: '{"toolOutputBytes":-1}' } }))
+      .toThrow(/DEEP_LOOP_CONTEXT_BUDGET in hook-flags.env control 'toolOutputBytes'/);
+    expect(() => parseBudgetText('[1]', ENV_KEY)).toThrow(/must be a JSON object or off/);
+  });
+
+  it('prints the resolved budget and names its source from the command line', () => {
+    const root = makeTempDir('ctx-budget-default-');
+    const template = join(root, 'config.json');
+    writeFileSync(template, JSON.stringify({ executor: { contextBudget: TEMPLATE_BUDGET } }));
+    const flags = join(root, 'hook-flags.env');
+    writeFileSync(flags, `${ENV_KEY}='{"skipProjectContext":true}' # saved by doctor:env\n`);
+    const cli = join(scriptsDir, 'lib', 'context-budget.cjs');
+    const baseEnv = { PATH: process.env.PATH ?? '', HOOK_FLAGS_CONFIG: flags };
+
+    const fromFile = spawnSync('node', [cli, 'resolve-default', '--template', template], { env: baseEnv, encoding: 'utf8' });
+    expect(fromFile.status).toBe(0);
+    expect(JSON.parse(fromFile.stdout)).toEqual({ skipProjectContext: true });
+    expect(fromFile.stderr).toContain('default from hook-flags.env');
+
+    const malformed = spawnSync('node', [cli, 'resolve-default', '--template', template], {
+      env: { ...baseEnv, [ENV_KEY]: '{bad' },
+      encoding: 'utf8',
+    });
+    expect(malformed.status).toBe(2);
+    expect(malformed.stderr).toContain('DEEP_LOOP_CONTEXT_BUDGET in the environment');
+
+    const usage = spawnSync('node', [cli, 'resolve-default'], { env: baseEnv, encoding: 'utf8' });
+    expect(usage.status).toBe(2);
   });
 });

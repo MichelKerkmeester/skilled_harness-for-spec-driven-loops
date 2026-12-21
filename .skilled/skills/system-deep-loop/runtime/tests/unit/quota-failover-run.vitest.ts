@@ -59,6 +59,9 @@ function setup(accounts: string[], options: { pi?: boolean } = {}) {
     PI_CODING_AGENT_DIR: piSource,
     FAKE_CALLS: join(root, 'calls.log'),
     FAKE_LIMIT_TEXT: 'Error: OpenCode Go monthly usage limit reached.',
+    // A hook config file of the test's own, so a budget saved in the real
+    // hook-flags.env never changes the argv these cases assert.
+    HOOK_FLAGS_CONFIG: join(root, 'hook-flags.env'),
   };
   const run = (args: string[], extraEnv: Record<string, string> = {}) => spawnSync('node', [SCRIPT, ...args], {
     env: { ...env, ...extraEnv }, input: '', encoding: 'utf8',
@@ -222,6 +225,7 @@ function setupVibeNative(options: { subject?: string; signedIn?: boolean } = {})
     FAKE_CALLS: join(root, 'calls.log'),
     FAKE_SECURITY_LOG: securityLog,
     FAKE_VIBE_SUBJECT: subject,
+    HOOK_FLAGS_CONFIG: join(root, 'hook-flags.env'),
   };
   const run = (extraEnv: Record<string, string> = {}) => spawnSync(
     'node',

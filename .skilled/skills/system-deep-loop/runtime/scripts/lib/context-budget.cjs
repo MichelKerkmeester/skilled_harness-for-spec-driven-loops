@@ -404,14 +404,147 @@ function buildOpencodePluginConfigDir({ projectRoot, env = process.env, fs, os }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 7. EXPORTS
+// 7. REPO DEFAULT
+// ─────────────────────────────────────────────────────────────────────────────
+
+// The variable a repository sets to change the budget every new deep-loop config
+// starts with. It holds one JSON object, or `off` for no budget.
+const CONTEXT_BUDGET_ENV = 'DEEP_LOOP_CONTEXT_BUDGET';
+
+// The shared hook config parser, so this file reads hook-flags.env the same way
+// every other reader of it does, including the HOOK_FLAGS_CONFIG override.
+const HOOK_FLAGS_MODULE = require('path').join(__dirname, '..', '..', '..', '..', '..', 'hooks', 'shared', 'hook-flags.cjs');
+
+class ContextBudgetUsageError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'ContextBudgetUsageError';
+  }
+}
+
+// The operator config file's entries. A missing parser or file reads as empty,
+// so a tree without the hooks folder falls through to the template.
+function readHookFlagsFile() {
+  try {
+    const { loadConfigFile, configPath } = require(HOOK_FLAGS_MODULE);
+    return loadConfigFile(configPath());
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Parse one budget value as text. Blank reads as unset (undefined), so the
+ * caller falls through to the next source; `off` or `null` reads as no budget.
+ * A malformed value throws, naming its source, because a budget that fails to
+ * parse must never read as unset.
+ *
+ * @param {string|undefined} raw - The text to parse.
+ * @param {string} label - The source name used in an error.
+ * @returns {Object|null|undefined}
+ */
+function parseBudgetText(raw, label) {
+  if (typeof raw !== 'string' || raw.trim() === '') return undefined;
+  const text = raw.trim();
+  if (text.toLowerCase() === 'off' || text === 'null') return null;
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new ContextBudgetUsageError(`${label} must be a JSON object or off, got '${text}'`);
+  }
+  if (!isBudget(parsed)) {
+    throw new ContextBudgetUsageError(`${label} must be a JSON object or off, got '${text}'`);
+  }
+  for (const control of ['compactAtTokens', 'toolOutputBytes']) {
+    const value = parsed[control];
+    if (value === undefined || value === null) continue;
+    if (!Number.isInteger(value) || value < 1) {
+      throw new ContextBudgetUsageError(`${label} control '${control}' must be a positive integer, got '${value}'`);
+    }
+  }
+  if (parsed.skipProjectContext !== undefined && parsed.skipProjectContext !== null
+    && typeof parsed.skipProjectContext !== 'boolean') {
+    throw new ContextBudgetUsageError(`${label} control 'skipProjectContext' must be a boolean, got '${parsed.skipProjectContext}'`);
+  }
+  return parsed;
+}
+
+/**
+ * Resolve the budget a new deep-loop config starts with when no flag or marker
+ * sets one: the process environment first, hook-flags.env second, the config
+ * template last. The environment wins over the file, the same order the hook
+ * flags take, so a per-session value overrides a saved preference.
+ *
+ * @param {Object} [input]
+ * @param {Object} [input.env] - The environment to read, process.env by default.
+ * @param {Object} [input.fileConfig] - hook-flags.env entries, read from disk by default.
+ * @param {Object|null} [input.templateBudget] - The template's executor.contextBudget.
+ * @returns {{budget: Object|null, source: string}}
+ */
+function resolveDefaultBudget({ env = process.env, fileConfig, templateBudget = null } = {}) {
+  const fromEnv = parseBudgetText(env[CONTEXT_BUDGET_ENV], `${CONTEXT_BUDGET_ENV} in the environment`);
+  if (fromEnv !== undefined) return { budget: fromEnv, source: 'environment' };
+  const file = fileConfig || readHookFlagsFile();
+  const fromFile = parseBudgetText(file[CONTEXT_BUDGET_ENV], `${CONTEXT_BUDGET_ENV} in hook-flags.env`);
+  if (fromFile !== undefined) return { budget: fromFile, source: 'hook-flags.env' };
+  return { budget: isBudget(templateBudget) ? templateBudget : null, source: 'template' };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 8. CLI
+// ─────────────────────────────────────────────────────────────────────────────
+
+const CLI_USAGE = 'usage: context-budget.cjs resolve-default --template <config.json>';
+
+// Prints the resolved default budget as JSON (or null) on stdout and its source
+// on stderr, so a setup step copies the result instead of resolving it by hand.
+// Exits 2 on a usage error or a malformed value.
+function main(argv) {
+  const [command, ...rest] = argv;
+  const templateAt = rest.indexOf('--template');
+  const templatePath = templateAt === -1 ? undefined : rest[templateAt + 1];
+  if (command !== 'resolve-default' || !templatePath) {
+    process.stderr.write(`${CLI_USAGE}\n`);
+    return 2;
+  }
+  try {
+    let template;
+    try {
+      template = JSON.parse(require('fs').readFileSync(templatePath, 'utf8'));
+    } catch (error) {
+      throw new ContextBudgetUsageError(`cannot read the config template ${templatePath}: ${error.message}`);
+    }
+    const templateBudget = template && template.executor ? template.executor.contextBudget : null;
+    const { budget, source } = resolveDefaultBudget({ templateBudget });
+    process.stdout.write(`${JSON.stringify(budget)}\n`);
+    process.stderr.write(`[context-budget] default from ${source}\n`);
+    return 0;
+  } catch (error) {
+    if (!(error instanceof ContextBudgetUsageError)) throw error;
+    process.stderr.write(`[context-budget] ${error.message}\n`);
+    return 2;
+  }
+}
+
+if (require.main === module) {
+  process.exitCode = main(process.argv.slice(2));
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 9. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
 module.exports = {
+  CONTEXT_BUDGET_ENV,
+  ContextBudgetUsageError,
   applyContextBudget,
   applyConfigToml,
   buildOpencodePluginConfigDir,
   formatNotSupportedWarnings,
   mergeConfigContent,
+  parseBudgetText,
+  readHookFlagsFile,
+  resolveDefaultBudget,
   setControls,
 };

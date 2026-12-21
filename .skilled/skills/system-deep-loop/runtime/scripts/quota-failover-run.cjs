@@ -20,6 +20,7 @@ const {
   buildOpencodePluginConfigDir,
   formatNotSupportedWarnings,
   mergeConfigContent,
+  readHookFlagsFile,
 } = require('./lib/context-budget.cjs');
 const {
   createQuotaAccountState,
@@ -112,10 +113,15 @@ function appendTail(tail, chunk) {
   return next.length > TAIL_BYTES ? next.subarray(next.length - TAIL_BYTES) : next;
 }
 
-// The context budget a failover attempt runs with, parsed from the environment.
+// The context budget a failover attempt runs with, parsed from the environment,
+// or from hook-flags.env when the environment has no value, the same order the
+// repo default takes. An environment value of off therefore beats a saved one.
 // A missing or malformed value means no budget, never a guessed one.
-function contextBudgetFromEnv(env) {
-  const raw = env[CONTEXT_BUDGET_ENV];
+function contextBudgetFromEnv(env, fileConfig) {
+  let raw = env[CONTEXT_BUDGET_ENV];
+  if (typeof raw !== 'string' || raw.trim() === '') {
+    raw = (fileConfig || readHookFlagsFile())[CONTEXT_BUDGET_ENV];
+  }
   if (typeof raw !== 'string' || raw.trim() === '') return null;
   try {
     const parsed = JSON.parse(raw);
