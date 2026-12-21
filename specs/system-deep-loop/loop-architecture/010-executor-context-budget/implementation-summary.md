@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/010-executor-context-budget"
-    last_updated_at: "2026-12-21T17:17:10Z"
+    last_updated_at: "2026-12-21T17:53:43Z"
     last_updated_by: "generate-context"
-    recent_action: "Fixed alignment findings A-1, A-2 and six doc rows; 499 tests pass, strict validate PASSED"
-    next_safe_action: "Await operator approval to commit and push the alignment fixes"
+    recent_action: "Moved the budget release entry from tagged v4.2.2.0 into a new v4.2.2.1 note"
+    next_safe_action: "Commit the v4.2.2.0 revert with the v4.2.2.1 note and push"
     packet_purpose: "Purpose: Cut input tokens per step for every executor the runtime dispatches, in every mode, by giving each executor an optional context budget translated through only the controls it actually exposes, and by making the iteration prompts themselves read less."
     blockers: []
     key_files:
@@ -21,14 +21,14 @@ _memory:
       - ".skilled/skills/system-deep-loop/runtime/tests/unit/dispatch-iteration.vitest.ts"
       - ".skilled/skills/system-cli-orchestration/cli-opencode/references/cli-reference.md"
     session_dedup:
-      fingerprint: "sha256:7545ea7da9d9f6651945c6295faf22144067456d256fd2a7a409521eee18f53d"
+      fingerprint: "sha256:83473fca12d1e2877e89706b826a09bba4c7651b98e40c378e284275017fb33e"
       session_id: "scaffold-010-executor-context-budget"
       parent_session_id: null
     session_ref:
       runtime: "claude"
       sessionId: "2883ba25-89d8-4f96-9502-6782853ba3aa"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-21T17:17:10Z"
+      savedAt: "2026-12-21T17:53:43Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 100

@@ -44,6 +44,7 @@ _memory:
 | Q008 | Run the alignment battery on the full scope of the two context-budget commits. | Not stated. | none | implementation-summary.md verification |
 | Q009 | Run the alignment review lanes and the critic on the vibe-deepseek CLI route rather than native agents. | Not stated. | none | implementation-summary.md verification |
 | Q010 | Fix the duplicate plugin link, the fan-out and dispatch temp-folder leak and the in-scope doc gaps now, leaving the changelog and root README findings to the operator. | Not stated. | none | tasks.md, implementation-summary.md limitations |
+| Q011 | A dispatched @markdown agent creates the v4.2.2.1 release note through /create:changelog. | Not stated. | none | implementation-summary.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -253,6 +254,26 @@ Nothing now
 Answer:
 ```text
 P1 + leak + docs (Recommended)
+```
+
+### Q011
+<!-- source: claude:2883ba25-89d8-4f96-9502-6782853ba3aa:toolu_01EbhZ5JqrAXshbsZ9A6iaU1:0 -->
+
+Question:
+```text
+My context-budget entry went into the tagged v4.2.2.0 note and is already pushed (9de7ecf7435). I've reverted it locally, not committed yet. /create:changelog hard-blocks unless it runs as the @markdown agent, and your memory rule says no Agent-tool workers unless you ask. How should the v4.2.2.1 note get created?
+```
+
+Options:
+```text
+Dispatch @markdown (Recommended)
+You restart with @markdown
+Revert only, note later
+```
+
+Answer:
+```text
+Dispatch @markdown (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
