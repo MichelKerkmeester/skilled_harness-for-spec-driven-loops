@@ -1,5 +1,5 @@
 {
-  "manifestHash": "4c0db57dbd98e045686453c7e8d0b1146ac3e963dcbfeffe1e329cf6b0fe2347",
+  "manifestHash": "c0200a59380fd86771fea0fa7c745c685e3e6ffabc292bdab2f58f6b5b522a5b",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -7299,6 +7299,9 @@
     ],
     "030 deep review report": [
       "030 deep review report"
+    ],
+    "030 docs alignment remediation operator decisions": [
+      "030-docs-alignment-remediation operator decisions"
     ],
     "030 full matrix design changelog": [
       "030 full matrix design changelog"
@@ -45128,6 +45131,21 @@
     ],
     "docs alignment plan": [
       "docs alignment plan"
+    ],
+    "docs alignment remediation": [
+      "docs alignment remediation"
+    ],
+    "docs alignment remediation acceptance criteria": [
+      "docs alignment remediation acceptance criteria"
+    ],
+    "docs alignment remediation implementation summary": [
+      "docs alignment remediation implementation summary"
+    ],
+    "docs alignment remediation plan": [
+      "docs alignment remediation plan"
+    ],
+    "docs alignment remediation tasks": [
+      "docs alignment remediation tasks"
     ],
     "docs alignment summary": [
       "docs alignment summary"

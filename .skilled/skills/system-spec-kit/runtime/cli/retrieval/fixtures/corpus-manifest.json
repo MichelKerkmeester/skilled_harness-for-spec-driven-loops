@@ -1,5 +1,5 @@
 {
-  "corpusHash": "c4429d29eba8a00e7164c76034036d41c2a06c5becc5c1b989f449c647a5abf3",
+  "corpusHash": "1f8a980cc1f69ae3117c15bcffa5b27faff86759a4c4fc08fba4e4a0b9bb5130",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31213,
+  "includedPathCount": 31219,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22156,6 +22156,12 @@
     "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/plan.md",
     "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/plan.md",
@@ -31237,7 +31243,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "4c0db57dbd98e045686453c7e8d0b1146ac3e963dcbfeffe1e329cf6b0fe2347",
+  "manifestHash": "c0200a59380fd86771fea0fa7c745c685e3e6ffabc292bdab2f58f6b5b522a5b",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -41481,6 +41487,10 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation/scratch",
       "reason": "excluded directory"
     },
     {

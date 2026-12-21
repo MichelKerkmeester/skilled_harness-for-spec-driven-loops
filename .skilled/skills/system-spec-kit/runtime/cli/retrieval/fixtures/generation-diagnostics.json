@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7400,
-    "ok": 22188,
+    "ok": 22194,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31213,
+  "documentsScanned": 31219,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "4c0db57dbd98e045686453c7e8d0b1146ac3e963dcbfeffe1e329cf6b0fe2347",
+  "manifestHash": "c0200a59380fd86771fea0fa7c745c685e3e6ffabc292bdab2f58f6b5b522a5b",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48362,
+      "ok": 48368,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -66054,6 +66054,10 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation/scratch",
       "reason": "excluded directory"
     },
     {
