@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "run": {
+    "identity": "skilled-scratch/hello",
+    "botId": "nightly-report",
+    "runId": "20261125T210130Z-5e1a8b39",
+    "source": "schedule",
+    "dispatchedAt": "2026-11-25T21:01:30.000Z",
+    "exit": {
+      "reason": "Upload timed out",
+      "class": "environment",
+      "detail": "Upload timed out after 60s",
+      "refusal": null
+    },
+    "durationMinutes": 2.0,
+    "costUsd": 0.0041,
+    "costSource": "executor",
+    "noUpdate": false,
+    "delivery": [
+      {
+        "channel": "telegram",
+        "target": "ops",
+        "state": "failed",
+        "evidence": null
+      }
+    ],
+    "runFolder": "",
+    "worktree": null,
+    "answer": "Report generated.",
+    "sinceApproval": null
+  }
+}

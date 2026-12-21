@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "botId": "nightly-report",
+  "transcript": "ok",
+  "runs": "ok",
+  "items": "ok",
+  "truncated": false,
+  "entries": [
+    {
+      "kind": "schedule",
+      "summary": "Daily 02:00 UTC",
+      "nextFireAt": "@day+1@02:00"
+    },
+    {
+      "kind": "message",
+      "id": "msg-20261125T210000Z",
+      "at": "2026-11-25T21:00:00.000Z",
+      "role": "bot",
+      "by": "bot",
+      "text": "Started on schedule",
+      "runId": "20261125T210130Z-5e1a8b39"
+    },
+    {
+      "kind": "message",
+      "id": "msg-20261125T210100Z",
+      "at": "2026-11-25T21:01:00.000Z",
+      "role": "bot",
+      "by": "bot",
+      "text": "Generated report",
+      "runId": "20261125T210130Z-5e1a8b39"
+    },
+    {
+      "kind": "run",
+      "at": "2026-11-25T21:02:00.000Z",
+      "runId": "20261125T210130Z-5e1a8b39",
+      "state": "failed",
+      "trigger": null,
+      "durationMs": null,
+      "actor": "schedule",
+      "reason": "Upload timed out after 60s",
+      "detail": null,
+      "progress": null
+    }
+  ]
+}

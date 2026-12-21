@@ -1,0 +1,4 @@
+Head: c0e39bd6bc396141fc0d241753ddeccaba217875
+tree: clean
+bots-ui: bots-ui 0.1.0 contract 2
+window: skipped

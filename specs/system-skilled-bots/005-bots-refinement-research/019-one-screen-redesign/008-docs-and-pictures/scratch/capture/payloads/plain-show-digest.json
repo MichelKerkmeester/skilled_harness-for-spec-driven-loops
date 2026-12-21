@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "botId": "digest",
+  "transcript": "ok",
+  "runs": "ok",
+  "items": "ok",
+  "truncated": false,
+  "entries": [
+    {
+      "kind": "schedule",
+      "summary": "Every 6 hours",
+      "nextFireAt": "@day+1@00:15"
+    }
+  ]
+}

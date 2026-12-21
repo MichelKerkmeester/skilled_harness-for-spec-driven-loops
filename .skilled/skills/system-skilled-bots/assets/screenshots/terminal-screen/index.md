@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui terminal captures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.8.5.0
+version: 1.8.6.0
 ---
 
 # Terminal screen captures
@@ -35,7 +35,7 @@ window: skipped
 
 Every picture in this set was retaken headless with `capture.sh --no-window` from the fixture world only; none is a photograph of a real window and the Window column is `-` throughout. The set is dark only, the one theme the screen draws. The capture harness lives in `scratch/capture/` with its `shots-desktop.tsv` and `shots-phone.tsv` lists, its `capture-desktop.log` and `capture-phone.log` runs, and `harness.log` records the `--no-window` invocation for every shot. The screen inside tmux draws at truecolor, so each colour shows as the hex the sheet names.
 
-Folders: `desktop/` and `mobile/`. A capture goes in `mobile/` when its grid is a phone grid, otherwise in `desktop/`. The desktop set holds 129 pictures and the phone set 16, and the component gallery adds 36 rendered component pictures. The screen opens on the shown bot's page with the composer ready; a shot that needs a waiting question presses `Alt+N` until its card shows (digest's question comes first, so hello's card takes two presses), a shot that needs another bot uses the bots panel or `Alt+J`/`Alt+K`, and the open-bot tabs, card states, palette, help, health, settings, run detail, expired-question fold and revoke confirm each have their shot. The fixture CLI's status payload opens on `archive`; the one-bot scenarios open on `hello` for the parked, failed, redacted and unanswered transcript pictures. A typed line is sent one character per step and waits a beat before `Enter` where the screen reads a fast burst as a paste.
+Folders: `desktop/` and `mobile/`. A capture goes in `mobile/` when its grid is a phone grid, otherwise in `desktop/`. The desktop set holds 131 pictures and the phone set 16, and the component gallery adds 36 rendered component pictures. The screen opens on the shown bot's page with the composer ready; a shot that needs a waiting question presses `Alt+N` until its card shows (digest's question comes first, so hello's card takes two presses), a shot that needs another bot uses the bots panel or `Alt+J`/`Alt+K`, and the open-bot tabs, card states, palette, help, health, settings, run detail, expired-question fold and revoke confirm each have their shot. The fixture CLI's status payload opens on `archive`; the one-bot scenarios open on `hello` for the parked, failed, redacted and unanswered transcript pictures. A typed line is sent one character per step and waits a beat before `Enter` where the screen reads a fast burst as a paste.
 
 ---
 
@@ -174,6 +174,8 @@ Folders: `desktop/` and `mobile/`. A capture goes in `mobile/` when its grid is 
 | 131 | mockup-2-pinned-question | - | `TZ=UTC` | `wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key Escape ; pause 0.5 ; key Enter ; pause 0.5 ; type Ship it once the canary is green. ; pause 0.5 ; key M-n ; wait hello asks ; pause 1 ; key y ; wait REVIEW` | 100x28 | settled | desktop/131-mockup-2-pinned-question.png | - |
 | 132 | mockup-3-bots-panel | - | `TZ=UTC` | `wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key Escape ; pause 0.5 ; key C-Left ; pause 0.5 ; key C-Left ; wait Archived 18 files ; key Tab ; wait Up/Down Move ; key Up ; pause 1 ; wait Last run failed` | 100x26 | settled | desktop/132-mockup-3-bots-panel.png | - |
 | 133 | mockup-4-run-detail | - | - | `wait Message archive ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; wait 30 expired questions ; pause 1 ; key C-p ; wait Commands ; type f ; wait /f ; type a ; wait /fa ; type i ; wait /fai ; type l ; wait /fail ; key Enter ; wait WHAT HAPPENED` | 100x27 | settled | desktop/133-mockup-4-run-detail.png | - |
+| 134 | readme-bot-page | - | `TZ=UTC` | `wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key Escape ; pause 0.5 ; key C-Left ; pause 0.5 ; key C-Left ; wait All 18 checksums matched ; pause 1` | 100x24 | settled | desktop/134-readme-bot-page.png | - |
+| 135 | readme-pinned-question | - | `TZ=UTC` | `wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key y ; wait REVIEW` | 100x24 | settled | desktop/135-readme-pinned-question.png | - |
 
 ### Terminal screen, phone grids
 

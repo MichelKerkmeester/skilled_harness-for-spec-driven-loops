@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "run": {
+    "identity": "skilled-scratch/hello",
+    "botId": "hello",
+    "runId": "20261124T205000Z-aa11bb22",
+    "source": "schedule",
+    "dispatchedAt": "2026-11-24T20:50:00.000Z",
+    "exit": {
+      "reason": "postcheck-failed",
+      "class": "environment",
+      "detail": "The remote branch changed while this run was working.",
+      "refusal": null
+    },
+    "durationMinutes": 4.2,
+    "costUsd": 0.0123,
+    "costSource": "executor",
+    "noUpdate": false,
+    "delivery": [
+      {
+        "channel": "telegram",
+        "target": "ops",
+        "state": "sent",
+        "evidence": "message 4411"
+      }
+    ],
+    "runFolder": "",
+    "worktree": {
+      "path": "/trees/hello-aa11bb22",
+      "branch": "bots/hello-aa11bb22",
+      "keptReason": "for inspection",
+      "diffStat": "2 files changed, 14 insertions"
+    },
+    "answer": null,
+    "sinceApproval": {
+      "approvedAt": "2026-11-24T20:00:00.000Z",
+      "done": 2,
+      "failed": 1
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "conversationId": "archive",
+  "messages": [
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261125T211300Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "human",
+      "text": "Did any file fail its checksum?",
+      "at": "2026-11-25T21:13:00.000Z",
+      "runId": null,
+      "by": "ada"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "msg-archive-20261125T211330Z",
+      "conversationId": "archive",
+      "botId": "archive",
+      "role": "bot",
+      "text": "No. All 18 checksums matched.",
+      "at": "2026-11-25T21:13:30.000Z",
+      "runId": null,
+      "by": "bot"
+    }
+  ]
+}

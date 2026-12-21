@@ -1,0 +1,2 @@
+134	readme-bot-page	-	TZ=UTC	wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key Escape ; pause 0.5 ; key C-Left ; pause 0.5 ; key C-Left ; wait All 18 checksums matched ; pause 1	100x24	settled	emulated/134-readme-bot-page.png	-
+135	readme-pinned-question	-	TZ=UTC	wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key y ; wait REVIEW	100x24	settled	emulated/135-readme-pinned-question.png	-

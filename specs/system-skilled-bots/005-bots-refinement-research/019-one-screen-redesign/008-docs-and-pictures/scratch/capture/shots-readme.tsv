@@ -1,0 +1,2 @@
+134	readme-bot-page	100	24	world=plain	TZ=UTC	-	no	Message archive	wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key Escape ; pause 0.5 ; key C-Left ; pause 0.5 ; key C-Left ; wait All 18 checksums matched ; pause 1
+135	readme-pinned-question	100	24	world=plain	TZ=UTC	-	no	REVIEW	wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key M-n ; wait digest asks ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; key y ; wait REVIEW
