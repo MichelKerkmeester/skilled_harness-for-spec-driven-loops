@@ -8,30 +8,30 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/010-executor-context-budget"
-    last_updated_at: "2026-12-21T18:38:07Z"
+    last_updated_at: "2026-12-21T20:56:31Z"
     last_updated_by: "generate-context"
-    recent_action: "Planned the env default for the budget and the /deep:loop boundary; no file changed yet"
-    next_safe_action: "Implement the DEEP_LOOP_CONTEXT_BUDGET repo-default resolver in context-budget.cjs"
+    recent_action: "Shipped the DEEP_LOOP_CONTEXT_BUDGET repo default"
+    next_safe_action: "Await operator direction; optional /deep:loop budget follow-up"
     packet_purpose: "Purpose: Cut input tokens per step for every executor the runtime dispatches, in every mode, by giving each executor an optional context budget translated through only the controls it actually exposes, and by making the iteration prompts themselves read less."
     blockers: []
     key_files:
       - ".skilled/skills/system-deep-loop/runtime/scripts/lib/context-budget.cjs"
-      - ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs"
-      - ".skilled/skills/system-deep-loop/runtime/tests/unit/context-budget.vitest.ts"
-      - ".skilled/skills/system-deep-loop/runtime/tests/unit/dispatch-iteration.vitest.ts"
-      - ".skilled/skills/system-cli-orchestration/cli-opencode/references/cli-reference.md"
+      - ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs"
+      - ".skilled/commands/deep/assets/deep-research.yaml"
+      - ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md"
+      - ".skilled/changelog/skilled/v4.2.2.1.md"
     session_dedup:
-      fingerprint: "sha256:5f1495f6571e8d10fe03fbdc2c879ac6c4a46518eced77e51be31d8015ca5e04"
+      fingerprint: "sha256:1dcbdf5c4bbfce91b2e67a390d339fdc766b46c281df5ee260df146838ccc51c"
       session_id: "scaffold-010-executor-context-budget"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "2883ba25-89d8-4f96-9502-6782853ba3aa"
+      sessionId: "fc7c3c0a-4832-47e7-b5b5-2389c401b8d5"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-21T18:38:07Z"
+      savedAt: "2026-12-21T20:56:31Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 85
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---

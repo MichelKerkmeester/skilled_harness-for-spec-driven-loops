@@ -16,20 +16,21 @@
     "failover",
     "handoff"
   ],
-  "lastUpdated": "2026-12-21T18:38:07.254Z",
+  "lastUpdated": "2026-12-21T20:56:31.581Z",
   "specId": "010",
   "folderSlug": "executor-context-budget",
   "parentChain": [
     "system-deep-loop",
     "loop-architecture"
   ],
-  "memorySequence": 6,
+  "memorySequence": 7,
   "memoryNameHistory": [
     "21-12-26_06-52__recorded-the-operator-answers-that-scoped-based.md",
     "21-12-26_15-43__reviewed-and-live-tested-the-executor-context.md",
     "21-12-26_18-07__shipped-the-cli-opencode-skip-plugin-folder.md",
     "21-12-26_18-17__fixed-the-local-alignment-findings-on-the-cli.md",
     "21-12-26_18-53__closed-the-open-ends-of-the-executor-context.md",
-    "21-12-26_19-38__planned-the-repo-level-adjustability-and.md"
+    "21-12-26_19-38__planned-the-repo-level-adjustability-and.md",
+    "21-12-26_21-56__added-the-deep-loop-context-budget-repo-default-a.md"
   ]
 }
