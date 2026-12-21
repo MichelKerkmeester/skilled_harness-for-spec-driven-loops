@@ -1898,6 +1898,21 @@ test('deep-loop workflow starts each dispatched item and reports in-flight work 
   assert.match(resume, /owner, started_at and lease_expired/);
 });
 
+test('the workflow launches budgeted CLI items through the live tree failover helper', () => {
+  const workflow = fs.readFileSync(WORKFLOW_PATH, 'utf8');
+  const dispatch = workflow.slice(workflow.indexOf('step_dispatch_ready:'), workflow.indexOf('step_baseline_passed:'));
+  const rule = dispatch.match(/budget_rule: "([^\n]*)"\n/);
+
+  assert.ok(rule, 'step_dispatch_ready carries a budget_rule');
+  const helper = rule[1].match(/node '<project root>\/([^']+)' <([^>]+)>/);
+  assert.ok(helper, 'the rule names the helper under the project root');
+  const helperPath = path.resolve(__dirname, '../../../../../..', helper[1]);
+  assert.ok(fs.existsSync(helperPath), helper[1] + ' exists');
+  assert.ok(fs.readFileSync(helperPath, 'utf8').includes('quota-failover-run.cjs <' + helper[2] + '>'));
+  assert.match(rule[1], /absolute path/);
+  assert.match(rule[1], /Never run the helper from an isolated item's copy/);
+});
+
 test('deep-loop workflow offers the scorer isolation lines', () => {
   const workflow = fs.readFileSync(WORKFLOW_PATH, 'utf8');
   const draft = workflow.slice(workflow.indexOf('step_draft_packet:'), workflow.indexOf('step_check_contract:'));
