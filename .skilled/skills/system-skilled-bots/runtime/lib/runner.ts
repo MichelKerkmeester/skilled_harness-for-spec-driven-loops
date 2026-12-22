@@ -1318,6 +1318,8 @@ function declaredPosture(definition: BotDefinition | null, config: RepoConfig): 
     model: typeof definition?.runtime.model === 'string' ? definition.runtime.model : null,
     apps: [],
     secretsUsed: [],
+    // A killed run is closed from the seed written before the posture is judged, so the opt-out stands in it from the start.
+    ...(definition?.lockedStart === false ? { lockedStart: false as const } : {}),
   };
 }
 
@@ -2833,6 +2835,7 @@ async function runSeeded(
         ...(egress !== undefined ? { egress } : {}),
         // The posture already decided the boundary, so dispatch only wraps what it was handed.
         ...(posture.value.posture.confinement !== undefined ? { confinement: posture.value.posture.confinement } : {}),
+        ...(posture.value.posture.lockedStart === false ? { lockedStart: false } : {}),
         ...(delegateKind !== null
           ? {
               delegate: delegateKind,

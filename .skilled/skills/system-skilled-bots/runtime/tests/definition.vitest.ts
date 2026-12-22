@@ -74,6 +74,7 @@ describe('worked shapes', () => {
       maxOutputMib: null,
       specFolder: null,
       specValidate: false,
+      lockedStart: true,
       runtimeUndeclared: true,
       body: 'Tidy the notes folder when asked.',
     });
@@ -480,6 +481,31 @@ describe('retry_timeout key', () => {
     const filled = parseDefinition(text.replace('id: <your-bot-id>', 'id: example-bot').replace('# retry_timeout: true', 'retry_timeout: true'));
     if (!filled.ok) throw new Error(filled.reason);
     expect(filled.value.retryTimeout).toBe(true);
+  });
+});
+
+describe('locked_start key', () => {
+  const bot = (...lines: string[]) => ['---', 'id: b', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', ...lines, '---', 'body', ''].join('\n');
+
+  it('is true when absent and reads true or false', () => {
+    for (const [lines, expected] of [[[], true], [['locked_start: true'], true], [['locked_start: false'], false]] as const) {
+      const parsed = parseDefinition(bot(...lines));
+      if (!parsed.ok) throw new Error(parsed.reason);
+      expect(parsed.value.lockedStart, lines.join()).toBe(expected);
+    }
+  });
+
+  it('refuses any other value, so a typo never opens a start', () => {
+    for (const value of ["'false'", '0', 'null', '[]']) {
+      expect(parseDefinition(bot(`locked_start: ${value}`)), value).toMatchObject({ ok: false, reason: 'locked_start-invalid' });
+    }
+  });
+
+  it('is documented in the template, commented out so the default stays locked', () => {
+    const text = readFileSync(TEMPLATE, 'utf8').replace('id: <your-bot-id>', 'id: example-bot');
+    expect(text).toContain('# locked_start: false');
+    expect(parseDefinition(text)).toMatchObject({ ok: true, value: { lockedStart: true } });
+    expect(parseDefinition(text.replace('# locked_start: false', 'locked_start: false'))).toMatchObject({ ok: true, value: { lockedStart: false } });
   });
 });
 

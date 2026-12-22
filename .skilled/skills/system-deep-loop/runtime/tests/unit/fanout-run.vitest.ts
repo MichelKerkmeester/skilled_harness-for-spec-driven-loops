@@ -1507,6 +1507,98 @@ describe('fanout-run.cjs — question-tool deny', () => {
   });
 });
 
+describe('fanout-run.cjs — locked starts', () => {
+  const { buildLineageCommand } = requireCjs(fanoutRunScript) as {
+    buildLineageCommand: (
+      lineage: Record<string, unknown>,
+      prompt: string,
+      resolvedSandbox: string,
+      resolvedPermission: string,
+      options?: { env?: NodeJS.ProcessEnv; executableVersion?: string; lockedStart?: boolean; readDir?: string },
+    ) => { command: string; args: string[]; input?: string; effectiveConfig: Record<string, unknown> };
+  };
+
+  function claudeArgs(sandbox: string, permission: string, options: { lockedStart?: boolean; readDir?: string } = {}): string[] {
+    const binDir = makeTempDir('fanout-run-locked-claude-');
+    writeStubBinary(binDir, 'claude');
+    return buildLineageCommand(
+      { kind: 'cli-claude-code', model: 'claude-opus-4-8', reasoningEffort: 'high' },
+      'bounded prompt',
+      sandbox,
+      permission,
+      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` }, executableVersion: 'claude 9.9.9', ...options },
+    ).args;
+  }
+
+  const claudeUnlocked = (permission: string) => [
+    '-p', 'bounded prompt', '--model', 'claude-opus-4-8', '--permission-mode', permission,
+    '--output-format', 'stream-json', '--verbose',
+    '--disallowedTools', 'AskUserQuestion',
+    '--effort', 'high',
+  ];
+  const claudeLocked = [
+    ...claudeUnlocked('plan').slice(0, -2),
+    '--strict-mcp-config', '--restricted', '--tools', 'Read,Grep,Glob',
+    '--effort', 'high',
+  ];
+
+  it('locks a read-only claude run, and adds the read folder only when one is given', () => {
+    expect(claudeArgs('read-only', 'plan')).toEqual(claudeLocked);
+    expect(claudeArgs('read-only', 'plan', { lockedStart: true })).toEqual(claudeLocked);
+    expect(claudeArgs('read-only', 'plan', { readDir: '/work/job' })).toEqual([
+      ...claudeLocked.slice(0, -2), '--add-dir', '/work/job', '--effort', 'high',
+    ]);
+  });
+
+  it('adds no new flag to a claude run that may write', () => {
+    for (const [sandbox, permission] of [['workspace-write', 'acceptEdits'], ['danger-full-access', 'bypassPermissions']] as const) {
+      expect(claudeArgs(sandbox, permission, { lockedStart: true, readDir: '/work/job' }), sandbox).toEqual(claudeUnlocked(permission));
+    }
+  });
+
+  it('gives an opted-out read-only claude run its old command, and still its read folder', () => {
+    expect(claudeArgs('read-only', 'plan', { lockedStart: false })).toEqual(claudeUnlocked('plan'));
+    expect(claudeArgs('read-only', 'plan', { lockedStart: false, readDir: '/work/job' })).toEqual([
+      ...claudeUnlocked('plan').slice(0, -2), '--add-dir', '/work/job', '--effort', 'high',
+    ]);
+  });
+
+  function codexArgs(lineage: Record<string, unknown>, options: { lockedStart?: boolean } = {}): string[] {
+    const binDir = makeTempDir('fanout-run-locked-codex-');
+    writeStubBinary(binDir, 'codex');
+    return buildLineageCommand(
+      { kind: 'cli-codex', model: 'gpt-5.5', ...lineage },
+      'bounded prompt',
+      'workspace-write',
+      'acceptEdits',
+      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` }, executableVersion: 'codex 9.9.9', ...options },
+    ).args;
+  }
+
+  const codexCommand = (added: string[]) => [
+    'exec', '--model', 'gpt-5.5', '-c', 'model_reasoning_effort=medium', '-c', 'approval_policy=never',
+    ...added, '--sandbox', 'workspace-write', '-',
+  ];
+  const searchOff = { liveTools: { webSearch: 'disabled' } };
+
+  it('locks a codex run that asks for it, and pins its web search off', () => {
+    expect(codexArgs(searchOff, { lockedStart: true })).toEqual(codexCommand([
+      '-c', 'web_search="disabled"',
+      '--ignore-rules', '--ignore-user-config',
+      '-c', 'features.apps=false', '-c', 'features.plugins=false', '-c', 'features.memories=false',
+    ]));
+  });
+
+  it('leaves a codex run that asks for no lock as it was, and pins disabled web search for every caller', () => {
+    expect(codexArgs({})).toEqual(codexCommand([]));
+    expect(codexArgs(searchOff)).toEqual(codexCommand(['-c', 'web_search="disabled"']));
+  });
+
+  it('keeps an opted-out codex run away from the operator rules alone', () => {
+    expect(codexArgs({}, { lockedStart: false })).toEqual(codexCommand(['--ignore-rules']));
+  });
+});
+
 describe('fanout-run.cjs — executor model mirror parity with the TS source', () => {
   const {
     PI_ALLOWED_MODELS,

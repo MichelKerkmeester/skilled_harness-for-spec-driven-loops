@@ -42,7 +42,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md",
-      "sha256": "2cbd3060bdfc243e6e22f0bfe45fc14fcfa4388235fa7c2e2b7dfddea026413e",
+      "sha256": "e77bca4cfdb39b5ce95eb29aa34262b31ee6a9b4929741b1b335bf1525755f65",
       "section": "full"
     },
     {

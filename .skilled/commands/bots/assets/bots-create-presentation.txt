@@ -15,6 +15,7 @@ For `:auto`, resolve the inputs from `$ARGUMENTS` and defaults. Ask only for a r
 | `bot_id` | Yes | Required. Lowercase letters, digits and hyphens. The router stops until it is given. |
 | `repo` | No | Optional consumer checkout, passed as --repo <path>. Defaults to the current working directory. |
 | `recipe` | No | Optional recipe name, passed as --recipe <name>. Its parameters come from its recipe.json: :confirm asks each one with its prompt, and :auto takes its defaults. |
+| `recipes_dir` | No | Optional private recipe folder, passed as --recipes-dir <path>. It holds one folder per recipe and is used only with --recipe. Defaults to the shipped gallery. |
 | `edits` | No | The fields and standing instructions the request names, taken from the request text. |
 
 ### Consolidated Prompt Template
@@ -24,6 +25,7 @@ For `:auto`, resolve the inputs from `$ARGUMENTS` and defaults. Ask only for a r
 - bot_id: [value or default]
 - repo: [value or default]
 - recipe: [value or none]
+- recipes_dir: [value or shipped gallery]
 - edits: [value or default]
 
 Reply with the missing value, or "go" to proceed.
@@ -44,7 +46,7 @@ Reply with a value, or "go" to take the default.
 
 ```text
 /bots:create needs a missing input: [field].
-Usage: /bots:create <bot-id> [--repo <path>] [--recipe <name>] [:auto|:confirm]
+Usage: /bots:create <bot-id> [--repo <path>] [--recipe <name>] [--recipes-dir <path>] [:auto|:confirm]
 
 STATUS=FAIL ERROR="Missing required input: [field]"
 ```

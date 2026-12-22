@@ -243,6 +243,8 @@ export interface HonoredPosture {
    * record written before the field, and on every run the wrapper did not face.
    */
   confinement?: 'seatbelt';
+  /** Present only for a bot that opted out of the locked start. A record without the field reads as locked. */
+  lockedStart?: false;
 }
 
 /** How a run ended: its raw reason, its failure class, the item it parked and any refusal. */
@@ -538,6 +540,8 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
   if (confinement !== undefined && confinement !== 'seatbelt') {
     return { ok: false, reason: 'record-field-invalid', detail: 'posture.confinement' };
   }
+  const lockedStart = (record.posture as unknown as Record<string, unknown>).lockedStart;
+  if (lockedStart !== undefined && lockedStart !== false) return { ok: false, reason: 'record-field-invalid', detail: 'posture.lockedStart' };
   if (!isInjectionWarningList((record.request as unknown as Record<string, unknown>).injectionWarnings)) return { ok: false, reason: 'record-field-invalid', detail: 'request.injectionWarnings' };
 
   if (typeof record.identity.runId !== 'string' || record.identity.runId === '') {

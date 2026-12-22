@@ -48,7 +48,7 @@ The machine router, its intent signals and its resource map live in
 
 1. Confirm the bot id and the target repository. The id is lowercase letters, digits and hyphens.
 2. Copy `../assets/bot-template.txt` to `bots/<id>/BOT.md`, or open the existing file, and fill the fields the request names.
-3. With a recipe, copy `../assets/recipes/<name>/bot.txt` to a new `bots/<id>/BOT.md` instead. Fill every {{parameter}} token from the values the request names or the recipe's `recipe.json` asks for, and keep the origin comment. Stop with STATUS=FAIL when {recipe} or {bot_id} holds anything but lowercase letters, digits and hyphens, or when a parameter value holds a line break, a double brace or a character outside letters, digits, space and . _ / * , @ + -. Name the value. Once the file is written, print the recipe's operator commands and run none of them.
+3. With a recipe, copy `../assets/recipes/<name>/bot.txt` to a new `bots/<id>/BOT.md` instead. Fill every {{parameter}} token from the values the request names or the recipe's `recipe.json` asks for, and keep the origin comment. With `--recipes-dir <path>`, read `<path>/<name>/bot.txt` and `recipe.json` from that private folder instead, with the same checks. Stop with STATUS=FAIL, naming the path, when the folder is missing or the recipe folder is a link. Stop with STATUS=FAIL when {recipe} or {bot_id} holds anything but lowercase letters, digits and hyphens, or when a parameter value holds a line break, a double brace or a character outside letters, digits, space and . _ / * , @ + -. Name the value. Once the file is written, print the recipe's operator commands and run none of them.
 4. Write the standing instructions in the body. An empty body fails the check.
 5. Report the file path and the fields you set. Name `/doctor:bots` as the next step, which runs the definition checker read-only over the repository.
 
@@ -58,7 +58,7 @@ The machine router, its intent signals and its resource map live in
 
 ### ALWAYS
 
-- Start from the shipped template or a shipped recipe, never from memory.
+- Start from the shipped template, a shipped recipe or a recipe in the folder `--recipes-dir` names, never from memory.
 - Name the invariant id of any field the request asks you to change, so the re-check can be read against it.
 
 ### NEVER

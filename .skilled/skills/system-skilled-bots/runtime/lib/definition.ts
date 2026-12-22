@@ -128,6 +128,8 @@ export interface BotDefinition {
   recovery: boolean;
   /** Whether the operator chose metered billing for this bot, so a plain provider key may stand in for a plan sign-in. Absent reads as false. */
   metered: boolean;
+  /** Whether its Codex and read-only Claude runs start without the operator's own CLI config, servers and web search. Absent reads as true. */
+  lockedStart: boolean;
   /** Whether the bot's runs reach their model only through the loopback credential gateway, holding a run token and no key. Absent reads as false. */
   gateway: boolean;
   /** Whether a queued run that timed out is dispatched again within the attempt bound. Absent reads as false, so a timeout is quarantined. */
@@ -284,6 +286,7 @@ const FRONTMATTER_KEYS = new Set([
   'cursor',
   'recovery',
   'metered',
+  'locked_start',
   'gateway',
   'retry_timeout',
   'delivery',
@@ -713,7 +716,7 @@ export function collectDefinition(text: string): DefinitionCheck {
   if (raw.version !== undefined && !(typeof raw.version === 'string' && DOC_VERSION_PATTERN.test(raw.version))) {
     refuse('version-invalid', 'expected X.Y.Z.W');
   }
-  for (const key of ['enabled', 'memory', 'recovery', 'metered', 'gateway', 'retry_timeout', 'cursor', 'spec_validate']) {
+  for (const key of ['enabled', 'memory', 'recovery', 'metered', 'gateway', 'retry_timeout', 'cursor', 'spec_validate', 'locked_start']) {
     if (raw[key] !== undefined && typeof raw[key] !== 'boolean') refuse(`${key}-invalid`, 'expected true or false');
   }
   // The gateway fronts the API-key path of two executors, so routing is a metered choice for one of them.
@@ -813,6 +816,7 @@ export function collectDefinition(text: string): DefinitionCheck {
       cursor: raw.cursor === true,
       recovery: raw.recovery === true,
       metered: raw.metered === true,
+      lockedStart: raw.locked_start !== false,
       gateway: raw.gateway === true,
       retryTimeout: raw.retry_timeout === true,
       skills: (skills as SkillEntries).names,

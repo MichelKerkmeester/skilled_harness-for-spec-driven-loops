@@ -85,6 +85,11 @@ precheck: null
 # executor reads, such as ANTHROPIC_API_KEY or OPENAI_API_KEY, or off macOS a plain MISTRAL_API_KEY for
 # cli-mistral-vibe. Without it such a run is refused vibe-metered-key for Vibe and metered-key-in-run otherwise.
 # metered: true
+# Default: true. A cli-codex run and a read-only cli-claude-code run start without your own CLI config, servers and
+# web search, and that Claude run has the tools Read, Grep and Glob alone. false gives those back to a bot that needs
+# them, and its cli-codex runs still ignore your Codex rules. Run bots enable <id> after changing it. The lock is
+# planned: no live run has confirmed its effect yet.
+# locked_start: false
 # Default: false. A queued run that hits its executor timeout is quarantined, since it may have edited files before
 # it stopped. true runs it again within the request's three attempts. A run that used its whole maxDurationMinutes
 # budget is never run again, whatever this says.

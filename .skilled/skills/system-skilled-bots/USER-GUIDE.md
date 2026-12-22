@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.137.0
+version: 1.2.138.0
 ---
 
 # Skilled Bots User Guide
@@ -183,7 +183,7 @@ A bot that parks a question adds a second row, `needs-you`, with the item id, th
 
 ## 3. WRITE A BOT
 
-A `BOT.md` carries one frontmatter key per decision. The key set is closed at 33 names: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `gateway`, `retry_timeout`, `delivery`, `delegate`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder`, `spec_validate`, `deliver`, `base`, `executor`, `egress` and `version`. A name outside the list is refused with the bare name as the detail:
+A `BOT.md` carries one frontmatter key per decision. The key set is closed at 34 names: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `locked_start`, `gateway`, `retry_timeout`, `delivery`, `delegate`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder`, `spec_validate`, `deliver`, `base`, `executor`, `egress` and `version`. A name outside the list is refused with the bare name as the detail:
 
 ```text
 FAIL: definition.unknown-key: bots/digest/BOT.md: unknown-key (maxTokens)
@@ -428,7 +428,30 @@ INFO: apps-unknown-server: <path> is not there, so no server name can be checked
 bots: digest refused before dispatch (apps-unenforceable): apps is declared and isolation is shared, so a filtered config needs a worktree
 ```
 
-A `shared` bot that declares no `apps` still reaches every server, so `apps` only narrows a run that has its own worktree.
+A `shared` bot that declares no `apps` is not narrowed by it, because `apps` only narrows a run that has its own worktree. The locked start below decides what such a bot reaches.
+
+**The locked start.** Two kinds of run start without your own CLI setup, in every repository and in both isolations:
+
+- A `cli-codex` run starts with `--ignore-rules`, `--ignore-user-config`, web search set to `disabled` and Codex apps, plugins and memories off. Your `~/.codex/config.toml` and your allow rules do not count.
+- A `read-only` `cli-claude-code` run starts with `--strict-mcp-config`, `--restricted` and the tools `Read`, `Grep` and `Glob` alone. That leaves out your connectors, the project's servers, a shell, web access and your settings files with their hooks.
+
+So a bot of either kind that names servers in `apps` no longer reaches them while it is locked. A `cli-claude-code` run that may write starts as before, and so does every other kind. A run with `delegate` starts in the vendor's cloud and gets no lock. The lock is planned and not proven: the tests check these command lines against stand-in CLIs. No live run has confirmed yet that they close each way out, nor whether a locked Codex run still loads the checkout's own `.codex/config.toml`.
+
+A locked Claude run reads only files in the checkout. To let it read one more folder, such as one with a diff to review, start the run with `SKILLED_BOTS_READ_DIR` set to the absolute path of that folder. A path that is relative, missing or a file ends the run `executor-command-invalid` before a child starts. Only a `read-only` `cli-claude-code` run on this machine gets the folder, because a provider sandbox does not hold it.
+
+A bot that needs web search, tools or connectors opts out in its `BOT.md`:
+
+```yaml
+locked_start: false
+```
+
+Its runs then load your own CLI config, servers and web search setting. Its Codex runs still ignore your allow rules, because an allowed command runs outside the sandbox. Claude has no such switch, so an opted-out Claude bot runs under your Claude allow rules. The check says which bots opted out:
+
+```text
+INFO: locked-start: bots/digest/BOT.md: locked_start is false, so its runs load your own CLI config, servers and web search
+```
+
+Setting or removing the key changes the definition, so run `bots enable <id>` before the next unattended run. Any value other than true or false is refused `locked_start-invalid`.
 
 ### 3.4 Choose what it carries
 
@@ -1880,7 +1903,7 @@ One limit shapes every recipe below, so read it first. A bot cannot start, queue
 
 The thirteen `Yes` rows are the parts you build with. The two `No` rows are the shapes people ask for first. A standing grant covers one kind of action for a while, and a workflow file chains bots from the drain.
 
-A `BOT.md` holds thirty-three frontmatter keys and none of them names a second bot: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `gateway`, `retry_timeout`, `delivery`, `delegate`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder`, `spec_validate`, `deliver`, `base`, `executor`, `egress` and `version`. A key outside that set is refused `unknown-key`. A workflow is not a `BOT.md` key at all: it is a separate file at `bots/<workflow-id>.workflow.yaml`.
+A `BOT.md` holds thirty-four frontmatter keys and none of them names a second bot: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `locked_start`, `gateway`, `retry_timeout`, `delivery`, `delegate`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder`, `spec_validate`, `deliver`, `base`, `executor`, `egress` and `version`. A key outside that set is refused `unknown-key`. A workflow is not a `BOT.md` key at all: it is a separate file at `bots/<workflow-id>.workflow.yaml`.
 
 The refusal is the same for every verb that would change another bot's state. `answer`, `enable`, `skill`, `run`, `disable`, `pause`, `resume`, `stop`, `enqueue`, `drain` and `schedule` print `bots: child-write-refused` and exit 2 when they are called from inside a run. `setup`, `intake`, `grants`, `workflow approve`, `channel`, `remember`, `chat`, `status --unregister`, `status --rebuild` and `secret` add their own detail after the same name, such as `bots: child-write-refused: remember runs no write inside a bot run`. `intake` is refused by its own check first, so it always prints the detail form. The read forms stay open, so a bot can still read `bots status`, `bots status --json`, `bots status --all`, `bots inbox`, `bots remember --list`, `bots chat --transcript`, `bots chat --list`, `bots chat --search`, `bots secret list`, `bots channel list` and `bots workflow check`. `bots grants list` is refused, list form included.
 

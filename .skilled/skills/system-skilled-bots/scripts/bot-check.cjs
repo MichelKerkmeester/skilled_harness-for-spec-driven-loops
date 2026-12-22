@@ -383,6 +383,9 @@ async function runCheck(checkoutRoot, options = {}) {
     if (bounds.ok) pass('executor-bounds', `${shown}: runtime ${bot.runtime.kind} within the executor's bounds`);
     else fail(bounds.reason, describe(shown, bounds));
 
+    // The author gave up a protection on purpose, so the line informs and never fails the check.
+    if (!bot.lockedStart) info('locked-start', `${shown}: locked_start is false, so its runs load your own CLI config, servers and web search`);
+
     // The run's own cap check, so a capped bot whose model has no price fails here in the words its runs would end on.
     const cap = runtime.definition.checkCostCap(bot);
     if (!cap.ok) fail(cap.reason, describe(shown, cap));

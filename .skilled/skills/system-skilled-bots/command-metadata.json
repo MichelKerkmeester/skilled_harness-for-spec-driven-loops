@@ -3,7 +3,7 @@
     "command": "/bots:create",
     "ownerMode": "skilled-bot-creation",
     "description": "Write or edit a bot's BOT.md from the template or a recipe, then hand the check to /doctor:bots. :auto/:confirm.",
-    "argumentHint": "<bot-id> [--repo <path>] [--recipe <name>] [:auto|:confirm]",
+    "argumentHint": "<bot-id> [--repo <path>] [--recipe <name>] [--recipes-dir <path>] [:auto|:confirm]",
     "mutating": "mutates",
     "gate3_location": "bots/<bot-id>/BOT.md in the consumer repository named by --repo",
     "userIntent": {

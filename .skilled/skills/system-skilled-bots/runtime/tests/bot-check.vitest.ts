@@ -245,6 +245,22 @@ describe('bot-check.cjs', () => {
     expect(priced.lines).toContain('PASS: cost-cap: bots/capped/BOT.md: each request spends at most $0.5 through the gateway');
   });
 
+  it('prints one INFO line for each bot that opted out of the locked start, and none for a locked one', () => {
+    const repo = copyFixture('clean');
+    const bot = (id: string, ...lines: string[]) => {
+      mkdirSync(join(repo, 'bots', id));
+      writeFileSync(join(repo, 'bots', id, 'BOT.md'), ['---', `id: ${id}`, 'trigger: {kind: manual}', ...lines, 'isolation: shared', '---', 'Answer.', ''].join('\n'));
+    };
+    bot('open-codex', 'runtime: {kind: cli-codex}', 'locked_start: false');
+    bot('open-claude', 'runtime: {kind: cli-claude-code}', 'sandbox: read-only', 'locked_start: false');
+    bot('locked', 'runtime: {kind: cli-codex}', 'locked_start: true');
+    const result = run(repo);
+    expect(result.status, result.lines.join('\n')).toBe(0);
+    expect(result.lines.filter((line) => line.includes('locked-start'))).toEqual(['open-claude', 'open-codex'].map((id) => (
+      `INFO: locked-start: bots/${id}/BOT.md: locked_start is false, so its runs load your own CLI config, servers and web search`
+    )));
+  });
+
   it('exits 2 when the target or its bots folder is missing', () => {
     const missing = run(join(tempRepo(), 'absent'));
     expect(missing.status).toBe(2);
