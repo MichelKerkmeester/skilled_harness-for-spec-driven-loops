@@ -34,7 +34,7 @@ The folder is flat, so this table names every entry beside the README.
 |---|---|---|
 | `handover-compact-pointer.mjs` | `SessionStart` | Resets the nudge level after a compaction and points the session at its open note. It also delivers the claim for a receiver started on the goal command. |
 | `handover-context-nudge.mjs` | `UserPromptSubmit`, `PostToolUse` | Withdraws a deferred or armed record when the operator types a prompt. Above the threshold it emits the handoff text. |
-| `handover-stop-arm.mjs` | `Stop` | Arms this session's pending record and spawns `.skilled/hooks/session-handover/lib/killer.cjs` with the transcript path. |
+| `handover-stop-arm.mjs` | `Stop` | Arms this session's pending record, with the permission mode and the ultracode state, and spawns `.skilled/hooks/session-handover/lib/killer.cjs` with the transcript path. |
 | `handover-subagent-guard.mjs` | `PreToolUse` | Denies a lifecycle command from a sub-agent and holds a question dialog while the record can arm. |
 
 It holds no test file. The suites live in `../tests/`, and the folder has no subfolder or symlink.

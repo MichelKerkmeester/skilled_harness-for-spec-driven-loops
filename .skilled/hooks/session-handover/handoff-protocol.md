@@ -48,6 +48,8 @@ In-flight state carries an `Active command:` line with the command, mode and arg
 
 It carries a `Scheduled:` line for each cron or wakeup with its schedule and prompt. With none it reads `Scheduled: none`. It carries an `Added directories:` line for each directory added after launch. With none it reads `Added directories: none`.
 
+The note needs no line for ultracode. On Claude the relaunch record carries that state from the session log, as [`runtime-behavior.md`](./runtime-behavior.md) describes in section 3, so a line in the note changes nothing.
+
 The receiver runs `kill -0 <pid>` for each pid the `Running workers:` line lists. When one is alive it collects that worker with the line's collect step instead of starting the same work again.
 
 After a hop it recreates each `Scheduled:` entry the note lists. When the runtime has no scheduler it tells the operator which to recreate. It re-adds each `Added directories:` entry, or asks the operator to re-add it, with `/add-dir <path>` on Claude Code.

@@ -90,7 +90,7 @@ tests/
 | `skilled-loop-wrapper-decline-manual.test.cjs` | Covers the exit codes, the declined hops and the printed manual command. |
 | `skilled-loop-wrapper-harness.cjs` | Holds the sandbox and the runtime stubs that the four wrapper suites load. |
 | `skilled-loop-wrapper-launch-arguments.test.cjs` | Covers the first launch and the arguments a hop replays on each runtime. |
-| `skilled-loop-wrapper-model-effort.test.cjs` | Covers the model, effort and runtime options a hop carries. |
+| `skilled-loop-wrapper-model-effort.test.cjs` | Covers the model, effort, ultracode state and runtime options a hop carries. |
 | `subagent-guard.test.cjs` | Covers the guard that denies lifecycle commands from a sub-agent and the question dialog. |
 | `vibe-adapters.test.cjs` | Covers the Vibe hooks for turn start, post tool, withdrawal and turn end. |
 | `withdraw.test.cjs` | Covers the shared helper that disarms a record and writes its history line. |
@@ -125,8 +125,8 @@ env -u AI_SESSION_CHILD -u SKILLED_LOOP_CLAIM_SEED node --test .skilled/hooks/se
 Expected result: exit 0, with `pass` equal to `tests` and every other count at zero. A full run reported:
 
 ```text
-ℹ tests 1130
-ℹ pass 1130
+ℹ tests 1204
+ℹ pass 1204
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
