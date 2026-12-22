@@ -318,7 +318,72 @@ describe('fanout-run.cjs --stop — lineage identity', () => {
     expect(stop.exitCode).toBe(0);
     expect(lastJson(stop.stdout)).toMatchObject({ status: 'ok', stopped: [{ label: 'slow', pid: leaderPid }] });
     expect(groupAlive(leaderPid)).toBe(false);
-    expect(terminalRows().map((row) => row.event)).toEqual(['stopped']);
+    // The ledger goes in the message, since a wrong row here depends on timing and may not recur.
+    expect(terminalRows().map((row) => row.event), JSON.stringify(readLedger(fixture.baseDir))).toEqual(['stopped']);
+  }, 40_000);
+
+  it('waits for a slow runner before it signals the lineage, so the runner records a stop and not a failure', async () => {
+    // A frozen runner stands in for one the scheduler has not run yet. If its lineage were
+    // ended meanwhile, the runner would wake to the closed output and the signal together,
+    // and could settle the lineage as failed before it handled the signal.
+    const fixture = makeSleepingRun('fanout-stop-identity-slow-runner', 'sleep 60 &\nexit 0');
+    const run = startRun(fixture);
+    const runExited = new Promise((resolvePromise) => run.on('exit', resolvePromise));
+    const spawned = await waitFor(() => readLedger(fixture.baseDir).find((row) => row.event === 'spawned'));
+    const leaderPid = spawned.pid as number;
+    const runnerPid = spawned.runner_pid as number;
+    ownedGroups.push(leaderPid);
+    await waitFor(() => processStart(leaderPid) === '' && groupAlive(leaderPid));
+
+    process.kill(runnerPid, 'SIGSTOP');
+    const stopping = runStop(fixture);
+    let aliveWhileFrozen: boolean;
+    try {
+      await new Promise((resolvePromise) => setTimeout(resolvePromise, 2_000));
+      aliveWhileFrozen = groupAlive(leaderPid);
+    } finally {
+      process.kill(runnerPid, 'SIGCONT');
+    }
+    const stop = await stopping;
+    await runExited;
+
+    expect(aliveWhileFrozen).toBe(true);
+    expect(lastJson(stop.stdout)).toMatchObject({ status: 'ok', stopped: [{ label: 'slow', pid: leaderPid }] });
+    expect(groupAlive(leaderPid)).toBe(false);
+    expect(readLedger(fixture.baseDir)
+      .filter((row) => ['stopped', 'completed', 'failed'].includes(row.event ?? '') && row.label === 'slow')
+      .map((row) => row.event)).toEqual(['stopped']);
+  }, 40_000);
+
+  it('stops the members a leaderless group has after the wait, not the ones it had before', async () => {
+    // Each member starts its successor and exits, so the members seen before the wait on a
+    // runner that never answers are gone when the wait ends, while the group still runs.
+    const fixture = makeSleepingRun('fanout-stop-identity-member-turnover', (tmpDir) => {
+      const chain = join(tmpDir, 'chain.sh');
+      writeFileSync(chain, `sleep 2\nsh "${chain}" &\nexit 0\n`);
+      return `sh "${chain}" &\nexit 0`;
+    });
+    const run = startRun(fixture);
+    const runExited = new Promise((resolvePromise) => run.on('exit', resolvePromise));
+    const spawned = await waitFor(() => readLedger(fixture.baseDir).find((row) => row.event === 'spawned'));
+    const leaderPid = spawned.pid as number;
+    const runnerPid = spawned.runner_pid as number;
+    ownedGroups.push(leaderPid);
+    await waitFor(() => processStart(leaderPid) === '' && groupAlive(leaderPid));
+
+    process.kill(runnerPid, 'SIGSTOP');
+    let stop: { exitCode: number | null; stdout: string };
+    let aliveAfterStop: boolean;
+    try {
+      stop = await runStop(fixture);
+      aliveAfterStop = groupAlive(leaderPid);
+    } finally {
+      process.kill(runnerPid, 'SIGCONT');
+    }
+    await runExited;
+
+    expect(aliveAfterStop).toBe(false);
+    expect(lastJson(stop.stdout)).toMatchObject({ status: 'ok', stopped: [{ label: 'slow', pid: leaderPid }], survivors: [], refused: [] });
   }, 40_000);
 
   it('a runner stopped by a signal spares the members --stop would spare, and still stops the others', async () => {

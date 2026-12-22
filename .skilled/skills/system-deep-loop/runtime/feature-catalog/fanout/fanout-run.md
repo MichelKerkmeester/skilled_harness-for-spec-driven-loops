@@ -7,7 +7,7 @@ trigger_phrases:
   - "spawn fanout lineages"
   - "per-kind state-dir isolation"
   - "cli subprocess fanout dispatch"
-version: 1.4.40.0
+version: 1.4.41.0
 ---
 
 # Fan-out CLI lineage driver
@@ -145,11 +145,14 @@ after the recorded `process_start` is signalled on its own, and a member started
 cannot be the lineage's, is left alone and listed under `spared` as `{label, pid, process_start}`.
 With no such member the lineage stays refused as `identity_unreadable`. It sends SIGTERM to the
 runner that spawned the lineages it kept first, found through the kernel's parent link and only
-when that parent is running `fanout-run.cjs`, then to each live lineage's process group, or to the
-members it chose. An exited leader leaves no parent link, so for those members the runner is the
+when that parent is running `fanout-run.cjs`, and gives that runner up to 5 seconds to stop its own
+lineages and exit. A lineage ended while its runner still runs could be recorded as `failed`. Then
+each lineage that still answers proves its identity again, with the group members it has by then,
+and gets SIGTERM, to its process group or to those members. One that cannot be proven before the
+window ends is never signalled and is listed under `refused` as `identity_unreadable`. An exited leader leaves no parent link, so for those members the runner is the
 `runner_pid` the `spawned` row recorded, signalled only while its start time still matches the
 row's `runner_start`; that runner closes the lineage itself, so it is not closed twice. It waits
-up to 10 seconds for them to stop, judging a lineage stopped member by member by those members
+up to 10 seconds in all for them to stop, judging a lineage stopped member by member by those members
 alone. Each lineage that no longer answers and is still open in the ledger gets a `stopped`
 ledger row with its `pid` and a `rerun_command`, the run's arguments without `--stop` plus
 `--only-lineage LABEL`. The command
