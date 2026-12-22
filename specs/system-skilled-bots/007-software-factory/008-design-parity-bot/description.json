@@ -1,0 +1,25 @@
+{
+  "level": "3",
+  "specFolder": "system-skilled-bots/007-software-factory/008-design-parity-bot",
+  "description": "The factory reviews code and repairs checks, but it never opens the interface it changes",
+  "keywords": [
+    "factory",
+    "reviews",
+    "code",
+    "repairs",
+    "checks",
+    "never",
+    "opens",
+    "interface",
+    "changes"
+  ],
+  "lastUpdated": "2026-12-22T07:36:19.394Z",
+  "specId": "008",
+  "folderSlug": "design-parity-bot",
+  "parentChain": [
+    "system-skilled-bots",
+    "007-software-factory"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

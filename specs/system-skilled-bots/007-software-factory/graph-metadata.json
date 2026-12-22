@@ -10,7 +10,8 @@
     "system-skilled-bots/007-software-factory/004-feeder-and-ticket-trackers",
     "system-skilled-bots/007-software-factory/005-ticket-review-upkeep-bots",
     "system-skilled-bots/007-software-factory/006-fixer-and-review-rotation",
-    "system-skilled-bots/007-software-factory/007-recipes-and-repository-fit"
+    "system-skilled-bots/007-software-factory/007-recipes-and-repository-fit",
+    "system-skilled-bots/007-software-factory/008-design-parity-bot"
   ],
   "manual": {
     "depends_on": [],
@@ -126,6 +127,12 @@
         "source": "derived"
       },
       {
+        "name": "Private Attachment Links",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "text",
         "kind": "technology",
         "path": "decision-record.md",
@@ -136,28 +143,22 @@
         "kind": "key_phrase",
         "path": "decision-record.md",
         "source": "derived"
-      },
-      {
-        "name": "force",
-        "kind": "key_phrase",
-        "path": "decision-record.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The bots skill can run a file-defined bot on a schedule, a queue or an event, and Skilled already has workflows for planning, building and reviewing",
     "created_at": "2026-12-22T05:23:57Z",
-    "last_save_at": "2026-12-22T07:29:02.228Z",
+    "last_save_at": "2026-12-22T07:36:20.957Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:de8437c2bd69cb628875e786e83a6f9c731026ae00c48f4aa2831ac6303d6559",
+    "source_fingerprint": "sha256:701500f035ba5d8c40ea05e802b37e37180e94263829ee021698e071c4391acf",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "450bb6118e5cf97e9b787efa4ac848fc745ccec3617a1c1aefe07969169be54c",
-      "decision-record.md": "3bc73b8473a605629562a7fdeeef001cc7b496805d6fb5c3a16de3da0a088943"
+      "spec.md": "15af99b17e89266ee499cb28d13751645688cf2ee697338c1256d3eae96569b1",
+      "decision-record.md": "b828515370b5efc36f5cd65a4acbd98cc4d06a480e18cf7101d8ffe01840d5e1"
     },
     "last_active_child_id": "system-skilled-bots/007-software-factory/002-factory-live-probe",
     "last_active_at": "2026-12-22T07:29:02.228Z"

@@ -26,9 +26,9 @@ contextType: "general"
 | **Created** | 2026-12-22 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 7 of 7 |
+| **Phase** | 7 of 8 |
 | **Predecessor** | 006-fixer-and-review-rotation |
-| **Successor** | None |
+| **Successor** | 008-design-parity-bot |
 | **Handoff Criteria** | A second repository in another language has an open pull request made by the factory, and its only hand-made change is the settings file `bots/factory.json` |
 <!-- /ANCHOR:metadata -->
 

@@ -194,7 +194,7 @@
     ],
     "causal_summary": "A bot tree is always made at the checkout's HEAD, and the request has no field for another commit",
     "created_at": "2026-12-22T06:14:09Z",
-    "last_save_at": "2026-12-22T07:16:55.850Z",
+    "last_save_at": "2026-12-22T07:36:20.392Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,10 +204,10 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:04718600510474d2e4c315e87e5eea791650579e00c06d1d5d9cbe8d326e98c6",
+    "source_fingerprint": "sha256:3bc21d9963a6e72bd5d6e4ccdf7fc7aba876e1d7330661f6cab9b1cc901c05d1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d2f246ab551f43ebc97da996b46e1d94c6da0298ae695943ec1851ef72a80ae1",
+      "spec.md": "424d1f2c78d9ef25509fdd362ff805d11d22c341fddd88da98a67ac8c5f2f940",
       "plan.md": "292e219a2927b7a275bab522315f069252e0b8f31483ce6e577f39327a06ead1",
       "tasks.md": "a623a5ee70e5bdabea25492d5f3fcb2976ac412101cb3698739cd5f5bc020775",
       "implementation-summary.md": "9b1d00406eeb3e7765c60990f23d0c9afa9e0b895061019d834ee9e43f968035"

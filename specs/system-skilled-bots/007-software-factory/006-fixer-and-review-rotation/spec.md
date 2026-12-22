@@ -34,7 +34,7 @@ A bot run always starts from the checkout's HEAD, so no bot can work on an open 
 | **Created** | 2026-12-22 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 6 of 7 |
+| **Phase** | 6 of 8 |
 | **Predecessor** | 005-ticket-review-upkeep-bots |
 | **Successor** | 007-recipes-and-repository-fit |
 | **Handoff Criteria** | `node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs --check` prints `PASS: factory-fix`, and the scratch repository holds one pull request where a planted defect was found, fixed and cleared by a second review |
@@ -45,7 +45,7 @@ A bot run always starts from the checkout's HEAD, so no bot can work on an open 
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 6 of 7** of the software factory loop bots specification.
+This is **Phase 6 of 8** of the software factory loop bots specification.
 
 **Scope Boundary**: The one change to `runtime/lib/` in this packet, the fixer bot, the rule that starts it and the move of the reviewer to the full pull request head. Merging, a second repository and the profile block in `bots/config.json` stay outside.
 

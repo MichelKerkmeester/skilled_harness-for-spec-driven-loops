@@ -1,0 +1,192 @@
+---
+title: "Tasks: Phase 8: design-parity-bot"
+description: "Thirty-three ordered tasks: the measurements that can stop the design, the measuring command, the ClickUp trigger and handover, the bot and its loop, then calibration and the live scenario."
+trigger_phrases:
+  - "design parity bot tasks"
+importance_tier: "normal"
+contextType: "general"
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
+# Tasks: Phase 8: design-parity-bot
+
+<!-- SPECKIT_LEVEL: 3 -->
+
+---
+
+<!-- ANCHOR:notation -->
+## Task Notation
+
+| Prefix | Meaning |
+|--------|---------|
+| `[ ]` | Pending |
+| `[x]` | Completed |
+| `[P]` | Parallelizable |
+| `[B]` | Blocked |
+
+`B` is `.skilled/skills/system-skilled-bots`. `RT` is `B/runtime`. Commands run from `RT` unless a task says otherwise. `F` is the factory state folder. `scratch/` is the one in this folder.
+
+**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`. A `[x]` task appends `[VERIFIED_AT:<sha>]` naming the commit its Verify ran at, plus `:<digest12>` copied from the `expected_digest` detail EVIDENCE_STATE_FINGERPRINT prints with `--digests` when `spec.md` declares a Watch Set.
+<!-- /ANCHOR:notation -->
+
+---
+
+<!-- ANCHOR:phase-1 -->
+## Phase 1: Setup
+
+- [ ] T001 Write the baseline of the suite and the type check, and the files `sk-code` and `sk-doc` resolve (`scratch/baseline.txt`). Verify: `npm run typecheck` exits 0, `npm test` prints no failed line, and the file holds both summaries and two `ARTIFACT:` lines.
+- [ ] T002 Confirm section 12 of the contract and the exports of phases 003, 004 and 006 this phase calls (`../shared-contract.md`). Verify: `rg -n 'export (async )?function (buildCommit|prepareClone|runCycle|releaseBotWorktree)' factory lib` prints each one, or the task notes the name the phase really used.
+- [ ] T003 Ask the operator for the first repository and Figma file, then run its build and preview by hand under the strict profile, with no bot and no Figma (`scratch/measurements.md`). Verify: the file holds the profile, the exit status of the build and a 200 from the assigned port. A failure stops the phase.
+- [ ] T004 Store one random test value in the keychain, read it outside and inside the profile, drive Chrome over its pipe there with a forced hover and a fixed clock, start a process that detaches itself, and delete the value (`scratch/measurements.md`). Verify: the outside read exits 0, the inside read fails, the forced hover shows in a computed style, no process is left and `security find-generic-password` no longer finds the value. An inside read that works stops the phase.
+- [ ] T005 Have the operator store the read-only Figma token, then make one nodes call and read the limit headers (`scratch/measurements.md`). Verify: the file holds the HTTP status, `X-Figma-Plan-Tier` when it is sent and the calls a month that leaves. Fewer than 20 checks a month goes to the operator.
+- [ ] T006 [P] Upload one PNG and one HTML file to the probe list, list them again, and open a pull request into a branch that is not the base in the scratch repository, after the operator's yes to both (`scratch/measurements.md`). Verify: the file says how ClickUp shows each file, whether both can be listed by name and whether CI ran.
+<!-- /ANCHOR:phase-1 -->
+
+---
+
+<!-- ANCHOR:phase-2 -->
+## Phase 2: Implementation
+
+**Measuring command**
+
+- [ ] T007 Add `design`, `trackers[].parity`, `limits.parityRounds` and `limits.parityEntries`, with refusals by dotted name (`RT/factory/profile.ts`). Verify: `npx vitest run tests/factory-profile.vitest.ts` passes, and a profile without `design` behaves as before.
+- [ ] T008 Add the parity block of an item, the new job fields and the paths `evidence/` and `packages/` (`RT/factory/records.ts`). Verify: `npx vitest run tests/factory-records.vitest.ts` passes, and a record written before this phase still reads.
+- [ ] T009 [P] Parse the map, turn links into node ids, refuse a bad entry by name and list the changes between two versions (`RT/factory/design-map.ts`). Verify: `npx vitest run tests/factory-design-map.vitest.ts` passes with one page, one screen and one component set.
+- [ ] T010 [P] Fetch nodes and images once per file version, store the bytes and handle a null entry, a 429 and a file outside `design.fileKeys` (`RT/factory/design-figma.ts`). Verify: `npx vitest run tests/factory-design-figma.vitest.ts` passes, the fake server counts two calls for three rounds and the token is in no error text.
+- [ ] T011 Build the deny-by-default profile and its self-test, with the resolved Node allowed by real path (`RT/factory/capture.ts`). Verify: `npx vitest run tests/factory-capture.vitest.ts -t 'confined'` passes, and each hostile case of `plan.md` fails while the page still renders.
+- [ ] T012 Export a commit, serve it, drive Chrome over its pipe and store pictures and values, with the acceptance rules for a picture (`RT/factory/capture.ts`). Verify: `npx vitest run tests/factory-capture.vitest.ts` passes, two captures of one commit give equal values and each bad picture ends as `capture-invalid` with its cause.
+- [ ] T013 Pair layers with elements and score each row of the comparison table (`RT/factory/parity-compare.ts`). Verify: `npx vitest run tests/factory-parity-compare.vitest.ts` passes, with one planted fault found per row and zero findings on the clean page.
+- [ ] T014 Add the strict meaning of `aligned`, the rule for a lost measurement and the contrast, focus and overflow checks (`RT/factory/parity-compare.ts`). Verify: `npx vitest run tests/factory-parity-compare.vitest.ts -t 'aligned|lost|report only'` passes, and a report-only finding leaves the score unchanged.
+- [ ] T015 Build the page, the picture sheets and the pull request table, with all outside text escaped (`RT/factory/parity-report.ts`). Verify: `npx vitest run tests/factory-parity-report.vitest.ts` passes, and a layer named `<script>` shows as text.
+- [ ] T016 Add `parity` with an entry or a link and `--branch`, under the factory lock (`B/scripts/factory.cjs`). Verify: `npx vitest run tests/factory-verbs.vitest.ts` passes, the verb prints the page's path, and without `--branch` it exits 2.
+
+**Trigger and handover**
+
+- [ ] T017 Add the tag filter and `attachFile`, with a lookup by file name before an upload (`RT/factory/tracker-clickup.ts`). Verify: `npx vitest run tests/factory-tracker.vitest.ts` passes, and a repeated upload leaves one file.
+- [ ] T018 Find the pull request of a task by its two ids, leave out parity pull requests and fetch its head (`RT/factory/github-client.ts`). Verify: `npx vitest run tests/factory-parity-rule.vitest.ts -t 'branch'` passes for `CU-86abc_name`, another letter case, none, two, a fork and the factory's own pull request.
+- [ ] T019 Store the listing before the hold step and during a run, and write the arrival comment (`RT/factory/feeder.ts`). Verify: `npx vitest run tests/factory-parity-rule.vitest.ts -t 'arrival'` passes: ten polls and a push give one check, leaving and returning during a held cycle gives a second and a failed listing changes nothing.
+- [ ] T020 Add `prepare`, the checks before the first picture and the package cache by merge base (`RT/factory/clone-prep.ts`). Verify: `npx vitest run tests/factory-parity-rule.vitest.ts -t 'prepare'` passes, and a lockfile that changed only on the base does not end the check.
+- [ ] T021 Run the measuring command on five screens a designer calls right and five with known faults, and set the tolerances from the result (`scratch/calibration.md`). Verify: the file lists false alarms, missed faults and the paired share per screen, and the constants in `parity-compare.ts` equal the chosen numbers.
+- [ ] T022 Send the closing comment and files for every ending, with markers by check (`RT/factory/rules/parity.ts`). Verify: `npx vitest run tests/factory-parity-rule.vitest.ts -t 'ending'` passes with one case per row of the parity endings in contract section 12.
+
+**Bot and loop**
+
+- [ ] T023 Take the parent commit as an argument and make round commits under `refs/factory/parity/` (`RT/factory/commit-build.ts`). Verify: `npx vitest run tests/factory-commit-build.vitest.ts` passes, and the only parent of a second round is the start commit.
+- [ ] T024 Refuse the measuring attributes, the fixture switch and the protected preview files before a build (`RT/factory/diff-guard.ts`). Verify: `npx vitest run tests/factory-diff-guard.vitest.ts -t 'parity'` passes, and no refused round was built.
+- [ ] T025 Publish a source commit into a named branch, with the ancestor check (`RT/factory/publisher.ts`). Verify: `npx vitest run tests/factory-publisher.vitest.ts` passes, a moved head is published with both commits named, a rewritten one ends as `head-moved` and the checked branch's head never changes.
+- [ ] T026 Decide the rounds, keep the best one and sweep its trees (`RT/factory/rules/parity.ts`). Verify: `npx vitest run tests/factory-parity-rule.vitest.ts -t 'round'` passes for a better, equal, worse and breaking round, each cheating round of `plan.md` and a run that dies in round two.
+- [ ] T027 Add the recipe with the body from `plan.md` and its name in the shipped list (`B/assets/recipes/factory-parity/bot.txt`). Verify: `node ../scripts/recipe-instantiate.cjs --check` prints `PASS: factory-parity`, and `npx vitest run tests/recipe-gate.vitest.ts` passes.
+<!-- /ANCHOR:phase-2 -->
+
+---
+
+<!-- ANCHOR:phase-3 -->
+## Phase 3: Verification
+
+- [ ] T028 Add the kill cases at every checkpoint of `plan.md` section 5 (`RT/tests/factory-parity-rule.vitest.ts`). Verify: `npx vitest run tests/factory-parity-rule.vitest.ts -t 'restart'` passes, and each case counts one pull request, one closing comment and one set of files.
+- [ ] T029 [P] Write the user guide section with the map, the trigger, the open ClickUp links and what a person confirms before the first use (`B/USER-GUIDE.md`). Verify: `rg -n 'design-map.json|Private Attachment Links' ../USER-GUIDE.md` prints both.
+- [ ] T030 [P] Update the architecture, the recipe gallery, the catalog, the playbook and the changelog (`B/ARCHITECTURE.md`). Verify: `rg -ln 'factory-parity' ../ARCHITECTURE.md ../assets/recipes/README.md ../feature-catalog ../manual-testing-playbook ../changelog` prints a file from each.
+- [ ] T031 Ask the operator for the live scenario with its three steps, 3 expected model runs and the cap of 6 (`scratch/live-proof.md`). Verify: the file holds the question, the answer word for word and its time. Without a yes, T032 stays `[B]`.
+- [ ] T032 Run L1 to L3 of `plan.md` section 5, each cycle started by the operator from a plain terminal (`scratch/live-proof.md`). Verify: each step has its run ids, links and result, the count is 6 or less, and the operator confirmed that the page opened from the task.
+- [ ] T033 Run every gate again from the final state (`acceptance-criteria.md`). Verify: `npm run typecheck` exits 0, `npm test` reports 0 failed, the recipe check prints no `FAIL:` line and strict validation of this folder prints `RESULT: PASSED`.
+<!-- /ANCHOR:phase-3 -->
+
+---
+
+<!-- ANCHOR:completion -->
+## Completion Criteria
+
+- [ ] All tasks marked `[x]`
+- [ ] No `[B]` blocked tasks remaining
+- [ ] Manual verification passed
+- [ ] `scratch/live-proof.md` holds the operator's yes and the three steps
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:cross-refs -->
+## Cross-References
+
+- **Specification**: See `spec.md`
+- **Plan**: See `plan.md`
+- **Acceptance**: See `acceptance-criteria.md`
+- **Shared contract**: See `../shared-contract.md`
+<!-- /ANCHOR:cross-refs -->
+
+---
+
+## Verification Checklist
+
+<!-- ANCHOR:protocol -->
+## Verification Protocol
+
+| Priority | Handling | Completion Impact |
+|----------|----------|-------------------|
+| **[P0]** | HARD BLOCKER | Cannot claim done until complete |
+| **[P1]** | Required | Must complete OR get user approval |
+| **[P2]** | Optional | Can defer with documented reason |
+
+A blocked task names the missing fact and the person who can give it. A step that did not run is reported as not run and never as passed.
+<!-- /ANCHOR:protocol -->
+
+<!-- ANCHOR:pre-impl -->
+## Pre-Implementation
+
+- [ ] CHK-001 [P0] Requirements documented in spec.md, REQ-001 to REQ-024
+- [ ] CHK-002 [P0] T003 to T005 passed, or the operator decided how to go on
+- [ ] CHK-003 [P1] Phases 003, 004, 006 and 007 print `RESULT: PASSED`
+<!-- /ANCHOR:pre-impl -->
+
+<!-- ANCHOR:code-quality -->
+## Code Quality
+
+- [ ] CHK-010 [P0] `npm run typecheck` exits 0
+- [ ] CHK-011 [P0] `npm test` reports 0 failed and no test was removed or skipped
+- [ ] CHK-012 [P1] Every ending word has a test that names it
+- [ ] CHK-013 [P1] `git diff --stat` over `runtime/lib` and `package.json` prints nothing for this phase
+<!-- /ANCHOR:code-quality -->
+
+<!-- ANCHOR:testing -->
+## Testing Checklist
+
+- [ ] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with evidence
+- [ ] CHK-021 [P0] The live scenario ran within the cap
+- [ ] CHK-022 [P1] The matrix axes in plan.md each have a case
+- [ ] CHK-023 [P1] A kill at each checkpoint was run
+<!-- /ANCHOR:testing -->
+
+<!-- ANCHOR:security -->
+## Security
+
+- [ ] CHK-030 [P0] Every hostile case of plan.md failed inside the confinement
+- [ ] CHK-031 [P0] The recipe names no secret, grant or bypass, and the Figma token is in no file the bot can read
+- [ ] CHK-032 [P1] A person confirmed that the previews show fixture data only
+<!-- /ANCHOR:security -->
+
+<!-- ANCHOR:docs -->
+## Documentation
+
+- [ ] CHK-040 [P1] spec.md, plan.md, tasks.md and contract section 12 name the same ending words
+- [ ] CHK-041 [P1] Code comments give the lasting reason and no spec path, phase number or requirement id
+- [ ] CHK-042 [P2] The recipe gallery README names the right number of recipes
+<!-- /ANCHOR:docs -->
+
+<!-- ANCHOR:file-org -->
+## File Organization
+
+- [ ] CHK-050 [P1] Notes and logs of this phase are in `scratch/` only
+- [ ] CHK-051 [P1] No picture of a real product screen is committed
+<!-- /ANCHOR:file-org -->
+
+<!-- ANCHOR:summary -->
+## Verification Summary
+
+| Category | Total | Verified |
+|----------|-------|----------|
+| P0 Items | 8 | 0/8 |
+| P1 Items | 10 | 0/10 |
+| P2 Items | 1 | 0/1 |
+
+**Verification Date**: not verified yet
+<!-- /ANCHOR:summary -->
+
+---

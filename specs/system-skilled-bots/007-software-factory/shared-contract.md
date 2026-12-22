@@ -1,6 +1,6 @@
 ---
 title: "Shared Contract: Software factory loop bots"
-description: "The names, folders, record shapes and program verbs that phases 002 to 007 share, so each phase plan builds against the same interface."
+description: "The names, folders, record shapes and program verbs that phases 002 to 008 share, so each phase plan builds against the same interface."
 trigger_phrases:
   - "software factory shared contract"
   - "factory feeder publisher contract"
@@ -292,3 +292,45 @@ Confirmed on 2026-12-22, recorded in `decision-record.md` as Q007 to Q009.
 | `verifyAndParse` on the tracker interface | Left out | The feeder polls and takes no webhook |
 | `selfId` on the tracker interface | Left out | Each adapter works out `fromSelf` on a comment |
 | `linkPullRequest` on the tracker interface | Left out | The ending comment holds the link |
+
+---
+
+## 12. ADDED BY PHASE 008
+
+The design parity bot adds the rows below. Phases 003 to 007 do not build them, and nothing above changes for the other four bots. The operator's answers behind them are Q018 to Q021 in `decision-record.md`.
+
+**Verb.** `parity <task id> [--branch <name>]` queues a check. `parity <map entry or Figma link> --branch <name>` measures at once under the lock, writes a local page and starts no bot, pull request or tracker write.
+
+**Modules.** `rules/parity.ts`, `design-map.ts`, `design-figma.ts`, `capture.ts`, `parity-compare.ts` and `parity-report.ts`.
+
+**Rule.** The order becomes fix, review, parity, ticket, upkeep. `FactoryRule` gains an optional `prepare(context, item)`, called after the claim and before the hand-over. It returns input files, an `Ending` or a time until which the claim is given back. `onResult` may return a promise, and an `Ending` may set the item back to `queued`. The feeder stores the parity listing before step 9 of the cycle and on its poll interval during a run. At the pull request cap the rule waits.
+
+| Section | Added |
+|---------|-------|
+| 3 | `evidence/<item>/<check>/` holds the design, pictures, values and page. `packages/<lockfile digest>/` holds packages of a merge base. Round commits are at `refs/factory/parity/<item>/<check>/<round>`. Nothing deletes them in the first version |
+| 4 | `design: {tokenSecret, fileKeys, preview, stories}`, where `stories` is optional and both commands may hold `{port}`. Without `design` the rule is off. `trackers[].parity: {tag, state}`, `limits.parityRounds: 3` and `limits.parityEntries: 20`. A bot's `rule` may be `parity` |
+| 5, item | Id `parity-<task id>` and the block `parity: {check, entries, designVersions, branch, startCommit, rounds, best, seenAway, notBefore}`. The item holds its own pull request, so a parity job makes no `pr-` item and the review and fix bots leave it alone |
+| 5, bot job | `kind` may be `parity`. `baseCommit` is the start commit |
+| 5, publish job | `baseBranch`, by default the profile's `base`, and `sourceCommit`. With `sourceCommit` the publisher reads no work folder, requires a ref under `refs/factory/parity/` whose only parent is `baseCommit`, runs the guard again and pushes that commit. It publishes while `baseCommit` is an ancestor of the remote head of `baseBranch`, else `head-moved`. The job id is `<item>-<check>` |
+| 5, where told | A parity item gets one comment on arrival, one closing comment with files and at most one follow-up about CI. It never sets a state or a tag. The marker is `<item id>/<check>/<arrival, result or ci>` |
+| 6 | The key is `<item id>:<work commit>:<attempt>` |
+| 8 | A read-only Figma token with `file_content:read` and `file_metadata:read`, named by `design.tokenSecret`. It lasts 90 days at most and `check` warns 14 days before. Code of a branch or a bot runs outside the bot sandbox only through `capture.ts`, after its self-test |
+| 9 | `factory-parity`: rule `parity`, `cli-codex`, `workspace-write`, `worktree`, no stops |
+| 10 | D11 stays as it is. The pushed branch follows the template, and only the target of the pull request is a person's branch |
+
+**Ending words of a parity item.**
+
+| What happened | Item state and word | Sent |
+|---------------|---------------------|------|
+| Every layer paired, nothing differs | `done`, `aligned` | Page with design and before |
+| Nothing measured differs, something was not judged | `done`, `incomplete` | Page with design and before, gaps first |
+| Another round is due | `queued`, `round` | Nothing |
+| Published, nothing left | `review`, `published` | Full page |
+| Published, differences or gaps left | `review`, `partial` | Full page |
+| No round was kept | `failed`, `gave-up` | Full page, not published, with the diff |
+| The run failed, or the bot ended with another word | The best earlier round if there is one, else `failed` with that word | Full page, or design and before |
+| Job `refused:<rule>` or `head-moved` | `failed`, the job result | Full page, not published, with the diff |
+| `branch-missing`, `branch-unclear`, `no-design-link`, `unmapped`, `selector-not-unique`, `design-missing`, `dependencies-changed`, `previous-fix-open` | `waiting`, that word | Text with the next step |
+| `fork-head`, `branch-instructions`, `preview-failed` at the start commit, `capture-invalid`, `capture-not-confined` | `failed`, that word | Text with the end of the log |
+| Figma limit or outage | `queued`, `design-unavailable` | Nothing |
+| Pull request merged or closed | As for a ticket | Nothing |

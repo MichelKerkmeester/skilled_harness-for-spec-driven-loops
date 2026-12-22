@@ -12,8 +12,8 @@ _memory:
     packet_pointer: "system-skilled-bots/007-software-factory"
     last_updated_at: "2026-12-22T05:30:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Planned phases 002 to 007 and corrected them against the shared contract"
-    next_safe_action: "Ask the operator the open plan decisions, then build phase 002"
+    recent_action: "Planned phase 008, the design parity bot, from its research and the operator answers"
+    next_safe_action: "Check the probe logs of phase 002 and record the verdicts"
     blockers: []
     key_files: []
     session_dedup:
@@ -68,6 +68,7 @@ Ship ready-made loop bots that do factory-style development with the Skilled ski
 
 ### In Scope
 - Four ready-made loop bots for the first version: ticket to pull request, CI and bug fixer, review and fix rotation, and upkeep.
+- A fifth bot that checks design against running code, asked for by the operator on 2026-12-22.
 - One easy way to fit a bot to a repo and one easy way to make more bots.
 - A gate setting on each bot, with the plan and the pull request as the default stop points.
 - Research first, over the web and public repositories that already do this.
@@ -82,12 +83,12 @@ Ship ready-made loop bots that do factory-style development with the Skilled ski
 |-----------|-------------|-------|-------------|
 | `001-research-software-factory-loop-bots/research/` | Create | 001 | The ten-iteration research run and its synthesis |
 | `002-factory-live-probe/probe-results.md` | Create | 002 | One verdict for each measured fact |
-| `.skilled/skills/system-skilled-bots/runtime/factory/`, `scripts/factory.cjs` | Create | 003 to 007 | Profile, publisher, feeder, trackers, rules and setup, module by module as in `shared-contract.md` section 2 |
-| `.skilled/skills/system-skilled-bots/assets/recipes/factory-*/` | Create | 005, 006 | The four bots |
+| `.skilled/skills/system-skilled-bots/runtime/factory/`, `scripts/factory.cjs` | Create | 003 to 008 | Profile, publisher, feeder, trackers, rules and setup, module by module as in `shared-contract.md` section 2 |
+| `.skilled/skills/system-skilled-bots/assets/recipes/factory-*/` | Create | 005, 006, 008 | The five bots |
 | `.skilled/skills/system-skilled-bots/runtime/lib/` | Modify | 003, 006, 007 | One export, the `workCommit` request key and the host job |
-| `.skilled/skills/system-skilled-bots/runtime/tests/` | Modify | 003 to 007 | One suite per module, the fakes and the recipe tests |
+| `.skilled/skills/system-skilled-bots/runtime/tests/` | Modify | 003 to 008 | One suite per module, the fakes and the recipe tests |
 | `.skilled/bin/bots.cjs`, `.skilled/commands/bots/` | Modify | 007 | `bots setup factory` and private recipe folders |
-| The guides, catalog, playbook and changelog of `system-skilled-bots` | Modify | 005 to 007 | What shipped, up to version 1.1.0.0 |
+| The guides, catalog, playbook and changelog of `system-skilled-bots` | Modify | 005 to 008 | What shipped, version 1.1.0.0 with phase 007 and the next one with phase 008 |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -106,6 +107,7 @@ Ship ready-made loop bots that do factory-style development with the Skilled ski
 | 5 | 005-ticket-review-upkeep-bots/ | Ticket to pull request bot, reviewer bot and one upkeep bot | Pending |
 | 6 | 006-fixer-and-review-rotation/ | A work folder for a pull request branch, then the CI fixer and the review and fix rotation | Pending |
 | 7 | 007-recipes-and-repository-fit/ | One setup command, the profile inside the repository, a host job for the feeder and a proof in a second repository | Pending |
+| 8 | 008-design-parity-bot/ | A bot that compares running pages, screens and components with their Figma design, repairs differences and hands over design, before and after side by side | Pending |
 
 ### Phase Transition Rules
 
@@ -124,6 +126,7 @@ Ship ready-made loop bots that do factory-style development with the Skilled ski
 | 004-feeder-and-ticket-trackers | 005-ticket-review-upkeep-bots | With a stub bot, one cycle takes a ticket to `waiting`, `answer` approves it and the next cycle writes a publish job with a result | The case `ticket to pull request` in `factory-feeder.vitest.ts` passes |
 | 005-ticket-review-upkeep-bots | 006-fixer-and-review-rotation | A planted defect gives one pull request comment with the verdict `changes-requested`, and the parser returns that finding | `scratch/live-proof.md` in 005 holds the run and the comment count of 1 |
 | 006-fixer-and-review-rotation | 007-recipes-and-repository-fit | The recipe `factory-fix` passes its check, and one pull request had a planted defect found, fixed and cleared by a second review | `recipe-instantiate.cjs --check` prints `PASS: factory-fix`, and `scratch/live-proof.md` in 006 holds scenario L2 |
+| 007-recipes-and-repository-fit | 008-design-parity-bot | The factory opened a pull request in a second repository, and the operator named the first project and Figma file for the parity bot | `scratch/second-repository-run.md` in 007 holds the pull request, and open question 1 in 008 has an answer |
 <!-- /ANCHOR:phase-map -->
 
 ---

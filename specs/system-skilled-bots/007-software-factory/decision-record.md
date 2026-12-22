@@ -51,6 +51,10 @@ _memory:
 | Q015 | The nine paid probe runs may start, with a stop at 14. | Not stated. | None | 002-factory-live-probe |
 | Q016 | The `figma` server is turned off in the operator's Codex config for the probe. | Not stated. | None | 002-factory-live-probe |
 | Q017 | The design parity bot joins this packet as phase 008. | Not stated. | None | spec.md |
+| Q018 | A parity fix arrives as a separate pull request into the person's branch. | Not stated. | None | 008-design-parity-bot |
+| Q019 | The live check runs the branch's code on this Mac first. A deployed preview is not in the first version. | Not stated. | None | 008-design-parity-bot |
+| Q020 | Pictures and the report go on the ClickUp task, with attachment links that open without an account accepted. | Not stated. | None | 008-design-parity-bot |
+| Q021 | The first version also checks contrast, visible focus and overflow at one narrower and one wider width, as report only. | Not stated. | None | 008-design-parity-bot |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -401,6 +405,85 @@ It should always in handover to human give a before vs after side by side compar
 ```
 ```text
 it will be triggered on command or when a marked clickup task is set to rdy for code review
+```
+
+### Q018
+<!-- source: claude:c4ee49bc-8f6a-4edf-b0dc-ec0783892fd2:toolu_01G3VUXTFUuoxQB5cgtHdW7u:1 -->
+
+Question:
+```text
+Design parity bot (phase 008): when it finds differences on a branch that belongs to a person, how should its fix arrive?
+```
+
+Options:
+```text
+Separate pull request (Recommended)
+Push onto the branch
+Report only
+```
+
+Answer:
+```text
+Separate pull request (Recommended)
+```
+
+### Q019
+<!-- source: claude:c4ee49bc-8f6a-4edf-b0dc-ec0783892fd2:toolu_01G3VUXTFUuoxQB5cgtHdW7u:2 -->
+
+Question:
+```text
+Design parity bot (phase 008): what should it open when it checks the live screens against Figma?
+```
+
+Options:
+```text
+Branch code on this Mac (Recommended)
+Also a deployed preview
+```
+
+Answer:
+```text
+Branch code on this Mac (Recommended)
+```
+
+### Q020
+<!-- source: claude:c4ee49bc-8f6a-4edf-b0dc-ec0783892fd2:toolu_01G3VUXTFUuoxQB5cgtHdW7u:3 -->
+
+Question:
+```text
+Design parity bot (phase 008): where should the design, before and after pictures live? ClickUp attachment links open without an account unless the workspace setting 'Private Attachment Links' is on, and research found it is off by default. Unreleased designs would sit behind such links.
+```
+
+Options:
+```text
+ClickUp, private links on (Recommended)
+ClickUp, open links accepted
+ClickUp and pull request
+```
+
+Answer:
+```text
+ClickUp, open links accepted
+```
+
+### Q021
+<!-- source: claude:c4ee49bc-8f6a-4edf-b0dc-ec0783892fd2:toolu_01G3VUXTFUuoxQB5cgtHdW7u:4 -->
+
+Question:
+```text
+Design parity bot (phase 008): you asked for UI/UX checks, and the current design only compares values with Figma. Should the first version also check contrast, visible keyboard focus and overflow at one narrower and one wider screen width?
+```
+
+Options:
+```text
+Yes, report only (Recommended)
+No, Figma parity only
+Yes, and fix them
+```
+
+Answer:
+```text
+Yes, report only (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

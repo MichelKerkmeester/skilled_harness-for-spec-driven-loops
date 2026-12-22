@@ -193,7 +193,7 @@
     ],
     "causal_summary": "The bots runtime cannot start a bot from a GitHub issue, gives a ClickUp bot only a task id and keeps no attempt count, daily cap or hold over a shared clone",
     "created_at": "2026-12-22T06:14:05Z",
-    "last_save_at": "2026-12-22T07:16:55.826Z",
+    "last_save_at": "2026-12-22T07:36:20.016Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -203,10 +203,10 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3a2b7166d3ecea50fa7e919c1d68780a2daa63a0cadb1163282c297f159592d4",
+    "source_fingerprint": "sha256:0301b4b53f3e853ccbb2068ab2044c50ee10065fddd485e570b0ccef8bc713ed",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "55c75a1128b4f98fea37e2a4715a096d4b810d6bef3b7c63f183e7ad502dd079",
+      "spec.md": "27652bd32ed4441a4d752a7f8b2b45fd33738e7461fc37356b0420814f619def",
       "plan.md": "ce2636bd012284107f66044404f9dbf0b58667fa1b05f88bdb93ffdbae3654d6",
       "tasks.md": "c370547a3e6bb6db2277411b271873f581d84f14106d4963e8dda528e748293a",
       "implementation-summary.md": "ac0d3adc5656adef079cf5ea9f45700f78da0ca56cf8025cb3580b72794e6ba4"
