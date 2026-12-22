@@ -42,7 +42,7 @@ Frozen choices. Changing one is an amendment.
 | ID | Decision |
 |----|----------|
 | D1 | Claude Code and Warp are studied as patterns only: no code, asset or value is copied from either. |
-| D2 | No file outside this phase folder changes. |
+| D2 | No product file changes. The operator's pick goes into the parent `decision-record.md`. |
 
 <!-- /ANCHOR:directive -->
 

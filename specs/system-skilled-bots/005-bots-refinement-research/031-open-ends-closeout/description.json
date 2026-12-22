@@ -1,26 +1,31 @@
 {
   "level": "2",
   "specFolder": "system-skilled-bots/005-bots-refinement-research/031-open-ends-closeout",
-  "description": "Close every open end of system-skilled-bots",
+  "description": "Eight CI workflows fail on main, so a new regression in the menus, the routing corpus, the README manifest, the skill packages",
   "keywords": [
-    "close",
-    "every",
-    "open",
-    "end",
-    "system-skilled-bots"
+    "eight",
+    "workflows",
+    "fail",
+    "main",
+    "new",
+    "regression",
+    "menus",
+    "routing",
+    "corpus",
+    "readme",
+    "manifest",
+    "skill",
+    "packages"
   ],
-  "lastUpdated": "2026-12-22T04:21:23.571Z",
+  "lastUpdated": "2026-12-22T04:51:49.875Z",
   "specId": "031",
   "folderSlug": "open-ends-closeout",
   "parentChain": [
     "system-skilled-bots",
     "005-bots-refinement-research"
   ],
-  "memorySequence": 21,
+  "memorySequence": 24,
   "memoryNameHistory": [
-    "21-12-26_22-49__filled-the-packet-docs-and-fixed-most-of-the-red.md",
-    "21-12-26_22-58__ran-the-two-live-checks-and-reran-packaging-the.md",
-    "21-12-26_22-58__open-ends-closeout-for-system-skilled-bots-the.md",
     "21-12-26_23-10__closed-the-baseline-router-vocabulary-corpus-pin.md",
     "21-12-26_23-14__traced-every-remaining-red-ci-check-to-its-cause.md",
     "21-12-26_23-24__ran-and-finished-the-remaining-ci-fixes-including.md",
@@ -37,6 +42,9 @@
     "22-12-26_00-53__all-review-findings-are-fixed-and-the-crate-suite.md",
     "22-12-26_01-04__every-shard-of-both-suites-and-every-formerly-red.md",
     "22-12-26_01-05__every-shard-of-both-suites-and-every-formerly-red.md",
-    "22-12-26_05-21__suites-and-formerly-red-ci-groups-are-green-in.md"
+    "22-12-26_05-21__suites-and-formerly-red-ci-groups-are-green-in.md",
+    "22-12-26_05-29__open-ends-closeout-of-system-skilled-bots-another.md",
+    "22-12-26_05-45__the-newest-main-commit-was-merged-into-the.md",
+    "22-12-26_05-51__the-packet-is-closed-the-closing-docs-were.md"
   ]
 }

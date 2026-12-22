@@ -17,6 +17,7 @@
       "open ends closeout tasks",
       "open ends closeout acceptance criteria",
       "open ends closeout goal",
+      "031-open-ends-closeout operator decisions",
       "open ends closeout implementation summary"
     ],
     "key_topics": [
@@ -34,16 +35,22 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
+      ".skilled/bin/bots.cjs",
+      ".skilled/commands/bots/schedule.md",
+      ".skilled/skills/system-skilled-bots/changelog/v1.0.3.0.md",
+      ".skilled/skills/sk-doc/scripts/tests/test_doc_rewrite_guard.py",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/test-phase-system.sh",
+      ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
       ".skilled/skills/system-spec-kit/runtime/tests/hooks/gate-3-menu-parity.test.mjs",
-      ".skilled/skills/system-skilled-bots/ROUTER.md",
       "specs/system-deep-loop/loop-architecture/003-deprecate-improvement-modes/013-drift-guard-repairs/baseline/routing-baseline.json",
       ".skilled/skills/sk-doc/scripts/tests/test_readme_manifest.py"
     ],
@@ -79,21 +86,57 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
         "source": "derived"
       },
       {
-        "name": "gate-3-menu-parity.test.mjs",
+        "name": "bots.cjs",
         "kind": "file",
-        "path": ".skilled/skills/system-spec-kit/runtime/tests/hooks/gate-3-menu-parity.test.mjs",
+        "path": ".skilled/bin/bots.cjs",
         "source": "derived"
       },
       {
-        "name": "ROUTER.md",
+        "name": "schedule.md",
         "kind": "doc",
-        "path": ".skilled/skills/system-skilled-bots/ROUTER.md",
+        "path": ".skilled/commands/bots/schedule.md",
+        "source": "derived"
+      },
+      {
+        "name": "v1.0.3.0.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/changelog/v1.0.3.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "test_doc_rewrite_guard.py",
+        "kind": "file",
+        "path": ".skilled/skills/sk-doc/scripts/tests/test_doc_rewrite_guard.py",
+        "source": "derived"
+      },
+      {
+        "name": "test-phase-system.sh",
+        "kind": "script",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/tests/test-phase-system.sh",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "gate-3-menu-parity.test.mjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/runtime/tests/hooks/gate-3-menu-parity.test.mjs",
         "source": "derived"
       },
       {
@@ -115,13 +158,7 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement Four",
+        "name": "Problem Statement Eight",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -145,6 +182,12 @@
         "source": "derived"
       },
       {
+        "name": "Advisory Checks",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Implementation Plan",
         "kind": "proper_noun",
         "path": "plan.md",
@@ -155,47 +198,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Overview Fix",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Fix",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
-    "causal_summary": "Four CI jobs fail on main, so a new regression in the menus, the routing corpus, the README manifest or the skill packages would hide behind the old one",
+    "causal_summary": "Eight CI workflows fail on main, so a new regression in the menus, the routing corpus, the README manifest, the skill packages, the OpenCode model roster or the bots, deep-loop and spec-kit suites would hide behind the old one",
     "created_at": "2026-12-21T21:41:51Z",
-    "last_save_at": "2026-12-22T04:21:23.571Z",
+    "last_save_at": "2026-12-22T04:51:49.875Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,15 +211,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7c43ec9d04967fdb11d3d6afcb875ad234c4f8b8848fc2bd55f45c0e8906b30b",
+    "source_fingerprint": "sha256:cb0666a7533a174cfaeae25148ec99f2a2eea05deade5a68f648f10ea89b89c1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4c30f778e05464686b7c408898189f8c21558eb4877cdb6db2fd03ab01911476",
-      "plan.md": "320629be27ecf19b793fe7a91aeefe5a2c97e386cda83850c604f00d4131bb7e",
-      "tasks.md": "f2541c97587fbd4655e07db464d16831642932e62e4f7874150690b62ca0835b",
-      "implementation-summary.md": "411a4cd5c4284f0fe60be00be5b3faa35484e1b970b435d13ebf4877df31f912"
+      "spec.md": "6f7d3962740f294f95951935bd619e328d9c0eca9e98cf265c992a8204d40fea",
+      "plan.md": "f68c041d1745b3becdef20546f5ca0842fb9f5eda8a01964afe63cec6a311139",
+      "tasks.md": "4294cdb1e423c33d622c78bdd8f9045e89ace8b3b77f8b72573ab79c69412d1e",
+      "decision-record.md": "29a8cf56d57f4c74fb89f4d2eee518041b96c2961156f98c359a58df2e702c49",
+      "implementation-summary.md": "712453ea46b92261f2c2f21b4a3d797d760c7ae918e24962ebaa906f12842abf"
     },
     "last_active_child_id": null,
     "last_active_at": null

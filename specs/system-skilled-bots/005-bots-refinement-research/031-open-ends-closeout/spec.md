@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-21 |
 | **Branch** | `worktrees/789-bots-open-ends-closeout` |
 <!-- /ANCHOR:metadata -->
@@ -31,7 +31,7 @@ contextType: "general"
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-Four CI jobs fail on main, so a new regression in the menus, the routing corpus, the README manifest or the skill packages would hide behind the old one. About twenty finished phases of the bots build never got their closing suite run, so their parents still read Draft. The docs name one command two ways, the terminal screen prints a raw reason code and two live checks were never run.
+Eight CI workflows fail on main, so a new regression in the menus, the routing corpus, the README manifest, the skill packages, the OpenCode model roster or the bots, deep-loop and spec-kit suites would hide behind the old one. About twenty finished phases of the bots build never got their closing suite run, so their parents still read Draft. The docs name one command two ways, the terminal screen prints a raw reason code and two live checks were never run.
 
 ### Purpose
 Every open end of `system-skilled-bots` is closed with evidence or carries a written reason for staying open.
@@ -65,20 +65,22 @@ $ package_skill.py <skill> --check --strict   (over .skilled/skills/*/ and */*/)
 ### Out of Scope
 - The Codex cloud and routine live checks. The operator was not offered them, and the installed codex no longer has `codex cloud`.
 - Devin in the Seatbelt probe. Its integration was removed.
-- Worktree 549. Its ignored files are absent from main and the operator decides about them.
+- Removing worktree 549 as part of this change. It follows as its own step on the operator's answer.
 - New bot features. The software factory work is its own packet.
 
 ### Files to Change
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `.skilled/skills/system-spec-kit/runtime/tests/hooks/gate-3-menu-parity.test.mjs` | Modify | Hold the deep menus to their own option C wording |
-| `.skilled/skills/system-skilled-bots/ROUTER.md` | Modify | Add the four missing status keywords |
-| `specs/system-deep-loop/loop-architecture/003-deprecate-improvement-modes/013-drift-guard-repairs/baseline/routing-baseline.json` | Modify | Repin the holdout corpus |
-| The frozen README manifest under `.skilled/skills/sk-doc/` | Modify | Regenerate without the two deleted folders |
-| Ten skills that fail `package_skill.py --strict` | Modify | Frontmatter versions, descriptions and heading order |
-| `.skilled/skills/system-skilled-bots/*.md` | Modify | One name for the channel setup command |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/` | Modify | Plain reason wording and one missing test |
+| `.skilled/skills/system-skilled-bots/` docs, `.skilled/bin/bots.cjs`, `.skilled/commands/bots/schedule.md` and the printed hints in `runtime/lib/` | Modify | One name for the channel setup command |
+| `.skilled/skills/system-skilled-bots/ARCHITECTURE.md` | Modify | Every stale line pointer corrected |
+| `.skilled/skills/system-skilled-bots/changelog/v1.0.3.0.md` | Create | The release note, with the version in the hub's metadata files |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/` | Modify | Plain reason wording, the empty page and their tests |
+| `.skilled/skills/system-skilled-bots/runtime/tests/` | Modify | The renamed hints and one deadline a busy machine could not keep |
+| `.skilled/skills/system-deep-loop/runtime/tests/` | Modify | Test types and a sign-in stub in ten test files |
+| `.skilled/skills/sk-doc/scripts/tests/test_doc_rewrite_guard.py` | Modify | Replay only the file the case reads |
+| `.skilled/skills/system-spec-kit/runtime/cli/tests/test-phase-system.sh` | Modify | Check the parent id of an appended phase |
+| The bots activation manifest under `.skilled/bin/lib/compiled-routing/` | Modify | Rebuilt after the skill edits |
 | Phase docs under `specs/system-skilled-bots/` | Modify | Closing evidence and status |
 <!-- /ANCHOR:scope -->
 
@@ -162,6 +164,6 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- What should happen to the ignored files in worktree 549? The operator decides. It does not block this packet.
+None. The operator answered on worktree 549: copy its 41 handoff notes and `hook-flags.env` outside the repository, then remove the worktree and its branch.
 <!-- /ANCHOR:questions -->
 

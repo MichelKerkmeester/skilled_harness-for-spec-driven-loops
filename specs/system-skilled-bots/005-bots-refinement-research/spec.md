@@ -175,7 +175,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 28 | 028-test-suite-slimming/ | A measured first slimming pass over the bots test suite from six Astra test-architecture review findings | Complete |
 | 29 | 029-test-suite-slimming-pass-2/ | The remaining test-architecture findings: less repeated Git setup, fewer fixed sleeps and tests that say what they protect | Complete |
 | 30 | 030-docs-alignment-remediation/ | 154 places where the bots docs no longer matched the code, and three alignment tooling gaps | Complete |
-| 31 | 031-open-ends-closeout/ | Every open end of the bots skill closed with evidence, or kept open with a written reason | In Progress |
+| 31 | 031-open-ends-closeout/ | Every open end of the bots skill closed with evidence, or kept open with a written reason | Complete |
 
 ### Phase Transition Rules
 

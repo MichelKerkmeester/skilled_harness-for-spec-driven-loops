@@ -83,9 +83,9 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | `node .skilled/skills/sk-doc/sk-create-goal/scripts/check-goal.cjs specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/005-rendering-and-theme` prints `RESULT: PASSED` |
-| Build | Done | Row 0 `5b660f4caaf`, TX-04 `b0e0c84cf3d`, TX-19 `e00850bc09f`, TX-17 `289d6874e08`, guides `543216cf585`. Crate suite 876/0/1 and npm 1652/0 through the lock, playbook 58/0. The Fable Z2 review is the coordinator's next step |
+| Build | Done | Row 0 `5b660f4caaf`, TX-04 `b0e0c84cf3d`, TX-19 `e00850bc09f`, TX-17 `289d6874e08`, guides `543216cf585`. Crate suite 876/0/1 and npm 1652/0 through the lock, playbook 58/0. The Fable Z2 review followed, in the next row |
 | Z2 rounds 1 and 2 | Done | Fable 5.2 medium: round 1 revise, closed by the fix round `7512c8fc69d..1d411c05a06`; round 2 pass with five P2 and O-1 |
-| Close batch | Done | Nine commits `1d8b65ebc78..ca46bfdaa1e`, each red first, ADR-010. Crate suite 946/0/1 and npm 1654/0 through the lock, typecheck 0, fmt and clippy 0, playbook 58/0. Its narrow Opus medium check (Q127) is the coordinator's |
+| Close batch | Done | Nine commits `1d8b65ebc78..ca46bfdaa1e`, each red first, ADR-010. Crate suite 946/0/1 and npm 1654/0 through the lock, typecheck 0, fmt and clippy 0, playbook 58/0. Its narrow Opus medium check (Q127) returned PASS |
 
 ### Deviations and findings
 
@@ -98,7 +98,7 @@ and findings belong here.
 | PD-11 frame fixtures | The coordinator's revisable choice, as PD-11 in the PD table of ../spec.md states it. |
 | PD-12 test names | The coordinator's revisable choice, as PD-12 in the PD table of ../spec.md states it. |
 | Workers and re-anchors | ADR-001 and ADR-002 in `decision-record.md`, under Q110 |
-| Open readings | ADR-003 (#29) and ADR-005 (#30) wait on the operator, ADR-008 records 020.004's two held rows |
+| Readings answered | Q119 keeps ADR-003 (#29) and ADR-005 (#30) as they are, ADR-008 records 020.004's two held rows |
 | Q127 review criterion | The fourth criterion accepts a `fable` or an `opus` row at medium effort, as the operator's Q127 ruling asks of every unit |
 | REQ-005 rides in D8 | The no-new-dependency rule is a decision rather than a criterion, because its check needs the base sha that T000 records, so the goal keeps the six criteria of the phase plan |
 <!-- /ANCHOR:log -->

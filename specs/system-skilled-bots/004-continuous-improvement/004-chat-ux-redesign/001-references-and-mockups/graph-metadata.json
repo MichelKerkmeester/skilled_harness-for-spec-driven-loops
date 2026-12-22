@@ -195,7 +195,7 @@
     ],
     "causal_summary": "The operator wants the bots chat closer to Claude Code and Warp (Q182) and in JetBrains Mono Nerd Font (Q184), but no reference frames of those apps and no drawn direction exist yet",
     "created_at": "2026-12-07T10:56:59Z",
-    "last_save_at": "2026-12-22T04:26:26.964Z",
+    "last_save_at": "2026-12-22T04:50:02.658Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,7 +206,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9d8b3f68e287e6c1d0ace4e1acd5244600b0b743012bafac62986a17d9fe1c9c",
+    "source_fingerprint": "sha256:eb9bf24e19499a8bd65720f2cf08238dcdb9f8f43713aaa6f9b564584a37bb74",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "e573b71b16da9be1c09af46410debf2b373040fa8d430c01fb8873eee3b9b0dd",

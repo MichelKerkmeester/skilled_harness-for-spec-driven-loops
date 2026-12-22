@@ -54,11 +54,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Every CI command that failed on main at `a970b533c0c` or `82630f56658` exits 0 in this worktree
-- [ ] The whole bots suite and the whole deep-loop suite print 0 failed, or each failure is named and fails on the unedited tree too
-- [ ] No phase or parent in scope reads Draft, Implemented or In Review without a recorded blocker
-- [ ] The Seatbelt probe table and the cloud spike record hold printed output
-- [ ] `validate.sh --strict` prints `RESULT: PASSED` for this packet
+- [x] Every CI command that failed on main at `a970b533c0c` or `82630f56658` exits 0 in this worktree
+- [x] The whole bots suite and the whole deep-loop suite print 0 failed, or each failure is named and fails on the unedited tree too
+- [x] No phase or parent in scope reads Draft, Implemented or In Review without a recorded blocker
+- [x] The Seatbelt probe table and the cloud spike record hold printed output
+- [x] `validate.sh --strict` prints `RESULT: PASSED` for this packet
 <!-- /ANCHOR:completion -->
 
 ---
@@ -89,12 +89,13 @@ and findings belong here.
 | Bots Runtime Tests in CI | Fixed locally, CI not rerun | Red on at least the last 12 runs on main and named nowhere before. Six causes: the job did not install sk-doc's packages, one frame test read the host's time zone, two packet frame documents lagged the crate copies, and `bridge`, `race` and `tool-result-scan` timed out on a busy runner. The four edited vitest files print 49 passed, 1 skipped |
 | Mockup gaps | Done | One row per gap with its reason in `implementation-summary.md` |
 | Changelog | Done | `changelog/v1.0.3.0.md`, with the version in `SKILL.md`, `description.json`, `hub-router.json` and `mode-registry.json`. The shape check and `parent-skill-check` pass |
-| Final suites | Done | 2026-12-21, both in three shards that each exit 0, on `82630f56658` plus this packet's uncommitted edits. Bots: 3,558 passed, 10 skipped, 0 failed, 148 files, and typecheck exits 0. Deep-loop: 4,678 passed, 10 skipped, 0 failed, 258 files. Crate in UTC: 1,258 passed, 0 failed, 1 ignored, and `cargo fmt --check`, clippy with `--all-targets -D warnings` and the release build exit 0 |
+| Final suites | Done | Both runs of 2026-12-22 were made in three shards on the tree merged with main. Bots, on `c113ae494f4`: 3,558 passed, 9 skipped, 0 failed. After it only documents and workflow files changed, and the four bots test files that read the documents were rerun: 110 passed. Deep-loop, on `1c6480cd67f`: 4,694 passed, 10 skipped, 0 failed |
 | Checks the waiting phases name | Done | `shared-lease.vitest.ts` with `SKILLED_BOTS_STRESS=1` prints 26 passed, its race case over 100 races. `check-documentation-drift.cjs --facts` prints no errors, exit 0. `verified-by` counts are 1, 3 and 6. No `function wilson` in the bots runtime. The one skipped `seatbelt.vitest.ts` case is the timing case, not a darwin one |
 | Waiting phases | Done | All 17 waiting phases, the leftover boxes in `020/004`, `021/007`, `022/010`, `026/001` and `026/002`, and `019/005` are closed or carry a written reason. After a metadata refresh, `validate.sh --strict` prints `RESULT: PASSED` with 0 errors and 0 warnings for all 24 folders |
 | Parents | Done | `003-openbot-parity-build`, its `020-terminal-ux-build`, and 019, 020, 021, 022 and 024 read Complete, with their phase maps, goal boxes and answered questions updated. The recursive strict runs print no `FAILED` |
 | Improvement loop packet | Done | `004-continuous-improvement`, its `004-chat-ux-redesign` and the child `004-open-items-fixes` read Complete. ADR-009 there closes the loop at cycle 06 and replaces AC-002, which was false as written, with AC-007 on the loop's own 21 commits. Recursive strict runs print no `FAILED` |
-| Final CI rerun | Rerun pending | 2026-12-22: the 15 routing steps, packaging, lane, catalog, ratchet, citation, menu, formatting, typecheck and post-commit checks exit 0. The freshness step first failed on the bots manifest, was refreshed and now exits 0. The design copy step failed on three `"delivery": []` lines the crate fixture lacked, and the fixture now holds them. The whole group is rerun after the last edits |
+| Final CI rerun | Done | Every group exits 0 on 2026-12-22, the design copy step and the five OpenCode battery unit test files (77 passed) among them. Main's versions of the shared fixes were kept, by Q001 in `decision-record.md` |
+| Independent review | Done | All three parts, the code and both halves of the docs, ended APPROVED with no P0 and no P1. The rounds before it asked for changes in the docs, and those were made. The last round left four P2 suggestions, which are applied |
 | Baseline suites | Done | Bots: 3,558 passed, 9 skipped, 0 failed. Deep-loop: 4,681 passed, 7 skipped, 1 failed (`live tree has no facts errors`) |
 
 ### Deviations and findings
@@ -109,7 +110,13 @@ and findings belong here.
 | Causes of the other red CI checks | The Vibe tests need a macOS Keychain sign-in a runner lacks. The runner has no compiled spec-kit CLI and skips `z_archive`, so the facts check and `phased-folder` fail there. The Watch Set block added one anchor per spec and the retry-loop hook added two bindings, and neither pin was moved. `sk-doc Script Tests (Filtered)` is red on main too. |
 | The empty page broke its own spec | `016-astra-mockup-fidelity/spec.md` asks for the empty state of a bot with no conversation and no run at the top of the page, and the code centred it. The code was changed, only for a status row that records no run. |
 | Work the improvement loop left open | Its Known Limitations name file locks for `routine-state.ts` and `run-record.ts`, a chain recovery sweep and seven cycle 04 P2s. The operator chose to close the loop, and a later loop gets its own packet, so none was built here. |
-| Boxes left unticked in Complete phases | Many `plan.md` files under 019 to 030 and 004 hold unticked Definition of Done boxes, and 34 child `goal.md` files under 019 to 026 hold unticked criteria. Their acceptance criteria are Met or Waived. |
+| Boxes left unticked in Complete phases | Outside this packet, 48 `goal.md`, 149 `plan.md` and 24 `tasks.md` files under 001, 003, 004 and 005 hold at least one unticked box, while their packets read Complete on their acceptance criteria. They were not reopened |
+| Deep-loop test types were broken | `npm run typecheck:tests` failed after `443476bc8c2` and no workflow runs it. It is fixed here and exits 0. |
+| Local OpenCode battery fails on 2.5.1 | The installed OpenCode has a built-in `automation` namespace the battery does not know. CI pins 2.3.2, so the workflow is not affected, and nothing was changed for 2.5.1. |
+| Criterion 1 of `020/004` reworded | It cited line 89, which sends SIGKILL and could not meet it. It now names the SIGTERM and SIGHUP cases, with a log row in its own goal. |
+| Rows left open in `003/020/005` | Four `close-r1-` rows stay `open` because no reviewer read the fix `68e68898a65`, and its `tasks.md` holds 31 unticked boxes. |
+| Main fixed the same red checks at the same time | Another session pushed its fixes while this packet was in review. Merging gave 30 conflicts, and main's version was kept for each. What this packet still changes is in the Files to Change table of `spec.md`. |
+| Line pointers in `ARCHITECTURE.md` | The review named the `bots.cjs` ones. About 370 pointers to other files were stale too and were corrected in the same edit, 14 of them by hand. |
 | Improvement loop had an open child | `004-continuous-improvement/004-chat-ux-redesign` and its child `004-open-items-fixes` read In Progress until T017. The child's only open criterion is waived by its ADR-001 on the operator's answer, and its closure statement reads `Closeable: Yes`. |
 | Loop criteria read the state file | `loop.cjs status` accepts the four build loops only in worktree 679, which is gone, and `rebind` needs the operator's approval. Criterion 1 of 020, 021, 022 and 024 now reads the last row per item. In 021, `merge-018` and `test-all` never verified in the runner, and its goal log names what closed them. |
 | Fixed playbook count dropped | The `003` and terminal UX goals asked for 88 scenarios. The playbook holds 176, so they now ask for no violations. Children 014 to 019 were missing from the terminal UX goal and are bound now. |

@@ -60,11 +60,11 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [x] T014 Run both whole suites from the final state (`B/runtime`). Verify: `npx vitest run --no-coverage` prints 0 failed, or each failure is named and also fails on the unedited tree. Evidence: bots 3,558 passed, 10 skipped, 0 failed. Deep-loop 4,678 passed, 10 skipped, 0 failed.
+- [x] T014 Run both whole suites from the final state (`B/runtime`). Verify: `npx vitest run --no-coverage` prints 0 failed, or each failure is named and also fails on the unedited tree. Evidence: on 2026-12-22, bots 3,558 passed, 9 skipped, 0 failed and deep-loop 4,694 passed, 10 skipped, 0 failed.
 - [x] T015 Close the waiting phases (`K/`). Verify: `validate.sh --strict` prints `RESULT: PASSED` for each. Evidence: all 24 edited phases under 019, 020, 021, 022, 024 and 026 print it with 0 errors and 0 warnings after their metadata was regenerated.
 - [x] T016 Close the parents (`specs/system-skilled-bots/`). Verify: no parent reads Draft while its children all read Complete. Evidence: all seven parents read Complete, and their recursive strict runs print `RESULT: PASSED` for every child with no `FAILED`.
 - [x] T017 Close the improvement loop packet (`specs/system-skilled-bots/004-continuous-improvement/`). Verify: `validate.sh --strict` prints `RESULT: PASSED`. Evidence: the packet and its 27 nested folders print it on 2026-12-22, and its status reads Complete.
-- [ ] T018 Rerun every formerly red CI command (`.github/workflows/`). Verify: each exits 0.
+- [x] T018 Rerun every formerly red CI command (`.github/workflows/`). Verify: each exits 0. Evidence: Every group exits 0 on 2026-12-22, the design copy step and the five OpenCode battery unit test files (77 passed) among them.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -72,9 +72,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] The live checks have their output in the packets that asked for them
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] The live checks have their output in the packets that asked for them
 <!-- /ANCHOR:completion -->
 
 ---
@@ -105,9 +105,9 @@ contextType: "general"
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Requirements documented in spec.md
-- [ ] CHK-002 [P0] Technical approach defined in plan.md
-- [ ] CHK-003 [P1] Dependencies identified and available
+- [x] CHK-001 [P0] Requirements documented in spec.md [EVIDENCE: nine requirements in `spec.md` section 4]
+- [x] CHK-002 [P0] Technical approach defined in plan.md [EVIDENCE: `plan.md` sections 3 and 4]
+- [x] CHK-003 [P1] Dependencies identified and available [EVIDENCE: `plan.md` section 6. The cloud start is refused without a terminal, and that error is recorded]
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -115,10 +115,10 @@ contextType: "general"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `cargo fmt --check` and `cargo clippy --locked -- -D warnings` exit 0
-- [ ] CHK-011 [P0] The bots `npm run typecheck` exits 0
-- [ ] CHK-012 [P1] An unknown reason code still prints as it is
-- [ ] CHK-013 [P1] Code follows project patterns
+- [x] CHK-010 [P0] `cargo fmt --check` and `cargo clippy --locked -- -D warnings` exit 0 [EVIDENCE: both exit 0, clippy with `--all-targets`, on 2026-12-22 after the last Rust edit]
+- [x] CHK-011 [P0] The bots `npm run typecheck` exits 0 [EVIDENCE: exit 0 on 2026-12-22]
+- [x] CHK-012 [P1] An unknown reason code still prints as it is [EVIDENCE: `preview_reads_a_known_reason_code_in_plain_words` in `attention.rs` holds `denied` to itself]
+- [x] CHK-013 [P1] Code follows project patterns [EVIDENCE: every view calls the one `reason_headline` in `health.rs`, and the independent code review names no pattern finding]
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -126,10 +126,10 @@ contextType: "general"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met
-- [ ] CHK-021 [P0] Both whole suites ran from the final state
-- [ ] CHK-022 [P1] A bot with no conversation has a test
-- [ ] CHK-023 [P1] A failed live check records its printed error
+- [x] CHK-020 [P0] All acceptance criteria met [EVIDENCE: `acceptance-criteria.md` section 2]
+- [x] CHK-021 [P0] Both whole suites ran from the final state [EVIDENCE: Both runs of 2026-12-22 were made in three shards on the tree merged with main. Bots, on `c113ae494f4`: 3,558 passed, 9 skipped, 0 failed. After it only documents and workflow files changed, and the four bots test files that read the documents were rerun: 110 passed. Deep-loop, on `1c6480cd67f`: 4,694 passed, 10 skipped, 0 failed]
+- [x] CHK-022 [P1] A bot with no conversation has a test [EVIDENCE: `dl_17_a_bot_with_no_run_opens_the_page` in `tests/panes/dl_17.rs`]
+- [x] CHK-023 [P1] A failed live check records its printed error [EVIDENCE: `--cloud requires an interactive terminal` in `022-cloud-hosting-build/decision-record.md`]
 <!-- /ANCHOR:testing -->
 
 ---
@@ -137,9 +137,9 @@ contextType: "general"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No hardcoded secrets
-- [ ] CHK-031 [P0] No new external input is read
-- [ ] CHK-032 [P1] No login or grant changed
+- [x] CHK-030 [P0] No hardcoded secrets [EVIDENCE: the diff was read in full and adds no credential]
+- [x] CHK-031 [P0] No new external input is read [EVIDENCE: the runtime diff changes printed words only]
+- [x] CHK-032 [P1] No login or grant changed [EVIDENCE: no auth, grant or approval file is in the diff]
 <!-- /ANCHOR:security -->
 
 ---
@@ -147,8 +147,8 @@ contextType: "general"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Spec/plan/tasks synchronized
-- [ ] CHK-041 [P1] Code comments adequate
+- [x] CHK-040 [P1] Spec/plan/tasks synchronized [EVIDENCE: the Files to Change table names every group that still differs from main]
+- [x] CHK-041 [P1] Code comments adequate [EVIDENCE: each changed test and workflow step says why, with no packet label]
 - [x] CHK-042 [P2] The bots changelog names the user-visible changes
 <!-- /ANCHOR:docs -->
 
@@ -157,8 +157,8 @@ contextType: "general"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temp files in scratch/ only
-- [ ] CHK-051 [P1] scratch/ cleaned before completion
+- [x] CHK-050 [P1] Temp files in scratch/ only [EVIDENCE: `git status` lists no stray file. Logs stayed in the session scratchpad outside the repository]
+- [x] CHK-051 [P1] scratch/ cleaned before completion [EVIDENCE: `scratch/` holds only `.gitkeep`]
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -168,10 +168,10 @@ contextType: "general"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 12 | 0/12 |
-| P1 Items | 12 | 0/12 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 8 | 8/8 |
+| P1 Items | 10 | 10/10 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-21
+**Verification Date**: 2026-12-22
 <!-- /ANCHOR:summary -->
 
