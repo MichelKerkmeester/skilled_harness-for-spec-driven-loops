@@ -23,7 +23,7 @@ Every module builds a `State` through the helpers in `support.rs` and draws the 
 
 | File | What it proves | Tests |
 |---|---|---|
-| `budget.rs` | The stacked layout keeps eight panel rows and a usable page, 2,000 bots draw the panel within its own rows and under 16ms at 140x40 and 80x24, and a wide bot name is cut on a whole cell with the ellipsis. | `stacked_budget_keeps_eight_panel_rows_and_a_usable_page`, `two_thousand_bots_draw_the_panel_under_16ms`, `a_wide_bot_name_is_cut_on_a_cell_boundary` |
+| `budget.rs` | The stacked layout keeps eight panel rows and a usable page, 2,000 bots draw the panel within its own rows and within ten times the draw of 10 bots at 140x40 and 80x24, and a wide bot name is cut on a whole cell with the ellipsis. | `stacked_budget_keeps_eight_panel_rows_and_a_usable_page`, `two_thousand_bots_draw_within_ten_times_a_ten_bot_frame`, `a_wide_bot_name_is_cut_on_a_cell_boundary` |
 | `chat.rs` | The page draws the transcript's first turn with its facts line and builds no more lines than its window holds. | `chat_body_draws_the_first_message` |
 | `column.rs` | The column of bots: from 60 columns three tenths of the width between its two bounds, no column below that, and every bot the checkout defines listed, a bot that never ran last with its idle mark. | `from_100_columns_the_ruled_column_grows_with_the_width`, `the_column_breakpoint_sits_between_59_and_60_columns`, `every_defined_bot_is_listed_and_a_new_one_stands_last` |
 | `dl_04.rs` | The header line stands on the page itself at every width and tier, and the key row with it but the mode chip's own band. | `dl_04_top_bar_and_key_row_draw_no_band` |
@@ -72,11 +72,11 @@ The headings this target compares are the header with a failed status read and t
 
 ## 4. THE TIMING TEST
 
-`two_thousand_bots_draw_the_panel_under_16ms` in `budget.rs` runs with the rest of the target.
+`two_thousand_bots_draw_within_ten_times_a_ten_bot_frame` in `budget.rs` runs with the rest of the target.
 
-The test lands a status read of 2,000 bots with the first one shown, then times five draws of the whole frame through `screens::draw` on a `TestBackend` at 140x40 and again at 80x24. It asserts the best of the five stays under `Duration::from_millis(16)`, the budget for one 60 Hz frame. The same draw must name at least one bot row and no more rows than the size holds, with the last bot of the 2,000 left out of the frame.
+The test lands a status read of 2,000 bots with the first one shown, then times five draws of the whole frame, each next to a draw of 10 bots, through `screens::draw` on a `TestBackend` at 140x40 and again at 80x24. It asserts the best draw of 2,000 bots stays under ten times the best draw of 10. On a development machine it is about four times. The same draw must name at least one bot row and no more rows than the size holds, with the last bot of the 2,000 left out of the frame.
 
-A loaded runner can push a draw past the budget without the screen being slower, so rerun on a quiet machine before you treat a failure as a regression.
+Both draws slow down together on a loaded runner, so a failure points at work that grows with the number of bots.
 
 ---
 
