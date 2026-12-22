@@ -197,7 +197,7 @@
     ],
     "causal_summary": "After phase 006 the factory works, but a user has to write `profile.json` by hand in a hidden state folder, clone the repository, store the secrets under a special state root, approve four bots and keep the feeder running",
     "created_at": "2026-12-22T06:14:11Z",
-    "last_save_at": "2026-12-22T06:51:06.444Z",
+    "last_save_at": "2026-12-22T07:16:55.843Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -207,12 +207,12 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c0e79b3d65930d79e71dbc9ec57df7ba939c093462c2c04fbf7976a0d26e2f98",
+    "source_fingerprint": "sha256:eb2fd39dbac97f3dc9e0facc01faf6e57d18fbe78b021f7b9957d371b4f9e978",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "188615271108921474b1bfc03ce8f78041df7f76a777b716f4564847c840f2e0",
-      "plan.md": "6144516ac36089eb1ac424c10bfed29f76fd472f01fa36fc35564b1a21cb0d55",
-      "tasks.md": "7de1161edf93e58cfe212a545b10d87e769b88cef0b905d8c42565e7a7430d19",
+      "plan.md": "1ce516105128689d702791025e3312c217a1f5444e92ed77aa9bc07625243ceb",
+      "tasks.md": "a54215de14a7f779c5e6f1cdbaa27768277ff9b503c288799ab7ecedd9be7302",
       "implementation-summary.md": "055bd3ae47c2a89a789d5b488e0d74c39a23d06ea4e93d27c4b2f64970016f8f"
     },
     "last_active_child_id": null,

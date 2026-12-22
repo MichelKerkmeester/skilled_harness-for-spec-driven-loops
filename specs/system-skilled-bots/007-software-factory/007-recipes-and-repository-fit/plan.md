@@ -74,7 +74,7 @@ Reused and exported today: `readConfigObject` (`first-run-setup.ts:303`), `check
 |---|-----------------|------------------|
 | 1 | Creates a GitHub App, installs it on the repository and downloads its key | Nothing. The guide lists the rights |
 | 2 | Runs `node .skilled/bin/bots.cjs setup factory` and confirms the proposal | Reads the manifests, asks what it cannot know, writes the settings file and the four bots, stores the key and the tracker token |
-| 3 | Commits `bots/` and merges it to the base branch | Setup prints the commands and waits as `factory-not-on-base` |
+| 3 | Commits `bots/` and the `specTrack` folder and merges both to the base branch | Setup prints the commands and waits as `factory-not-on-base` |
 | 4 | Runs the same command again and answers yes to the approval | Makes or updates the clone, asks one yes per bot, installs and starts the feeder |
 | 5 | Gives one ticket the trigger state | The feeder starts the ticket bot, which posts a plan |
 | 6 | Answers the plan with the command from the ticket comment | The bot builds, the publisher opens the pull request |
@@ -84,10 +84,10 @@ Reused and exported today: `readConfigObject` (`first-run-setup.ts:303`), `check
 | # | The person does | The program does |
 |---|-----------------|------------------|
 | 1 | Runs `node .skilled/bin/bots.cjs setup factory licence-check` and answers recipe, rule and chore | Fills the recipe, checks the bot and adds its profile entry |
-| 2 | Commits `bots/` and merges it | Waits |
+| 2 | Commits `bots/`, and the `specTrack` folder when setup made it, and merges | Waits |
 | 3 | Runs `node .skilled/bin/bots.cjs setup factory` and answers yes | Shows the new definition, approves every bot the edit touched |
 
-The recipe answer is a shipped name or the absolute path of a recipe folder. A person who wants new instructions copies `assets/recipes/factory-upkeep/` anywhere, edits `bot.txt` and gives that path. The first chore run is the test, because it still ends in a pull request that a person merges. A limit or a chore text is changed in `bots/factory.json` by hand, then steps 2 and 3 follow.
+The recipe answer is a shipped name or the absolute path of a recipe folder. A person who wants new instructions copies `assets/recipes/factory-upkeep/` anywhere, edits `bot.txt` and gives that path. The first chore run is the test, because it still ends in a pull request that a person merges. A limit or a chore slug is changed in `bots/factory.json` by hand. What a chore means is edited in the bot's `BOT.md`. Steps 2 and 3 follow in both cases. With the shipped `factory-upkeep` recipe setup accepts only `dead-code`, `missing-tests`, `stale-docs` and `lint-debt`. It refuses any other slug as `chore-unknown` and points to a copied recipe.
 
 ### Setup steps
 Each step has a live check. A finished step asks nothing.
@@ -97,7 +97,7 @@ Each step has a live check. A finished step asks nothing.
 | `profile` | The checkout holds a `bots/factory.json` that parses | Prints the JSON, then one yes. `factory-remote-missing`, `ci-missing` and `test-command-missing` stop it |
 | `bots` | Each bot in the settings file has a `BOT.md` and the `specTrack` folder has a `spec.md` | Makes the `specTrack` folder with its `spec.md` first, since the checker refuses a bot without it. Fills each recipe and runs the checker. `factory-rule-taken` for a second ticket, review or fix bot. A bot file that exists is never replaced |
 | `secrets` | The vault under `F/bots-state` has each named secret | Reads each value without echo. An empty answer waits |
-| `merge` | `origin/<base>` holds the same settings file | Prints the git commands and waits as `factory-not-on-base`. The check reads the local ref and the apply fetches |
+| `merge` | `origin/<base>` holds the same settings file, the `BOT.md` of each listed bot and `<specTrack>/spec.md` | Prints the git commands, which name `bots/` and the `specTrack` folder, and waits as `factory-not-on-base`. The check reads the local ref and the apply fetches |
 | `clone` | The clone exists at that commit | Clones to a partial name and renames. When a clone exists at an older commit and nothing holds it, takes the lock, fetches and resets it through `clone-prep.ts` without `commands.setup`. Without this an idle factory never sees a merged edit, and a wrong merged file could never be repaired. Links `.skilled` as the checkout does when it is an untracked link, and lists it in the clone's `info/exclude` |
 | `old-profile` | `profile.json` is gone | Shows the differences and after a yes renames it to `profile.json.bak` |
 | `approve` | The settings file and each bot match their approvals | Starts `factory.cjs approve --profile` first, then `factory.cjs approve <bot>` for each, which prints the definition or its changed files and asks one yes per bot |
@@ -113,7 +113,7 @@ Each step has a live check. A finished step asks nothing.
 | `Cargo.toml` | `cargo test` | Empty | `cargo clippy` and `cargo build` |
 | `Makefile` with a `test` target | `make test` | Empty | Empty |
 
-`repository` comes from the origin remote and `base` from `origin/HEAD`. `identity` comes from the `github` block when there is one. `branchTemplate` keeps its default unless `validate-message.mjs --branch factory/github-1-1 --repo <checkout>` exits 1. Then the proposal is `worktrees/{number}-bot-{item}`. `clone` is left out and refused in the committed file, because an absolute path does not belong in a committed file and the default works. A `profile.json` with another clone path gets one line that says the factory moves to `F/clone`. `questionDays` takes the repository's `needsYou.expiryDays`, or 7 when it has none, because the feeder refuses two different numbers. `limits` are written out with their defaults, so the person sees what can be changed. They are default D7. Setup asks for the tracker, its list or label, the trigger state, the allowed authors and the App ids.
+`repository` comes from the origin remote and `base` from `origin/HEAD`. `identity` comes from the `github` block when there is one. `branchTemplate` keeps its default unless `validate-message.mjs --branch factory/github-1-1 --repo <checkout>` exits 1. Then the proposal is `worktrees/{number}-bot-{item}`. `clone` is left out and refused in the committed file, because an absolute path does not belong in a committed file and the default works. A `profile.json` with another clone path gets one line that says the factory moves to `F/clone`. `questionDays` takes the repository's `needsYou.expiryDays`, or 7 when it has none, because the feeder refuses two different numbers. `limits` are written out with their defaults, so the person sees what can be changed. Beside the proposed test command setup prints that tests which open a local port cannot pass in the Codex sandbox. They are default D7. Setup asks for the tracker, its list or label, the trigger state, the allowed authors and the App ids.
 
 ### What happens to a profile outside the clone
 When `profile.json` exists and there is no `bots/factory.json`, its values are the proposal, so nothing is typed again. The feeder keeps using the file until the merged file is in the clone's HEAD. From then on the committed file wins when both are equal. When they differ, the factory refuses `profile-conflict` and does no work, because it cannot know which limits the person meant. The step `old-profile` settles that. Nothing deletes the file.
@@ -134,6 +134,8 @@ The clone moves to a new commit only while no work is open, so a parked question
 | A terminal left open with `factory.cjs run` | A window that must stay open | No code. It ends at every restart, and a stopped feeder looks like a quiet day |
 
 The job is worth its cost because it removes a step from every install and because only `installer.ts` may write job files. Its label follows the bridge pattern (`installer.ts:128-146`). It runs `factory.cjs run --repo <checkout>`, the person's checkout, with `KeepAlive` and the 60 second throttle (`LISTEN_THROTTLE_SECONDS`, `:270`). The profile already says where the clone is, so the installer gets no new field. A job with `--repo` on the clone would send every `bots` command there to the normal state root (`jobEnv`, `installer.ts:1243`), and the host check refuses it as `clone-job-installed`. Without a clone the feeder itself stops with `clone-missing`. The job file pins the normal bots state root. The factory works out `F` with that variable removed, as the contract says, and the job file carries `XDG_STATE_HOME` for it.
+
+Installer jobs start with a bare `PATH` (`LAUNCHD_PATH`, `installer.ts:302`), and only the drain job gets its executors pinned (`:1742`). The feeder calls the drain directly, so its job needs its own `PATH`. At install the folders of `codex`, `claude`, the interpreter and the first program of each profile command are resolved from the installing shell and written ahead of the bare `PATH` in the job file. An executor or program that is not found refuses the install and names it.
 
 ### Data Flow
 Manifests become a proposal. A person confirms it and merges it. The clone fetches it, a person approves it and the feeder reads it from the clone's commit. Bots see only the values the feeder writes into the job file.

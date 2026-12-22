@@ -127,7 +127,7 @@ Two git facts were measured on 2026-12-22 with git 2.54.0 in a throwaway reposit
 | `B/runtime/factory/clone-prep.ts` | Modify | Fetch the pull request head and release trees |
 | `B/runtime/factory/factory-state.ts` | Modify | The place of bot trees |
 | `B/runtime/factory/feeder.ts` | Modify | Register the rule first, write its input files and sweep trees |
-| `B/runtime/factory/github-client.ts` | Modify | Read pull request state, check results and a job log |
+| `B/runtime/factory/github-client.ts` | Modify | Read pull request state, check results, check suites and a job log |
 | `B/runtime/factory/publisher.ts` | Modify | Publish from a bot tree onto the same pull request |
 | `B/assets/recipes/factory-fix/bot.txt` | Create | The fixer's definition. Without it there is no bot to start |
 | `B/assets/recipes/factory-fix/recipe.json` | Create | Its parameters. The recipe tool refuses a folder without it |
@@ -138,7 +138,7 @@ Two git facts were measured on 2026-12-22 with git 2.54.0 in a throwaway reposit
 | `B/runtime/tests/queued-run.vitest.ts` | Modify | The key through a drain, a retry and a recovery |
 | `B/runtime/tests/run-record.vitest.ts` | Modify | New field, bad field and an older record |
 | `B/runtime/tests/run-history.vitest.ts` | Modify | The shown line with and without the field |
-| `B/runtime/tests/recipe-gate.vitest.ts` | Modify | The new recipe in the shipped list |
+| `B/runtime/tests/recipe-gate.vitest.ts` | Modify | The new recipe in the shipped list, and `factory-review` moved from the shared pin to the worktree assertion |
 | `B/runtime/tests/factory-fix-rule.vitest.ts` | Create | Rule, count, identity and endings. No existing suite covers a factory rule for fixes |
 | `B/runtime/tests/factory-work-folder.vitest.ts` | Create | Fetch, publish from a tree, person push, release and restart. No existing suite joins these parts |
 | `B/runtime/tests/README.md` | Modify | Two new rows |

@@ -71,7 +71,7 @@ One new state file, the review record of contract section 3. No new profile fiel
 The feeder calls the rules in the order fix, review, ticket, upkeep. A rule proposes a run. The feeder writes `job/current.json` and `job/input/`, enqueues and drains. The rule's `onResult` reads the answer and returns an ending. For `done` the ending asks for a publish job. The publisher checks the tree and publishes.
 
 ### What this phase needs from phase 004
-Phase 004 builds the shapes `Proposal`, `Ending` and the rule context of contract section 2, and makes the `pr-<number>` item of section 5. This phase adds the review records to the context and lets the feeder store the one an ending holds.
+Phase 004 builds the shapes `Proposal`, `Ending` and the rule context of contract section 2, and makes the `pr-<number>` item of section 5. This phase adds the review records to the context and lets the feeder store the one an ending holds. The review rule reads the pull request's `spec.md` and the ticket through the two reads the context holds.
 
 ### Recipe parameters
 
@@ -338,8 +338,9 @@ A `done` without a question still goes to the publisher, which ends it `not-appr
 - `head-reviewed`: a publish job in `comment` mode exists for this item and head, finished or not. An unfinished job is the publisher's to finish.
 - `diff-too-large`: over `maxDiffLines` or `maxDiffFiles`. A person reviews. These limits are default D7, confirmed by the operator.
 - `review-failed-twice`: the review record of this head holds two failures. A person reviews.
+- `ticket-read-failed`, `spec-read-failed`: the read itself failed. The next cycle tries again.
 
-The inputs are `diff.patch`, `changed-files.txt` and `spec.md`, the packet's spec as the pull request has it, because the base does not hold it yet. The diff is made in the clone with external diff and text conversion off. The prompt holds the ticket text, clipped, in the untrusted block. The key is `pr-<number>:<head commit>:<attempt>`.
+The inputs are `diff.patch`, `changed-files.txt` and `spec.md`, the packet's spec as the pull request has it, because the base does not hold it yet. The diff is made in the clone with external diff and text conversion off. When the packet has no `spec.md` at that commit, the file is left out of the inputs and the reviewer reports it under not checked. The prompt holds the ticket text, clipped, in the untrusted block. An item whose source has no ticket, such as a chore or a hand-made item, uses the item title instead. The key is `pr-<number>:<head commit>:<attempt>`.
 
 `onResult` with `done` parses, decides and asks for a `comment` job with `expectedHead` set to the reviewed head. The last ending is the verdict. Its review record holds verdict and findings, and the feeder writes `reviews/<item-id>-<head>.json` before the publish job, so phase 006 can read them. `blocked`, a parser reason, a word the bot may not use and a failed run all count as a failed review. The item stays in `review`, the record gets one failure and one more attempt is allowed. The item is not `failed`, because the fixer looks only at items in `review`. `head-moved` from the publisher leaves the old head unreviewed, and the next cycle sees the new one.
 

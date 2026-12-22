@@ -72,7 +72,7 @@ A rule file exports one `FactoryRule`: `{ kind, propose(context): Promise<Propos
 
 - A `Proposal` is one of three. `start` holds item id, bot id, request key, prompt text, input files by name and an optional `workCommit`. `skip` holds an item id or null and a reason word, which `status` shows. `end` holds an item id and an `Ending`, for an item that ends without a run.
 - An `Ending` holds the item state, the last ending's word and reason, an optional review record (section 3) and at most one publish job.
-- The context holds the profile, the items, the publish jobs, the review records, today's date, a clock, the open pull requests as a result that can fail and the diff of two commits in the clone.
+- The context holds the profile, the items, the publish jobs, the review records, today's date, a clock, the open pull requests as a result that can fail and the diff of two commits in the clone. It also holds two reads that return a `Result`: one file at a commit in the clone, and a ticket by tracker and id.
 - A cycle stores every `end` it is given and then starts the first `start`.
 
 ---
@@ -128,7 +128,7 @@ Unknown keys are refused by dotted name. No field holds a secret, a sandbox, an 
 | `bots` | map of bot id to `{rule, stops, chores}`. `stops` holds `plan` or `protected-path`. `chores` is a list of slugs, and the bot body says what each one means. Only the `upkeep` rule may have more than one bot | feeder, publisher |
 | `identity` | `{appId, installationId, keySecret}` | publisher, GitHub reads |
 
-`trackers` is a list because the operator chose both trackers from the start. `questionDays` must equal the runtime's `needsYou.expiryDays` (default 7), else the factory refuses `question-days-mismatch`. `runsPerDay`, `maxDiffLines` and `maxDiffFiles` are our choice, not evidence.
+`trackers` is a list because the operator chose both trackers from the start. `questionDays` must equal the runtime's `needsYou.expiryDays` (default 7), else the factory refuses `question-days-mismatch`. `runsPerDay`, `maxDiffLines` and `maxDiffFiles` are our choice, not evidence. `runSeconds` is the most a bot of the profile may ask for: the host check refuses `run-limit-too-high` when a definition's `budget.timeoutSeconds` is higher. The definition still sets the limit of the run itself.
 
 This repository needs `branchTemplate: worktrees/{number}-bot-{item}`, because its message rules refuse `factory/ticket-12`. `{number}` comes from the sk-git naming script that `lib/isolation.ts:523` calls.
 
@@ -144,7 +144,7 @@ This repository needs `branchTemplate: worktrees/{number}-bot-{item}`, because i
 - `state` is `queued`, `working`, `waiting`, `review`, `failed` or `done`.
 - `fixAttempts` lives on the `pr-<number>` item and is shared by the CI fixer and the rotation. A new head never resets it.
 - `attempt` grows by one with every claim of the item, whichever rule claims it. A claim that is given back keeps its number used.
-- `claim` is `{botId, workCommit}` while the item is `working`, written with the claim, else null. After a kill the feeder asks that bot's rule for the same proposal again, with the item as it was before the claim, and raises no count.
+- `claim` is `{botId, workCommit}`, written with the claim. It is kept while the item is `working`, and while it is `waiting` on a question. An ending clears it to null. A resume neither rewrites it nor raises `attempt`. After a kill the feeder asks that bot's rule for the same proposal again, with the item as it was before the claim, and raises no count.
 - `lastEnding` is `{word, reason, runId, at, tracker}`, and `tracker` is `pending` or `written`.
 - `history` is append-only: time, from, to, reason.
 - The publisher writes `branch`, `headCommit` and `pullRequest`. The feeder writes every other field.

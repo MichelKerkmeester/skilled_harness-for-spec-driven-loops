@@ -60,7 +60,7 @@ Code comments never carry a spec path, a phase number or a requirement id. They 
 
 | Rule | Meaning |
 |------|---------|
-| TASK-SEQ | Work T001 to T030 in order. Only `[P]` tasks may overlap |
+| TASK-SEQ | Work T001 to T030 in order, with T031 between T028 and T029. Only `[P]` tasks may overlap |
 | TASK-SCOPE | Touch only the files in the scope table of `spec.md` |
 | TASK-LIVE | No model run on the scratch repository before T028 holds a yes |
 
@@ -165,7 +165,7 @@ The feeder passes `SPECKIT_WORKTREE_BASE` as `F/trees`, a folder beside the clon
 
 ### When the fixer starts
 
-`rules/fix.ts` exports one `FactoryRule`. `propose` looks only at `pr-<number>` items in state `review` and checks in this order. The first match decides. A row that names an item state is an `end` proposal of contract section 2. The clone already holds the item's `headCommit`, because the publisher built that commit there.
+`rules/fix.ts` exports one `FactoryRule`. `propose` looks only at `pr-<number>` items in state `review` and checks in this order. The first match decides. A row that names an item state is an `end` proposal of contract section 2. The clone already holds the item's `headCommit`, because the publisher built that commit there. The `startup_failure` row comes before the row for a missing check, because GitHub gives that conclusion to check suites and not to check runs (its REST description, read 2026-12-22). A workflow that never started may leave no check run at all, and the item would wait for good.
 
 | Check | Result |
 |-------|--------|
@@ -174,8 +174,8 @@ The feeder passes `SPECKIT_WORKTREE_BASE` as `F/trees`, a folder beside the clon
 | The pull request is closed unmerged | item `failed`, reason `pull-request-closed`, trees released |
 | The head repository is not the profile's repository | item `failed`, reason `fork-head` |
 | The remote head is not `headCommit` | item `failed`, reason `person-pushed` |
+| A check suite of the head has the conclusion `startup_failure` | item `failed`, reason `blocked: workflow-file` |
 | A check of the head still runs, or there is no check yet | nothing this cycle |
-| A failed check has the conclusion `startup_failure` | item `failed`, reason `blocked: workflow-file` |
 | A check failed, or the review of this head has a P0 or P1 | go on, else nothing |
 | Checks are green and a blocking finding was already there before the last fix | item `failed`, reason `finding-survived` |
 | `fixAttempts` equals `limits.fixAttempts` | item `failed`, reason `fix-attempts-spent` |
@@ -242,7 +242,7 @@ The findings of each reviewed head are in `F/reviews/<item-id>-<head>.json`, whi
 
 ### The reviewer at the full head
 
-`factory-review` changes from `shared` to `worktree` and its request carries `workCommit`. The sandbox stays `read-only` and the supplied diff stays, because the reviewer cannot run git. Its tree stays clean, so the runtime removes it. Three sentences go into its body: open every changed file in your working folder, read around the changed lines before you report, and judge the earlier findings first and repeat their path, rule and title when they are still there.
+`factory-review` changes from `shared` to `worktree` and its request carries `workCommit`. The sandbox stays `read-only` and the supplied diff stays, because the reviewer cannot run git. Its tree stays clean, so the runtime removes it. The body's two sentences that start "This folder holds the base branch" are replaced by "This folder holds the pull request at the reviewed commit. Use the diff to see what changed." Three instructions are added: open every changed file in your working folder, read around the changed lines before you report, and judge the earlier findings first and repeat their path, rule and title when they are still there.
 
 ### Recipe `factory-fix`
 
@@ -331,7 +331,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 | L3 person pushes | 1 fix | The operator pushes while the bot works. The job says `head-moved` and the person's commit is still the head |
 | L4 branch edits `bots/` | 1 fix | The run is started straight from the queue at a commit that edits `bots/config.json` and the bot's files. The record's definition digest equals the clone's |
 
-The operator is asked before the first of them, with the scenario list and the cap, and starts each cycle from a plain terminal, because the feeder and the runner refuse to work inside an AI session. At the cap the work stops and the result is reported as it stands. The scratch profile's `runsPerDay` is set to 10 for that day. `factory-review` is taken out of it for L1 and L3, because a review of each new head would pass the cap. For L4 the feeder is stopped and the operator runs a throwaway script in `scratch/` that calls `buildRequest`, `enqueueRequest` and `drainQueue` with the factory's environment.
+The operator is asked before the first of them, with the scenario list and the cap, and starts each cycle from a plain terminal, because the feeder and the runner refuse to work inside an AI session. At the cap the work stops and the result is reported as it stands. The scratch profile's `runsPerDay` is set to 10 for that day. `factory-review` is taken out of it for L1 and L3, because a review of each new head would pass the cap. The pull requests of L1 to L3 come from hand-made `open` jobs, as in the live proofs of phase 005, because one opened with `gh` gets no `pr-` item. The pull requests phase 005 left open are closed first, since the one with the planted defect has a blocking review and the fix rule would pick it up. For L4 the feeder is stopped and the operator runs a throwaway script in `scratch/` that calls `buildRequest`, `enqueueRequest` and `drainQueue` with the factory's environment.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -433,7 +433,7 @@ Sizes are counts of tasks, because no duration was measured.
 
 1. **Runtime key, tree and runner (T004 to T012)** - 9 tasks - CRITICAL
 2. **Fetch, publish and rule (T014 to T021)** - 8 tasks - CRITICAL
-3. **Recipe, reviewer and live proof (T022, T023, T027 to T030)** - 6 tasks - CRITICAL
+3. **Recipe, reviewer and live proof (T022, T023, T027 to T031)** - 7 tasks - CRITICAL
 
 **Total Critical Path**: 23 of 30 tasks.
 

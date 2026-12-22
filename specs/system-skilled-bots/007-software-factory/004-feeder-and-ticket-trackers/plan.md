@@ -104,10 +104,10 @@ The feeder takes the lock at step 1 and gives it back at the end. "Writes first"
 | 6 | Judge each `waiting` item that has a question | Question state, `parkedDigest` | Expired, withdrawn or changed: `lastEnding`. Answered: item to `working` with the resume's request id and a day entry, then go to 15 | Judged again. An answer stored without a queued resume is sent to `answerItem` once more with the same text, which queues it |
 | 7 | Write tracker states and comments that are still `pending` | Items | none, then `tracker: written` after the call | Setting a state twice is harmless. A comment is looked up by its marker first |
 | 8 | Look at pull requests of items in `review` | GitHub | Merged: item `done`. Closed: item `failed` | Read again |
-| 9 | Stop if anything holds the clone | Items, question files, queue folders, `jobs/` | none | Judged again |
+| 9 | Stop if anything holds the clone. Of the open question files only a decision counts, and a file with no `kind` is one. The runtime's failure notices and its switch-off question (`isFatigueQuestion`) do not count | Items, question files, queue folders, `jobs/` | none | Judged again |
 | 10 | Check the caps and CI | Day file, open pull requests, checks on base | none | Judged again |
 | 11 | Ask the rules in order for one proposal. At the pull request cap ask only fix and review | Trackers | none | Asked again |
-| 12 | Claim: item `working`, attempt plus one, `claim` with bot id and work commit, `requestId` empty | Item | The item file | Row "no request yet" of the recovery table, same attempt |
+| 12 | Read the chosen bot's `disabled` switch (`readSwitch`, `lib/switches.ts:86`) and stop with `bot-disabled` when it is set. Then claim: item `working`, attempt plus one, `claim` with bot id and work commit, `requestId` empty | Item | The item file | Row "no request yet" of the recovery table, same attempt |
 | 13 | Read the ticket again, check the person, prepare the clone, check the approval | Tracker, remote, clone, old `job/current.json` | The kept ref before the reset, `git-baseline.json` after it, by the baseline function of phase 003 | Repeated from here, same attempt |
 | 14 | Hand over: packet number, `job/current.json`, `requestId` in the item, day entry, then enqueue | Spec track at base, items | All four before `enqueueRequest` | The same key gives the same request id, so a second enqueue is a `duplicate` |
 | 15 | Set the tracker to `working`, then drain this one request | Inbox | Item already names the request | Recovery table |
@@ -129,7 +129,7 @@ If a tracker write at step 15 fails, the run still goes on. The ending writes th
 |---------------|---------|--------|
 | No request yet | Killed between 12 and 14 | Ask the rule of `claim.botId` for the same proposal again, raise no count and go on at step 13 |
 | Request id in the item, request in no folder, no run record | Killed before the enqueue landed | As the row above. If the enqueue says `duplicate`, call `forgetSeenMarker` (`lib/request-queue.ts:943`) and enqueue once more |
-| Request in the inbox, no failed run record | Killed before the drain, or waiting out a provider outage | If it is not due (`notDueYet`, `:820`), hold with `request-pending`. For a first run prepare the clone again, for a resume check the digest. Then drain |
+| Request in the inbox, no failed run record | Killed before the drain, or waiting out a provider outage | If it is not due (`notDueYet`, `:820`), hold with `request-pending`. For a first run prepare the clone again at the `baseCommit` in `job/current.json` and not at the current remote base, so the job file, the packet number, the baseline and the queued prompt still agree. For a resume check the digest. Then drain |
 | Request in the inbox, newest run record failed for another reason than an outage | Killed before the settle | Settle, then end `failed` |
 | Request claimed | The drain died | Call the drain. It puts the request back, reports `claim-child-running` or quarantines it as `claim-orphaned` (`lib/request-drain.ts:698-760`). The first two hold. The third goes to the last row |
 | Request in `done` | The run finished or parked | Rebuild the outcome from the newest record with this request id. Go on at step 16 |
@@ -149,6 +149,7 @@ Any request in the inbox that no item names is quarantined as `factory-unknown-r
 | `day-cap`, `pull-request-cap`, `nothing-to-do` | Nothing may or needs to start. `pull-request-cap` still allows a review or a fix | 0 |
 | `tracker-unknown`, `pull-requests-unknown`, `ci-unknown` | A query failed, so the step is skipped and nothing is counted | 1 |
 | `bot-disabled` | The runtime switched the bot off after repeated failures. The message prints the `bots enable` command with the state root set | 1 |
+| `run-limit-too-high` | A profile bot's `budget.timeoutSeconds` is higher than `limits.runSeconds`. The message names the bot and both numbers | 4 |
 | `clone-missing` | The profile's clone does not exist. The message points at the README | 4 |
 | `setup-failed`, `setup-timeout`, `setup-dirty`, `fetch-failed`, `claim-stuck` | The host failed, not the ticket. The claim stays and no attempt is added | 1 |
 | `no-ci`, `approval-needed`, `identity-mismatch`, `question-days-mismatch`, `tracker-token-is-author` | A person must change something | 4 |

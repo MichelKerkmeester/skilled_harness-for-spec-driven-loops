@@ -138,7 +138,7 @@ T001 and T027 wait for the operator. T001 blocks all code. T027 blocks only T028
 ## Code Quality
 
 - [ ] CHK-010 [P0] `cd RT && npm run typecheck` exits 0
-- [ ] CHK-011 [P0] `rg -n 'specs/|REQ-|phase 0' RT/factory S/factory.cjs` prints nothing outside the README
+- [ ] CHK-011 [P0] `rg -n 'REQ-|phase 0|specs/system-skilled-bots' RT/factory S/factory.cjs` prints nothing outside the README. The default `specTrack` is a value and may stand in the code
 - [ ] CHK-012 [P1] `rg -n 'factory/' RT/lib` prints no import
 - [ ] CHK-013 [P1] The `sk-code` quality gate passes on the changed files
 <!-- /ANCHOR:code-quality -->

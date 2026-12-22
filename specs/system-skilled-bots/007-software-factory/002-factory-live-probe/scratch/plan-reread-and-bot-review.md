@@ -1,6 +1,6 @@
 # Plan re-read and bot review, 2026-12-22
 
-Output of a workflow of eight agents, copied as returned. The verdicts come from a second agent. None of the fixes is applied yet.
+Output of a workflow of eight agents, copied as returned. The verdicts come from a second agent. The 13 confirmed fixes were applied to the contract and the plans of 003 to 007 on 2026-12-22. The uncertain finding was confirmed the same day and fixed too: GitHub's REST description lists `startup_failure` as a conclusion of check suites and not of check runs. The refuted finding needed no change.
 
 ## Findings on the plans
 

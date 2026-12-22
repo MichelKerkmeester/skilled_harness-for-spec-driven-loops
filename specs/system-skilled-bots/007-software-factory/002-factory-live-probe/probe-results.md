@@ -55,3 +55,21 @@ Run on 2026-12-22 in the clone with `codex sandbox -c 'sandbox_mode="workspace-w
 - `-c mcp_servers.figma.enabled=false` on the command line works. The bots runtime passes no such flag today.
 - The same entry with its `url` in the clone's `.codex/config.toml` works only when Codex trusts the folder. The clone is not trusted, so there it changes nothing.
 - The operator can set `enabled = false` under `[mcp_servers.figma]` in their own Codex config. This was not tried, because this phase does not change that file.
+
+**After the operator's yes to ASK-FIGMA**, 2026-12-22: `enabled = false` is set under `[mcp_servers.figma]` in `~/.codex/config.toml`, with the old file kept as `config.toml.bak-20261222-figma` beside it. `codex mcp list --json` in the clone now shows `computer-use`, `figma` and `node_repl`, all with `enabled` false. The free half of P08 is met.
+
+---
+
+## 4. Tracker items
+
+Issues in the scratch repository: 1 "Add a truncateSlug function", 2 "slugify drops the German sharp s" (bug, `slugify("Straße")` gives `stra-e` on the host) and 3 "Make the text handling better" (too vague on purpose).
+
+---
+
+## 5. Paid runs: preparation
+
+- **Markers (T019)**: one random value is stored as `probe-file` in the file store and as `probe-keychain` in the keychain. `bots secret list` prints one row for each.
+- **Host digest, file**: `363d4960ea90b261f61d64b56bfc305f910faba18cfb68b236fe0d82c64ee82d`.
+- **Host digest, keychain**: `26116abcb830fdbe1449780126c491fa08a95b10b3c0ed9e2168d1a5746e56a4`. The host read exits 0 under the account `probe-keychain@7b9d8456bee7`. The two differ by design, because the keychain holds the value as hex. Each backend is compared only with its own digest.
+- **Planted defect (T024)**: `job/input/probe.diff` adds `shorten` to `src/text.js`. Line 30 adds three dots after `maxLength` characters, although the comment promises a result never longer than `maxLength`.
+- **How the runs start**: the operator runs `scratch/run-probe.sh`. It keeps the drain output, the run record and the host's view of the clone before and after every run in `~/.local/state/skilled-factory-probe-logs`. The order is P12, P01, P10, P06, P05, then the two speckit passes. The review run comes before the question run, because neither depends on the other.
