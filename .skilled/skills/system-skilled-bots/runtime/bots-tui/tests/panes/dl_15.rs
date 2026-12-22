@@ -144,9 +144,7 @@ fn shell(state: &State, options: &Options) -> Drawn {
 /// The chat tab at one size with the fixture's bot chosen and its transcript landed, drawn in one
 /// of the four looks its input takes.
 fn chat_state(cols: u16, rows: u16, input: Input) -> State {
-    // A conversation on a narrow terminal is read with its bot opened, the page expanded under
-    // the stacked panel's strip.
-    let mut state = opened(base(cols, rows));
+    let mut state = base(cols, rows);
     let mut transcript = chat_fixture();
     // The block draws only over a conversation that holds no turn, so the fixture's own turns are
     // cleared before it lands.

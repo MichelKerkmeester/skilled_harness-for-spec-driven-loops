@@ -1,7 +1,7 @@
 ---
 title: "BOT-059 -- Start-up opens on the bot page with the composer focused"
-description: "This scenario proves that the screen opens on the bot page with the single open-bot `pb-chat ×` tab in reverse video, `pb-chat · 1 bot ready`, `No run yet` with no key line under it, and `Message pb-chat` in the composer, that typing `1 2 3 ?` keeps every character in the draft with no tab change and no help panel, that Ctrl+U clears the draft and `?` then opens the key list with the `Ctrl+U clear` row, that Esc closes help and Esc again leaves typing to `Enter to type`, that a bare `1` outside typing resolves to no action, and that Ctrl+D twice exits."
-version: 1.0.8.0
+description: "This scenario proves that the screen opens on the bot page with the single open-bot `pb-chat ×` tab in reverse video, `pb-chat · 1 bot ready`, `No run yet` with no key line under it and `Message pb-chat` in the composer, that typing `1 2 3 ?` keeps every character in the draft with no tab change and no help panel, that Ctrl+U clears the draft and `?` then opens the key list with the `Ctrl+U clear` row, that Esc closes help and Esc again leaves typing to `Enter to type`, that a bare `1` outside typing resolves to no action, and that Ctrl+D twice exits."
+version: 1.0.9.1
 ---
 
 # BOT-059 -- Start-up opens on the bot page with the composer focused
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-059`. It names the frame, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary once, builds a throwaway world holding one chat bot, and opens the screen at 60 columns by 30 rows or larger. Inside the screen the operator reads the launch frame, types `1 2 3 ?`, presses Ctrl+U, presses `?`, presses Esc twice, presses `1`, and presses Ctrl+D twice. The Evidence section records what each turn showed.
+The operator builds the release binary once, builds a throwaway world holding one chat bot, and opens the screen at 60 columns by 30 rows or larger. Inside the screen the operator reads the launch frame, types `1 2 3 ?`, presses Ctrl+U, presses `?`, presses Esc twice, presses `1` and presses Ctrl+D twice. The Evidence section records what each turn showed.
 
 ### Why This Matters
 
@@ -25,10 +25,10 @@ The first key an operator presses is often the first character of a message, and
 - Objective: Prove the launch frame on the bot page, the typing path that keeps every character in the draft, the empty-draft help key, the two Esc steps out of help and typing, the unbound bare digit in the main context, and the two-press exit.
 - Real user request: `Open the bots screen and show me it starts on the bot page with the composer taking what I type, that a message can start with a digit, and that two Ctrl+D presses leave.`
 - Prompt: `Open the bots screen and show me it starts on the bot page with the composer taking what I type, that a message can start with a digit, and that two Ctrl+D presses leave.`
-- Expected execution process: build the release binary, build the throwaway world, open the screen at 60x30 or larger, then read the launch frame, type `1 2 3 ?`, press Ctrl+U, press `?`, press Esc twice, press `1`, and press Ctrl+D twice.
-- Expected signals: the open-bot `pb-chat ×` tab in reverse video, `pb-chat · 1 bot ready`, `No run yet` with no key line under it, and `Message pb-chat` on the launch frame; the draft `1 2 3 ?` in the composer with the bot page still active and no help panel; the `Ctrl+U clear` row in the key list after Ctrl+U and `?`; `Enter to type` in the composer after the second Esc; an unchanged frame after `1`; the screen closing after the second Ctrl+D; an empty transcript.
-- Desired user-visible outcome: the operator sees the screen open on the bot page with the composer taking the first character, every typed character kept, help only on an empty draft, and the screen leaving on the second Ctrl+D.
-- Pass/fail: PASS if every named string appears in the turn named for it, typing keeps `1 2 3 ?` in the draft, `?` opens help only on the empty draft, the second Esc draws `Enter to type`, a bare `1` changes nothing, two Ctrl+D presses close the screen and the transcript stays empty. FAIL if the screen opens on another bot or with no tab, a typed character is swallowed, a tab changes or help opens while the draft holds text, `?` fails to open help on the empty draft, the composer text differs, a bare `1` acts, one Ctrl+D leaves, or the transcript holds a message.
+- Expected execution process: build the release binary, build the throwaway world, open the screen at 60x30 or larger, then read the launch frame, type `1 2 3 ?`, press Ctrl+U, press `?`, press Esc twice, press `1` and press Ctrl+D twice.
+- Expected signals: the open-bot `pb-chat ×` tab in reverse video, `pb-chat · 1 bot ready`, `No run yet` with no key line under it and `Message pb-chat` on the launch frame. The draft `1 2 3 ?` in the composer with the bot page still active and no help panel. The `Ctrl+U clear` row in the key list after Ctrl+U and `?`. `Enter to type` in the composer after the second Esc. An unchanged frame after `1`. The screen closing after the second Ctrl+D. An empty transcript.
+- Desired user-visible outcome: the operator sees the screen open on the bot page with the composer taking the first character, every typed character kept, help only on an empty draft and the screen leaving on the second Ctrl+D.
+- Pass/fail: PASS if every named string appears in the turn named for it, typing keeps `1 2 3 ?` in the draft, `?` opens help only on the empty draft, the second Esc draws `Enter to type`, a bare `1` changes nothing, two Ctrl+D presses close the screen and the transcript stays empty. FAIL if the screen opens on another bot or with no tab, a typed character is swallowed, a tab changes or help opens while the draft holds text, `?` fails to open help on the empty draft, the composer text differs, a bare `1` acts, one Ctrl+D leaves or the transcript holds a message.
 
 ---
 
@@ -40,7 +40,7 @@ The first key an operator presses is often the first character of a message, and
 
 Run this from a real interactive terminal, never from inside an AI runtime session, because the recursion guard refuses a chat send whose ancestry names an executor.
 
-> **Screen size.** Open the terminal at 60 columns by 30 rows or larger. Under three rows the welcome block folds to the single line `? help`, so a smaller screen cannot show the strings this scenario reads.
+> **Screen size.** Open the terminal at 60 columns by 30 rows or larger. Under three rows the welcome block folds to the single line `? help`, so a smaller screen cannot show the strings this scenario reads. Below 60 columns the screen opens on the bots list instead and no composer draws until `Enter` or `Tab` shows the page.
 
 ### Commands
 
@@ -90,7 +90,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 3 -- Ctrl+U clears the draft and `?` opens help
 
 - Expected: after Ctrl+U the draft is gone and the composer reads `❯   Message pb-chat` again, with the screen still typing.
-- Expected: then `?` opens the help panel, whose page key list holds the row `Ctrl+U clear` with its description `Clear the whole draft and keep it in the history`, so the key opened on the empty draft.
+- Expected: then `?` opens the help panel, whose page key list holds the row `Ctrl+U clear` with its description `Clear the whole draft and keep it in the history`, so the key opened on the empty draft. At 60 columns the row is below the first view of the list: press `PgDn` until it shows.
 
 ### Turn 4 -- Esc closes help, Esc again leaves typing, and a bare `1` does nothing
 
@@ -115,17 +115,17 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Evidence
 
-Each turn's screen text as it appeared: the launch frame in full, the composer row after every key in turn 2, the composer row and the `Ctrl+U clear` row of the key list after Ctrl+U and `?`, the composer row after each Esc and the unchanged frame after `1`, the status bar after the first Ctrl+D, the shell prompt with `screen exit=0`, and the transcript JSON with its empty `messages` array and its `exit=0`. The whole terminal transcript of the command block, with every `exit=` line, is the record of the run.
+Each turn's screen text as it appeared: the launch frame in full, the composer row after every key in turn 2, the composer row and the `Ctrl+U clear` row of the key list after Ctrl+U and `?`, the composer row after each Esc and the unchanged frame after `1`, the status bar after the first Ctrl+D, the shell prompt with `screen exit=0` and the transcript JSON with its empty `messages` array and its `exit=0`. The whole terminal transcript of the command block, with every `exit=` line, is the record of the run.
 
 ### Pass / Fail
 
-- **Pass**: every string named for turn 1 is on the launch frame, the draft holds `1 2 3 ?` with the bot page still active and no help panel, Ctrl+U empties the composer, `?` on the empty draft opens the key list with its `Ctrl+U clear` row, the first Esc closes it, the second Esc draws `Enter to type`, `1` changes nothing, and two Ctrl+D presses close the screen with `screen exit=0` and an empty transcript.
-- **Fail**: the screen opens on another bot or with no tab, a typed character is swallowed, a tab changes or help opens while the draft holds text, `?` does not open help on the empty draft, the composer text differs, a bare `1` acts, one Ctrl+D leaves, or the transcript holds a message.
-- **Skip**: only when no interactive terminal is available, `cargo` is missing, or the release binary fails to build, naming which of the three is the blocker.
+- **Pass**: every string named for turn 1 is on the launch frame, the draft holds `1 2 3 ?` with the bot page still active and no help panel, Ctrl+U empties the composer, `?` on the empty draft opens the key list with its `Ctrl+U clear` row, the first Esc closes it, the second Esc draws `Enter to type`, `1` changes nothing and two Ctrl+D presses close the screen with `screen exit=0` and an empty transcript.
+- **Fail**: the screen opens on another bot or with no tab, a typed character is swallowed, a tab changes or help opens while the draft holds text, `?` does not open help on the empty draft, the composer text differs, a bare `1` acts, one Ctrl+D leaves or the transcript holds a message.
+- **Skip**: only when no interactive terminal is available, `cargo` is missing or the release binary fails to build, naming which of the three is the blocker.
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is absent. Read the crate list in the phase 003 spec.
+1. `error: manifest path ... does not exist`: the crate is absent. Confirm it sits at `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
 2. A compile error: read the error and the file it names before running the screen again.
 3. The welcome block reads `? help`: the pane is under three rows. Resize to 60x30 or larger.
 4. The welcome block reads `Loading the conversation.`: the first chat read has not landed. Wait for the next frame.
@@ -161,7 +161,7 @@ Each turn's screen text as it appeared: the launch frame in full, the composer r
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | The open-bot tab row: one tab per open bot with its shown name and close mark, the shown tab in reverse video and carrying a state glyph only for a bot that needs you, has failed or is done |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/help_panel.rs` | Draws the key list the `?` opens |
 
-The open-bot tab row and `Ctrl+D` build on the tabbed screen of [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:205]. Digits picking only inside an overlay is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:206]. The start-up state is [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:549], the typing choice at start-up is [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs:322], and the exit hint is [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs:42].
+The start-up state is `start_state` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs`, the typing choice and the narrow start on the list are `chat_first_choice` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` and the exit hint is `exit_hint_text` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs`.
 
 ---
 

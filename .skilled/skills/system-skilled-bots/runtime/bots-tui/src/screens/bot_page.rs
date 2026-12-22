@@ -25,20 +25,22 @@ use crate::components::timeline_event::{day_line, day_line_marked, event_line, e
 use crate::components::turn;
 use crate::components::welcome::{form_for_no_bot, welcome_rows, Form, Target};
 use crate::components::working_line;
-use crate::ids::BotId;
+use crate::ids::{BotId, ItemId};
 use crate::layout::chat::{
-    chat_composer_framed, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width,
+    card_overlay, chat_composer_framed, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width,
     chat_failed_turn, chat_file_list_rows, chat_held_step, chat_notice, chat_notice_row,
     chat_search_line, chat_top_rows, chat_transcript_rows, chat_window, chat_window_rows,
-    file_list_window, page_holds_card, page_receipt, panel_holds_keys, rename_line, viewer_lines,
-    viewer_max, viewer_rows, viewer_width, ChatLine, SPEAKER_COLUMN,
+    file_list_window, page_holds_card, page_previewed, page_receipt, question_page, question_rect,
+    rename_line, resting_replies, text_column, viewer_lines, viewer_max, viewer_rows, viewer_width,
+    ChatLine, CARD_HEAD_LINES,
 };
 use crate::layout::pane::geometry;
+use crate::model::parse_utc;
 use crate::state::{
-    bot_name, chat_held, chat_held_step_words, chat_queued_line, file_list_matches,
+    bot_name, chat_held, chat_held_step_words, chat_queued_line, file_list_matches, list_rows,
     notice_key_label, page_has_events, page_items, page_schedule, page_stale, page_unread, preview,
-    refusal_of, refusal_words, shown_timeline, NoticeKey, PageItem, PaneState, Preview,
-    PreviewOutcome, State, Step,
+    refusal_of, refusal_words, shown_timeline, waiting_items, ListRow, NoticeKey, PageItem,
+    PaneState, Preview, PreviewOutcome, State, Step,
 };
 use crate::style::look::{role, Ink, Look, Role};
 use crate::text::age::age;
@@ -79,11 +81,11 @@ fn chat_line(
         }
         ChatLine::EarlierLines(lines) => scroll_marker::earlier_lines_line(*lines, width, look),
         ChatLine::Newer(n) => scroll_marker::newer_line(*n, width, look),
-        ChatLine::Below(n) => scroll_marker::below_line(*n, width, look),
+        ChatLine::Below(n) => scroll_marker::below_line(*n, width, look, !page_holds_card(state)),
         ChatLine::Text(text) => turn::text_line(state, look, text, width),
         ChatLine::Head(index) => turn::head_line(state, look, *index, width),
         ChatLine::Working => working_line::line(state, look, bot, width),
-        ChatLine::FailedText(text) => turn::failed_text_line(text, look, width),
+        ChatLine::FailedText(text) => turn::failed_text_line(state, text, look, width),
         ChatLine::FailedNote => match chat_failed_turn(state) {
             Some(failed) => turn::failed_note_line(&failed.reason, look, width),
             None => Line::from(""),
@@ -469,7 +471,7 @@ fn heading_line(look: &Look, words: &'static str, width: usize) -> Line<'static>
 /// the welcome block and the rows above the composer, so none of their click targets is drawn.
 fn outcome_preview(state: &State) -> Option<Preview> {
     let bot = state.chat_view.bot.as_ref()?;
-    if !panel_holds_keys(state) {
+    if !page_previewed(state) {
         return None;
     }
     let read = preview(state, &bot.0);
@@ -567,55 +569,87 @@ pub fn marker_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) 
     row_at(area, look.titles_rows(), &body, &keys, column, row)
 }
 
-/// The reply of the open card under one cell, by its index in the card's list: a click there takes
-/// that reply as its digit would. Absent off the card, on the question or the card's head, and on
-/// a reply the transcript window does not draw.
+/// The reply under one cell of the page, with the question it answers: a reply of the open card, or
+/// an answer of a waiting question that does not hold the keys. Absent off a card, on a card's head
+/// or its question, and on whatever the page does not draw.
 pub fn card_reply_at(
     state: &State,
     look: &Look,
     area: Rect,
     column: u16,
     row: u16,
-) -> Option<usize> {
-    let overlay = state.overlay.as_ref()?;
-    if !state.overlay_view.on_card || state.chat_view.bot.is_none() {
+) -> Option<(ItemId, ListRow)> {
+    state.chat_view.bot.as_ref()?;
+    // A sheet, the menu or the viewer covers the page, and the preview's outcome block replaces it.
+    let covered = state.palette.is_some()
+        || state.help.is_some()
+        || state.health.is_some()
+        || state.viewer.is_some()
+        || state.rename.is_some()
+        || state.chat_detail;
+    if covered || state.too_small() || outcome_preview(state).is_some() {
         return None;
     }
-    let items = crate::state::page_items(state);
-    let card = items.iter().position(
-        |item| matches!(item, crate::state::PageItem::Card(card) if card.id == overlay.item_id),
-    )?;
+    let open = state
+        .overlay
+        .as_ref()
+        .filter(|_| state.overlay_view.on_card);
+    let content = open.map(|overlay| {
+        let width = crate::layout::overlay::card_width(crate::layout::chat::chat_width(state));
+        crate::layout::overlay::card_content(state, overlay, width)
+    });
+    // The open card's reply on one of its content lines.
+    let opened = |line: usize| {
+        let (overlay, content) = (open?, content.as_ref()?);
+        let index = content
+            .rows
+            .iter()
+            .position(|(start, end)| (*start..*end).contains(&line))?;
+        let reply = list_rows(overlay).get(index).copied()?;
+        Some((overlay.item_id.clone(), reply))
+    };
+    if open.is_some() && question_page(state) {
+        let line = usize::from(row.checked_sub(question_rect(state).y)?)
+            .checked_sub(crate::layout::overlay::PAGE_HEAD_ROWS)?;
+        return opened(line);
+    }
+    if welcome_form(state).is_some() {
+        return None;
+    }
+    let items = page_items(state);
     let (body, _) = chat_pane(state, look, area);
     let width = geometry(area, look.titles_rows()).width;
     let rows = chat_window_rows(state);
-    let window = chat_window(state, width, rows);
-    let content = crate::layout::overlay::card_content(
-        state,
-        overlay,
-        crate::layout::overlay::card_width(crate::layout::chat::chat_width(state)),
-    );
     let pad = chat_top_rows(state);
-    let mut keys: Vec<Option<usize>> = vec![None; body.lines.len()];
-    for (at, line) in window.iter().enumerate() {
-        // The card's head is its line 0, so its answer line `n` is the card's line `n + 1`.
+    let mut keys: Vec<Option<(ItemId, ListRow)>> = vec![None; body.lines.len()];
+    for (at, line) in chat_window(state, width, rows).iter().enumerate() {
         let ChatLine::Card(item, card_row) = line else {
             continue;
         };
-        if *item != card {
-            continue;
-        }
-        let Some(answer_line) = card_row.checked_sub(1) else {
+        let Some(PageItem::Card(card)) = items.get(*item) else {
             continue;
         };
-        let reply = content
-            .rows
-            .iter()
-            .position(|(start, end)| (*start..*end).contains(&answer_line));
-        if let (Some(slot), Some(reply)) = (keys.get_mut(pad + at), reply) {
-            *slot = Some(reply);
+        let reply = match card_overlay(state, card) {
+            // The card's head is its line 0, so its answer line `n` is the card's line `n + 1`.
+            Some(_) => card_row.checked_sub(1).and_then(opened),
+            None => card_row
+                .checked_sub(CARD_HEAD_LINES)
+                .filter(|_| takes_click(state, card))
+                .and_then(|answer| resting_replies(card).get(answer).copied())
+                .map(|reply| (card.id.clone(), reply)),
+        };
+        if let Some(slot) = keys.get_mut(pad + at) {
+            *slot = reply;
         }
     }
     row_at(area, look.titles_rows(), &body, &keys, column, row)
+}
+
+/// Whether a card at rest still waits on an answer, so a click on one of its answers opens it.
+fn takes_click(state: &State, card: &crate::model::ItemEntry) -> bool {
+    waiting_items(state).iter().any(|item| {
+        item.id == card.id && parse_utc(&item.expires_at).is_none_or(|until| until > state.now)
+    })
 }
 
 /// The welcome block's form while the chosen bot's conversation holds no turn: loading, refused or
@@ -951,7 +985,7 @@ pub fn transcript_rows(
     state: &State,
     area: Rect,
 ) -> Vec<(u16, Option<(u16, crate::text::markdown::Join)>)> {
-    if state.chat_view.bot.is_none() {
+    if state.chat_view.bot.is_none() || question_page(state) {
         return Vec::new();
     }
     // The preview's outcome block draws no transcript rows, so a copy reads none of their text.
@@ -966,7 +1000,7 @@ pub fn transcript_rows(
     let rows = chat_window_rows(state);
     let window = chat_window(state, width, rows);
     let pad = chat_top_rows(state);
-    let from = list.x.saturating_add(SPEAKER_COLUMN as u16);
+    let from = list.x.saturating_add(text_column(state) as u16);
     window
         .iter()
         .enumerate()
@@ -1055,7 +1089,7 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
     // While the bots panel holds the keys the page is the panel's preview of the shown bot: a bot
     // whose outcome needs the operator draws the preview's sections in place of the page, and any
     // other bot keeps the page it draws today under the preview's title line.
-    let previewing = bot.filter(|_| panel_holds_keys(state));
+    let previewing = bot.filter(|_| page_previewed(state));
     if let Some(bot) = previewing {
         let read = preview(state, &bot.0);
         if read.outcome.is_some() {
@@ -1271,9 +1305,6 @@ mod tests {
             last_ok_at: Some(0),
             ..Remote::default()
         };
-        // A narrow terminal stacks the bots panel above the page, so these tests read the page
-        // as it stands once a bot is opened there: expanded, under the shown bot's strip.
-        state.page_expanded = true;
         let area = body_rect(&state);
         (state, area)
     }
@@ -1730,8 +1761,9 @@ mod tests {
         assert_eq!(drawn[8], "");
         assert_eq!(drawn[9], "? hello asks · Decision");
         assert_eq!(drawn[10], "  Ship the release?");
-        assert_eq!(drawn[11], "  approve once · deny");
-        assert!(drawn[12..].iter().all(String::is_empty));
+        assert_eq!(drawn[11], "  Approve once");
+        assert_eq!(drawn[12], "  Deny");
+        assert!(drawn[13..].iter().all(String::is_empty));
     }
 
     /// A wrapped reply starts near the top until the conversation outgrows the window.
@@ -1856,14 +1888,14 @@ mod tests {
         let drawn = rows(&body);
         assert_eq!(body.lines.len(), 6);
         assert!(
-            drawn[0].starts_with("  ↑ 9 lines above · PgUp"),
+            drawn[0].starts_with("  ↑ 10 lines above · PgUp"),
             "{drawn:#?}"
         );
         assert_eq!(drawn[1], "");
-        assert_eq!(drawn[2], "");
-        assert_eq!(drawn[3], "? hello asks · Decision");
-        assert_eq!(drawn[4], "  Ship the release?");
-        assert_eq!(drawn[5], "  approve once · deny");
+        assert_eq!(drawn[2], "? hello asks · Decision");
+        assert_eq!(drawn[3], "  Ship the release?");
+        assert_eq!(drawn[4], "  Approve once");
+        assert_eq!(drawn[5], "  Deny");
         let composer = body_composer(&state, &look(), area);
         assert!(
             composer.top.is_none(),

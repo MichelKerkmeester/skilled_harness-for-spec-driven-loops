@@ -1,0 +1,723 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Live Run
+// ───────────────────────────────────────────────────────────────────
+
+//! The steps of one run as they arrive, and the place the live view holds in them.
+
+// ───────────────────────────────────────────────────────────────────
+// 1. IMPORTS
+// ───────────────────────────────────────────────────────────────────
+
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+use crate::ids::{BotId, EpochMs};
+use crate::model::{parse_utc, RunEntry, StepRecord, TimelineEntry};
+use crate::text::plain_output;
+
+use super::messages::FollowEnd;
+use super::{shown_timeline, State};
+
+// ───────────────────────────────────────────────────────────────────
+// 2. TYPES AND CONSTANTS
+// ───────────────────────────────────────────────────────────────────
+
+/// The most steps the store keeps. An older one leaves when a new one comes.
+pub const STEPS_KEPT: usize = 2_000;
+
+/// The steps of one bot's run, read by the follow worker.
+///
+/// It stands apart from the view, because the steps are also read while the view is closed.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct StepStore {
+    /// The bot whose run is read, absent before the first read.
+    pub bot: Option<BotId>,
+    /// The run that is read. A read that named none learns it from its first record.
+    pub run_id: Option<String>,
+    /// Whether the read named its run, so no record of it says which run it is.
+    pub named: bool,
+    /// The record that opened the run and names its runtime.
+    pub run: Option<StepRecord>,
+    /// The run's last record, absent while it works.
+    pub end: Option<StepRecord>,
+    /// The usage records, one per scope and id.
+    pub usage_records: Vec<StepRecord>,
+    /// The steps kept, in the order they arrived.
+    pub steps: VecDeque<RunStep>,
+    /// How many older steps left the store.
+    pub dropped: usize,
+    /// How many of those `step_count` counts.
+    pub dropped_counted: usize,
+    /// The ids of the calls that left while they ran. Their results are left out too.
+    pub dropped_running: BTreeSet<String>,
+    /// The number the next step takes, which is how many steps ever arrived.
+    pub next_number: u64,
+    /// The highest record number read, where a new read goes on.
+    pub last_seq: u64,
+    /// How many lines were no record.
+    pub unread: usize,
+    /// The number of the newest follow. A message of any other one is not for this store.
+    pub reader_id: u64,
+    /// Whether that follow is out.
+    pub reader: ReaderState,
+    /// How the last follow ended, absent while one is out and before the first.
+    pub outcome: Option<FollowEnd>,
+}
+
+/// Whether a follow is out.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ReaderState {
+    /// No follow is out.
+    #[default]
+    Idle,
+    /// A follow was asked for and has not ended.
+    Reading,
+}
+
+/// One step of a run, built from every record that carries its type and id.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct RunStep {
+    /// The step's own number in the store, which stays when older steps leave.
+    pub number: u64,
+    /// When its first record was written, from which a running step's time is counted.
+    pub since: Option<EpochMs>,
+    /// The merged record. Its `seq` is the newest record's, so it changes whenever the step does.
+    pub record: StepRecord,
+}
+
+/// The tokens and the cost of a run, each absent when no record named it.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Usage {
+    /// The tokens in.
+    pub tokens_in: Option<u64>,
+    /// The tokens out.
+    pub tokens_out: Option<u64>,
+    /// The tokens spent on thinking.
+    pub thinking_tokens: Option<u64>,
+    /// The cost in US dollars.
+    pub cost_usd: Option<f64>,
+}
+
+/// The live view's own state, present while it is open.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct LiveView {
+    /// The run the view was opened for, absent for the bot's newest one.
+    pub run: Option<String>,
+    /// The number of the picked step, absent before one is picked.
+    pub picked: Option<u64>,
+    /// The numbers of the steps drawn open.
+    pub open: BTreeSet<u64>,
+    /// Where the view stands in the steps.
+    pub place: Place,
+    /// The wrapped rows of each step, by its number.
+    pub rows: BTreeMap<u64, StepRows>,
+}
+
+/// Where the live view stands in the steps.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Place {
+    /// The newest step stays in view.
+    #[default]
+    Follow,
+    /// The view stands still while new steps arrive.
+    Held {
+        /// The number of the step at the window's first row.
+        step: u64,
+        /// The row of that step the window starts on.
+        row: usize,
+        /// The store's `next_number` when the view was held, so the steps after it are the new ones.
+        seen: u64,
+    },
+}
+
+/// One step's wrapped rows and what they were wrapped for.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct StepRows {
+    /// The step's record number the rows were built from.
+    pub seq: u64,
+    /// The columns the rows were wrapped at.
+    pub width: u16,
+    /// Whether the step was open.
+    pub open: bool,
+    /// The rows.
+    pub lines: Vec<StepLine>,
+}
+
+/// One row of a step: plain text and what it is, never a color.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct StepLine {
+    /// What the row holds.
+    pub kind: StepLineKind,
+    /// The row's words.
+    pub text: String,
+}
+
+/// What one row of a step holds.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum StepLineKind {
+    /// The step's own first row.
+    #[default]
+    Head,
+    /// A row of its words or its output.
+    Body,
+    /// A row an edit added.
+    Added,
+    /// A row an edit removed.
+    Removed,
+    /// The count of rows that are folded or were cut.
+    More,
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 3. CORE LOGIC
+// ───────────────────────────────────────────────────────────────────
+
+impl StepStore {
+    /// Takes one record in: it updates the step with its type and id, or becomes a new one.
+    ///
+    /// Every text but the ids is cleaned here, so nothing the store hands to a drawing can steer the
+    /// terminal. A type this build does not know is left out.
+    pub fn add(&mut self, record: StepRecord) {
+        let record = cleaned(record);
+        self.last_seq = self.last_seq.max(record.seq);
+        match record.record.as_str() {
+            "run" => {
+                // Another id here would look like the wrong run and start the read again for ever.
+                if record.run_id.is_some() && !self.named {
+                    self.run_id.clone_from(&record.run_id);
+                }
+                self.run = Some(record);
+            }
+            "end" => self.end = Some(record),
+            "usage" => self.add_usage(record),
+            "task" | "thinking" | "say" | "tool" | "plan" | "note" | "gap" => self.add_step(record),
+            _ => {}
+        }
+    }
+
+    /// Notes how the follow ended, with its line cleaned as every other text.
+    pub fn finish(&mut self, end: FollowEnd) {
+        self.reader = ReaderState::Idle;
+        self.outcome = Some(match end {
+            FollowEnd::Failed(line) => FollowEnd::Failed(one_line(&line)),
+            end => end,
+        });
+    }
+
+    /// What the run has used so far: the count of the whole run when a record gives one, else the
+    /// sum of its parts.
+    pub fn usage(&self) -> Usage {
+        let whole = self.usage_records.iter().rev().find(|r| counts_run(r));
+        let mut usage = Usage::default();
+        for record in whole.map_or(self.usage_records.as_slice(), std::slice::from_ref) {
+            sum(&mut usage.tokens_in, record.tokens_in, u64::saturating_add);
+            sum(
+                &mut usage.tokens_out,
+                record.tokens_out,
+                u64::saturating_add,
+            );
+            sum(
+                &mut usage.thinking_tokens,
+                record.thinking_tokens,
+                u64::saturating_add,
+            );
+            sum(&mut usage.cost_usd, record.cost_usd, |a, b| a + b);
+        }
+        usage
+    }
+
+    fn add_usage(&mut self, record: StepRecord) {
+        let known = self.usage_records.iter_mut().find(|known| {
+            known.id.is_some() && known.id == record.id && counts_run(known) == counts_run(&record)
+        });
+        match known {
+            Some(known) => merge(known, record),
+            None => self.usage_records.push(record),
+        }
+    }
+
+    fn add_step(&mut self, record: StepRecord) {
+        // The step a record updates is nearly always one of the newest, so the search starts there.
+        let known = self.steps.iter_mut().rev().find(|step| {
+            step.record.id.is_some()
+                && step.record.id == record.id
+                && step.record.record == record.record
+        });
+        if let Some(step) = known {
+            merge(&mut step.record, record);
+            return;
+        }
+        // A result names neither its title nor its kind, so without its call it says nothing.
+        let call_left = |id: &String| self.dropped_running.contains(id);
+        if record.record == "tool" && record.id.as_ref().is_some_and(call_left) {
+            return;
+        }
+        self.steps.push_back(RunStep {
+            number: self.next_number,
+            since: parse_utc(&record.at),
+            record,
+        });
+        self.next_number += 1;
+        if self.steps.len() > STEPS_KEPT {
+            if let Some(oldest) = self.steps.pop_front() {
+                self.dropped += 1;
+                self.dropped_counted += usize::from(is_counted(&oldest.record));
+                let running = oldest.record.state.as_deref() == Some("running");
+                self.dropped_running
+                    .extend(oldest.record.id.filter(|_| running));
+            }
+        }
+    }
+}
+
+impl LiveView {
+    /// The rows a window this tall draws, top to bottom: each step's number and the index of its
+    /// row in `rows`. The keys and the drawing both read it, so a key acts on what the eye sees.
+    pub fn window(&self, height: usize) -> Vec<(u64, usize)> {
+        self.all_rows()
+            .skip(self.top(height))
+            .take(height)
+            .collect()
+    }
+
+    /// The step the keys act on: the picked one, else the newest while the view follows it.
+    pub fn pick(&self) -> Option<u64> {
+        self.picked.or_else(|| self.drawn_steps().next_back())
+    }
+
+    /// The steps that have a row, oldest first.
+    pub(crate) fn drawn_steps(&self) -> impl DoubleEndedIterator<Item = u64> + '_ {
+        let drawn = self.rows.iter().filter(|(_, step)| !step.lines.is_empty());
+        drawn.map(|(number, _)| *number)
+    }
+
+    /// The window's first row, counted over the rows of every step.
+    pub(crate) fn top(&self, height: usize) -> usize {
+        let last = self.last_top(height);
+        match self.place {
+            Place::Follow => last,
+            Place::Held { step, row, .. } => {
+                // A step that left the store or shrank gives the place to what stands there now.
+                let len = self.rows.get(&step).map_or(0, |rows| rows.lines.len());
+                (self.rows_before(step) + row.min(len.saturating_sub(1))).min(last)
+            }
+        }
+    }
+
+    /// The first row of the window that ends on the last row.
+    pub(crate) fn last_top(&self, height: usize) -> usize {
+        self.rows_before(u64::MAX).saturating_sub(height)
+    }
+
+    /// How many rows the steps before this one take.
+    pub(crate) fn rows_before(&self, step: u64) -> usize {
+        let before = self.rows.range(..step);
+        before.map(|(_, step)| step.lines.len()).sum()
+    }
+
+    /// Every row of every step, oldest first.
+    pub(crate) fn all_rows(&self) -> impl Iterator<Item = (u64, usize)> + '_ {
+        self.rows
+            .iter()
+            .flat_map(|(number, step)| (0..step.lines.len()).map(|row| (*number, row)))
+    }
+}
+
+/// The run of the shown bot a follow that names none reads: the one at work, else the newest one.
+pub(crate) fn newest_run(state: &State) -> Option<&RunEntry> {
+    let entries = &shown_timeline(state)?.payload.as_ref()?.entries;
+    let runs = || {
+        entries.iter().filter_map(|entry| match entry {
+            TimelineEntry::Run(run) if run.run_id.is_some() => Some(run),
+            _ => None,
+        })
+    };
+    // Run ids sort by the time the run started.
+    let newest = |left: &&RunEntry, right: &&RunEntry| left.run_id.cmp(&right.run_id);
+    let working = runs().filter(|run| run.state == "working").max_by(newest);
+    working.or_else(|| runs().max_by(newest))
+}
+
+/// The run of the shown bot that started after the one whose steps are read, absent while there is
+/// none. A view that was opened for one run stays with it, so it has none either.
+pub fn newer_run(state: &State) -> Option<String> {
+    let asked = state.live.as_ref().is_some_and(|live| live.run.is_some());
+    let steps = &state.steps;
+    // A follow that named no run says which one it reads with its first record.
+    let unnamed = steps.run_id.is_none() && steps.reader == ReaderState::Reading;
+    if asked || unnamed || steps.bot != state.chat_view.bot {
+        return None;
+    }
+    let newest = newest_run(state)?.run_id.clone();
+    newest.filter(|newest| Some(newest) > steps.run_id.as_ref())
+}
+
+/// How many steps the run has taken: its thinking with words, its speech, its tools and its plan,
+/// the ones that left the store among them.
+pub fn step_count(store: &StepStore) -> usize {
+    let kept = store.steps.iter().filter(|step| is_counted(&step.record));
+    store.dropped_counted + kept.count()
+}
+
+fn is_counted(record: &StepRecord) -> bool {
+    match record.record.as_str() {
+        "say" | "tool" | "plan" => true,
+        "thinking" => record.text.as_ref().is_some_and(|text| !text.is_empty()),
+        _ => false,
+    }
+}
+
+/// Whether a usage record covers the whole run.
+fn counts_run(record: &StepRecord) -> bool {
+    record.scope.as_deref() == Some("run")
+}
+
+/// Adds a count that may be absent to a sum that stays absent until one is there.
+fn sum<T: Copy>(total: &mut Option<T>, part: Option<T>, add: fn(T, T) -> T) {
+    if let Some(part) = part {
+        *total = Some(total.map_or(part, |total| add(total, part)));
+    }
+}
+
+/// Puts a later record over the one before it: only the fields the later one carries change.
+fn merge(step: &mut StepRecord, later: StepRecord) {
+    /// Keeps the old value when the later record does not carry the field.
+    fn carry<T>(old: &mut Option<T>, new: Option<T>) {
+        if new.is_some() {
+            *old = new;
+        }
+    }
+    // Every field is named, so a new one cannot be left out here unseen.
+    let StepRecord {
+        v: _,
+        seq,
+        at,
+        record: _,
+        id: _,
+        parent,
+        run_id,
+        runtime,
+        source,
+        model,
+        shares,
+        text,
+        form,
+        is_final,
+        kind,
+        name,
+        title,
+        state,
+        why,
+        exit,
+        ms,
+        output,
+        cut,
+        files,
+        items,
+        tokens_in,
+        tokens_out,
+        thinking_tokens,
+        cost_usd,
+        scope,
+        level,
+        count,
+        outcome,
+        reason,
+    } = later;
+    step.seq = seq;
+    step.at = at;
+    // A cut belongs to the body it came with, so a new body never keeps the cut of the old one.
+    if text.is_some() || output.is_some() {
+        step.cut = None;
+    }
+    carry(&mut step.parent, parent);
+    carry(&mut step.run_id, run_id);
+    carry(&mut step.runtime, runtime);
+    carry(&mut step.source, source);
+    carry(&mut step.model, model);
+    carry(&mut step.shares, shares);
+    carry(&mut step.text, text);
+    carry(&mut step.form, form);
+    carry(&mut step.is_final, is_final);
+    carry(&mut step.kind, kind);
+    carry(&mut step.name, name);
+    carry(&mut step.title, title);
+    carry(&mut step.state, state);
+    carry(&mut step.why, why);
+    carry(&mut step.exit, exit);
+    carry(&mut step.ms, ms);
+    carry(&mut step.output, output);
+    carry(&mut step.cut, cut);
+    carry(&mut step.files, files);
+    carry(&mut step.items, items);
+    carry(&mut step.tokens_in, tokens_in);
+    carry(&mut step.tokens_out, tokens_out);
+    carry(&mut step.thinking_tokens, thinking_tokens);
+    carry(&mut step.cost_usd, cost_usd);
+    carry(&mut step.scope, scope);
+    carry(&mut step.level, level);
+    carry(&mut step.count, count);
+    carry(&mut step.outcome, outcome);
+    carry(&mut step.reason, reason);
+}
+
+/// A text that stands on one row.
+fn one_line(text: &str) -> String {
+    plain_output(text).replace('\n', " ")
+}
+
+/// A record whose every text is plain. Only `id` and `parent` stay as they came, since they pair
+/// records and are never drawn.
+fn cleaned(mut record: StepRecord) -> StepRecord {
+    for line in [
+        &mut record.run_id,
+        &mut record.runtime,
+        &mut record.source,
+        &mut record.model,
+        &mut record.form,
+        &mut record.kind,
+        &mut record.name,
+        &mut record.title,
+        &mut record.state,
+        &mut record.why,
+        &mut record.scope,
+        &mut record.level,
+        &mut record.outcome,
+        &mut record.reason,
+    ]
+    .into_iter()
+    .flatten()
+    {
+        *line = one_line(line);
+    }
+    record.at = one_line(&record.at);
+    if let Some(shares) = &mut record.shares {
+        for word in [&mut shares.thinking, &mut shares.diff, &mut shares.cost] {
+            *word = one_line(word);
+        }
+    }
+    for body in [&mut record.text, &mut record.output].into_iter().flatten() {
+        *body = plain_output(body);
+    }
+    for file in record.files.iter_mut().flatten() {
+        file.path = one_line(&file.path);
+        file.change = one_line(&file.change);
+        if let Some(patch) = &mut file.patch {
+            *patch = plain_output(patch);
+        }
+    }
+    for item in record.items.iter_mut().flatten() {
+        item.text = one_line(&item.text);
+        item.state = one_line(&item.state);
+    }
+    record
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 4. TESTS
+// ───────────────────────────────────────────────────────────────────
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A store that read these lines.
+    fn store(lines: &str) -> StepStore {
+        let mut store = StepStore::default();
+        for line in lines.lines() {
+            store.add(serde_json::from_str(line).unwrap_or_else(|error| panic!("{line}: {error}")));
+        }
+        store
+    }
+
+    /// The sample run the fake CLI prints.
+    fn sample() -> StepStore {
+        store(include_str!("../../tests/fixtures/payloads/steps.jsonl"))
+    }
+
+    /// A call and its result are one step at the call's place, and the result changes only what it
+    /// carries.
+    #[test]
+    fn a_result_joins_its_call() {
+        let store = store(concat!(
+            r#"{"seq":1,"at":"2026-11-25T21:12:04.000Z","type":"tool","id":"a","kind":"command","title":"make","state":"running"}"#,
+            "\n",
+            r#"{"seq":2,"at":"2026-11-25T21:12:05.000Z","type":"tool","id":"b","kind":"read","title":"x.rs","state":"running"}"#,
+            "\n",
+            r#"{"seq":3,"at":"2026-11-25T21:12:09.000Z","type":"tool","id":"a","state":"ok","output":"done"}"#,
+            "\n",
+            r#"{"seq":4,"type":"say","id":"b","text":"The same id under another type is another step."}"#,
+            "\n",
+            r#"{"seq":5,"type":"note","level":"info","text":"one"}"#,
+            "\n",
+            r#"{"seq":6,"type":"note","level":"info","text":"two"}"#,
+            "\n",
+            r#"{"seq":7,"type":"mood","text":"unknown"}"#,
+        ));
+        let first = &store.steps[0];
+        assert_eq!(first.record.title.as_deref(), Some("make"));
+        assert_eq!(first.record.state.as_deref(), Some("ok"));
+        assert_eq!(first.record.output.as_deref(), Some("done"));
+        assert_eq!((first.number, first.record.seq), (0, 3));
+        assert_eq!(first.since, Some(1_795_641_124_000));
+        assert_eq!(store.steps[1].record.state.as_deref(), Some("running"));
+        // Two notes carry no id, so each one is a step of its own.
+        assert_eq!(store.steps.len(), 5);
+        assert_eq!(store.last_seq, 7);
+    }
+
+    /// A new body without a cut is whole, so the cut of the body before it goes.
+    #[test]
+    fn a_new_body_drops_the_old_cut() {
+        let store = store(concat!(
+            r#"{"seq":1,"type":"tool","id":"a","output":"a","cut":{"at":1,"lines":9,"chars":90}}"#,
+            "\n",
+            r#"{"seq":2,"type":"tool","id":"a","output":"a b"}"#,
+        ));
+        assert_eq!(store.steps[0].record.cut, None);
+    }
+
+    #[test]
+    fn the_sample_run_fills_every_part() {
+        let store = sample();
+        assert_eq!(store.run_id.as_deref(), Some("20261125T210204Z-5a6b7c8d"));
+        assert!(store.run.is_some() && store.end.is_some());
+        assert_eq!(store.last_seq, 41);
+        let states: Vec<&str> = store
+            .steps
+            .iter()
+            .filter_map(|step| step.record.state.as_deref())
+            .collect();
+        assert!(!states.contains(&"running"), "{states:?}");
+        // One thinking step has words and one is withheld. The task, the note and the gap are not
+        // counted.
+        assert_eq!((store.steps.len(), step_count(&store)), (21, 17));
+    }
+
+    /// The parts are summed once per id until a record counts the whole run.
+    #[test]
+    fn usage_sums_the_parts_until_the_run_is_counted() {
+        let mut store = store(concat!(
+            r#"{"seq":1,"type":"usage","id":"u1","scope":"step","in":10,"out":1,"costUsd":0.5}"#,
+            "\n",
+            r#"{"seq":2,"type":"usage","id":"u2","scope":"step","in":20,"out":2}"#,
+            "\n",
+            r#"{"seq":3,"type":"usage","id":"u2","scope":"step","in":25}"#,
+        ));
+        assert_eq!(
+            store.usage(),
+            Usage {
+                tokens_in: Some(35),
+                tokens_out: Some(3),
+                thinking_tokens: None,
+                cost_usd: Some(0.5),
+            }
+        );
+        store.add(StepRecord {
+            record: "usage".to_string(),
+            id: Some("run".to_string()),
+            scope: Some("run".to_string()),
+            tokens_in: Some(40),
+            ..StepRecord::default()
+        });
+        assert_eq!(
+            store.usage(),
+            Usage {
+                tokens_in: Some(40),
+                ..Usage::default()
+            }
+        );
+    }
+
+    /// The step after the last that fits drops the oldest, and neither the numbers nor the count
+    /// of the others move.
+    #[test]
+    fn the_oldest_step_leaves_a_full_store() {
+        let mut store = StepStore::default();
+        for seq in 1..=STEPS_KEPT as u64 + 1 {
+            store.add(StepRecord {
+                seq,
+                record: "say".to_string(),
+                text: Some("word".to_string()),
+                ..StepRecord::default()
+            });
+        }
+        assert_eq!((store.steps.len(), store.dropped), (STEPS_KEPT, 1));
+        assert_eq!(store.steps[0].number, 1);
+        assert_eq!(step_count(&store), STEPS_KEPT + 1);
+    }
+
+    /// No text that could steer the terminal stays in the store, wherever it stands.
+    #[test]
+    fn hostile_text_is_plain_in_the_store() {
+        let mut store = store(
+            r#"{"seq":1,"type":"tool","id":"a","title":"rm\u001b[31m\n-rf","why":"\u202eno","output":"a\u001b]0;x\u0007\nb","files":[{"path":"a\u001b[0m\nb","patch":"+\u001b[2Jx"}],"items":[{"text":"\u0007go"}]}"#,
+        );
+        store.add(
+            serde_json::from_str(
+                r#"{"seq":2,"at":"\u001b[31mnow","type":"run","scope":"\u001b[31mstep","shares":{"thinking":"\u001b[31mnone","diff":"\u202epatch","cost":"\u0007end"}}"#,
+            )
+            .expect("a run record"),
+        );
+        let run = store.run.as_ref().expect("the run");
+        let shares = run.shares.as_ref().expect("what it shares");
+        assert_eq!(
+            (run.at.as_str(), run.scope.as_deref()),
+            ("now", Some("step"))
+        );
+        assert_eq!(
+            [&shares.thinking, &shares.diff, &shares.cost],
+            ["none", "patch", "end"]
+        );
+        store.finish(FollowEnd::Failed("bots: \u{1b}[31mbad".to_string()));
+        let record = &store.steps[0].record;
+        assert_eq!(record.title.as_deref(), Some("rm -rf"));
+        assert_eq!(record.why.as_deref(), Some("no"));
+        assert_eq!(record.output.as_deref(), Some("a\nb"));
+        let file = &record.files.as_ref().expect("one file")[0];
+        assert_eq!(
+            (file.path.as_str(), file.patch.as_deref()),
+            ("a b", Some("+x"))
+        );
+        assert_eq!(record.items.as_ref().expect("one item")[0].text, "go");
+        assert_eq!(
+            store.outcome,
+            Some(FollowEnd::Failed("bots: bad".to_string()))
+        );
+    }
+
+    /// The result of a call that already left the store does not come back as a step of its own.
+    #[test]
+    fn a_late_result_of_a_dropped_call_adds_no_step() {
+        let mut store =
+            store(r#"{"seq":1,"type":"tool","id":"a","title":"make","state":"running"}"#);
+        for seq in 2..=STEPS_KEPT as u64 + 1 {
+            store.add(StepRecord {
+                seq,
+                record: "say".to_string(),
+                ..StepRecord::default()
+            });
+        }
+        assert_eq!(store.dropped, 1);
+        let count = step_count(&store);
+        store.add(StepRecord {
+            seq: STEPS_KEPT as u64 + 2,
+            record: "tool".to_string(),
+            id: Some("a".to_string()),
+            state: Some("ok".to_string()),
+            ..StepRecord::default()
+        });
+        assert_eq!((store.dropped, step_count(&store)), (1, count));
+        assert_eq!(store.last_seq, STEPS_KEPT as u64 + 2);
+    }
+
+    /// Two counts that together pass the largest number stay at it.
+    #[test]
+    fn usage_of_huge_counts_stays_in_range() {
+        let store = store(concat!(
+            r#"{"seq":1,"type":"usage","id":"u1","scope":"step","in":1e30}"#,
+            "\n",
+            r#"{"seq":2,"type":"usage","id":"u2","scope":"step","in":1}"#,
+        ));
+        assert_eq!(store.usage().tokens_in, Some(u64::MAX));
+    }
+}

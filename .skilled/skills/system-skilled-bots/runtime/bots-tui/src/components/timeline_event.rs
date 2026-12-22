@@ -14,9 +14,11 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::components::clip_spans;
 use crate::components::status_mark::{marker, state_color};
+use crate::layout::chat::text_column;
 use crate::model::{RunEntry, RunState};
 use crate::state::{local_day, reason_headline, State};
 use crate::style::look::Look;
+use crate::style::metrics::RULED_SIDEBAR_FROM;
 use crate::text::age::local_clock;
 use crate::text::{clip, printable};
 
@@ -32,11 +34,15 @@ const EVENT_TEXT_COLUMN: usize = 9;
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
+/// The fewest cells the words of a line keep beside the fact at its right.
+const LEFT_MIN: usize = 8;
+
 /// One line with words on the left and a short fact pinned to the right edge, two cells short of
 /// it, the margin the composer's rules keep.
 ///
-/// The right fact gives way first: when both do not fit with a gap of two cells, the line keeps
-/// its left words and drops the fact, since the words say what happened and the fact only when.
+/// The words give way first: when both do not fit with a gap of two cells, the words are cut and
+/// the fact stays whole, since it is a deadline and the words open on what they name. A line that
+/// would leave the words fewer than `LEFT_MIN` cells drops the fact.
 pub fn split_line(
     left: Vec<Span<'static>>,
     right: Vec<Span<'static>>,
@@ -51,13 +57,15 @@ pub fn split_line(
         .iter()
         .map(|span| UnicodeWidthStr::width(span.content.as_ref()))
         .sum();
-    if right_width == 0 || left_width + 4 + right_width > width {
+    let room = width.saturating_sub(4 + right_width);
+    if right_width == 0 || width < 4 + right_width || room < left_width.min(LEFT_MIN) {
         return clip_spans(left, width, ellipsis);
     }
-    let mut spans = left;
-    spans.push(Span::raw(" ".repeat(width - 2 - left_width - right_width)));
-    spans.extend(right);
-    Line::from(spans)
+    let mut line = clip_spans(left, room, ellipsis);
+    let gap = width - 2 - line.width() - right_width;
+    line.spans.push(Span::raw(" ".repeat(gap)));
+    line.spans.extend(right);
+    line
 }
 
 /// The run state a timeline state word draws as: a queued run is scheduled, and a word this build
@@ -131,7 +139,12 @@ pub fn event_line(
         let Some(detail) = run.detail.as_deref() else {
             return Line::from("");
         };
-        let inset = " ".repeat(EVENT_TEXT_COLUMN);
+        // A narrow page hangs every line of text under its time line at the one text column.
+        let column = match state.size.cols < RULED_SIDEBAR_FROM {
+            true => text_column(state),
+            false => EVENT_TEXT_COLUMN,
+        };
+        let inset = " ".repeat(column);
         return Line::styled(
             clip(
                 &format!("{inset}{}", printable(detail.trim())),
@@ -307,6 +320,7 @@ mod tests {
     fn state() -> State {
         State {
             now: parse_utc("2026-11-25T21:14:04.000Z").expect("a fixed clock"),
+            size: crate::state::Size { cols: 80, rows: 24 },
             ..State::default()
         }
     }
@@ -378,8 +392,9 @@ mod tests {
         assert_eq!(line.spans[4].style, look.role(|roles| roles.turn_failed));
     }
 
-    /// A run's detail stands on the row under its head, indented to the head's words, and a run
-    /// with no detail draws no second row.
+    /// A run's detail stands on the row under its head, indented to the head's words, or on a
+    /// narrow page two columns in as every other text, and a run with no detail draws no second
+    /// row.
     #[test]
     fn timeline_event_hangs_its_detail_under_the_head() {
         let look = look();
@@ -387,6 +402,14 @@ mod tests {
         with_detail.detail = Some("Archived 18 files.".to_string());
         let drawn = text(&event_line(&state(), &look, &with_detail, 1, 60));
         assert_eq!(drawn, "         Archived 18 files.");
+        let narrow = State {
+            size: crate::state::Size { cols: 59, rows: 24 },
+            ..state()
+        };
+        assert_eq!(
+            text(&event_line(&narrow, &look, &with_detail, 1, 57)),
+            "  Archived 18 files."
+        );
         assert_eq!(
             text(&event_line(&state(), &look, &run("done", None), 1, 60)),
             ""
@@ -478,5 +501,34 @@ mod tests {
         assert_eq!(today + 1, crate::state::utc_day(state.now));
         assert_eq!(day_name(&state, today), "Today");
         assert_eq!(day_name(&state, today - 1), "24 Nov");
+    }
+
+    /// A question's deadline stays whole beside a long bot name, whose end gives way, and a line
+    /// that has no room for both keeps the words.
+    #[test]
+    fn a_deadline_outlives_a_long_name() {
+        let name = "a-bot-with-a-name-that-runs-far-past-one-line asks";
+        let line = |width| {
+            split_line(
+                vec![Span::raw(name)],
+                vec![Span::raw("Expires in 23h")],
+                width,
+                "\u{2026}",
+            )
+        };
+        let wide = line(54);
+        assert_eq!(
+            text(&wide),
+            "a-bot-with-a-name-that-runs-far-pas\u{2026}  Expires in 23h"
+        );
+        assert_eq!(wide.width(), 52);
+        assert_eq!(text(&line(18)).trim_end(), "a-bot-with-a-name\u{2026}");
+        let empty = split_line(
+            Vec::new(),
+            vec![Span::raw("Expires in 23h")],
+            10,
+            "\u{2026}",
+        );
+        assert_eq!(text(&empty), "");
     }
 }

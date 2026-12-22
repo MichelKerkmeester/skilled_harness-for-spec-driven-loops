@@ -14,7 +14,7 @@ use super::*;
 // 2. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
 
-const STACK_ROWS: &[Row] = &[
+const TEST_ROWS: &[Row] = &[
     Row {
         context: Context::Main,
         key: KeyMatch::Exact(Key::Char('q')),
@@ -127,7 +127,7 @@ fn resolve_walks_the_context_stack() {
     let cond = Cond::default();
     assert_eq!(
         resolve_in(
-            STACK_ROWS.iter(),
+            TEST_ROWS.iter(),
             &[Context::Panel, Context::Main],
             &Key::Down,
             &cond
@@ -136,7 +136,7 @@ fn resolve_walks_the_context_stack() {
     );
     assert_eq!(
         resolve_in(
-            STACK_ROWS.iter(),
+            TEST_ROWS.iter(),
             &[Context::Main, Context::Panel],
             &Key::Down,
             &cond
@@ -144,11 +144,11 @@ fn resolve_walks_the_context_stack() {
         Some(Action::ToggleFocus)
     );
     assert_eq!(
-        resolve_in(STACK_ROWS.iter(), &[Context::Page], &Key::Down, &cond),
+        resolve_in(TEST_ROWS.iter(), &[Context::Page], &Key::Down, &cond),
         None
     );
     assert_eq!(
-        resolve_in(STACK_ROWS.iter(), &[Context::Main], &Key::Char('x'), &cond),
+        resolve_in(TEST_ROWS.iter(), &[Context::Main], &Key::Char('x'), &cond),
         None
     );
 }
@@ -349,7 +349,7 @@ fn every_row_has_a_label() {
             "shell row {key:?} sits in {context:?}"
         );
     }
-    assert_eq!(SHELL_ROWS.len(), 50);
+    assert_eq!(SHELL_ROWS.len(), 51);
 }
 
 /// No tab is left to switch, so Alt plus a digit and the brackets bind nothing in the panel or
@@ -409,8 +409,8 @@ fn tab_toggles_focus_from_every_zone() {
 }
 
 /// Esc undoes the nearest thing, never quitting: an armed card disarms, a typed answer on the card
-/// goes back to the replies, a card at rest closes, an expanded page collapses, a panel filter comes off, a page at rest gives the keys to the panel,
-/// and the panel at rest binds no Esc at all.
+/// goes back to the replies, a card at rest closes, a panel filter comes off, a page at rest gives
+/// the keys to the panel, and the panel at rest binds no Esc at all.
 #[test]
 fn esc_ladder() {
     let armed = Cond {
@@ -448,16 +448,8 @@ fn esc_ladder() {
         resolve(&page, &Key::Esc, &Cond::default()),
         Some(Action::FocusPanel)
     );
-    let expanded = Cond {
-        expanded: true,
-        ..Cond::default()
-    };
-    assert_eq!(
-        resolve(&page, &Key::Esc, &expanded),
-        Some(Action::CollapsePage)
-    );
-    // A panel filter is the next rung down: an expanded page collapses first, then the filter
-    // comes off, and only then do the keys move, on the page and in the panel alike.
+    // A panel filter is the next rung down: the filter comes off, and only then do the keys move,
+    // on the page and in the panel alike.
     let filtered = Cond {
         filtered: true,
         ..Cond::default()
@@ -466,12 +458,6 @@ fn esc_ladder() {
         resolve(&page, &Key::Esc, &filtered),
         Some(Action::ClearFilter)
     );
-    let both = Cond {
-        expanded: true,
-        filtered: true,
-        ..Cond::default()
-    };
-    assert_eq!(resolve(&page, &Key::Esc, &both), Some(Action::CollapsePage));
     assert_eq!(
         resolve(&[Context::Panel, Context::Main], &Key::Esc, &filtered),
         Some(Action::ClearFilter)
@@ -483,6 +469,11 @@ fn esc_ladder() {
             &Cond::default()
         ),
         None
+    );
+    // The live view stands over the page, so its Esc closes the view before any rung of the page.
+    assert_eq!(
+        resolve(&[Context::Live], &Key::Esc, &filtered),
+        Some(Action::Close)
     );
     assert!(rows()
         .filter(|row| row.key == KeyMatch::Exact(Key::Esc))
@@ -599,10 +590,10 @@ fn palette_up_and_down_move_the_selection() {
     // The shown bot names the bot its six verbs act on, so the menu holds more than two entries.
     state.chat_view.bot = Some(crate::ids::BotId("digest".to_string()));
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Ctrl('p')));
-    // The six verbs, the print, health and settings commands, the three panel filters, the ask
-    // and the seventeen keys of the page, the tab switch and tab close named once each.
+    // The six verbs, the print, health, live and settings commands, the three panel filters, the
+    // ask and the eighteen keys of the page, the tab switch and tab close named once each.
     let count = crate::state::palette_listed(&state).len();
-    assert_eq!(count, 30);
+    assert_eq!(count, 32);
 
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Down));
     let palette = state.palette.as_ref().expect("the palette is open");
@@ -631,7 +622,7 @@ fn palette_up_and_down_move_the_selection() {
 /// Every overlay row binds in the overlay context and carries a label the footer can draw.
 #[test]
 fn overlay_bindings_carry_labels() {
-    assert_eq!(OVERLAY_ROWS.len(), 40);
+    assert_eq!(OVERLAY_ROWS.len(), 45);
     for row in OVERLAY_ROWS {
         let key = row.key;
         assert!(
@@ -755,7 +746,9 @@ fn text_mode_pauses_every_single_key_row() {
             "Ctrl+D exit",
             "Alt+N next waiting",
             "Tab bots",
-            "Ctrl+P commands"
+            "Ctrl+P commands",
+            "Alt+J/K bots",
+            "Alt+J/K bots"
         ]
     );
     for c in ['t', 'y', 'n', '1'] {
@@ -852,7 +845,7 @@ fn shell_split_sits_before_the_main_quit_keys() {
 /// The chat rows add no palette entry, so the palette's frame is the same on the panel and the page.
 #[test]
 fn chat_rows_keep_their_count() {
-    assert_eq!(CHAT_ROWS.len(), 62);
+    assert_eq!(CHAT_ROWS.len(), 63);
     assert_eq!(
         CHAT_ROWS
             .iter()
@@ -865,7 +858,7 @@ fn chat_rows_keep_their_count() {
             .iter()
             .filter(|row| row.context == Context::Composer)
             .count(),
-        46
+        47
     );
     let listed: Vec<&'static str> = palette_entries().iter().map(|row| row.label).collect();
     let shell: Vec<&'static str> = SHELL_ROWS
@@ -907,6 +900,13 @@ fn the_composer_binds_health_and_palette_keys() {
     assert_eq!(
         resolve(&stack, &Key::Ctrl('p'), &cond),
         Some(Action::OpenPalette)
+    );
+    // The live view shows a bot's run, so its key waits until the page shows a bot.
+    assert_eq!(resolve(&stack, &Key::Ctrl('t'), &cond), None);
+    state.chat_view.bot = Some(crate::ids::BotId("hello".to_string()));
+    assert_eq!(
+        resolve(&stack, &Key::Ctrl('t'), &crate::state::cond(&state)),
+        Some(Action::OpenLive)
     );
     // Ctrl+K keeps cutting to the end of the line while typing and opens no menu.
     assert_eq!(
@@ -955,4 +955,115 @@ fn slash_opens_the_menu_only_outside_text_fields() {
     assert!(rows()
         .filter(|row| row.key == KeyMatch::Exact(Key::Ctrl('k')))
         .all(|row| row.action != Action::OpenPalette));
+}
+
+/// Ctrl+T opens the live view from the panel, the page and a run's detail, and closes it. A question
+/// goes first, and a menu or a list of keys is left first, so there the key opens nothing.
+#[test]
+fn ctrl_t_opens_the_live_view_only_where_nothing_goes_before_it() {
+    let shown = Cond {
+        bot_shown: true,
+        ..Cond::default()
+    };
+    for stack in [
+        &[Context::Panel, Context::Main][..],
+        &[Context::Page, Context::Main][..],
+    ] {
+        assert_eq!(
+            resolve(stack, &Key::Ctrl('t'), &shown),
+            Some(Action::OpenLive),
+            "{stack:?}"
+        );
+        assert_eq!(resolve(stack, &Key::Ctrl('t'), &Cond::default()), None);
+    }
+    let run = Cond {
+        run_open: true,
+        ..shown
+    };
+    assert_eq!(
+        resolve(&[Context::Health], &Key::Ctrl('t'), &run),
+        Some(Action::OpenLive)
+    );
+    assert_eq!(
+        resolve(&[Context::Live], &Key::Ctrl('t'), &shown),
+        Some(Action::Close)
+    );
+    for stack in [
+        &[Context::Card, Context::Overlay][..],
+        &[Context::Overlay][..],
+        &[Context::Palette][..],
+        &[Context::Help][..],
+        &[Context::Health][..],
+    ] {
+        assert_eq!(
+            resolve(stack, &Key::Ctrl('t'), &shown),
+            None,
+            "{stack:?} opened the view"
+        );
+    }
+}
+
+/// The live view keeps the page's own keys for what they do on the page, and binds no letter that
+/// writes, so nothing typed in it reaches a bot.
+#[test]
+fn the_live_view_binds_its_own_keys() {
+    assert_eq!(LIVE_ROWS.len(), 19);
+    let stack = [Context::Live];
+    let cond = Cond::default();
+    for (key, action) in [
+        (Key::Up, Action::MoveUp),
+        (Key::Down, Action::MoveDown),
+        (Key::Enter, Action::LiveFold),
+        (Key::PageUp, Action::PageUp),
+        (Key::PageDown, Action::PageDown),
+        (Key::Home, Action::LiveTop),
+        (Key::End, Action::LiveNewest),
+        (Key::Alt('n'), Action::NextNeedsYou),
+        (Key::Alt('j'), Action::NextBot),
+        (Key::Alt('k'), Action::PrevBot),
+        (Key::Char('i'), Action::OpenRun),
+        (Key::Char('r'), Action::Refresh),
+        (Key::Char('?'), Action::OpenHelp),
+        (Key::Ctrl('c'), Action::Close),
+        (Key::Ctrl('d'), Action::Exit(ExitKey::CtrlD)),
+    ] {
+        assert_eq!(resolve(&stack, &key, &cond), Some(action), "{key:?}");
+    }
+    let letters: Vec<char> = ('!'..='~')
+        .filter(|c| resolve(&stack, &Key::Char(*c), &cond).is_some())
+        .collect();
+    assert_eq!(letters, ['?', 'i', 'r']);
+}
+
+/// Alt+J and Alt+K show the next and the previous bot in the open live view, and the follow moves
+/// with them.
+#[test]
+fn alt_j_and_k_keep_the_live_view_open_on_another_bot() {
+    let mut state = crate::state::State {
+        size: crate::state::Size { cols: 80, rows: 24 },
+        ..crate::state::State::default()
+    };
+    state.status.rows.rows = ["digest", "hello"]
+        .iter()
+        .map(|id| crate::model::StatusRow {
+            kind: "bot".to_string(),
+            bot_id: (*id).to_string(),
+            ..crate::model::StatusRow::default()
+        })
+        .collect();
+    state.chat_view.bot = Some(crate::ids::BotId("digest".to_string()));
+    let mut press = |key| {
+        let effects = crate::update::update(&mut state, crate::state::Msg::Key(key));
+        let followed: Vec<String> = effects
+            .into_iter()
+            .filter_map(|effect| match effect {
+                crate::state::Effect::Follow { bot, .. } => Some(bot.0),
+                _ => None,
+            })
+            .collect();
+        (state.live.is_some(), followed)
+    };
+    assert_eq!(press(Key::Ctrl('t')), (true, vec!["digest".to_string()]));
+    assert_eq!(press(Key::Alt('j')), (true, vec!["hello".to_string()]));
+    assert_eq!(press(Key::Alt('k')), (true, vec!["digest".to_string()]));
 }

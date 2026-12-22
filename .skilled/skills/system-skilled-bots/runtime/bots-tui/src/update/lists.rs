@@ -11,8 +11,11 @@
 
 use super::reads::refresh;
 use crate::ids::{BotId, ItemId};
+use crate::model::InboxItem;
 use crate::state::status::{Source, StatusLine};
-use crate::state::{Effect, OverlayView, Palette, PanelFilter, State, Toast, TOAST_MS};
+use crate::state::{
+    Effect, OverlayView, PageItem, Palette, PanelFilter, State, Toast, Zone, TOAST_MS,
+};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
@@ -41,6 +44,177 @@ pub fn open_next_waiting(state: &mut State) -> Vec<Effect> {
     open_card(state, next)
 }
 
+/// The line that stands while the next question waits for the questions to be read.
+const READING_QUESTIONS: &str = "Reading the questions";
+
+/// The line that says no question can be opened, because reading them failed.
+const QUESTIONS_NOT_READ: &str = "Questions not read";
+
+/// Answers the next-question key before any questions read has landed: it owes the question to the
+/// read that is out, or says that the read failed. "Nothing waits on you" would be a guess here.
+pub(super) fn wait_for_questions(state: &mut State) {
+    let failed = state.inbox.error.is_some();
+    state.question_owed = !failed;
+    state.toast = Some(match failed {
+        true => questions_not_read(state),
+        // The line stands as long as the keys are held, so held keys never go unexplained.
+        false => Toast {
+            text: READING_QUESTIONS.to_string(),
+            failed: false,
+            until: crate::ids::EpochMs::MAX,
+        },
+    });
+}
+
+/// Ends the wait for the questions once their read landed, by opening the question the operator
+/// asked for, or once it failed, by saying so.
+pub(super) fn settle_owed_question(state: &mut State) -> Vec<Effect> {
+    if !state.question_owed {
+        return Vec::new();
+    }
+    if state.inbox.last_ok_at.is_some() {
+        state.question_owed = false;
+        state.toast = None;
+        return super::apply(state, crate::keys::Action::NextNeedsYou);
+    }
+    if state.inbox.error.is_some() {
+        state.question_owed = false;
+        state.toast = Some(questions_not_read(state));
+    }
+    Vec::new()
+}
+
+fn questions_not_read(state: &State) -> Toast {
+    Toast {
+        text: QUESTIONS_NOT_READ.to_string(),
+        failed: true,
+        until: state.now + TOAST_MS,
+    }
+}
+
+/// Opens the shown bot's oldest waiting question by itself, so a number pressed at a question on
+/// the page answers it rather than goes to the bot as a message.
+///
+/// The keys stay where the operator left them in every other case: with words in the message box,
+/// in anything open over the page, in the bots panel, and once they closed this question. Another
+/// bot's question never opens here, because that would take the page away from the bot they read.
+/// Opening it chooses and sends nothing, and what was pressed before it was drawn cannot answer it.
+pub(super) fn open_shown_question(state: &mut State) {
+    if state.overlay.is_some() || state.inbox.rows.is_empty() || !page_is_free(state) {
+        return;
+    }
+    let Some(shown) = state.chat_view.bot.clone() else {
+        return;
+    };
+    if let Some(id) = oldest_question(state, &shown, |id| !state.closed_questions.contains(id)) {
+        // The card moves the rows under a selection, which holds cells and not words.
+        state.selection = None;
+        state.press = None;
+        put_on_card(state, &id);
+    }
+}
+
+/// The oldest question of one bot that still takes an answer, among those `wanted` keeps.
+fn oldest_question(state: &State, bot: &BotId, wanted: impl Fn(&ItemId) -> bool) -> Option<ItemId> {
+    let answerable = |item: &InboxItem| {
+        crate::model::parse_utc(&item.expires_at).is_none_or(|until| until > state.now)
+    };
+    crate::state::waiting_walk(state)
+        .into_iter()
+        .find(|item| item.bot_id == bot.0 && answerable(item) && wanted(&item.id))
+        .map(|item| item.id.clone())
+}
+
+/// Whether a bot has a question open, which keeps every message out until it is answered.
+pub(super) fn bot_waits(state: &State, bot: &BotId) -> bool {
+    oldest_question(state, bot, |_| true).is_some()
+}
+
+/// Opens the shown bot's waiting question with the words the message box sends as its answer, and
+/// reports whether one took them. A question the operator closed opens too, because the bot takes
+/// no message until it is answered.
+pub(super) fn answer_with_draft(state: &mut State) -> bool {
+    let sent = super::chat::sent_words(&state.chat_view);
+    let Some(words) = crate::state::words_for_shown(state, &sent).filter(|words| !words.is_empty())
+    else {
+        return false;
+    };
+    let waiting = state.chat_view.bot.as_ref();
+    let Some(id) = waiting.and_then(|bot| oldest_question(state, bot, |_| true)) else {
+        return false;
+    };
+    state.selection = None;
+    state.press = None;
+    state.closed_questions.retain(|closed| closed != &id);
+    // An answer typed into the question before stays kept for it, beside the words sent now.
+    let kept = state.answer_drafts.iter().position(|(item, _)| item == &id);
+    let kept = kept.map(|at| state.answer_drafts.remove(at));
+    put_on_card(state, &id);
+    state.answer_drafts.extend(kept);
+    super::overlay::answer_with(state, words);
+    true
+}
+
+/// Keeps the words in the message box while the shown bot is known to ask but the questions read does
+/// not list its question yet, reads at once and reports whether it did. The bot would refuse the
+/// words, and there is no question to give them to before that read.
+pub(super) fn hold_for_unread_question(state: &mut State) -> bool {
+    let sent = super::chat::sent_words(&state.chat_view);
+    let ours = crate::state::words_for_shown(state, &sent).is_some_and(|words| !words.is_empty());
+    if !ours || !asks_unread(state) {
+        return false;
+    }
+    state.next_poll_at = state.now;
+    state.toast = Some(match state.inbox.error.is_some() {
+        true => questions_not_read(state),
+        false => Toast {
+            text: READING_QUESTIONS.to_string(),
+            failed: false,
+            until: state.now + TOAST_MS,
+        },
+    });
+    true
+}
+
+/// Whether the shown bot's page or, before any questions read, the status read names a question the
+/// questions read does not list. A page whose own read failed is old and proves nothing.
+fn asks_unread(state: &State) -> bool {
+    let Some(bot) = state.chat_view.bot.as_ref() else {
+        return false;
+    };
+    let listed = |id: &ItemId| state.inbox.rows.iter().any(|item| &item.id == id);
+    let on_page = || {
+        crate::state::page_items(state)
+            .iter()
+            .any(|item| matches!(item, PageItem::Card(card) if !listed(&card.id)))
+    };
+    let in_status =
+        || {
+            state.status.rows.rows.iter().any(|row| {
+                row.kind == "needs-you" && row.state == "needs-you" && row.bot_id == bot.0
+            })
+        };
+    (!crate::state::page_stale(state) && on_page())
+        || (state.inbox.last_ok_at.is_none() && in_status())
+}
+
+/// Whether the page is at rest with an empty message box, so a question on it may take the keys.
+fn page_is_free(state: &State) -> bool {
+    state.zone == Zone::Pane
+        && !state.too_small()
+        && !state.question_owed
+        && state.chat_view.draft.trim().is_empty()
+        && state.palette.is_none()
+        && state.help.is_none()
+        && state.health.is_none()
+        && !state.chat_detail
+        && state.viewer.is_none()
+        && state.rename.is_none()
+        && state.file_list.is_none()
+        && state.history_search.is_none()
+        && state.transcript_search.is_none()
+}
+
 /// Shows one waiting question's bot on its page and puts the cursor on the question's card.
 ///
 /// The bot becomes the shown one, which is the selection the bots column marks, so the column's
@@ -57,27 +231,13 @@ pub(super) fn open_card(state: &mut State, id: ItemId) -> Vec<Effect> {
         return Vec::new();
     };
     // A typed answer the prompt left behind is kept for its item, so the walk loses no words.
-    if let Some(open) = state.overlay.as_ref() {
-        if !open.buffer.is_empty() && open.phase != crate::state::Phase::Sending {
-            let left = open.item_id.clone();
-            let draft = open.buffer.clone();
-            state.answer_drafts.retain(|(item, _)| item != &left);
-            state.answer_drafts.push((left, draft));
-        }
-    }
+    super::overlay::keep_typed_answer(state);
     // The answer in flight for the prompt left behind still lands, so only the prompt goes.
     state.overlay = None;
     state.overlay_view = OverlayView::default();
     state.chat_detail = false;
-    if state
-        .receipt
-        .as_ref()
-        .is_some_and(|receipt| receipt.bot == bot)
-    {
-        state.receipt = None;
-    }
     // The card takes the keys, so the page is the zone that holds them.
-    state.zone = crate::state::Zone::Pane;
+    state.zone = Zone::Pane;
     // The card holds the keys by itself, so opening it on the shown bot leaves the composer as it
     // stood: a draft being written stays in the composer the notice stands in for and draws again
     // once the card closes. A card on another bot takes that bot's own page as it left it.
@@ -87,16 +247,27 @@ pub(super) fn open_card(state: &mut State, id: ItemId) -> Vec<Effect> {
         .bot
         .as_ref()
         .is_some_and(|shown| shown.0 == bot);
-    let mut effects = super::chat::choose_chat_bot(state, BotId(bot));
+    let effects = super::chat::choose_chat_bot(state, BotId(bot));
     if shown {
         state.chat_view.mode = mode;
     }
-    effects.extend(super::overlay::open_prompt(state, &id, true));
+    state.closed_questions.retain(|closed| closed != &id);
+    put_on_card(state, &id);
+    effects
+}
+
+/// Opens the prompt on the card of a question of the shown bot and brings the card into view.
+fn put_on_card(state: &mut State, id: &ItemId) {
+    // What the last answer decided gives way to the question that waits now.
+    state.receipt = state
+        .receipt
+        .take()
+        .filter(|receipt| state.chat_view.bot.as_ref().map(|bot| &bot.0) != Some(&receipt.bot));
+    super::overlay::open_prompt(state, id, true);
     state.chat_view.scroll_from_bottom = 0;
     if state.overlay.is_some() {
         super::overlay::reveal_card(state);
     }
-    effects
 }
 
 /// Puts a filter on the bots panel, or takes it off. A shown bot the filter leaves out gives its

@@ -132,6 +132,8 @@ export interface BotDefinition {
   gateway: boolean;
   /** Whether a queued run that timed out is dispatched again within the attempt bound. Absent reads as false, so a timeout is quarantined. */
   retryTimeout: boolean;
+  /** Whether the bot's runs record their steps for the live view. Absent reads as true; false keeps the plain command line. */
+  liveSteps: boolean;
   /** The skill folders whose SKILL.md this bot's prompt carries, in list order. Absent reads as none. */
   skills: string[];
   /** The `{ref: ...}` entries of the skills list: skills or hub modes the child reads by path, digest-pinned by the approval and never inlined. */
@@ -229,8 +231,14 @@ export const DEFAULT_BUDGET: Readonly<Budget> = Object.freeze({
 });
 
 /** The runtime block a definition gets when it declares none. */
-/** Executor kinds whose child writes nothing on stdout or stderr until it ends, so `stall_minutes` cannot judge them. */
-export const STALL_UNJUDGED_KINDS: ReadonlySet<string> = new Set(['native', 'cli-pi', 'cli-mistral-vibe']);
+/** Executor kinds that show nothing until they end, so `stall_minutes` cannot judge them. Pi and Vibe are judged by the steps they write. */
+export const STALL_UNJUDGED_KINDS: ReadonlySet<string> = new Set(['native']);
+
+/** Kinds whose stdout log stays empty until they end, so `max_output_mib` would come too late. Pi writes its steps to its session file. */
+const OUTPUT_UNCAPPED_KINDS: ReadonlySet<string> = new Set(['native', 'cli-pi']);
+
+/** Kinds whose failed tools the stuck judge cannot read on stdout: two print none there, and Vibe reports them in a form it does not take for an error. */
+const STUCK_UNJUDGED_KINDS: ReadonlySet<string> = new Set(['native', 'cli-pi', 'cli-mistral-vibe']);
 
 export const DEFAULT_RUNTIME: Readonly<RuntimeBlock> = Object.freeze({ kind: 'native' });
 
@@ -286,6 +294,7 @@ const FRONTMATTER_KEYS = new Set([
   'metered',
   'gateway',
   'retry_timeout',
+  'live_steps',
   'delivery',
   'isolation',
   'sandbox',
@@ -713,7 +722,7 @@ export function collectDefinition(text: string): DefinitionCheck {
   if (raw.version !== undefined && !(typeof raw.version === 'string' && DOC_VERSION_PATTERN.test(raw.version))) {
     refuse('version-invalid', 'expected X.Y.Z.W');
   }
-  for (const key of ['enabled', 'memory', 'recovery', 'metered', 'gateway', 'retry_timeout', 'cursor', 'spec_validate']) {
+  for (const key of ['enabled', 'memory', 'recovery', 'metered', 'gateway', 'retry_timeout', 'live_steps', 'cursor', 'spec_validate']) {
     if (raw[key] !== undefined && typeof raw[key] !== 'boolean') refuse(`${key}-invalid`, 'expected true or false');
   }
   // The gateway fronts the API-key path of two executors, so routing is a metered choice for one of them.
@@ -765,8 +774,7 @@ export function collectDefinition(text: string): DefinitionCheck {
   if (stall !== undefined && stall !== null && (typeof stall !== 'number' || !Number.isInteger(stall) || stall <= 0)) {
     refuse('stall_minutes-invalid', 'expected a positive integer');
   } else if (typeof stall === 'number' && runtime !== null && STALL_UNJUDGED_KINDS.has(runtime.kind)) {
-    // The watchdog judges a child by what it writes while it works. These kinds print their answer
-    // only when they end and report nothing on stderr meanwhile, so a working run would read as stalled.
+    // The watchdog judges a child by what it writes while it works, so a working run of such a kind would read as stalled.
     refuse('stall_minutes-unsupported', `${runtime.kind} writes nothing until it ends, so a stall cannot be told from work`);
   }
 
@@ -779,17 +787,15 @@ export function collectDefinition(text: string): DefinitionCheck {
   const stuck = raw.stuck_repeats;
   if (stuck !== undefined && stuck !== null && (typeof stuck !== 'number' || !Number.isInteger(stuck) || stuck < STUCK_REPEATS_MIN || stuck > STUCK_REPEATS_MAX)) {
     refuse('stuck_repeats-invalid', `expected a whole number from ${STUCK_REPEATS_MIN} to ${STUCK_REPEATS_MAX}`);
-  } else if (typeof stuck === 'number' && runtime !== null && STALL_UNJUDGED_KINDS.has(runtime.kind)) {
-    // The judge reads the errors a child reports while it works, which these kinds print only when they end.
-    refuse('stuck_repeats-unsupported', `${runtime.kind} writes nothing until it ends, so a repeated error cannot be seen while it runs`);
+  } else if (typeof stuck === 'number' && runtime !== null && STUCK_UNJUDGED_KINDS.has(runtime.kind)) {
+    refuse('stuck_repeats-unsupported', `${runtime.kind} does not report a failed tool on stdout in a form the runner reads as an error, so a repeated error cannot be seen`);
   }
 
   const ceiling = raw.max_output_mib;
   if (ceiling !== undefined && ceiling !== null && (typeof ceiling !== 'number' || !Number.isInteger(ceiling) || ceiling < MAX_OUTPUT_MIB_MIN || ceiling > MAX_OUTPUT_MIB_MAX)) {
     refuse('max_output_mib-invalid', `expected a whole number of MiB from ${MAX_OUTPUT_MIB_MIN} to ${MAX_OUTPUT_MIB_MAX}`);
-  } else if (typeof ceiling === 'number' && runtime !== null && STALL_UNJUDGED_KINDS.has(runtime.kind)) {
-    // The ceiling reads the bytes a child writes while it works, and these kinds write only when they end.
-    refuse('max_output_mib-unsupported', `${runtime.kind} writes nothing until it ends, so its output cannot be capped while it runs`);
+  } else if (typeof ceiling === 'number' && runtime !== null && OUTPUT_UNCAPPED_KINDS.has(runtime.kind)) {
+    refuse('max_output_mib-unsupported', `${runtime.kind} writes nothing to stdout until it ends, so its output cannot be capped while it runs`);
   }
 
   // The list is shape only here: whether a name resolves is the runner's and the checker's to say.
@@ -815,6 +821,7 @@ export function collectDefinition(text: string): DefinitionCheck {
       metered: raw.metered === true,
       gateway: raw.gateway === true,
       retryTimeout: raw.retry_timeout === true,
+      liveSteps: raw.live_steps !== false,
       skills: (skills as SkillEntries).names,
       skillReferences: (skills as SkillEntries).references,
       delivery: resolvedDelivery as Delivery,

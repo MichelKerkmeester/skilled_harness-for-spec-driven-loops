@@ -2,7 +2,8 @@
 // MODULE: Data Workers
 // ───────────────────────────────────────────────────────────────────
 
-//! The worker thread that runs every read and the one write, and the chat worker that runs each send.
+//! The worker thread that runs every read and the one write, the chat worker that runs each send
+//! and the follow worker that reads a run's steps.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -15,7 +16,7 @@ use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::Duration;
 
-use crate::cli::{self, Program};
+use crate::cli::{self, FollowJob, Program};
 use crate::ids::{BotId, ItemId, Surface};
 use crate::state::{AnswerError, Effect, FailKind, Msg, ReadError, Scope, Verb};
 
@@ -128,6 +129,17 @@ pub struct ChatWorker {
     handle: Option<JoinHandle<()>>,
 }
 
+/// The thread that follows a run's steps, one run at a time.
+///
+/// Each job carries a stop flag of its own that is only ever raised. One flag for all of them would
+/// have to come down before a job starts, and a stop that arrived just before would be lost.
+pub struct FollowWorker {
+    jobs: Option<Sender<(FollowJob, Arc<AtomicBool>)>>,
+    /// The stop flag of the newest job.
+    stop: Arc<AtomicBool>,
+    handle: Option<JoinHandle<()>>,
+}
+
 /// Reports a thread that died by panicking, so the loop can leave with 1.
 pub struct ThreadGuard {
     tx: Sender<Msg>,
@@ -189,6 +201,8 @@ impl Worker {
                 bot: bot.clone(),
             },
             Effect::ChatSend { .. } | Effect::ChatStop => return,
+            // The follow worker runs these on its own thread.
+            Effect::Follow { .. } | Effect::FollowStop => return,
             Effect::FetchConversation {
                 bot,
                 conversation,
@@ -602,6 +616,82 @@ fn run_chat(program: Program, jobs: Receiver<ChatJob>, tx: Sender<Msg>, stop: &A
             text: job.text,
             outcome,
         });
+    }
+}
+
+impl FollowWorker {
+    /// Starts the follow worker thread beside the read worker, named and guarded as that one is.
+    pub fn spawn(program: Program, tx: Sender<Msg>) -> FollowWorker {
+        let (jobs, queue) = mpsc::channel();
+        let handle = std::thread::Builder::new()
+            .name("bots-ui-follow".to_string())
+            .spawn(move || run_follows(program, queue, tx))
+            .ok();
+        FollowWorker {
+            jobs: Some(jobs),
+            stop: Arc::new(AtomicBool::new(false)),
+            handle,
+        }
+    }
+
+    /// Follows another run in place of the one before it, or stops that one, and ignores every
+    /// other effect.
+    ///
+    /// The follow before it is stopped first and the thread takes one job at a time, so the next
+    /// child starts only once the last one is gone.
+    pub fn submit(&mut self, effect: &Effect) {
+        match effect {
+            Effect::FollowStop => self.stop.store(true, Ordering::Relaxed),
+            Effect::Follow {
+                id,
+                bot,
+                run,
+                after,
+            } => {
+                self.stop.store(true, Ordering::Relaxed);
+                self.stop = Arc::new(AtomicBool::new(false));
+                let job = FollowJob {
+                    id: *id,
+                    bot: bot.clone(),
+                    run: run.clone(),
+                    after: *after,
+                };
+                if let Some(jobs) = &self.jobs {
+                    let _ = jobs.send((job, Arc::clone(&self.stop)));
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Stops the follow that is out and waits until its child is gone.
+    pub fn shutdown(self) {
+        self.stop.store(true, Ordering::Relaxed);
+        drop(self.jobs);
+        if let Some(handle) = self.handle {
+            let _ = handle.join();
+        }
+    }
+}
+
+/// The follow worker thread's whole life: one run at a time until the job channel closes.
+///
+/// A job whose flag was raised while it waited starts no child. A stopped follow reports no end,
+/// because whoever stopped it already knows.
+fn run_follows(program: Program, jobs: Receiver<(FollowJob, Arc<AtomicBool>)>, tx: Sender<Msg>) {
+    let _guard = ThreadGuard::new(tx.clone(), "follow");
+    while let Ok((job, stop)) = jobs.recv() {
+        let id = job.id;
+        let end = cli::follow(&program, &job, &stop, &mut |records, unread| {
+            let _ = tx.send(Msg::Steps {
+                id,
+                records,
+                unread,
+            });
+        });
+        if !stop.load(Ordering::Relaxed) {
+            let _ = tx.send(Msg::FollowEnded { id, end });
+        }
     }
 }
 
@@ -1261,6 +1351,149 @@ mod tests {
         });
         assert!(matches!(next(&rx), Msg::Fetched { generation: 2, .. }));
         assert!(matches!(next(&rx), Msg::Fetched { generation: 3, .. }));
+        worker.shutdown();
+    }
+
+    /// A follow of the hello bot's newest run.
+    fn follow_effect(id: u64) -> Effect {
+        Effect::Follow {
+            id,
+            bot: BotId("hello".to_string()),
+            run: None,
+            after: 0,
+        }
+    }
+
+    /// Whether a process is left, one that ended and was not waited for among them.
+    fn lives(pid: &str) -> bool {
+        std::process::Command::new("kill")
+            .args(["-0", pid])
+            .stderr(std::process::Stdio::null())
+            .status()
+            .expect("kill runs")
+            .success()
+    }
+
+    /// A follow hands on its records and then how it ended, each under its own number.
+    #[test]
+    fn follow_worker_sends_the_steps_and_the_end() {
+        let dir = test_dir("follow-worker-sends-the-steps");
+        let program = test_program(&dir.join("argv.log"), "ok");
+        let (tx, rx) = mpsc::channel::<Msg>();
+        let mut worker = FollowWorker::spawn(program, tx);
+
+        worker.submit(&follow_effect(7));
+        let mut read = 0;
+        loop {
+            match next(&rx) {
+                Msg::Steps {
+                    id: 7,
+                    records,
+                    unread: 0,
+                } => read += records.len(),
+                Msg::FollowEnded { id: 7, end } => {
+                    assert_eq!(end, crate::state::FollowEnd::Ended);
+                    break;
+                }
+                other => panic!("expected the follow's own message, got {other:?}"),
+            }
+        }
+        assert_eq!(read, 41);
+        worker.shutdown();
+    }
+
+    /// The next follow starts only once the child of the last one is gone, however many are asked
+    /// for at once, and quitting leaves no child behind.
+    ///
+    /// Each child ignores SIGTERM and says whether the child before it still lives.
+    #[test]
+    fn follow_worker_runs_one_child_at_a_time() {
+        const SCRIPT: &str = r#"trap '' TERM
+last="$(tail -n 1 "$0" 2>/dev/null)"
+if [ -n "$last" ] && kill -0 "${last##* }" 2>/dev/null; then echo "overlap" >> "$0"; fi
+echo "pid $$" >> "$0"
+sleep 60"#;
+        let dir = test_dir("follow-worker-runs-one-child");
+        let log = dir.join("children.log");
+        let mut program = test_program(&log, "ok");
+        program.leading = vec![
+            "-c".to_string(),
+            SCRIPT.to_string(),
+            log.display().to_string(),
+        ];
+        let (tx, rx) = mpsc::channel::<Msg>();
+        let mut worker = FollowWorker::spawn(program, tx);
+        let children = || -> Vec<String> {
+            let text = std::fs::read_to_string(&log).unwrap_or_default();
+            text.lines().map(str::to_string).collect()
+        };
+        let wait_for_children = |count: usize| {
+            let deadline = Instant::now() + Duration::from_secs(15);
+            while children().len() < count {
+                assert!(Instant::now() < deadline, "{:?}", children());
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        };
+
+        worker.submit(&follow_effect(1));
+        wait_for_children(1);
+        // The middle one is replaced before its turn comes, so it never starts a child.
+        worker.submit(&follow_effect(2));
+        worker.submit(&follow_effect(3));
+        wait_for_children(2);
+
+        let started = Instant::now();
+        worker.shutdown();
+        assert!(started.elapsed() < Duration::from_secs(1));
+
+        let children = children();
+        assert_eq!(children.len(), 2, "{children:?}");
+        for child in &children {
+            let pid = child
+                .strip_prefix("pid ")
+                .unwrap_or_else(|| panic!("{child}"));
+            assert!(!lives(pid), "{child} is left");
+        }
+        assert!(rx.try_recv().is_err(), "a stopped follow sends nothing");
+    }
+
+    /// A stop right behind a follow is not lost, wherever the follow stands by then.
+    #[test]
+    fn follow_worker_keeps_a_stop_sent_at_once() {
+        let dir = test_dir("follow-worker-keeps-a-stop");
+        let log = dir.join("argv.log");
+        let program = test_program(&log, "follow-hold");
+        let (tx, rx) = mpsc::channel::<Msg>();
+        let mut worker = FollowWorker::spawn(program, tx);
+
+        for id in 0..10 {
+            worker.submit(&follow_effect(id));
+            // Another wait each time, so the stop meets the follow at another place.
+            std::thread::sleep(Duration::from_millis(id * 5));
+            worker.submit(&Effect::FollowStop);
+        }
+        // The worker still runs here, so only the stops can have ended the children.
+        let started = Instant::now();
+        std::thread::sleep(Duration::from_millis(300));
+        loop {
+            let left: Vec<String> = std::fs::read_to_string(&log)
+                .unwrap_or_default()
+                .lines()
+                .filter_map(|line| line.strip_prefix("fixture-follow-pid "))
+                .filter(|pid| lives(pid))
+                .map(str::to_string)
+                .collect();
+            if left.is_empty() {
+                break;
+            }
+            assert!(started.elapsed() < Duration::from_secs(1), "{left:?}");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert!(
+            !rx.try_iter()
+                .any(|msg| matches!(msg, Msg::FollowEnded { .. })),
+            "a stopped follow reports no end"
+        );
         worker.shutdown();
     }
 

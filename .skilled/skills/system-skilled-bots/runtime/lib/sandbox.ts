@@ -28,14 +28,16 @@ import { defaultRepoConfig, readRepoConfig } from './repo-config.js';
 import { createDaytonaProvider } from './sandbox-daytona.js';
 import { createE2BProvider } from './sandbox-e2b.js';
 import { createFakeSandboxProvider, SANDBOX_VIRTUAL_ROOT } from './sandbox-fake.js';
+import { FINAL_ANSWER_FILE, withLiveStepArgs } from './run-steps.js';
 import { userStateRoot } from './state-root.js';
 import { COST_CAPPED, GATEWAY_UNAVAILABLE, STOPPED_BY_OPERATOR } from './run-record.js';
 
 import type { ExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import type { LiveStepsInput } from './dispatch.js';
 import type { GatewayPrepared, GatewayRoute } from './gateway.js';
 import type { RepoConfig, Result, SandboxConfig } from './repo-config.js';
 import type { RunCost } from './run-cost.js';
-import type { FailureClass } from './run-record.js';
+import type { FailureClass, RunOutputFormat } from './run-record.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -125,6 +127,8 @@ export interface SandboxDispatchOutcome {
   dispatched: boolean;
   model?: string | null;
   gatewayCost?: RunCost | null;
+  /** The format stdout is in when it is not the kind's own; absent means the kind's own. */
+  outputFormat?: RunOutputFormat;
 }
 
 /** Everything one sandboxed dispatch needs. */
@@ -154,6 +158,8 @@ export interface SandboxDispatchInput {
    */
   onCommitted?: () => void;
   onActivity?: () => void;
+  /** Present when the run shows its steps. The answer path is the host's; the child writes to one inside its sandbox. */
+  liveSteps?: LiveStepsInput;
 }
 
 /** What the sandbox provider factory needs to resolve a provider and its key. */
@@ -621,6 +627,7 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
         : makeFailure(GATEWAY_UNAVAILABLE, prepared.detail, 'environment', false);
     }
     gatewayPrepared = prepared;
+    input.liveSteps?.onRunSecret?.('gateway-run-token', prepared.token);
     const routed: Record<string, string> = {};
     for (const [key, value] of Object.entries(prepared.env)) {
       if (typeof value === 'string') routed[key] = value;
@@ -644,6 +651,7 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
   timer.unref?.();
 
   let scratchDir: string | null = null;
+  let outputFormat: RunOutputFormat | undefined;
   const remainingMs = (): number => Math.max(1, boundMs - (Date.now() - started));
 
   const timeoutOutcome = (dispatched: boolean, extra: { stdout?: string; stderr?: string } = {}): SandboxDispatchOutcome =>
@@ -674,8 +682,13 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
 
       const runWithToken = async (gitToken: string | null): Promise<SandboxDispatchOutcome> => {
         const env: Record<string, string> = { ...sandboxEnv };
-        if (gitToken !== null) env[SANDBOX_GIT_TOKEN_ENV] = gitToken;
+        if (gitToken !== null) {
+          env[SANDBOX_GIT_TOKEN_ENV] = gitToken;
+          input.liveSteps?.onRunSecret?.('github-run-token', gitToken);
+        }
 
+        // Not under the clone, so the answer never shows up as a change of the run.
+        const sandboxAnswerPath = `${SANDBOX_LINEAGE_DIR}/${FINAL_ANSWER_FILE}`;
         let built: SandboxBuiltCommand;
         let lineageHostDir: string | null = null;
         let opencodeProbe: OpencodeResolverRequest | null = null;
@@ -695,6 +708,7 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
               opencodeProbe = request;
             },
           });
+          if (input.liveSteps !== undefined) ({ built, outputFormat } = withLiveStepArgs(input.executor.kind, built, sandboxAnswerPath));
         } catch (error: unknown) {
           const name = error instanceof Error ? error.name : '';
           const reason = name === 'ExecutorUnavailableError' ? 'executor-unavailable' : 'executor-command-invalid';
@@ -911,6 +925,15 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
               }
             }
 
+            if (input.liveSteps !== undefined && outputFormat === 'codex-json') {
+              try {
+                const answer = await provider.download(createdId, sandboxAnswerPath);
+                writeFileSync(input.liveSteps.finalAnswerPath, answer, { mode: 0o600 });
+              } catch {
+                // The last message in the output is the second source of the answer.
+              }
+            }
+
             return {
               clean: true,
               reason: null,
@@ -985,6 +1008,7 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
     }
   }
 
+  if (outputFormat !== undefined && result.dispatched) result = { ...result, outputFormat };
   if (gatewayPrepared !== null && gatewayPrepared.kind === 'routed') {
     const settled = gatewayPrepared.settle();
     const counted: SandboxDispatchOutcome = result.dispatched ? { ...result, gatewayCost: settled.cost } : result;

@@ -119,6 +119,29 @@ impl Program {
         argv
     }
 
+    /// The argv of the read that follows a run's steps, from the start or from the record after
+    /// `after`. Without a run it follows the newest one. The `--` ends the options, so a bot id is
+    /// never read as a flag.
+    pub fn follow_argv(&self, bot: &BotId, run: Option<&str>, after: u64) -> Vec<String> {
+        let mut argv = self.leading.clone();
+        argv.push("show".to_string());
+        argv.push("--follow".to_string());
+        argv.push("--jsonl".to_string());
+        if let Some(run) = run {
+            argv.push("--run".to_string());
+            argv.push(run.to_string());
+        }
+        if after > 0 {
+            argv.push("--after".to_string());
+            argv.push(after.to_string());
+        }
+        argv.push("--repo".to_string());
+        argv.push(self.repo.to_string_lossy().into_owned());
+        argv.push("--".to_string());
+        argv.push(bot.0.clone());
+        argv
+    }
+
     /// The argv of the live grants read.
     pub fn grants_list_argv(&self) -> Vec<String> {
         let mut argv = self.leading.clone();

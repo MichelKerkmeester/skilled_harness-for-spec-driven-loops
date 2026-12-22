@@ -1,0 +1,298 @@
+[
+ {
+  "type": "message",
+  "id": "msg-u",
+  "sessionId": "22222222-3333-4444-8555-666666666666",
+  "turnId": "turn-1",
+  "createdAt": 1700000000000,
+  "updatedAt": 1700000000005,
+  "generationStatus": "completed",
+  "relatedEntryId": null,
+  "inputEntryId": "msg-u",
+  "role": "user",
+  "content": [
+   {
+    "type": "text",
+    "text": "Rename the greeting and run the check."
+   }
+  ],
+  "source": "turn_start"
+ },
+ {
+  "type": "reasoning",
+  "id": "reasoning-a1-0",
+  "sessionId": "22222222-3333-4444-8555-666666666666",
+  "turnId": "turn-1",
+  "createdAt": 1700000000000,
+  "updatedAt": 1700000000005,
+  "generationStatus": "completed",
+  "relatedEntryId": null,
+  "inputEntryId": "msg-u",
+  "text": "Look at the file, then edit it.",
+  "summary": [],
+  "outcome": {
+   "type": "committed"
+  }
+ },
+ {
+  "type": "message",
+  "id": "assistant-a1",
+  "sessionId": "22222222-3333-4444-8555-666666666666",
+  "turnId": "turn-1",
+  "createdAt": 1700000000000,
+  "updatedAt": 1700000000005,
+  "generationStatus": "completed",
+  "relatedEntryId": null,
+  "inputEntryId": "msg-u",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "text",
+    "text": "I will change the greeting."
+   }
+  ],
+  "source": "harness",
+  "outcome": {
+   "type": "committed"
+  }
+ },
+ {
+  "type": "effect",
+  "id": "effect-1",
+  "sessionId": "22222222-3333-4444-8555-666666666666",
+  "turnId": "turn-1",
+  "createdAt": 1700000000000,
+  "updatedAt": 1700000000005,
+  "generationStatus": "completed",
+  "relatedEntryId": null,
+  "inputEntryId": "msg-u",
+  "title": "edit",
+  "detail": {
+   "kind": "file_edit",
+   "toolName": "edit",
+   "input": {
+    "filePath": "/demo/project/greet.js",
+    "oldString": "hello",
+    "newString": "hi there",
+    "replaceAll": false
+   },
+   "display": {
+    "summary": "Editing greet.js",
+    "content": null,
+    "suffix": "",
+    "verb": "Editing",
+    "message": "greet.js",
+    "settledVerb": "Edited",
+    "settledMessage": "greet.js",
+    "statusText": "Editing file"
+   }
+  },
+  "state": {
+   "status": "completed",
+   "output": {
+    "file": "/demo/project/greet.js",
+    "oldString": null,
+    "newString": null,
+    "occurrences": [
+     {
+      "startLine": 2,
+      "newStartLine": 2,
+      "oldText": "say(\"hello\");\n",
+      "newText": "say(\"hi there\");\n"
+     }
+    ],
+    "previousContent": "const a = 1;\nsay(\"hello\");\n"
+   },
+   "outputText": "",
+   "durationMs": 0.0,
+   "display": {
+    "success": true,
+    "verb": "Edited",
+    "message": "greet.js",
+    "warnings": [],
+    "approvalNote": null,
+    "suffix": ""
+   },
+   "decision": "execute",
+   "approvalType": "always",
+   "approvalSource": "bypass"
+  },
+  "toolCallId": "call_01"
+ },
+ {
+  "type": "effect",
+  "id": "effect-2",
+  "sessionId": "22222222-3333-4444-8555-666666666666",
+  "turnId": "turn-1",
+  "createdAt": 1700000000000,
+  "updatedAt": 1700000000005,
+  "generationStatus": "completed",
+  "relatedEntryId": null,
+  "inputEntryId": "msg-u",
+  "title": "bash",
+  "detail": {
+   "kind": "shell",
+   "toolName": "bash",
+   "input": {
+    "command": "npm run check-demo"
+   },
+   "display": {
+    "summary": "bash: npm run check-demo",
+    "content": null,
+    "suffix": "",
+    "verb": "Running",
+    "message": "npm run check-demo",
+    "settledVerb": "Ran",
+    "settledMessage": "npm run check-demo",
+    "statusText": "Running command"
+   }
+  },
+  "state": {
+   "status": "completed",
+   "output": {
+    "stdout": "check failed: 1 problem\n",
+    "stderr": "",
+    "output": "check failed: 1 problem\n",
+    "truncated": false
+   },
+   "outputText": "check failed: 1 problem\n",
+   "durationMs": 0.0,
+   "display": {
+    "success": false,
+    "verb": "Ran",
+    "message": "npm run check-demo",
+    "warnings": [],
+    "approvalNote": null,
+    "suffix": ""
+   },
+   "decision": "execute",
+   "approvalType": "always",
+   "approvalSource": "bypass"
+  },
+  "toolCallId": "call_02"
+ },
+ {
+  "type": "reasoning",
+  "id": "reasoning-a3-0",
+  "sessionId": "22222222-3333-4444-8555-666666666666",
+  "turnId": "turn-1",
+  "createdAt": 1700000000000,
+  "updatedAt": 1700000000005,
+  "generationStatus": "completed",
+  "relatedEntryId": null,
+  "inputEntryId": "msg-u",
+  "text": "Print the log.",
+  "summary": [],
+  "outcome": {
+   "type": "committed"
+  }
+ },
+ {
+  "type": "effect",
+  "id": "effect-3",
+  "sessionId": "22222222-3333-4444-8555-666666666666",
+  "turnId": "turn-1",
+  "createdAt": 1700000000000,
+  "updatedAt": 1700000000005,
+  "generationStatus": "completed",
+  "relatedEntryId": null,
+  "inputEntryId": "msg-u",
+  "title": "bash",
+  "detail": {
+   "kind": "shell",
+   "toolName": "bash",
+   "input": {
+    "command": "cat demo.log"
+   },
+   "display": {
+    "summary": "bash: cat demo.log",
+    "content": null,
+    "suffix": "",
+    "verb": "Running",
+    "message": "cat demo.log",
+    "settledVerb": "Ran",
+    "settledMessage": "cat demo.log",
+    "statusText": "Running command"
+   }
+  },
+  "state": {
+   "status": "completed",
+   "output": {
+    "stdout": "line 1: ok\nline 2: ok\nline 3: ok\nline 4: ok\nline 5: ok\nline 6: ok\nline 7: ok\nline 8: ok\nline 9: ok\nline 10: ok\nline 11: ok\nline 12: ok\nline 13: ok\nline 14: ok\nline 15: ok\nline 16: ok\nline 17: ok\nline 18: ok\nline 19: ok\nline 20: ok\nline 21: ok\nline 22: ok\nline 23: ok\nline 24: ok\nline 25: ok\nline 26: ok\nline 27: ok\nline 28: ok\nline 29: ok\nline 30: ok\nline 31: ok\nline 32: ok\nline 33: ok\nline 34: ok\nline 35: ok\nline 36: ok\nline 37: ok\nline 38: ok\nline 39: ok\nline 40: ok\nline 41: ok\nline 42: ok\nline 43: ok\nline 44: ok\nline 45: ok\nline 46: ok\nline 47: ok\nline 48: ok\nline 49: ok\nline 50: ok\nline 51: ok\nline 52: ok\nline 53: ok\nline 54: ok\nline 55: ok\nline 56: ok\nline 57: ok\nline 58: ok\nline 59: ok\nline 60: ok\nline 61: ok\nline 62: ok\nline 63: ok\nline 64: ok\nline 65: ok\nline 66: ok\nline 67: ok\nline 68: ok\nline 69: ok\nline 70: ok\nline 71: ok\nline 72: ok\nline 73: ok\nline 74: ok\nline 75: ok\nline 76: ok\nline 77: ok\nline 78: ok\nline 79: ok\nline 80: ok\nline 81: ok\nline 82: ok\nline 83: ok\nline 84: ok\nline 85: ok\nline 86: ok\nline 87: ok\nline 88: ok\nline 89: ok\nline 90: ok\nline 91: ok\nline 92: ok\nline 93: ok\nline 94: ok\nline 95: ok\nline 96: ok\nline 97: ok\nline 98: ok\nline 99: ok\nline 100: ok\nline 101: ok\nline 102: ok\nline 103: ok\nline 104: ok\nline 105: ok\nline 106: ok\nline 107: ok\nline 108: ok\nline 109: ok\nline 110: ok\nline 111: ok\nline 112: ok\nline 113: ok\nline 114: ok\nline 115: ok\nline 116: ok\nline 117: ok\nline 118: ok\nline 119: ok\nline 120: ok\nline 121: ok\nline 122: ok\nline 123: ok\nline 124: ok\nline 125: ok\nline 126: ok\nline 127: ok\nline 128: ok\nline 129: ok\nline 130: ok\nline 131: ok\nline 132: ok\nline 133: ok\nline 134: ok\nline 135: ok\nline 136: ok\nline 137: ok\nline 138: ok\nline 139: ok\nline 140: ok\nline 141: ok\nline 142: ok\nline 143: ok\nline 144: ok\nline 145: ok\nline 146: ok\nline 147: ok\nline 148: ok\nline 149: ok\nline 150: ok\nline 151: ok\nline 152: ok\nline 153: ok\nline 154: ok\nline 155: ok\nline 156: ok\nline 157: ok\nline 158: ok\nline 159: ok\nline 160: ok\nline 161: ok\nline 162: ok\nline 163: ok\nline 164: ok\nline 165: ok\nline 166: ok\nline 167: ok\nline 168: ok\nline 169: ok\nline 170: ok\nline 171: ok\nline 172: ok\nline 173: ok\nline 174: ok\nline 175: ok\nline 176: ok\nline 177: ok\nline 178: ok\nline 179: ok\nline 180: ok\nline 181: ok\nline 182: ok\nline 183: ok\nline 184: ok\nline 185: ok\nline 186: ok\nline 187: ok\nline 188: ok\nline 189: ok\nline 190: ok\nline 191: ok\nline 192: ok\nline 193: ok\nline 194: ok\nline 195: ok\nline 196: ok\nline 197: ok\nline 198: ok\nline 199: ok\nline 200: ok\nline 201: ok\nline 202: ok\nline 203: ok\nline 204: ok\nline 205: ok\nline 206: ok\nline 207: ok\nline 208: ok\nline 209: ok\nline 210: ok\nline 211: ok\nline 212: ok\nline 213: ok\nline 214: ok\nline 215: ok\nline 216: ok\nline 217: ok\nline 218: ok\nline 219: ok\nline 220: ok\nline 221: ok\nline 222: ok\nline 223: ok\nline 224: ok\nline 225: ok\nline 226: ok\nline 227: ok\nline 228: ok\nline 229: ok\nline 230: ok\nline 231: ok\nline 232: ok\nline 233: ok\nline 234: ok\nline 235: ok\nline 236: ok\nline 237: ok\nline 238: ok\nline 239: ok\nline 240: ok\nline 241: ok\nline 242: ok\nline 243: ok\nline 244: ok\nline 245: ok\nline 246: ok\nline 247: ok\nline 248: ok\nline 249: ok\nline 250: ok\nline 251: ok\nline 252: ok\nline 253: ok\nline 254: ok\nline 255: ok\nline 256: ok\nline 257: ok\nline 258: ok\nline 259: ok\nline 260: ok\nline 261: ok\nline 262: ok\nline 263: ok\nline 264: ok\nline 265: ok\nline 266: ok\nline 267: ok\nline 268: ok\nline 269: ok\nline 270: ok\nline 271: ok\nline 272: ok\nline 273: ok\nline 274: ok\nline 275: ok\nline 276: ok\nline 277: ok\nline 278: ok\nline 279: ok\nline 280: ok\nline 281: ok\nline 282: ok\nline 283: ok\nline 284: ok\nline 285: ok\nline 286: ok\nline 287: ok\nline 288: ok\nline 289: ok\nline 290: ok\nline 291: ok\nline 292: ok\nline 293: ok\nline 294: ok\nline 295: ok\nline 296: ok\nline 297: ok\nline 298: ok\nline 299: ok\nline 300: ok",
+    "stderr": "",
+    "output": "line 1: ok\nline 2: ok\nline 3: ok\nline 4: ok\nline 5: ok\nline 6: ok\nline 7: ok\nline 8: ok\nline 9: ok\nline 10: ok\nline 11: ok\nline 12: ok\nline 13: ok\nline 14: ok\nline 15: ok\nline 16: ok\nline 17: ok\nline 18: ok\nline 19: ok\nline 20: ok\nline 21: ok\nline 22: ok\nline 23: ok\nline 24: ok\nline 25: ok\nline 26: ok\nline 27: ok\nline 28: ok\nline 29: ok\nline 30: ok\nline 31: ok\nline 32: ok\nline 33: ok\nline 34: ok\nline 35: ok\nline 36: ok\nline 37: ok\nline 38: ok\nline 39: ok\nline 40: ok\nline 41: ok\nline 42: ok\nline 43: ok\nline 44: ok\nline 45: ok\nline 46: ok\nline 47: ok\nline 48: ok\nline 49: ok\nline 50: ok\nline 51: ok\nline 52: ok\nline 53: ok\nline 54: ok\nline 55: ok\nline 56: ok\nline 57: ok\nline 58: ok\nline 59: ok\nline 60: ok\nline 61: ok\nline 62: ok\nline 63: ok\nline 64: ok\nline 65: ok\nline 66: ok\nline 67: ok\nline 68: ok\nline 69: ok\nline 70: ok\nline 71: ok\nline 72: ok\nline 73: ok\nline 74: ok\nline 75: ok\nline 76: ok\nline 77: ok\nline 78: ok\nline 79: ok\nline 80: ok\nline 81: ok\nline 82: ok\nline 83: ok\nline 84: ok\nline 85: ok\nline 86: ok\nline 87: ok\nline 88: ok\nline 89: ok\nline 90: ok\nline 91: ok\nline 92: ok\nline 93: ok\nline 94: ok\nline 95: ok\nline 96: ok\nline 97: ok\nline 98: ok\nline 99: ok\nline 100: ok\nline 101: ok\nline 102: ok\nline 103: ok\nline 104: ok\nline 105: ok\nline 106: ok\nline 107: ok\nline 108: ok\nline 109: ok\nline 110: ok\nline 111: ok\nline 112: ok\nline 113: ok\nline 114: ok\nline 115: ok\nline 116: ok\nline 117: ok\nline 118: ok\nline 119: ok\nline 120: ok\nline 121: ok\nline 122: ok\nline 123: ok\nline 124: ok\nline 125: ok\nline 126: ok\nline 127: ok\nline 128: ok\nline 129: ok\nline 130: ok\nline 131: ok\nline 132: ok\nline 133: ok\nline 134: ok\nline 135: ok\nline 136: ok\nline 137: ok\nline 138: ok\nline 139: ok\nline 140: ok\nline 141: ok\nline 142: ok\nline 143: ok\nline 144: ok\nline 145: ok\nline 146: ok\nline 147: ok\nline 148: ok\nline 149: ok\nline 150: ok\nline 151: ok\nline 152: ok\nline 153: ok\nline 154: ok\nline 155: ok\nline 156: ok\nline 157: ok\nline 158: ok\nline 159: ok\nline 160: ok\nline 161: ok\nline 162: ok\nline 163: ok\nline 164: ok\nline 165: ok\nline 166: ok\nline 167: ok\nline 168: ok\nline 169: ok\nline 170: ok\nline 171: ok\nline 172: ok\nline 173: ok\nline 174: ok\nline 175: ok\nline 176: ok\nline 177: ok\nline 178: ok\nline 179: ok\nline 180: ok\nline 181: ok\nline 182: ok\nline 183: ok\nline 184: ok\nline 185: ok\nline 186: ok\nline 187: ok\nline 188: ok\nline 189: ok\nline 190: ok\nline 191: ok\nline 192: ok\nline 193: ok\nline 194: ok\nline 195: ok\nline 196: ok\nline 197: ok\nline 198: ok\nline 199: ok\nline 200: ok\nline 201: ok\nline 202: ok\nline 203: ok\nline 204: ok\nline 205: ok\nline 206: ok\nline 207: ok\nline 208: ok\nline 209: ok\nline 210: ok\nline 211: ok\nline 212: ok\nline 213: ok\nline 214: ok\nline 215: ok\nline 216: ok\nline 217: ok\nline 218: ok\nline 219: ok\nline 220: ok\nline 221: ok\nline 222: ok\nline 223: ok\nline 224: ok\nline 225: ok\nline 226: ok\nline 227: ok\nline 228: ok\nline 229: ok\nline 230: ok\nline 231: ok\nline 232: ok\nline 233: ok\nline 234: ok\nline 235: ok\nline 236: ok\nline 237: ok\nline 238: ok\nline 239: ok\nline 240: ok\nline 241: ok\nline 242: ok\nline 243: ok\nline 244: ok\nline 245: ok\nline 246: ok\nline 247: ok\nline 248: ok\nline 249: ok\nline 250: ok\nline 251: ok\nline 252: ok\nline 253: ok\nline 254: ok\nline 255: ok\nline 256: ok\nline 257: ok\nline 258: ok\nline 259: ok\nline 260: ok\nline 261: ok\nline 262: ok\nline 263: ok\nline 264: ok\nline 265: ok\nline 266: ok\nline 267: ok\nline 268: ok\nline 269: ok\nline 270: ok\nline 271: ok\nline 272: ok\nline 273: ok\nline 274: ok\nline 275: ok\nline 276: ok\nline 277: ok\nline 278: ok\nline 279: ok\nline 280: ok\nline 281: ok\nline 282: ok\nline 283: ok\nline 284: ok\nline 285: ok\nline 286: ok\nline 287: ok\nline 288: ok\nline 289: ok\nline 290: ok\nline 291: ok\nline 292: ok\nline 293: ok\nline 294: ok\nline 295: ok\nline 296: ok\nline 297: ok\nline 298: ok\nline 299: ok\nline 300: ok",
+    "truncated": false
+   },
+   "outputText": "line 1: ok\nline 2: ok\nline 3: ok\nline 4: ok\nline 5: ok\nline 6: ok\nline 7: ok\nline 8: ok\nline 9: ok\nline 10: ok\nline 11: ok\nline 12: ok\nline 13: ok\nline 14: ok\nline 15: ok\nline 16: ok\nline 17: ok\nline 18: ok\nline 19: ok\nline 20: ok\nline 21: ok\nline 22: ok\nline 23: ok\nline 24: ok\nline 25: ok\nline 26: ok\nline 27: ok\nline 28: ok\nline 29: ok\nline 30: ok\nline 31: ok\nline 32: ok\nline 33: ok\nline 34: ok\nline 35: ok\nline 36: ok\nline 37: ok\nline 38: ok\nline 39: ok\nline 40: ok\nline 41: ok\nline 42: ok\nline 43: ok\nline 44: ok\nline 45: ok\nline 46: ok\nline 47: ok\nline 48: ok\nline 49: ok\nline 50: ok\nline 51: ok\nline 52: ok\nline 53: ok\nline 54: ok\nline 55: ok\nline 56: ok\nline 57: ok\nline 58: ok\nline 59: ok\nline 60: ok\nline 61: ok\nline 62: ok\nline 63: ok\nline 64: ok\nline 65: ok\nline 66: ok\nline 67: ok\nline 68: ok\nline 69: ok\nline 70: ok\nline 71: ok\nline 72: ok\nline 73: ok\nline 74: ok\nline 75: ok\nline 76: ok\nline 77: ok\nline 78: ok\nline 79: ok\nline 80: ok\nline 81: ok\nline 82: ok\nline 83: ok\nline 84: ok\nline 85: ok\nline 86: ok\nline 87: ok\nline 88: ok\nline 89: ok\nline 90: ok\nline 91: ok\nline 92: ok\nline 93: ok\nline 94: ok\nline 95: ok\nline 96: ok\nline 97: ok\nline 98: ok\nline 99: ok\nline 100: ok\nline 101: ok\nline 102: ok\nline 103: ok\nline 104: ok\nline 105: ok\nline 106: ok\nline 107: ok\nline 108: ok\nline 109: ok\nline 110: ok\nline 111: ok\nline 112: ok\nline 113: ok\nline 114: ok\nline 115: ok\nline 116: ok\nline 117: ok\nline 118: ok\nline 119: ok\nline 120: ok\nline 121: ok\nline 122: ok\nline 123: ok\nline 124: ok\nline 125: ok\nline 126: ok\nline 127: ok\nline 128: ok\nline 129: ok\nline 130: ok\nline 131: ok\nline 132: ok\nline 133: ok\nline 134: ok\nline 135: ok\nline 136: ok\nline 137: ok\nline 138: ok\nline 139: ok\nline 140: ok\nline 141: ok\nline 142: ok\nline 143: ok\nline 144: ok\nline 145: ok\nline 146: ok\nline 147: ok\nline 148: ok\nline 149: ok\nline 150: ok\nline 151: ok\nline 152: ok\nline 153: ok\nline 154: ok\nline 155: ok\nline 156: ok\nline 157: ok\nline 158: ok\nline 159: ok\nline 160: ok\nline 161: ok\nline 162: ok\nline 163: ok\nline 164: ok\nline 165: ok\nline 166: ok\nline 167: ok\nline 168: ok\nline 169: ok\nline 170: ok\nline 171: ok\nline 172: ok\nline 173: ok\nline 174: ok\nline 175: ok\nline 176: ok\nline 177: ok\nline 178: ok\nline 179: ok\nline 180: ok\nline 181: ok\nline 182: ok\nline 183: ok\nline 184: ok\nline 185: ok\nline 186: ok\nline 187: ok\nline 188: ok\nline 189: ok\nline 190: ok\nline 191: ok\nline 192: ok\nline 193: ok\nline 194: ok\nline 195: ok\nline 196: ok\nline 197: ok\nline 198: ok\nline 199: ok\nline 200: ok\nline 201: ok\nline 202: ok\nline 203: ok\nline 204: ok\nline 205: ok\nline 206: ok\nline 207: ok\nline 208: ok\nline 209: ok\nline 210: ok\nline 211: ok\nline 212: ok\nline 213: ok\nline 214: ok\nline 215: ok\nline 216: ok\nline 217: ok\nline 218: ok\nline 219: ok\nline 220: ok\nline 221: ok\nline 222: ok\nline 223: ok\nline 224: ok\nline 225: ok\nline 226: ok\nline 227: ok\nline 228: ok\nline 229: ok\nline 230: ok\nline 231: ok\nline 232: ok\nline 233: ok\nline 234: ok\nline 235: ok\nline 236: ok\nline 237: ok\nline 238: ok\nline 239: ok\nline 240: ok\nline 241: ok\nline 242: ok\nline 243: ok\nline 244: ok\nline 245: ok\nline 246: ok\nline 247: ok\nline 248: ok\nline 249: ok\nline 250: ok\nline 251: ok\nline 252: ok\nline 253: ok\nline 254: ok\nline 255: ok\nline 256: ok\nline 257: ok\nline 258: ok\nline 259: ok\nline 260: ok\nline 261: ok\nline 262: ok\nline 263: ok\nline 264: ok\nline 265: ok\nline 266: ok\nline 267: ok\nline 268: ok\nline 269: ok\nline 270: ok\nline 271: ok\nline 272: ok\nline 273: ok\nline 274: ok\nline 275: ok\nline 276: ok\nline 277: ok\nline 278: ok\nline 279: ok\nline 280: ok\nline 281: ok\nline 282: ok\nline 283: ok\nline 284: ok\nline 285: ok\nline 286: ok\nline 287: ok\nline 288: ok\nline 289: ok\nline 290: ok\nline 291: ok\nline 292: ok\nline 293: ok\nline 294: ok\nline 295: ok\nline 296: ok\nline 297: ok\nline 298: ok\nline 299: ok\nline 300: ok",
+   "durationMs": 0.0,
+   "display": {
+    "success": true,
+    "verb": "Ran",
+    "message": "cat demo.log",
+    "warnings": [],
+    "approvalNote": null,
+    "suffix": ""
+   },
+   "decision": "execute",
+   "approvalType": "always",
+   "approvalSource": "bypass"
+  },
+  "toolCallId": "call_03"
+ },
+ {
+  "type": "message",
+  "id": "assistant-a4",
+  "sessionId": "22222222-3333-4444-8555-666666666666",
+  "turnId": "turn-1",
+  "createdAt": 1700000000000,
+  "updatedAt": 1700000000005,
+  "generationStatus": "completed",
+  "relatedEntryId": null,
+  "inputEntryId": "msg-u",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "text",
+    "text": "The check reports one problem."
+   }
+  ],
+  "source": "harness",
+  "outcome": {
+   "type": "committed"
+  }
+ },
+ {
+  "type": "effect",
+  "id": "effect-4",
+  "sessionId": "22222222-3333-4444-8555-666666666666",
+  "turnId": "turn-1",
+  "createdAt": 1700000000000,
+  "updatedAt": 1700000000005,
+  "generationStatus": "in_progress",
+  "relatedEntryId": null,
+  "inputEntryId": "msg-u",
+  "title": "bash",
+  "detail": {
+   "kind": "shell",
+   "toolName": "bash",
+   "input": {
+    "command": "sleep 600"
+   },
+   "display": {
+    "summary": "bash: sleep 600",
+    "content": null,
+    "suffix": "",
+    "verb": "Running",
+    "message": "sleep 600",
+    "settledVerb": "Ran",
+    "settledMessage": "sleep 600",
+    "statusText": "Running command"
+   }
+  },
+  "state": {
+   "status": "running",
+   "outputText": ""
+  },
+  "toolCallId": "call_04"
+ }
+]

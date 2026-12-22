@@ -17,7 +17,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
 
 import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
-import { dispatchHeadless } from '../lib/dispatch.js';
+import { dispatchHeadless, FINAL_ANSWER_FILE, runAnswerText } from '../lib/dispatch.js';
 import { EGRESS_UNAVAILABLE } from '../lib/egress.js';
 import { startGateway } from '../lib/gateway.js';
 import { readRepoConfig } from '../lib/repo-config.js';
@@ -34,7 +34,7 @@ import { generateTestKeyPair, startFakeGithub } from './support/fake-github.js';
 import { botWorld, commitAll, filesUnder, IDENTITY, STUB_DIR, writeBot } from './runner-support.js';
 
 import type { SandboxConfig } from '../lib/repo-config.js';
-import type { SandboxExecOptions, SandboxProvider } from '../lib/sandbox.js';
+import type { SandboxDispatchInput, SandboxExecOptions, SandboxProvider } from '../lib/sandbox.js';
 import type { BotWorld } from './runner-support.js';
 import type { FakeGithub } from './support/fake-github.js';
 
@@ -208,6 +208,7 @@ async function directDispatch(
     parentEnv?: NodeJS.ProcessEnv;
     config?: SandboxConfig;
     gateway?: import('../lib/gateway.js').GatewayRoute;
+    liveSteps?: SandboxDispatchInput['liveSteps'];
   } = {},
 ) {
   const read = readRepoConfig(world.checkoutRoot);
@@ -231,6 +232,7 @@ async function directDispatch(
     ...(options.receiptDir !== undefined ? { receiptDir: options.receiptDir } : {}),
     ...(options.stateLogPath !== undefined ? { stateLogPath: options.stateLogPath } : {}),
     ...(options.gateway !== undefined ? { gateway: options.gateway } : {}),
+    ...(options.liveSteps !== undefined ? { liveSteps: options.liveSteps } : {}),
   });
 }
 
@@ -925,5 +927,59 @@ describe('sandbox bounds and real adapter aborts', () => {
       );
       expect(routed).toEqual(entry.route);
     }
+  });
+});
+
+describe('live steps', () => {
+  it('copies the answer file back and hands out both run tokens before the executor starts', async () => {
+    const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } } });
+    const gateway = await startGateway({ stateRoot: world.stateRoot, identity: IDENTITY, keys: { openai: 'gateway upstream key marker 5d20' }, port: 0 });
+    if (!gateway.ok) throw new Error(gateway.reason);
+    try {
+      const finalAnswerPath = join(tempDir('sandbox-answer-'), FINAL_ANSWER_FILE);
+      const secrets: string[] = [];
+      let secretsAtExec: string[] = [];
+      let execEnv: Record<string, string> = {};
+      const { provider } = recordingProvider(fakeRoot, {
+        onCodexExec: (options) => {
+          secretsAtExec = [...secrets];
+          execEnv = { ...(options?.env ?? {}) };
+        },
+      });
+      const outcome = await directDispatch(world, {
+        provider,
+        prompt: 'Work.\nSTUB:say=from the sandbox\n',
+        gateway: { stateRoot: world.stateRoot, identity: IDENTITY, requestId: null, resumedRunId: null, maxCostUsd: null, model: 'gpt-6-luna' },
+        liveSteps: { finalAnswerPath, onRunSecret: (_name, value) => secrets.push(value) },
+      });
+      expect(outcome, JSON.stringify(outcome)).toMatchObject({ clean: true, outputFormat: 'codex-json' });
+      expect(readFileSync(finalAnswerPath, 'utf8')).toBe('from the sandbox\nstub done\n');
+      expect(secretsAtExec).toEqual([execEnv.OPENAI_API_KEY, execEnv.SKILLED_BOT_GIT_TOKEN]);
+      expect(secretsAtExec.every((value) => typeof value === 'string' && value !== '')).toBe(true);
+    } finally {
+      await gateway.value.close();
+    }
+  });
+
+  it('still gives the last message when the answer file cannot be downloaded', async () => {
+    const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
+    const { provider, calls } = recordingProvider(fakeRoot);
+    const finalAnswerPath = join(tempDir('sandbox-answer-'), FINAL_ANSWER_FILE);
+    const outcome = await directDispatch(world, {
+      provider: {
+        ...provider,
+        download: async () => {
+          calls.download += 1;
+          throw new Error('download refused');
+        },
+      },
+      prompt: 'Work.\nSTUB:say=from the stream\n',
+      liveSteps: { finalAnswerPath },
+    });
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ clean: true, outputFormat: 'codex-json' });
+    expect(calls.download).toBe(1);
+    expect(existsSync(finalAnswerPath)).toBe(false);
+    expect(runAnswerText('cli-codex', outcome.outputFormat, outcome.stdout, finalAnswerPath)).toBe('from the stream\nstub done\n');
+    expect(readdirSync(fakeRoot)).toEqual([]);
   });
 });

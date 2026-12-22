@@ -6,6 +6,7 @@ usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
 verbs:
   list [--json] [--state <group>]      every bot once, in its most urgent group
   show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  show <bot> --follow                  the steps of its run, printed as they happen
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
@@ -31,6 +32,7 @@ usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
 verbs:
   list [--json] [--state <group>]      every bot once, in its most urgent group
   show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  show <bot> --follow                  the steps of its run, printed as they happen
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
@@ -74,6 +76,10 @@ verbs:
                  one bot's timeline, oldest first: its schedule, messages, runs and
                  open questions, the newest 200 runs at most; --answered adds the
                  answered questions with their answers, read-only
+  show <bot> --follow [--run <run-id>] [--after <seq>] [--jsonl]
+                 print a run's steps as they are written, the run in flight else the newest
+                 one, until its end; --jsonl prints the lines of its steps file, --after only
+                 those with a higher seq; read-only, refused inside a bot run
   inbox [--json] [--all]
   inbox --json [--all] --with <status,activity,routines>
                  list open and expired needs-you items, each with the kind of
@@ -363,6 +369,7 @@ usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
 verbs:
   list [--json] [--state <group>]      every bot once, in its most urgent group
   show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  show <bot> --follow                  the steps of its run, printed as they happen
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
@@ -389,6 +396,7 @@ usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
 verbs:
   list [--json] [--state <group>]      every bot once, in its most urgent group
   show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  show <bot> --follow                  the steps of its run, printed as they happen
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
@@ -415,6 +423,7 @@ usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
 verbs:
   list [--json] [--state <group>]      every bot once, in its most urgent group
   show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  show <bot> --follow                  the steps of its run, printed as they happen
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
@@ -441,6 +450,7 @@ usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
 verbs:
   list [--json] [--state <group>]      every bot once, in its most urgent group
   show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  show <bot> --follow                  the steps of its run, printed as they happen
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
@@ -575,13 +585,13 @@ $ bots run manual-ok
 --- stdout
 bots: manual-ok run <RUN> completed
 --- stderr
-[executor-audit] child stdout 10 bytes, not echoed
+[executor-audit] child stdout 286 bytes, not echoed
 --- exit 0
 
 $ bots run crash
 --- stdout
 --- stderr
-[executor-audit] child stdout 10 bytes, not echoed
+[executor-audit] child stdout 286 bytes, not echoed
 bots: crash run <RUN> failed: crash (class environment)
 --- exit 1
 
@@ -595,7 +605,7 @@ $ bots run needs-decision
 --- stdout
 bots: needs-decision run <RUN> is waiting on a decision: item <RUN>. See bots inbox.
 --- stderr
-[executor-audit] child stdout 107 bytes, not echoed
+[executor-audit] child stdout 387 bytes, not echoed
 --- exit 5
 
 $ bots inbox
@@ -679,9 +689,9 @@ bots: 'activity' is now 'bots list'; the old name keeps working
 
 $ bots runs
 --- stdout
-<TS>	acme/tool	needs-decision	<RUN>	awaiting-decision	duration <DUR>	cost -
-<TS>	acme/tool	crash	<RUN>	crash	duration <DUR>	cost -
-<TS>	acme/tool	manual-ok	<RUN>	converged	duration <DUR>	cost -
+<TS>	acme/tool	needs-decision	<RUN>	awaiting-decision	duration <DUR>	cost $0
+<TS>	acme/tool	crash	<RUN>	crash	duration <DUR>	cost $0
+<TS>	acme/tool	manual-ok	<RUN>	converged	duration <DUR>	cost $0
 --- stderr
 --- exit 0
 
@@ -707,6 +717,7 @@ usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
 verbs:
   list [--json] [--state <group>]      every bot once, in its most urgent group
   show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  show <bot> --follow                  the steps of its run, printed as they happen
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run

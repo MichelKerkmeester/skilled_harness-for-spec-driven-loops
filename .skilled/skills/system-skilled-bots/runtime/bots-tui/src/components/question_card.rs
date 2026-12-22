@@ -14,22 +14,31 @@
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
-use ratatui::widgets::Widget;
+use ratatui::widgets::{Clear, Paragraph, Widget};
+use ratatui::Frame;
 
 use crate::components::clip_spans;
+use crate::components::scroll_marker::below_line;
 use crate::components::timeline_event::split_line;
-use crate::layout::chat::card_overlay;
+use crate::layout::chat::{card_overlay, question_rect, resting_replies, CARD_HEAD_LINES};
 use crate::layout::overlay::{
-    card_content, card_width, withdrawn_cause_words, Ink, CARD_MAX_WIDTH,
+    card_content, card_width, withdrawn_cause_words, Content, Ink, CARD_MAX_WIDTH,
 };
 use crate::model::{parse_utc, ItemEntry, ItemState};
-use crate::state::{bot_name, Overlay, Receipt, State};
+use crate::state::{bot_name, page_items, ListRow, Overlay, PageItem, Receipt, State};
 use crate::style::look::{on_top, Ink as SheetInk, Look, Surface};
 use crate::text::age::{age_label, day_month};
 use crate::text::printable;
 
 // ───────────────────────────────────────────────────────────────────
-// 2. CORE LOGIC
+// 2. CONSTANTS
+// ───────────────────────────────────────────────────────────────────
+
+/// The terminal columns from which the question page names the bot beside the deadline.
+const NAMED_FROM: usize = 40;
+
+// ───────────────────────────────────────────────────────────────────
+// 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
 /// The kind word the card's head names: the item's own kind, or what its answers make it.
@@ -84,8 +93,8 @@ fn expiry(state: &State, card: &ItemEntry) -> Option<(String, DeadlineRole)> {
     Some((format!("Expires {}", age_label(state.now, until)), role))
 }
 
-/// A read-only preview takes three lines. The active card uses the answer
-/// layout's measured rows beneath its title.
+/// A card at rest draws its head, its question and one line per answer. The active card uses the
+/// answer layout's measured rows beneath its title.
 pub fn card_line(
     state: &State,
     look: &Look,
@@ -125,31 +134,26 @@ pub fn card_line(
             width,
             ellipsis,
         ),
+        // The key that reaches the card is the help panel's to name, so no line repeats it.
         _ => {
-            let mut left = vec![Span::raw("  ")];
-            if card.options.is_empty() {
-                left.push(Span::styled(
-                    format!("approve once {separator} deny"),
-                    look.role(|roles| roles.hint),
-                ));
-            } else {
-                for (at, option) in card.options.iter().enumerate() {
-                    if at > 0 {
-                        left.push(Span::raw("   "));
-                    }
-                    left.push(Span::styled(
+            let hint = look.role(|roles| roles.hint);
+            let mut spans = vec![Span::raw("  ")];
+            match resting_replies(card).get(row - CARD_HEAD_LINES) {
+                Some(ListRow::Choice(at)) => {
+                    spans.push(Span::styled(
                         format!("{}", at + 1),
                         look.role(|roles| roles.row),
                     ));
-                    left.push(Span::styled(
-                        format!(" {}", printable(option)),
-                        look.role(|roles| roles.hint),
+                    spans.push(Span::styled(
+                        format!("  {}", printable(&card.options[*at])),
+                        hint,
                     ));
                 }
+                Some(ListRow::Approve) => spans.push(Span::styled("Approve once", hint)),
+                Some(ListRow::Deny) => spans.push(Span::styled("Deny", hint)),
+                _ => {}
             }
-            // The answers stand alone on the row: the key that reaches the card is the help
-            // panel's to name, so no line repeats it.
-            split_line(left, Vec::new(), width, ellipsis)
+            clip_spans(spans, width, ellipsis)
         }
     }
 }
@@ -177,13 +181,41 @@ fn deadline(state: &State, look: &Look, card: &ItemEntry) -> Vec<Span<'static>> 
     }
 }
 
-/// The title follows the same order as the next-waiting key.
+/// What the open question's title rule says: its kind and its place in the order the next-waiting
+/// key walks.
+fn title_words(state: &State, look: &Look, overlay: &Overlay) -> String {
+    let rule = look.glyph(|g| g.rule);
+    let kind = if overlay.options.is_empty() {
+        "DECISION"
+    } else {
+        "QUESTION"
+    };
+    let mut title = format!("{rule} {kind} ");
+    if overlay.item.state == ItemState::Open
+        && !matches!(
+            overlay.phase,
+            crate::state::Phase::Sending | crate::state::Phase::Gone
+        )
+    {
+        let waiting = crate::state::waiting_walk(state);
+        if let Some(index) = waiting.iter().position(|item| item.id == overlay.item_id) {
+            title.push_str(&format!(" {} of {} ", index + 1, waiting.len()));
+        } else if waiting.is_empty() {
+            title.push_str(" 1 of 1 ");
+        }
+    }
+    title
+}
+
+/// The card's top rule with its title, or its bottom rule. `deadline` stands at the right end of
+/// the top rule where the card has no line of its own for it.
 fn card_rule(
     state: &State,
     look: &Look,
     overlay: &Overlay,
     top: bool,
     width: usize,
+    deadline: Vec<Span<'static>>,
 ) -> Line<'static> {
     let rule = look.glyph(|g| g.rule);
     // Read the corners from the sheet's panel box, even though the timeline
@@ -197,34 +229,150 @@ fn card_rule(
     } else {
         (corners[(0, y)].symbol(), corners[(1, y)].symbol())
     };
-    let mut title = String::new();
-    if top {
-        let kind = if overlay.options.is_empty() {
-            "DECISION"
-        } else {
-            "QUESTION"
-        };
-        title = format!("{rule} {kind} ");
-        if overlay.item.state == ItemState::Open
-            && !matches!(
-                overlay.phase,
-                crate::state::Phase::Sending | crate::state::Phase::Gone
-            )
-        {
-            let waiting = crate::state::waiting_walk(state);
-            if let Some(index) = waiting.iter().position(|item| item.id == overlay.item_id) {
-                title.push_str(&format!(" {} of {} ", index + 1, waiting.len()));
-            } else if waiting.is_empty() {
-                title.push_str(" 1 of 1 ");
+    let title: String = match top {
+        true => title_words(state, look, overlay)
+            .chars()
+            .take(width - 2)
+            .collect(),
+        false => String::new(),
+    };
+    let ink = look.role(|r| r.mark_needs_you);
+    let room = width.saturating_sub(2 + title.chars().count());
+    let words: usize = deadline.iter().map(Span::width).sum();
+    // A blank at each side sets the deadline off the rule, and one rule cell stays before it.
+    if words == 0 || room < words + 3 {
+        return Line::styled(format!("{left}{title}{}{right}", rule.repeat(room)), ink);
+    }
+    let mut spans = vec![Span::styled(
+        format!("{left}{title}{} ", rule.repeat(room - words - 2)),
+        ink,
+    )];
+    spans.extend(deadline);
+    spans.push(Span::styled(format!(" {right}"), ink));
+    Line::from(spans)
+}
+
+/// One line of the open question's content at the width its words wrap to, padded to it, and
+/// whether the chosen reply's band runs behind it.
+fn content_line(
+    state: &State,
+    look: &Look,
+    content: &Content,
+    at: usize,
+    width: usize,
+) -> (Line<'static>, bool) {
+    let cursor = state
+        .overlay_view
+        .cursor
+        .and_then(|index| content.rows.get(index).copied());
+    let selected = cursor.is_some_and(|(start, end)| (start..end).contains(&at));
+    // The mark stands before the number of the chosen reply. A reply the rows leave out has none,
+    // and one taller than its room can be drawn from a later line, which has none either.
+    let marked = cursor.is_some_and(|(start, end)| start < end && at == start)
+        && content
+            .chosen
+            .as_ref()
+            .is_none_or(|chosen| chosen.part.start == 0);
+    let primary = look.role(|r| r.md_bold);
+    let mut spans = Vec::new();
+    match content.below {
+        Some((line, hidden)) if line == at => {
+            let marker = below_line(hidden, width + 2, look, false);
+            spans.push(Span::styled(
+                marker.to_string().trim_start().to_string(),
+                marker.style,
+            ));
+        }
+        _ => {
+            for (index, run) in content.lines[at].runs.iter().enumerate() {
+                if index == 0 && marked {
+                    spans.push(Span::styled(
+                        format!("{} ", look.glyph(|g| g.overlay_mark)),
+                        primary,
+                    ));
+                    continue;
+                }
+                let style = match run.ink {
+                    _ if selected => primary,
+                    Ink::Word => look.role(|r| r.row),
+                    Ink::Strong => primary,
+                    Ink::Quiet => look.role(|r| r.hint),
+                    Ink::Muted => look.role(|r| r.row_meta),
+                    Ink::Review => primary.patch(look.role(|r| r.mark_needs_you)),
+                    Ink::Failed => look.role(|r| r.turn_failed),
+                };
+                spans.push(Span::styled(run.text.clone(), style));
             }
         }
     }
-    let title: String = title.chars().take(width - 2).collect();
-    let fill = rule.repeat(width.saturating_sub(2 + title.chars().count()));
-    Line::styled(
-        format!("{left}{title}{fill}{right}"),
-        look.role(|r| r.mark_needs_you),
-    )
+    let mut line = clip_spans(spans, width, look.glyph(|g| g.ellipsis));
+    line.spans
+        .push(Span::raw(" ".repeat(width.saturating_sub(line.width()))));
+    if selected {
+        let band = look
+            .surface_style(Surface::Selection)
+            .patch(look.role(|r| r.row_band));
+        for span in &mut line.spans {
+            span.style = span.style.patch(band);
+        }
+    }
+    (line, selected)
+}
+
+/// Draws the open question over the whole body: its title on a rule, the bot with the deadline,
+/// the question, the answers and, under a rule, what `Enter` does. Only the question scrolls, so
+/// the answers and that last line stand still.
+pub fn draw_page(frame: &mut Frame, state: &State, look: &Look) {
+    let Some(overlay) = state.overlay.as_ref() else {
+        return;
+    };
+    let area = question_rect(state);
+    let columns = usize::from(area.width);
+    let content = card_content(state, overlay, columns);
+    let border = look.role(|r| r.mark_needs_you);
+    let rule = look.glyph(|g| g.rule);
+    let title = format!("{rule}{}", title_words(state, look, overlay));
+    let fill = rule.repeat(columns.saturating_sub(title.chars().count()));
+    let items = page_items(state);
+    let deadline = items
+        .iter()
+        .find_map(|item| match item {
+            PageItem::Card(card) if card.id == overlay.item_id => Some(deadline(state, look, card)),
+            _ => None,
+        })
+        .unwrap_or_default();
+    let name = printable(&bot_name(state, &overlay.item.bot_id));
+    let ellipsis = look.glyph(|g| g.ellipsis);
+    // A narrow page gives this row to the deadline alone, since the bot is named nowhere else but
+    // an answer without its deadline is worse than one without its asker.
+    let head = match columns < NAMED_FROM && !deadline.is_empty() {
+        true => Line::from(deadline),
+        false => split_line(
+            vec![Span::styled(format!("{name} asks"), look.role(|r| r.hint))],
+            deadline,
+            content.width + 2,
+            ellipsis,
+        ),
+    };
+    let inset = |line: Line<'static>| {
+        let mut line = line;
+        line.spans.insert(0, Span::raw(" "));
+        line
+    };
+    let mut lines = vec![Line::styled(format!("{title}{fill}"), border), inset(head)];
+    lines.extend(
+        (0..content.lines.len()).map(|at| match content.rule == Some(at) {
+            true => Line::styled(rule.repeat(columns), border),
+            false => inset(content_line(state, look, &content, at, content.width).0),
+        }),
+    );
+    let surface = look.role(|_| on_top().on(SheetInk::CardSurface));
+    let ground = match look.banded(|_| on_top().on(SheetInk::CardSurface)) {
+        true => surface,
+        false => look.ground_style(),
+    };
+    frame.render_widget(Clear, area);
+    frame.render_widget(Paragraph::new(lines).style(ground), area);
 }
 
 /// Keep the band inside the frame, including on wrapped parts of the selected reply.
@@ -246,65 +394,35 @@ fn answer_line(
     let inner = card_width(width);
     let content = card_content(state, overlay, inner);
     if row == 0 || row == content.lines.len() {
-        let mut rule = card_rule(state, look, overlay, row == 0, width);
+        // A card too short for the line that names the bot keeps the deadline on its top rule.
+        let until = match row == 0 && content.question.0 == 0 {
+            true => deadline(state, look, card),
+            false => Vec::new(),
+        };
+        let mut rule = card_rule(state, look, overlay, row == 0, width, until);
         if let Some(fill) = fill {
             rule.style = rule.style.patch(fill);
         }
         return rule;
     }
     let at = row - 1;
-    let cursor = state
-        .overlay_view
-        .cursor
-        .and_then(|index| content.rows.get(index).copied());
-    let selected = cursor.is_some_and(|(start, end)| (start..end).contains(&at));
-    let primary = look.role(|r| r.md_bold);
     let border = look.role(|r| r.mark_needs_you);
     let edge = look.glyph(|g| g.divider);
-    let ellipsis = look.glyph(|g| g.ellipsis);
-    let body = if at < content.question.0 {
+    let (mut line, selected) = if at < content.question.0 {
         let name = printable(&bot_name(state, &overlay.item.bot_id));
-        split_line(
+        let named = split_line(
             vec![Span::styled(format!("{name} asks"), look.role(|r| r.hint))],
             deadline(state, look, card),
             inner + 2,
-            ellipsis,
-        )
-        .spans
+            look.glyph(|g| g.ellipsis),
+        );
+        let mut line = clip_spans(named.spans, inner, look.glyph(|g| g.ellipsis));
+        line.spans
+            .push(Span::raw(" ".repeat(inner.saturating_sub(line.width()))));
+        (line, false)
     } else {
-        let mut spans = Vec::new();
-        for (index, run) in content.lines[at].runs.iter().enumerate() {
-            if index == 0 && cursor.is_some_and(|(start, _)| at == start) {
-                spans.push(Span::styled(
-                    format!("{} ", look.glyph(|g| g.overlay_mark)),
-                    primary,
-                ));
-                continue;
-            }
-            let style = match run.ink {
-                _ if selected => primary,
-                Ink::Word => look.role(|r| r.row),
-                Ink::Strong => primary,
-                Ink::Quiet => look.role(|r| r.hint),
-                Ink::Muted => look.role(|r| r.row_meta),
-                Ink::Review => primary.patch(border),
-                Ink::Failed => look.role(|r| r.turn_failed),
-            };
-            spans.push(Span::styled(run.text.clone(), style));
-        }
-        spans
+        content_line(state, look, &content, at, inner)
     };
-    let mut line = clip_spans(body, inner, ellipsis);
-    line.spans
-        .push(Span::raw(" ".repeat(inner.saturating_sub(line.width()))));
-    if selected {
-        let band = look
-            .surface_style(Surface::Selection)
-            .patch(look.role(|r| r.row_band));
-        for span in &mut line.spans {
-            span.style = span.style.patch(band);
-        }
-    }
     let pad = if inner + 2 == width { "" } else { " " };
     line.spans
         .insert(0, Span::styled(format!("{edge}{pad}"), border));
@@ -340,7 +458,7 @@ pub fn receipt_line(state: &State, look: &Look, receipt: &Receipt, width: usize)
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 3. TESTS
+// 4. TESTS
 // ───────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
@@ -350,7 +468,7 @@ mod tests {
     use ratatui::style::Style;
 
     use crate::ids::ItemId;
-    use crate::layout::chat::CARD_LINES;
+    use crate::layout::chat::card_rows;
     use crate::model::{InboxItem, ItemState};
     use crate::state::Phase;
     use crate::style::look::Tier;
@@ -377,7 +495,7 @@ mod tests {
 
     fn lines(card: &ItemEntry, width: usize) -> Vec<String> {
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
-        (0..CARD_LINES)
+        (0..card_rows(&state(), card, width))
             .map(|row| {
                 card_line(&state(), &look, "hello", card, row, width)
                     .spans
@@ -400,16 +518,15 @@ mod tests {
             .unwrap_or_else(|| panic!("the head draws no deadline label: {head:?}"))
     }
 
-    /// A decision names its kind, its question, its two answers and its expiry, with no key
-    /// repeated on the answer row.
+    /// A decision names its kind, its question, its two answers on a line each and its expiry, with
+    /// no key repeated on an answer row.
     #[test]
     fn question_card_draws_a_decision() {
         let drawn = lines(&card(&[], "2026-11-25T21:54:04.000Z"), 70);
         assert!(drawn[0].starts_with("? hello asks · Decision"), "{drawn:?}");
         assert!(drawn[0].ends_with("Expires in 40m"), "{drawn:?}");
         assert_eq!(drawn[1], "  Ship the release?");
-        assert_eq!(drawn[2], "  approve once · deny");
-        assert!(!drawn[2].contains("Alt+N"), "{drawn:?}");
+        assert_eq!(drawn[2..], ["  Approve once", "  Deny"]);
     }
 
     /// A deadline more than a day out reads as the date it falls on, in the faint meta ink: a
@@ -447,15 +564,14 @@ mod tests {
         );
     }
 
-    /// A choice numbers its options, and a question past its expiry says it expired and offers no
+    /// A choice numbers its options on a line each, and a question past its expiry says it expired and offers no
     /// key to answer it, because an expired item takes no answer.
     #[test]
     fn question_card_draws_a_choice_that_expired() {
         let drawn = lines(&card(&["email", "chat"], "2026-11-25T21:00:00.000Z"), 70);
         assert!(drawn[0].contains("· Choice"), "{drawn:?}");
         assert!(drawn[0].ends_with("expired"), "{drawn:?}");
-        assert!(drawn[2].starts_with("  1 email   2 chat"), "{drawn:?}");
-        assert!(!drawn[2].contains("answer"), "{drawn:?}");
+        assert_eq!(drawn[2..], ["  1  email", "  2  chat"]);
     }
 
     /// The item's own kind wins over what its answers make it.
@@ -634,7 +750,7 @@ mod tests {
 
         let mut other = item.clone();
         other.id = ItemId("i2".to_string());
-        assert_eq!(card_text(&gone, &other, 70).len(), CARD_LINES);
+        assert_eq!(card_text(&gone, &other, 70).len(), 4);
     }
 
     /// Both approvals and denials receive a success mark once delivered.

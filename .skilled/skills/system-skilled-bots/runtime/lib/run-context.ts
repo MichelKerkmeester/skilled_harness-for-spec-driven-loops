@@ -67,6 +67,7 @@ export const REFUSAL_CAUSES = Object.freeze({
   'needs-you-unlistable': { reason: STOP.blockedStop as string, class: 'environment' },
   'resume-item-invalid': { reason: 'resume-item-invalid', class: 'operator' },
   'item-withdrawn': { reason: 'item-withdrawn', class: null },
+  'permission-taken-back': { reason: 'permission-taken-back', class: null },
   'approval-unreadable': { reason: 'approval-unreadable', class: 'operator' },
   'approval-reused': { reason: 'approval-reused', class: 'operator' },
   'approval-args-mismatch': { reason: 'approval-args-mismatch', class: 'operator' },

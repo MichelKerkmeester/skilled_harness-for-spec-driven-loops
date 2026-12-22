@@ -1,10 +1,10 @@
 ---
-title: "BOT-124 -- A failed row names its reason, and a fresh done run draws heavier"
-description: "This scenario proves that a failed row draws the reason its run recorded on one quiet line under its name, and that a done run the operator has not looked at draws its glyph and bot name bold until the bot is shown."
-version: 1.0.8.0
+title: "BOT-124 -- A failed row names its reason, and a new run renews the done row"
+description: "This scenario proves that a failed row draws the reason its run recorded on one quiet line under its name, and that a new run of a finished bot shows its age anew on the done row."
+version: 1.0.8.1
 ---
 
-# BOT-124 -- A failed row names its reason, and a fresh done run draws heavier
+# BOT-124 -- A failed row names its reason, and a new run renews the done row
 
 This document is the execution contract for `BOT-124`. It names the world, the sizes and what the screen must show, and it gives one bash block an operator runs from a plain terminal.
 
@@ -12,25 +12,25 @@ This document is the execution contract for `BOT-124`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with a bot that fails, `pb-fail`, and a bot that finishes, `pb-note`. After one run of each the operator opens the screen at 60 columns by 30 rows on the bots panel. The Failed group holds one `× pb-fail` line with `crash` under it, the reason that run's own `failed: crash (class environment)` line printed. From a second shell the operator runs `pb-note` again while the screen stays open. On the next read the new Done row marks its bot `new` beside its age. Showing `pb-note` with `Alt+J` clears the mark.
+The operator builds the release binary and a throwaway world with a bot that fails, `pb-fail`, and a bot that finishes, `pb-note`. After one run of each the operator dismisses the failure notice the failed run left in the inbox, then opens the screen at 100 columns by 30 rows and presses `Tab` to reach the bots panel. The Failed group holds one `× pb-fail` line with its age and `Executor crashed` under it, the plain words for the `crash` that run's own `failed: crash (class environment)` line printed. From a second shell the operator runs `pb-note` again while the screen stays open. On the next read the `pb-note` row shows the age of the new run. Showing `pb-note` with `Alt+J` marks its row as the shown one.
 
 The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
-A result from a minute ago used to recede as far as one from last week, and the row that most needed a reason drew the least. The weight marks what is new without colour, and the reason line carries the record's own reason under the name.
+The row that most needs a reason must carry it, so the line under the name holds the record's own reason in plain words. A result from a minute ago must not read like one from last week, so the line opens on the age of the run.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove a failed row names its reason on one quiet line, and a fresh done run draws heavier until shown.
+- Objective: Prove a failed row names its reason on one quiet line, and a new run of a finished bot renews the age on its row.
 - Real user request: `Show me which finished runs are new, and why a run failed.`
 - Prompt: `Show me which finished runs are new, and why a run failed.`
-- Expected execution process: build the binary, make the world, run both bots once, open the screen at 60x30, read the Failed row and the line under it, read the Done group, run pb-note again from a second shell, wait for the next read, read the Done row with its styles, press Alt+J until pb-note is shown, read the row again, move the selection off it and read it once more, then leave with Ctrl+D twice.
-- Expected signals: the first runs print a non-zero exit for pb-fail and `exit=0` for pb-note; the Failed group holds `× pb-fail` with the one line `crash` under it, the reason that run's own `failed:` line printed, and no third line; after the second pb-note run the newest `✓ pb-note` row carries the bold sequence on its glyph and name in `capture-pane -e`; after `Alt+J` shows pb-note its glyph drops that bold while its name keeps only the bold every selected row takes.
+- Expected execution process: build the binary, make the world, run both bots once, dismiss the failure notice, open the screen at 100x30, press `Tab`, read the Failed row and the line under it, read the Done group once its age reads a minute or more, run pb-note again from a second shell, wait for the next read, read the Done row, press `Alt+J` until pb-note is shown, read the row again, then leave with `Ctrl+D` twice.
+- Expected signals: the first runs print a non-zero exit for pb-fail and `exit=0` for pb-note. The dismiss prints `exit=0`. The Failed group holds `× pb-fail` with one line under it that reads the age and `Executor crashed`, the words for the `crash` that run's own `failed:` line printed, and no third line. After the second pb-note run the `✓ pb-note` row's second line opens on `now`. After `Alt+J` shows pb-note its row carries the focus mark and the selection band.
 - Desired user-visible outcome: the operator sees which finished runs are new and reads why a run failed.
-- Pass/fail: PASS if every expected signal holds. FAIL if the failed row draws an empty second line or one naming a reason its run line did not print, the fresh done row is not bold, or its glyph stays bold after the bot is shown.
+- Pass/fail: PASS if every expected signal holds. FAIL if the failed row draws no reason or words for a reason its run line did not print, or the done row keeps the old age after the new run.
 
 ---
 
@@ -46,7 +46,7 @@ A result from a minute ago used to recede as far as one from last week, and the 
 
 > **Two executor variants.** Set `VARIANT=stub` for a stand-in executor, or `VARIANT=external` for a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access.
 
-> **The sizes matter.** Open the terminal at 60 columns by 30 rows: a terminal window resize, or under tmux `tmux resize-window -x 60 -y 30`. Bold reads only from the escape sequences, so read the screen with `tmux capture-pane -e -p`.
+> **The sizes matter.** Open the terminal at 100 columns by 30 rows: a terminal window resize, or under tmux `tmux resize-window -x 100 -y 30`. The bots panel is then 30 columns wide and holds the reason whole. Inks read only from the escape sequences, so read the screen with `tmux capture-pane -e -p`.
 
 ### Commands
 
@@ -84,7 +84,10 @@ if [ "$VARIANT" = external ]; then WENV="SKILLED_BOTS_STATE_ROOT=$W/state"; else
 printf '#!/bin/sh\nexec env %s "%s" "%s" "$@" --repo "%s"\n' "$WENV" "$NODE" "$BOTS_CLI" "$W/checkout" > "$W/pbots" && chmod +x "$W/pbots"
 printf '#!/bin/sh\nexec env %s TERM="${TERM:-xterm-256color}" "%s" --repo "%s" --skilled-tree "%s" "$@"\n' "$WENV" "$UI" "$W/checkout" "$REPO_ROOT" > "$W/pui" && chmod +x "$W/pui"
 for b in pb-fail pb-note; do "$W/pbots" enable "$b" >/dev/null 2>&1; "$W/pbots" run "$b"; echo "exit=$?"; done
-# 2. Open the screen at 60 columns by 30 rows. Do turns 1 to 3, then press Ctrl+D twice.
+# The first failure leaves a notice in the inbox, which holds pb-fail under Needs you until it is dismissed.
+NOTICE="$("$W/pbots" inbox --json | "$NODE" -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).items[0].id))')"
+"$W/pbots" answer "$NOTICE" dismiss; echo "exit=$?"
+# 2. Open the screen at 100 columns by 30 rows. Press Tab, do turns 1 to 3, then press Ctrl+D twice.
 "$W/pui"
 ```
 
@@ -95,45 +98,44 @@ rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- a failed row names its reason on one quiet line
 
-- Action: with the bots panel holding the keys, compare the line under `× pb-fail` with the `failed: crash (class environment)` line the first run printed, and read that line again with `capture-pane -e -p`.
-- Expected: the Failed group holds `× pb-fail` with its age, and the one line under it reads `crash`, the reason its own run line printed.
-- Expected: that second line draws in the tile's dim grey, a shade lighter than the fainter grey of the age at the row's right end, with no bold sequence before `crash`.
+- Action: press `Tab` so the bots panel holds the keys, compare the line under `× pb-fail` with the `failed: crash (class environment)` line the first run printed, and read that line again with `capture-pane -e -p`.
+- Expected: the Failed group holds `× pb-fail`, and the one line under it reads the age of the run and then `Executor crashed`, the plain words for the `crash` its own run line printed.
+- Expected: `Executor crashed` draws in the tile's dim grey and the age before it in the quiet meta ink.
 - Expected: the row takes exactly those two lines, so the line after the reason is blank or the next group's heading, never a third indented line.
-- Expected: on the external variant, the line under `× pb-fail` reads the one reason its own `failed:` line printed, taken from the board's reason, the run's exit reason or its exit class, `timeout` when the model does not answer inside the bot's 4-second budget. A model that completed instead of failing leaves no Failed group, and the turn is recorded SKIP with that note.
+- Expected: on the external variant, the line under `× pb-fail` reads the plain words for the one reason its own `failed:` line printed, `Ran out of time` for the `timeout` a model that does not answer inside the bot's 4-second budget leaves. A model that completed instead of failing leaves no Failed group, and the turn is recorded SKIP with that note.
 
-### Turn 2 -- a new done run draws heavier
+### Turn 2 -- a new run renews the done row
 
-- Action: press `Up` or `Down` until the detail pane's title names `pb-fail`, because the bot the selection shows counts as looked at. Then in a second shell run `"$W/pbots" run pb-note; echo "exit=$?"`, wait up to 15 seconds and read the pane with `capture-pane -e -p`.
-- Expected: the run prints `exit=0`; the Done group holds the new `✓ pb-note` row on top, and the escape sequences before its `✓` and before `pb-note` carry bold (`1m` or `;1;`), where the older Done row's do not.
+- Action: wait until the line under `✓ pb-note` opens on `1m` or more, because an age under a minute reads `now`. In a second shell, with `W` set to the world path step 1 printed, run `"$W/pbots" run pb-note; echo "exit=$?"`, wait up to 15 seconds and read the panel.
+- Expected: the run prints `exit=0`, and the line under `✓ pb-note` opens on `now`. The Done group holds one row for `pb-note`.
 
-### Turn 3 -- showing the bot drops the weight
+### Turn 3 -- showing the bot marks its row
 
-- Action: press `Alt+J` until the detail pane's title names `pb-note`, read the pane with `capture-pane -e -p`, then press `Up` or `Down` until the detail pane's title names `pb-fail` again and read the `✓ pb-note` row once more.
-- Expected: while `pb-note` is shown the `✓ pb-note` glyph draws without bold, and its name carries only the bold every selected row takes.
-- Expected: with the selection moved off that row, the `✓ pb-note` row draws with no bold sequence before its glyph or before its name.
-
+- Action: press `Alt+J` until the `pb-note` line carries the focus mark, and read the panel with `capture-pane -e -p`.
+- Expected: the `pb-note` line opens on the focus mark and draws its name in the picked weight, on the selection band with the line under it.
 
 ### Expected
 
-- A non-zero exit for pb-fail and `exit=0` for pb-note on the first runs.
+- A non-zero exit for pb-fail and `exit=0` for pb-note on the first runs, then `exit=0` for the dismiss.
 - The failed row holds its name line and the one quiet reason line under it, with no third line.
-- The fresh done row is bold until `pb-note` is shown.
+- The done row shows the age of the newest run.
 
 ### Evidence
 
-Copy the bots panel at each turn, the styled `capture-pane -e -p` of the line under `× pb-fail` and of the Done rows before and after `Alt+J`, and the run lines with their exits. Name the variant, and for the external variant the model the dispatch receipt names.
+Copy the bots panel at each turn, the styled `capture-pane -e -p` of the line under `× pb-fail`, the Done rows before and after the second run and after `Alt+J`, and the run lines with their exits. Name the variant, and for the external variant the model the dispatch receipt names.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: the failed row draws a second line with no text or one naming a reason its own run line did not print, the new done row is not bold, or its glyph stays bold after the bot is shown.
+- **Fail**: the failed row draws a second line with no text or one naming a reason its own run line did not print, or the done row keeps the old age after the new run.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
 
 ### Failure Triage
 
-1. No bold on the new row: the selection still showed `pb-note`, which counts as looking at it, or the first status read had not landed before the run. Move the selection to `pb-fail` and leave the screen open a few seconds before the run.
-2. The new row is missing: the read had not landed. Press `r` and wait.
-3. No line under `× pb-fail`: the read landed before the run's record did. Press `r` and read again.
+1. The age under `✓ pb-note` did not change: the read had not landed, or the age read `now` before the second run. Press `r` and wait.
+2. The panel does not hold the keys: press `Tab` again and read the status bar, which opens on `BOTS`.
+3. `? pb-fail` stands under `NEEDS YOU` and no Failed group draws: the failure notice is still open. Run the dismiss line of step 1.
+4. No line under `× pb-fail`: the read landed before the run's record did. Press `r` and read again.
 
 ---
 
@@ -150,10 +152,10 @@ Copy the bots panel at each turn, the styled `capture-pane -e -p` of the line un
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `panel_result`, the one line a Failed or Done row draws under its name |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | `reason`, the second line of a failed or stopped row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `unseen`, the run the operator has not looked at |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` | The `mark_done` role |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `panel_result`, the words a Failed or Done row draws under its name, and `panel_news_line`, which puts the age before them |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | `reason`, the reason a row of the activity read carries |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `group_of`, which puts a bot under Failed or Done |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs` | `reason_headline`, the plain words for each reason the runner records |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs` | The optional `reason` and `detail` on an activity row |
 
 ---

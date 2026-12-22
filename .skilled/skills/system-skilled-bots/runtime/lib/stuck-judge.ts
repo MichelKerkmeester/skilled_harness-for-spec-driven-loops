@@ -128,6 +128,26 @@ export function lineOutcome(line: string): LineOutcome {
   return PLAIN_ERROR.test(trimmed) ? errorOf(trimmed, 'tool') : { kind: 'success' };
 }
 
+/**
+ * What a Codex item event reports, or undefined for any other line. An item is judged by its own
+ * status only: its arguments and results are the tool's data and may hold a status or an error of
+ * something else. A harmless warning is an item of type `error` without a status, so it says nothing
+ * about a tool. A tool that failed or was refused may have no error field, so its content is the
+ * error text, without the item id, because every attempt gets a new one.
+ */
+function codexItemOutcome(line: string): LineOutcome | undefined {
+  let event: { type?: unknown; item?: Record<string, unknown> | null } | null;
+  try {
+    event = JSON.parse(line) as typeof event;
+  } catch {
+    return undefined;
+  }
+  if (typeof event?.type !== 'string' || !event.type.startsWith('item.')) return undefined;
+  const status = event.item?.status;
+  if (status === 'failed' || status === 'declined') return errorOf(JSON.stringify({ ...event.item, id: undefined }), 'tool');
+  return status === 'completed' ? { kind: 'success' } : null;
+}
+
 /** A digest of an error text, held only in memory, so two texts of any length compare in fixed space. */
 function errorDigest(text: string): string {
   return createHash('sha256').update(text).digest('hex');
@@ -155,8 +175,13 @@ export interface StuckJudge {
   readLog(path: string): StuckVerdict | null;
 }
 
-/** A judge that calls a run stuck once the same error comes `repeats` times in a row. */
-export function createStuckJudge(repeats: number): StuckJudge {
+/**
+ * A judge that calls a run stuck once the same error comes `repeats` times in a row.
+ *
+ * @param repeats - How many times in a row the bot allows.
+ * @param options.skipWarnings - Set for a Codex run that prints JSON: its warnings are passed over and its failed tools count.
+ */
+export function createStuckJudge(repeats: number, options: { skipWarnings?: boolean } = {}): StuckJudge {
   let partial = '';
   let last: string | null = null;
   let count = 0;
@@ -168,7 +193,8 @@ export function createStuckJudge(repeats: number): StuckJudge {
     partial = lines.pop() ?? '';
     if (partial.length > PARTIAL_LINE_MAX) partial = '';
     for (const line of lines) {
-      const outcome = lineOutcome(line);
+      const codex = options.skipWarnings === true ? codexItemOutcome(line) : undefined;
+      const outcome = codex === undefined ? lineOutcome(line) : codex;
       if (outcome === null) continue;
       if (outcome.kind === 'success') {
         last = null;

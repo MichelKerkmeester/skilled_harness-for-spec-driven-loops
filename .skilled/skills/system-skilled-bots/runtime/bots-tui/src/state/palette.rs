@@ -10,7 +10,7 @@
 
 use crate::ids::{BotId, ItemId};
 use crate::keys::{self, Action, Context, KeyMatch};
-use crate::model::{parse_utc, until_label, StandingGrant};
+use crate::model::{parse_utc, until_label, RunEntry, StandingGrant, TimelineEntry};
 use crate::text::printable;
 
 use super::attention::{waiting_items, PanelFilter};
@@ -54,6 +54,8 @@ pub enum Command {
     Conversation(Option<String>),
     /// Open the health page: what each bot needs from the operator.
     Health,
+    /// Open the live view: every step of the shown bot's run.
+    Live,
     /// Open the settings page: how the screen was started and the flag that changes each setting.
     Settings,
     /// Keep only the bots this filter names in the bots panel.
@@ -94,6 +96,7 @@ impl Command {
             Command::Key(label) => label,
             Command::Conversation(_) => "conversation",
             Command::Health => "health",
+            Command::Live => "live",
             Command::Settings => "settings",
             Command::Filter(filter) => filter.word(),
             Command::Ask => "ask",
@@ -176,6 +179,18 @@ fn conversation_entries(state: &State, bot: &BotId) -> Vec<MenuEntry> {
     entries
 }
 
+/// What a verb does, in words that do not need its command to be read.
+fn verb_words(verb: Verb) -> &'static str {
+    match verb {
+        Verb::Run => "start a run now",
+        Verb::Stop => "stop the run at work",
+        Verb::Pause => "hold its schedule",
+        Verb::Resume => "start its schedule again",
+        Verb::Enable => "let it run",
+        Verb::Disable => "keep it from running",
+    }
+}
+
 /// The commands the menu lists where it was opened: the names a word of which opens with the needle,
 /// then the details a word of which does, then the matches inside a word, then the names whose word
 /// initials spell the needle, each in table order.
@@ -193,13 +208,13 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
         ] {
             entries.push(MenuEntry {
                 command: Command::Verb(verb),
-                detail: format!("bots {} -- {}", verb.word(), bot.0),
+                detail: verb_words(verb).to_string(),
             });
         }
         // The page shows one conversation, so the command that prints it follows the verbs.
         entries.push(MenuEntry {
             command: Command::Print,
-            detail: "write this conversation to the shell on exit".to_string(),
+            detail: "copy chat to the shell".to_string(),
         });
         if chat_bots(state).contains(bot) {
             entries.extend(conversation_entries(state, bot));
@@ -227,8 +242,15 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
     }
     entries.push(MenuEntry {
         command: Command::Health,
-        detail: "what each bot needs from you".to_string(),
+        detail: "what each bot needs".to_string(),
     });
+    // The view shows one bot's run, so with no bot shown there is nothing to open.
+    if bot.is_some() {
+        entries.push(MenuEntry {
+            command: Command::Live,
+            detail: "watch each step of this bot".to_string(),
+        });
+    }
     // A waiting question is a command wherever the palette opens, so its entries follow the health
     // command, ahead of the screen's own commands whose words also open with `answer`. The
     // questions keep the order the next-waiting key walks, oldest first, and a verb a needle also
@@ -322,18 +344,22 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
         .collect()
 }
 
-/// The menu entries for the shown bot's runs that carry an id, newest first. A run that wrote a
-/// reply folds into that reply on the page, so the runs come from the timeline read itself.
-fn page_runs(state: &State) -> Vec<MenuEntry> {
-    let entries = super::shown_timeline(state)
+/// The shown page's runs that carry an id, oldest first. A run that wrote a reply folds into that
+/// reply on the page, so the runs come from the timeline read itself.
+fn timeline_runs(state: &State) -> impl Iterator<Item = (&RunEntry, &String)> {
+    super::shown_timeline(state)
         .and_then(|shown| shown.payload.as_ref())
-        .map_or(&[][..], |payload| payload.entries.as_slice());
-    let mut runs: Vec<MenuEntry> = entries
+        .map_or(&[][..], |payload| payload.entries.as_slice())
         .iter()
         .filter_map(|entry| match entry {
-            crate::model::TimelineEntry::Run(run) => run.run_id.as_ref().map(|id| (run, id)),
+            TimelineEntry::Run(run) => run.run_id.as_ref().map(|id| (run, id)),
             _ => None,
         })
+}
+
+/// The menu entries for the shown bot's runs, newest first, each saying how its run ended.
+fn page_runs(state: &State) -> Vec<MenuEntry> {
+    let mut runs: Vec<MenuEntry> = timeline_runs(state)
         .map(|(run, id)| {
             let reason = run
                 .reason
@@ -341,18 +367,11 @@ fn page_runs(state: &State) -> Vec<MenuEntry> {
                 .map(str::trim)
                 .filter(|reason| !reason.is_empty())
                 .map_or_else(String::new, |reason| {
-                    format!(" ({})", reason_headline(reason))
+                    format!(", {}", reason_headline(reason))
                 });
-            // The id leads in its short form, so the part that tells two runs apart is never the
-            // part a narrow menu cuts; the sheet the entry opens names the whole id.
             MenuEntry {
                 command: Command::RunDetail(id.clone()),
-                detail: printable(&format!(
-                    "{} {}{reason} {}",
-                    short_run_id(id),
-                    run.state,
-                    crate::text::age::age(state.now, &run.at)
-                )),
+                detail: printable(&format!("{}{reason}", run.state)),
             }
         })
         .collect();
@@ -360,13 +379,11 @@ fn page_runs(state: &State) -> Vec<MenuEntry> {
     runs
 }
 
-/// A run id's short form: the tail after its time stamp, which tells a bot's runs apart while the
-/// entry's age already says when the run started. An id with no such tail stays whole.
-fn short_run_id(id: &str) -> &str {
-    match id.rsplit_once('-') {
-        Some((stamp, tail)) if !stamp.is_empty() && !tail.is_empty() => tail,
-        _ => id,
-    }
+/// The age and state word of one of the shown page's runs, which its menu entry reads by.
+pub fn run_label(state: &State, run_id: &str) -> Option<(String, String)> {
+    timeline_runs(state)
+        .find(|(_, id)| *id == run_id)
+        .map(|(run, _)| (crate::text::age::age(state.now, &run.at), run.state.clone()))
 }
 
 /// How many expired questions the shown page folds into its one group.
@@ -565,4 +582,78 @@ pub fn initials_at(name: &str, needle: &str) -> Option<Vec<usize>> {
         }
     }
     wanted.peek().is_none().then_some(found)
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 4. TESTS
+// ───────────────────────────────────────────────────────────────────
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    use crate::model::TimelinePayload;
+    use crate::state::Shown;
+
+    /// A verb's line says what it does in plain words, a run's line says how it ended, and the
+    /// command names stay what a filter types.
+    #[test]
+    fn the_menu_says_what_a_command_does() {
+        let mut state = State {
+            palette: Some(Palette::default()),
+            now: parse_utc("2026-11-25T21:10:00.000Z").expect("the instant parses"),
+            ..State::default()
+        };
+        state.chat_view.bot = Some(BotId("digest".to_string()));
+        let run = RunEntry {
+            at: "2026-11-25T21:04:00.000Z".to_string(),
+            run_id: Some("20261125T210400Z-e7d1c0a5".to_string()),
+            state: "stopped".to_string(),
+            reason: Some("awaiting-decision".to_string()),
+            ..RunEntry::default()
+        };
+        state.timelines.by_bot.insert(
+            "digest".to_string(),
+            Shown {
+                payload: Some(TimelinePayload {
+                    entries: vec![TimelineEntry::Run(run)],
+                    ..TimelinePayload::default()
+                }),
+                ..Shown::default()
+            },
+        );
+        let listed = palette_listed(&state);
+        let said = |name: &str| {
+            listed
+                .iter()
+                .find(|entry| entry.command.name() == name)
+                .map(|entry| entry.detail.as_str())
+        };
+        for (name, words) in [
+            ("run", "start a run now"),
+            ("stop", "stop the run at work"),
+            ("pause", "hold its schedule"),
+            ("resume", "start its schedule again"),
+            ("enable", "let it run"),
+            ("disable", "keep it from running"),
+            ("print", "copy chat to the shell"),
+            ("health", "what each bot needs"),
+            ("run detail", "stopped, Waiting for your answer"),
+        ] {
+            assert_eq!(said(name), Some(words), "{name}");
+        }
+        assert_eq!(
+            run_label(&state, "20261125T210400Z-e7d1c0a5"),
+            Some(("6m ago".to_string(), "stopped".to_string()))
+        );
+        if let Some(palette) = state.palette.as_mut() {
+            palette.filter = "pau".to_string();
+        }
+        assert_eq!(
+            palette_listed(&state)
+                .first()
+                .map(|entry| entry.command.name()),
+            Some("pause")
+        );
+    }
 }

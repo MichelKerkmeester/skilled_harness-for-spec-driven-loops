@@ -303,6 +303,12 @@ fn an_unseen_run_counts_on_the_activity_tab_until_its_bot_is_shown() {
 fn the_footer_leads_with_the_cards_action() {
     let mut state = desk();
     press(&mut state, Key::Alt('n'));
+    let fresh = crate::components::footer_keys::labels(&state, FooterLine::One);
+    assert!(
+        !fresh.contains(&"Enter arm"),
+        "nothing is chosen: {fresh:?}"
+    );
+    press(&mut state, Key::Down);
     let one = crate::components::footer_keys::labels(&state, FooterLine::One);
     assert_eq!(one.first().copied(), Some("Enter arm"), "{one:?}");
     assert_eq!(one.last().copied(), Some("Tab bots"), "{one:?}");
@@ -654,7 +660,6 @@ fn alt_j_walks_past_an_unseen_bot_without_skipping() {
 fn alt_n_keeps_a_half_typed_answer() {
     let mut state = desk();
     press(&mut state, Key::Alt('n'));
-    press(&mut state, Key::Char('t'));
     press(&mut state, Key::Char('o'));
     press(&mut state, Key::Char('k'));
     assert_eq!(

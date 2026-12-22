@@ -104,9 +104,8 @@ fn fetch_generation(effects: &[Effect], surface: Surface) -> Option<u64> {
     })
 }
 
-/// Presses `t` and types one line, so the prompt is in text mode with that line on it.
+/// Types one line at the open question, so the prompt is in text mode with that line on it.
 fn type_answer(state: &mut State, text: &str) {
-    update(state, Msg::Key(Key::Char('t')));
     for c in text.chars() {
         update(state, Msg::Key(Key::Char(c)));
     }
@@ -609,7 +608,8 @@ fn ui_30_only_a_decision_item_with_a_grant_draws_the_grant_row() {
             "{drawn:#?}"
         );
 
-        press(app, Key::Char('t'));
+        support::type_text(app, "x");
+        press(app, Key::Backspace);
         assert_eq!(phase(app), Some(Phase::Typing));
         let drawn = draw(app);
         assert!(
@@ -653,7 +653,13 @@ fn ui_30_the_cursor_or_a_digit_opens_the_confirm_line_and_only_enter_sends() {
         assert_eq!(app.state.overlay_view.cursor, Some(1));
         assert_eq!(phase(app), Some(Phase::Idle));
         let drawn = draw(app);
-        for label in ["Enter arm", "↑↓ move", "1-9 pick", "t type", "Tab bots"] {
+        for label in [
+            "Enter arm",
+            "Esc close",
+            "Tab bots",
+            "Type to answer",
+            "↑↓ move",
+        ] {
             assert!(drawn[23].contains(label), "{label}: {}", drawn[23]);
         }
 
@@ -682,7 +688,9 @@ fn ui_30_no_letter_key_picks_the_grant_row() {
             }
             assert_eq!(press(app, Key::Char(c)), None, "{c} sends no quit");
             assert!(!app.state.overlay_view.confirm, "{c} opens no confirm line");
-            assert_eq!(phase(app), Some(Phase::Idle), "{c} keeps the list");
+            assert_eq!(phase(app), Some(Phase::Typing), "{c} is an answer's letter");
+            press(app, Key::Esc);
+            assert_eq!(phase(app), Some(Phase::Idle));
         }
         assert!(app.settle(SETTLE), "no letter sends anything");
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
@@ -716,7 +724,7 @@ fn vr_10_approve_waits_until_the_ask_is_shown() {
         // four replies, so the ask and the end of the card cannot stand in the view together.
         land_question(app, HELLO, "Ship it before the freeze?");
         land_grant(app, HELLO);
-        app.handle(Msg::Resize { cols: 24, rows: 8 });
+        support::resize(app, 24, 8);
         open(app, HELLO);
 
         let drawn = draw_at(app, 24, 8);
@@ -732,37 +740,31 @@ fn vr_10_approve_waits_until_the_ask_is_shown() {
     });
 }
 
-/// Paging a small screen brings the card's ask back into view, and `y` then picks the approval
-/// into review; the Enter that follows sends it once the screen draws the reviewed row together
-/// with the ask, which the smallest screen cannot do.
+/// On the smallest screen `y` reads the ask to its end first, then picks the approval into review,
+/// and the `Enter` after it sends what the screen draws.
 #[test]
-fn vr_10_paging_brings_the_ask_back_and_y_approves() {
-    flow("vr-10-approve-after-paging", "ok", |app, fx| {
+fn vr_10_y_reads_the_ask_to_its_end_and_then_approves() {
+    flow("vr-10-approve-after-reading", "ok", |app, fx| {
         land_question(app, HELLO, "Ship it before the freeze?");
         land_grant(app, HELLO);
-        app.handle(Msg::Resize { cols: 24, rows: 8 });
+        support::resize(app, 24, 8);
         open(app, HELLO);
-        let mut drawn = draw_at(app, 24, 8);
-        for _ in 0..20 {
-            if drawn.iter().any(|row| row.contains("freeze?")) {
-                break;
-            }
-            press(app, Key::PageUp);
-            drawn = draw_at(app, 24, 8);
-        }
+        press(app, Key::Char('y'));
+        assert!(
+            app.state.overlay_view.armed.is_none(),
+            "an unread ask arms nothing"
+        );
+        let drawn = draw_at(app, 24, 8);
         assert!(
             drawn.iter().any(|row| row.contains("freeze?")),
             "the ask is in the view: {drawn:?}"
         );
-        // The pick writes nothing, and at this size the reviewed row cannot stand in the window
-        // with the ask, so the send waits for a screen that draws both.
         press(app, Key::Char('y'));
         assert!(
             app.state.overlay_view.armed.is_some(),
             "y picks the approval into review"
         );
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
-        app.handle(Msg::Resize { cols: 80, rows: 24 });
         press(app, Key::Enter);
         assert!(app.settle(SETTLE), "the once answer lands");
         assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "approve")]);
@@ -770,8 +772,8 @@ fn vr_10_paging_brings_the_ask_back_and_y_approves() {
 }
 /// After a refusal the panel draws the refusal's own line under the replies, so the panel pages
 /// sooner than an idle one. Across phone and desktop widths, short heights and every page step,
-/// the approval `y` picks into review may be sent only while the drawn view holds the last line
-/// of the question.
+/// the approval `y` picks into review may be sent only once the frames drawn at that width held the
+/// last line of the question.
 #[test]
 fn vr_10_a_refused_panel_never_approves_an_ask_out_of_view() {
     flow("vr-10-refused-sweep", "refuse-item-busy", |app, fx| {
@@ -788,16 +790,24 @@ fn vr_10_a_refused_panel_never_approves_an_ask_out_of_view() {
 
         let (mut hidden, mut approved) = (0, 0);
         for cols in [24u16, 30, 40, 46, 60, 80, 92] {
+            // Another width wraps the ask anew, so it is read again.
+            let mut read = false;
             for rows in 8u16..=15 {
-                app.handle(Msg::Resize { cols, rows });
+                support::resize(app, cols, rows);
                 for _ in 0..8 {
                     press(app, Key::PageUp);
                 }
                 for step in 0..8 {
                     let drawn = draw_at(app, cols, rows);
                     let shown = drawn.iter().any(|row| row.contains("freeze?"));
+                    read |= shown;
                     let mut probe = app.state.clone();
                     let mut effects = update(&mut probe, Msg::Key(Key::Char('y')));
+                    probe.question_seen = bots_tui::layout::chat::question_seen_after(&probe);
+                    if !read {
+                        // The `y` above read on, so the probe would now show the ask.
+                        assert!(effects.is_empty() && probe.overlay_view.armed.is_none());
+                    }
                     effects.extend(update(&mut probe, Msg::Key(Key::Enter)));
                     let approves = effects.iter().any(
                         |effect| matches!(effect, Effect::Answer { text, .. } if text == "approve"),
@@ -809,7 +819,7 @@ fn vr_10_a_refused_panel_never_approves_an_ask_out_of_view() {
                         approved += 1;
                     }
                     assert!(
-                        shown || !approves,
+                        read || !approves,
                         "{cols}x{rows} after {step} PageDown approves an ask out of view: {drawn:#?}"
                     );
                     press(app, Key::PageDown);
@@ -827,9 +837,8 @@ fn vr_10_a_refused_panel_never_approves_an_ask_out_of_view() {
 fn tx_02_the_typed_answer_edits_like_a_shell() {
     flow("tx-02-typed-answer-readline", "ok", |app, fx| {
         open(app, HELLO);
-        press(app, Key::Char('t'));
-        assert_eq!(phase(app), Some(Phase::Typing));
         support::type_text(app, "run the report");
+        assert_eq!(phase(app), Some(Phase::Typing));
         let buffer = |app: &bots_tui::app::App<'_, TestBackend>| {
             let open = app.state.overlay.as_ref().expect("the overlay stays open");
             (open.buffer.clone(), open.caret)

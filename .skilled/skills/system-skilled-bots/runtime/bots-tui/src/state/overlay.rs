@@ -74,6 +74,18 @@ pub struct OverlayView {
     /// window. While the scroll still stands there, the window draws the card's lines down to the
     /// cursor's reply, so the reply an `Enter` would arm or send is always in sight.
     pub follows_cursor: bool,
+    /// The first question line the view shows while the question is taller than its room. A value
+    /// past the last start keeps the question's end in view, also when the room changes.
+    pub question_top: usize,
+    /// The first line of the chosen answer the view shows while that answer is taller than its room.
+    pub answer_top: usize,
+    /// The typed line as the words sent from the message box first filled it, empty when they picked
+    /// a listed reply. While it is set those words still stand in the message box, so one `Esc`
+    /// gives them back, and they leave the box only with the answer.
+    pub words: Option<String>,
+    /// The letters and digits of the last keys while each of them picked a reply, so the words they
+    /// turn out to open keep them.
+    pub lead: String,
     /// Where the bypass row's length stands in `BYPASS_HOURS`, the shortest until the operator
     /// moves it on the confirm line.
     pub bypass_length: usize,
@@ -83,6 +95,132 @@ impl OverlayView {
     /// How many hours the bypass the prompt would give lasts.
     pub fn bypass_hours(&self) -> u32 {
         BYPASS_HOURS[self.bypass_length.min(BYPASS_HOURS.len() - 1)]
+    }
+}
+
+/// The run of wrapped lines a frame draws, out of all the lines a text takes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Part {
+    /// The first line drawn.
+    pub start: usize,
+    /// One past the last line drawn.
+    pub end: usize,
+    /// All the lines the text takes.
+    pub of: usize,
+}
+
+impl Part {
+    /// The part that leaves nothing out.
+    pub fn whole(of: usize) -> Self {
+        Self {
+            start: 0,
+            end: of,
+            of,
+        }
+    }
+
+    /// How many lines from the first one were drawn without a gap, once this part joins the `read`
+    /// ones. A part that skips a line adds nothing, because the skipped line was never on the
+    /// screen.
+    fn joined(self, read: usize) -> usize {
+        if self.start <= read {
+            read.max(self.end)
+        } else {
+            read
+        }
+    }
+}
+
+/// What one frame draws of the open question.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct QuestionFrame {
+    /// The item the question belongs to.
+    pub item: ItemId,
+    /// The question's words.
+    pub text: String,
+    /// The columns the words wrap to.
+    pub width: usize,
+    /// The question lines the frame draws, none of them while the card is off the window.
+    pub asked: Part,
+    /// The chosen answer the frame draws, absent while it draws none.
+    pub answer: Option<AnswerFrame>,
+}
+
+/// What one frame draws of the chosen answer.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AnswerFrame {
+    /// The answer's words.
+    pub text: String,
+    /// Whether the frame draws the answer as the one the next `Enter` sends or confirms.
+    pub ready: bool,
+    /// The answer lines the frame draws.
+    pub part: Part,
+}
+
+/// What the frames drawn so far showed of the open question. An answer leaves only on this record,
+/// so it is made after a frame was drawn and never while a key is handled: keys that arrive
+/// together are all handled before the next frame, and none of them has seen it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct QuestionSeen {
+    /// The newest frame that drew the question.
+    frame: QuestionFrame,
+    /// How many question lines were drawn, counted from the first one without a gap.
+    asked: usize,
+    /// How many lines of the chosen answer were drawn, counted the same way.
+    answer: usize,
+}
+
+impl QuestionSeen {
+    /// The record once `frame` was drawn. Another item, other words or another width starts the
+    /// question from zero, and another answer starts the answer from zero.
+    pub fn after(before: Option<&QuestionSeen>, frame: QuestionFrame) -> QuestionSeen {
+        let same = before.filter(|seen| seen.same_question(&frame));
+        let asked = frame.asked.joined(same.map_or(0, |seen| seen.asked));
+        let answer = frame.answer.as_ref().map_or(0, |answer| {
+            let read = same
+                .filter(|seen| {
+                    seen.frame
+                        .answer
+                        .as_ref()
+                        .is_some_and(|old| old.text == answer.text && old.ready == answer.ready)
+                })
+                .map_or(0, |seen| seen.answer);
+            answer.part.joined(read)
+        });
+        QuestionSeen {
+            frame,
+            asked,
+            answer,
+        }
+    }
+
+    /// How many lines of the question `frame` would draw were drawn already.
+    pub fn asked_of(&self, frame: &QuestionFrame) -> usize {
+        match self.same_question(frame) {
+            true => self.asked,
+            false => 0,
+        }
+    }
+
+    /// How many lines of the answer `frame` would draw the last frame left drawn as the one
+    /// `Enter` acts on.
+    pub fn answer_of(&self, frame: &QuestionFrame) -> usize {
+        let same = self.same_question(frame)
+            && match (&self.frame.answer, &frame.answer) {
+                (Some(drawn), Some(now)) => drawn.ready && drawn.text == now.text,
+                _ => false,
+            };
+        match same {
+            true => self.answer,
+            false => 0,
+        }
+    }
+
+    /// Whether the record is of the question `frame` draws, wrapped the same way.
+    fn same_question(&self, frame: &QuestionFrame) -> bool {
+        self.frame.item == frame.item
+            && self.frame.text == frame.text
+            && self.frame.width == frame.width
     }
 }
 

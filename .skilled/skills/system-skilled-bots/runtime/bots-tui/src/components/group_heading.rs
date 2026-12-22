@@ -27,6 +27,18 @@ pub(crate) fn panel_line(
     width: usize,
     look: &Look,
 ) -> Line<'static> {
+    titled_panel_line(group.title(), group, count, open, width, look)
+}
+
+/// A group's heading under other words than the group's own, in the same ink and shape.
+pub(crate) fn titled_panel_line(
+    title: &str,
+    group: Group,
+    count: usize,
+    open: bool,
+    width: usize,
+    look: &Look,
+) -> Line<'static> {
     let ink = look.role(|roles| match group {
         Group::NeedsYou => roles.mark_needs_you,
         Group::Failed => roles.flag_failed,
@@ -44,7 +56,7 @@ pub(crate) fn panel_line(
         ));
     }
     spans.push(Span::styled(
-        group.title().to_ascii_uppercase(),
+        title.to_ascii_uppercase(),
         ink.patch(look.role(|roles| roles.row_band)),
     ));
     spans.push(Span::styled(format!("  {count}"), ink));

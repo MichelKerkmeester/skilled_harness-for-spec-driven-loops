@@ -8,6 +8,8 @@
 mod chat;
 /// The health page's rows.
 mod health;
+/// The live view's rows.
+mod live;
 /// The prompt's rows.
 mod overlay;
 /// The shell's rows.
@@ -15,8 +17,9 @@ mod shell;
 
 pub use chat::CHAT_ROWS;
 pub use health::HEALTH_ROWS;
+pub use live::LIVE_ROWS;
 pub use overlay::OVERLAY_ROWS;
-pub use shell::{SHELL_ROWS, STACK_BACK_ROWS, STACK_ROWS};
+pub use shell::{SHELL_ROWS, STACK_BACK_ROWS};
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -137,6 +140,8 @@ pub enum Context {
     Detail,
     /// The health page, open.
     Health,
+    /// The live view of a run's steps, open.
+    Live,
 }
 
 /// A key after the event source maps it.
@@ -240,10 +245,6 @@ pub enum When {
     Armed,
     /// No answer is armed on the card.
     NotArmed,
-    /// The bots panel stands above the page on a narrow terminal and holds the keys.
-    StackedPanel,
-    /// The page on a narrow terminal took the stacked panel's rows.
-    Expanded,
     /// The bots panel keeps only the bots its filter names.
     Filtered,
     /// The page shows a bot, which the keys that act on one need.
@@ -252,6 +253,8 @@ pub enum When {
     TabsMany,
     /// A bot is open as a tab, so the close key has a tab to close.
     TabOpen,
+    /// The health page shows one run's detail.
+    RunOpen,
 }
 
 /// The footer line a label lands on.
@@ -340,10 +343,6 @@ pub enum Action {
     NextBot,
     /// Show the previous bot in the bots column's order.
     PrevBot,
-    /// Give the page the stacked panel's rows, leaving the panel the shown bot's lines.
-    ExpandPage,
-    /// Give the stacked panel its rows back and the keys with them.
-    CollapsePage,
     /// Read every surface again now.
     Refresh,
     /// Clear the terminal and draw the whole frame again, changing no state.
@@ -362,6 +361,16 @@ pub enum Action {
     OpenHelp,
     /// Open the health page.
     OpenHealth,
+    /// Open the live view of the shown bot's run, or of the run whose detail is open.
+    OpenLive,
+    /// Open the picked step of the live view, or fold it.
+    LiveFold,
+    /// Go to the first step of the live view.
+    LiveTop,
+    /// Go to the newest step of the live view and follow it.
+    LiveNewest,
+    /// Open the detail of the run the live view shows.
+    OpenRun,
     /// Scroll the open help panel or health page up one row.
     HelpUp,
     /// Scroll the open help panel or health page down one row.
@@ -505,11 +514,7 @@ pub struct Cond {
     pub on_card: bool,
     /// The card holds an armed answer for the open item.
     pub armed: bool,
-    /// The bots panel stands above the page and holds the keys.
-    pub stacked_panel: bool,
-    /// The page took the stacked panel's rows.
-    pub expanded: bool,
-    /// The bots panel keeps only the bots its filter names.
+    /// The bots panel keeps only the bots its filter names, where the operator can see it.
     pub filtered: bool,
     /// The page shows a bot.
     pub bot_shown: bool,
@@ -517,6 +522,8 @@ pub struct Cond {
     pub tabs_many: bool,
     /// A bot is open as a tab.
     pub tab_open: bool,
+    /// The health page shows one run's detail.
+    pub run_open: bool,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -525,14 +532,14 @@ pub struct Cond {
 
 /// Every row of the key map, in owner order.
 pub fn rows() -> impl Iterator<Item = &'static Row> {
-    STACK_ROWS
+    SHELL_ROWS[..SHELL_SPLIT]
         .iter()
-        .chain(SHELL_ROWS[..SHELL_SPLIT].iter())
         .chain(CHAT_ROWS)
         .chain(SHELL_ROWS[SHELL_SPLIT..].iter())
         .chain(STACK_BACK_ROWS)
         .chain(OVERLAY_ROWS)
         .chain(HEALTH_ROWS)
+        .chain(LIVE_ROWS)
 }
 
 /// The label of the key that goes to the next bot that needs you, read from the key table.
@@ -655,6 +662,10 @@ pub fn acts_off_card(action: &Action) -> bool {
             | Action::NextNeedsYou
             | Action::ToggleFocus
             | Action::OpenPalette
+            | Action::NextBot
+            | Action::PrevBot
+            | Action::NextTab
+            | Action::PrevTab
     )
 }
 
@@ -671,13 +682,8 @@ pub fn label_priority(row: &Row) -> u8 {
         // second way out that ranks with Tab rather than ahead of it.
         "Ctrl+C close" => 4,
         _ => match row.action {
-            Action::OpenHelp
-            | Action::SendText
-            | Action::Arm
-            | Action::SendArmed
-            | Action::ExpandPage => 2,
+            Action::OpenHelp | Action::SendText | Action::Arm | Action::SendArmed => 2,
             Action::PaletteBack
-            | Action::CollapsePage
             | Action::FocusPanel
             | Action::GrantBack
             | Action::Disarm
@@ -793,12 +799,11 @@ fn when_holds(when: When, cond: &Cond) -> bool {
         When::NotOnCard => !cond.on_card,
         When::Armed => cond.armed,
         When::NotArmed => !cond.armed,
-        When::StackedPanel => cond.stacked_panel,
-        When::Expanded => cond.expanded,
         When::Filtered => cond.filtered,
         When::BotShown => cond.bot_shown,
         When::TabsMany => cond.tabs_many,
         When::TabOpen => cond.tab_open,
+        When::RunOpen => cond.run_open,
     }
 }
 

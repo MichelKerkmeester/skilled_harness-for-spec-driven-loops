@@ -36,7 +36,6 @@ fn ui_20_a_typed_answer_inserts_at_the_caret() {
         "ok",
         |app, fx| {
             open(app, DIGEST);
-            assert_eq!(press(app, Key::Char('t')), None, "the type key quits not");
             type_text(app, "ac");
             assert_eq!(press(app, Key::Left), None, "the move key quits not");
             type_text(app, "b");
@@ -72,7 +71,6 @@ fn ui_20_the_answer_cursor_follows_the_caret() {
         "ok",
         |app, _fx| {
             open(app, HELLO);
-            press(app, Key::Char('t'));
             type_text(app, "abc");
 
             press(app, Key::Home);
@@ -96,19 +94,18 @@ fn ui_20_the_answer_cursor_follows_the_caret() {
     );
 }
 
-/// On a short screen, under the stacked panel and a conversation that runs on past the question,
-/// the card keeps the row the operator types on and, above it, the question being answered, so a
-/// typed answer is never written blind or without what it answers.
+/// On a short screen, over a conversation that runs on past the question, the card keeps the row
+/// the operator types on and, above it, the question being answered, so a typed answer is never
+/// written blind or without what it answers.
 fn a_short_screen_keeps_the_question_above_the_typed_line(cols: u16, rows: u16) {
     flow(
         &format!("ui_20-short-screen-typed-line-{cols}x{rows}"),
         "ok",
         |app, _fx| {
-            app.handle(bots_tui::state::Msg::Resize { cols, rows });
+            resize(app, cols, rows);
             open(app, HELLO);
             assert!(app.settle(SETTLE), "the page's reads land");
             land_conversation_past_the_question(app);
-            press(app, Key::Char('t'));
             type_text(app, "hold");
             let drawn = draw_at(app, cols, rows);
             let typed = drawn
@@ -137,5 +134,31 @@ fn a_short_screen_keeps_the_question_above_the_typed_line(cols: u16, rows: u16) 
 fn a_short_screen_keeps_the_typed_answer_in_view() {
     for (cols, rows) in [(60, 14), (60, 12), (70, 16)] {
         a_short_screen_keeps_the_question_above_the_typed_line(cols, rows);
+    }
+}
+
+/// A word typed at an open question is typed whole, its first letter too.
+#[test]
+fn a_word_that_starts_with_t_is_typed_whole() {
+    flow("af-typed-t-word", "ok", |app, fx| {
+        open(app, HELLO);
+        type_text(app, "try again");
+        assert_eq!(buffer(app), "try again");
+        assert!(app.settle(SETTLE));
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+    });
+}
+
+/// A typed answer to a question no small window holds whole is sent from every small size, once
+/// the question was read to its end.
+#[test]
+fn a_typed_answer_to_a_long_question_is_sent() {
+    for size in SMALL_SIZES {
+        let name = format!("af-long-typed-{}x{}", size.0, size.1);
+        flow_at(&name, "ok", size, |app, fx| {
+            let unseen = open_long(app);
+            type_text(app, "ok");
+            enter_until_sent(app, fx, unseen, "ok", "> ok");
+        });
     }
 }

@@ -487,6 +487,15 @@ pub const CHAT_ROWS: &[Row] = &[
     },
     Row {
         context: Context::Composer,
+        key: KeyMatch::Exact(Key::Ctrl('t')),
+        when: &[When::BotShown],
+        action: Action::OpenLive,
+        label: "Ctrl+T live view",
+        description: "Watch each step of the shown bot's run",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Composer,
         key: KeyMatch::Exact(Key::Ctrl('p')),
         when: &[],
         action: Action::OpenPalette,

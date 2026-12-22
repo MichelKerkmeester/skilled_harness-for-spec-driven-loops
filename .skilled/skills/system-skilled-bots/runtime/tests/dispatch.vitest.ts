@@ -9,13 +9,14 @@
 // even when its nested folders are read-only.
 
 import { execFileSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   COMMIT_TRAILER_LINE,
+  FINAL_ANSWER_FILE,
   GOAL_SLICE_BUDGET_BYTES,
   PROMPT_BUDGET_CHARS,
   REQUEST_BLOCK_CLOSE,
@@ -35,9 +36,12 @@ import {
   parseDecisionMarker,
   readGoalSlice,
   removeLineageFolder,
+  runAnswerText,
+  withLiveStepArgs,
   workingPlaceLine,
 } from '../lib/dispatch.js';
 import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import { startGateway } from '../lib/gateway.js';
 import { MEMORY_LABEL, parseMemory, renderMemoryBlock } from '../lib/memory.js';
 import { renderSkillsPrompt } from '../lib/skills.js';
 import { cleanupTemp, isolatedEnv, REAL_CHECKOUT, tempDir, TEST_MARKER_ENV } from './support.js';
@@ -94,8 +98,100 @@ describe('secret-literal detector', () => {
     expect(known.has('.env.local:DEBUG')).toBe(false);
   });
 
+  it('finds each line of a dotenv key of several lines, whether its line breaks are written or real', () => {
+    const lines = ['fake-first-line-of-a-key', 'fake+second/line=of-a-key', 'fake-third-line-of-a-key'];
+    const files: Record<string, string> = {
+      written: `A=1\nDEPLOY_KEY="${lines.join('\\n')}\\n" # the deploy key\nB=2\n`,
+      'written with both breaks': `DEPLOY_KEY=${lines.join('\\r\\n')}\n`,
+      real: `A=1\nexport DEPLOY_KEY="\n${lines.join('\n')}\n"  # the "deploy" key\nB=2\n`,
+      'real with both breaks': `DEPLOY_KEY='${lines.join('\r\n')}'\r\nB=2\r\n`,
+      'real with a quote inside': `DEPLOY_KEY="say \\"hi\\"\n${lines.join('\n')}"\n`,
+    };
+    for (const [form, text] of Object.entries(files)) {
+      const checkout = tempDir();
+      writeFileSync(join(checkout, '.env'), text);
+      const known = collectKnownSecrets({}, checkout);
+      for (const line of lines) {
+        expect(findSecretLiteral(`the build printed ${line} and stopped`, known), form).toEqual({ kind: 'key', name: '.env:DEPLOY_KEY (line breaks)' });
+      }
+      // The value as the file writes it stays known, so nothing that was refused before gets through now.
+      if (form.startsWith('written')) expect([...known.keys()], form).toEqual(['.env:DEPLOY_KEY', '.env:DEPLOY_KEY (line breaks)']);
+    }
+  });
+
+  it('reads a dotenv file without a value of several lines entry by entry', () => {
+    const files: Record<string, [string, Record<string, string>]> = {
+      ordinary: [
+        `# don't touch\nexport DB_PASS="fake-pass-1"\r\nEMPTY=\nQUOTES=""\n  TOKEN = 'fake token 2'\nNOTE="fake note" # the "old" one\nPORT=5432\nnot a pair\nTOKEN_B=fake-token-3 # it's here\n`,
+        { DB_PASS: 'fake-pass-1', TOKEN: 'fake token 2', NOTE: '"fake note" # the "old" one', TOKEN_B: "fake-token-3 # it's here" },
+      ],
+      'an unclosed quote': [
+        `OPEN="fake-open-1\nTOKEN="fake-token-2"\nLAST='fake-last-3\n# it's the end\n`,
+        { OPEN: '"fake-open-1', TOKEN: 'fake-token-2', LAST: "'fake-last-3" },
+      ],
+      'a quote inside a comment': [
+        `TOKEN=fake-token-1 # say "hi\n# a "quote" and don't\nOTHER="fake-other-2" # it's\n`,
+        { TOKEN: 'fake-token-1 # say "hi', OTHER: `"fake-other-2" # it's` },
+      ],
+    };
+    for (const [form, [text, expected]] of Object.entries(files)) {
+      const checkout = tempDir();
+      writeFileSync(join(checkout, '.env'), text);
+      const read = Object.fromEntries([...collectKnownSecrets({}, checkout)].map(([key, value]) => [key.replace('.env:', ''), value]));
+      expect(read, form).toEqual(expected);
+    }
+  });
+
+  it('takes a dotenv list of folders for no secret, whether its line breaks are written or real', () => {
+    const knownFrom = (text: string): ReturnType<typeof collectKnownSecrets> => {
+      const checkout = tempDir();
+      writeFileSync(join(checkout, '.env'), text);
+      return collectKnownSecrets({}, checkout);
+    };
+    for (const lineBreak of ['\\n', '\n']) {
+      const known = knownFrom(`ROOTS="${['/srv/work/first-project', '/srv/work/other-project'].join(lineBreak)}"\n`);
+      expect(findSecretLiteral('Tidy the notes in /srv/work/other-project today.', known)).toBeNull();
+    }
+    // A line of a key may start with a slash too, so one line that is no folder keeps the whole value known.
+    expect(findSecretLiteral('it printed /fake+key/line-one=', knownFrom('KEY="/fake+key/line-one=\\nfake-key-line-two-of-it"\n'))).not.toBeNull();
+  });
+
+  it('reads a dotenv file of 1 MB, also one whose every line opens a quote', () => {
+    const count = 32_000;
+    for (const mark of ['', '"', "'\\'"]) {
+      const checkout = tempDir();
+      const rows = Array.from({ length: count }, (_, index) => `KEY_${index}=${mark}fake-value-number-${index}`);
+      writeFileSync(join(checkout, '.env'), `${rows.join('\n')}\n`);
+      const known = collectKnownSecrets({}, checkout);
+      expect(known.size).toBe(count);
+      expect(known.get('.env:KEY_7')).toBe(`${mark}fake-value-number-7`);
+    }
+  });
+
   it('passes ordinary text', () => {
     expect(findSecretLiteral('Review the merged changes and write the findings.', collectKnownSecrets(env, null))).toBeNull();
+  });
+
+  it('refuses one long line of a stored value of several lines, or the whole value with other line ends', () => {
+    const lines = ['fake-first-line-of-a-stored-value', 'fake-second-line-of-a-stored-value', 'short-tail'];
+    // The first line of this one ends in a long run, which reads as wrapped encoder output.
+    const armored = '-----BEGIN CERTIFICATE-----\nshort-tail';
+    const quoted = `say "${lines[0]}"`;
+    const known = new Map([['MULTI', lines.join('\n')], ['ARMORED', armored]]);
+    const multi = { kind: 'key', name: 'MULTI' };
+    expect(findSecretLiteral(`the build printed ${lines[1]} and stopped`, known)).toEqual(multi);
+    expect(findSecretLiteral(lines.join('\r\n'), known)).toEqual(multi);
+    expect(findSecretLiteral(JSON.stringify({ output: quoted }), new Map([['QUOTED', `${quoted}\nshort-tail`]]))).toEqual({ kind: 'key', name: 'QUOTED' });
+    expect(findSecretLiteral(armored, known)).toEqual({ kind: 'key', name: 'ARMORED' });
+    // No line of this value is looked for alone, so only its form with the other line ends can match here.
+    expect(findSecretLiteral(armored.replace('\n', '\r\n'), known)).toEqual({ kind: 'key', name: 'ARMORED' });
+  });
+
+  it('lets an armor line and a line of one repeated character of a stored value of several lines pass', () => {
+    const armor = ['-----BEGIN CERTIFICATE-----', '-----END CERTIFICATE-----'];
+    const rule = '='.repeat(40);
+    const known = new Map([['MULTI', [armor[0], rule, 'fake-body-line-of-a-stored-value', armor[1]].join('\n')]]);
+    for (const line of [...armor, rule]) expect(findSecretLiteral(`output holds ${line} here`, known), line).toBeNull();
   });
 });
 
@@ -1135,5 +1231,131 @@ describe('seatbelt confinement', () => {
     expect(profile).toContain(`(deny file-write* (subpath "${join(common, 'HEAD')}")`);
     expect(profile).toContain(`(deny file-write* (subpath "${join(common, 'index')}")`);
     expect(profile).toContain(`(deny file-write* (subpath "${siblingHead}")`);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// LIVE STEPS
+// ───────────────────────────────────────────────────────────────────
+
+describe('live steps', () => {
+  const ANSWER = '/run/final-answer.txt';
+  const RUN_ID = 'live-steps-dispatch-run';
+
+  /** One dispatch input over a temp world whose child is a shell script the runner cannot tell from a Codex line. */
+  function liveInput(args: string[]) {
+    const root = tempDir('bots-live-steps-');
+    const cwd = join(root, 'work');
+    const home = join(root, 'home');
+    for (const folder of [cwd, home]) mkdirSync(folder);
+    const stateLogPath = join(root, 'state.jsonl');
+    writeFileSync(stateLogPath, '');
+    const receiptDir = join(root, 'receipts');
+    return {
+      root,
+      finalAnswerPath: join(root, FINAL_ANSWER_FILE),
+      spawnedArgs: () => (JSON.parse(readFileSync(join(receiptDir, `dispatch-${RUN_ID}.intent.json`), 'utf8')) as { facts: { args: string[] } }).facts.args,
+      input: {
+        executor: parseExecutorConfig({ kind: 'cli-codex', sandboxMode: 'read-only', timeoutSeconds: 30 }),
+        prompt: 'Say what you saw.',
+        cwd,
+        runId: RUN_ID,
+        parentEnv: { PATH: '/usr/bin:/bin:/usr/sbin:/sbin', HOME: home, TMPDIR: root, ...TEST_MARKER_ENV },
+        boundSeconds: 30,
+        boundIsBudget: false,
+        stateLogPath,
+        receiptDir,
+        stdoutLogPath: join(root, 'stdout.log'),
+        guard: { ancestryCmdlines: [], statePaths: [] },
+        buildCommand: () => ({ command: '/bin/sh', args: [...args] }),
+      },
+    };
+  }
+
+  const message = (text: string) => JSON.stringify({ type: 'item.completed', item: { id: 'item_1', type: 'agent_message', text } });
+
+  it('adds the exact arguments each runtime needs to show its steps', () => {
+    const argsOf = (kind: string, command: string, args: string[]) => withLiveStepArgs(kind, { command, args }, ANSWER);
+    expect(argsOf('cli-codex', 'codex', ['exec', '--model', 'm', '--sandbox', 'read-only', '-'])).toEqual({
+      built: { command: 'codex', args: ['exec', '--model', 'm', '--sandbox', 'read-only', '--json', '-o', ANSWER, '-c', 'model_reasoning_summary=auto', '-'] },
+      outputFormat: 'codex-json',
+    });
+    expect(argsOf('cli-claude-code', 'claude', ['-p', 'Work.', '--verbose'])).toEqual({
+      built: { command: 'claude', args: ['-p', 'Work.', '--verbose', '--settings', '{"showThinkingSummaries":true}'] },
+    });
+    expect(argsOf('cli-opencode', 'opencode', ['run', '--format', 'json', 'Work.'])).toEqual({
+      built: { command: 'opencode', args: ['run', '--format', 'json', '--thinking', 'Work.'] },
+    });
+    // A second --settings would replace the first, and with it the output limit the first one carries.
+    const settled = ['-p', 'Work.', '--settings', '{"maxOutput":1}'];
+    expect(argsOf('cli-claude-code', 'claude', settled).built.args).toEqual(settled);
+    for (const kind of ['cli-pi', 'cli-mistral-vibe']) expect(argsOf(kind, 'x', ['-p', '-']), kind).toEqual({ built: { command: 'x', args: ['-p', '-'] } });
+  });
+
+  it('leaves a command line it does not know unchanged, and every line when no steps are asked for', async () => {
+    const unknown = { command: 'codex', args: ['exec', 'Work.'] };
+    expect(withLiveStepArgs('cli-codex', unknown, ANSWER)).toEqual({ built: unknown });
+    const script = { command: 'node', args: ['-e', 'console.log(1)'] };
+    expect(withLiveStepArgs('cli-opencode', script, ANSWER)).toEqual({ built: script });
+
+    const args = ['-c', 'echo plain', 'sh', '-'];
+    const off = liveInput(args);
+    const outcome = await dispatchHeadless(off.input);
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ clean: true, stdout: 'plain\n' });
+    expect(outcome.outputFormat).toBeUndefined();
+    expect(off.spawnedArgs()).toEqual(args);
+  });
+
+  it('reads the answer from the file a routed child wrote, and hands out its run token before the child starts', async () => {
+    const world = liveInput(['-c', `printf '%s' "$OPENAI_API_KEY" > seen-token; printf 'From the file.' > "$3"; printf '%s\\n' '${message('From the stream.')}'`, 'sh', '-']);
+    const stateRoot = join(world.root, 'state');
+    const gateway = await startGateway({ stateRoot, identity: 'acme/widgets', keys: { openai: 'gateway upstream key marker 91bd' }, port: 0 });
+    if (!gateway.ok) throw new Error(gateway.reason);
+    try {
+      const secrets: string[] = [];
+      let secretsAtSpawn: string[] = [];
+      const outcome = await dispatchHeadless({
+        ...world.input,
+        gateway: { stateRoot, identity: 'acme/widgets', requestId: null, resumedRunId: null, maxCostUsd: null, model: 'gpt-6-luna' },
+        liveSteps: { finalAnswerPath: world.finalAnswerPath, onRunSecret: (_name, value) => secrets.push(value) },
+        onSpawn: () => {
+          secretsAtSpawn = [...secrets];
+        },
+      });
+      expect(outcome, JSON.stringify(outcome)).toMatchObject({ clean: true, outputFormat: 'codex-json' });
+      expect(world.spawnedArgs().slice(3)).toEqual(['--json', '-o', world.finalAnswerPath, '-c', 'model_reasoning_summary=auto', '-']);
+      expect(secretsAtSpawn).toEqual([readFileSync(join(world.input.cwd, 'seen-token'), 'utf8')]);
+      expect(runAnswerText('cli-codex', outcome.outputFormat, outcome.stdout, world.finalAnswerPath)).toBe('From the file.');
+    } finally {
+      await gateway.value.close();
+    }
+  }, 30_000);
+
+  it('falls back to the last message when the answer file is missing or empty, and to null when both are gone', () => {
+    const path = join(tempDir(), FINAL_ANSWER_FILE);
+    const stream = [JSON.stringify({ type: 'turn.started' }), message('Looking.'), message('[NEEDS-DECISION] Keep it?'), JSON.stringify({ type: 'turn.completed' })].join('\n');
+    const silent = JSON.stringify({ type: 'turn.completed' });
+    const answer = (output: string) => runAnswerText('cli-codex', 'codex-json', output, path);
+    expect(answer(stream)).toBe('[NEEDS-DECISION] Keep it?');
+    expect(answer(silent)).toBeNull();
+    writeFileSync(path, '\n');
+    expect(answer(stream)).toBe('[NEEDS-DECISION] Keep it?');
+    expect(answer(silent)).toBeNull();
+    // A link left at the path is not read, wherever it points.
+    const elsewhere = join(tempDir(), 'elsewhere.txt');
+    writeFileSync(elsewhere, 'not the answer');
+    rmSync(path);
+    symlinkSync(elsewhere, path);
+    expect(answer(stream)).toBe('[NEEDS-DECISION] Keep it?');
+    expect(answer(silent)).toBeNull();
+    // A last message with nothing in it is no answer; the one before it was not the last word.
+    expect(answer(`${stream}\n${message(' ')}`)).toBeNull();
+    // A child that died in the middle of its turn may have been working still, so its last message is not taken for an answer.
+    expect(answer(message('[NEEDS-DECISION] Keep it?'))).toBeNull();
+    // A turn that failed never reached its answer, so what the child said on the way asks nothing.
+    const failedTurn = JSON.stringify({ type: 'turn.failed', error: { message: 'stream disconnected' } });
+    expect(answer(`${message('[NEEDS-DECISION] Keep it?')}\n${failedTurn}`)).toBeNull();
+    // A run recorded in its kind's own format is read as it always was.
+    expect(runAnswerText('cli-codex', undefined, 'plain answer', path)).toBe('plain answer');
   });
 });

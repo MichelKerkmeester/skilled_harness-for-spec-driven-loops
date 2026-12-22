@@ -36,10 +36,11 @@ import { prepareGatewayRun } from './gateway.js';
 import { ANSWER_SOURCE } from './request-record.js';
 import { VIBE_EXPORT_FILE } from './run-cost.js';
 import { COST_CAPPED, GATEWAY_UNAVAILABLE, PROVIDER_UNAVAILABLE } from './run-record.js';
+import { withLiveStepArgs } from './run-steps.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE, SANDBOX_EXEC, buildSeatbeltProfile, gitConfinement, isNestedSandboxFailure, kindWritablePaths, wrapCommand } from './seatbelt.js';
 import { readRepoConfig } from './repo-config.js';
 import { runSandboxedDispatch } from './sandbox.js';
-import { createSecretMatcher, encodedSecretForms, unwrapEncodedRuns } from './secret-matcher.js';
+import { createSecretMatcher, encodedSecretForms, severalLineForms, unwrapEncodedRuns } from './secret-matcher.js';
 import { knownOwnerSecretValues, resolveSecret, VAULT_KEY_PREFIX } from './secrets.js';
 
 import type {
@@ -54,8 +55,11 @@ import type { EgressProxyEnvironment } from './egress.js';
 import type { GatewayRoute } from './gateway.js';
 import type { RepoConfig, Result } from './repo-config.js';
 import type { RunCost } from './run-cost.js';
-import type { FailureClass } from './run-record.js';
+import type { FailureClass, RunOutputFormat } from './run-record.js';
 import type { SecretStoreOptions } from './secrets.js';
+
+// The sandbox dispatch needs these two and this module loads it, so they live below both.
+export { FINAL_ANSWER_FILE, withLiveStepArgs } from './run-steps.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -195,6 +199,16 @@ export interface DispatchOutcome {
   gatewayCost?: RunCost | null;
   /** What a delegated vendor task did; present only for a run that declared a delegate. */
   delegate?: DelegateResult;
+  /** The format stdout is in when it is not the kind's own; absent means the kind's own. */
+  outputFormat?: RunOutputFormat;
+}
+
+/** What a run that shows its steps adds to its dispatch. */
+export interface LiveStepsInput {
+  /** Where the child's final answer is kept, for a kind that writes it to a file itself. */
+  finalAnswerPath: string;
+  /** Called with each token made for this run before the child starts, so the value can be kept out of the steps. */
+  onRunSecret?: (name: string, value: string) => void;
 }
 
 /** Holds everything one headless dispatch needs: the executor, the prompt, the working folder, the run identity, the bound and the paths it writes. */
@@ -251,6 +265,8 @@ export interface DispatchInput {
   repoConfig?: RepoConfig;
   /** Called once just before a sandboxed executor command is sent, so a remote start counts as a start. */
   onCommitted?: () => void;
+  /** Present when the run shows its steps. Absent leaves the builder's command line as it is. */
+  liveSteps?: LiveStepsInput;
 }
 
 /** Whether a run starts a harness session of its own or reopens the one an earlier run left. */
@@ -414,20 +430,57 @@ function looksLikeSecretValue(value: string): boolean {
   if (/^[0-9.]+$/.test(trimmed)) return false;
   // Absolute paths (PWD, OLDPWD, SHELL, sockets) are where a bot works, not secrets.
   // Counting them would refuse any body that names its own checkout.
-  if (/^\/[^\s:]*$/.test(trimmed)) return false;
+  // A list of them, one per line, is no secret either.
+  if (trimmed.split('\n').every((line) => /^\/[^\s:]*$/.test(line.trim()))) return false;
   return true;
 }
 
+/** What may stand behind the closing quote of a dotenv value. A quote with other text behind it opens another entry. */
+const AFTER_CLOSING_QUOTE = /[ \t]*(?:#.*)?(?:\n|$)/y;
+
+/**
+ * The text between the quote at `start` and the quote that closes it, also
+ * over line breaks, or null when none closes it. A quote behind a backslash
+ * belongs to the value.
+ */
+function quotedText(text: string, start: number): string | null {
+  const quote = text[start] as string;
+  let end = start;
+  let isEscaped: boolean;
+  do {
+    end = text.indexOf(quote, end + 1);
+    if (end === -1) return null;
+    let slashes = end;
+    while (text[slashes - 1] === '\\') slashes -= 1;
+    isEscaped = (end - slashes) % 2 === 1;
+  } while (isEscaped);
+  AFTER_CLOSING_QUOTE.lastIndex = end + 1;
+  return AFTER_CLOSING_QUOTE.test(text) ? text.slice(start + 1, end) : null;
+}
+
+/**
+ * The entries of a dotenv file, one per line. A value of several lines comes
+ * a second time under a name of its own, with real line breaks where the file
+ * writes `\n`, because a program prints such a key line by line.
+ */
 function parseDotenv(text: string): Array<[string, string]> {
   const pairs: Array<[string, string]> = [];
-  for (const line of text.split(/\r?\n/)) {
+  const lf = text.replace(/\r\n/g, '\n');
+  let lineEnd = -1;
+  for (const line of lf.split('\n')) {
+    lineEnd += line.length + 1;
     const match = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/.exec(line);
     if (!match) continue;
-    let value = (match[2] ?? '').trim();
+    const key = match[1] as string;
+    const rest = match[2] ?? '';
+    let value = rest.trim();
     if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
       value = value.slice(1, -1);
     }
-    pairs.push([match[1] as string, value]);
+    pairs.push([key, value]);
+    const quoted = /^["']/.test(rest) ? quotedText(lf, lineEnd - rest.length) : null;
+    const decoded = (quoted ?? value).replace(/(?:\\r)?\\n/g, '\n');
+    if (decoded.includes('\n')) pairs.push([`${key} (line breaks)`, decoded]);
   }
   return pairs;
 }
@@ -435,7 +488,8 @@ function parseDotenv(text: string): Array<[string, string]> {
 /**
  * Collect the secret values a body must not hold: the operator's environment
  * values outside the keys every kind admits, plus the values in the
- * repository's top-level dotenv files.
+ * repository's top-level dotenv files. A dotenv value of several lines is
+ * there twice, as written and with real line breaks.
  *
  * @param env - The environment the runner runs in.
  * @param checkoutRoot - The repository checkout; its `.env*` files are read.
@@ -509,13 +563,19 @@ export function findSecretLiteral(text: string, known: KnownSecrets): SecretMatc
     if (value.length < MIN_SECRET_LENGTH) continue;
     forms.push([key, value]);
     if (key.startsWith(VAULT_KEY_PREFIX)) for (const form of encodedSecretForms(value)) forms.push([key, form]);
+    // A key file or certificate is rarely pasted whole and as stored, so one long line of it, or the whole with other line ends, counts too.
+    if (value.includes('\n')) for (const form of severalLineForms(value)) forms.push([key, form]);
   }
-  // Wrapped encoder output is read with its line breaks taken out. Only breaks go, so every match in the text is still one.
-  const view = forms.length > 0 ? unwrapEncodedRuns(text).text : text;
+  // Wrapped encoder output is also read with its line breaks taken out. The text as it stands is read too, since a value of several lines holds breaks of its own.
+  const joined = forms.length > 0 ? unwrapEncodedRuns(text).text : text;
+  const views = joined === text ? [text] : [text, joined];
   // One pass over the text decides whether any form occurs, and only then are the forms walked to name the first one, so many stored values cost one pass.
-  if (forms.length > 0 && createSecretMatcher(forms.map(([, form]) => form)).test(view)) {
-    for (const [key, form] of forms) {
-      if (view.includes(form)) return { kind: 'key', name: key };
+  if (forms.length > 0) {
+    const matcher = createSecretMatcher(forms.map(([, form]) => form));
+    if (views.some((view) => matcher.test(view))) {
+      for (const [key, form] of forms) {
+        if (views.some((view) => view.includes(form))) return { kind: 'key', name: key };
+      }
     }
   }
   for (const { name, pattern } of SECRET_PREFIXES) {
@@ -966,6 +1026,81 @@ export function finalAnswerText(kind: ExecutorKind, output: string): string | nu
   return null;
 }
 
+/** The text of the last message in a Codex JSON stream, or null when there is none, it is blank or the turn did not complete. */
+function readCodexFinalText(output: string): string | null {
+  let last: string | null = null;
+  let isCompleted = false;
+  for (const line of output.split('\n')) {
+    let event: { type?: unknown; item?: { type?: unknown; text?: unknown } | null } | null;
+    try {
+      event = JSON.parse(line) as typeof event;
+    } catch {
+      continue;
+    }
+    // Codex says what it is doing as it works, so the last message of a turn that failed or broke off is no answer.
+    if (event?.type === 'turn.completed') isCompleted = true;
+    if (event?.type === 'item.completed' && event.item?.type === 'agent_message' && typeof event.item.text === 'string') last = event.item.text;
+  }
+  return !isCompleted || last === null || last.trim() === '' ? null : last;
+}
+
+/**
+ * The answer in a Vibe history stream, chosen as Vibe chooses it for plain text output: the last
+ * assistant message that says something and was not thrown away, its text blocks joined. An entry
+ * that cannot be read may have been a later answer, so the message before it does not count.
+ *
+ * @param output - The child's stdout, one history entry per line.
+ * @returns The answer text, or null when no such message was printed or a later entry is unreadable.
+ */
+export function readVibeStreamFinalText(output: string): string | null {
+  let last: string | null = null;
+  for (const line of output.split('\n')) {
+    let entry: { type?: unknown; role?: unknown; content?: unknown; outcome?: { type?: unknown } | null } | null;
+    try {
+      entry = JSON.parse(line) as typeof entry;
+    } catch {
+      // Other text on stdout, such as a warning, is no entry.
+      if (line.startsWith('{')) last = null;
+      continue;
+    }
+    if (entry?.type !== 'message' || entry.role !== 'assistant' || entry.outcome?.type === 'discarded') continue;
+    if (!Array.isArray(entry.content)) {
+      last = null;
+      continue;
+    }
+    const text = (entry.content as Array<{ type?: unknown; text?: unknown } | null>)
+      .flatMap((block) => (block?.type === 'text' && typeof block.text === 'string' ? [block.text] : []))
+      .join('\n\n');
+    if (text.trim() !== '') last = text;
+  }
+  return last;
+}
+
+/** The text of an answer file, or null when it is missing, blank or not a regular file. */
+function readAnswerFile(path: string): string | null {
+  try {
+    // The child is told this path, so a link or a pipe left there is not read.
+    if (!lstatSync(path).isFile()) return null;
+    const text = readFileSync(path, 'utf8');
+    return text.trim() === '' ? null : text;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The final answer of a run, whatever format its output is in. A Codex run that printed events has
+ * its answer in the file Codex wrote, and in its last message when that file cannot be used. A Vibe
+ * run that printed its history has it in the last message it kept.
+ *
+ * @returns The answer text, or null when no such place holds one, so the caller never takes a lost answer for a finished run.
+ */
+export function runAnswerText(kind: ExecutorKind, outputFormat: RunOutputFormat | undefined, output: string, finalAnswerPath: string): string | null {
+  if (outputFormat === 'vibe-stream') return readVibeStreamFinalText(output);
+  if (outputFormat !== 'codex-json') return finalAnswerText(kind, output);
+  return readAnswerFile(finalAnswerPath) ?? readCodexFinalText(output);
+}
+
 /**
  * Read the decision marker from a child's final answer text. The first marker
  * wins, and the option lines that directly follow it belong to it.
@@ -1169,6 +1304,7 @@ export async function dispatchHeadless(input: DispatchInput): Promise<DispatchOu
       ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
       ...(input.onCommitted !== undefined ? { onCommitted: input.onCommitted } : {}),
       ...(input.onActivity !== undefined ? { onActivity: input.onActivity } : {}),
+      ...(input.liveSteps !== undefined ? { liveSteps: input.liveSteps } : {}),
     });
   }
   return input.gateway === undefined ? dispatchDirect(input) : dispatchThroughGateway(input, input.gateway);
@@ -1219,6 +1355,7 @@ async function dispatchThroughGateway(input: DispatchInput, route: GatewayRoute)
   }
   let outcome: DispatchOutcome;
   try {
+    input.liveSteps?.onRunSecret?.('gateway-run-token', prepared.token);
     // The routed child holds a run token and no provider key, and routing is itself the bot's choice of the API-key path.
     outcome = await dispatchDirect({ ...input, parentEnv: prepared.env, metered: true });
   } catch (error: unknown) {
@@ -1349,6 +1486,8 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
   }
 
   if (input.session !== undefined) built = withSessionArgs(input.executor.kind, built, input.session);
+  let outputFormat: RunOutputFormat | undefined;
+  if (input.liveSteps !== undefined) ({ built, outputFormat } = withLiveStepArgs(input.executor.kind, built, input.liveSteps.finalAnswerPath));
 
   // A gate-only kind's write run is wrapped after the session args, so the launcher
   // sees the finished command line and execs it in its own pid.
@@ -1440,11 +1579,12 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
   const elapsedMs = Date.now() - started;
   // The output is kept with the model it was produced by, so the runner can price a kind that prints token counts only.
   const model = built.effectiveConfig?.model ?? null;
+  const ran = { runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned, ...(outputFormat !== undefined ? { outputFormat } : {}) };
 
   const failures = readFailureRows(input.stateLogPath);
   const last = failures.at(-1);
   if (runnerExit !== 0) {
-    return { clean: false, reason: last?.reason ?? 'recursion-guard', detail: null, class: 'hub', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
+    return { clean: false, reason: last?.reason ?? 'recursion-guard', detail: null, class: 'hub', ...ran };
   }
   if (last === undefined) {
     // Vibe can exit 0 from a run its export record says did not finish, so a clean
@@ -1452,10 +1592,10 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
     if (input.executor.kind === 'cli-mistral-vibe' && lineageDir !== null) {
       const unfinished = fanoutModule().validateVibeCompletion(0, lineageDir);
       if (unfinished !== null) {
-        return { clean: false, reason: VIBE_RUN_UNFINISHED, detail: unfinished, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
+        return { clean: false, reason: VIBE_RUN_UNFINISHED, detail: unfinished, class: 'environment', ...ran };
       }
     }
-    return { clean: true, reason: null, detail: null, class: null, runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
+    return { clean: true, reason: null, detail: null, class: null, ...ran };
   }
   // A child that applied a seatbelt of its own and then failed exited under a boundary it
   // could not start, which its stderr states and no failure row can: the run ends under the
@@ -1463,7 +1603,7 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
   // tool call inside a completed run keeps its answer instead of being recorded as a nesting
   // failure of its own.
   if (input.confinement === 'seatbelt' && isNestedSandboxFailure(stderr)) {
-    return { clean: false, reason: SEATBELT_NESTED, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
+    return { clean: false, reason: SEATBELT_NESTED, detail: null, class: 'environment', ...ran };
   }
   // A provider outage, a rate limit or an empty quota is the provider's fault, not the bot's, so it
   // keeps its own reason and the marker the runner matched. A timeout keeps its own class first.
@@ -1474,20 +1614,15 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
       detail: last.matchedMarker,
       ...(last.resetAt !== null ? { resetAt: last.resetAt } : {}),
       class: 'environment',
-      runnerExit,
-      stdout,
-      stderr,
-      elapsedMs,
-      model,
-      dispatched: spawned,
+      ...ran,
     };
   }
   if (last.reason === 'timeout') {
     return input.boundIsBudget
-      ? { clean: false, reason: 'maxDurationReached', detail: null, class: 'budget', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned }
-      : { clean: false, reason: 'timeout', detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
+      ? { clean: false, reason: 'maxDurationReached', detail: null, class: 'budget', ...ran }
+      : { clean: false, reason: 'timeout', detail: null, class: 'environment', ...ran };
   }
-  return { clean: false, reason: last.reason, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
+  return { clean: false, reason: last.reason, detail: null, class: 'environment', ...ran };
 }
 
 // ───────────────────────────────────────────────────────────────────

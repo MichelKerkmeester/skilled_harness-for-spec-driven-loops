@@ -51,6 +51,36 @@ pub(crate) fn waiting(state: &State, item: &InboxItem) -> bool {
         && !state.pending_answers.contains(&item.id)
 }
 
+/// Whether the first read of the questions has failed, so the screen holds no list of them.
+pub fn questions_unread(state: &State) -> bool {
+    state.inbox.last_ok_at.is_none() && state.inbox.error.is_some()
+}
+
+/// The open questions of a bot that the status read names while the list of questions could not be
+/// read. The bot may be waiting on them although no surface can show what it asks.
+fn unread_questions<'a>(state: &'a State, bot: &'a str) -> impl Iterator<Item = &'a StatusRow> {
+    let rows = match questions_unread(state) {
+        true => state.status.rows.rows.as_slice(),
+        false => &[],
+    };
+    rows.iter().filter(move |row| {
+        row.kind == "needs-you"
+            && row.state == "needs-you"
+            && row.bot_id == bot
+            && state
+                .own_identity
+                .as_deref()
+                .is_none_or(|own| row.identity == own)
+    })
+}
+
+/// When the newest unread question of a bot was asked, as the status read reports it.
+pub(crate) fn unread_question_at<'a>(state: &'a State, bot: &'a str) -> Option<&'a String> {
+    unread_questions(state, bot)
+        .filter_map(|row| row.created_at.as_ref())
+        .max()
+}
+
 /// The items that wait on an answer, oldest first by the time each was asked, the id breaking a
 /// tie. The inbox read lists the newest first, so the order is set here rather than taken from it.
 pub fn waiting_items(state: &State) -> Vec<&InboxItem> {
@@ -252,7 +282,8 @@ pub fn baseline_seen(state: &mut State) {
 /// caller runs this after every message, so the focus report that brings focus back marks the run
 /// seen if its bot is still shown. A terminal that never reports focus marks as it always did.
 pub fn note_seen(state: &mut State) {
-    if state.focus == super::Focus::Unfocused {
+    // The list alone names its picked bot but draws none of its page.
+    if state.focus == super::Focus::Unfocused || state.list_shown() {
         return;
     }
     let Some(shown) = shown_bot(state).map(str::to_string) else {
@@ -430,7 +461,9 @@ fn scheduled(state: &State, bot: &str) -> bool {
 /// The first group that holds for a bot, in the order of `Group::ALL`.
 pub fn group_of(state: &State, row: &StatusRow) -> Group {
     let bot = row.bot_id.as_str();
-    if waiting_items(state).iter().any(|item| item.bot_id == bot) {
+    if waiting_items(state).iter().any(|item| item.bot_id == bot)
+        || unread_questions(state, bot).next().is_some()
+    {
         return Group::NeedsYou;
     }
     if row.last_run.as_ref().is_some_and(run_failed) {
@@ -1177,6 +1210,40 @@ mod tests {
             .expect("the bot is listed");
         assert_eq!(group_of(&state, row), Group::NeedsYou);
         assert_eq!(group_counts(&state), [2, 0, 1, 1, 1, 1]);
+    }
+
+    /// While the first questions read has failed, the status read's open question of this identity
+    /// still puts its bot first, and a read that lands takes over.
+    #[test]
+    fn an_unread_question_still_marks_its_bot() {
+        let mut state = one_per_group();
+        state.inbox = Remote::default();
+        state.own_identity = Some("own".to_string());
+        for (bot, identity) in [("ran", "own"), ("fresh", "far")] {
+            state.status.rows.rows.push(StatusRow {
+                kind: "needs-you".to_string(),
+                bot_id: bot.to_string(),
+                identity: identity.to_string(),
+                state: "needs-you".to_string(),
+                ..StatusRow::default()
+            });
+        }
+        let group = |state: &State, id: &str| {
+            let row = bot_rows(state)
+                .find(|row| row.bot_id == id)
+                .expect("the bot is listed");
+            group_of(state, row)
+        };
+        assert_eq!(group(&state, "ran"), Group::Done, "no read has failed yet");
+        state.inbox.error = Some("index locked".to_string());
+        assert_eq!(group(&state, "ran"), Group::NeedsYou);
+        assert_eq!(
+            group(&state, "fresh"),
+            Group::Idle,
+            "another identity's question"
+        );
+        state.inbox.last_ok_at = Some(1);
+        assert_eq!(group(&state, "ran"), Group::Done);
     }
 
     /// The selection is a bot id, so when a refresh moves the shown bot to another group the

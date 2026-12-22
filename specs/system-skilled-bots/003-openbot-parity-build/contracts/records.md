@@ -160,6 +160,7 @@ File: `<identity>/records/<runId>.json`. [SOURCE: .skilled/skills/system-skilled
 | `request.grant` | object `{itemId, kind, scope, by}`, plus `grantId` when a standing grant answered the item | absent or `null` on every run that is not a resume of a granted item. `grantId` is absent, never null, when a person answered | 006 [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md, REQ-005], and 018.013 for `grantId` | 006, and 018.013 for `grantId` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1164-1166] | `null`. Name decided below. The validator takes four keys, or five when the fifth is a safe `grantId` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:411-412] |
 | `request.eventKey` | string, the idempotency key of the queued request, such as `webhook:evt-1` | yes, every manual, scheduled or resumed run | 018.008 [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:101-102] | 018.008 [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:373] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:406] | `null` |
 | `postRunCauses` | array of `{cause, names, detail}`. `cause` is a post-run cause name from `refusals.md` (`secret-in-output`, `memory-proposal-secret`, `remember-type-invalid`, `remember-fact-too-long`), `names` lists secret names, or the known-secret map key for an environment or dotenv value, and never values, `detail` is a string or `null` | no, `[]` when nothing was found | 005, which lands the field and its three causes [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md, REQ-011], then 008 for `secret-in-output` [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md, REQ-014], reused by 010 [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md, REQ-014] | 005 | `[]`. Name decided below |
+| `outputFormat` | string, `codex-json`, the format of the run's `stdout.log` | absent, never null, on every run whose log has the kind's own format | the live run view | with the step recorder | the kind's own format, so an older Codex record reads its plain answer text |
 | `delivery[].state` value `unknown` | existing enum value | no | 011 [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue/spec.md, REQ-013] | today, `unknown` is already in `DELIVERY_STATES` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:58] | not applicable |
 | `delivery[].channel` values `telegram`, `slack`, `signal`, `whatsapp` | string | no | 011 [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue/spec.md, REQ-016] | 011, on `DELIVERY_CHANNELS` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:45] | not applicable |
 | `workflow` | object `{workflowId, step}`, exactly those two non-empty strings | yes, every run the drain did not queue for a chain | 018.008, set by 011 [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts, RunWorkflow] | 018.008 writes `null` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts, buildRecord], 011 sets the group [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts, setRunWorkflow] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts, drainQueue] |
@@ -790,3 +791,34 @@ Keys the phase documents leave open, the choice made here and why. Each is open 
 | Per-actor `answer-not-approver` counter | `notApprover` in the approval index | 011 counts it per actor after a link and names no file [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/003-link-roster-and-answer-gate/spec.md, REQ-004] |
 | Queue entry `state` enum | `queued`, `sending`, `delivered`, `failed`, `unknown` | 011 names `unknown` and enqueue before I/O. `sending` marks a send in flight so a restart turns it into `unknown`, never a resend |
 | Seen record placement | Per channel, file named by the SHA-256 of the provider message id | 011 names `seen/` once with no content. A hash keeps any provider id a safe segment |
+
+---
+
+## 20. STEPS FILE
+
+File: `<run folder>/events.jsonl`, written at mode 0600 by the runner's recorder. It reads the steps from the run's `stdout.log`, which Vibe fills because the runner starts it with `--output streaming`. Pi prints only its answer, so there the recorder reads Pi's own session file, the one whose name ends in the session id of the run. Unlike every record above it lives in the run folder and not under the state root. It holds the cleaned steps of one run, one JSON object per line, appended only. No channel message, notice or prompt carries text from it. [SOURCE: specs/system-skilled-bots/008-live-run-view/shared-contract.md, section "1. The steps file: `events.jsonl`, version 1"]
+
+Every line carries `v` (integer, `1`), `seq` (counts from 1 without holes), `at` (the runner's arrival time, ISO 8601 UTC) and `type`. The first record is `run` and the second is `task`. Records with the same `type` and `id` update each other: a later one replaces only the fields it carries.
+
+| `type` | Fields | Notes |
+|--------|--------|-------|
+| `run` | `runId`, `runtime`, `source`, `model?`, `shares` `{thinking: text, summary, none or unknown, toolStart: boolean, diff: patch, text, paths or none, cost: step, end or none}` | Always first. Says what this runtime cannot show. `source` is a word for people and no reader decides on it |
+| `task` | `text` | What the bot was told for this run, written by the runner and folded |
+| `thinking` | `id`, `form`: `text`, `summary` or `withheld`, `text?`, `parent?` | `withheld` never carries text |
+| `say` | `id`, `text`, `final?`, `parent?` | The bot's own words |
+| `tool` | `id`, `kind`: `command`, `read`, `edit`, `search`, `web`, `mcp`, `agent` or `other`, `name`, `title`, `state`: `running`, `ok`, `failed`, `denied` or `ended`, `why?`, `exit?`, `ms?`, `output?`, `files?` `[{path, change: add, update or delete, patch?, cut?}]`, `parent?` | `title` is one line: the command, path or query. `ended` is a finished step whose result cannot be shown, and `why` says why |
+| `plan` | `id`, `items` `[{text, state: open, now or done}]` | Replaces the whole list |
+| `usage` | `id`, `in?`, `out?`, `thinkingTokens?`, `costUsd?`, `scope`: `step` or `run` | Sum only over `step` records with different ids |
+| `note` | `level`: `info`, `warn` or `error`, `text` | Retries, refusals and provider errors |
+| `gap` | `why`: `line-too-long`, `file-full`, `recorder-behind`, `recorder-stopped` or `unread`, `count?` | Says what is missing |
+| `end` | `outcome`: `completed`, `awaiting-decision`, `refused` or `failed`, `reason?` | Always last when the runner lived. `reason` stands with `refused` and `failed` only. A run the operator stopped is `failed` with `stopped-by-operator` |
+
+**Cleaning.** Every string of every record has known secrets removed, then escape codes and invisible characters, then secrets again, then is cut. A recorder that fails writes a `gap` and never the raw text.
+
+**Cutting.** A title holds 200 characters, thinking and speech 16 KB, output 16 KB and a patch 32 KB. The start and the end stay, and `cut` `{at, lines, chars, byCli?}` says what went. From 4 MB of file, bodies are cut to 500 characters. At 8 MB one `gap` is written, then only the closing records of open steps and `end`.
+
+**Changes so far.** A Codex run with its own worktree also carries `patch` on edit files. It starts with `# all changes so far`.
+
+**Closing.** The runner closes every open step before `end`, so no step stays `running` in a run it closed.
+
+**Version rule.** `v` moves as `versioning.md` rule 6 says.

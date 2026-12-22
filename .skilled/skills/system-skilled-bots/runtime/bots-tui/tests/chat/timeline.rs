@@ -69,7 +69,7 @@ fn timeline_order_puts_the_schedule_first_and_the_newest_last() {
     );
     assert!(working < card && card < composer, "{drawn}");
     // Nothing of the conversation stands between the card's last line and the composer's rule.
-    let answers = row_of(&frame, "approve once").unwrap_or_else(|| panic!("{drawn}"));
+    let answers = row_of(&frame, "  Deny").unwrap_or_else(|| panic!("{drawn}"));
     assert!(
         frame[answers + 1..composer]
             .iter()
@@ -95,7 +95,8 @@ fn card_once_draws_the_open_question_one_time() {
     assert_eq!(rows_with(&frame, "Ship the release?"), 1, "{drawn}");
     assert_eq!(rows_with(&frame, "hello asks"), 1, "{drawn}");
     assert!(drawn.contains("Expires in 23h"), "{drawn}");
-    assert!(drawn.contains("approve once · deny"), "{drawn}");
+    assert_eq!(rows_with(&frame, "  Approve once"), 1, "{drawn}");
+    assert_eq!(rows_with(&frame, "  Deny"), 1, "{drawn}");
 }
 
 /// A question the chat parked is stored twice, as the parked message and as the item; the page
@@ -250,8 +251,7 @@ fn timeline_order_draws_runs_on_a_page_with_no_turn() {
 #[test]
 fn the_title_on_a_rule_keeps_its_key_whole() {
     for (cols, rows) in [(70u16, 16u16), (60, 14)] {
-        let mut state = page(cols, rows);
-        state.page_expanded = true;
+        let state = page(cols, rows);
         let frame = draw_frame(&state, cols, rows);
         let title = frame
             .iter()
@@ -273,8 +273,7 @@ fn the_title_on_a_rule_keeps_its_key_whole() {
 #[test]
 fn the_title_and_schedule_lines_end_in_one_column() {
     for (cols, rows) in [(140u16, 40u16), (80, 24)] {
-        let mut state = page(cols, rows);
-        state.page_expanded = true;
+        let state = page(cols, rows);
         let frame = draw_frame(&state, cols, rows);
         if cols >= 140 {
             let row = row_of(&frame, "e Edit  p Pause").unwrap_or_else(|| {

@@ -18,7 +18,7 @@ use ratatui::backend::{Backend, ClearType};
 use ratatui::Terminal;
 
 use crate::cli::Program;
-use crate::data::{ChatWorker, ThreadGuard, Worker};
+use crate::data::{ChatWorker, FollowWorker, ThreadGuard, Worker};
 use crate::event::EventSource;
 use crate::ids::ItemId;
 use crate::keys::Key;
@@ -40,6 +40,7 @@ pub struct App<'t, B: Backend> {
     tx: Sender<Msg>,
     worker: Option<Worker>,
     chat: Option<ChatWorker>,
+    follow: Option<FollowWorker>,
     opts: Options,
     bell: bool,
     /// Whether a failed run posts a notice too, off unless the start asked for it.
@@ -142,6 +143,7 @@ impl<'t, B: Backend> App<'t, B> {
         // The loop thread never starts a process, so every read and write goes to the read worker
         // and every chat send to the chat worker.
         let chat = ChatWorker::spawn(program.clone(), tx.clone());
+        let follow = FollowWorker::spawn(program.clone(), tx.clone());
         let worker = Worker::spawn(program, tx.clone());
         App {
             terminal,
@@ -150,6 +152,7 @@ impl<'t, B: Backend> App<'t, B> {
             tx,
             worker: Some(worker),
             chat: Some(chat),
+            follow: Some(follow),
             opts,
             bell: false,
             bell_failed: false,
@@ -390,6 +393,11 @@ impl<'t, B: Backend> App<'t, B> {
                         chat.submit(&effect);
                     }
                 }
+                Effect::Follow { .. } | Effect::FollowStop => {
+                    if let Some(follow) = &mut self.follow {
+                        follow.submit(&effect);
+                    }
+                }
             }
         }
         None
@@ -483,11 +491,15 @@ impl<'t, B: Backend> App<'t, B> {
 
     /// Whether a typed line holds the keys: the chat draft while typing, or an open overlay or
     /// menu, whose answer draft, filter and confirm line read a run as one paste.
+    ///
+    /// The live view takes no text, though it keeps the chat's mode for when it closes, so its keys
+    /// each act however fast they come.
     fn takes_text(&self) -> bool {
         let state = &self.state;
-        state.overlay.is_some()
-            || state.palette.is_some()
-            || state.chat_view.mode == crate::state::ChatMode::Typing
+        state.live.is_none()
+            && (state.overlay.is_some()
+                || state.palette.is_some()
+                || state.chat_view.mode == crate::state::ChatMode::Typing)
     }
 
     /// Lets go of a held key or a finished run once its window has passed.
@@ -719,8 +731,12 @@ impl<'t, B: Backend> App<'t, B> {
         let _ = self.try_draw();
     }
 
-    /// Stops both workers, once, however the loop leaves. The chat worker is let go, never joined.
+    /// Stops the workers, once, however the loop leaves. The follow goes first, since its child
+    /// would stay open longest. The chat worker is let go, never joined.
     fn shutdown(&mut self) {
+        if let Some(follow) = self.follow.take() {
+            follow.shutdown();
+        }
         if let Some(worker) = self.worker.take() {
             worker.shutdown();
         }
@@ -758,10 +774,18 @@ impl<'t, B: Backend> App<'t, B> {
         if let Some(bracket) = &self.bracket {
             bracket.end();
         }
-        match drawn {
-            Ok(_) => Ok(()),
-            Err(error) => Err(std::io::Error::other(error.to_string())),
-        }
+        let area = match drawn {
+            Ok(frame) => frame.area,
+            Err(error) => return Err(std::io::Error::other(error.to_string())),
+        };
+        // The frame reached the terminal, so what it drew of the open question counts as seen. A
+        // terminal that shrank before the loop heard of it cut the frame, so that one shows nothing.
+        let whole = (area.width, area.height) == (self.state.size.cols, self.state.size.rows);
+        self.state.question_seen = match whole {
+            true => crate::layout::chat::question_seen_after(&self.state),
+            false => None,
+        };
+        Ok(())
     }
 }
 
@@ -1837,6 +1861,11 @@ mod tests {
         let mut app = App::new(&mut terminal, program, Options::default());
         app.state.start_on_chat = false;
         assert_eq!(app.handle(Msg::Resize { cols: 80, rows: 24 }), None);
+        // Tab has a list to go to once a status read names a bot.
+        app.state.status.rows.rows = vec![crate::model::StatusRow {
+            kind: "bot".to_string(),
+            ..crate::model::StatusRow::default()
+        }];
         let t0 = Instant::now();
         assert_eq!(app.feed(Msg::Key(Key::Tab), t0), None);
         assert_eq!(app.flush_burst(t0 + Duration::from_millis(200)), None);
@@ -1875,6 +1904,54 @@ mod tests {
         assert_eq!(app.state.chat_view.draft, "abc\tde");
         assert_eq!(app.state.zone, crate::state::Zone::Pane);
         assert_eq!(app.state.chat_view.mode, crate::state::ChatMode::Typing);
+    }
+
+    /// The live view opens while a message is typed and keeps that mode, yet no key pressed in it is
+    /// held back as a paste.
+    #[test]
+    fn the_live_view_takes_no_text() {
+        let mut terminal = test_terminal();
+        let (mut app, _dir) = typing_app(&mut terminal, "live-takes-no-text");
+        assert!(app.takes_text());
+        app.state.live = Some(crate::state::LiveView::default());
+        assert!(!app.takes_text());
+    }
+
+    /// Quitting ends the child of a follow before the loop returns, though it ignores SIGTERM.
+    #[test]
+    fn quitting_leaves_no_follow_child() {
+        let dir = test_dir("quitting-leaves-no-follow-child");
+        let log = dir.join("argv.log");
+        let program = test_program(&log, "follow-hold");
+        let mut terminal = test_terminal();
+        let mut app = App::new(&mut terminal, program, Options::default());
+        let follow = app.follow.as_mut().expect("the follow worker runs");
+        follow.submit(&Effect::Follow {
+            id: 1,
+            bot: BotId("hello".to_string()),
+            run: None,
+            after: 0,
+        });
+        // The records come from the child, so it runs once the first ones are here.
+        assert!(matches!(
+            app.rx.recv_timeout(Duration::from_secs(15)),
+            Ok(Msg::Steps { .. })
+        ));
+        let calls = logged(&log);
+        let pid = calls
+            .lines()
+            .find_map(|line| line.strip_prefix("fixture-follow-pid "))
+            .expect("the fixture logs its process id");
+
+        let started = Instant::now();
+        assert_eq!(app.handle(Msg::InputClosed), Some(0));
+        assert!(started.elapsed() < Duration::from_secs(1));
+        let alive = std::process::Command::new("kill")
+            .args(["-0", pid])
+            .stderr(std::process::Stdio::null())
+            .status()
+            .expect("kill runs");
+        assert!(!alive.success(), "{pid} is left");
     }
 
     /// The filter a menu reads after its keys reached the loop on the page at rest.

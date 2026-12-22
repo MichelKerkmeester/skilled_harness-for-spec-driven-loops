@@ -651,6 +651,7 @@ fn id_an_empty_at_list_offers_files_alone() {
 #[test]
 fn id_a_draft_with_an_alias_address_draws_and_sends_unchanged() {
     let mut state = helper_state(80, 24);
+    support::no_question(&mut state);
     update(&mut state, Msg::Key(Key::Enter));
     type_keys(&mut state, "hi ");
     update(&mut state, Msg::Key(Key::Char('@')));

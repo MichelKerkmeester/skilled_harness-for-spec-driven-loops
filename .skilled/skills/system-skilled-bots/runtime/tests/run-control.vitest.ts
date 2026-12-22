@@ -8,23 +8,24 @@
 // own with the operator class. A bot that declares `stall_minutes` has its
 // run ended and classed stalled once its child writes nothing for that long.
 // The activity read gives a live run a progress field from its output log,
-// with no text of the output itself.
+// with no text of the output itself, and the current step from its cleaned
+// steps file, which a bot's own child is never given.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { enqueueFromCheckout, readQuarantineReasons } from '../lib/request-queue.js';
 import { failureStreak } from '../lib/routine-state.js';
-import { readStopRequest, requestStop, STALLED, stopFile, STOPPED_BY_OPERATOR } from '../lib/run-control.js';
+import { readRunProgress, readRunStep, readStopRequest, requestStop, STALLED, stopFile, STOPPED_BY_OPERATOR } from '../lib/run-control.js';
 import { identityStatePaths, recordFile } from '../lib/state-root.js';
 import { runBot } from '../lib/runner.js';
 import { OUTPUT_CAPPED, readRunRecord } from '../lib/run-record.js';
 import { activityReport } from '../lib/status.js';
 import { drain, queueOf } from './queue-support.js';
 import { botWorld, IDENTITY, waitFor, writeBot } from './runner-support.js';
-import { cleanupTemp } from './support.js';
+import { cleanupTemp, tempDir } from './support.js';
 
 import type { CommandBuilder } from '../lib/dispatch.js';
 import type { RunOutcome } from '../lib/runner.js';
@@ -112,6 +113,28 @@ describe('bots stop and the stall watchdog', () => {
     expect(outcome).toMatchObject({ kind: 'failed', reason: STALLED, class: 'environment' });
     // A stall says the child went quiet, not that the bot is broken, so it stays out of the streak.
     expect(failureStreak(world.stateRoot, IDENTITY, 'stall-bot')).toBe(0);
+  }, 60_000);
+
+  it('does not take a clock that jumps, as after sleep, for silence of the child', async () => {
+    const world = botWorld();
+    writeBot(world, 'stall-bot', ['---', 'id: stall-bot', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', 'stall_minutes: 2', '---', 'Work quietly.', ''].join('\n'));
+    const running = runBot(world.input('stall-bot', { buildCommand: longRun, controlPollMs: 50 }));
+    await waitFor(() => workingRows(world)[0]?.progress?.lastEvent === 'assistant', 20_000);
+    // The runner has to see the child's output first, or the bound would only count from after the jump.
+    await new Promise((resolve) => setTimeout(resolve, 10 * 50));
+    const realNow = Date.now.bind(Date);
+    const realUptime = performance.now.bind(performance);
+    const clocks = [
+      vi.spyOn(Date, 'now').mockImplementation(() => realNow() + 10 * 60_000),
+      vi.spyOn(performance, 'now').mockImplementation(() => realUptime() + 10 * 60_000),
+    ];
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 10 * 50));
+    } finally {
+      clocks.forEach((clock) => clock.mockRestore());
+    }
+    requestStop({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'stall-bot', by: 'ada' });
+    expect(await running).toMatchObject({ kind: 'failed', reason: STOPPED_BY_OPERATOR });
   }, 60_000);
 
   it('quarantines the request of a run an operator stopped, rather than running it again', async () => {
@@ -226,5 +249,96 @@ describe('output ceiling', () => {
     const report = await drain(world, { runBot: capped });
     if (!report.ok) throw new Error(report.reason);
     expect(readQuarantineReasons(queueOf(world))).toMatchObject([{ requestId: sent.value.requestId, reason: OUTPUT_CAPPED }]);
+  });
+});
+
+const at = (second: number): string => `2026-12-22T10:00:${String(second).padStart(2, '0')}.000Z`;
+
+/** A run folder whose steps file holds these records, as the recorder writes them. */
+function stepsFolder(records: Array<Record<string, unknown>>, folder: string = tempDir('bots-steps-')): string {
+  const lines = records.map((record, index) => JSON.stringify({ v: 1, seq: index + 1, at: at(index), ...record }));
+  writeFileSync(join(folder, 'events.jsonl'), lines.map((line) => `${line}\n`).join(''));
+  return folder;
+}
+
+const opening = [{ type: 'run', runId: 'run-a' }, { type: 'task', text: 'Build it.' }];
+const build = { type: 'tool', id: 't1', kind: 'command', name: 'Bash', title: 'npm run build', state: 'running' };
+
+describe('the current step of a live run', () => {
+  it('rides the working row while the output log is empty, and never inside a bot run', () => {
+    const world = botWorld();
+    const runFolder = stepsFolder([...opening, build, { type: 'say', id: 's1', text: 'Building now.' }]);
+    writeFileSync(join(runFolder, 'stdout.log'), '');
+    const leases = identityStatePaths(world.stateRoot, IDENTITY).leases;
+    mkdirSync(leases, { recursive: true });
+    const lease = join(leases, 'manual-ok.lock');
+    writeFileSync(lease, '{}');
+    const seed = { identity: IDENTITY, botId: 'manual-ok', runId: 'run-a', dispatchedAt: at(0), evidence: { runFolder } };
+    writeFileSync(`${lease}.run.json`, JSON.stringify({ ownerPid: process.pid, seed }));
+    const progressUnder = (env: NodeJS.ProcessEnv) => {
+      const payload = activityReport({ stateRoot: world.stateRoot, now: new Date(), env });
+      if (!payload.ok) throw new Error(payload.reason);
+      return payload.value.groups.find((group) => group.id === 'working')?.rows[0]?.progress;
+    };
+    expect(progressUnder({})).toEqual({ outputBytes: 0, lastOutputAt: null, lastEvent: null, step: { kind: 'command', title: 'npm run build', since: at(2) } });
+    const none = { outputBytes: 0, lastOutputAt: null, lastEvent: null };
+    expect(progressUnder({ SKILLED_BOT_RUN_ID: 'x' })).toEqual(none);
+    expect(progressUnder({ AI_SESSION_CHILD: '1' })).toEqual(none);
+  });
+
+  it('is read only when asked for, beside a log that has grown', () => {
+    const runFolder = stepsFolder([...opening, build]);
+    writeFileSync(join(runFolder, 'stdout.log'), 'plain words\n');
+    expect(readRunProgress(runFolder)).not.toHaveProperty('step');
+    expect(readRunProgress(runFolder, { step: true })).toMatchObject({ outputBytes: 12, step: { kind: 'command', title: 'npm run build' } });
+  });
+
+  it('is the newest running tool, else the newest tool, thought or speech', () => {
+    const read = { type: 'tool', id: 't2', kind: 'read', name: 'Read', title: 'notes.md', state: 'running' };
+    expect(readRunStep(stepsFolder([...opening, build, read]))).toEqual({ kind: 'read', title: 'notes.md', since: at(3) });
+    // A later record carries only what changed, so the call keeps its first title and time.
+    expect(readRunStep(stepsFolder([...opening, build, read, { type: 'tool', id: 't2', state: 'ok' }]))).toEqual({ kind: 'command', title: 'npm run build', since: at(2) });
+    const done = { type: 'tool', id: 't1', state: 'ok' };
+    expect(readRunStep(stepsFolder([...opening, build, done]))).toEqual({ kind: 'command', title: 'npm run build', since: at(2) });
+    expect(readRunStep(stepsFolder([...opening, build, done, { type: 'thinking', id: 'k1', form: 'withheld' }]))).toEqual({ kind: 'thinking', title: 'Thinking', since: at(4) });
+    const long = `\n${'a'.repeat(199)}\u{1f642}tail\nsecond line`;
+    expect(readRunStep(stepsFolder([...opening, build, done, { type: 'say', id: 's1', text: long }]))).toEqual({ kind: 'say', title: `${'a'.repeat(199)}\u{1f642}`, since: at(4) });
+  });
+
+  it('skips a half written last line and gives nothing once the run has ended', () => {
+    const runFolder = stepsFolder([...opening, build]);
+    appendFileSync(join(runFolder, 'events.jsonl'), '{"v":1,"seq":4,"type":"tool","id":"t2","kind":"read","title":"half');
+    expect(readRunStep(runFolder)).toMatchObject({ title: 'npm run build' });
+    expect(readRunStep(stepsFolder([...opening, build, { type: 'end', outcome: 'completed' }]))).toBeNull();
+  });
+
+  it('gives nothing for a file that holds no step, is missing, is newer or is not a plain file', () => {
+    expect(readRunStep(null)).toBeNull();
+    expect(readRunStep(tempDir('bots-steps-'))).toBeNull();
+    expect(readRunStep(stepsFolder(opening))).toBeNull();
+    expect(readRunStep(stepsFolder([{ ...build, v: 2 }]))).toBeNull();
+    const linked = tempDir('bots-steps-');
+    symlinkSync(join(stepsFolder([...opening, build]), 'events.jsonl'), join(linked, 'events.jsonl'));
+    expect(readRunStep(linked)).toBeNull();
+    const directory = tempDir('bots-steps-');
+    mkdirSync(join(directory, 'events.jsonl'));
+    expect(readRunStep(directory)).toBeNull();
+  });
+
+  it('gives one short line a strict JSON reader accepts, whatever stands in the file', () => {
+    // A run can reach its own folder, and one bad string would cost the reader the rows of every bot.
+    const half = '\ud83d';
+    expect(readRunStep(stepsFolder([...opening, { ...build, title: `echo ${half}` }]))?.title).toBe('echo \ufffd');
+    expect(readRunStep(stepsFolder([...opening, { type: 'say', id: 's1', text: `cut ${half}` }]))?.title).toBe('cut \ufffd');
+    expect(readRunStep(stepsFolder([...opening, { ...build, title: `${'x'.repeat(300)}\nsecond` }]))?.title).toBe('x'.repeat(200));
+    expect(readRunStep(stepsFolder([...opening, build, { ...build, id: 't2', kind: half }]))).toMatchObject({ kind: 'command' });
+    expect(readRunStep(stepsFolder([...opening, build, { ...build, id: 't2', at: `2026-12-22 (${half})` }]))?.since).not.toContain(half);
+  });
+
+  it('reads only the tail of a long file and never guesses the title of a call whose start fell out of it', () => {
+    const filler = Array.from({ length: 20 }, (_, index) => ({ type: 'note', level: 'info', text: `${index} ${'x'.repeat(10_000)}` }));
+    const early = [...opening, build, ...filler];
+    expect(readRunStep(stepsFolder([...early, { type: 'tool', id: 't1', output: 'still going' }]))).toBeNull();
+    expect(readRunStep(stepsFolder([...early, { type: 'say', id: 's1', text: 'Nearly there.' }]))).toMatchObject({ kind: 'say', title: 'Nearly there.' });
   });
 });

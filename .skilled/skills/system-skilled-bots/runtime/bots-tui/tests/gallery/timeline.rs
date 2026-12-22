@@ -16,7 +16,7 @@ use bots_tui::components::question_card::card_line;
 use bots_tui::components::schedule_line::{schedule_line, unread_line};
 use bots_tui::components::timeline_event::{day_line, event_line};
 use bots_tui::ids::ItemId;
-use bots_tui::layout::chat::CARD_LINES;
+use bots_tui::layout::chat::card_rows;
 use bots_tui::model::{
     Grant, InboxItem, ItemEntry, ItemState, RunEntry, ScheduleEntry, StandingGrant,
 };
@@ -92,10 +92,11 @@ fn card_entry(name: &'static str, options: &'static [&'static str]) -> Entry {
     entry(
         "question_card",
         name,
-        u16::try_from(CARD_LINES).expect("a card fits the gallery's area"),
+        u16::try_from(card_rows(&State::default(), &card(options), 80))
+            .expect("a card fits the gallery's area"),
         move |state, look, width| {
             let item = card(options);
-            (0..CARD_LINES)
+            (0..card_rows(state, &item, width))
                 .map(|row| card_line(state, look, "hello", &item, row, width))
                 .collect()
         },

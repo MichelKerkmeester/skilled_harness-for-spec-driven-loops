@@ -8,35 +8,39 @@ use super::support::*;
 use bots_tui::state::Payload;
 use bots_tui::Options;
 
-/// Stacked under 60 columns, the bots panel keeps at least eight rows over its rule and the page
-/// under it keeps its composer and at least five transcript rows, on the titled frame and one row
-/// short of it, where the page's title stands on the panel's rule.
+/// Under 60 columns the list and the page each have every row between the header line and the
+/// status bar, on the titled frame and on a shorter one.
 #[test]
-fn stacked_budget_keeps_eight_panel_rows_and_a_usable_page() {
-    for rows in [24u16, 20] {
+fn one_view_has_every_row_under_60_columns() {
+    use bots_tui::state::Zone;
+
+    for (rows, list_rows) in [(24u16, 20u16), (20, 16)] {
         let mut state = base(59, rows);
         land(&mut state, Payload::Inbox(inbox_fixture()));
         state.chat_view.bot = Some(bots_tui::ids::BotId("hello".to_string()));
         land(&mut state, Payload::Chat(chat_fixture()));
-        let split = bots_tui::layout::frame::state_split(&state);
-        let panel = split.sidebar.expect("59 columns stacks the bots");
-        assert!(split.stacked, "59x{rows}");
-        assert!(
-            panel.height.saturating_sub(1) >= 8,
-            "the panel keeps {} rows at 59x{rows}",
-            panel.height - 1
-        );
-        assert!(
-            bots_tui::layout::chat::chat_window_rows(&state) >= 5,
-            "the page keeps {} transcript rows at 59x{rows}",
-            bots_tui::layout::chat::chat_window_rows(&state)
-        );
+        let window = bots_tui::layout::chat::chat_window_rows(&state);
+        let titled = usize::from(state.title_row());
+        assert_eq!(window, usize::from(rows) - 6 - 2 * titled, "59x{rows}");
         let drawn = draw_frame(&state, 59, rows, Options::default());
         assert!(
-            drawn[usize::from(split.main.y)..]
+            drawn
                 .iter()
                 .any(|row| row.contains("\u{276f} Enter to type")),
             "the page draws no composer at 59x{rows}: {drawn:#?}"
+        );
+
+        state.zone = Zone::Panel;
+        let pane = bots_tui::layout::frame::state_split(&state)
+            .sidebar
+            .expect("the list has the body");
+        let list = bots_tui::screens::bot_panel::view_rects(&state, pane, state.title_row()).1;
+        assert_eq!((list.y, list.height), (2, list_rows), "59x{rows}");
+        // The hidden page keeps its measure, so it stands where it was when it comes back.
+        assert_eq!(
+            bots_tui::layout::chat::chat_window_rows(&state),
+            window,
+            "59x{rows}"
         );
     }
 }
@@ -65,7 +69,7 @@ fn panel_of(count: usize, cols: u16, rows: u16) -> bots_tui::state::State {
 }
 
 /// Two thousand bots cost the panel a small multiple of a ten-bot frame: at the wide and the
-/// stacked size the best of five whole-frame draws stays within ten times the best draw of ten
+/// narrow size the best of five whole-frame draws stays within ten times the best draw of ten
 /// bots, and the panel draws only the rows its body holds, so the bots past the window never reach
 /// the frame. The limit is a multiple because a fixed time measures the machine: both draws slow
 /// down together on a loaded one, while work that grows faster than the bots still fails.

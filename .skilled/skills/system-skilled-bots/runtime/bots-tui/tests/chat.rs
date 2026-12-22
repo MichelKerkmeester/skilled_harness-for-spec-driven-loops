@@ -349,10 +349,8 @@ fn vr_09_composer_is_one_bare_row_under_nine_body_rows() {
         "the short composer takes more than its one row"
     );
 
-    // The opened page keeps the strip and the rule it shares above it from 15 rows, so 59x15
-    // leaves the nine body rows 59x13 left before the bots panel stacked.
-    let tall = chat_state_at(59, 15, fresh_transcript());
-    assert_eq!(tall.body_rows(), 9, "59x15 leaves a body of nine rows");
+    let tall = chat_state_at(59, 13, fresh_transcript());
+    assert_eq!(tall.body_rows(), 9, "59x13 leaves a body of nine rows");
     let composer = composer_at(&tall, &look);
     assert!(
         composer.top.is_some(),
@@ -441,7 +439,7 @@ fn vr_09_newest_turn_meets_the_input_at_every_size() {
             "Three merges: the lint fix, the changelog and the CI cache bump.",
         ),
         (80u16, 24u16, "and the CI cache bump."),
-        (46u16, 36u16, "changelog and the CI cache bump."),
+        (46u16, 36u16, "and the CI cache bump."),
     ] {
         let mut state = chat_state_at(cols, rows, fresh_transcript());
         state.inbox.rows.clear();
@@ -826,7 +824,10 @@ fn the_card_notice_keeps_the_draft_and_the_answer_landing_brings_it_back() {
         "the card cleared the draft"
     );
 
+    // An answer leaves only after a frame drew the question and the chosen reply.
+    state.question_seen = bots_tui::layout::chat::question_seen_after(&state);
     update(&mut state, Msg::Key(Key::Char('y')));
+    state.question_seen = bots_tui::layout::chat::question_seen_after(&state);
     update(&mut state, Msg::Key(Key::Enter));
     let id = state
         .overlay
@@ -1021,6 +1022,7 @@ fn ui_18_a_short_row_takes_the_caret_to_its_end() {
 /// A chat state typing the given draft with the caret at the given character.
 fn typing(draft: &str, caret: usize) -> State {
     let mut state = support::base(80, 24);
+    support::no_question(&mut state);
     land_chat(&mut state, "chat-transcript.json");
     state.chat_view.mode = ChatMode::Typing;
     state.chat_view.draft = draft.to_string();
@@ -1233,6 +1235,9 @@ fn tx_27_a_long_paste_draws_one_chip_and_sends_in_full() {
         "the first reads land"
     );
 
+    // The bot's question is closed and answered elsewhere, so the bot takes a message.
+    assert_eq!(app.handle(Msg::Key(Key::Esc)), None);
+    support::no_question(&mut app.state);
     assert_eq!(app.handle(Msg::Key(Key::Enter)), None);
     assert_eq!(app.handle(Msg::Key(Key::Char('>'))), None);
     assert_eq!(app.handle(Msg::Paste(thirty_lines())), None);
@@ -1593,6 +1598,7 @@ fn chat_a_failed_read_draws_the_failure_state() {
 #[test]
 fn chat_a_send_on_a_failed_read_writes_no_message() {
     let mut state = chat_in("loading", 120, 40);
+    support::no_question(&mut state);
     support::fail_chat(&mut state, support::UNREADABLE);
     update(&mut state, Msg::Key(Key::Enter));
     for c in "hi".chars() {
@@ -3735,6 +3741,7 @@ fn tx_22_the_earlier_marker_names_the_operator_line_above_the_window() {
 /// is out and the reply is the next message.
 fn hello_sent() -> State {
     let mut state = support::base(80, 24);
+    support::no_question(&mut state);
     land_chat(&mut state, "chat-transcript.json");
     update(&mut state, Msg::Key(Key::Enter));
     for c in "hi".chars() {
@@ -4664,7 +4671,7 @@ fn tx_16_a_phrase_split_by_a_soft_wrap_is_found_at_two_widths() {
         conversation_id: support::HELLO.to_string(),
         messages: vec![message(Role::Human, "ship the release date", "ada")],
     };
-    let mut narrow = chat_at_rest(27, 24, transcript.clone());
+    let mut narrow = chat_at_rest(24, 24, transcript.clone());
     let narrow_rows = message_text_rows(&narrow, 0);
     assert_eq!(
         narrow_rows
@@ -4719,7 +4726,7 @@ fn tx_16_a_single_space_matches_a_run_of_spaces_wrapped_or_not() {
         conversation_id: support::HELLO.to_string(),
         messages: vec![message(Role::Human, "ship the release  date", "ada")],
     };
-    let mut narrow = chat_at_rest(27, 24, transcript.clone());
+    let mut narrow = chat_at_rest(24, 24, transcript.clone());
     let narrow_rows = message_text_rows(&narrow, 0);
     assert_eq!(
         narrow_rows.len(),
@@ -4782,7 +4789,7 @@ fn tx_16_a_phrase_across_two_messages_or_a_hard_break_is_not_a_match() {
         conversation_id: support::HELLO.to_string(),
         messages: vec![message(Role::Human, "ship the release date", "ada")],
     };
-    let mut control = chat_at_rest(27, 24, control_transcript);
+    let mut control = chat_at_rest(24, 24, control_transcript);
     let rows = message_text_rows(&control, 0);
     assert_eq!(
         search_hits_for(&mut control, "release date"),
@@ -4798,15 +4805,15 @@ fn tx_16_a_phrase_split_inside_a_markdown_reply_is_found() {
     let transcript = Transcript {
         version: 1,
         conversation_id: support::HELLO.to_string(),
-        messages: vec![message(Role::Bot, "- note release date", "bot")],
+        messages: vec![message(Role::Bot, "- note the release date", "bot")],
     };
-    let mut state = chat_at_rest(27, 24, transcript);
+    let mut state = chat_at_rest(24, 24, transcript);
     let rows = message_text_rows(&state, 0);
     assert_eq!(
         rows.iter()
             .map(|(_, line)| line.as_str())
             .collect::<Vec<_>>(),
-        vec!["- note release", "  date"],
+        vec!["- note the release", "  date"],
         "the wrapped markdown reply does not split the phrase under a hang indent"
     );
     assert_eq!(
@@ -4850,7 +4857,7 @@ fn tx_16_a_word_cut_across_two_rows_is_found() {
 fn tx_16_a_split_match_reports_one_match_and_jumps_to_its_first_row() {
     let mut transcript = numbered_transcript(30);
     transcript.messages[2] = message(Role::Human, "ship the release date", "ada");
-    let mut state = chat_at_rest(27, 24, transcript);
+    let mut state = chat_at_rest(24, 24, transcript);
     let width = bots_tui::layout::chat::chat_width(&state);
     let all = bots_tui::layout::chat::chat_lines(&state, width);
     let release_row = all

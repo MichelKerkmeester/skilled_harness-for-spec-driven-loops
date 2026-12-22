@@ -35,6 +35,8 @@ fn bot(id: &str) -> BotId {
 fn world(cols: u16, rows: u16) -> State {
     let mut state = base(cols, rows);
     land(&mut state, Payload::Inbox(inbox_fixture()));
+    // These cases read the tabs and the page under them, so the operator closed the questions.
+    state.closed_questions = inbox_fixture().into_iter().map(|item| item.id).collect();
     state.mouse = true;
     state
 }
@@ -571,7 +573,7 @@ fn tabs_close_last_leaves_the_choose_a_bot_page() {
     assert!(drawn.contains("No bot chosen"), "{drawn}");
 }
 
-/// Each age ends three cells before the divider, even beside a clipped alias.
+/// Each age opens the line under its name, even under a cut alias, which keeps both its ends.
 #[test]
 fn narrow_panel_keeps_each_age_beside_its_name() {
     let mut state = world(80, 24);
@@ -581,17 +583,20 @@ fn narrow_panel_keeps_each_age_beside_its_name() {
         .insert("hello".into(), "hello-with-a-long-name".into());
     let drawn = draw_frame(&state, 80, 24, Options::default());
     for (name, age) in [
-        ("? hello-with-a-l…", "2m"),
+        ("? hello-with-a-l…-name", "2m"),
         ("? digest", "9m"),
         ("× nightly-report", "4m"),
         ("✓ archive", "1h"),
     ] {
+        let panel = |row: &String| {
+            row.split_once('│')
+                .map_or(String::new(), |(panel, _)| panel.to_string())
+        };
         assert!(
-            drawn
-                .iter()
-                .any(|row| row.split_once('│').is_some_and(|(panel, _)| {
-                    panel.contains(name) && panel.ends_with(&format!(" {age}   "))
-                })),
+            drawn.windows(2).any(|rows| {
+                panel(&rows[0]).trim_end().ends_with(name)
+                    && panel(&rows[1]).starts_with(&format!("     {age}  "))
+            }),
             "{name} {age}: {drawn:#?}"
         );
     }
@@ -634,7 +639,7 @@ fn panel_tab_active_row_keeps_its_subtitle() {
         .position(|row| row.contains("? digest") && !row.contains(CLOSE))
         .expect("the panel draws digest");
     assert!(
-        drawn[digest_row + 1].contains("     Which channel?"),
+        drawn[digest_row + 1].contains("     9m  Which channel?"),
         "{:?}",
         drawn[digest_row + 1]
     );
@@ -643,7 +648,7 @@ fn panel_tab_active_row_keeps_its_subtitle() {
         .position(|row| row.contains("? hello") && !row.contains(CLOSE))
         .expect("the panel draws hello");
     assert!(
-        drawn[hello_row + 1].contains("     Ship the release?"),
+        drawn[hello_row + 1].contains("     2m  Ship the release?"),
         "{:?}",
         drawn[hello_row + 1]
     );
@@ -668,7 +673,7 @@ fn deduped_chrome_at_every_size_and_tier() {
                 assert!(!row.contains("asks:"), "{at}: {row}");
                 assert_eq!(
                     row.contains("Alt+N"),
-                    index == 0 && cols >= 70,
+                    index == 0 && cols >= 80,
                     "{at}: {row}"
                 );
                 assert!(!page.contains("Needs you \u{b7}"), "{at}: {row}");
@@ -689,9 +694,9 @@ fn deduped_chrome_at_every_size_and_tier() {
     }
 }
 
-/// From 60 columns up the panel stands beside the page in every tier, at 59 it stacks, and no
-/// size from the floor to a wide terminal panics, clips a word without its ellipsis or overflows
-/// the strip; an overlong and a wide-character name draw the same way.
+/// From 60 columns up the panel stands beside the page in every tier, at 59 the page stands alone,
+/// and no size from the floor to a wide terminal panics, clips a word without its ellipsis or
+/// overflows the strip; an overlong and a wide-character name draw the same way.
 #[test]
 fn tabs_size_sweep() {
     let overlong = "o".repeat(160);
@@ -712,9 +717,8 @@ fn tabs_size_sweep() {
             assert_eq!(drawn.len(), usize::from(rows), "{at}");
             if cols >= 60 {
                 assert!(state.sidebar(), "{at}: the panel stands beside the page");
-                assert!(!state.stacked(), "{at}");
             } else if cols == 59 {
-                assert!(!state.sidebar(), "{at}: the panel stacks");
+                assert!(!state.sidebar(), "{at}: the page stands alone");
             }
             assert_strip_drawn(&state, &drawn, &["digest", "hello", "nightly-report"], &at);
             for (label, name) in [("overlong", &overlong), ("wide", &wide)] {
@@ -861,7 +865,8 @@ fn b_key_removal_keeps_conversations_and_the_first_visit_ask() {
     );
     press(&mut state, Key::Ctrl('p'));
     let menu = draw_frame(&state, 120, 32, Options::default()).join("\n");
-    assert!(menu.contains("conversation"), "{menu}");
+    // The shown bot's page is open, so the menu offers to copy its chat.
+    assert!(menu.contains("copy chat to the shell"), "{menu}");
     for other in ["open digest", "open archive", "open nightly-report"] {
         assert!(!menu.contains(other), "{other}: {menu}");
     }

@@ -90,6 +90,8 @@ pub struct StatusRow {
     pub path: Option<String>,
     /// The item's id, on a needs-you row.
     pub item_id: Option<String>,
+    /// When the item was asked, on a needs-you row.
+    pub created_at: Option<String>,
     /// The bot's last run, absent until the bot has dispatched one.
     pub last_run: Option<StatusLastRun>,
     /// The alias the bot's `BOT.md` gives it, absent when it has none or in an older payload.
@@ -756,6 +758,146 @@ pub struct InjectionWarning {
     pub severity: String,
 }
 
+/// The newest version of the steps format this build reads.
+pub const STEPS_VERSION: u32 = 1;
+
+/// One line `show --follow --jsonl` prints: one record of what a run did.
+///
+/// The fields of every record type stand in one struct and each one may be absent, so a later
+/// record under the same id can be told apart from one that empties a field. A field or a type this
+/// build does not know is ignored.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct StepRecord {
+    /// The version of the steps format.
+    pub v: u32,
+    /// The record's number in its run, counted from 1.
+    pub seq: u64,
+    /// When the record was written, as ISO 8601 text in UTC.
+    pub at: String,
+    /// The record's type word, such as `tool` or `say`.
+    #[serde(rename = "type")]
+    pub record: String,
+    /// The id a later record of the same type carries when it updates this one.
+    pub id: Option<String>,
+    /// The id of the step this one ran under.
+    pub parent: Option<String>,
+    /// The run a `run` record opens.
+    pub run_id: Option<String>,
+    /// The runtime that works, such as `cli-codex`.
+    pub runtime: Option<String>,
+    /// Where the steps were read from, a word for people.
+    pub source: Option<String>,
+    /// The model the run asked for.
+    pub model: Option<String>,
+    /// What this runtime shares of its work.
+    pub shares: Option<StepShares>,
+    /// The words of a `task`, `thinking`, `say` or `note` record.
+    pub text: Option<String>,
+    /// What a `thinking` record holds: `text`, `summary` or `withheld`.
+    pub form: Option<String>,
+    /// Whether a `say` record is the run's final answer.
+    #[serde(rename = "final")]
+    pub is_final: Option<bool>,
+    /// What a tool does: `command`, `read`, `edit`, `search`, `web`, `mcp`, `agent` or `other`.
+    pub kind: Option<String>,
+    /// The tool's own name.
+    pub name: Option<String>,
+    /// The command, path or query on one line.
+    pub title: Option<String>,
+    /// How far a tool is: `running`, `ok`, `failed`, `denied` or `ended`.
+    pub state: Option<String>,
+    /// Why a tool was denied or has no result, or what a `gap` record misses.
+    pub why: Option<String>,
+    /// The exit code of a command.
+    pub exit: Option<i64>,
+    /// How long a tool took, in milliseconds.
+    #[serde(deserialize_with = "whole_number")]
+    pub ms: Option<u64>,
+    /// What a tool printed.
+    pub output: Option<String>,
+    /// What was cut out of the text or the output.
+    pub cut: Option<StepCut>,
+    /// The files an edit changed.
+    pub files: Option<Vec<StepFile>>,
+    /// The whole plan, in order.
+    pub items: Option<Vec<PlanItem>>,
+    /// The tokens a `usage` record counts in.
+    #[serde(rename = "in", deserialize_with = "whole_number")]
+    pub tokens_in: Option<u64>,
+    /// The tokens a `usage` record counts out.
+    #[serde(rename = "out", deserialize_with = "whole_number")]
+    pub tokens_out: Option<u64>,
+    /// The tokens a `usage` record counts for thinking.
+    #[serde(deserialize_with = "whole_number")]
+    pub thinking_tokens: Option<u64>,
+    /// What a `usage` record cost, in US dollars.
+    pub cost_usd: Option<f64>,
+    /// What a `usage` record covers: `step` or `run`.
+    pub scope: Option<String>,
+    /// How serious a `note` record is: `info`, `warn` or `error`.
+    pub level: Option<String>,
+    /// How many lines a `gap` record stands for.
+    #[serde(deserialize_with = "whole_number")]
+    pub count: Option<u64>,
+    /// How the run ended: `completed`, `awaiting-decision`, `refused` or `failed`.
+    pub outcome: Option<String>,
+    /// Why the run was refused or failed.
+    pub reason: Option<String>,
+}
+
+/// What one runtime shares of its work, so the screen can say what it cannot show.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct StepShares {
+    /// How it shares its thinking: `text`, `summary`, `none` or `unknown`.
+    pub thinking: String,
+    /// Whether it reports a tool when it starts, absent when the record does not say.
+    pub tool_start: Option<bool>,
+    /// How it shares an edit: `patch`, `text`, `paths` or `none`.
+    pub diff: String,
+    /// When it names a cost: `step`, `end` or `none`.
+    pub cost: String,
+}
+
+/// One file an edit changed.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct StepFile {
+    /// The file's path.
+    pub path: String,
+    /// What happened to it: `add`, `update` or `delete`.
+    pub change: String,
+    /// The change as a patch, absent when the runtime names paths alone.
+    pub patch: Option<String>,
+    /// What was cut out of the patch.
+    pub cut: Option<StepCut>,
+}
+
+/// What was cut out of the middle of a text.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct StepCut {
+    /// How many lines stand before the cut.
+    pub at: usize,
+    /// How many whole lines are gone.
+    pub lines: usize,
+    /// How many characters are gone.
+    pub chars: usize,
+    /// Whether the runtime had already cut the output, so how much is gone is not known.
+    pub by_cli: bool,
+}
+
+/// One item of a run's plan.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct PlanItem {
+    /// The item's words.
+    pub text: String,
+    /// How far it is: `open`, `now` or `done`.
+    pub state: String,
+}
+
 /// Who wrote a message.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Role {
@@ -826,6 +968,17 @@ where
 {
     let value = Option::<Vec<String>>::deserialize(deserializer)?;
     Ok(value.unwrap_or_default())
+}
+
+/// Reads a count that may arrive with a fraction, since a runtime times a tool as it likes and one
+/// odd number must not cost the whole record.
+fn whole_number<'de, D>(deserializer: D) -> Result<Option<u64>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let value = Option::<f64>::deserialize(deserializer)?;
+    // The cast saturates, so a negative or a huge number stays inside the type.
+    Ok(value.map(|value| value.round() as u64))
 }
 
 impl Role {
@@ -1107,6 +1260,82 @@ pub fn parse_utc(text: &str) -> Option<EpochMs> {
 mod tests {
     use super::*;
     use crate::ids::BotId;
+
+    /// One line of each record type parses into the fields that type carries.
+    #[test]
+    fn step_record_reads_each_type() {
+        let read = |line: &str| -> StepRecord {
+            serde_json::from_str(line).unwrap_or_else(|error| panic!("{line}: {error}"))
+        };
+        let some = |text: &str| Some(text.to_string());
+
+        let run = read(
+            r#"{"v":1,"seq":1,"at":"2026-11-25T21:12:04.000Z","type":"run","runId":"r1","runtime":"cli-codex","source":"codex exec --json","model":"m1","shares":{"thinking":"summary","toolStart":true,"diff":"paths","cost":"none"}}"#,
+        );
+        assert_eq!((run.v, run.seq, run.record.as_str()), (1, 1, "run"));
+        assert_eq!(parse_utc(&run.at), Some(1_795_641_124_000));
+        assert_eq!((run.run_id, run.model), (some("r1"), some("m1")));
+        let shares = run.shares.expect("a run says what it shares");
+        assert_eq!(shares.thinking, "summary");
+        assert_eq!(shares.tool_start, Some(true));
+
+        let task = read(r#"{"v":1,"seq":2,"type":"task","text":"Fix the form"}"#);
+        assert_eq!((task.id, task.text), (None, some("Fix the form")));
+
+        let thinking = read(r#"{"v":1,"seq":3,"type":"thinking","id":"t1","form":"withheld"}"#);
+        assert_eq!((thinking.form, thinking.text), (some("withheld"), None));
+
+        let say = read(r#"{"v":1,"seq":4,"type":"say","id":"s1","text":"Done","final":true}"#);
+        assert_eq!(say.is_final, Some(true));
+
+        let tool = read(
+            r#"{"v":1,"seq":5,"type":"tool","id":"c1","kind":"edit","name":"Edit","title":"a.ts","state":"ok","exit":-1,"ms":12.6,"output":"ok","cut":{"at":2,"lines":9,"chars":300,"byCli":true},"files":[{"path":"a.ts","change":"update","patch":"@@ -1 +1 @@"}],"parent":"p1"}"#,
+        );
+        assert_eq!((tool.exit, tool.ms), (Some(-1), Some(13)));
+        let cut = tool.cut.expect("the output was cut");
+        assert_eq!((cut.at, cut.lines, cut.by_cli), (2, 9, true));
+        assert_eq!(tool.files.expect("one file").len(), 1);
+
+        let plan = read(
+            r#"{"v":1,"seq":6,"type":"plan","id":"plan","items":[{"text":"Read","state":"done"}]}"#,
+        );
+        assert_eq!(plan.items.expect("one item")[0].state, "done");
+
+        let usage = read(
+            r#"{"v":1,"seq":7,"type":"usage","id":"u1","in":10,"out":5,"thinkingTokens":2,"costUsd":0.25,"scope":"step"}"#,
+        );
+        assert_eq!((usage.tokens_in, usage.tokens_out), (Some(10), Some(5)));
+        assert_eq!(
+            (usage.thinking_tokens, usage.cost_usd),
+            (Some(2), Some(0.25))
+        );
+
+        let note = read(r#"{"v":1,"seq":8,"type":"note","level":"warn","text":"Trying again"}"#);
+        assert_eq!(note.level, some("warn"));
+
+        let gap = read(r#"{"v":1,"seq":9,"type":"gap","why":"unread","count":3}"#);
+        assert_eq!((gap.why, gap.count), (some("unread"), Some(3)));
+
+        let end = read(
+            r#"{"v":1,"seq":10,"type":"end","outcome":"failed","reason":"stopped-by-operator"}"#,
+        );
+        assert_eq!(
+            (end.outcome, end.reason),
+            (some("failed"), some("stopped-by-operator"))
+        );
+    }
+
+    /// A field or a type a newer runtime adds never costs the record, and a newer version is still
+    /// read far enough to be recognised.
+    #[test]
+    fn step_record_ignores_what_it_does_not_know() {
+        let record: StepRecord = serde_json::from_str(
+            r#"{"v":2,"seq":4,"at":"2026-11-25T21:12:04.000Z","type":"mood","colour":"blue"}"#,
+        )
+        .expect("a newer record parses");
+        assert_eq!((record.v, record.record.as_str()), (2, "mood"));
+        assert!(record.v > STEPS_VERSION);
+    }
 
     #[test]
     fn missing_key_takes_default() {

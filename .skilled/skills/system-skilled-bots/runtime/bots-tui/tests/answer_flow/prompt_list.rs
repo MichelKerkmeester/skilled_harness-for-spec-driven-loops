@@ -11,7 +11,7 @@ use bots_tui::app::App;
 use bots_tui::ids::ItemId;
 use bots_tui::keys::Key;
 use bots_tui::model::InboxItem;
-use bots_tui::state::{Msg, Phase};
+use bots_tui::state::Phase;
 
 /// The id the long-question item carries, so a test can open it by name.
 const LONG: &str = "20261125T211404Z-0400aaaa";
@@ -119,9 +119,9 @@ fn ui_05_enter_twice_sends_nothing_and_a_digit_picks_the_shown_row() {
         for label in [
             "Enter arm",
             "\u{2191}\u{2193} move",
-            "1-9 pick",
-            "t type",
+            "Esc close",
             "Tab bots",
+            "Type to answer",
         ] {
             assert!(drawn[23].contains(label), "{label}: {}", drawn[23]);
         }
@@ -166,7 +166,7 @@ fn ui_05_a_digit_on_a_hidden_row_moves_the_cursor_and_sends_nothing() {
         land(app, long_item(options));
         // A body of eighteen rows folds the card after the question, so the ninth reply waits
         // below the fold and the digit that names it may not send.
-        app.handle(Msg::Resize { cols: 80, rows: 18 });
+        resize(app, 80, 18);
         open(app, LONG);
         let drawn = draw_at(app, 80, 18);
         assert!(!frame_text(&drawn).contains("9 option 9"), "{drawn:#?}");
@@ -182,9 +182,9 @@ fn ui_05_a_digit_on_a_hidden_row_moves_the_cursor_and_sends_nothing() {
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
     });
 }
-/// A choice list ends with the typed-answer row, and t opens it from either shape.
+/// A choice list ends with the typed-answer row, and typing a word opens it too.
 #[test]
-fn ui_03_a_choice_list_ends_with_type_an_answer_and_t_sends_a_typed_line_once() {
+fn ui_03_a_choice_list_ends_with_type_an_answer_and_typing_sends_a_typed_line_once() {
     flow("ui-03-type-row", "ok", |app, fx| {
         open(app, DIGEST);
         let drawn = draw(app);
@@ -194,12 +194,11 @@ fn ui_03_a_choice_list_ends_with_type_an_answer_and_t_sends_a_typed_line_once() 
             trimmed_row(&drawn, "3  Deny") + 1,
             "the typed row does not end the choice list: {drawn:#?}"
         );
-        assert!(drawn[23].contains("t type"), "{}", drawn[23]);
+        assert!(drawn[23].contains("Type to answer"), "{}", drawn[23]);
         assert!(!drawn[23].contains("y approve once"), "{}", drawn[23]);
 
-        press(app, Key::Char('t'));
-        assert_eq!(phase(app), Some(Phase::Typing));
         type_text(app, "both please");
+        assert_eq!(phase(app), Some(Phase::Typing));
         arm_and_send(app);
         assert!(app.settle(SETTLE), "the typed line lands");
         assert_eq!(
@@ -217,28 +216,28 @@ fn ui_03_a_choice_list_ends_with_type_an_answer_and_t_sends_a_typed_line_once() 
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
     });
 }
-/// A long question with twelve options folds on a short card and names what it holds back, and on
+/// A long question with twelve options scrolls on a short card, which counts the lines it holds
+/// back and names no key that does nothing there, and on
 /// a screen tall enough for every reply the last one is picked from the list.
 #[test]
 fn ui_04_a_long_question_with_twelve_options_pages_and_picks_the_last_option() {
     flow("ui-04-long-twelve", "ok", |app, fx| {
         let options: Vec<String> = (1..=12).map(|n| format!("option {n}")).collect();
         land(app, long_item(options));
-        app.handle(Msg::Resize { cols: 80, rows: 15 });
+        resize(app, 80, 15);
         open(app, LONG);
         let short = draw_at(app, 80, 15);
         assert!(
             short.iter().any(|row| {
-                pane_part(row).trim_start().starts_with('\u{2193}')
-                    && pane_part(row).contains("Ctrl+O")
+                let words = pane_part(row).trim().trim_matches('│').trim();
+                words.starts_with('\u{2193}') && words.ends_with("more lines")
             }),
             "the folded card names no hidden line: {short:#?}"
         );
 
-        app.handle(Msg::Resize {
-            cols: 120,
-            rows: 50,
-        });
+        assert!(!frame_text(&short).contains("Ctrl+O"), "{short:#?}");
+
+        resize(app, 120, 50);
         let tall = draw_at(app, 120, 50);
         let text = frame_text(&tall);
         for word in long_question().split(' ') {
@@ -273,21 +272,26 @@ fn ui_04_a_long_question_with_twelve_options_pages_and_picks_the_last_option() {
 fn ui_04_enter_on_a_partly_shown_row_pages_and_sends_nothing() {
     flow("ui-04-partly-shown", "ok", |app, fx| {
         let mut options: Vec<String> = (1..=12).map(|n| format!("option {n}")).collect();
-        options[1] = long_option();
+        options[11] = long_option();
         land(app, long_item(options));
-        // At 80 by 24 the card folds inside the wrapped second reply, so the page moves to draw
-        // the whole reply the cursor lands on.
+        // The card holds only a part of its list at 80 by 24, so the list moves to draw the whole
+        // reply the cursor lands on.
         open(app, LONG);
-        press(app, Key::Down);
-        press(app, Key::Down);
-        assert_eq!(app.state.overlay_view.cursor, Some(1));
+        press(app, Key::Up);
+        press(app, Key::Up);
+        press(app, Key::Up);
+        assert_eq!(app.state.overlay_view.cursor, Some(11));
         let drawn = draw(app);
         assert!(frame_text(&drawn).contains("tail00"), "{drawn:#?}");
         assert!(frame_text(&drawn).contains("tail19"), "{drawn:#?}");
         // Paged up, the window cuts the reply again.
-        press(app, Key::PageUp);
+        for _ in 0..10 {
+            if bots_tui::layout::chat::card_shows(&app.state, Some(11), false) {
+                press(app, Key::PageUp);
+            }
+        }
         assert!(
-            !bots_tui::layout::chat::card_shows(&app.state, Some(1), false),
+            !bots_tui::layout::chat::card_shows(&app.state, Some(11), false),
             "{:#?}",
             draw(app)
         );
@@ -304,6 +308,36 @@ fn ui_04_enter_on_a_partly_shown_row_pages_and_sends_nothing() {
         );
         assert!(app.settle(SETTLE), "the Enter sends nothing");
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+
+        // With the question read and the reply armed, a page moved off the reply still sends
+        // nothing: the Enter brings the reply back, and only the one after it sends.
+        for _ in 0..20 {
+            if app.state.overlay_view.armed.is_none() {
+                press(app, Key::Enter);
+            }
+        }
+        assert!(app.state.overlay_view.armed.is_some(), "{:#?}", draw(app));
+        for _ in 0..10 {
+            if bots_tui::layout::chat::card_shows(&app.state, Some(11), false) {
+                press(app, Key::PageUp);
+            }
+        }
+        // The question pages first and then the transcript, so the reply can leave the window.
+        assert!(!bots_tui::layout::chat::card_shows(
+            &app.state,
+            Some(11),
+            false
+        ));
+        press(app, Key::Enter);
+        assert!(app.settle(SETTLE), "the Enter sends nothing unseen");
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+        assert!(frame_text(&draw(app)).contains("tail19"));
+        press(app, Key::Enter);
+        assert!(app.settle(SETTLE), "the pick lands");
+        assert_eq!(
+            answers(fx),
+            vec![answer_line(fx, "once", LONG, &long_option())]
+        );
     });
 }
 /// Paging the page away from an armed reply sends nothing, so the `Enter` after the page moved
@@ -313,7 +347,7 @@ fn ui_04_paging_a_cursor_row_out_of_view_drops_the_cursor() {
     flow("ui-04-page-drops-cursor", "ok", |app, fx| {
         let options: Vec<String> = (1..=13).map(|n| format!("option {n}")).collect();
         land(app, long_item(options));
-        app.handle(Msg::Resize { cols: 80, rows: 18 });
+        resize(app, 80, 18);
         open(app, LONG);
 
         press(app, Key::Down);
@@ -327,8 +361,9 @@ fn ui_04_paging_a_cursor_row_out_of_view_drops_the_cursor() {
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
     });
 }
-/// A 400 character question draws every word on the card at 80 by 24, a long option wraps over
-/// several rows, and on a screen that holds the whole card the last option is picked.
+/// A 400 character question on the card at 80 by 24 leaves its answers in place and draws every
+/// word as `Enter` reads on, a long option wraps over several rows, and on a screen that holds the
+/// whole card the last option is picked.
 #[test]
 fn io_01_a_400_character_question_draws_every_word_at_80_by_24_and_long_options_wrap() {
     flow("io-01-long-wrap", "ok", |app, fx| {
@@ -340,21 +375,23 @@ fn io_01_a_400_character_question_draws_every_word_at_80_by_24_and_long_options_
         );
         open(app, LONG);
 
-        let drawn = draw(app);
-        let text = frame_text(&drawn);
-        let question = long_question();
-        for word in question.split(' ') {
+        let mut text = String::new();
+        for _ in 0..3 {
+            let drawn = draw(app);
+            let page = frame_text(&drawn);
+            assert!(
+                page.contains("1 short") && page.contains("5 Type an answer"),
+                "the answers stay while the question scrolls: {drawn:#?}"
+            );
+            text.push_str(&page);
+            press(app, Key::Enter);
+        }
+        for word in long_question().split(' ') {
             assert!(text.contains(word), "{word} is not drawn");
         }
-        // The page's title rule takes a card row at 80 by 24, so the long option opens just under
-        // the card's last drawn row, and the hint under the card counts it among the rows Ctrl+O
-        // reads.
-        assert!(
-            text.contains("1 short") && text.contains("more lines"),
-            "the card does not lead on to the long option: {drawn:#?}"
-        );
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
 
-        app.handle(Msg::Resize { cols: 80, rows: 30 });
+        resize(app, 80, 30);
         let whole = draw_at(app, 80, 30);
         let text = frame_text(&whole);
         for word in long_option.split(' ') {

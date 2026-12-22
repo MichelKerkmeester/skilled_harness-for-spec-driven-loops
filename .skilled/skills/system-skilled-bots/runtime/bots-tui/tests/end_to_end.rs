@@ -102,7 +102,10 @@ fn scripted_answer_draws_frame_27() {
             // question in front of the reader as the card.
             assert_eq!(app.handle(Msg::Key(Key::Alt('n'))), None);
             assert_eq!(app.handle(Msg::Key(Key::Alt('n'))), None);
+            // The loop draws between two presses, and only a drawn question can be answered.
+            app.draw();
             assert_eq!(app.handle(Msg::Key(Key::Char('y'))), None);
+            app.draw();
             assert_eq!(app.handle(Msg::Key(Key::Enter)), None);
             assert!(app.settle(Duration::from_secs(10)), "the answer lands");
             app.draw();
@@ -811,6 +814,9 @@ fn tx_23_a_piped_screen_writes_no_colour() {
     assert_eq!(piped, no_color);
     assert!(piped.mono);
 
+    // The terminal library drops every colour by itself where the runner sets NO_COLOR, which would
+    // empty the coloured frame below too. The screen's own flags alone are what this case compares.
+    crossterm::style::force_color_output(true);
     let piped_bytes = Arc::new(Mutex::new(Vec::new()));
     let colour_bytes = Arc::new(Mutex::new(Vec::new()));
     draw_first_frame_into(&piped_bytes, "e2e-tx23-piped", piped);

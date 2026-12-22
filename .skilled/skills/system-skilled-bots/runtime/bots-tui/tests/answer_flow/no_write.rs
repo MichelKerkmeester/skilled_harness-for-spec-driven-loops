@@ -74,16 +74,8 @@ fn ctrl_c_closes_overlay_and_writes_nothing() {
 fn unbound_key_writes_nothing() {
     flow("af-unbound_key_writes_nothing", "ok", |app, fx| {
         open(app, HELLO);
-        // A digit now picks a row, so 1 is bound and left out here.
-        let unbound = [
-            Key::Char('x'),
-            Key::Char('a'),
-            Key::Enter,
-            Key::Other,
-            Key::Backspace,
-            Key::Alt('2'),
-            Key::Char('?'),
-        ];
+        // A digit picks a row and a letter opens the typed line, so both are bound and left out.
+        let unbound = [Key::Enter, Key::Other, Key::Backspace, Key::Alt('2')];
         for key in unbound {
             assert_eq!(press(app, key), None, "{key:?} sends nothing");
             assert_eq!(phase(app), Some(Phase::Idle), "{key:?} keeps the phase");
@@ -100,7 +92,9 @@ fn unbound_key_writes_nothing() {
 fn blank_line_sends_nothing() {
     flow("af-blank_line_sends_nothing", "ok", |app, fx| {
         open(app, HELLO);
-        assert_eq!(press(app, Key::Char('t')), None);
+        // A letter opens the typed line, and taking it back leaves the line empty.
+        type_text(app, "x");
+        assert_eq!(press(app, Key::Backspace), None);
         type_text(app, "   ");
         assert_eq!(press(app, Key::Enter), None);
         assert_eq!(phase(app), Some(Phase::Typing));
@@ -124,7 +118,6 @@ fn blank_line_sends_nothing() {
 fn typing_pauses_single_key_shortcuts() {
     flow("af-typing_pauses_single_key_shortcuts", "ok", |app, fx| {
         open(app, HELLO);
-        assert_eq!(press(app, Key::Char('t')), None);
         type_text(app, "ship it after the freeze");
         assert_frame("Decision overlay, typing", &draw(app), &[]);
         assert_frame_at("Decision overlay, typing", 120, 40, &draw_wide(app), &[]);
@@ -157,7 +150,8 @@ fn paste_never_answers() {
         assert_eq!(app.handle(Msg::Paste("y\n".to_string())), None);
         assert_eq!(phase(app), None);
         open(app, HELLO);
-        assert_eq!(press(app, Key::Char('t')), None);
+        type_text(app, "x");
+        assert_eq!(press(app, Key::Backspace), None);
         assert_eq!(app.handle(Msg::Paste("y\n".to_string())), None);
         let buffer = app
             .state

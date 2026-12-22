@@ -18,7 +18,7 @@ version: 1.0.0.0
 
 The folder holds no style. It names no colour, no weight, no border and no glyph, and it imports no style module. `clip` takes the ellipsis as an argument, so the caller decides the mark the cut leaves. The only name it takes from the screen state is the `EpochMs` type, a count of milliseconds, and it reads no `State` value.
 
-`mod.rs` holds the sanitizers, the cut, the pad, the count and the helpers that keep a line inside a width. `age.rs` holds the formatters that turn a duration or a timestamp into the words a row draws. `draft.rs` wraps the composer's draft into rows, maps its caret to a row and column and back, and stands a long paste in as a chip. `markdown.rs` reads a reply's markdown into display lines at a width, and `highlight.rs` splits a line of a fenced block into the kinds of code it holds. Both name meanings only, so the components pick the look.
+`mod.rs` holds the sanitizers, the cut, the pad, the count and the helpers that keep a line inside a width. Its `wrap` breaks at spaces, and a word wider than the line breaks after its last `/` that fits, else after its last `-`, else by character. A copy joins such a word again without a space. `age.rs` holds the formatters that turn a duration or a timestamp into the words a row draws. `draft.rs` wraps the composer's draft into rows, maps its caret to a row and column and back, and stands a long paste in as a chip. `markdown.rs` reads a reply's markdown into display lines at a width, and `highlight.rs` splits a line of a fenced block into the kinds of code it holds. Both name meanings only, so the components pick the look.
 
 ---
 

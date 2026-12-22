@@ -18,7 +18,7 @@ import { dirname, join, resolve } from 'node:path';
 
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
-import { buildActivity, formatActivity } from '../lib/activity.js';
+import { buildActivity, formatActivity, formatExplain, progressLine } from '../lib/activity.js';
 import { approveDefinition } from '../lib/approval.js';
 import { identityKey } from '../lib/identity.js';
 import { buildBotLabel, buildDrainLabel } from '../lib/label.js';
@@ -697,5 +697,20 @@ describe('bots activity', () => {
     const mergedState = tempDir('bots-state-');
     writeInstall(mergedState, IDENTITY, { botId: 'digest', agent: 'bot', schedule: { expression: '0 9 * * *', expressions: ['0 9 * * *', '30 22 * * *'], scheduleIndex: 0 }, hold: null, operator: 'ada', fullAccess: false });
     expect(groupOf(activityOf(mergedState, describeStub), 'scheduled').rows.map((row) => row.at)).toEqual(['2026-11-25T22:30:00.000Z']);
+  });
+
+  it('prints the same text with and without a current step', () => {
+    const progress = { outputBytes: 12, lastOutputAt: '2026-11-25T21:14:00.000Z', lastEvent: 'assistant' };
+    const step = { kind: 'command', title: 'STEP-TITLE-91c', since: '2026-11-25T21:13:50.000Z' };
+    const live: LiveRun = { identity: IDENTITY, botId: 'digest', runId: 'run-2', dispatchedAt: '2026-11-25T21:13:40.000Z', actor: 'ada' };
+    const payloadOf = (value: NonNullable<LiveRun['progress']>) =>
+      buildActivity({ snapshot: snapshotOf({ runs: [], items: [] }), live: [{ ...live, progress: value }], queued: [], fires: [], now: NOW });
+    const bare = payloadOf(progress);
+    const stepped = payloadOf({ ...progress, step });
+    expect(groupOf(stepped, 'working').rows[0]?.progress?.step).toEqual(step);
+    expect(progressLine({ ...progress, step }, NOW)).toBe(progressLine(progress, NOW));
+    expect(formatActivity(stepped)).toEqual(formatActivity(bare));
+    expect(formatExplain(stepped, 'digest')).toEqual(formatExplain(bare, 'digest'));
+    expect(formatExplain(stepped, 'digest').join('\n')).not.toContain('STEP-TITLE');
   });
 });

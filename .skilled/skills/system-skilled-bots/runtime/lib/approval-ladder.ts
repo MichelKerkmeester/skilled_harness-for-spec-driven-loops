@@ -55,10 +55,13 @@ export type GrantScope = (typeof SCOPES)[number];
  */
 export const UNSUPPORTED_SCOPES = ['conversation'] as const;
 
-/** The answers a NO reads as. */
+/**
+ * The words read as a NO on a review item, in a chat's YES or NO reply and in an answer stored before answers carried
+ * a scope. They never change a scope the caller gave, because a person's own answer may be any of them.
+ */
 export const NO_ANSWERS = ['deny', 'no', 'n', 'reject'] as const;
 
-/** True for an answer text that refuses the question. */
+/** True for a text that is one of those words and nothing else. */
 export function isNoAnswer(text: string): boolean {
   return (NO_ANSWERS as readonly string[]).includes(text.trim().toLowerCase());
 }
@@ -102,16 +105,19 @@ export function isGrantScope(value: unknown): value is GrantScope {
 }
 
 /**
- * Resolve the scope an answer records. A refusal is never recorded as an
- * approval, so a NO reads as `deny` even when `once` was given.
+ * Resolve the scope an answer records. The scope the caller gave always
+ * stands, because what a person typed is their answer and never a guess at a
+ * refusal: `no` may answer a question that asks for a word. With no scope given
+ * a bare NO records `deny`, so an unclear word never approves, and every other
+ * text records `once`. The answer refuses such a bare no from the terminal
+ * before it gets here, so only a chat's own NO reads this way.
  *
  * @param text - The answer as the operator typed it.
  * @param given - The scope the command line asked for, when it asked for one.
  * @returns The scope to record.
  */
 export function grantScopeFor(text: string, given?: GrantScope | null): GrantScope {
-  if (isNoAnswer(text)) return 'deny';
-  return given ?? 'once';
+  return given ?? (isNoAnswer(text) ? 'deny' : 'once');
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -276,7 +282,9 @@ export function checkApprovalUse(input: ApprovalUseCheckInput): Result<ApprovalU
   if (!isUngatedActionKind(input.kind)) return { ok: true, value: { kind: input.kind, checked: false } };
   const { item } = input;
   if (item.answer === null || item.answer === undefined) return { ok: false, reason: 'approval-unapproved' };
-  if (isNoAnswer(item.answer.text ?? '') || (item.answer.scope ?? 'once') !== 'once' || item.grants?.scope === 'deny') {
+  // Only an answer stored before a scope was written beside it is read by its words, so an old NO never approves.
+  const isOldNo = (item.grants?.scope ?? null) === null && isNoAnswer(item.answer.text ?? '');
+  if (isOldNo || (item.answer.scope ?? 'once') !== 'once' || item.grants?.scope === 'deny') {
     return { ok: false, reason: 'approval-denied' };
   }
   const digest = item.argsDigest ?? null;

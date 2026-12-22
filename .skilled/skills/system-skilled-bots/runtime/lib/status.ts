@@ -27,7 +27,7 @@ import { ownerAlive } from '../../../system-deep-loop/runtime/lib/deep-loop/loop
 import { buildActivity, formatSinceApproval, sinceApprovalOf, withdrawnKey } from './activity.js';
 import { approvalKeyOf, readApproval } from './approval.js';
 import { listNeedsYouItems } from './needs-you.js';
-import { leaseStartToken, leftoverChildOf, readRunProgress } from './run-control.js';
+import { insideBotRun, leaseStartToken, leftoverChildOf, readRunProgress } from './run-control.js';
 import { CONFIGURED_CHANNELS, readChannelConfig, readListenerState } from './channel.js';
 import { translateCronStarts } from './cron-translator.js';
 import { botAliases, listBots, readLastChat } from './conversation.js';
@@ -805,7 +805,9 @@ function liveRunsFor(input: ActivityInput, identity: string): LiveRun[] {
       runId: seed.runId,
       dispatchedAt: seed.dispatchedAt,
       actor: typeof seed.actor === 'string' ? seed.actor : null,
-      progress: readRunProgress(typeof seed.evidence?.runFolder === 'string' ? seed.evidence.runFolder : null),
+      progress: readRunProgress(typeof seed.evidence?.runFolder === 'string' ? seed.evidence.runFolder : null, {
+        step: !insideBotRun(input.env ?? process.env),
+      }),
     });
   }
   return live;

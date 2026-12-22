@@ -19,12 +19,12 @@ use bots_tui::Options;
 use super::support::*;
 
 /// The three sizes every new element must draw whole at: the common terminal, the short one and
-/// the narrowest the stacked layout serves.
+/// the narrowest the side-by-side layout serves.
 const SIZES: [(u16, u16); 3] = [(80, 24), (70, 16), (60, 14)];
 
 /// A state at one size showing `hello`'s page, with its transcript landed and this timeline.
 fn page_with(cols: u16, rows: u16, entries: Vec<TimelineEntry>) -> State {
-    let mut state = opened(base(cols, rows));
+    let mut state = base(cols, rows);
     state.chat_view.bot = Some(BotId("hello".to_string()));
     land(&mut state, Payload::Chat(chat_fixture()));
     state.timelines.generation += 1;
@@ -259,9 +259,9 @@ fn run_detail_opens_from_the_menu_and_draws_reason_times_and_steps() {
     }
 }
 
-/// A run's menu entry leads with the run id's short form and fits the panel: whole where it fits,
-/// and else cut after the last whole word that fits and marked with the ellipsis, never mid-word
-/// and never run into the panel's edge.
+/// A run's menu entry leads with its age and fits the panel: whole where it fits, and else cut
+/// after the last whole word that fits and marked with the ellipsis, never mid-word and never run
+/// into the panel's edge. The menu's command row still tells which run it is.
 #[test]
 fn run_detail_entry_names_its_run_and_fits_the_menu() {
     let long_reason = TimelineEntry::Run(RunEntry {
@@ -271,7 +271,7 @@ fn run_detail_entry_names_its_run_and_fits_the_menu() {
             _ => unreachable!(),
         }
     });
-    let whole = "e7d1c0a5 failed (git push rejected by the remote) 10m ago";
+    let whole = "failed, git push rejected by the remote";
     for cols in [80, 70, 60] {
         let rows = 24;
         let mut state = page_with(cols, rows, vec![long_reason.clone()]);
@@ -279,20 +279,23 @@ fn run_detail_entry_names_its_run_and_fits_the_menu() {
         let frame = draw_frame(&state, cols, rows, Options::default());
         let row = frame
             .iter()
-            .find(|row| row.contains("run detail"))
+            .find(|row| row.contains("run 10m ago"))
             .unwrap_or_else(|| {
                 panic!("{cols} columns: no run detail entry:\n{}", frame.join("\n"))
             });
         let drawn = row.trim_end();
         assert!(
-            drawn.contains("e7d1c0a5"),
-            "{cols} columns: the entry does not name its run: {row:?}"
+            frame.iter().any(|row| row.contains("e7d1c0a5")),
+            "{cols} columns: the menu does not name the run:\n{}",
+            frame.join("\n")
         );
         assert!(
             drawn.ends_with(whole) || drawn.ends_with('…'),
             "{cols} columns: the entry is cut with no ellipsis: {row:?}"
         );
-        let shown = &drawn[drawn.find("e7d1c0a5").expect("the entry names its run")..];
+        let shown = &drawn[drawn
+            .find("failed")
+            .expect("the entry says how the run ended")..];
         assert!(
             cut_on_a_word(whole, shown),
             "{cols} columns: the entry is cut mid-word: {row:?}"
@@ -671,7 +674,7 @@ fn run_detail_leads_with_the_diagnosis_before_the_sections() {
 #[test]
 fn health_and_settings_sheets_cover_the_welcome_block() {
     let (cols, rows) = (120, 40);
-    let mut state = opened(base(cols, rows));
+    let mut state = base(cols, rows);
     state.chat_view.bot = Some(BotId("hello".to_string()));
     // Two bots in the status read, `hello` with a failed last run an hour ago, so the welcome
     // block draws its ready count and its last-run line.

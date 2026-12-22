@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/008-live-run-view/001-multi-line-secret-scan",
+  "description": "Phase 1: multi-line-secret-scan",
+  "keywords": [
+    "phase",
+    "multi-line-secret-scan"
+  ],
+  "lastUpdated": "2026-12-22T15:31:29.729Z",
+  "specId": "001",
+  "folderSlug": "multi-line-secret-scan",
+  "parentChain": [
+    "system-skilled-bots",
+    "008-live-run-view"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "22-12-26_16-19__the-secret-fix-is-built-reviewed-and-tested-all.md",
+    "22-12-26_16-31__phase-001-is-closed-a-separator-line-of-one.md"
+  ]
+}

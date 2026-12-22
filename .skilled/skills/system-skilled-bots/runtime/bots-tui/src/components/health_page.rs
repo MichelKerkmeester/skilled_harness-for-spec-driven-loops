@@ -15,6 +15,7 @@ use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Clear, Paragraph};
 use ratatui::Frame;
+use unicode_width::UnicodeWidthStr;
 
 use crate::components::clip_spans;
 use crate::components::panel;
@@ -27,7 +28,7 @@ use crate::style::look::{
     Look, Role, DIAGNOSIS_CONSEQUENCE, DIAGNOSIS_DONE, DIAGNOSIS_FAILED, DIAGNOSIS_REASON,
 };
 use crate::text::age::{day_month, local_clock};
-use crate::text::printable;
+use crate::text::{count, printable};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -131,6 +132,7 @@ pub fn row_line(row: &HealthRow, look: &Look, width: usize) -> Line<'static> {
                 FieldInk::Done => look.role(|roles| roles.mark_done),
                 FieldInk::Literal => look.role(|roles| roles.code_string),
                 FieldInk::Warning => look.role(|roles| roles.flag_stale),
+                FieldInk::Failed => look.role(|roles| roles.flag_failed),
             };
             clip_spans(
                 vec![
@@ -226,6 +228,24 @@ fn run_title(
     right_aligned(left.clone(), right, width).unwrap_or_else(|| clip_spans(left, width, ellipsis))
 }
 
+/// The last row of a sheet that goes on: how many of its lines are below and the key that pages
+/// to them, shortened to the longest form that fits.
+pub fn more_below(left: usize, width: usize, look: &Look) -> Line<'static> {
+    let down = look.glyph(|glyphs| glyphs.arrow_down);
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    let counted = count(left, "more line", "more lines");
+    let forms = [
+        format!("  {down} {counted} {separator} PgDn"),
+        format!("  {down} {counted}"),
+        format!("  {down} {left} more"),
+    ];
+    let text = forms
+        .into_iter()
+        .find(|form| UnicodeWidthStr::width(form.as_str()) <= width)
+        .unwrap_or_else(|| format!("  {down}"));
+    Line::styled(text, look.role(|roles| roles.note))
+}
+
 /// Draws the health sheet over the whole of the main pane: its rule on the first row, its title
 /// under that and its rows under the title, the rows left over blank on the raised surface.
 pub fn draw_health(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
@@ -236,7 +256,11 @@ pub fn draw_health(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
     }
     let scroll = state.health.as_ref().map_or(0, |open| open.scroll);
     let start = scroll.min(placed.rows.len().saturating_sub(placed.room));
-    let end = start.saturating_add(placed.room).min(placed.rows.len());
+    let mut end = start.saturating_add(placed.room).min(placed.rows.len());
+    // A page that goes on gives its last row to the count of what is left.
+    let below = end < placed.rows.len() && placed.room > 1;
+    end -= usize::from(below);
+    let left = placed.rows.len() - end;
     // The page covers the pane rows it took, so nothing the pane drew shows through a blank row.
     frame.render_widget(Clear, rect);
     let rule = rule_rows(body);
@@ -275,10 +299,13 @@ pub fn draw_health(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
         let content_y = rect.y.saturating_add(1).saturating_add(rule);
         let content_height = bottom.saturating_sub(content_y);
         if content_height > 0 && end > start {
-            let lines: Vec<Line<'static>> = placed.rows[start..end]
+            let mut lines: Vec<Line<'static>> = placed.rows[start..end]
                 .iter()
                 .map(|row| row_line(row, &raised, width))
                 .collect();
+            if below {
+                lines.push(more_below(left, width, &raised));
+            }
             frame.render_widget(
                 Paragraph::new(lines),
                 Rect::new(rect.x, content_y, rect.width, content_height),
@@ -327,6 +354,9 @@ pub fn draw_health(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
             .iter()
             .map(|row| row_line(row, &raised, width)),
     );
+    if below {
+        lines.push(more_below(left, width, &raised));
+    }
     frame.render_widget(Paragraph::new(lines), rows);
 }
 
@@ -427,5 +457,22 @@ mod tests {
             drawn(&state_at(80, 8, 4, last), 80, 8),
             "a scroll past the last page drew past it"
         );
+    }
+
+    /// A page that goes on says how many lines are left on its last row, and the count goes
+    /// once the last row of the page is on the screen.
+    #[test]
+    fn health_page_says_how_many_lines_are_below() {
+        let first = state_at(80, 8, 4, 0);
+        let placed = health(&first, Rect::new(0, 0, 80, 8));
+        let left = placed.rows.len() - (placed.room - 1);
+        let rows = drawn(&first, 80, 8);
+        assert_eq!(
+            rows[7].trim(),
+            format!("\u{2193} {left} more lines \u{b7} PgDn")
+        );
+        let last = placed.rows.len() - placed.room;
+        let rows = drawn(&state_at(80, 8, 4, last), 80, 8);
+        assert!(!rows.concat().contains("more line"), "{rows:?}");
     }
 }

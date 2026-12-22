@@ -182,7 +182,8 @@ fn io_32_f113_no_frame_part_hides_between_24_by_8_and_80_by_24() {
         // The bar's flag is read on its own, with no failure line in the row it can be handed to.
         state.last_error = None;
         let drawn = draw_frame(&state, cols, rows, Options::default());
-        let bar = drawn[0].trim_end();
+        // A bar with room for one view names the key to the other one after the flag.
+        let bar = drawn[0].trim_end().trim_end_matches("Tab List").trim_end();
         let status = drawn[status_row_at(rows)].trim_end();
         assert_eq!(
             header::flag(&state).as_deref(),
@@ -234,9 +235,6 @@ fn composer_state(cols: u16, rows: u16) -> State {
     land(&mut state, Payload::Chat(chat_fixture()));
     state.chat_view.mode = ChatMode::Typing;
     state.chat_view.draft = "zq7".to_string();
-    // Under 100 columns the bots panel stacks above the page, and a draft is typed on a page the
-    // operator opened there, expanded under the shown bot's strip.
-    state.page_expanded = true;
     state
 }
 
@@ -324,11 +322,9 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
         drawn[row]
     );
 
-    // The opened page keeps the strip and the rule it shares above it from 15 rows, so 59x15
-    // leaves the nine body rows 59x13 left before the panel stacked.
-    let state = composer_state(59, 15);
-    assert_eq!(state.body_rows(), 9, "59x15 leaves a body of nine rows");
-    let drawn = draw_frame(&state, 59, 15, boxed());
+    let state = composer_state(59, 13);
+    assert_eq!(state.body_rows(), 9, "59x13 leaves a body of nine rows");
+    let drawn = draw_frame(&state, 59, 13, boxed());
     let row = draft_row(&drawn);
     assert!(
         drawn[row].starts_with(" \u{276f} zq7"),
@@ -452,13 +448,10 @@ fn vr_02_bands_give_the_body_every_row_the_chrome_leaves() {
             titled == 1,
             "the title row at {cols}x{rows}"
         );
-        // Under 100 columns the bots panel stacks above the page and takes its rows and, on a
-        // titled frame, the rule under it, so the state counts the rows the frame leaves the page.
         // A titled page also gives the rule under its own title row one more.
-        let panel = state.stacked_panel_rows().map_or(0, |rows| rows + titled);
         assert_eq!(
             state.body_rows(),
-            usize::from(height - 2 - 2 * titled - panel),
+            usize::from(height - 2 - 2 * titled),
             "the state's body rows at {cols}x{rows}"
         );
         // The frame's main pane holds the page's rules and, on a titled frame, its title rule.
@@ -471,11 +464,10 @@ fn vr_02_bands_give_the_body_every_row_the_chrome_leaves() {
     // At 80x24 the panel stands beside the page, so the page keeps eighteen text rows under its
     // title rule.
     assert_eq!(base(80, 24).body_rows(), 18);
-    // Under 60 columns the stacked panel keeps eight rows over its rule and the page nine rows
-    // under its title rule.
+    // Under 60 columns the page is drawn alone and keeps the same rows.
     let mut narrow = base(59, 24);
     narrow.chat_view.bot = Some(BotId("hello".to_string()));
-    assert_eq!(narrow.body_rows(), 9);
+    assert_eq!(narrow.body_rows(), 18);
 }
 
 /// On the dark page the header line stands on the page itself: its brand in bold, its counts in
@@ -491,8 +483,8 @@ fn vr_03_the_header_line_stands_on_the_page() {
     let top = row_at(&cells, 0, 140);
     assert!(top.starts_with(" BOTS"), "{top:?}");
     assert!(
-        top.contains("2 need you") && !top.contains("working") && !top.contains("failed"),
-        "the header counts only waiting bots: {top:?}"
+        top.contains("2 need you  1 failed") && !top.contains("working"),
+        "the header counts the waiting and the failed bots: {top:?}"
     );
     for x in 1..5 {
         assert!(
@@ -540,7 +532,7 @@ use std::ops::Range;
 use bots_tui::model::StatusPayload;
 
 /// The page's text rows in a state's frame, so a page is read inside its own rows rather than off
-/// the top bar or the bots panel stacked above it: the rows under the pane's title row, or under
+/// the top bar or the bots panel beside it: the rows under the pane's title row, or under
 /// the rule a short frame sets that title on, down to the rule above the status bar.
 fn body_band(state: &State) -> Range<u16> {
     let page = bots_tui::layout::frame::body_rect(state);

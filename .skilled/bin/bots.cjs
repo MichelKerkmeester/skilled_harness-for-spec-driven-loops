@@ -96,6 +96,10 @@ const USAGE = [
   '                 one bot\'s timeline, oldest first: its schedule, messages, runs and',
   '                 open questions, the newest 200 runs at most; --answered adds the',
   '                 answered questions with their answers, read-only',
+  '  show <bot> --follow [--run <run-id>] [--after <seq>] [--jsonl]',
+  '                 print a run\'s steps as they are written, the run in flight else the newest',
+  '                 one, until its end; --jsonl prints the lines of its steps file, --after only',
+  '                 those with a higher seq; read-only, refused inside a bot run',
   '  inbox [--json] [--all]',
   '  inbox --json [--all] --with <status,activity,routines>',
   '                 list open and expired needs-you items, each with the kind of',
@@ -162,23 +166,28 @@ const USAGE = [
   '                 confirm or reject a memory or skill proposal, or dismiss a failure',
   '                 notice; --as records who answered',
   '                 and needs a tty unless it is you; --scope records what the',
-  '                 answer grants, once or deny, and a NO with no --scope records',
-  '                 deny; --scope always approves the item once and lets its bot',
+  '                 answer grants, once or deny, whatever the text says; with no',
+  '                 --scope the word deny records deny, a bare no is refused as',
+  '                 unclear and any other text records once;',
+  '                 --scope always approves the item once and lets its bot',
   '                 act on that kind of action without asking for --expires hours,',
-  '                 1 to 24, which it needs; --target narrows that grant to one',
+  '                 1 to 24, which it needs; it is refused for pay, credentials,',
+  '                 merge and deploy, which ask every time; --target names the one',
+  '                 place it holds for, which send, share and post need:',
   '                 recipient:<email or @handle>, channel:#<name> or domain:<host>;',
   '                 --scope bypass approves the item once and lets its bot act',
   '                 without asking for --expires hours on every option-free',
-  '                 question except send, merge, deploy and credentials, from the',
-  '                 terminal only;',
+  '                 question except pay, send, merge, deploy and credentials;',
+  '                 always and bypass come from the terminal only;',
   '                 conversation is refused grant-scope-unsupported;',
   '                 --json prints what the answer recorded as one document',
-  '  grants list [--history] [--json]',
+  '  grants list [--all | --history] [--json]',
   '                 list each live standing grant with its bot, kind, expiry and target,',
-  '                 a bypass under the kind bypass;',
-  '                 --history prints every grant issue, replace and revoke instead',
-  '  grants revoke <grant-id>',
-  '                 end one standing grant now, so its bot asks again; both grant',
+  '                 a bypass under the kind bypass; --all adds the ended ones and why;',
+  '                 --history prints every grant issue, replace, use and revoke instead',
+  '  grants revoke <grant-id> [--json]',
+  '                 end one standing grant now, so its bot asks again, and open a',
+  '                 question it answered whose run has not started; both grant',
   '                 verbs are refused inside a bot run',
   '  skill propose <run-id> [--name <skill-name>]',
   '                 write a draft SKILL.md and a proposal.json from one finished run',
@@ -347,6 +356,7 @@ const SHORT_USAGE = [
   'verbs:',
   '  list [--json] [--state <group>]      every bot once, in its most urgent group',
   '  show <bot> [--json] [--answered]     one bot\'s timeline: schedule, messages, runs, questions',
+  '  show <bot> --follow                  the steps of its run, printed as they happen',
   '  run <bot>                            run one bot now',
   '  stop <bot>                           end the bot\'s run in flight',
   '  chat <bot> [--message <text>]        talk to a bot; each message is one run',
@@ -384,8 +394,15 @@ const VERB_ALIASES = Object.freeze([
 
 const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 // Options that are switches and take no value.
-const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run', 'once']);
+const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'follow', 'jsonl', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run', 'once']);
 const SCHEDULE_ACTIONS = ['install', 'uninstall', 'preview'];
+// The form of a run id on the command line, the safe segment the runtime's state-root module accepts.
+const RUN_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+// How often a follow looks at the steps file.
+const FOLLOW_TICK_MS = 250;
+// How old an unrefreshed lease may be before a follow asks whether its pid is still the runner's.
+// The runner refreshes it every 15 seconds and never blocks for this long.
+const FOLLOW_LEASE_AGE_MS = 10 * 60_000;
 // The themes the terminal screen's --theme takes, mirroring ThemeName::parse in the crate.
 const UI_THEMES = ['system', 'dark', 'mono'];
 // The theme the screen no longer draws. An old launch line that still names it draws dark with
@@ -462,7 +479,7 @@ const VERB_SPECS = {
   enqueue: { ids: 1, options: [...ENQUEUE_OPTIONS, 'json'] },
   drain: { ids: 0, options: ['scheduled'] },
   answer: { ids: 2, options: ['as', 'scope', 'expires', 'target', 'json'] },
-  grants: { ids: 2, options: ['json', 'history'] },
+  grants: { ids: 2, options: ['json', 'history', 'all'] },
   chat: { ids: 1, options: ['message', 'transcript', 'list', 'conversation', 'json', 'reset', 'delete', 'prune', 'older-than', 'search', 'rename'] },
   remember: { ids: 1, options: REMEMBER_OPTIONS },
   channel: { ids: 0, options: ['role', 'secret', 'as', 'json', 'check', 'remove', 'tunnel', 'hostname', 'older-than'] },
@@ -482,11 +499,11 @@ const VERB_SPECS = {
   ui: { ids: 0, options: ['ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'theme', 'download', 'nerd-font', 'terminal'] },
   setup: { ids: 0, options: ['check', 'remove', 'json'] },
   list: { ids: 0, options: ['json', 'state'] },
-  show: { ids: 1, options: ['json', 'answered'] },
+  show: { ids: 1, options: ['json', 'answered', 'follow', 'run', 'after', 'jsonl'] },
 };
 // Verbs whose id is a bot, so identity and the state root come from that bot's installed job first.
 const ON_ONE_BOT = new Set(['run', 'enable', 'disable', 'pause', 'resume', 'stop']);
-const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', 'repeats', ...FLAG_OPTIONS]);
+const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', 'repeats', 'run', 'after', ...FLAG_OPTIONS]);
 // The marker a bot schedule's job file sets, the renderer's SCHEDULED_FIRE_ENV. A schedule index
 // moves the schedule's slot accounting, so only the installed job may pass one.
 const SCHEDULED_FIRE_ENV = 'SKILLED_BOTS_SCHEDULED_FIRE';
@@ -981,6 +998,19 @@ function parseHost(verb, ids, options) {
   return { verb, id: undefined, args: ['redeploy'], options };
 }
 
+// The options of show that only a follow reads, and the ones a follow cannot take.
+function checkFollow(options) {
+  if (options.follow !== true) {
+    const alone = ['run', 'after', 'jsonl'].find((name) => options[name] !== undefined);
+    return alone === undefined ? null : `--${alone} needs --follow`;
+  }
+  const foreign = ['json', 'answered'].find((name) => options[name] !== undefined);
+  if (foreign !== undefined) return `--follow takes no --${foreign}`;
+  if (options.run !== undefined && (!RUN_ID_PATTERN.test(options.run) || options.run.includes('..'))) return '--run takes a run id';
+  if (options.after !== undefined && !/^(?:0|[1-9]\d*)$/.test(options.after)) return '--after takes a whole number';
+  return null;
+}
+
 /**
  * Parse the arguments into one verb, its ids and its options, refusing an unknown or misplaced option.
  *
@@ -1095,9 +1125,10 @@ function parseArgs(argv) {
     if (ids.length === 0 || !GRANT_ACTIONS.includes(ids[0])) return { error: `grants needs ${GRANT_ACTIONS.join(' or ')}` };
     if (ids[0] === 'list') {
       if (ids.length > 1) return { error: `unexpected argument: ${ids[1]}` };
+      if (options.all === true && options.history === true) return { error: '--history takes no --all' };
       return { verb, id: undefined, args: ['list'], options };
     }
-    if (options.json === true) return { error: 'grants revoke takes no --json' };
+    if (options.all === true) return { error: 'grants revoke takes no --all' };
     if (options.history === true) return { error: 'grants revoke takes no --history' };
     if (!ids[1]) return { error: 'grants revoke needs a grant id' };
     if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
@@ -1175,6 +1206,10 @@ function parseArgs(argv) {
   if (verb === 'remember') {
     if (ids.length > 1) return { error: `unexpected argument: ${ids[1]}` };
     return { verb, id: undefined, args: ids.slice(0, 1), options };
+  }
+  if (verb === 'show') {
+    const problem = checkFollow(options);
+    if (problem) return { error: problem };
   }
   if (verb === 'list' && options.state !== undefined && !BOARD_GROUPS.includes(options.state)) {
     return { error: `--state takes ${BOARD_GROUPS.join(', ')}` };
@@ -1532,9 +1567,9 @@ function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     })}\n`);
     return 0;
   }
-  // A bypass names the four kinds it leaves asking, a grant with no target prints the line it always printed, and a
+  // A bypass names the kinds it leaves asking, a grant with no target prints the line it always printed, and a
   // narrowed one names where it reaches.
-  if (grant !== undefined && grant.kind === 'bypass') process.stdout.write(`bots: bypass ${grant.grantId} lets ${grant.botId} act without asking, except send, merge, deploy and credentials, until ${grant.expiresAt}\n`);
+  if (grant !== undefined && grant.kind === 'bypass') process.stdout.write(`bots: bypass ${grant.grantId} lets ${grant.botId} act without asking, except pay, send, merge, deploy and credentials, until ${grant.expiresAt}\n`);
   else if (grant !== undefined) process.stdout.write(`bots: grant ${grant.grantId} lets ${grant.botId} ${grant.kind}${grant.target === undefined ? '' : ` to ${rt.stateRoot.formatGrantTarget(grant.target)}`} without asking until ${grant.expiresAt}\n`);
   // A review item settles in place and queues no resume, so it reports the kind that settled it.
   if (status === 'reviewed') {
@@ -1550,7 +1585,7 @@ function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
 }
 
 // A grant lives under the state root the jobs read, so the list and the revoke resolve it as the answer does.
-function grantsVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
+async function grantsVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   // Under --json a refusal is the one error object on stderr, as every --json read writes it.
   const json = parsed.options.json === true;
   const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
@@ -1559,47 +1594,46 @@ function grantsVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     return rt.runner.EXIT_CODES.refused;
   }
   const { stateRoot, identity } = context.value;
+  const permission = await runtimeModule('standing-permission');
   if (parsed.args[0] === 'revoke') {
     // The history line names who revoked the grant, the same name an answer would record.
     const actor = rt.actor.resolveActor({ as: null, env: process.env, scheduled: false });
-    const revoked = rt.stateRoot.revokeStandingGrant(stateRoot, identity, parsed.id, { by: actor.ok ? actor.value : null });
+    const revoked = permission.takeBackPermission(stateRoot, identity, parsed.id, { by: actor.ok ? actor.value : null });
     if (!revoked.ok) {
-      process.stderr.write(`${describeRefusal(revoked)}\n`);
+      writeRefusal(process.stderr, rt, revoked, json);
       return rt.runner.EXIT_CODES.refused;
     }
-    process.stdout.write(`bots: grant ${revoked.value} revoked; its bot asks again\n`);
+    const { grantId, reopenedItemId } = revoked.value;
+    if (json) {
+      process.stdout.write(`${JSON.stringify({ version: 1, grantId, reopenedItemId })}\n`);
+      return 0;
+    }
+    process.stdout.write(`bots: grant ${grantId} revoked; its bot asks again\n`);
+    if (reopenedItemId !== null) process.stdout.write(`bots: item ${reopenedItemId} is open again\n`);
     return 0;
   }
   if (parsed.options.history === true) return grantsHistory(rt, stateRoot, identity, json);
-  const listed = rt.stateRoot.listLiveGrants(stateRoot, identity);
+  const all = parsed.options.all === true;
+  const listed = permission.listPermissions({ stateRoot, identity, checkoutRoot, env: process.env, all });
   if (!listed.ok) {
     writeRefusal(process.stderr, rt, listed, json);
     return rt.runner.EXIT_CODES.runFailure;
   }
   const grants = listed.value;
   if (json) {
-    const payload = grants.map((grant) => ({
-      grantId: grant.grantId,
-      botId: grant.botId,
-      kind: grant.kind,
-      grantedBy: grant.grantedBy,
-      grantedAt: grant.grantedAt,
-      expiresAt: grant.expiresAt,
-      // A grant with no target keeps the row it always had, and a narrowed one adds its target.
-      ...(grant.target === undefined ? {} : { target: grant.target }),
-    }));
-    process.stdout.write(`${JSON.stringify({ version: 1, grants: payload }, null, 2)}\n`);
+    process.stdout.write(`${JSON.stringify({ version: 1, grants }, null, 2)}\n`);
     return 0;
   }
   if (grants.length === 0) {
-    process.stdout.write('bots: no live grants\n');
+    process.stdout.write(all ? 'bots: no grants\n' : 'bots: no live grants\n');
     process.stdout.write(`${EMPTY_TEACHING.grants}\n`);
     return 0;
   }
   for (const grant of grants) {
     // A grant with no target prints the row it always printed, and a narrowed one adds where it reaches.
     const target = grant.target === undefined ? '' : `\tto ${rt.stateRoot.formatGrantTarget(grant.target)}`;
-    process.stdout.write(`${grant.grantId}\t${grant.botId}\t${grant.kind}\tuntil ${grant.expiresAt}\tby ${grant.grantedBy}${target}\n`);
+    const ended = grant.endedBecause === null ? '' : `\tended ${grant.endedBecause}`;
+    process.stdout.write(`${grant.grantId}\t${grant.botId}\t${grant.kind}\tuntil ${grant.expiresAt}\tby ${grant.grantedBy}${target}${ended}\n`);
   }
   return 0;
 }
@@ -4235,6 +4269,8 @@ async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io =
     io.stderr.write(`bots: read failed: the needs-you folder (${listError}); open items may be hidden\n`);
     return rt.runner.EXIT_CODES.runFailure;
   }
+  const permission = await runtimeModule('standing-permission');
+  const factsOf = (item, state) => permission.itemPermissionFacts(item, state, permission.standingPlace({ stateRoot, identity, botId: item.botId, checkoutRoot, env: process.env }));
   const all = parsed.options.all === true;
   const shown = items.filter((listing) => listing.state !== 'answered' || all);
   if (parsed.options.json === true) {
@@ -4261,6 +4297,8 @@ async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io =
       expiresAt: item.expiresAt,
       answer: item.answer,
       grants: item.grants ?? null,
+      // The stored kind, the arguments and what a card may offer, so no reader takes any of them from the words.
+      ...factsOf(item, state),
       ...(state === 'withdrawn' && withdrawnCause !== null ? { withdrawnCause } : {}),
       // The count is printed only on an item that carries one, so a row for an item nobody has
       // repeated keeps the shape every existing reader already reads.
@@ -4436,6 +4474,100 @@ async function timelineVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   if (lines.length === 0) process.stdout.write(`bots: nothing yet for ${botId}\n`);
   for (const line of lines) process.stdout.write(`${line}\n`);
   return 0;
+}
+
+// A follow that is told to stop, or whose reader goes away, has done its work, so both only raise a
+// flag the follower reads on its next turn.
+function followStopFlag() {
+  let stopped = false;
+  const stop = () => {
+    stopped = true;
+  };
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
+  process.stdout.on('error', (error) => {
+    if (error.code !== 'EPIPE') throw error;
+    stop();
+  });
+  return () => stopped;
+}
+
+// Whether the runner of a run in flight still lives. The first look went through the run control's
+// own check, which starts a process, so each later turn reads the side file and signals its pid.
+// Another process can take the pid of a runner that died, and only a lease nobody refreshes shows
+// that, so a lease that old goes through the full check again.
+function runnerStillHolds(run, stillLive) {
+  const fs = require('node:fs');
+  try {
+    const side = JSON.parse(fs.readFileSync(run.sidePath, 'utf8'));
+    if (side.seed?.runId !== run.runId) return false;
+    process.kill(side.ownerPid, 0);
+    return Date.now() - fs.statSync(run.leasePath).mtimeMs < FOLLOW_LEASE_AGE_MS || stillLive();
+  } catch (error) {
+    return error.code === 'EPERM';
+  }
+}
+
+// The steps of one run, printed as they are written. The run is chosen once: the one named, else the
+// one in flight, else the newest. It reads the cleaned steps file, so it loads no runner and
+// opens no secret store.
+async function followVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, stopped) {
+  const resolved = rt.conversation.resolveBotAddress(checkoutRoot, parsed.id);
+  if (!resolved.ok) {
+    const name = rt.conversation.cleanMessageText(parsed.id);
+    process.stderr.write(resolved.reason === 'bot-unknown' ? `bots: no bot named ${name}\n` : `bots: ${resolved.reason}: ${name}\n`);
+    return 2;
+  }
+  const botId = resolved.value;
+  const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
+  if (!context.ok) {
+    writeRefusal(process.stderr, rt, context, false);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const { stateRoot, identity } = context.value;
+  const [control, runHistory, { identityKey }, follower] = await Promise.all(['run-control', 'run-history', 'identity', 'run-follow'].map(runtimeModule));
+  const refuse = (line) => {
+    process.stderr.write(`bots: ${line}\n`);
+    return rt.runner.EXIT_CODES.refused;
+  };
+  // Run ids start with their instant, so the last in order is the newest run in flight.
+  const liveRuns = () => control.liveRunFiles(stateRoot, identity, botId);
+  const live = liveRuns().sort((a, b) => a.runId.localeCompare(b.runId));
+  const wanted = parsed.options.run;
+  const inFlight = wanted === undefined ? live.at(-1) : live.find((run) => run.runId === wanted);
+  let runId = inFlight?.runId;
+  let runFolder = inFlight?.runFolder ?? null;
+  if (inFlight === undefined) {
+    runId = wanted ?? runHistory.listRunHistory(stateRoot).entries.find((entry) => entry.botId === botId && identityKey(entry.identity) === identityKey(identity))?.runId;
+    if (runId === undefined) return refuse(`no-runs: ${botId}`);
+    const record = runHistory.findRunRecord(stateRoot, runId, identity);
+    if (record === null || record.identity.botId !== botId) return refuse(`run-unknown: ${runId}`);
+    runFolder = record.evidence.runFolder;
+  }
+  if (runFolder === null) return refuse('steps-not-kept: No steps were kept for this run.');
+  const wait = () => new Promise((resolve) => setTimeout(resolve, FOLLOW_TICK_MS));
+  const ended = await follower.followRun({
+    runId,
+    botId,
+    runFolder,
+    after: Number(parsed.options.after ?? 0),
+    jsonl: parsed.options.jsonl === true,
+    out: (chunk) => process.stdout.write(chunk),
+    alive: inFlight === undefined ? () => false : () => runnerStillHolds(inFlight, () => liveRuns().some((run) => run.runId === runId)),
+    wait,
+    stopped,
+  });
+  // A pipe reports a reader that went away, and takes what it could not hold, only after the write
+  // returned. So the way the follow ended is told once its last lines are out.
+  await new Promise((resolve) => setImmediate(resolve));
+  while (process.stdout.writableLength > 0 && !stopped()) await wait();
+  if (stopped()) {
+    // Lines the reader never took would hold the process open after it was told to stop.
+    if (process.stdout.writableLength > 0) process.exit(0);
+    return 0;
+  }
+  if (ended.line !== null) process.stderr.write(`${ended.line}\n`);
+  return ended.code;
 }
 
 // One process answers several reads for the terminal screen, so the screen draws its panes from one
@@ -5658,6 +5790,13 @@ async function main(argv) {
     process.stderr.write('bots: child-read-refused: runs show prints run answers and runs no form inside a bot run\n');
     return 2;
   }
+  // A run's steps may come from another repository's bot as well, so a bot run follows none.
+  if (parsed.verb === 'show' && parsed.options.follow === true && isBotChild(process.env)) {
+    process.stderr.write('bots: child-read-refused: show --follow prints the steps of a run and runs no form inside a bot run\n');
+    return 2;
+  }
+  // Taken before the runtime loads, so a stop that lands during the load still ends cleanly.
+  const followStopped = parsed.verb === 'show' && parsed.options.follow === true ? followStopFlag() : null;
   // --unregister and --rebuild rewrite the status index, so they run no write inside a bot run.
   // Plain status, --json and --all are reads and stay open.
   if (parsed.verb === 'status' && (parsed.options.unregister !== undefined || parsed.options.rebuild === true) && isBotChild(process.env)) {
@@ -5744,6 +5883,7 @@ async function main(argv) {
   if (parsed.verb === 'activity') return activityVerb(rt, parsed, checkoutRoot, resolveEnv);
   if (parsed.verb === 'routines') return routinesVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
   if (parsed.verb === 'list') return boardVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
+  if (followStopped !== null) return followVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, followStopped);
   if (parsed.verb === 'show') return timelineVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
   if (parsed.verb === 'runs') return parsed.args[0] === 'show' ? runShowVerb(rt, parsed, checkoutRoot, resolveEnv) : runsVerb(rt, parsed, checkoutRoot, resolveEnv);
   if (parsed.verb === 'stop') return stopVerb(rt, parsed, checkoutRoot, resolveEnv);
@@ -5899,6 +6039,15 @@ async function main(argv) {
         process.stderr.write(`${describeRefusal(recorded)}\n`);
         return runner.EXIT_CODES.refused;
       }
+    }
+  }
+  if (parsed.verb === 'enable' && switches.readSwitch(stateRoot, identity, parsed.id, 'disabled') !== null) {
+    // A bot that was switched off starts with no standing grant, and they go while it is still off.
+    const actor = rt.actor.resolveActor({ as: null, env: process.env, scheduled: false });
+    const ended = (await runtimeModule('state-root')).revokeBotGrants(stateRoot, identity, parsed.id, { by: actor.ok ? actor.value : null });
+    if (!ended.ok) {
+      process.stderr.write(`${describeRefusal(ended)}\n`);
+      return runner.EXIT_CODES.refused;
     }
   }
   const result = set

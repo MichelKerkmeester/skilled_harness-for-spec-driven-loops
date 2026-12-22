@@ -95,6 +95,9 @@ pub(super) fn stack_of(state: &State, palette_open: bool, help_open: bool) -> Ve
     if state.health.is_some() {
         return vec![Context::Health];
     }
+    if state.live.is_some() {
+        return vec![Context::Live];
+    }
     if detail_open(state) {
         return vec![Context::Detail];
     }
@@ -144,12 +147,13 @@ pub(super) fn cond_with(state: &State, palette_open: bool) -> Cond {
         queued: state.chat_view.queued.is_some(),
         failed_run: super::failed_draft(state).is_some(),
         on_card: overlay.is_some() && state.overlay_view.on_card,
-        stacked_panel: state.stacked() && state.zone == super::Zone::Panel,
-        expanded: state.stacked() && state.page_expanded,
-        filtered: state.panel_filter.is_some(),
+        // A page drawn alone hides the list its filter narrows, so its `Esc` goes to the list
+        // first and the filter comes off there, in sight.
+        filtered: state.panel_filter.is_some() && (!state.one_view() || state.list_shown()),
         bot_shown: super::menu_bot(state).is_some(),
         tabs_many: super::tab_order(state).len() > 1,
         tab_open: !super::tab_order(state).is_empty(),
+        run_open: state.run_sheet(),
         armed: overlay.is_some_and(|open| state.overlay_view.armed.as_ref() == Some(&open.item_id)),
         word_start: chat
             && state.chat_view.mode == ChatMode::Typing

@@ -73,6 +73,11 @@ export interface ItemEntry {
   expiresAt: string;
   answer: unknown;
   grants: unknown;
+  /** What the inbox read says about the action, passed on as it stands so a card needs no second read. */
+  actionKind?: string | null;
+  args?: unknown;
+  standing?: unknown;
+  askedAgain?: string | null;
   /** Why a withdrawn item can no longer be answered, absent on every other item. */
   withdrawnCause?: string | null;
 }
@@ -104,6 +109,10 @@ export interface TimelineItem {
   expiresAt: string;
   answer: unknown;
   grants: unknown;
+  actionKind?: string | null;
+  args?: unknown;
+  standing?: unknown;
+  askedAgain?: string | null;
   withdrawnCause?: string | null;
 }
 
@@ -122,7 +131,7 @@ export interface TimelineSources {
   activity: ActivityPayload | null;
   items: readonly TimelineItem[] | null;
   routine: TimelineRoutine | null;
-  /** Show answered items too. Open and expired ones always show. */
+  /** Show answered items too. Open and expired ones always show, and so does one a standing grant answered. */
   answered: boolean;
 }
 
@@ -147,6 +156,11 @@ const ITEM_SUFFIX = /\(item ([^()\s]+)\)$/;
 export function parkedItemId(message: Pick<ConversationMessage, 'role' | 'text'>): string | null {
   if (message.role !== 'bot' || !message.text.startsWith(NEEDS_YOU_PREFIX)) return null;
   return ITEM_SUFFIX.exec(message.text)?.[1] ?? null;
+}
+
+/** Whether a standing grant gave an item's answer. Nobody saw that question, so the timeline always tells it. */
+function answeredByGrant(item: TimelineItem): boolean {
+  return typeof item.answer === 'object' && item.answer !== null && typeof (item.answer as { grantId?: unknown }).grantId === 'string';
 }
 
 function runEntries(sources: TimelineSources): { runs: RunEntry[]; truncated: boolean } {
@@ -199,7 +213,7 @@ function compareEntries(left: TimelineEntry, right: TimelineEntry): number {
  */
 export function buildTimeline(sources: TimelineSources): TimelinePayload {
   const items: ItemEntry[] = (sources.items ?? [])
-    .filter((item) => item.botId === sources.botId && (sources.answered || item.state !== 'answered'))
+    .filter((item) => item.botId === sources.botId && (sources.answered || item.state !== 'answered' || answeredByGrant(item)))
     .map((item) => ({
       kind: 'item',
       id: item.id,
@@ -211,6 +225,10 @@ export function buildTimeline(sources: TimelineSources): TimelinePayload {
       expiresAt: item.expiresAt,
       answer: item.answer,
       grants: item.grants,
+      actionKind: item.actionKind ?? null,
+      args: item.args ?? null,
+      standing: item.standing ?? null,
+      askedAgain: item.askedAgain ?? null,
       ...(typeof item.withdrawnCause === 'string' ? { withdrawnCause: item.withdrawnCause } : {}),
     }));
   const shownItems = new Set(items.map((item) => item.id));

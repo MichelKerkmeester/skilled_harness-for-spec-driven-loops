@@ -40,9 +40,9 @@
 import { unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { bypassReaches, classifyAction, clipAction, isUngatedActionKind } from './action-kind.js';
+import { classifyAction, clipAction } from './action-kind.js';
 import { resolveActor } from './actor.js';
-import { decideApproval, grantScopeFor } from './approval-ladder.js';
+import { decideApproval, grantScopeFor, isNoAnswer } from './approval-ladder.js';
 import { isApprover } from './channel-link.js';
 import { collectAllKnownSecrets, findSecretLiteral } from './dispatch.js';
 import { checkCandidateAnswer, settleCandidateAnswer } from './fixture-candidate.js';
@@ -53,16 +53,17 @@ import { enqueueRequest, forgetSeenMarker, listInbox, queueContext, queueFolders
 import { isFatigueQuestion } from './routine-state.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
 import { checkProposalDraft, claimProposalAnswer, DEFAULT_SKILLED_TREE, installProposalDraft, settleProposalAnswer } from './skill-proposal.js';
+import { checkPermissionAsk, standingPlace } from './standing-permission.js';
 import { GRANT_MAX_HOURS, identityStatePaths, isSafeSegment, parseGrantTarget, writeBypassGrant, writeGenerationStamp, writeStandingGrant } from './state-root.js';
 
 import type { ActionKind } from './action-kind.js';
 import type { KnownSecrets } from './dispatch.js';
 import type { MemoryEntryInput } from './memory.js';
-import type { AnswerOrigin, AnswerScope, NeedsYouGrant, NeedsYouItem } from './needs-you.js';
+import type { AnswerOrigin, AnswerScope, NeedsYouGrant, NeedsYouItem, NormalizedAnswer } from './needs-you.js';
 import type { Result } from './repo-config.js';
 import type { EnqueueResult } from './request-queue.js';
 import type { InstalledSkill } from './skill-proposal.js';
-import type { BypassGrant, GrantTarget, StandingGrant } from './state-root.js';
+import type { BypassGrant, GrantBinding, GrantTarget, StandingGrant } from './state-root.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES
@@ -79,7 +80,7 @@ export const STANDING_SCOPE = 'always';
 
 /**
  * The scope that approves the item once and gives its bot a bypass: every later option-free question it asks is
- * approved until the bypass ends, except one about an ungated kind, which still asks each time.
+ * approved until the bypass ends, except a payment and one about an ungated kind, which still ask each time.
  */
 export const BYPASS_SCOPE = 'bypass';
 
@@ -105,16 +106,17 @@ export interface AnswerInput {
    */
   surface: AnswerSurface | AnswerOrigin;
   /**
-   * Once, deny, always or bypass. Absent records once, never an allow beyond this run. Always records once and writes a
-   * standing grant for the item's kind; bypass records once and writes a bypass for the item's bot, from the terminal only.
+   * Once, deny, always or bypass. The scope given always stands, whatever the text says. Absent records once, never an
+   * allow beyond this run, and deny for the word deny or a chat's own NO. Always records once and writes a standing grant for the
+   * item's kind; bypass records once and writes a bypass for the item's bot. Both come from the terminal only.
    */
   scope?: AnswerScope | typeof STANDING_SCOPE | typeof BYPASS_SCOPE;
   /** How many hours a standing grant or a bypass lasts, a whole number from 1 to `GRANT_MAX_HOURS`. Read only with the scope always or bypass. */
   expires?: number | null;
   /**
    * The one place the standing grant is narrowed to, as `recipient:<email or @handle>`,
-   * `channel:#<name>` or `domain:<host>`. Read only with the scope always; absent
-   * gives a grant that covers every action of its kind, as before.
+   * `channel:#<name>` or `domain:<host>`. Read only with the scope always, and
+   * required there for a send, a share or a post; absent on another kind gives a grant that covers every action of it.
    */
   target?: string | null;
   /** False records the answer and queues nothing. Absent or true queues the resume. */
@@ -379,8 +381,10 @@ function answeredGrant(item: NeedsYouItem, scope: AnswerScope, by: string, at: s
  *   `proposal-secret`, `proposal-placeholder`, `skill-target-unsafe`, `skill-exists`,
  *   `skill-too-large`, `skill-unwritten` or a queue refusal. The scope
  *   always adds `grant-expiry-required`, `grant-expiry-over-cap`,
- *   `grant-answer-is-no`, `grant-item-unsupported`, `grant-kind-too-wide`,
- *   `grant-unwritten` and `grants-busy`.
+ *   `grant-answer-is-no`, `grant-terminal-only`, `grant-item-unsupported`,
+ *   `grant-kind-too-wide`, `grant-kind-always-asks`, `grant-target-required`,
+ *   `grant-question-unclear`, `grant-unwritten` and `grants-busy`. A bare no
+ *   with no scope from the terminal is `answer-scope-required`.
  */
 export function answerItem(input: AnswerInput): Result<AnswerResult> {
   const env = input.env ?? process.env;
@@ -399,8 +403,8 @@ export function answerItem(input: AnswerInput): Result<AnswerResult> {
     const hours = input.expires;
     if (hours === null || hours === undefined || !Number.isInteger(hours) || hours < 1) return { ok: false, reason: 'grant-expiry-required', detail: `--scope ${scopeWord} needs --expires <hours>, a whole number from 1 to ${GRANT_MAX_HOURS}` };
     if (hours > GRANT_MAX_HOURS) return { ok: false, reason: 'grant-expiry-over-cap', detail: `${hours} hours passes the ${GRANT_MAX_HOURS}-hour cap, pass --expires 1 to ${GRANT_MAX_HOURS}` };
-    // A grant approves, so a NO given with the scope always is refused rather than stored as a standing denial.
-    if (grantScopeFor(input.text, 'once') === 'deny') return { ok: false, reason: 'grant-answer-is-no', detail: input.text.trim() };
+    // A grant approves, so a bare NO beside it contradicts it and the call is refused rather than read either way.
+    if (isNoAnswer(input.text)) return { ok: false, reason: 'grant-answer-is-no', detail: input.text.trim() };
     let target: GrantTarget | null = null;
     if (input.target !== undefined && input.target !== null) {
       // A bypass covers the whole bot, so a place to narrow it to means the operator wanted a kind grant.
@@ -418,9 +422,9 @@ export function answerItem(input: AnswerInput): Result<AnswerResult> {
   const resolved = resolveSurface(input.surface);
   if (resolved === null) return { ok: false, reason: 'surface-invalid', detail: String(input.surface) };
   const { kind: surface, origin } = resolved;
-  // A bypass approves every question a bot asks for hours, so only the person at the host's terminal may give one.
-  if (bypassAsked && surface === 'channel') return { ok: false, reason: 'grant-terminal-only', detail: BYPASS_SCOPE };
-  // A NO records deny even when once was given, so a refusal is never recorded as an approval. Always records once.
+  // A permission answers for hours, so only the person at the host's terminal may give one and a taken over chat cannot.
+  if (standingAsked && surface === 'channel') return { ok: false, reason: 'grant-terminal-only', detail: scopeWord };
+  // The scope given stands and is never read out of the words. Always records once.
   const scope = grantScopeFor(input.text, standingAsked ? 'once' : ((input.scope as AnswerScope | undefined) ?? null));
   const actor = resolveActor({ as: input.actor ?? null, env, scheduled: input.scheduled === true });
   if (!actor.ok) return actor;
@@ -440,7 +444,7 @@ export function answerItem(input: AnswerInput): Result<AnswerResult> {
   const lock = acquireItemLock(stateRoot, identity, input.itemId);
   if (!lock.ok) return lock;
   try {
-    return answerLocked(input, { env, now, enqueue, noResume, scope, actor: actor.value, identity, stateRoot, origin, surface, standing });
+    return answerLocked(input, { env, now, enqueue, noResume, scope, bareNo: surface === 'terminal' && input.scope === undefined && isNoAnswer(input.text) && input.text.trim().toLowerCase() !== 'deny', actor: actor.value, identity, stateRoot, origin, standing });
   } finally {
     releaseItemLock(lock.value);
   }
@@ -455,28 +459,13 @@ interface StandingAsk {
 }
 
 /**
- * Why an item cannot take a standing grant, or null when it can. Only a plain
- * question the question gate raised, with no options, takes one: a review item
- * carries a kind, the fatigue question is the runtime's own and a grant's
- * approve is no option of a choice question.
+ * Why an item cannot take a standing grant whatever its words say, or null when it can. A review item settles a fact
+ * and the fatigue question is the runtime's own. The question itself is `checkPermissionAsk`'s to judge.
  */
 function standingRefusal(item: NeedsYouItem): string | null {
   if (itemKind(item) !== 'decision') return `kind ${itemKind(item)}`;
   if (isFatigueQuestion(item.question)) return 'fatigue';
-  if (item.options !== null && item.options.length > 0) return 'options';
   return null;
-}
-
-/** The ungated kind an item's approval covers, or null for a gated kind. */
-function ungatedKindOf(item: NeedsYouItem): string | null {
-  if (item.approvalKind !== undefined && item.approvalKind !== null) {
-    return isUngatedActionKind(item.approvalKind) ? item.approvalKind : null;
-  }
-  if (item.grants !== null && item.grants !== undefined) {
-    return isUngatedActionKind(item.grants.kind) ? item.grants.kind : null;
-  }
-  const classified = classifyAction(item.question);
-  return classified.ok && isUngatedActionKind(classified.value) ? classified.value : null;
 }
 
 /** What answerItem resolved before it took the lock, so the locked half reads it from one place. */
@@ -486,13 +475,13 @@ interface LockedContext {
   enqueue: typeof enqueueRequest;
   noResume: boolean;
   scope: AnswerScope;
+  /** True for a bare no typed at the terminal with no scope, which may be the answer or a refusal. */
+  bareNo: boolean;
   actor: string | null;
   identity: string;
   stateRoot: string;
   /** The surface the answer came from, or null when the caller named a bare channel that stores none. */
   origin: AnswerOrigin | null;
-  /** The surface class the answer came from, so a channel refusal holds even when it stores no origin. */
-  surface: AnswerSurface;
   /** The standing grant the answer asked for, or null for every answer but the scope always. */
   standing: StandingAsk | null;
 }
@@ -523,19 +512,11 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
   if (standing !== null) {
     const unsupported = standingRefusal(item);
     if (unsupported !== null) return { ok: false, reason: 'grant-item-unsupported', detail: unsupported };
-    // A bypass never answers a question about an ungated kind, so the item that would give one cannot be about one either.
-    if (standing.bypass) {
-      if (ungatedKindOf(item) !== null || !bypassReaches(approvalKindOf(item), item.question)) {
-        return { ok: false, reason: 'grant-item-unsupported', detail: 'ungated' };
-      }
-    }
-    // An ungated action has no later gate, so a standing grant for it comes only from the terminal.
-    if (ctx.surface === 'channel') {
-      const ungated = ungatedKindOf(item);
-      if (ungated !== null) return { ok: false, reason: 'grant-terminal-only', detail: ungated };
-    }
   }
   const review = reviewFor(item);
+  // A chat says no by the NO of its own YES or NO prompt, which refuses. A word typed at the terminal may be either,
+  // so the person says which of the two it is.
+  if (ctx.bareNo && review === null) return { ok: false, reason: 'answer-scope-required', detail: `"${input.text.trim()}" may be the answer or a refusal, pass --scope once or --scope deny` };
   const claimed = review !== null ? review.claim(item, input.text) : null;
   // A review item's answer decides its own scope, so the duplicate check below compares the scope it will record.
   const answerScope: AnswerScope = claimed !== null && claimed.ok ? claimed.value.scope : scope;
@@ -549,6 +530,13 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
   // A grant is written only beside the answer that settles an open item, so asking for one on an answered item would
   // report success and write nothing.
   if (standing !== null && state !== 'open') return { ok: false, reason: 'grant-item-unsupported', detail: 'answered' };
+  let binding: GrantBinding | null = null;
+  if (standing !== null) {
+    const place = standingPlace({ stateRoot, identity, botId: item.botId, checkoutRoot: input.checkoutRoot, env });
+    const checked = checkPermissionAsk(item, place, standing);
+    if (!checked.ok) return checked;
+    binding = checked.value;
+  }
   if (
     state === 'answered' &&
     item.answer !== null &&
@@ -601,16 +589,14 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
     }
   }
   if (state === 'open') {
-    if (standing !== null) {
+    if (standing !== null && binding !== null) {
       // The grant is written before the answer, so a refused grant leaves the item open and the answer can be sent again.
       if (standing.bypass) {
-        const written = writeBypassGrant(stateRoot, identity, { botId: item.botId, grantedBy: ctx.actor ?? 'unknown', hours: standing.hours, now });
+        const written = writeBypassGrant(stateRoot, identity, { botId: item.botId, grantedBy: ctx.actor ?? 'unknown', hours: standing.hours, now, ...binding });
         if (!written.ok) return written;
         granted = written.value;
       } else {
-        const born = answeredGrant(item, 'once', ctx.actor ?? 'unknown', now.toISOString());
-        if (born === null) return { ok: false, reason: 'grant-item-unsupported', detail: 'kind' };
-        const written = writeStandingGrant(stateRoot, identity, { botId: item.botId, kind: born.kind, grantedBy: ctx.actor ?? 'unknown', hours: standing.hours, target: standing.target, now });
+        const written = writeStandingGrant(stateRoot, identity, { botId: item.botId, kind: approvalKindOf(item), grantedBy: ctx.actor ?? 'unknown', hours: standing.hours, target: standing.target, now, ...binding });
         if (!written.ok) return written;
         granted = written.value;
       }
@@ -626,8 +612,7 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
     changed = true;
   }
 
-  const answeredBy = item.answer === null ? null : normalizeAnswer(item.answer).by;
-  if (stampAnsweredBy(stateRoot, identity, item.runId, answeredBy)) changed = true;
+  if (item.answer !== null && stampAnsweredBy(stateRoot, identity, item.runId, normalizeAnswer(item.answer))) changed = true;
 
   if (review !== null && claimed !== null && claimed.ok) {
     const by = item.answer === null ? ctx.actor : normalizeAnswer(item.answer).by;
@@ -714,7 +699,8 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
 // ───────────────────────────────────────────────────────────────────
 
 /**
- * Stamp the parked run's record with the name on its item's answer.
+ * Stamp the parked run's record with the name on its item's answer, and with the standing grant when one gave it, so a
+ * person's answer over a grant's takes the grant off the record.
  *
  * The name is read from the item's stored answer, so a repeat answer stamps
  * the first answerer rather than the repeater. A record that is missing or
@@ -724,11 +710,12 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
  *
  * @returns True when a record was written, so the caller moves the generation stamp.
  */
-function stampAnsweredBy(stateRoot: string, identity: string, runId: string, by: string | null): boolean {
-  if (by === null) return false;
+function stampAnsweredBy(stateRoot: string, identity: string, runId: string, answer: Pick<NormalizedAnswer, 'by' | 'grantId'>): boolean {
+  if (answer.by === null) return false;
   const read = readRunRecord(stateRoot, identity, runId);
   if (!read.ok) return false;
-  if (read.value.record.answeredBy === by) return false;
-  const written = writeRunRecord(stateRoot, { ...read.value.record, answeredBy: by });
+  const { answeredByGrant, ...record } = read.value.record;
+  if (record.answeredBy === answer.by && answeredByGrant === answer.grantId) return false;
+  const written = writeRunRecord(stateRoot, { ...record, answeredBy: answer.by, ...(answer.grantId === undefined ? {} : { answeredByGrant: answer.grantId }) });
   return written.ok;
 }

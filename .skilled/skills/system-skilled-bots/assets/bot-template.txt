@@ -60,18 +60,18 @@ precheck: null
 # Command run in the working folder after a clean run. A non-zero exit records the run as postcheck-failed. Default: none.
 # postcheck: npm test
 # Minutes without output after which a run is ended as stalled. Output is the child's stdout or stderr, and a stall
-# stays out of the failure streak. cli-pi and cli-mistral-vibe write nothing until they end,
-# so the key is refused for them. Default: none.
+# stays out of the failure streak. For cli-pi its session file counts too. cli-mistral-vibe is judged only while it
+# records its steps. native writes nothing until it ends, so the key is refused for it. Default: none.
 # stall_minutes: 30
 # How many times in a row the child may report the same tool error before the run is ended as stuck-repeating-error,
 # a whole number from 3 to 50. An error whose text changes between tries starts the count again, and a successful
 # tool call between two errors resets it. The run records only the count, never the error's text.
-# The drain never runs such a request again. Refused for the same kinds as stall_minutes. Default: none.
+# The drain never runs such a request again. Refused for native, cli-pi and cli-mistral-vibe. Default: none.
 # stuck_repeats: 5
 # How many MiB a run's stdout log may reach before the run is ended as output-capped, a whole number from 1
 # to 1024. The ceiling is checked about once a second and reads only the log's size, so a run stops within one
 # poll of crossing it and its record holds byte counts, never the output's text. The run counts toward the
-# failure streak, and the drain never runs such a request again. Refused for the same kinds as stall_minutes.
+# failure streak, and the drain never runs such a request again. Refused for native and cli-pi.
 # Default: none.
 # max_output_mib: 64
 # What a cron fire that comes late for its slot does: run (the default) runs it, skip refuses it once it is past the
@@ -89,6 +89,9 @@ precheck: null
 # it stopped. true runs it again within the request's three attempts. A run that used its whole maxDurationMinutes
 # budget is never run again, whatever this says.
 # retry_timeout: true
+# Default: true. A Codex, Claude Code, OpenCode, Pi or Vibe run records its steps, which bots show <bot> --follow prints.
+# false gives the plain command line and writes no steps file.
+# live_steps: false
 # Spec folder bound before dispatch: a checkout-relative folder under specs/ that holds spec.md. Default: none.
 # The prompt carries the folder's goal slice, read through the goal hook, when the folder holds a goal.md.
 spec_folder: null

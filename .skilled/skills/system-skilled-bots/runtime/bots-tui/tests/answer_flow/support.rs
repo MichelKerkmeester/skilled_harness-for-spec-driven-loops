@@ -46,14 +46,26 @@ pub const SETTLE: Duration = Duration::from_secs(10);
 /// page at rest with no card open. The composer the screen opens on is left alone, so the keys
 /// reach the card rather than a draft.
 pub fn flow(name: &str, scenario: &str, body: impl FnOnce(&mut App<'_, TestBackend>, &Fixture)) {
+    flow_at(name, scenario, (80, 24), body);
+}
+
+/// Runs the shared flow in a terminal of one size, so the loop's own draw fills the frame a case
+/// reads and the app records what that frame showed.
+pub fn flow_at(
+    name: &str,
+    scenario: &str,
+    (cols, rows): (u16, u16),
+    body: impl FnOnce(&mut App<'_, TestBackend>, &Fixture),
+) {
     let fx = fixture(name, scenario);
-    let mut terminal = Terminal::new(TestBackend::new(80, 24)).expect("the test terminal opens");
+    let mut terminal =
+        Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
     let mut app = App::new(&mut terminal, fx.program.clone(), Options::default());
     app.state.start_on_chat = false;
     // A turn draws its clock in the host's zone, so the frames are read in one fixed zone.
     app.state.local_offset = |_| 0;
 
-    app.handle(Msg::Resize { cols: 80, rows: 24 });
+    app.handle(Msg::Resize { cols, rows });
     app.handle(Msg::Tick { now: NOW_MS });
     assert!(app.settle(SETTLE), "the first reads land");
 
@@ -63,9 +75,31 @@ pub fn flow(name: &str, scenario: &str, body: impl FnOnce(&mut App<'_, TestBacke
     body(&mut app, &fx);
 }
 
-/// Presses one key and reports the exit code the loop returned, if any.
+/// Presses one key, draws the frame after it as the loop does for a key typed at a person's pace,
+/// and reports the exit code the loop returned, if any.
 pub fn press(app: &mut App<'_, TestBackend>, key: Key) -> Option<i32> {
-    app.handle(Msg::Key(key))
+    let code = app.handle(Msg::Key(key));
+    show(app);
+    code
+}
+
+/// Draws the frame the loop draws after a message and records what it showed of the open question.
+///
+/// A real terminal takes the size a resize names before the loop draws in it. The one a case opened
+/// keeps its first size, so after a resize the record is made from the state, as the loop makes it.
+pub fn show(app: &mut App<'_, TestBackend>) {
+    let before = app.state.question_seen.clone();
+    app.draw();
+    if app.state.question_seen.is_none() {
+        app.state.question_seen = before;
+        app.state.question_seen = bots_tui::layout::chat::question_seen_after(&app.state);
+    }
+}
+
+/// Tells the app its terminal's new size and draws the frame after it, as the loop does.
+pub fn resize(app: &mut App<'_, TestBackend>, cols: u16, rows: u16) {
+    app.handle(Msg::Resize { cols, rows });
+    show(app);
 }
 
 /// Types one line a character at a time, none of which may send anything.
@@ -200,6 +234,113 @@ pub fn review_item() -> InboxItem {
         ..InboxItem::default()
     }
 }
+
+/// The id of the question no small window holds whole.
+pub const LONG: &str = "20261125T211304Z-10a9b8c7";
+
+/// The answers the long question offers: one that wraps in a narrow window and two shorter ones.
+pub const LONG_ANSWERS: [&str; 3] = [
+    "Widen the scope of 014 and keep building",
+    "Split it into a new spec",
+    "Stop the run",
+];
+
+/// The words of the long question, each one told from the others, so a case can tell which of them
+/// a frame drew. Joined they take 260 characters.
+pub fn long_words() -> Vec<String> {
+    let mut words: Vec<String> = (1..=37).map(|n| format!("word{n:02}")).collect();
+    words[36].push_str("ok");
+    words
+}
+
+/// A question of 260 characters with three answers.
+pub fn long_item() -> InboxItem {
+    let question = long_words().join(" ");
+    assert_eq!(question.len(), 260);
+    InboxItem {
+        id: ItemId(LONG.to_string()),
+        bot_id: "hello".to_string(),
+        question,
+        state: ItemState::Open,
+        at: "2026-11-25T21:13:04.000Z".to_string(),
+        options: LONG_ANSWERS.map(str::to_string).to_vec(),
+        expires_at: "2026-11-26T01:14:04.000Z".to_string(),
+        ..InboxItem::default()
+    }
+}
+
+/// Opens the long question alone in the list, lets the page's reads land and returns the words of
+/// the question the first frame did not draw.
+pub fn open_long(app: &mut App<'_, TestBackend>) -> Vec<String> {
+    inject_inbox(app, vec![long_item()]);
+    select(app, LONG);
+    assert!(app.settle(SETTLE), "the page reads land");
+    show(app);
+    let words = page_words(app);
+    long_words()
+        .into_iter()
+        .filter(|word| !words.contains(word.as_str()))
+        .collect()
+}
+
+/// The words the page draws at the app's own size, the card's side rules and the wraps taken out.
+pub fn page_words(app: &App<'_, TestBackend>) -> String {
+    let size = app.state.size;
+    let drawn = draw_at(app, size.cols, size.rows);
+    let rows: Vec<&str> = drawn
+        .iter()
+        .map(|row| pane_part(row).trim().trim_matches('\u{2502}').trim())
+        .collect();
+    rows.join(" ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Presses `Enter` until the long question's answer is out, with the question's words no frame drew
+/// so far in `unseen`. It checks on the way that no answer leaves before every word of the question
+/// was drawn, nor while the whole answer, drawn as `shown`, is off the screen.
+pub fn enter_until_sent(
+    app: &mut App<'_, TestBackend>,
+    fx: &Fixture,
+    mut unseen: Vec<String>,
+    answer: &str,
+    shown: &str,
+) {
+    let (cols, rows) = (app.state.size.cols, app.state.size.rows);
+    for _ in 0..40 {
+        let words = page_words(app);
+        unseen.retain(|word| !words.contains(word.as_str()));
+        press(app, Key::Enter);
+        if phase(app) == Some(Phase::Sending) || !app.state.pending_answers.is_empty() {
+            assert!(unseen.is_empty(), "{cols}x{rows} never drew {unseen:?}");
+            assert!(
+                words.contains(shown),
+                "{cols}x{rows} sent {answer:?} off the screen: {words}"
+            );
+            assert!(app.settle(SETTLE), "the answer lands");
+            assert_eq!(answers(fx), vec![answer_line(fx, "once", LONG, answer)]);
+            return;
+        }
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+    }
+    panic!(
+        "{cols}x{rows} never sent {answer:?}: {:#?}",
+        draw_at(app, cols, rows)
+    );
+}
+
+/// The window sizes a long question is answered at.
+pub const SMALL_SIZES: [(u16, u16); 8] = [
+    (24, 24),
+    (32, 24),
+    (40, 24),
+    (50, 24),
+    (59, 24),
+    (60, 24),
+    (40, 12),
+    (80, 12),
+];
 
 /// Forty turns of hello's conversation, all of them after its question was asked, so the card
 /// stands above the newest turns as it does once the operator keeps chatting after a bot asks.

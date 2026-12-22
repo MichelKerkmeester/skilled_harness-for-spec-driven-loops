@@ -14,12 +14,14 @@ import { dirname, join, resolve } from 'node:path';
 
 import { afterAll } from 'vitest';
 
-import { approveDefinition, digestOf } from '../lib/approval.js';
-import { userStateRoot } from '../lib/state-root.js';
+import { approvalKeyOf, approveDefinition, digestOf } from '../lib/approval.js';
+import { userStateRoot, writeBypassGrant, writeStandingGrant } from '../lib/state-root.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
 import { isolatedEnv, tempDir, tempRepo, tempSkilledTree, TEST_MARKER_ENV, writeConfig } from './support.js';
 
+import type { ActionKind } from '../lib/action-kind.js';
 import type { RunBotInput } from '../lib/runner.js';
+import type { BypassGrant, GrantTarget, StandingGrant } from '../lib/state-root.js';
 
 /** The identity written into a world's config and approvals. */
 export const IDENTITY = 'acme/tool';
@@ -142,6 +144,44 @@ export function approveBots(world: BotWorld): void {
     if (!entry.isDirectory() || !existsSync(path)) continue;
     approveDefinition({ stateRoot: world.stateRoot, identity: IDENTITY, checkoutRoot: world.checkoutRoot, botId: entry.name, definitionDigest: digestOf(readFileSync(path)), by: 'enable' });
   }
+}
+
+/** What a test may say about a grant it gives. The rest is bound to the bot as it stands in the world. */
+interface GivenGrant {
+  botId: string;
+  hours?: number;
+  now?: Date;
+  /** The checkout the grant is given in, when it is not the world's own. */
+  checkoutRoot?: string;
+}
+
+/** A binding for a test of the store alone, which no run or answer reads. */
+export const GRANT_BINDING = { approvalKey: 'sha256:approved', checkout: '/checkout', itemId: 'question-of-the-grant' };
+
+/** The one place the tests' send questions name. */
+export const ADA: GrantTarget = { type: 'recipient', value: 'ada@example.com' };
+
+/** What binds a grant to a bot of a world as its files stand now, the way an answer binds it. */
+function grantBinding(world: BotWorld, input: GivenGrant): { approvalKey: string; checkout: string; itemId: string } {
+  const definition = join(world.checkoutRoot, 'bots', input.botId, 'BOT.md');
+  const approval = approveDefinition({ stateRoot: world.stateRoot, identity: IDENTITY, checkoutRoot: world.checkoutRoot, botId: input.botId, definitionDigest: digestOf(readFileSync(definition)), by: 'enable' });
+  return { approvalKey: approvalKeyOf(approval), checkout: input.checkoutRoot ?? world.checkoutRoot, itemId: 'question-of-the-grant' };
+}
+
+/** Give a bot of a world a standing grant from ada, as an answer in this checkout would. */
+export function giveGrant(world: BotWorld, input: GivenGrant & { kind: ActionKind; target?: GrantTarget }): StandingGrant {
+  const { botId, kind, target, hours = 1, now } = input;
+  const written = writeStandingGrant(world.stateRoot, IDENTITY, { botId, kind, grantedBy: 'ada', hours, target, now, ...grantBinding(world, input) });
+  if (!written.ok) throw new Error(`${written.reason} ${written.detail ?? ''}`);
+  return written.value;
+}
+
+/** Give a bot of a world a bypass from ada, as an answer in this checkout would. */
+export function giveBypass(world: BotWorld, input: GivenGrant): BypassGrant {
+  const { botId, hours = 4, now } = input;
+  const written = writeBypassGrant(world.stateRoot, IDENTITY, { botId, grantedBy: 'ada', hours, now, ...grantBinding(world, input) });
+  if (!written.ok) throw new Error(`${written.reason} ${written.detail ?? ''}`);
+  return written.value;
 }
 
 /** What the stub saw for one run, or null when it never ran for that run. */

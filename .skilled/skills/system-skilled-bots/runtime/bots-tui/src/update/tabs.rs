@@ -73,18 +73,10 @@ pub(super) fn open_shown_tab(state: &mut State) {
 
 /// Closes the prompt on the shown bot's card, keeping what was typed into it for its item.
 fn leave_card(state: &mut State) {
-    let Some(open) = state.overlay.as_ref() else {
-        return;
-    };
-    if !state.overlay_view.on_card {
+    if state.overlay.is_none() || !state.overlay_view.on_card {
         return;
     }
-    if !open.buffer.is_empty() && open.phase != crate::state::Phase::Sending {
-        let left = open.item_id.clone();
-        let draft = open.buffer.clone();
-        state.answer_drafts.retain(|(item, _)| item != &left);
-        state.answer_drafts.push((left, draft));
-    }
+    super::overlay::keep_typed_answer(state);
     state.overlay = None;
     state.overlay_view = OverlayView::default();
 }

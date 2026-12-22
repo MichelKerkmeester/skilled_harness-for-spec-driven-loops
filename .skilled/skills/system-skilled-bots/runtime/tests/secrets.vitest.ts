@@ -944,6 +944,60 @@ describe('post-run scan', () => {
   );
 
   it(
+    'redacts a value of several lines printed as plain text',
+    async () => {
+      const world = vaultWorld();
+      const lines = ['demoFirstLine0123456789abcdef', 'demoSecondLine0123456789ghij', 'demoThirdLine0123456789klmnop'];
+      valueOf(setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name: 'demo-pem', value: lines.join('\n'), store: 'file', setBy: 'ada' }));
+      writeBot(world, 'pb-lines', vaultBot('pb-lines', 'demo-pem'));
+      const script = "process.stdout.write(process.env.SKILLED_BOT_SECRET_DEMO_PEM + '\\n');";
+      const outcome = await runBot(world.input('pb-lines', { buildCommand: child(script) }));
+      const record = recordOf(world, outcome.runId as string);
+      const stdout = readFileSync(join(record.evidence.runFolder, 'stdout.log'), 'utf8');
+      expect(stdout).toContain('[redacted: demo-pem]');
+      const folderText = runFolderText(world, outcome.runId as string);
+      for (const line of lines) expect(folderText).not.toContain(line);
+      expect(record.postRunCauses?.[0]).toMatchObject({ cause: 'secret-in-output', names: ['demo-pem'] });
+    },
+    90_000,
+  );
+
+  it(
+    'redacts each line of a dotenv key of several lines',
+    async () => {
+      const world = botWorld();
+      const written = ['demoWrittenOne0123456789', 'demoWrittenTwo0123456789'];
+      const real = ['demoRealOne0123456789abc', 'demoRealTwo0123456789abc'];
+      writeFileSync(join(world.checkoutRoot, '.env'), `WRITTEN_KEY="${written.join('\\n')}"\nREAL_KEY="${real.join('\n')}"\n`);
+      writeBot(world, 'pb-dotenv', vaultBot('pb-dotenv', null));
+      const printed = [...written, ...real].map((line, index) => `${index}: ${line}`).join('\n');
+      const outcome = await runBot(world.input('pb-dotenv', { buildCommand: child(`process.stdout.write(${JSON.stringify(printed)});`) }));
+      const record = recordOf(world, outcome.runId as string);
+      const [first, second] = ['[redacted: .env:WRITTEN_KEY (line breaks)]', '[redacted: .env:REAL_KEY (line breaks)]'];
+      expect(readFileSync(join(record.evidence.runFolder, 'stdout.log'), 'utf8')).toBe(`0: ${first}\n1: ${first}\n2: ${second}\n3: ${second}`);
+      const folderText = runFolderText(world, outcome.runId as string);
+      for (const line of [...written, ...real]) expect(folderText).not.toContain(line);
+    },
+    90_000,
+  );
+
+  it(
+    'redacts an environment value as JSON escapes it',
+    async () => {
+      const value = 'demo"quoted\\value-7f3a';
+      const world = botWorld({ DEMO_SERVICE_TOKEN: value });
+      writeBot(world, 'pb-env', vaultBot('pb-env', null));
+      // An event that carries the JSON a tool printed holds the value escaped a second time.
+      const script = `const text = ${JSON.stringify(value)}; for (const shown of [text, JSON.stringify({ text })]) process.stdout.write(JSON.stringify({ shown }) + '\\n');`;
+      const outcome = await runBot(world.input('pb-env', { buildCommand: child(script) }));
+      const record = recordOf(world, outcome.runId as string);
+      expect(readFileSync(join(record.evidence.runFolder, 'stdout.log'), 'utf8')).toBe('{"shown":"[redacted: DEMO_SERVICE_TOKEN]"}\n{"shown":"{\\"text\\":\\"[redacted: DEMO_SERVICE_TOKEN]\\"}"}\n');
+      expect(runFolderText(world, outcome.runId as string)).not.toContain(JSON.stringify(value).slice(1, -1));
+    },
+    90_000,
+  );
+
+  it(
     "redacts the child's stderr",
     async () => {
       const world = vaultWorld();

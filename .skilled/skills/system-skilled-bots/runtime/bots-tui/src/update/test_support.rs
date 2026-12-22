@@ -8,12 +8,13 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use crate::ids::{ItemId, Surface};
+use crate::ids::{BotId, ItemId, Surface};
+use crate::keys::Key;
 use crate::model::{
-    ActivityGroup, ActivityRow, InboxItem, ItemState, StatusPayload, StatusRow, Transcript,
+    ActivityGroup, ActivityRow, InboxItem, ItemState, Message, StatusPayload, StatusRow, Transcript,
 };
 
-use crate::state::{Effect, Msg, Overlay, Payload, Phase, Read, ReadError, State};
+use crate::state::{Effect, Msg, Overlay, Payload, Phase, Read, ReadError, Size, State};
 use crate::update::update;
 
 // ───────────────────────────────────────────────────────────────────
@@ -168,4 +169,38 @@ pub(super) fn answers(effects: &[Effect]) -> bool {
     effects
         .iter()
         .any(|effect| matches!(effect, Effect::Answer { .. }))
+}
+
+/// A bot's page with a long conversation and its open question on the card, in a window of the
+/// size given, its last option chosen by the arrows.
+pub(super) fn chosen_answer(cols: u16, rows: u16) -> State {
+    let mut state = State {
+        size: Size { cols, rows },
+        ..State::default()
+    };
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    state.chat.rows.messages = conversation(12);
+    let mut asked = item("x");
+    asked.bot_id = "hello".to_string();
+    asked.question = "Which channel?".to_string();
+    asked.state = ItemState::Open;
+    asked.options = (1..=6).map(|n| format!("answer {n}")).collect();
+    state.inbox.rows = vec![asked];
+    super::overlay::open_prompt(&mut state, &ItemId("x".to_string()), true);
+    for _ in 0..6 {
+        update(&mut state, Msg::Key(Key::Down));
+    }
+    state
+}
+
+/// This many messages of a conversation, which a page read lands.
+pub(super) fn conversation(count: usize) -> Vec<Message> {
+    (1..=count)
+        .map(|n| Message {
+            id: format!("m{n}"),
+            bot_id: "hello".to_string(),
+            text: format!("line {n}"),
+            ..Message::default()
+        })
+        .collect()
 }

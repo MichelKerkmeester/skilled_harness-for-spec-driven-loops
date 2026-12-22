@@ -102,11 +102,6 @@ fn digit_picks_option_inside_overlay_only() {
 fn free_text_answer_writes_typed_line() {
     flow("af-free-text-answer-writes-typed-line", "ok", |app, fx| {
         open(app, HELLO);
-        assert_eq!(
-            press(app, Key::Char('t')),
-            None,
-            "the type key sends no quit"
-        );
         type_text(app, "hold");
         assert_eq!(press(app, Key::Enter), None, "the arming key sends no quit");
         assert!(app.settle(SETTLE), "the arming key writes nothing");
@@ -122,7 +117,6 @@ fn free_text_answer_writes_typed_line() {
 fn text_mode_accepts_a_leading_y() {
     flow("af-text-mode-accepts-a-leading-y", "ok", |app, fx| {
         open(app, HELLO);
-        press(app, Key::Char('t'));
         type_text(app, "yes, after the freeze");
         arm_and_send(app);
         assert!(app.settle(SETTLE), "the typed line lands");
@@ -141,7 +135,6 @@ fn dash_led_text_follows_the_terminator() {
         "ok",
         |app, fx| {
             open(app, HELLO);
-            press(app, Key::Char('t'));
             type_text(app, "-1");
             arm_and_send(app);
             assert!(app.settle(SETTLE), "the typed line lands");

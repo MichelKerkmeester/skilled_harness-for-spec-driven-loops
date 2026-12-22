@@ -12,7 +12,7 @@ use crate::ids::{BotId, EpochMs, ItemId, Surface};
 use crate::keys::Key;
 use crate::model::{
     ActivityGroup, ConversationSummary, InboxItem, Routine, RunDetail, StandingGrant,
-    StatusPayload, TimelinePayload, Transcript,
+    StatusPayload, StepRecord, TimelinePayload, Transcript,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -198,6 +198,22 @@ pub enum Msg {
         /// The payload or the composed failure.
         outcome: Result<Read, ReadError>,
     },
+    /// The step records one follow read since its last message, at most ten times a second.
+    Steps {
+        /// The follow that read them.
+        id: u64,
+        /// The records, in the order they were written.
+        records: Vec<StepRecord>,
+        /// How many lines were no record.
+        unread: usize,
+    },
+    /// One follow ended on its own. A follow that was told to stop sends nothing.
+    FollowEnded {
+        /// The follow that ended.
+        id: u64,
+        /// How it ended.
+        end: FollowEnd,
+    },
     /// The checkout's branch the read worker found after a status read, sent only when it differs
     /// from the last one sent.
     Branch {
@@ -308,6 +324,26 @@ pub enum FailKind {
     Parse,
 }
 
+/// How a follow of a run's steps ended.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FollowEnd {
+    /// The run's last record was read.
+    Ended,
+    /// The runner is gone and the run has no last record.
+    NoEnd,
+    /// The bots CLI does not know `--follow`.
+    NoVerb,
+    /// No steps were kept for this run.
+    NothingKept,
+    /// The bot never ran.
+    NoRun,
+    /// The steps are written in a newer format than this build reads.
+    NewerFormat,
+    /// The follow stopped early, with the first line it left. The line is the child's own text, so
+    /// it is cleaned before it is drawn.
+    Failed(String),
+}
+
 /// One thing the loop asks the worker to do.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Effect {
@@ -399,6 +435,19 @@ pub enum Effect {
         /// The run to read.
         run_id: String,
     },
+    /// Follow the steps of one run on the follow worker, in place of the follow before it.
+    Follow {
+        /// The follow's own number, which its messages carry back.
+        id: u64,
+        /// The bot whose run to follow.
+        bot: BotId,
+        /// The run, absent for the bot's newest one.
+        run: Option<String>,
+        /// The number of the last record already read, 0 to read from the start.
+        after: u64,
+    },
+    /// Stop the follow that is out.
+    FollowStop,
     /// One read of the chosen bot's conversation list, run on the read worker.
     ListConversations {
         /// The bot the list belongs to.

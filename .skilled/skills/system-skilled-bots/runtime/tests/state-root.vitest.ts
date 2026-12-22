@@ -44,6 +44,7 @@ import {
   writeStandingGrant,
 } from '../lib/state-root.js';
 import { setSecret } from '../lib/secrets.js';
+import { ADA, GRANT_BINDING } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, REAL_CHECKOUT, tempDir, tempRepo, tempSkilledTree } from './support.js';
 
 afterEach(cleanupTemp);
@@ -257,26 +258,26 @@ describe('grant history', () => {
     const root = tempDir('bots-grant-history-');
     ensureIdentityState(root, IDENT);
     const at = (minute: number) => new Date(Date.UTC(2026, 11, 13, 10, minute));
-    const first = writeStandingGrant(root, IDENT, { botId: 'notes', kind: 'send', grantedBy: 'ada', hours: 2, now: at(0) });
+    const first = writeStandingGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', kind: 'delete', grantedBy: 'ada', hours: 2, now: at(0) });
     expect(first.ok).toBe(true);
-    const second = writeStandingGrant(root, IDENT, { botId: 'notes', kind: 'send', grantedBy: 'bob', hours: 1, target: { type: 'channel', value: '#ops' }, now: at(5) });
+    const second = writeStandingGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', kind: 'delete', grantedBy: 'bob', hours: 1, target: { type: 'channel', value: '#ops' }, now: at(5) });
     expect(second.ok).toBe(true);
-    expect(revokeStandingGrant(root, IDENT, 'notes.send', { by: 'ada', now: at(10) })).toEqual({ ok: true, value: 'notes.send' });
-    expect(readLiveGrant(root, IDENT, 'notes', 'send', at(11))).toBeNull();
+    expect(revokeStandingGrant(root, IDENT, 'notes.delete', { by: 'ada', now: at(10) })).toEqual({ ok: true, value: 'notes.delete' });
+    expect(readLiveGrant(root, IDENT, 'notes', 'delete', at(11))).toBeNull();
 
     const history = readGrantHistory(root, IDENT);
     if (!history.ok) throw new Error(history.reason);
     expect(history.value.map((line) => [line.event, line.grantId, line.by, line.target])).toEqual([
-      ['issue', 'notes.send', 'ada', null],
-      ['replace', 'notes.send', 'bob', { type: 'channel', value: '#ops' }],
-      ['revoke', 'notes.send', 'ada', { type: 'channel', value: '#ops' }],
+      ['issue', 'notes.delete', 'ada', null],
+      ['replace', 'notes.delete', 'bob', { type: 'channel', value: '#ops' }],
+      ['revoke', 'notes.delete', 'ada', { type: 'channel', value: '#ops' }],
     ]);
     expect(history.value.map((line) => line.at)).toEqual([at(0), at(5), at(10)].map((date) => date.toISOString()));
     expect(history.value[2]?.expiresAt).toBeNull();
     expect(statSync(grantHistoryFile(root, IDENT)).mode & 0o777).toBe(0o600);
 
     // A grant given after the last one ended is an issue again, not a replace.
-    expect(writeStandingGrant(root, IDENT, { botId: 'notes', kind: 'send', grantedBy: 'ada', hours: 1, now: at(20) }).ok).toBe(true);
+    expect(writeStandingGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', kind: 'delete', grantedBy: 'ada', hours: 1, now: at(20) }).ok).toBe(true);
     const later = readGrantHistory(root, IDENT);
     expect(later.ok && later.value.at(-1)?.event).toBe('issue');
   });
@@ -286,8 +287,8 @@ describe('grant history', () => {
     ensureIdentityState(root, IDENT);
     const value = 'history-check-value-5c1d';
     expect(setSecret({ stateRoot: root, identity: IDENT, name: 'demo', value, store: 'file', setBy: 'ada' }).ok).toBe(true);
-    expect(writeStandingGrant(root, IDENT, { botId: 'notes', kind: 'send', grantedBy: 'ada', hours: 1, target: { type: 'recipient', value: 'ada@example.com' } }).ok).toBe(true);
-    expect(revokeStandingGrant(root, IDENT, 'notes.send').ok).toBe(true);
+    expect(writeStandingGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', kind: 'delete', grantedBy: 'ada', hours: 1, target: { type: 'recipient', value: 'ada@example.com' } }).ok).toBe(true);
+    expect(revokeStandingGrant(root, IDENT, 'notes.delete').ok).toBe(true);
     const text = readFileSync(grantHistoryFile(root, IDENT), 'utf8');
     expect(text).not.toContain(value);
     expect(text.trim().split('\n')).toHaveLength(2);
@@ -295,12 +296,12 @@ describe('grant history', () => {
     const read = readGrantHistory(root, IDENT);
     expect(read.ok && read.value.length).toBe(2);
     // The next event after a torn line starts a line of its own, so the torn line never swallows it.
-    expect(writeStandingGrant(root, IDENT, { botId: 'notes', kind: 'post', grantedBy: 'ada', hours: 1 }).ok).toBe(true);
+    expect(writeStandingGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', kind: 'post', target: ADA, grantedBy: 'ada', hours: 1 }).ok).toBe(true);
     const after = readGrantHistory(root, IDENT);
     if (!after.ok) throw new Error(after.reason);
     expect(after.value.map((line) => [line.event, line.grantId])).toEqual([
-      ['issue', 'notes.send'],
-      ['revoke', 'notes.send'],
+      ['issue', 'notes.delete'],
+      ['revoke', 'notes.delete'],
       ['issue', 'notes.post'],
     ]);
   });
@@ -308,17 +309,17 @@ describe('grant history', () => {
   it('history: a revoke waits for the grants lock a live holder keeps, and is refused grants-busy past the wait', () => {
     const root = tempDir('bots-grant-history-');
     ensureIdentityState(root, IDENT);
-    expect(writeStandingGrant(root, IDENT, { botId: 'notes', kind: 'send', grantedBy: 'ada', hours: 1 }).ok).toBe(true);
+    expect(writeStandingGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', kind: 'delete', grantedBy: 'ada', hours: 1 }).ok).toBe(true);
     const lock = join(identityStatePaths(root, IDENT).base, 'grants.lock');
     // This process is alive and the lock is fresh, so the revoke cannot take it over.
     writeFileSync(lock, JSON.stringify({ pid: process.pid, nonce: 'held', createdAt: new Date().toISOString() }));
-    expect(revokeStandingGrant(root, IDENT, 'notes.send')).toMatchObject({ ok: false, reason: 'grants-busy' });
-    expect(readLiveGrant(root, IDENT, 'notes', 'send')).not.toBeNull();
+    expect(revokeStandingGrant(root, IDENT, 'notes.delete')).toMatchObject({ ok: false, reason: 'grants-busy' });
+    expect(readLiveGrant(root, IDENT, 'notes', 'delete')).not.toBeNull();
     const history = readGrantHistory(root, IDENT);
     expect(history.ok && history.value.map((line) => line.event)).toEqual(['issue']);
     // A lock its owner left long ago is taken over, and the revoke and its line land.
     writeFileSync(lock, JSON.stringify({ pid: 999_999, nonce: 'gone', createdAt: '2026-01-01T00:00:00.000Z' }));
-    expect(revokeStandingGrant(root, IDENT, 'notes.send')).toEqual({ ok: true, value: 'notes.send' });
+    expect(revokeStandingGrant(root, IDENT, 'notes.delete')).toEqual({ ok: true, value: 'notes.delete' });
     expect(existsSync(lock)).toBe(false);
     const after = readGrantHistory(root, IDENT);
     expect(after.ok && after.value.map((line) => line.event)).toEqual(['issue', 'revoke']);
@@ -336,24 +337,24 @@ describe('grant history', () => {
       return true;
     }) as typeof process.stderr.write;
     try {
-      expect(writeStandingGrant(root, IDENT, { botId: 'notes', kind: 'send', grantedBy: 'ada', hours: 1 }).ok).toBe(true);
+      expect(writeStandingGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', kind: 'delete', grantedBy: 'ada', hours: 1 }).ok).toBe(true);
     } finally {
       process.stderr.write = original;
     }
-    expect(readLiveGrant(root, IDENT, 'notes', 'send')).not.toBeNull();
+    expect(readLiveGrant(root, IDENT, 'notes', 'delete')).not.toBeNull();
     expect(lines).toHaveLength(1);
-    expect(lines[0]).toMatch(/^bots: grant history not written for issue of notes\.send: /);
+    expect(lines[0]).toMatch(/^bots: grant history not written for issue of notes\.delete: /);
   });
 
   it('history: a grant file whose target does not read grants nothing', () => {
     const root = tempDir('bots-grant-history-');
     ensureIdentityState(root, IDENT);
-    const written = writeStandingGrant(root, IDENT, { botId: 'notes', kind: 'send', grantedBy: 'ada', hours: 1 });
+    const written = writeStandingGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', kind: 'delete', grantedBy: 'ada', hours: 1 });
     if (!written.ok) throw new Error(written.reason);
-    const path = join(identityStatePaths(root, IDENT).base, 'grants', 'notes.send.json');
+    const path = join(identityStatePaths(root, IDENT).base, 'grants', 'notes.delete.json');
     writeFileSync(path, JSON.stringify({ ...written.value, target: { type: 'channel', value: 'ops' } }));
-    expect(readLiveGrant(root, IDENT, 'notes', 'send')).toBeNull();
-    expect(writeStandingGrant(root, IDENT, { botId: 'notes', kind: 'send', grantedBy: 'ada', hours: 1, target: { type: 'channel', value: 'OPS' } as never })).toMatchObject({ ok: false, reason: 'grant-target-invalid' });
+    expect(readLiveGrant(root, IDENT, 'notes', 'delete')).toBeNull();
+    expect(writeStandingGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', kind: 'delete', grantedBy: 'ada', hours: 1, target: { type: 'channel', value: 'OPS' } as never })).toMatchObject({ ok: false, reason: 'grant-target-invalid' });
   });
 });
 
@@ -364,14 +365,14 @@ describe('bypass grant', () => {
   it('bypass: an issue, a replace and a revoke land under <bot>.bypass, listed as kind bypass, with three history lines', () => {
     const root = tempDir('bots-bypass-');
     ensureIdentityState(root, IDENT);
-    const first = writeBypassGrant(root, IDENT, { botId: 'notes', grantedBy: 'ada', hours: 4, now: at(0) });
+    const first = writeBypassGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', grantedBy: 'ada', hours: 4, now: at(0) });
     if (!first.ok) throw new Error(first.reason);
     expect(first.value).toMatchObject({ grantId: 'notes.bypass', kind: 'bypass', expiresAt: new Date(at(0).getTime() + 4 * 3_600_000).toISOString() });
     expect(mode(join(identityStatePaths(root, IDENT).base, 'grants', 'notes.bypass.json'))).toBe(0o600);
-    expect(writeBypassGrant(root, IDENT, { botId: 'notes', grantedBy: 'bob', hours: 1, now: at(5) }).ok).toBe(true);
+    expect(writeBypassGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', grantedBy: 'bob', hours: 1, now: at(5) }).ok).toBe(true);
     expect(readLiveBypass(root, IDENT, 'notes', at(6))).toMatchObject({ grantedBy: 'bob' });
     // A kind grant on the same bot stays its own file beside the bypass.
-    expect(writeStandingGrant(root, IDENT, { botId: 'notes', kind: 'post', grantedBy: 'ada', hours: 1, now: at(6) }).ok).toBe(true);
+    expect(writeStandingGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', kind: 'post', target: ADA, grantedBy: 'ada', hours: 1, now: at(6) }).ok).toBe(true);
     const listed = listLiveGrants(root, IDENT, at(7));
     expect(listed.ok && listed.value.map((grant) => [grant.grantId, grant.kind])).toEqual([
       ['notes.bypass', 'bypass'],
@@ -392,11 +393,11 @@ describe('bypass grant', () => {
   it('bypass: hours outside 1 to 24 and an unsafe bot id are refused and write nothing', () => {
     const root = tempDir('bots-bypass-');
     ensureIdentityState(root, IDENT);
-    expect(writeBypassGrant(root, IDENT, { botId: 'notes', grantedBy: 'ada', hours: undefined })).toMatchObject({ ok: false, reason: 'grant-expiry-required' });
-    expect(writeBypassGrant(root, IDENT, { botId: 'notes', grantedBy: 'ada', hours: 0 })).toMatchObject({ ok: false, reason: 'grant-expiry-required' });
-    expect(writeBypassGrant(root, IDENT, { botId: 'notes', grantedBy: 'ada', hours: 1.5 })).toMatchObject({ ok: false, reason: 'grant-expiry-required' });
-    expect(writeBypassGrant(root, IDENT, { botId: 'notes', grantedBy: 'ada', hours: 25 })).toMatchObject({ ok: false, reason: 'grant-expiry-over-cap', detail: '25' });
-    expect(writeBypassGrant(root, IDENT, { botId: '../x', grantedBy: 'ada', hours: 1 })).toMatchObject({ ok: false, reason: 'bot-id-invalid' });
+    expect(writeBypassGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', grantedBy: 'ada', hours: undefined })).toMatchObject({ ok: false, reason: 'grant-expiry-required' });
+    expect(writeBypassGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', grantedBy: 'ada', hours: 0 })).toMatchObject({ ok: false, reason: 'grant-expiry-required' });
+    expect(writeBypassGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', grantedBy: 'ada', hours: 1.5 })).toMatchObject({ ok: false, reason: 'grant-expiry-required' });
+    expect(writeBypassGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', grantedBy: 'ada', hours: 25 })).toMatchObject({ ok: false, reason: 'grant-expiry-over-cap', detail: '25' });
+    expect(writeBypassGrant(root, IDENT, { ...GRANT_BINDING, botId: '../x', grantedBy: 'ada', hours: 1 })).toMatchObject({ ok: false, reason: 'bot-id-invalid' });
     expect(readLiveBypass(root, IDENT, 'notes')).toBeNull();
     expect(existsSync(grantHistoryFile(root, IDENT))).toBe(false);
   });
@@ -404,7 +405,7 @@ describe('bypass grant', () => {
   it('bypass: a future-dated, a 25-hour, an ended or a targeted file grants nothing', () => {
     const root = tempDir('bots-bypass-');
     ensureIdentityState(root, IDENT);
-    const written = writeBypassGrant(root, IDENT, { botId: 'notes', grantedBy: 'ada', hours: 2, now: at(0) });
+    const written = writeBypassGrant(root, IDENT, { ...GRANT_BINDING, botId: 'notes', grantedBy: 'ada', hours: 2, now: at(0) });
     if (!written.ok) throw new Error(written.reason);
     const path = join(identityStatePaths(root, IDENT).base, 'grants', 'notes.bypass.json');
     expect(readLiveBypass(root, IDENT, 'notes', at(30))).not.toBeNull();

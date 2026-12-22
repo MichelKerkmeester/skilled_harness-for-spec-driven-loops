@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-creation"
 description: "Create mode of system-skilled-bots: write or edit a BOT.md from the template or a recipe. /doctor:bots runs the definition check."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # skilled-bot-creation
@@ -35,7 +35,7 @@ A consumer repository holds only its `bots/` folder. The create mode writes insi
   <id>/BOT.md        one bot: YAML frontmatter and the standing instructions in the body
 ```
 
-The id is lowercase letters, digits and hyphens. The parser accepts 33 top-level keys. The template at `../assets/bot-template.txt` names 27 of them and states a default for most: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `retry_timeout`, `delivery`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `catch_up`, `stuck_repeats`, `max_output_mib`, `spec_folder`, `spec_validate` and `version`. Six further keys pass the parser without a template line: `gateway`, `deliver`, `base`, `delegate`, `executor` and `egress`. An optional `bots/<id>/AGENTS.md` beside the `BOT.md` holds the bot's personality and standing rules. Run folders and control state never live in the consumer checkout, so a create request never touches them.
+The id is lowercase letters, digits and hyphens. The parser accepts 34 top-level keys. The template at `../assets/bot-template.txt` names 28 of them and states a default for most: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `retry_timeout`, `live_steps`, `delivery`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `catch_up`, `stuck_repeats`, `max_output_mib`, `spec_folder`, `spec_validate` and `version`. Six further keys pass the parser without a template line: `gateway`, `deliver`, `base`, `delegate`, `executor` and `egress`. An optional `bots/<id>/AGENTS.md` beside the `BOT.md` holds the bot's personality and standing rules. Run folders and control state never live in the consumer checkout, so a create request never touches them.
 
 ---
 

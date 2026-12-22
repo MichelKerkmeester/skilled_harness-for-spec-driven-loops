@@ -11,7 +11,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { needsYouText } from '../lib/conversation.js';
-import { buildTimeline, TIMELINE_MAX_RUNS } from '../lib/timeline.js';
+import { buildTimeline, formatTimeline, TIMELINE_MAX_RUNS } from '../lib/timeline.js';
 import { writeItem } from './queue-support.js';
 import { botWorld, IDENTITY, runCli } from './runner-support.js';
 import { cleanupTemp } from './support.js';
@@ -91,6 +91,16 @@ describe('buildTimeline', () => {
     const timeline = buildTimeline(sources({ messages: null, activity, items: [item('item-1', 'open', '2026-12-12T08:00:00.000Z')] }));
     expect(timeline).toMatchObject({ transcript: 'error', runs: 'ok', items: 'ok' });
     expect(timeline.entries.map((entry) => entry.kind)).toEqual(['run', 'item']);
+  });
+
+  it('carries the current step of a working run and never prints it', () => {
+    const progress = { outputBytes: 0, lastOutputAt: null, lastEvent: null };
+    const step = { kind: 'command', title: 'STEP-TITLE-91c', since: '2026-12-12T07:00:05.000Z' };
+    const timelineOf = (value: NonNullable<ActivityRow['progress']>) =>
+      buildTimeline(sources({ activity: { version: 1, groups: [{ id: 'working', title: 'Working', rows: [{ ...run('working', '2026-12-12T07:00:00.000Z', 'r1'), progress: value }] }] } }));
+    const stepped = timelineOf({ ...progress, step });
+    expect(stepped.entries[0]).toMatchObject({ kind: 'run', progress: { step } });
+    expect(formatTimeline(stepped)).toEqual(formatTimeline(timelineOf(progress)));
   });
 
   it('keeps the newest runs when there are more than it holds', () => {

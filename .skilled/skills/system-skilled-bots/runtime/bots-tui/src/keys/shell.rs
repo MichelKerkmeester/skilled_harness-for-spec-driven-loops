@@ -423,6 +423,15 @@ pub const SHELL_ROWS: &[Row] = &[
     },
     Row {
         context: Context::Main,
+        key: KeyMatch::Exact(Key::Ctrl('t')),
+        when: &[When::BotShown],
+        action: Action::OpenLive,
+        label: "Ctrl+T live view",
+        description: "Watch each step of the shown bot's run",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Main,
         key: KeyMatch::Exact(Key::Char('e')),
         when: &[When::BotShown],
         action: Action::EditBot,
@@ -468,42 +477,9 @@ pub const SHELL_ROWS: &[Row] = &[
     },
 ];
 
-/// The stacked panel's `Enter`, which comes before every other table so it wins over the pane's
-/// own: `Enter` on a bot in the panel opens its page over the panel's rows. While the page already
-/// has those rows the same press only hands it the keys, so it says so.
-pub const STACK_ROWS: &[Row] = &[
-    Row {
-        context: Context::Panel,
-        key: KeyMatch::Exact(Key::Enter),
-        when: &[When::StackedPanel, When::Expanded],
-        action: Action::ExpandPage,
-        label: "Enter page",
-        description: "Give the keys to the shown bot's page, which already has the list's rows",
-        line: FooterLine::One,
-    },
-    Row {
-        context: Context::Panel,
-        key: KeyMatch::Exact(Key::Enter),
-        when: &[When::StackedPanel],
-        action: Action::ExpandPage,
-        label: "Enter expand",
-        description: "Give the shown bot's page the rows of the bots list above it",
-        line: FooterLine::One,
-    },
-];
-
-/// The expanded page's `Esc`, which gives the list back. It comes after the shell's rows, so a
-/// pending drill returns first and the list comes back on the next press.
+/// The `Esc` that steps back to the list. It comes after the shell's rows, so a pending drill
+/// returns first and the list comes back on the next press.
 pub const STACK_BACK_ROWS: &[Row] = &[
-    Row {
-        context: Context::Page,
-        key: KeyMatch::Exact(Key::Esc),
-        when: &[When::Expanded],
-        action: Action::CollapsePage,
-        label: "Esc list",
-        description: "Give the bots list its rows back above the page",
-        line: FooterLine::One,
-    },
     // A filter is undone before the keys leave the page, so one Esc ladder walks back from the
     // narrowest view: typing, an armed card, the filter, then the page's focus.
     Row {
@@ -513,17 +489,6 @@ pub const STACK_BACK_ROWS: &[Row] = &[
         action: Action::ClearFilter,
         label: "Esc clear filter",
         description: "List every bot in the panel again",
-        line: FooterLine::One,
-    },
-    // The panel's strip over an expanded page is one step in from the list, so Esc there steps
-    // back to the list, as it does on the page.
-    Row {
-        context: Context::Panel,
-        key: KeyMatch::Exact(Key::Esc),
-        when: &[When::Expanded],
-        action: Action::CollapsePage,
-        label: "Esc list",
-        description: "Give the bots list its rows back above the page",
         line: FooterLine::One,
     },
     Row {

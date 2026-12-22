@@ -431,6 +431,26 @@ A revoked token used to make the Telegram and Slack listeners retry forever. The
 | `bots: <channel> rejected the credential: <fix>; needs-you item <id>` | Reclassed stop line of `channel listen`, the section 3.10 row. Was exit 1 on the start probe only | - | 0 | No | [SOURCE: .skilled/bin/bots.cjs:2139] |
 | `bots: <channel> rejected the credential: <fix>; no needs-you item was written: <detail>` | New stop line of `channel listen` when the notice write fails | - | 1 | No | [SOURCE: .skilled/bin/bots.cjs:2136] |
 
+### 3.24 The step recorder of the live run view
+
+A run keeps its steps in `events.jsonl` and `bots show <bot> --follow` prints them. None of these rows is a run refusal, so none joins `REFUSAL_CAUSES`. The full output and exit table is in [cli-json.md](cli-json.md) section 2.
+
+| Name | Layer | Class | Exit | `REFUSAL_CAUSES` | Source |
+|------|-------|-------|------|------------------|--------|
+| `answer-unreadable` | Run failure. A Codex run whose log is JSON exited cleanly and neither its answer file nor the last message of a completed turn gives an answer. The run never ends completed and its request is never run again | `environment` | 1 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts] |
+| `live_steps-invalid` | Definition parse of a `BOT.md` and read of `bots/config.json`, when `live_steps` is not `true` or `false` | - | 4 at run time, 1 in the checker | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts] |
+| `bots: child-read-refused: show --follow prints the steps of a run and runs no form inside a bot run` | Verb refusal (`show --follow`) | - | 2 | No | [SOURCE: .skilled/bin/bots.cjs] |
+| `bots: follow-incomplete: run <run-id> has no end and its runner is gone` | Stop line of `show --follow` | - | 1 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-follow.ts] |
+| `bots: steps-unreadable: <error code>` | Stop line of `show --follow`, the file broke while it was read. A new read with `--after` may work | - | 1 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-follow.ts] |
+| `bots: no bot named <name>` | Verb refusal, as `show` gives it | - | 2 | No | [SOURCE: .skilled/bin/bots.cjs] |
+| `bots: no-runs: <bot>` | Verb refusal (`show --follow`), the bot never ran | - | 4 | No | [SOURCE: .skilled/bin/bots.cjs] |
+| `bots: run-unknown: <run-id>` | Verb refusal (`show --follow`), `--run` names no run of this bot | - | 4 | No | [SOURCE: .skilled/bin/bots.cjs] |
+| `bots: steps-not-kept: No steps were kept for this run.` | Verb refusal (`show --follow`), an old run, steps switched off or a runtime without steps | - | 4 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-follow.ts] |
+| `bots: steps-file-refused: <run-id>` | Verb refusal (`show --follow`), the file is a link or not a regular file | - | 4 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-follow.ts] |
+| `bots: steps-version-unsupported: <v>` | Verb refusal (`show --follow`), the first record has a higher `v` | - | 4 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-follow.ts] |
+
+`bots show --follow` with no stop line exits 0 once it has read `end`, and also on SIGINT, SIGTERM or a closed pipe. Its usage lines are `--<name> needs --follow`, `--follow takes no --<name>`, `--run takes a run id` and `--after takes a whole number`, each exit 2 with the short help.
+
 ---
 
 ## 4. THE REGISTRY AFTER THE PACKET

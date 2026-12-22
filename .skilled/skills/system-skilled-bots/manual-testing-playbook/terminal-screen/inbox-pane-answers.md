@@ -1,7 +1,7 @@
 ---
 title: "BOT-044 -- The inbox pane answers with y and n and a closed input writes nothing"
 description: "This scenario proves that the inbox pane lists every open and expired item, that `y` writes `bots answer --scope once` on an item that offers no options and `n` writes `bots answer --scope deny` with no other key denying, and that a closed input while an item is selected writes no answer and leaves the item open."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-044 -- The inbox pane answers with y and n and a closed input writes nothing
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-044`. It names the verbs, the r
 
 ## 1. OVERVIEW
 
-The operator runs the crate's answer-flow test, which drives the loop from a supplied event source and reads the argv the fake CLI recorded. The test proves that `y` writes one answer with the scope `once`, that `n` writes one with the scope `deny`, that no other key denies, and that a closed input writes nothing. The operator then reads the JSON inbox to confirm the item a closed input left behind is still open.
+The operator runs the crate's answer-flow test, which drives the loop from a supplied event source and reads the argv the fake CLI recorded. On the question card `y` and `n` pick a reply for review and the `Enter` that follows sends it. The test proves that `y` then `Enter` writes one answer with the scope `once`, that `n` then `Enter` writes one with the scope `deny`, that no other key denies, and that a closed input writes nothing. The operator then reads the JSON inbox to confirm the item a closed input left behind is still open.
 
 ### Why This Matters
 
@@ -90,6 +90,8 @@ rm -rf "$W" && unset -f pbots
 
 ### Turn 3 -- the two scopes are asserted in the test
 
+- Expected: `argv_is_exactly_answer_id_text_scope` presses `n` or `y` and then `Enter` before it reads the written line.
+
 - Expected: at least one `once` line and one `deny` line, then no match for another scope and `exit=1`.
 
 ### Turn 4 -- the pane's payload lists the open item
@@ -104,7 +106,7 @@ rm -rf "$W" && unset -f pbots
 
 - `test result: ok` and `exit=0` on the answer-flow test.
 - The argv the test compares names `--scope once` for the approve key and `--scope deny` for the deny key, with both asserted in `tests/answer_flow/writes.rs`.
-- No third `answer_line` scope is asserted by the two letter keys; the suite separately asserts the grant row's `answer --scope always --expires 1` line.
+- No third `answer_line` scope is asserted by the two letter keys. The suite separately asserts the grant row's `answer --scope always --expires 1` line.
 - One open row with a null answer after the closed-input case.
 
 ### Evidence
@@ -115,12 +117,12 @@ The whole `cargo test` output with its exit, the `answer_argv` and `answer_line`
 
 - **Pass**: the test passes, the two scopes appear on the right keys, no third key answers and the closed input writes nothing.
 - **Fail**: a key writes another scope, a third key answers, the closed input writes an answer or the item reads answered.
-- **Skip**: only when `cargo` is unavailable, when `.skilled/skills/system-skilled-bots/runtime/bots-tui` is missing because phase 003 has not landed, or when the `answer_flow` test file is absent, naming the missing piece and phase 003 as the blocker.
+- **Skip**: only when `cargo` is unavailable, when `.skilled/skills/system-skilled-bots/runtime/bots-tui` is missing or when the `answer_flow` test file is absent, naming the missing piece as the blocker.
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: phase 003 has not landed. Read the crate list in the phase 003 spec.
-2. `no test target named answer_flow`: the test file is missing. Read the phase 003 file table.
+1. `error: manifest path ... does not exist`: the crate is missing. Confirm it sits at `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
+2. `no test target named answer_flow`: the test file is missing. Confirm `tests/answer_flow.rs` stands in the crate.
 3. The test fails on the `y` case: the approve key writes another scope. Read the key map under `src/keys/`.
 4. The test fails on the `n` case: the deny key writes another scope. Read the same map and confirm `n` is the only denying key.
 5. The test fails on the closed-input case: the loop answers on end of input. Read the event source and confirm a closed input is one event that writes no effect.
@@ -145,8 +147,6 @@ The whole `cargo test` output with its exit, the `answer_argv` and `answer_line`
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/write.rs` | The only module that spawns `bots answer` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow.rs` | The crate root that declares the answer-flow test modules |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/bots` | The fake CLI that records its argv |
-
-The inbox pane and its two keys are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:206]. The closed-input rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:208].
 
 ---
 

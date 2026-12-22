@@ -26,8 +26,8 @@ The three bands are fixed. The body takes the rows the other two leave, so a fra
 
 ```text
 band      rows            what draws there
-top       row 0           the header line: the brand and the read age or a flag
-body      rows 1 .. h-2   the grouped bots panel, the open-bot tabs and the shown bot's page (rows 2 .. h-2 under the full-width rule on a frame of 24 rows or more)
+top       row 0           the header line: the brand, what needs you and the read age or a flag
+body      rows 1 .. h-2   the grouped bots panel, the open-bot tabs and the shown bot's page, or one of the two below 60 columns (rows 2 .. h-2 under the full-width rule on a frame of 24 rows or more)
 footer    row h-1         the status bar: the keys at the left, and a toast, the exit hint, a failure or a finished run at the right
 ```
 
@@ -50,6 +50,8 @@ The body is `h - 2` rows tall. A pane of three rows or more keeps its first and 
 12  the transcript viewer, when one is open
 ```
 
+Below 60 columns steps 4 and 5 draw one view: the bots list or the page, whichever zone holds the keys. While an open question takes the whole body, `draw_shell` draws the header line, the status bar and the question and stops there.
+
 The two full-width rules frame the body. The top one draws before the panes so a pane's title can stand on it, and the bottom one is laid after every panel and only on a row that holds no words, so a docked panel's last line is never overdrawn and a panel's own style never recolours the rule.
 
 The pane draws before the command menu, so an open menu covers the body. The answer panel draws after the pane, so it covers the body too. The help panel draws over the command menu, so the keys it lists never sit under the menu. The help panel and the health page open only from the page's own keys, `?` and `Alt+S`, and neither binds the key that opens the other, so at most one of them is open at a time and their order among themselves never covers one with another. The fields panel draws after them, and the transcript viewer draws last of all. The answer panel, the command menu, the help panel, the health page and the fields panel all draw into the main pane, so a column of bots stays whole and a panel never opens across the gap between the panes. The viewer alone covers the whole body, the bots column included, and its keys take the status bar, because no other key acts while it is open.
@@ -60,7 +62,7 @@ The pane draws before the command menu, so an open menu covers the body. The ans
 
 `skip_covered_columns` is the last step of every frame. It marks the blank column a wide glyph covers as one the frame's diff leaves alone, because a terminal has already carried its cursor past both of the glyph's columns by the time such a blank arrives: written as a cell of its own, the blank and the cell after it land one column to the right and take the character the row holds there. The mark changes no symbol, so no row redraws in full.
 
-The main pane is the body less the bots panel and the blank column after it. While the repository has a status read and no bot, `mod.rs` draws the first-run check page there in place of the bot page, so a repository with no bot still says how to set one up.
+The main pane is the body less the bots panel and the blank column after it, and the whole body less its margins below 60 columns. While the repository has a status read and no bot, `mod.rs` draws the first-run check page there in place of the bot page, so a repository with no bot still says how to set one up.
 
 ---
 

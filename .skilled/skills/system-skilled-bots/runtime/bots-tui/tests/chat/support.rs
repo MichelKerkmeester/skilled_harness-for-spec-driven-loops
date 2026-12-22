@@ -118,7 +118,8 @@ pub fn fail_chat(state: &mut State, line: &str) {
 pub const UNREADABLE: &str =
     "bots: chat --transcript --json exited 1: conversation file unreadable";
 
-/// A state at one size on the chat tab, with the status and inbox fixtures landed.
+/// A state at one size on the chat tab, with the status and inbox fixtures landed. The cases here
+/// read and write the page, so the operator has closed the questions that wait, as `Esc` does.
 pub fn base(cols: u16, rows: u16) -> State {
     let mut state = State {
         size: Size { cols, rows },
@@ -131,11 +132,15 @@ pub fn base(cols: u16, rows: u16) -> State {
         Payload::Status(status_fixture()),
     );
     land(&mut state, Surface::Inbox, Payload::Inbox(inbox_items()));
+    state.closed_questions = inbox_items().into_iter().map(|item| item.id).collect();
     state.chat_view.bot = Some(hello());
-    // Under 100 columns the bots panel stacks above the page, and a conversation is read there
-    // with its bot opened, the page expanded under the shown bot's strip.
-    state.page_expanded = true;
     state
+}
+
+/// Takes the bot's questions off the inbox, as once they are answered. A message leaves the box
+/// only then, because the bot refuses every one while it asks.
+pub fn no_question(state: &mut State) {
+    state.inbox.rows.retain(|item| item.bot_id != hello().0);
 }
 
 /// One timeline fixture as the `show` read prints it.

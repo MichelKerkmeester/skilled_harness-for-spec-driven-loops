@@ -22,7 +22,7 @@ import { homedir, hostname } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
-import { ALL_ACTION_KINDS } from './action-kind.js';
+import { ALL_ACTION_KINDS, ALWAYS_ASKED_KINDS, PLACE_KINDS } from './action-kind.js';
 import { identityKey } from './identity.js';
 
 import type { ActionKind } from './action-kind.js';
@@ -214,7 +214,7 @@ export function hostFile(stateRoot: string): string {
 }
 
 /** Resolve symlinks on the existing parts of a path, so a link cannot hide where a write lands. */
-function canonicalPath(path: string): string {
+export function canonicalPath(path: string): string {
   const absolute = resolve(path);
   const tail: string[] = [];
   let current = absolute;
@@ -231,10 +231,23 @@ function canonicalPath(path: string): string {
   }
 }
 
+/** Whether a path is a folder or lies inside it, links resolved on both sides. */
+function isInside(path: string, folder: string): boolean {
+  const rel = relative(canonicalPath(folder), canonicalPath(path));
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+}
+
 /** Whether the host file a state root names resolves inside a checkout. */
 export function hostFileInsideCheckout(stateRoot: string, checkoutRoot: string): boolean {
-  const rel = relative(canonicalPath(checkoutRoot), canonicalPath(hostFile(stateRoot)));
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+  return isInside(hostFile(stateRoot), checkoutRoot);
+}
+
+/**
+ * Whether a state root lies where a confined run may write: in the checkout or in the temp folder. A bot could write
+ * itself a grant there, so no grant is given or read from such a root.
+ */
+export function stateRootWritableByRun(stateRoot: string, checkoutRoot: string, tempFolder: string): boolean {
+  return isInside(stateRoot, checkoutRoot) || isInside(stateRoot, tempFolder);
 }
 
 /**
@@ -521,6 +534,9 @@ export function readWorkflowApproval(stateRoot: string, identity: string, workfl
 /** The longest standing grant, in hours. Every grant ends within this many hours of when it was given. */
 export const GRANT_MAX_HOURS = 24;
 
+/** How often one grant may answer. Every answer starts one more run, so a bot that asks in a loop meets a person again. */
+export const GRANT_MAX_USES = 20;
+
 /** The three things a grant target may name: a person, a chat channel or a domain. */
 export const GRANT_TARGET_TYPES = ['recipient', 'channel', 'domain'] as const;
 
@@ -533,20 +549,31 @@ export interface GrantTarget {
   value: string;
 }
 
+/** What every grant is bound to, so it serves only the bot, the folder and the question it was given for. */
+export interface GrantBinding {
+  /** The key of the approval in force when it was given, so a changed bot asks again. */
+  approvalKey: string;
+  /** The real path of the checkout it was given in, so a second checkout of the same repository asks. */
+  checkout: string;
+  /** The question whose answer gave it. */
+  itemId: string;
+}
+
 /**
  * One standing grant: one bot and one action kind, approved until it ends. A
- * grant that names a target approves only an action toward that target; one
- * with no target approves every action of its kind, as grants always did.
+ * grant that names a target approves only an action toward that target. A
+ * grant to send, share or post always names one. A file of the first schema
+ * version names no bot approval and no checkout, so it grants nothing.
  */
-export interface StandingGrant {
-  schemaVersion: 1;
+export interface StandingGrant extends GrantBinding {
+  schemaVersion: 2;
   grantId: string;
   botId: string;
   kind: ActionKind;
   grantedBy: string;
   grantedAt: string;
   expiresAt: string;
-  /** Absent on a grant that names no target, so such a file keeps the shape it always had. */
+  /** Absent on a grant that covers its whole kind. */
   target?: GrantTarget;
 }
 
@@ -575,6 +602,8 @@ export function grantFile(stateRoot: string, identity: string, grantId: string):
  * @returns The grant written. `grant-expiry-required` when the hours are
  *   missing, below 1 or not a whole number, `grant-expiry-over-cap` when they
  *   pass `GRANT_MAX_HOURS`, `grant-kind-too-wide` for the kind `other`,
+ *   `grant-kind-always-asks` for a kind no grant covers,
+ *   `grant-target-required` when a kind that needs a place names none,
  *   `bot-id-invalid` on an unsafe bot id, `grant-unwritten` when the file
  *   could not be written and `grants-busy` when another grant change holds
  *   the lock past the wait. A refusal writes nothing.
@@ -582,19 +611,21 @@ export function grantFile(stateRoot: string, identity: string, grantId: string):
 export function writeStandingGrant(
   stateRoot: string,
   identity: string,
-  input: { botId: string; kind: ActionKind; grantedBy: string; hours: number | null | undefined; target?: GrantTarget | null; now?: Date },
+  input: GrantBinding & { botId: string; kind: ActionKind; grantedBy: string; hours: number | null | undefined; target?: GrantTarget | null; now?: Date },
 ): Result<StandingGrant> {
   const hours = input.hours;
   const refusedHours = grantHoursRefusal(hours);
   if (refusedHours !== null) return refusedHours;
   // The fallback kind covers every question the word lists cannot place, so a grant on it would approve them all.
   if (input.kind === 'other') return { ok: false, reason: 'grant-kind-too-wide', detail: 'other' };
+  if (ALWAYS_ASKED_KINDS.includes(input.kind)) return { ok: false, reason: 'grant-kind-always-asks', detail: input.kind };
   if (!isSafeSegment(input.botId)) return { ok: false, reason: 'bot-id-invalid', detail: input.botId };
   const target = input.target ?? null;
   if (target !== null && !isGrantTarget(target)) return { ok: false, reason: 'grant-target-invalid', detail: JSON.stringify(target) };
+  if (target === null && PLACE_KINDS.includes(input.kind)) return { ok: false, reason: 'grant-target-required', detail: input.kind };
   const now = input.now ?? new Date();
   const grant: StandingGrant = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     grantId: grantIdFor(input.botId, input.kind),
     botId: input.botId,
     kind: input.kind,
@@ -602,6 +633,9 @@ export function writeStandingGrant(
     grantedAt: now.toISOString(),
     expiresAt: new Date(now.getTime() + (hours as number) * 3_600_000).toISOString(),
     ...(target !== null ? { target } : {}),
+    approvalKey: input.approvalKey,
+    checkout: input.checkout,
+    itemId: input.itemId,
   };
   return withGrantsLock(stateRoot, identity, 'grant-unwritten', () => writeGrantLocked(stateRoot, identity, grant, target, now));
 }
@@ -625,21 +659,38 @@ function writeGrantLocked(stateRoot: string, identity: string, grant: StandingGr
     target,
     by: grant.grantedBy,
     expiresAt: grant.expiresAt,
+    itemId: grant.itemId,
   });
   return { ok: true, value: grant };
 }
 
 /**
- * Read the live grant one bot holds for one action kind.
+ * Read the live grant one bot holds for one action kind. This reads the file alone: whether the grant still fits the
+ * bot, the checkout and the question is `standing-permission.ts`'s to say.
  *
- * @returns The grant, or null when there is none or it has ended, for the kind
- *   other, and when the file is unreadable, damaged, about another bot or kind,
- *   or was given after now, or does not end within `GRANT_MAX_HOURS` of when it
- *   was given, so a doubtful grant grants nothing and the bot asks.
+ * @returns The grant, or null when there is none or it has ended, for a kind
+ *   no grant covers, and when the file is unreadable, damaged, about another
+ *   bot or kind, or was given after now, or does not end within
+ *   `GRANT_MAX_HOURS` of when it was given, so a doubtful grant grants nothing
+ *   and the bot asks.
  */
 export function readLiveGrant(stateRoot: string, identity: string, botId: string, kind: ActionKind, now: Date = new Date()): StandingGrant | null {
-  if (kind === 'other' || !isSafeSegment(botId)) return null;
-  const grantId = grantIdFor(botId, kind);
+  if (!isSafeSegment(botId)) return null;
+  const read = readGrant(stateRoot, identity, { botId, kind }, now);
+  return read !== null && read.live ? (read.grant as StandingGrant) : null;
+}
+
+/** One stored grant and whether its time is still running. */
+export interface StoredGrant {
+  grant: AnyGrant;
+  live: boolean;
+}
+
+/** Read one grant file this store would write, live or ended, or null when it holds none. */
+function readGrant(stateRoot: string, identity: string, parts: GrantIdParts, now: Date): StoredGrant | null {
+  const { botId, kind } = parts;
+  if (kind !== BYPASS_KIND && ALWAYS_ASKED_KINDS.includes(kind)) return null;
+  const grantId = `${botId}.${kind}`;
   let parsed: unknown;
   try {
     parsed = JSON.parse(readFileSync(grantFile(stateRoot, identity, grantId), 'utf8'));
@@ -648,11 +699,17 @@ export function readLiveGrant(stateRoot: string, identity: string, botId: string
   }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
   const record = parsed as Record<string, unknown>;
-  if (record.schemaVersion !== 1 || record.grantId !== grantId || record.botId !== botId || record.kind !== kind) return null;
-  if (!grantWindowLive(record, now)) return null;
+  if (record.schemaVersion !== 2 || record.grantId !== grantId || record.botId !== botId || record.kind !== kind) return null;
+  for (const key of ['approvalKey', 'checkout', 'itemId'] as const) {
+    if (typeof record[key] !== 'string' || record[key] === '') return null;
+  }
+  // A bypass is never narrowed, so a record carrying a target was not written by this store.
+  if (kind === BYPASS_KIND && record.target !== undefined) return null;
   // A target that does not read as one could be wider than the operator meant, so the grant grants nothing.
   if (record.target !== undefined && !isGrantTarget(record.target)) return null;
-  return record as unknown as StandingGrant;
+  if (kind !== BYPASS_KIND && record.target === undefined && PLACE_KINDS.includes(kind)) return null;
+  const window = grantWindow(record, now);
+  return window === 'invalid' ? null : { grant: record as unknown as AnyGrant, live: window === 'live' };
 }
 
 /**
@@ -669,32 +726,32 @@ function grantHoursRefusal(hours: number | null | undefined): { ok: false; reaso
 
 /**
  * Whether a grant record names who gave it and holds a window that is open now: given no later than now, ending
- * after it was given and within `GRANT_MAX_HOURS` of it, and not yet ended. Any doubt reads as closed.
+ * after it was given and within `GRANT_MAX_HOURS` of it, and not yet ended. Any doubt reads as invalid.
  */
-function grantWindowLive(record: Record<string, unknown>, now: Date): boolean {
+function grantWindow(record: Record<string, unknown>, now: Date): 'live' | 'ended' | 'invalid' {
   const grantedBy = record.grantedBy;
   const grantedAt = record.grantedAt;
   const expiresAt = record.expiresAt;
-  if (typeof grantedBy !== 'string' || grantedBy.length === 0) return false;
-  if (typeof grantedAt !== 'string' || typeof expiresAt !== 'string') return false;
+  if (typeof grantedBy !== 'string' || grantedBy.length === 0) return 'invalid';
+  if (typeof grantedAt !== 'string' || typeof expiresAt !== 'string') return 'invalid';
   const granted = Date.parse(grantedAt);
   const expires = Date.parse(expiresAt);
-  if (!Number.isFinite(granted) || !Number.isFinite(expires)) return false;
+  if (!Number.isFinite(granted) || !Number.isFinite(expires)) return 'invalid';
   // A grant given after now was dated by a clock that ran ahead, so it could outlive its 24 hours.
-  if (expires <= granted || granted > now.getTime()) return false;
-  if (expires - granted > GRANT_MAX_HOURS * 3_600_000) return false;
-  return now.getTime() < expires;
+  if (expires <= granted || granted > now.getTime()) return 'invalid';
+  if (expires - granted > GRANT_MAX_HOURS * 3_600_000) return 'invalid';
+  return now.getTime() < expires ? 'live' : 'ended';
 }
 
 /** The word a bypass grant stands under in place of an action kind, in its id, its file and the history. */
 export const BYPASS_KIND = 'bypass' as const;
 
 /**
- * One bypass grant: every question one bot asks is approved until it ends, except a question about one of the
- * four ungated kinds, which still asks each time with its argument-bound approval. A bot holds at most one.
+ * One bypass grant: every question one bot asks is approved until it ends, except a payment and a question about one
+ * of the four ungated kinds, which still ask each time. A bot holds at most one.
  */
-export interface BypassGrant {
-  schemaVersion: 1;
+export interface BypassGrant extends GrantBinding {
+  schemaVersion: 2;
   grantId: string;
   botId: string;
   kind: typeof BYPASS_KIND;
@@ -724,20 +781,23 @@ export function bypassGrantId(botId: string): string {
 export function writeBypassGrant(
   stateRoot: string,
   identity: string,
-  input: { botId: string; grantedBy: string; hours: number | null | undefined; now?: Date },
+  input: GrantBinding & { botId: string; grantedBy: string; hours: number | null | undefined; now?: Date },
 ): Result<BypassGrant> {
   const refusedHours = grantHoursRefusal(input.hours);
   if (refusedHours !== null) return refusedHours;
   if (!isSafeSegment(input.botId)) return { ok: false, reason: 'bot-id-invalid', detail: input.botId };
   const now = input.now ?? new Date();
   const grant: BypassGrant = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     grantId: bypassGrantId(input.botId),
     botId: input.botId,
     kind: BYPASS_KIND,
     grantedBy: input.grantedBy,
     grantedAt: now.toISOString(),
     expiresAt: new Date(now.getTime() + (input.hours as number) * 3_600_000).toISOString(),
+    approvalKey: input.approvalKey,
+    checkout: input.checkout,
+    itemId: input.itemId,
   };
   return withGrantsLock(stateRoot, identity, 'grant-unwritten', () => {
     const replaced = readLiveBypass(stateRoot, identity, grant.botId, now) !== null;
@@ -756,6 +816,7 @@ export function writeBypassGrant(
       target: null,
       by: grant.grantedBy,
       expiresAt: grant.expiresAt,
+      itemId: grant.itemId,
     });
     return { ok: true, value: grant };
   });
@@ -770,27 +831,21 @@ export function writeBypassGrant(
  */
 export function readLiveBypass(stateRoot: string, identity: string, botId: string, now: Date = new Date()): BypassGrant | null {
   if (!isSafeSegment(botId)) return null;
-  const grantId = bypassGrantId(botId);
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(readFileSync(grantFile(stateRoot, identity, grantId), 'utf8'));
-  } catch {
-    return null;
-  }
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
-  const record = parsed as Record<string, unknown>;
-  if (record.schemaVersion !== 1 || record.grantId !== grantId || record.botId !== botId || record.kind !== BYPASS_KIND) return null;
-  // A bypass is never narrowed, so a record carrying a target was not written by this store.
-  if (record.target !== undefined) return null;
-  if (!grantWindowLive(record, now)) return null;
-  return record as unknown as BypassGrant;
+  const read = readGrant(stateRoot, identity, { botId, kind: BYPASS_KIND }, now);
+  return read !== null && read.live ? (read.grant as BypassGrant) : null;
+}
+
+/** The bot a grant id names and the action kind, or the bypass word, it was given for. */
+export interface GrantIdParts {
+  botId: string;
+  kind: ActionKind | typeof BYPASS_KIND;
 }
 
 /**
  * The bot and the action kind, or the bypass word, a grant id names, or null when the id is not one `grantIdFor` or
  * `bypassGrantId` would write.
  */
-function grantIdParts(grantId: string): { botId: string; kind: ActionKind | typeof BYPASS_KIND } | null {
+export function grantIdParts(grantId: string): GrantIdParts | null {
   if (!isSafeSegment(grantId)) return null;
   const dot = grantId.lastIndexOf('.');
   if (dot < 1) return null;
@@ -804,13 +859,19 @@ function grantIdParts(grantId: string): { botId: string; kind: ActionKind | type
 
 /**
  * List every live grant one identity holds, kind grants and bypasses, oldest
- * grant id first. Each file is read the way the runner reads it, so a grant
- * that has ended, or one the runner would not honour, is not listed.
+ * grant id first.
  *
  * @returns The live grants, none when the folder is missing, or
  *   `grants-unreadable` when the folder exists but cannot be listed.
  */
 export function listLiveGrants(stateRoot: string, identity: string, now: Date = new Date()): Result<AnyGrant[]> {
+  const stored = listStoredGrants(stateRoot, identity, now);
+  if (!stored.ok) return stored;
+  return { ok: true, value: stored.value.filter(({ live }) => live).map(({ grant }) => grant) };
+}
+
+/** List every grant file that reads, live and ended, the way `listLiveGrants` lists the live ones. */
+export function listStoredGrants(stateRoot: string, identity: string, now: Date = new Date()): Result<StoredGrant[]> {
   let names: string[];
   try {
     names = readdirSync(grantsFolder(stateRoot, identity));
@@ -818,15 +879,13 @@ export function listLiveGrants(stateRoot: string, identity: string, now: Date = 
     if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') return { ok: true, value: [] };
     return { ok: false, reason: 'grants-unreadable', detail: error instanceof Error ? error.message : String(error) };
   }
-  const grants: AnyGrant[] = [];
+  const grants: StoredGrant[] = [];
   for (const name of [...names].sort()) {
     if (!name.endsWith('.json')) continue;
     const parts = grantIdParts(name.slice(0, -'.json'.length));
     if (parts === null) continue;
-    const grant = parts.kind === BYPASS_KIND
-      ? readLiveBypass(stateRoot, identity, parts.botId, now)
-      : readLiveGrant(stateRoot, identity, parts.botId, parts.kind, now);
-    if (grant !== null) grants.push(grant);
+    const stored = readGrant(stateRoot, identity, parts, now);
+    if (stored !== null) grants.push(stored);
   }
   return { ok: true, value: grants };
 }
@@ -857,7 +916,7 @@ function revokeGrantLocked(
   stateRoot: string,
   identity: string,
   grantId: string,
-  parts: { botId: string; kind: ActionKind | typeof BYPASS_KIND },
+  parts: GrantIdParts,
   options: { by?: string | null; now?: Date },
 ): Result<string> {
   // The target is read before the file goes, so the revoke line names what was revoked.
@@ -880,6 +939,72 @@ function revokeGrantLocked(
     expiresAt: null,
   });
   return { ok: true, value: grantId };
+}
+
+/**
+ * End every grant one bot holds, live or not, so a bot the operator switched off starts with none when it is switched
+ * on again.
+ *
+ * @returns The ids removed, or the first refusal a revoke gave.
+ */
+export function revokeBotGrants(stateRoot: string, identity: string, botId: string, options: { by?: string | null; now?: Date } = {}): Result<string[]> {
+  const removed: string[] = [];
+  for (const kind of [...ALL_ACTION_KINDS, BYPASS_KIND]) {
+    const grantId = `${segmentOrThrow('bot-id', botId)}.${kind}`;
+    if (!existsSync(grantFile(stateRoot, identity, grantId))) continue;
+    const revoked = revokeStandingGrant(stateRoot, identity, grantId, options);
+    if (revoked.ok) removed.push(grantId);
+    // One that went in between is ended, which is all this asks.
+    else if (revoked.reason !== 'grant-unknown') return revoked;
+  }
+  return { ok: true, value: removed };
+}
+
+/** Whether a grant's file is still there. An ended one stays on disk, so only a revoke makes this false. */
+export function grantFileExists(stateRoot: string, identity: string, grantId: string): boolean {
+  return existsSync(grantFile(stateRoot, identity, grantId));
+}
+
+/**
+ * Write down that a live grant is about to answer one question. The line lands before the answer does, so the count
+ * can run ahead of the answers and never behind them.
+ *
+ * @returns How often the grant has answered now, or the refusal that sends the question to the operator:
+ *   `grant-unknown` when it was revoked, replaced or ended since it was read, `grant-used-up`, `grants-unreadable`,
+ *   `grant-unwritten` or `grants-busy`.
+ */
+export function recordGrantUse(stateRoot: string, identity: string, grant: AnyGrant, use: { itemId: string; now?: Date }): Result<number> {
+  const now = use.now ?? new Date();
+  return withGrantsLock(stateRoot, identity, 'grant-unwritten', () => {
+    const stored = readGrant(stateRoot, identity, { botId: grant.botId, kind: grant.kind }, now);
+    if (stored === null || !stored.live || stored.grant.grantedAt !== grant.grantedAt) return { ok: false, reason: 'grant-unknown', detail: grant.grantId };
+    const history = readGrantHistory(stateRoot, identity);
+    if (!history.ok) return history;
+    const uses = grantUses(history.value, grant).length;
+    if (uses >= GRANT_MAX_USES) return { ok: false, reason: 'grant-used-up', detail: grant.grantId };
+    try {
+      writeHistoryLine(stateRoot, identity, {
+        schemaVersion: 1,
+        at: now.toISOString(),
+        event: 'use',
+        grantId: grant.grantId,
+        botId: grant.botId,
+        kind: grant.kind,
+        target: grant.target ?? null,
+        by: null,
+        expiresAt: null,
+        itemId: use.itemId,
+      });
+    } catch (error: unknown) {
+      return { ok: false, reason: 'grant-unwritten', detail: error instanceof Error ? error.message : String(error) };
+    }
+    return { ok: true, value: uses + 1 };
+  });
+}
+
+/** The use lines of one grant since it was given, oldest first. A grant given again under the same id starts at none. */
+export function grantUses(history: readonly GrantHistoryLine[], grant: Pick<AnyGrant, 'grantId' | 'grantedAt'>): GrantHistoryLine[] {
+  return history.filter((line) => line.event === 'use' && line.grantId === grant.grantId && Date.parse(line.at) >= Date.parse(grant.grantedAt));
 }
 
 /** A grant write or revoke holds the lock for milliseconds, so a lock older than this has no live owner. */
@@ -1184,9 +1309,19 @@ function onDomain(host: string, domain: string): boolean {
   return host === domain || host.endsWith(`.${domain}`);
 }
 
+/** The one place a question names, as the target a grant for it takes, or null when it names none, several or one the reader cannot read. */
+export function questionTarget(question: string): GrantTarget | null {
+  const { places, unreadable } = questionPlaces(question);
+  const [first] = places;
+  if (unreadable || first === undefined) return null;
+  if (places.some((place) => place.type !== first.type || place.value !== first.value)) return null;
+  const target = { type: first.type, value: first.value };
+  return isGrantTarget(target) ? target : null;
+}
+
 /**
  * Whether a standing grant may answer a parked question. A grant with no target
- * answers as it always did. A targeted grant answers only a question that names
+ * covers every place. A targeted grant answers only a question that names
  * at least one place and whose every named place the target covers: a recipient
  * the same address or handle, a channel the same channel, a domain an address or
  * URL on that host or below it. A question that names no place it can read,
@@ -1211,8 +1346,8 @@ export function grantCoversQuestion(grant: Pick<StandingGrant, 'target'>, questi
 
 // The append-only record of every grant issue, replacement and revoke.
 
-/** What happened to a grant: given, given again over a live one, or ended by an operator. */
-export type GrantHistoryEvent = 'issue' | 'replace' | 'revoke';
+/** What happened to a grant: given, given again over a live one, ended by an operator, or used to answer a question. */
+export type GrantHistoryEvent = 'issue' | 'replace' | 'revoke' | 'use';
 
 /** One line of the grant history. It names ids, bots, kinds, targets, actors and times, and never a secret value. */
 export interface GrantHistoryLine {
@@ -1224,8 +1359,10 @@ export interface GrantHistoryLine {
   kind: ActionKind | typeof BYPASS_KIND;
   target: GrantTarget | null;
   by: string | null;
-  /** When the grant ends, on an issue or a replace, and null on a revoke. */
+  /** When the grant ends, on an issue or a replace, and null on a revoke or a use. */
   expiresAt: string | null;
+  /** The question that gave the grant, on an issue or a replace, or the one it answered, on a use. An item id is its run's id. */
+  itemId?: string;
 }
 
 /** The append-only history of one identity's grants, beside the grants folder so a revoke never removes it. */
@@ -1238,14 +1375,19 @@ export function grantHistoryFile(stateRoot: string, identity: string): string {
  * the grant change it records, so it is told on one stderr line and dropped.
  */
 function appendGrantHistory(stateRoot: string, identity: string, line: GrantHistoryLine): void {
-  const path = grantHistoryFile(stateRoot, identity);
   try {
-    mkdirSync(dirname(path), { recursive: true, mode: STATE_DIR_MODE });
-    // A last line a stopped write left without its newline is ended first, so the torn line never swallows this one.
-    appendFileSync(path, `${endsTorn(path) ? '\n' : ''}${JSON.stringify(line)}\n`, { mode: STATE_FILE_MODE });
+    writeHistoryLine(stateRoot, identity, line);
   } catch (error: unknown) {
     process.stderr.write(`bots: grant history not written for ${line.event} of ${line.grantId}: ${error instanceof Error ? error.message : String(error)}\n`);
   }
+}
+
+/** Append one line, and throw when it cannot be written. */
+function writeHistoryLine(stateRoot: string, identity: string, line: GrantHistoryLine): void {
+  const path = grantHistoryFile(stateRoot, identity);
+  mkdirSync(dirname(path), { recursive: true, mode: STATE_DIR_MODE });
+  // A last line a stopped write left without its newline is ended first, so the torn line never swallows this one.
+  appendFileSync(path, `${endsTorn(path) ? '\n' : ''}${JSON.stringify(line)}\n`, { mode: STATE_FILE_MODE });
 }
 
 /** Whether a file is there and does not end with a newline, so the next append must start a line of its own. */
@@ -1274,13 +1416,14 @@ function isHistoryLine(value: unknown): value is GrantHistoryLine {
   return (
     line.schemaVersion === 1 &&
     typeof line.at === 'string' &&
-    (line.event === 'issue' || line.event === 'replace' || line.event === 'revoke') &&
+    (line.event === 'issue' || line.event === 'replace' || line.event === 'revoke' || line.event === 'use') &&
     typeof line.grantId === 'string' &&
     typeof line.botId === 'string' &&
     (line.kind === BYPASS_KIND || (ALL_ACTION_KINDS as readonly unknown[]).includes(line.kind)) &&
     (line.target === null || isGrantTarget(line.target)) &&
     (line.by === null || typeof line.by === 'string') &&
-    (line.expiresAt === null || typeof line.expiresAt === 'string')
+    (line.expiresAt === null || typeof line.expiresAt === 'string') &&
+    (line.itemId === undefined || typeof line.itemId === 'string')
   );
 }
 

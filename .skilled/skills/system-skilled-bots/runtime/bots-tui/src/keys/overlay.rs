@@ -62,7 +62,9 @@ pub const OVERLAY_ROWS: &[Row] = &[
     Row {
         context: Context::Overlay,
         key: KeyMatch::Exact(Key::Char('t')),
+        // At an open question every letter is the answer's own, so this shortcut stays off it.
         when: &[
+            When::NotOnCard,
             When::NotTyping,
             When::NotGone,
             When::NotSending,
@@ -100,6 +102,22 @@ pub const OVERLAY_ROWS: &[Row] = &[
         action: Action::ApproveOnce,
         label: "y approve once",
         description: "Approve this one request",
+        line: FooterLine::One,
+    },
+    // After the keys above, so a letter that is a shortcut stays one until another letter follows.
+    Row {
+        context: Context::Overlay,
+        key: KeyMatch::Printable,
+        when: &[
+            When::OnCard,
+            When::NotTyping,
+            When::NotGone,
+            When::NotSending,
+            When::NotConfirming,
+        ],
+        action: Action::TypeChar(' '),
+        label: "Type to answer",
+        description: "Type the answer, Enter sends it",
         line: FooterLine::One,
     },
     Row {
@@ -151,7 +169,7 @@ pub const OVERLAY_ROWS: &[Row] = &[
         action: Action::Arm,
         label: "Enter arm",
         description:
-            "Arm the answer under the cursor, or Approve once; nothing is sent until a second Enter",
+            "Read on while part of the question is unread, then arm the answer under the cursor; nothing is sent until the next Enter",
         line: FooterLine::One,
     },
     Row {
@@ -165,8 +183,8 @@ pub const OVERLAY_ROWS: &[Row] = &[
             When::NotConfirming,
         ],
         action: Action::SendArmed,
-        label: "Enter send armed",
-        description: "Send the answer the first Enter armed",
+        label: "Enter Send",
+        description: "Read on while part of the question is unread, then send the armed answer",
         line: FooterLine::One,
     },
     Row {
@@ -174,7 +192,7 @@ pub const OVERLAY_ROWS: &[Row] = &[
         key: KeyMatch::Exact(Key::Esc),
         when: &[When::OnCard, When::Armed, When::NotConfirming],
         action: Action::Disarm,
-        label: "Esc disarm",
+        label: "Esc Change",
         description: "Take back the armed answer; nothing is sent",
         line: FooterLine::One,
     },
@@ -425,6 +443,42 @@ pub const OVERLAY_ROWS: &[Row] = &[
         action: Action::OpenPalette,
         label: "Ctrl+P commands",
         description: "Open the command menu",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Card,
+        key: KeyMatch::Exact(Key::Alt('j')),
+        when: &[],
+        action: Action::NextBot,
+        label: "Alt+J/K bots",
+        description: "Show the next or the previous bot in the column",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Card,
+        key: KeyMatch::Exact(Key::Alt('k')),
+        when: &[],
+        action: Action::PrevBot,
+        label: "Alt+J/K bots",
+        description: "Show the next or the previous bot in the column",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Card,
+        key: KeyMatch::Exact(Key::CtrlRight),
+        when: &[When::TabsMany],
+        action: Action::NextTab,
+        label: "Ctrl+←→ tabs",
+        description: "Show the bot in the next or the previous tab",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Card,
+        key: KeyMatch::Exact(Key::CtrlLeft),
+        when: &[When::TabsMany],
+        action: Action::PrevTab,
+        label: "Ctrl+←→ tabs",
+        description: "Show the bot in the next or the previous tab",
         line: FooterLine::Help,
     },
 ];

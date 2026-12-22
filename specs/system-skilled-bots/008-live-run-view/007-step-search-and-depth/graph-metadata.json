@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/008-live-run-view/007-step-search-and-depth",
+  "spec_folder": "system-skilled-bots/008-live-run-view/007-step-search-and-depth",
+  "parent_id": "system-skilled-bots/008-live-run-view",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "step search and depth",
+      "phase 7 step search and depth",
+      "step search and depth plan",
+      "step search and depth tasks",
+      "step search and depth acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "step search and depth implementation summary"
+    ],
+    "key_topics": [
+      "step",
+      "search",
+      "depth",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-recorder.ts",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-diff.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
+      ".skilled/skills/system-skilled-bots/runtime/tests/run-steps-diff.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/live.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/tests.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/live.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/step_row.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/keys.txt",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "run-steps.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-steps-recorder.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-recorder.ts",
+        "source": "derived"
+      },
+      {
+        "name": "live.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs",
+        "source": "derived"
+      },
+      {
+        "name": "run-steps-diff.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-diff.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "run-steps-diff.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/run-steps-diff.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "tests.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/tests.rs",
+        "source": "derived"
+      },
+      {
+        "name": "mod.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs",
+        "source": "derived"
+      },
+      {
+        "name": "step_row.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/step_row.rs",
+        "source": "derived"
+      },
+      {
+        "name": "keys.txt",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/keys.txt",
+        "source": "derived"
+      },
+      {
+        "name": "footer_keys.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "A long run has many steps, so the operator cannot find one command, file or error without scrolling through all of them",
+    "created_at": "2026-12-22T14:06:37Z",
+    "last_save_at": "2026-12-22T22:21:02.355Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ddf17ce3db5cb685a09b77268850941569afd2aefa98b70b68c7c8d028143096",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "88a0e0c73f63347c84be471201df411c483bbdb44d351fb724cf89d2972fab22",
+      "plan.md": "f497d39290c9b84fe579c2e34dacec2f3a5ceab83c41d38f41b0930068cb5f34",
+      "tasks.md": "20ee9677ac295443a6cfa52dacca609f7adb0ad9e8e30caedcb21b679a438c2f",
+      "implementation-summary.md": "d41f52d392133b2f3e64c51d831cb173f6adadce7dad1c78e200c34edba12a8e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

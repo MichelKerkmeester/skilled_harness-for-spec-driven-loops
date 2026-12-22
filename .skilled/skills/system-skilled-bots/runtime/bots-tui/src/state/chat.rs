@@ -10,7 +10,7 @@
 
 use crate::ids::{BotId, EpochMs};
 use crate::keys::Key;
-use crate::model::{ConversationSummary, Role, Transcript};
+use crate::model::{ConversationSummary, Message, Role, Transcript};
 
 use super::State;
 
@@ -414,6 +414,51 @@ pub fn refusal_words(reason: &str, detail: &str) -> (String, Option<&'static str
         ),
         _ if detail.is_empty() => (reason.to_string(), None),
         _ => (format!("{reason}: {detail}"), None),
+    }
+}
+
+/// The reason the runtime gives a message it did not run because the bot's question is still open.
+const HELD_MESSAGE: &str = "held-needs-you";
+
+/// What that reason says to the operator.
+const HELD_MESSAGE_WORDS: &str =
+    "Not delivered: the bot waits for an answer to its question first.";
+
+/// The words a turn draws for its message: its own text, or a sentence where the runtime wrote only
+/// a reason word the operator cannot act on.
+pub fn turn_words(message: &Message) -> &str {
+    let held = message.role == Role::Bot
+        && message.text.trim().strip_prefix("failed: ") == Some(HELD_MESSAGE);
+    match held {
+        true => HELD_MESSAGE_WORDS,
+        false => &message.text,
+    }
+}
+
+/// The sentence for a send's warning line when the bot's open question kept the message out, absent
+/// for any other line.
+pub fn held_message(line: &str) -> Option<&'static str> {
+    let reason = line.rsplit(": ").next().map(str::trim);
+    (reason == Some(HELD_MESSAGE)).then_some(HELD_MESSAGE_WORDS)
+}
+
+/// The words of a line that belong to the shown bot, with its own address taken off. Absent for a
+/// line that opens on another bot's address, because that bot gets it and only the bot that asked
+/// refuses it. An address no bot carries is part of the words.
+pub fn words_for_shown<'a>(state: &State, line: &'a str) -> Option<&'a str> {
+    let Some(rest) = line.strip_prefix('@') else {
+        return Some(line);
+    };
+    let (name, words) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
+    let bots = chat_bots(state);
+    let named = bots.iter().find(|bot| bot.0 == name).or_else(|| {
+        bots.iter()
+            .find(|bot| super::bot_alias(state, &bot.0).as_deref() == Some(name))
+    });
+    match named {
+        Some(bot) if state.chat_view.bot.as_ref() != Some(bot) => None,
+        Some(_) if !words.trim().is_empty() => Some(words.trim()),
+        _ => Some(line),
     }
 }
 

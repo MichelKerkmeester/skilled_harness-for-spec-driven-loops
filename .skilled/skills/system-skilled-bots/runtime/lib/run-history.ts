@@ -18,12 +18,13 @@ import { formatSinceApproval, sinceApprovalOf } from './activity.js';
 import { approvalKeyOf, readApproval } from './approval.js';
 import { identityKey } from './identity.js';
 import { pullRequestLine, readRunRecord } from './run-record.js';
-import { isSafeSegment } from './state-root.js';
+import { grantIdParts, isSafeSegment } from './state-root.js';
 import { identityKeys, openIndexInMemory, readIndex, readRecords } from './status-index.js';
 
 import type { SinceApproval } from './activity.js';
 import type { InjectionWarning } from './injection-scan.js';
-import type { DeliveryEntry, PullRequestEvidence, RunRecord } from './run-record.js';
+import type { DeliveryEntry, PullRequestEvidence, RequestGrant, RunRecord } from './run-record.js';
+import type { GrantIdParts } from './state-root.js';
 import type { RunSummary } from './status-index.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -149,6 +150,10 @@ export interface RunDetail {
   answer: string | null;
   /** The runs of the bot done and failed under the approval now in force, or null when no approval reads. */
   sinceApproval: SinceApproval | null;
+  /** Who answered the question behind this run, null when none was. With a `grantId` in the grant nobody saw it. */
+  answeredBy: string | null;
+  /** Its kind reads bypass when a bypass answered the run's own question. */
+  grant: (Omit<RequestGrant, 'kind'> & { kind: GrantIdParts['kind'] }) | null;
   /** The injection rules the queued request's text tripped, audit only. Absent when it tripped none. */
   injectionWarnings?: InjectionWarning[];
 }
@@ -214,8 +219,19 @@ export function runDetail(record: RunRecord, answer: string | null, diffStat: st
     worktree: kept ? { path: record.evidence.worktreePath as string, branch: record.evidence.branch, keptReason: tree?.keptReason ?? null, diffStat } : null,
     answer,
     sinceApproval,
+    answeredBy: record.answeredBy ?? null,
+    grant: answerGrant(record),
     ...(record.request.injectionWarnings !== undefined && record.request.injectionWarnings.length > 0 ? { injectionWarnings: record.request.injectionWarnings } : {}),
   };
+}
+
+/** The approval behind a run: the one it goes on from, or the standing grant that answered its own question. */
+function answerGrant(record: RunRecord): RunDetail['grant'] {
+  if (record.request.grant !== undefined && record.request.grant !== null) return record.request.grant;
+  const grantId = record.answeredByGrant;
+  const parts = grantId === undefined ? null : grantIdParts(grantId);
+  if (grantId === undefined || parts === null) return null;
+  return { itemId: record.identity.runId, kind: parts.kind, scope: 'once', by: record.answeredBy ?? 'unknown', grantId };
 }
 
 /** The detail as terminal lines: one fact per line, then the answer under its own heading. */

@@ -11,7 +11,8 @@
 # A chat list read prints chat-list.json, the two conversations of the hello bot,
 # newest first.
 #
-# A show read prints the named bot's timeline with no entry in it.
+# A show read prints the named bot's timeline with no entry in it. With --follow it prints the
+# steps of steps.jsonl instead, from the record after --after, and exits 0.
 #
 # A grants list read prints no live grant, a grants revoke says the grant it names is revoked, and
 # a runs show read prints run-show.json under the run id it names.
@@ -51,6 +52,13 @@
 #   chat-steps        chat --message writes three more step lines, a beat apart, then answers
 #   chat-stoppable    chat --message waits; on SIGTERM it records a stopped reply and exits 1
 #   chat-unstoppable  chat --message ignores SIGTERM and sleeps half a minute
+#   follow-hold       show --follow logs "fixture-follow-pid PID", prints the first half of the steps
+#                     and stays open, SIGTERM ignored
+#   follow-split      show --follow writes its second line in two pieces, a beat apart
+#   follow-old        show --follow exits 2 as a CLI that does not know the option
+#   follow-none       show --follow exits 4 because no steps were kept
+#   follow-break      show --follow exits 1 after three lines, and goes on once --after is given
+#   follow-dead       show --follow exits 1 after three lines because the runner is gone
 #   fresh-expiry      inbox prints its payload with every expiry moved to 2099, so a real clock
 #                     still finds the items open
 #
@@ -543,6 +551,81 @@ if [ "$VERB" = "chat" ]; then
       printf 'fixture-chat-done\n' >> "$LOG"
     fi
     exit "$CHAT_EXIT"
+  fi
+fi
+
+# A follow prints the steps of one run instead of a timeline. The scenarios end it in each way the
+# real verb does, with the exit code and the stderr line that verb gives.
+if [ "$VERB" = "show" ]; then
+  FOLLOW=0
+  AFTER=0
+  AFTER_NEXT=0
+  for ARG in "$@"; do
+    if [ "$AFTER_NEXT" = "1" ]; then
+      AFTER="$ARG"
+      AFTER_NEXT=0
+      continue
+    fi
+    case "$ARG" in
+      --follow)
+        FOLLOW=1
+        ;;
+      --after)
+        AFTER_NEXT=1
+        ;;
+      --)
+        break
+        ;;
+    esac
+  done
+  if [ "$FOLLOW" = "1" ]; then
+    STEPS="$PAYLOADS/steps.jsonl"
+    # A record's number is its line number, so the first line to print is the one after --after.
+    FROM=$((AFTER + 1))
+    case "$SCENARIO" in
+      follow-hold)
+        # The sleep inherits the ignored signal, so only a kill of the group ends the two.
+        trap '' TERM
+        if [ -n "$LOG" ]; then
+          printf 'fixture-follow-pid %s\n' "$$" >> "$LOG"
+        fi
+        head -n 20 "$STEPS" | tail -n "+$FROM"
+        sleep 60
+        ;;
+      follow-split)
+        STEP_LINE="$(sed -n 2p "$STEPS")"
+        head -n 1 "$STEPS"
+        printf '%s' "${STEP_LINE:0:40}"
+        sleep 0.4
+        printf '%s\n' "${STEP_LINE:40}"
+        tail -n +3 "$STEPS"
+        ;;
+      follow-old)
+        printf 'bots: unknown option: --follow\n' >&2
+        exit 2
+        ;;
+      follow-none)
+        printf 'bots: steps-not-kept: No steps were kept for this run.\n' >&2
+        exit 4
+        ;;
+      follow-break)
+        if [ "$AFTER" = "0" ]; then
+          head -n 3 "$STEPS"
+          printf 'bots: steps-unreadable: EIO\n' >&2
+          exit 1
+        fi
+        tail -n "+$FROM" "$STEPS"
+        ;;
+      follow-dead)
+        head -n 3 "$STEPS"
+        printf 'bots: follow-incomplete: run r1 has no end and its runner is gone\n' >&2
+        exit 1
+        ;;
+      *)
+        tail -n "+$FROM" "$STEPS"
+        ;;
+    esac
+    exit 0
   fi
 fi
 

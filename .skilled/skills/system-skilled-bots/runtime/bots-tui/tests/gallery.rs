@@ -60,8 +60,8 @@ use bots_tui::style::sheet::SHEET;
 /// The state count of each component, alphabetical, so a component cannot lose a state unnoticed.
 ///
 /// A component is a file under `src/components`, named without its `.rs`, and its count is the
-/// number of gallery entries it holds. The counts add up to the library's 116 states.
-const STATES: [(&str, usize); 30] = [
+/// number of gallery entries it holds. The counts add up to the library's 127 states.
+const STATES: [(&str, usize); 31] = [
     ("activity_row", 0),
     ("composer", 7),
     ("detail_block", 2),
@@ -86,6 +86,7 @@ const STATES: [(&str, usize); 30] = [
     ("sidebar", 4),
     ("status_line", 7),
     ("status_mark", 8),
+    ("step_row", 9),
     ("tab_strip", 3),
     ("timeline_event", 5),
     ("too_small", 1),
@@ -529,7 +530,7 @@ fn every_role() -> [Line<Role, Roles>; 61] {
 }
 
 /// Every glyph line of the sheet, destructured so a glyph the sheet gains fails to compile here.
-fn every_glyph() -> [Line<Glyph, Glyphs>; 28] {
+fn every_glyph() -> [Line<Glyph, Glyphs>; 29] {
     let Glyphs {
         needs_you,
         working,
@@ -542,9 +543,7 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 28] {
         focus_mark,
         overlay_mark,
         composer_prompt,
-        // The reply bullet no longer draws, so the sweep cannot see this glyph or its stand-in. A
-        // change that paints with it adds its line back.
-        reply: _,
+        reply,
         rule,
         divider,
         separator,
@@ -569,7 +568,7 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 28] {
         more_before,
         more_after,
     } = SHEET.glyphs;
-    let lines: [Line<Glyph, Glyphs>; 28] = [
+    let lines: [Line<Glyph, Glyphs>; 29] = [
         ("needs_you", needs_you, |glyphs| &mut glyphs.needs_you),
         ("working", working, |glyphs| &mut glyphs.working),
         ("scheduled", scheduled, |glyphs| &mut glyphs.scheduled),
@@ -585,6 +584,7 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 28] {
         ("composer_prompt", composer_prompt, |glyphs| {
             &mut glyphs.composer_prompt
         }),
+        ("reply", reply, |glyphs| &mut glyphs.reply),
         ("rule", rule, |glyphs| &mut glyphs.rule),
         ("divider", divider, |glyphs| &mut glyphs.divider),
         ("separator", separator, |glyphs| &mut glyphs.separator),

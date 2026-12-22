@@ -19,9 +19,9 @@ import { enqueueFromCheckout } from '../lib/request-queue.js';
 import { liveRunFiles } from '../lib/run-control.js';
 import { readRunRecord, STOPPED_BY_OPERATOR } from '../lib/run-record.js';
 import { setSecret } from '../lib/secrets.js';
-import { ensureIdentityState, identityStatePaths, writeStandingGrant } from '../lib/state-root.js';
+import { ensureIdentityState, identityStatePaths } from '../lib/state-root.js';
 import { drain, entries, queueOf, records } from './queue-support.js';
-import { approveBots, botWorld, BOTS_CLI, commitAll, IDENTITY, stubReceipt, stubRunCount, waitFor, writeBot } from './runner-support.js';
+import { ADA, approveBots, botWorld, BOTS_CLI, commitAll, giveGrant, IDENTITY, stubReceipt, stubRunCount, waitFor, writeBot } from './runner-support.js';
 import { cleanupTemp, REAL_CHECKOUT } from './support.js';
 
 import type { ConversationMessage } from '../lib/conversation.js';
@@ -472,9 +472,8 @@ describe('IO-33 chat --list', () => {
 describe('IO-31 a grant-answered question leaves no needs-you line', () => {
   it('appends no needs-you message when the parked item already holds an answer', async () => {
     const world = botWorld();
-    writeBot(world, 'grant-send', '---\nid: grant-send\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nEmail the weekly notes when they are ready.\nSTUB:decide=Email the weekly notes to the team?\n');
-    const granted = writeStandingGrant(world.stateRoot, IDENTITY, { botId: 'grant-send', kind: 'send', grantedBy: 'ada', hours: 1 });
-    if (!granted.ok) throw new Error(granted.reason);
+    writeBot(world, 'grant-send', '---\nid: grant-send\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nEmail the weekly notes when they are ready.\nSTUB:decide=Email the weekly notes to ada@example.com?\n');
+    giveGrant(world, { botId: 'grant-send', kind: 'send', target: ADA });
 
     const queued = enqueueFromCheckout(
       world.checkoutRoot,

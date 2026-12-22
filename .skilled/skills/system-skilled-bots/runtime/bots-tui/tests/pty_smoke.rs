@@ -530,7 +530,21 @@ fn wait_inbox_count(output: &Arc<Mutex<Vec<u8>>>, limit: Duration) -> Vec<String
 /// The screen opens on the first bot's page and focuses the message box once the first status
 /// read lands. A case that needs the keys off the message box waits for it, then presses Esc, as an
 /// operator would, and waits for the box to give the keys back to the page.
+///
+/// A phone's screen has room for one view and opens on the bots list, so there Enter opens the page,
+/// which stands at rest already.
 fn leave_chat_start(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: usize) {
+    if cols < 60 {
+        let limit = Duration::from_secs(15);
+        wait_screen_from(output, 0, cols, rows, "the bots list", limit, |drawn| {
+            row_holds(drawn, BAR_ROW, "Enter Open")
+        });
+        press(keys, b"\r");
+        wait_screen_from(output, 0, cols, rows, "the page", limit, |drawn| {
+            row_holds(drawn, BAR_ROW, "Enter type")
+        });
+        return;
+    }
     wait_screen_from(
         output,
         0,
@@ -1449,7 +1463,7 @@ fn answers_one_item_in_a_pseudo_terminal() {
     press(&mut keys, b"\x1bn");
     wait_screen(&output, "hello asks", Duration::from_secs(10));
     wait_screen(&output, "Ship the release?", Duration::from_secs(10));
-    wait_screen(&output, "Enter arm", Duration::from_secs(10));
+    wait_screen(&output, "Type to answer", Duration::from_secs(10));
     press(&mut keys, b"y");
     wait_screen(&output, "Enter Send approval once", Duration::from_secs(10));
     press(&mut keys, b"\r");
@@ -2286,11 +2300,10 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
     // the frame it caused is read.
     let output = Arc::clone(&session.output);
 
-    // The start leaves the message box with Esc, so the page holds the keys. The header's count
+    // The start opens the page from the list, so the page holds the keys. The header's count
     // comes from the inbox read, so waiting for it beside the page at rest proves the first frame
-    // landed whole at the phone's size. Tab moves the keys to the bots panel and back, which the
-    // status bar's first key names: `Enter expand` on the stacked panel and `Enter type` on the
-    // page.
+    // landed whole at the phone's size. Tab goes to the bots list and back, which the status bar's
+    // first key names: `Enter Open` on the list and `Enter type` on the page.
     wait_screen_from(
         &output,
         0,
@@ -2300,7 +2313,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_LIMIT,
         |rows| {
             row_holds(rows, BAR_ROW, "Enter type")
-                && rows.iter().any(|row| row.contains("NEEDS YOU"))
+                && rows.first().is_some_and(|row| row.contains("need you"))
         },
     );
     press(&mut session.keys, b"\t");
@@ -2311,7 +2324,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the bots panel holding the keys after Tab",
         PHONE_LIMIT,
-        |rows| row_holds(rows, BAR_ROW, "Enter expand"),
+        |rows| row_holds(rows, BAR_ROW, "Enter Open"),
     );
 
     // The two arrows walk the bots panel, which shows each bot's page as it lands on it, so the
@@ -2408,7 +2421,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the card after Alt+N",
         PHONE_LIMIT,
-        |rows| holds(rows, " asks ") && row_holds(rows, BAR_ROW, "Esc close"),
+        |rows| holds(rows, " asks ") && row_holds(rows, BAR_ROW, "Esc Close"),
     );
     press(&mut session.keys, b"\x1b");
     // A lone Esc is one byte, so the pause keeps it out of the read that carries the next key, where

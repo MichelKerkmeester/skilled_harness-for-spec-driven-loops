@@ -111,6 +111,8 @@ pub enum FieldInk {
     Done,
     /// The warning ink, for a delivery that was not confirmed.
     Warning,
+    /// The failure ink, for the further lines of a step that failed.
+    Failed,
 }
 
 /// One row of the health page, before it is wrapped to the panel's width or styled.
@@ -407,11 +409,22 @@ pub fn run_rows(_state: &State, read: &RunRead) -> Vec<HealthRow> {
         ))));
     }
     rows.push(HealthRow::Gap);
-    // What the run left behind: the local changes it kept and the delivery it sent.
+    // What the run said and left behind: its whole reply, the changes and tree it kept and the
+    // delivery it sent. A reply's further lines carry no label, so they stand under its first.
     let mut kept = Vec::new();
+    if let Some(answer) = run.answer.as_deref() {
+        for (at, line) in answer.lines().enumerate() {
+            let label = if at == 0 { "Answer" } else { "" };
+            kept.push((label, printable(line), FieldInk::Primary));
+        }
+    }
     if let Some(tree) = run.worktree.as_ref() {
         if let Some(stat) = tree.diff_stat.as_deref() {
             kept.push(("Local changes kept", printable(stat), FieldInk::Primary));
+        }
+        kept.push(("Tree", printable(&tree.path), FieldInk::Literal));
+        if let Some(branch) = tree.branch.as_deref() {
+            kept.push(("Branch", printable(branch), FieldInk::Literal));
         }
     }
     if let Some(delivery) = run.delivery.first() {
@@ -433,10 +446,6 @@ pub fn run_rows(_state: &State, read: &RunRead) -> Vec<HealthRow> {
                 FieldInk::Warning
             },
         ));
-    }
-    if let Some(answer) = run.answer.as_deref() {
-        let first = answer.lines().next().unwrap_or_default();
-        kept.push(("Answer", printable(first), FieldInk::Primary));
     }
     let column = kept
         .iter()
@@ -461,15 +470,9 @@ pub fn run_rows(_state: &State, read: &RunRead) -> Vec<HealthRow> {
         rows.push(HealthRow::Step { ok, text });
     }
     rows.push(HealthRow::Gap);
-    // Where to look: the tree and branch the run kept, and the reason it ended.
+    // Where to look: the reason the run ended and the folder that holds its record.
     rows.push(HealthRow::Section("WHERE TO LOOK"));
     let mut look = Vec::new();
-    if let Some(tree) = run.worktree.as_ref() {
-        look.push(("Tree", printable(&tree.path), FieldInk::Literal));
-        if let Some(branch) = tree.branch.as_deref() {
-            look.push(("Branch", printable(branch), FieldInk::Literal));
-        }
-    }
     look.push(("Reason", printable(&reason), FieldInk::Primary));
     if !run.run_folder.is_empty() {
         look.push(("Evidence", printable(&run.run_folder), FieldInk::Literal));
@@ -632,7 +635,7 @@ fn bot_details(row: &StatusRow) -> Vec<HealthRow> {
 mod tests {
     use super::*;
 
-    use crate::model::{LaunchdJob, ListenerRow, StatusPayload};
+    use crate::model::{KeptTree, LaunchdJob, ListenerRow, StatusPayload};
     use crate::state::Remote;
 
     /// A code the runner writes reads in plain words, and a code the table has never seen reads
@@ -950,6 +953,50 @@ mod tests {
         assert!(
             text.contains(&"listener down: tele?gram (o?r)".to_string()),
             "{text:?}"
+        );
+    }
+
+    /// The sheet is the one place a run's reply is read, so every line of it is kept, and what the
+    /// run left behind stands above the steps.
+    #[test]
+    fn a_run_keeps_its_whole_answer() {
+        let read = RunRead {
+            run_id: "r1".to_string(),
+            detail: Some(RunDetail {
+                answer: Some("First line.\nSecond line.\n\nLast line.".to_string()),
+                worktree: Some(KeptTree {
+                    path: "/trees/r1".to_string(),
+                    branch: Some("bots/r1".to_string()),
+                    kept_reason: None,
+                    diff_stat: Some("2 files changed".to_string()),
+                }),
+                ..RunDetail::default()
+            }),
+            error: None,
+        };
+        let rows = run_rows(&State::default(), &read);
+        let steps = rows
+            .iter()
+            .position(|row| *row == HealthRow::Section("WHAT HAPPENED"))
+            .expect("the sheet names what happened");
+        let above: Vec<(&str, &str)> = rows[..steps]
+            .iter()
+            .filter_map(|row| match row {
+                HealthRow::Field { label, value, .. } => Some((label.trim(), value.as_str())),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            above,
+            vec![
+                ("Answer", "First line."),
+                ("", "Second line."),
+                ("", ""),
+                ("", "Last line."),
+                ("Local changes kept", "2 files changed"),
+                ("Tree", "/trees/r1"),
+                ("Branch", "bots/r1"),
+            ]
         );
     }
 }

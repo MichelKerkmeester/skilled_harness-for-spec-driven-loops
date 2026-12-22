@@ -9,16 +9,20 @@
 // a live run is read from the size, the time and the last JSON event type of
 // its stdout log, never from the output's text, because that text may hold a
 // value the post-run scan has not redacted yet.
+// A run's text is shown only from the cleaned steps file. The follow verb
+// prints it, and this module reads its tail for the one current step, which a
+// read made inside a bot run leaves out.
 
-import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
+import { closeSync, constants, existsSync, fstatSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
 import { ownerAlive, processStartToken } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
 import { readRunRecord, STALLED, STOPPED_BY_OPERATOR } from './run-record.js';
+import { STEP_CAPS } from './run-steps.js';
 import { identityStatePaths } from './state-root.js';
 
-import type { RunProgress } from './activity.js';
+import type { RunProgress, RunStep } from './activity.js';
 import type { Result } from './repo-config.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -64,6 +68,12 @@ export const ORPHAN_CHILD_GRACE_MS = 5_000;
 
 /** How many bytes of a stdout log's tail are read for its last event. */
 const TAIL_BYTES = 8192;
+
+/** The steps file's name in a run folder. */
+const STEPS_FILE = 'events.jsonl';
+
+/** How many bytes of a steps file's tail are read for the current step. One tool record can be tens of kilobytes. */
+const STEP_TAIL_BYTES = 131_072;
 
 /** A JSON event's type word as a reader may see it: short, and only the characters event names use. */
 const EVENT_WORD = /^[A-Za-z][A-Za-z0-9_.:-]{0,39}$/;
@@ -165,11 +175,90 @@ export function readStopRequest(leasePath: string, runId: string): StopRequest |
 // ───────────────────────────────────────────────────────────────────
 
 /**
+ * Whether this process is a bot's own child, by the two marks the CLI refuses
+ * writes on. A bot must not read what another bot is doing. A child that clears
+ * the marks is not stopped, so this is no authentication.
+ */
+export function insideBotRun(env: NodeJS.ProcessEnv): boolean {
+  return (env.SKILLED_BOT_RUN_ID ?? '') !== '' || env.AI_SESSION_CHILD === '1';
+}
+
+/** The end of a steps file, empty for a link, for anything but a regular file and for a file that does not read. */
+function stepsTail(path: string): string {
+  let fd: number | null = null;
+  try {
+    // Non-blocking, so a pipe put in the file's place cannot hold the read.
+    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    const stat = fstatSync(fd);
+    if (!stat.isFile()) return '';
+    const buffer = Buffer.alloc(Math.min(stat.size, STEP_TAIL_BYTES));
+    const read = readSync(fd, buffer, 0, buffer.length, stat.size - buffer.length);
+    return buffer.toString('utf8', 0, read);
+  } catch {
+    return '';
+  } finally {
+    if (fd !== null) closeSync(fd);
+  }
+}
+
+/** What a step is about in one line, empty when its records in the tail do not say. */
+function stepTitle(step: Record<string, unknown>): string {
+  if (step.type === 'thinking') return 'Thinking';
+  const text = step.type === 'tool' ? step.title : step.text;
+  if (typeof text !== 'string') return '';
+  const line = Array.from(text.trim().split('\n')[0] ?? '').slice(0, STEP_CAPS.title).join('');
+  // A strict JSON reader refuses the whole activity payload, every bot's row included, over half a surrogate pair.
+  return line.replace(/\p{Surrogate}/gu, '\ufffd');
+}
+
+/**
+ * The step a run is at, from the tail of its steps file: the newest running
+ * tool call, else the newest tool call, thought or speech. A run that has ended
+ * is at no step. A call whose title fell out of the tail is passed over.
+ */
+export function readRunStep(runFolder: string | null): RunStep | null {
+  if (runFolder === null) return null;
+  // Held in the order of each step's newest record.
+  const steps = new Map<string, Record<string, unknown>>();
+  for (const line of stepsTail(join(runFolder, STEPS_FILE)).split('\n')) {
+    let record: Record<string, unknown>;
+    try {
+      record = (JSON.parse(line) ?? {}) as Record<string, unknown>;
+    } catch {
+      // The first line of a tail and a line still being written do not parse.
+      continue;
+    }
+    // A higher version may give these fields another meaning.
+    if (record.v !== 1) continue;
+    if (record.type === 'end') return null;
+    if ((record.type !== 'tool' && record.type !== 'thinking' && record.type !== 'say') || typeof record.id !== 'string') continue;
+    const key = `${record.type} ${record.id}`;
+    const known = steps.get(key);
+    steps.delete(key);
+    // A later record carries only what changed, and the step began with its first one.
+    steps.set(key, { ...known, ...record, since: known === undefined ? record.at : known.since });
+  }
+  const newest = [...steps.values()].reverse();
+  const running = newest.filter((step) => step.type === 'tool' && step.state === 'running');
+  for (const step of [...running, ...newest]) {
+    const kind = step.type === 'tool' ? step.kind : step.type;
+    const title = stepTitle(step);
+    // A run can reach its own folder, so no field is passed on unchecked.
+    const since = new Date(typeof step.since === 'string' ? step.since : NaN);
+    if (typeof kind !== 'string' || !EVENT_WORD.test(kind) || title === '' || Number.isNaN(since.getTime())) continue;
+    return { kind, title, since: since.toISOString() };
+  }
+  return null;
+}
+
+/**
  * How far a live run has got, from its stdout log: the bytes written, when the
  * log last grew and the type word of the last JSON event. A plain-text stream
- * gives no event. A missing log gives null.
+ * gives no event. A missing log gives null. With `step`, the current step is
+ * read too, even while the log is empty, since some runtimes print nothing to
+ * it until they end.
  */
-export function readRunProgress(runFolder: string | null): RunProgress | null {
+export function readRunProgress(runFolder: string | null, options: { step?: boolean } = {}): RunProgress | null {
   if (runFolder === null) return null;
   const path = join(runFolder, 'stdout.log');
   let size: number;
@@ -181,8 +270,10 @@ export function readRunProgress(runFolder: string | null): RunProgress | null {
   } catch {
     return null;
   }
-  if (size === 0) return { outputBytes: 0, lastOutputAt: null, lastEvent: null };
-  return { outputBytes: size, lastOutputAt: changed.toISOString(), lastEvent: lastEventWord(path, size) };
+  const step = options.step === true ? readRunStep(runFolder) : null;
+  const current = step === null ? {} : { step };
+  if (size === 0) return { outputBytes: 0, lastOutputAt: null, lastEvent: null, ...current };
+  return { outputBytes: size, lastOutputAt: changed.toISOString(), lastEvent: lastEventWord(path, size), ...current };
 }
 
 /** The type word of the last whole JSON line in a log's tail, or null. */

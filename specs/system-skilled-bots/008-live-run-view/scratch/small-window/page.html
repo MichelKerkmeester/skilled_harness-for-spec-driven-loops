@@ -1,0 +1,165 @@
+<title>Bots small width review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A design review of the bots terminal app with small terminal widths first. It opens with a verdict and an order of work, then five proposals with real before captures and after mockups in the same size. Buttons switch the terminal width. A ranked list of findings with code locations follows.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121110);--ink:light-dark(#141312,#f0efee);--dim:light-dark(#57524f,#b5b0ad);--line:light-dark(#d8d4d1,#383432);--field:light-dark(#d77757,#7c3a24);--fink:light-dark(#141312,#fff);--soft:light-dark(#f5f2f0,#1c1a19);--link:light-dark(#9a3f20,#eb9d80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--field);color:var(--fink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem)}
+.soft{background:var(--soft)}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px);letter-spacing:-.025em;max-width:20ch}
+h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.02em}h3{font-size:19px;line-height:1.25;margin-bottom:6px}
+p{margin:0 0 .8em;max-width:68ch}a{color:var(--link)}.hero a{color:inherit}
+code{font:13px/1.45 "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 708px;gap:32px;align-items:start}
+.top p{margin-top:1em;font-size:17px}
+ol.go{padding-left:22px;margin:18px 0 0;max-width:60ch}ol.go li{margin-bottom:8px;padding-left:4px}
+.top .pair{gap:20px 16px}
+.pair{display:flex;flex-wrap:wrap;gap:20px 24px;align-items:flex-start}
+figure{margin:0;max-width:100%}
+figcaption,.note{contain:inline-size}.brk{flex-basis:100%;height:0}
+figcaption{font-size:14px;margin-bottom:6px}figcaption span{opacity:.75;white-space:nowrap}
+figcaption b{display:inline-block;padding:1px 8px;border-radius:4px;margin-right:4px;font-weight:600}
+b.real{background:#3f3f46;color:#fff}b.prop{background:#0d6b4c;color:#fff}
+.term{background:#1f1f1f;color:#f0f0f0;color-scheme:dark;border:1px solid #4a4a52;border-radius:6px;padding:12px;overflow-x:auto;width:fit-content;max-width:100%}
+.note{font-size:14px;margin:8px 0 0;max-width:46ch;color:var(--dim)}.wide .note{max-width:68ch}
+.g{font:13px/1.32 "JetBrains Mono",ui-monospace,Menlo,monospace;font-variant-ligatures:none;white-space:pre}
+.g div{height:1.32em}.g i{font-style:normal;display:inline-block;width:1ch;height:1.32em;overflow:hidden;vertical-align:top}
+.g span{display:inline-block;height:1.32em;vertical-align:top}
+.g .b{font-weight:700}.g .d{color:#acacac}.g .f{color:#8f8f8f}.g .o{color:#d77757}.g .y{color:#facc15}.g .g{font:inherit;color:#10b981}.g .g.b{font-weight:700}.g .r{color:#ff6568}.g .R{color:#ef4444}.g .u{color:#55555e}.g .a{color:#4493f8}.g .s{color:#eab308}
+.g .v{background:#f0f0f0;color:#1f1f1f;font-weight:700}.g .cs{background:#211e1d}.g .sel{background:#2a2726}.g .c{background:#373737}.g .q{background:#3a2a24}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 16px}.bar span{font-size:15px;margin-right:4px}
+button{font:600 16px Inter,system-ui,sans-serif;min-width:52px;min-height:44px;border:1px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,.term:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 32px;margin-top:24px}.why p{margin:0}.why b{display:block}
+.lead{margin-top:.8em}
+.fl{list-style:none;padding:0;margin:20px 0 0}.fl li{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:6px 32px}.fl p{margin:0}.fl .m{font-size:14px;color:var(--dim)}
+.h{margin-top:36px;font-size:22px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px;margin-top:20px}.cols p{margin:0}
+ul.t{padding-left:20px;max-width:72ch}ul.t li{margin-bottom:7px}
+@media(max-width:1200px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.why,.cols,.fl li{grid-template-columns:minmax(0,1fr)}.g{font-size:12px}.term{padding:10px}}
+@media(max-width:350px){.g{font-size:11px}}
+</style>
+<div class="band hero"><div class="in top">
+<div><h1>In a narrow window, some questions cannot be answered</h1>
+<p>You are right that it breaks. Little of it is ragged drawing, and no text spills over the edge. The harm is that the screen hides what you need. At 40 columns by 24 rows, a long question pushes its answers and its send key out of view. The app then ignores Enter and does not say so.</p>
+<p>Short questions still work at every size I tried.</p>
+<p style="margin-bottom:0"><b>Build in this order</b></p>
+<ol class="go">
+<li><a href="#p1">Make every question answerable.</a> The only one that can block a bot.</li>
+<li><a href="#p2">Keep the key you need, and show failures.</a> Small and safe.</li>
+<li><a href="#p3">Below 60 columns, show the list or the page.</a> The biggest visible change. It changes a choice you made.</li>
+<li><a href="#p4">Make bot rows tell bots apart.</a></li>
+<li><a href="#p5">Let every value be read in full.</a></li>
+</ol></div>
+<div>{{HERO}}</div>
+</div></div>
+
+<div class="band" id="p1"><div class="in">
+<h2>1. Make every question answerable</h2>
+<p class="lead">The app has a good safety rule. It sends an answer only while you can see the whole question and your answer. A long question from a spec bot does not fit, so the rule can never be met. Enter then only moves the page.</p>
+{{P1}}
+<div class="why"><p><b>Change</b>The answers and the send line stay in place. Only the question scrolls. Paths break after a slash. If the question is still too long, Enter reads on and becomes Send at the end.</p><p><b>What you give up</b>Below 80 columns the bots list is hidden while a question is open. The card loses its box there. From 80 up the card you approved stays.</p><p><b>My advice</b>Build this first. The safety rule and the two presses stay. A resize must also place the open question again, which it does not do now.</p></div>
+</div></div>
+
+<div class="band soft" id="p2"><div class="in">
+<h2>2. Keep the key you need, and show failures</h2>
+<p class="lead">When the first key does not fit, the bottom line drops that key and every key after it. The top line keeps "Updated 1s ago" and drops "2 need you". Both choose the wrong thing to lose.</p>
+{{P2}}
+<h3 class="h">A failed read must not look like good news</h3>
+<p>If the first read of the questions fails, bots that wait for you are listed as done. Up to 50 columns nothing tells you. From 52 columns an error shows at the bottom, but the list still says done.</p>
+{{P2B}}
+<div class="why"><p><b>Change</b>Shorten a key's words before dropping it. Drop the last key first. Show waiting bots before the read time. Give failed reads a place in the top line.</p><p><b>What you give up</b>The read time disappears below 60 columns. "Send to" and the bot name go too. The name is already on the line above the message box.</p><p><b>My advice</b>Do it with proposal 1. "May need you" is a new heading, so check that you like the words.</p></div>
+</div></div>
+
+<div class="band" id="p3"><div class="in">
+<h2>3. Below 60 columns, show the list or the page</h2>
+<p class="lead">Today both share a narrow window, one above the other. With 24 rows, frames and titles take 12 of them. The conversation gets 2 rows, and here both are blank. The list also hides 5 of 7 bots.</p>
+{{P3}}
+<div class="why"><p><b>Change</b>One of them fills the window and Tab switches. The top line always counts who needs you. Text starts 2 columns in instead of 7. The app opens on the list.</p><p><b>What you give up</b>You no longer see both at once in a tall narrow window, such as 50 by 60. Your decision D001 put the list above the page, so this needs your yes.</p><p><b>If you prefer to keep both</b>Give the list only the rows its bots need and the page at least 12, and show one at a time only in a short window. That is less change, but still crowded.</p></div>
+</div></div>
+
+<div class="band soft" id="p4"><div class="in">
+<h2>4. Make bot rows tell bots apart</h2>
+<p class="lead">From 60 to 86 columns, spec-factory-builder and spec-factory-reviewer are cut to nearly the same text. The second line repeats the start of a question, which is often only a file path.</p>
+{{P4}}
+<div class="why"><p><b>Change</b>The name gets the whole first line and the age moves down. A name that is still too long is cut in the middle, so its ending stays. Questions show their last sentence.</p><p><b>What you give up</b>Ages no longer line up at the right. If a question does not end in a question mark, its first line shows as it does now.</p><p><b>My advice</b>Take it. It adds no rows and keeps your list width. The working line uses text the app already builds but never shows. The earlier page asks for that too.</p></div>
+</div></div>
+
+<div class="band" id="p5"><div class="in">
+<h2>5. Let every value be read in full</h2>
+<p class="lead">Run detail cuts long paths, and no key opens them. It shows only the first line of a bot's answer, at any width. The command menu cuts the part that tells runs apart.</p>
+{{P5}}
+<div class="why"><p><b>Change</b>Long values continue on the next line. In a narrow window each label stands above its value. The menu says what a command does and shows the real command at the bottom.</p><p><b>What you give up</b>Run detail gets longer, so you scroll more. In the wide view the kept files, tree and branch move above "What happened".</p><p><b>My advice</b>Take the wrapping and the full answer now. The new menu words can wait.</p></div>
+</div></div>
+
+<div class="band soft"><div class="in">
+<h2>What I found, worst first</h2>
+<p class="lead">Seen means I or a helper saw it in the running app. Code paths start at <code>bots-tui/src</code>. Sizes are columns by rows.</p>
+<h3 class="h">You cannot do the task</h3>
+<ul class="fl">
+<li><p><b>A long question cannot be answered.</b> Enter sent nothing at 24x24, 32x24, 40x24, 40x12 and 80x12, after repeated presses. At 24x36, 50x24 and 60x24 it can take an extra press.</p><p class="m">Seen, with a 260 character question.<br><code>update/overlay.rs:216</code>, <code>layout/chat.rs:732</code></p></li>
+<li><p><b>A typed answer has the same problem.</b> It was never sent at 24, 32, 40, 50 or 60 columns by 24 rows. It did work at 59 and 70.</p><p class="m">Seen. <code>update/overlay.rs:207</code></p></li>
+<li><p><b>"Ctrl+O read all" does nothing</b> while the question is open, though the card offers it.</p><p class="m">Seen at 40x24. <code>state/context.rs:84</code></p></li>
+<li><p><b>A bot's full answer cannot be read in run detail.</b> Only its first line is kept, at every width.</p><p class="m">Seen from 24 to 200 columns. <code>state/health.rs:438</code></p></li>
+</ul>
+<h3 class="h">You can misread something</h3>
+<ul class="fl">
+<li><p><b>Waiting bots are listed as done</b> when the first read of the questions fails. No message at 50 columns or less. If a good read came first, the bots stay in place, but at 40 columns the failure is still not shown.</p><p class="m">Seen at 40 to 100 columns. <code>components/header.rs:108</code>, <code>components/footer_keys.rs:341</code></p></li>
+<li><p><b>Resizing with a question open loses its place.</b> Growing from 40x24 to 120x40 cut off all the answers, although there was room.</p><p class="m">Seen. <code>update/mod.rs:451</code></p></li>
+<li><p><b>The open question jumps.</b> About 6 seconds after a pick at 40x24 the view goes back to the top of the card, away from the chosen answer.</p><p class="m">Seen 3 of 3 times. The link to a background read is inferred. <code>update/reads.rs:248</code></p></li>
+<li><p><b>Two bots look the same</b> in the list from 60 to 86 columns.</p><p class="m">Seen. <code>state/mod.rs:583</code>, <code>components/sidebar.rs:553</code></p></li>
+<li><p><b>The deadline of a question disappears</b> on the page at 54 columns or less and again from 60 to 80.</p><p class="m">Seen with the long bot name. <code>components/timeline_event.rs:54</code></p></li>
+<li><p><b>Bots drop out of view.</b> Below 60 columns the list keeps half the rows and hides some of these 7 bots up to 42 rows high. At 40x14 even the open bot is missing.</p><p class="m">Seen. <code>style/metrics.rs:76</code>, <code>screens/bot_panel.rs:171</code></p></li>
+<li><p><b>The way out is not shown.</b> Run detail names no key at 41 columns or less, and Esc only appears in a wide window. Esc does work.</p><p class="m">Seen. <code>components/footer_keys.rs:288</code></p></li>
+<li><p><b>You cannot see what a working bot does.</b> During a run the page says "run working" and a chat says "working… 2s". It shows no thinking, tool calls, output, file changes or progress. After a run you get the result, paths, duration and cost, but not the steps. A separate proposal covers this.</p><p class="m">Seen at 40, 80 and 120 columns.</p></li>
+</ul>
+<h3 class="h">It only looks untidy</h3>
+<ul class="fl">
+<li><p><b>Lines run into text.</b> Below 60 columns and 24 rows, the bot row ends in "6m────" when the page is expanded or a question is open. Health shows a stray "❯" on its top line at every width.</p><p class="m">Seen. <code>screens/mod.rs:502</code>, <code>components/pane_frame.rs:267</code></p></li>
+<li><p><b>Tables turn into raw text.</b> A table wider than the page shows its bars and dashes, broken across lines. Showing one line per cell would read better.</p><p class="m">Seen at 60 columns. Chosen on purpose in <code>text/markdown.rs:419</code></p></li>
+<li><p><b>Paths break in the middle of a name,</b> such as "webhook-handle" and "r.ts".</p><p class="m">Seen up to 80 columns in questions, wider in Health.</p></li>
+<li><p><b>Help is very long and does not say so.</b> At 40 columns it needs 234 rows and shows 17.</p><p class="m">Seen. <code>components/help_panel.rs:36</code></p></li>
+<li><p><b>Setup steps are cut on a first run.</b> At 24 columns "bots status --rebuild" loses its end.</p><p class="m">Seen at 24, whole at 31. <code>components/first_run.rs:156</code></p></li>
+<li><p><b>One row more can show less.</b> From 23 to 24 rows the panes gain title rows and an open question loses two lines.</p><p class="m">Seen at every width tried. <code>style/metrics.rs:30</code></p></li>
+</ul>
+</div></div>
+
+<div class="band"><div class="in">
+<h2>What already works well</h2>
+<ul class="t lead">
+<li>Resizing left no stray cells and lost no draft. The page, menu, help and run detail redrew correctly.</li>
+<li>No row was wider than its terminal in any capture checked.</li>
+<li>Below 24 columns the app says "Too small" and names the key to leave.</li>
+<li>The message box stays usable down to 8 rows. Extra tabs fold to a count.</li>
+<li>The app never sends an answer to a question you could not see. Keep that rule.</li>
+</ul>
+<h2 style="margin-top:48px">How this fits the earlier review page</h2>
+<div class="cols">
+<div><h3>Overlap</h3><p>The <a href="https://claude.ai/artifact/HYTRCVnj9qhZAx3haqJTH4">earlier page</a> also asks for a line that says what a working bot does, a truthful mode label and a tidier command menu. My proposals 4 and 5 touch the first and the last. Its evidence rows inside a question need my proposal 1 first, or they will push the answers further out of view.</p></div>
+<div><h3>Difference</h3><p>That page called the layout good down to a phone. It read captures at normal sizes and did not run the app. I ran it with long names and a long question, and narrow windows do not hold up. Its loop page and pull request block are not touched here.</p></div>
+</div>
+<h2 style="margin-top:48px">What I did not test</h2>
+<ul class="t lead">
+<li>Your live run or your own window size. I had no screenshot, so I cannot be sure which of these you saw.</li>
+<li>A real phone, or how Ghostty, iTerm and others draw the characters. The app ran inside tmux, a program that provides a terminal of any size.</li>
+<li>Mouse clicks on an answer that is out of view.</li>
+<li>One thing to check: in a few early runs Alt+N came too soon after start. The question did not open, and the answer number went to the bot as a chat message. Waiting longer avoided it. I did not find the cause.</li>
+</ul>
+<p style="margin-top:24px">The captures come from the current source on 22 December 2026, with invented bots and questions. The mockups use the app's own colours and marks. A script checked that every mockup row has the exact number of columns shown. No app code was changed.</p>
+</div></div>
+<script>
+{
+for(const s of document.querySelectorAll('.sw'))s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+for(const x of s.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);
+for(const p of s.querySelectorAll('[data-c]'))p.hidden=p.dataset.c!==b.dataset.v})
+}
+</script>

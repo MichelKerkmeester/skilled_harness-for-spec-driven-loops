@@ -3,9 +3,10 @@
 // A stand-in for the vibe binary, put on PATH by the runner tests. Vibe reads
 // its prompt from `--prompt-file`, prints the answer as plain text, and on
 // every exit writes `export.json` into `--output-dir`, echoing the effective
-// tool set under `config.enabled_tools`. This stub does the same from its own
-// argv, acts on `STUB:` directive lines in the prompt, and leaves a receipt
-// under $HOME.
+// tool set under `config.enabled_tools`. With `--output streaming` it prints
+// one JSON history entry per line instead, the prompt it was given first. This
+// stub does the same from its own argv, acts on `STUB:` directive lines in the
+// prompt, and leaves a receipt under $HOME.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -65,12 +66,37 @@ function directive(name) {
   return line === undefined ? null : line.slice(`STUB:${name}`.length).replace(/^=/, '');
 }
 
-process.stdout.write('Read the notes.\n');
+let answer = 'Read the notes.\n';
 const decide = directive('decide');
 if (decide !== null) {
-  process.stdout.write(`[NEEDS-DECISION] ${decide}\n`);
+  answer += `[NEEDS-DECISION] ${decide}\n`;
   for (const entry of prompt.split('\n')) {
-    if (entry.startsWith('STUB:option=')) process.stdout.write(`[OPTION] ${entry.slice('STUB:option='.length)}\n`);
+    if (entry.startsWith('STUB:option=')) answer += `[OPTION] ${entry.slice('STUB:option='.length)}\n`;
   }
+}
+
+if (valueOf('--output') !== 'streaming') {
+  process.stdout.write(answer);
+  process.exit(0);
+}
+
+const print = (entry) => process.stdout.write(`${JSON.stringify({ sessionId: 'stub-session', turnId: 'turn-1', createdAt: 1, updatedAt: 2, generationStatus: 'completed', ...entry })}\n`);
+print({ type: 'message', id: 'msg-u', role: 'user', content: [{ type: 'text', text: prompt }], source: 'turn_start' });
+// STUB:cat=<path> shows a file the way a command that printed it would.
+const shown = directive('cat');
+if (shown !== null) {
+  const output = fs.readFileSync(shown, 'utf8');
+  print({
+    type: 'effect',
+    id: 'effect-1',
+    title: 'bash',
+    detail: { kind: 'shell', toolName: 'bash', input: { command: `cat ${shown}` } },
+    state: { status: 'completed', output: { stdout: output, stderr: '', output, truncated: false }, outputText: output, durationMs: 0, display: { success: true, verb: 'Ran', message: `cat ${shown}` } },
+    toolCallId: 'call_1',
+  });
+}
+// STUB:no-answer ends the stream without a word from the assistant.
+if (directive('no-answer') === null) {
+  print({ type: 'message', id: 'assistant-1', role: 'assistant', content: [{ type: 'text', text: answer.trimEnd() }], source: 'harness', outcome: { type: 'committed' } });
 }
 process.exit(0);

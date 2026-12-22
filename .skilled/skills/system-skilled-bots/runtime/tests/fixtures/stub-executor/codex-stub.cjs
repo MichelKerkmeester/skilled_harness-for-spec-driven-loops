@@ -14,6 +14,28 @@ if (process.argv.includes('--version')) {
   process.exit(0);
 }
 
+// With `--json` codex prints events and its answer is one message among them, and `-o <file>` has it
+// write the answer to that file after a good turn, so the text is held until the stub ends.
+const json = process.argv.includes('--json');
+const answerFlag = process.argv.indexOf('-o');
+let answer = '';
+let turnCompleted = '{"type":"turn.completed","usage":{"input_tokens":10,"cached_input_tokens":0,"output_tokens":2,"reasoning_output_tokens":0}}';
+if (json) process.stdout.write('{"type":"thread.started","thread_id":"stub"}\n{"type":"turn.started"}\n');
+
+function print(text) {
+  answer += text;
+  if (!json) process.stdout.write(text);
+}
+
+function finish(code) {
+  if (json) {
+    process.stdout.write(`${JSON.stringify({ type: 'item.completed', item: { id: 'item_0', type: 'agent_message', text: answer } })}\n`);
+    process.stdout.write(`${turnCompleted}\n`);
+  }
+  if (code === 0 && answerFlag !== -1) fs.writeFileSync(process.argv[answerFlag + 1], answer);
+  process.exit(code);
+}
+
 const home = process.env.HOME || '/nonexistent';
 const prompt = fs.readFileSync(0, 'utf8');
 const runId = process.env.SKILLED_BOT_RUN_ID || 'no-run-marker';
@@ -97,24 +119,24 @@ if (parkEdit !== null) {
   const edited = path.join(process.cwd(), parkEdit);
   if (!prompt.split('\n').some((line) => line.startsWith('Answer: '))) {
     fs.writeFileSync(edited, 'parked work\n');
-    process.stdout.write(`edited ${parkEdit}\n[NEEDS-DECISION] Keep the parked edit?\n`);
-    process.exit(0);
+    print(`edited ${parkEdit}\n[NEEDS-DECISION] Keep the parked edit?\n`);
+    finish(0);
   }
   if (!fs.existsSync(edited)) {
-    process.stdout.write(`parked edit ${parkEdit} missing from ${process.cwd()}\n`);
-    process.exit(7);
+    print(`parked edit ${parkEdit} missing from ${process.cwd()}\n`);
+    finish(7);
   }
   fs.writeFileSync(`${edited}.resumed`, 'continued\n');
-  process.stdout.write(`continued ${parkEdit}\nstub done\n`);
-  process.exit(0);
+  print(`continued ${parkEdit}\nstub done\n`);
+  finish(0);
 }
 
-if (directive('decide-empty') !== null) process.stdout.write('[NEEDS-DECISION] \n');
+if (directive('decide-empty') !== null) print('[NEEDS-DECISION] \n');
 const decide = directive('decide');
 if (decide !== null) {
-  process.stdout.write(`working...\n[NEEDS-DECISION] ${decide}\n`);
+  print(`working...\n[NEEDS-DECISION] ${decide}\n`);
   const options = prompt.split('\n').filter((line) => line.startsWith('STUB:option=')).map((line) => line.slice('STUB:option='.length));
-  for (const option of options) process.stdout.write(`[OPTION] ${option}\n`);
+  for (const option of options) print(`[OPTION] ${option}\n`);
 }
 
 // STUB:commit=<file> writes a file in its working folder and commits it on the branch checked out
@@ -147,12 +169,14 @@ if (upstream !== null) {
 }
 
 // STUB:say=<line> prints one line of its own before the closing line, so a scenario can give the
-// answer a marker such as [NO-UPDATE]. STUB:stderr=<text> writes text to stderr, the way a CLI
+// answer a marker such as [NO-UPDATE]. With `--json` a line that is a `turn.completed` event is
+// printed as that event, so a scenario names the tokens its run used. STUB:stderr=<text> writes text to stderr, the way a CLI
 // reports a refused provider call, such as a usage limit.
 const say = directive('say');
-if (say !== null) process.stdout.write(`${say}\n`);
+if (json && say?.startsWith('{"type":"turn.completed"')) turnCompleted = say;
+else if (say !== null) print(`${say}\n`);
 const stderrText = directive('stderr');
 if (stderrText !== null) process.stderr.write(`${stderrText}\n`);
-process.stdout.write('stub done\n');
+print('stub done\n');
 const exitCode = directive('exit');
-process.exit(exitCode === null ? 0 : Number(exitCode));
+finish(exitCode === null ? 0 : Number(exitCode));

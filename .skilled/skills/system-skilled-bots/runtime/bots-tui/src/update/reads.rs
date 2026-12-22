@@ -9,7 +9,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 use crate::ids::{BotId, EpochMs, ItemId, Surface};
-use crate::layout::chat::{chat_lines, chat_max_scroll, chat_width, panel_holds_keys};
+use crate::layout::chat::{chat_lines, chat_max_scroll, chat_width, page_previewed};
 use crate::model::{
     parse_utc, ActivityGroup, ActivityRow, BoardRow, InboxItem, Role, Routine, RunState,
     StatusPayload, Transcript,
@@ -245,7 +245,7 @@ pub(super) fn on_read(
         off_rest_lines(state);
     }
     if follow {
-        super::overlay::reveal_card(state);
+        super::overlay::place_question(state);
     }
     if surface == Surface::Inbox {
         reconcile_overlay(state);
@@ -575,7 +575,7 @@ pub(super) fn issue_page_fetch(state: &mut State) -> Vec<Effect> {
 /// held for the run — in flight, landed or failed — is kept and not asked again, and a run the
 /// status read names next replaces the one held.
 pub(super) fn issue_preview_run_fetch(state: &mut State) -> Vec<Effect> {
-    if !panel_holds_keys(state) {
+    if !page_previewed(state) {
         return Vec::new();
     }
     let run_id = shown_last_run_id(state).to_string();
@@ -636,7 +636,7 @@ pub fn on_shown(state: &mut State, bot: BotId, generation: u64, outcome: Result<
         Err(error) => shown.error = Some(error.line),
     }
     if follow {
-        super::overlay::reveal_card(state);
+        super::overlay::place_question(state);
     }
 }
 
@@ -1525,5 +1525,28 @@ mod tests {
             shown.error.as_deref(),
             Some("bots-ui: show timed out after 10s")
         );
+    }
+
+    /// A read that lands more of the conversation keeps the chosen answer in view while the page
+    /// stands where it last moved to show it.
+    #[test]
+    fn a_page_read_keeps_the_chosen_answer_in_view() {
+        use crate::layout::chat::card_shows;
+
+        for (cols, rows) in [(80, 16), (80, 12), (100, 40)] {
+            let mut state = chosen_answer(cols, rows);
+            assert!(card_shows(&state, Some(5), false), "{cols}x{rows}");
+            // The read finds the page scrolled up from the card but still following it.
+            state.chat_view.scroll_from_bottom = 2;
+            state.overlay_view.revealed_at = Some(2);
+            let generation = state.chat.generation;
+            let read = Payload::Chat(crate::model::Transcript {
+                messages: conversation(30),
+                ..Default::default()
+            });
+            deliver(&mut state, Surface::Chat, generation, read);
+            assert_eq!(state.chat.rows.messages.len(), 30, "the read landed");
+            assert!(card_shows(&state, Some(5), false), "{cols}x{rows}");
+        }
     }
 }

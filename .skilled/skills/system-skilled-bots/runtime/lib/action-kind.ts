@@ -36,8 +36,7 @@ export type ActionKind = (typeof ALL_ACTION_KINDS)[number];
 /**
  * Ungated kinds: the action kinds with no gate after them, an external send,
  * a merge, a deploy or a secret use. An approval for one of these is bound to
- * its exact arguments and to a single use, and its standing grant comes only
- * from the terminal.
+ * its exact arguments and to a single use.
  */
 export const UNGATED_ACTION_KINDS = ['send', 'merge', 'deploy', 'credentials'] as const;
 
@@ -48,6 +47,15 @@ export type UngatedActionKind = (typeof UNGATED_ACTION_KINDS)[number];
 export function isUngatedActionKind(kind: string): kind is UngatedActionKind {
   return (UNGATED_ACTION_KINDS as readonly string[]).includes(kind);
 }
+
+/**
+ * The kinds no standing grant is ever given for or answers, so each such question is asked. The fallback is one of
+ * them, because it covers every question the word lists cannot place.
+ */
+export const ALWAYS_ASKED_KINDS: readonly ActionKind[] = ['pay', 'credentials', 'merge', 'deploy', ACTION_KIND_FALLBACK];
+
+/** The kinds whose standing grant holds for one named place alone, because their harm depends on who receives. */
+export const PLACE_KINDS: readonly ActionKind[] = ['send', 'share', 'post'];
 
 /** The longest `action` a grant stores. */
 export const ACTION_MAX = 120;
@@ -242,17 +250,39 @@ export function matchedKinds(question: string): ActionKind[] {
   return CLASSIFIER_KINDS.filter((kind) => (ACTION_PATTERNS.get(kind) ?? []).some((pattern) => pattern.test(text)));
 }
 
+/** Plain printable text, with the curved quotes, dashes and the ellipsis a writer's keyboard puts in for the plain ones. */
+const PLAIN_TEXT = /^[\x20-\x7E\u2013\u2014\u2018\u2019\u201C\u201D\u2026]*$/;
+
+/**
+ * Whether a question holds a character the word lists cannot be trusted over: a letter outside a to z, which may look
+ * like a listed one and hide an action, or one that does not show. An accented letter counts too, so the check fails
+ * closed.
+ */
+export function hasOddLetters(question: string): boolean {
+  return !PLAIN_TEXT.test(question);
+}
+
+/** A word or sign that joins a second action to the first, or the end of a sentence with more text behind it. */
+const SECOND_ACTION = /\b(?:and|then|after)\b|[;&]|[!?][\s"'\u2019\u201D)\]]*[^\s!?"'\u2019\u201D)\]]|\.\s+\S/i;
+
+/** Whether a question may ask for more than one action, read from its joining words and sentences and not from the word lists. */
+export function mayNameSecondAction(question: string): boolean {
+  return SECOND_ACTION.test(question.replace(ACTION_TOKEN, ' ').trim());
+}
+
 /**
  * Whether a bypass for the whole bot may answer a question: only when its classified kind, every kind its words name
- * and every kind it declares all have a later gate. The runner and the answer path read the same check, so the card
- * never offers a bypass the runner would not honour.
+ * and every kind it declares all have a later gate and none is a payment, and its letters are ones the word lists can
+ * be trusted over. The runner and the answer path read the same check, so the card never offers a bypass the runner
+ * would not honour.
  *
  * @param kind - The question's classified kind.
  * @param question - The question as the bot parked it, declaration tokens included.
- * @returns True when no ungated kind is classified, named or declared.
+ * @returns True when no ungated kind and no payment is classified, named or declared, in plain letters.
  */
 export function bypassReaches(kind: string, question: string): boolean {
-  return ![kind, ...mentionedKinds(question), ...declaredKinds(question)].some((each) => isUngatedActionKind(each));
+  if (hasOddLetters(question)) return false;
+  return ![kind, ...mentionedKinds(question), ...declaredKinds(question)].some((each) => each === 'pay' || isUngatedActionKind(each));
 }
 
 /**

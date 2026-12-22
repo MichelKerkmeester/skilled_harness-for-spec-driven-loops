@@ -18,8 +18,8 @@ use crate::ids::BotId;
 use crate::layout::frame::body_rect;
 use crate::layout::overlay::{dock, rule_rows};
 use crate::model::StandingGrant;
-use crate::state::{HealthRow, State, Verb};
-use crate::style::metrics::PANEL_MARGIN;
+use crate::state::{Command, FieldInk, HealthRow, State, Verb};
+use crate::style::metrics::{PANEL_MARGIN, RULED_SIDEBAR_FROM};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -58,6 +58,8 @@ pub struct Menu {
     pub window: (usize, usize),
     /// Whether the confirm line is drawn whole under the entries.
     pub confirm: bool,
+    /// Whether the panel's last row is kept for the command the chosen entry sends.
+    pub command: bool,
 }
 
 /// One row of the help panel's key list, before any role is picked for it.
@@ -107,6 +109,7 @@ pub fn menu(state: &State, main: Rect) -> Menu {
             panel: Rect::new(main.x, main.bottom(), 0, 0),
             window: (0, 0),
             confirm: false,
+            command: false,
         };
     };
     let entries = crate::state::palette_listed(state);
@@ -122,16 +125,29 @@ pub fn menu(state: &State, main: Rect) -> Menu {
         true => wanted,
         false => 0,
     };
-    let capacity = room.saturating_sub(MENU_HEAD_ROWS.saturating_add(note).saturating_add(confirm));
+    let spare = room.saturating_sub(MENU_HEAD_ROWS.saturating_add(note).saturating_add(confirm));
+    // The row is kept for a whole list that sends any command, so the menu holds its height while
+    // the selection moves. A confirm line names the command itself, and one entry outranks it.
+    let command = confirm == 0
+        && spare > 1
+        && entries.iter().any(|entry| {
+            matches!(
+                entry.command,
+                Command::Verb(_) | Command::Revoke(_) | Command::RunDetail(_)
+            )
+        });
+    let capacity = spare.saturating_sub(usize::from(command));
     let window = palette_window(palette.selected, palette.scroll, capacity, entries.len());
     let content = MENU_HEAD_ROWS
         .saturating_add(note)
         .saturating_add(window.1.saturating_sub(window.0))
-        .saturating_add(confirm);
+        .saturating_add(confirm)
+        .saturating_add(usize::from(command));
     Menu {
         panel: dock(main, u16::try_from(content).unwrap_or(u16::MAX)).1,
         window,
         confirm: confirm > 0,
+        command,
     }
 }
 
@@ -173,11 +189,40 @@ fn printable_text(text: &str) -> String {
     crate::text::printable(text)
 }
 
+/// One value's rows at one width, so no value is cut: a value too long for its row goes on under
+/// its own column. Where `stacked`, the label stands on a row of its own and the value under it,
+/// because a narrow sheet has no room for two columns.
+fn field_rows(
+    label: &str,
+    value: &str,
+    ink: FieldInk,
+    width: usize,
+    stacked: bool,
+) -> Vec<HealthRow> {
+    let field = |label: String, value: String| HealthRow::Field { label, value, ink };
+    // A field draws two columns in, and a stacked value three further.
+    let under = " ".repeat(3);
+    let (mut rows, indent) = if stacked {
+        let name = label.trim_end();
+        let head = (!name.is_empty()).then(|| field(name.to_string(), String::new()));
+        (head.into_iter().collect::<Vec<_>>(), under)
+    } else {
+        (Vec::new(), " ".repeat(UnicodeWidthStr::width(label)))
+    };
+    let room = width.saturating_sub(2 + indent.len()).max(1);
+    for (at, line) in crate::text::wrap(value, room).into_iter().enumerate() {
+        let label = if at == 0 && !stacked {
+            label.to_string()
+        } else {
+            indent.clone()
+        };
+        rows.push(field(label, line));
+    }
+    rows
+}
+
 /// The health page's rows at one width, each detail indented under its bot and each one wrapped
-/// to a cell row, so the scroll counts the rows the panel draws.
-///
-/// A bot's heading is drawn on one row, cut at the edge as a list row is, because a name and a
-/// state word are short and a heading that wrapped would read as a detail.
+/// to a cell row, so the scroll counts the rows the panel draws and no value is cut.
 pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
     let width = width.max(1);
     let mut rows: Vec<HealthRow> = Vec::new();
@@ -195,8 +240,64 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
         Some(open) if open.settings => crate::state::settings_rows(state),
         _ => crate::state::health_rows(state),
     };
+    let stacked = state.size.cols < RULED_SIDEBAR_FROM;
     for row in source {
         match row {
+            // A bot drawn without a state word reads as its name alone, so a wrapped heading
+            // keeps the heading's weight on each row.
+            HealthRow::Bot { name, state } => {
+                let full = format!("{name} \u{b7} {state}");
+                if state.is_empty() || UnicodeWidthStr::width(full.as_str()) <= width {
+                    rows.push(HealthRow::Bot { name, state });
+                } else {
+                    rows.extend(crate::text::wrap(&full, width).into_iter().map(|line| {
+                        HealthRow::Bot {
+                            name: line,
+                            state: String::new(),
+                        }
+                    }));
+                }
+            }
+            HealthRow::Field { label, value, ink } => {
+                rows.extend(field_rows(&label, &value, ink, width, stacked));
+            }
+            HealthRow::Consequence(text) => rows.extend(
+                crate::text::wrap(&text, width.saturating_sub(2).max(1))
+                    .into_iter()
+                    .map(HealthRow::Consequence),
+            ),
+            HealthRow::Step { ok, text } => {
+                // The words start five columns in, after the glyph.
+                let mut lines =
+                    crate::text::wrap(&text, width.saturating_sub(5).max(1)).into_iter();
+                if let Some(text) = lines.next() {
+                    rows.push(HealthRow::Step { ok, text });
+                }
+                let ink = if ok {
+                    FieldInk::Primary
+                } else {
+                    FieldInk::Failed
+                };
+                rows.extend(lines.map(|value| HealthRow::Field {
+                    label: " ".repeat(3),
+                    value,
+                    ink,
+                }));
+            }
+            HealthRow::Diagnosis { ok, reason } => {
+                // The reason starts after the glyph, the outcome word and four spaces.
+                let chip = if ok { 10 } else { 12 };
+                let mut lines =
+                    crate::text::wrap(&reason, width.saturating_sub(chip).max(1)).into_iter();
+                if let Some(reason) = lines.next() {
+                    rows.push(HealthRow::Diagnosis { ok, reason });
+                }
+                rows.extend(lines.map(|value| HealthRow::Field {
+                    label: " ".repeat(chip - 2),
+                    value,
+                    ink: FieldInk::Primary,
+                }));
+            }
             HealthRow::Detail(text) => {
                 rows.extend(wrapped(&text, 2).into_iter().map(HealthRow::Detail));
             }
@@ -220,8 +321,8 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
                     );
                 }
             }
-            // The run detail sheet's rows draw as single lines clipped to the width; the facts
-            // line drops its rightmost pairs until what is left fits.
+            // The facts share a row while they fit and go on to the next one, and a stacked
+            // sheet gives each one its label and value rows.
             HealthRow::Facts(pairs) => {
                 let fits = |kept: &[(String, String)]| -> bool {
                     let text: String = kept
@@ -231,9 +332,31 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
                         .join("       ");
                     UnicodeWidthStr::width(format!("  {text}").as_str()) <= width
                 };
-                let mut kept = pairs;
-                while !kept.is_empty() && !fits(&kept) {
-                    kept.pop();
+                let mut kept: Vec<(String, String)> = Vec::new();
+                for pair in pairs {
+                    if !stacked {
+                        kept.push(pair.clone());
+                        if fits(&kept) {
+                            continue;
+                        }
+                        kept.pop();
+                        if !kept.is_empty() {
+                            rows.push(HealthRow::Facts(std::mem::take(&mut kept)));
+                        }
+                        if fits(std::slice::from_ref(&pair)) {
+                            kept.push(pair);
+                            continue;
+                        }
+                    }
+                    let (label, value) = pair;
+                    let label = format!("{label}   ");
+                    rows.extend(field_rows(
+                        &label,
+                        &value,
+                        FieldInk::Primary,
+                        width,
+                        stacked,
+                    ));
                 }
                 if !kept.is_empty() {
                     rows.push(HealthRow::Facts(kept));
@@ -247,7 +370,7 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
 
 /// Whether the Chat pane draws its input, so a panel that would cover it docks above it instead.
 pub fn chat_input_drawn(state: &State) -> bool {
-    state.chat_view.bot.is_some()
+    state.chat_view.bot.is_some() && !state.list_shown()
 }
 
 /// The rectangle the command menu, help and the health page dock into at one main pane.
@@ -474,7 +597,8 @@ pub fn help_visible(state: &State) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::state::{Help as HelpState, Palette};
+    use crate::model::{KeptTree, RunDetail, RunExit, SinceApproval};
+    use crate::state::{Health, Help as HelpState, Palette, RunRead, Size};
 
     /// The bot every landed case names, so the menu lists the verbs that act on it.
     const BOT: &str = "digest";
@@ -541,10 +665,12 @@ mod tests {
     fn menu_pages_its_entries_when_they_do_not_fit() {
         let state = landed_state("", 4);
         let placed = menu(&state, main(80, 8));
-        assert_eq!(placed.window, (2, 5));
+        // The last row is the chosen entry's command, so two entries stand above it.
+        assert!(placed.command);
+        assert_eq!(placed.window, (3, 5));
         assert_eq!(placed.panel, Rect::new(1, 2, 78, 8));
         let top = landed_state("", 0);
-        assert_eq!(menu(&top, main(80, 8)).window, (0, 3));
+        assert_eq!(menu(&top, main(80, 8)).window, (0, 2));
     }
 
     /// The confirm line takes its rows before the entries, and a pane that cannot hold it whole
@@ -557,7 +683,7 @@ mod tests {
         }
         let placed = menu(&state, main(80, 35));
         assert!(placed.confirm);
-        assert_eq!(placed.window, (0, 13));
+        assert_eq!(placed.window, (0, 14));
         // A five-row pane holds the head and its rule alone, so the line is left out and the keys
         // read that as nothing to send.
         let floor = menu(&state, main(80, 5));
@@ -616,5 +742,101 @@ mod tests {
     fn palette_window_clamps_its_start_to_the_list() {
         assert_eq!(palette_window(9, 9, 3, 5), (5, 5));
         assert_eq!(palette_window(4, 0, 3, 5), (2, 5));
+    }
+
+    /// Every value of the run sheet and the health page reads whole at a narrow and a wide
+    /// width: no row is wider than the sheet and no character of a value is lost.
+    #[test]
+    fn no_value_is_cut() {
+        let folder = "/Users/ada/state/system-skilled-bots/runs/github.com_2facme_2fweb-platform/nightly-dependency-audit/20261222T020004Z-5e1a8b39";
+        let answer = "Drafted the release notes and committed them. The push was rejected because main moved.";
+        let branch = "bots/nightly-dependency-audit-5e1a8b39-release-notes-for-the-next-version";
+        let detail = RunDetail {
+            run_id: "20261222T020004Z-5e1a8b39".to_string(),
+            source: "schedule".to_string(),
+            exit: RunExit {
+                reason: "a-reason-code-nobody-has-written-words-for-yet".to_string(),
+                class: Some("environment".to_string()),
+                detail: Some("the remote branch moved while the run worked on it".to_string()),
+                refusal: None,
+            },
+            answer: Some(answer.to_string()),
+            worktree: Some(KeptTree {
+                path: "/Users/ada/code/web-platform/.worktrees/bots/nightly".to_string(),
+                branch: Some(branch.to_string()),
+                kept_reason: None,
+                diff_stat: Some("2 files changed, 14 insertions(+), 3 deletions(-)".to_string()),
+            }),
+            run_folder: folder.to_string(),
+            duration_minutes: Some(30.0),
+            cost_usd: Some(0.0123),
+            since_approval: Some(SinceApproval {
+                approved_at: "2026-11-25T20:00:00.000Z".to_string(),
+                done: 2,
+                failed: 1,
+            }),
+            ..RunDetail::default()
+        };
+        let squeeze = |text: &str| text.split_whitespace().collect::<String>();
+        for cols in [40u16, 80] {
+            let state = State {
+                size: Size { cols, rows: 24 },
+                health: Some(Health {
+                    run: Some(RunRead {
+                        run_id: detail.run_id.clone(),
+                        detail: Some(detail.clone()),
+                        error: None,
+                    }),
+                    ..Health::default()
+                }),
+                ..State::default()
+            };
+            let width = usize::from(cols) - 2;
+            let rows = health_page_rows(&state, width);
+            let mut said = String::new();
+            for row in &rows {
+                let (used, words) = match row {
+                    HealthRow::Field { label, value, .. } => {
+                        (2 + label.len() + value.len(), value.clone())
+                    }
+                    HealthRow::Step { text, .. } => (5 + text.len(), text.clone()),
+                    HealthRow::Consequence(text) => (2 + text.len(), text.clone()),
+                    HealthRow::Diagnosis { ok, reason } => {
+                        let chip = if *ok { 10 } else { 12 };
+                        (chip + reason.len(), reason.clone())
+                    }
+                    HealthRow::Facts(pairs) => {
+                        let text: Vec<String> = pairs
+                            .iter()
+                            .map(|(label, value)| format!("{label}   {value}"))
+                            .collect();
+                        (2 + text.join("       ").len(), text.join(" "))
+                    }
+                    _ => (0, String::new()),
+                };
+                assert!(used <= width, "{cols}: {row:?} takes {used} of {width}");
+                said.push_str(&squeeze(&words));
+            }
+            for value in [
+                answer,
+                branch,
+                folder,
+                "a-reason-code-nobody-has-written-words-for-yet(environment)",
+                "2 files changed, 14 insertions(+), 3 deletions(-)",
+                "the remote branch moved while the run worked on it",
+                "30.0 min",
+                "$0.0123",
+                "2 of 3 runs done",
+            ] {
+                assert!(
+                    said.contains(&squeeze(value)),
+                    "{cols}: lost {value:?} in {rows:#?}"
+                );
+            }
+            let label_alone = rows.iter().any(|row| {
+                matches!(row, HealthRow::Field { label, value, .. } if label == "Evidence" && value.is_empty())
+            });
+            assert_eq!(label_alone, cols < 60, "{cols}: {rows:#?}");
+        }
     }
 }

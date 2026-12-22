@@ -69,7 +69,7 @@ src/components/
 ├── first_run.rs        # the page drawn while the repository holds no bot
 ├── footer_keys.rs      # the status bar: the keys at its left, read from the key table, and the bar end at its right
 ├── group_heading.rs    # the heading line over a group of activity rows
-├── header.rs           # the header line: the brand and the read age or a flag at its right edge
+├── header.rs           # the header line: the brand, what needs you and the read age or a flag at its right edge
 ├── highlight.rs        # the role each kind of code draws in, and a one-line block helper the gallery draws with
 ├── health_page.rs      # the health page: the rule it docks under, its title and a block per bot that needs a look, paged
 ├── help_panel.rs       # the help panel: the bold rule it docks under and the sections of keys it pages
@@ -83,7 +83,7 @@ src/components/
 ├── schedule_line.rs    # the line under the page title: when the bot runs next and the keys that edit or pause it
 ├── scroll_marker.rs    # the markers naming the messages or the earlier lines a scrolled transcript hides
 ├── selection_mark.rs   # the selection role patched over the cells a selection covers
-├── sidebar.rs          # the bots panel's lines: each bot's glyph, name and age, then its group's word and what it asks
+├── sidebar.rs          # the bots panel's lines: each bot's glyph and name, then the age of its news and what it says
 ├── tab_strip.rs        # the open-bot tab row above the page: layout, draw and click hit test
 ├── status_line.rs      # the status bar's right end: the exit hint, a toast, the failure, the unplaced flag or a run that just finished
 ├── status_mark.rs      # the marker glyph one run state draws and the style it draws in
@@ -108,13 +108,13 @@ src/components/
 | `pane_frame.rs` | `link_cells` | Writes one OSC 8 pair into the cells of each `http` or `https` run in a chat reply or the page. A look without links writes nothing, so every cell keeps its text, its ink and its fill. |
 | `pane_frame.rs` | `LinkRuns` | The backend wrapper the screen draws through. It sends each run of neighbouring same-target link cells in one draw as one open, the bare characters and one close, so a link's bytes grow with its length once per row. |
 | `panel.rs` | `raise` | Paints a docked panel's rows, blank rows included, on the raised surface under its rule and returns the rectangle and the look those rows draw with. |
-| `header.rs` | `draw_top_bar` | Draws the header line on the page: the brand in bold and the read age or a flag at its right end. No cell of it holds a fill. |
+| `header.rs` | `draw_top_bar` | Draws the header line on the page: the brand in bold, the waiting and failed counts and the read age or a flag at its right end. No cell of it holds a fill. |
 | `status_mark.rs` | `state_color`, `marker` | A state draws as its glyph in its own colour, never on a chip, at every tier. |
 | `welcome.rs` | `welcome_rows` | The welcome block's rows, centred on the open page of the chat pane. A chosen bot with no run keeps them on the first rows. |
 | `turn.rs` | `head_line`, `text_line`, `failed_text_line`, `failed_note_line` | One turn's head line, its text lines and the failed note. The chat pane draws every turn as plain text on the page, a blank row between two exchanges. |
 | `composer.rs` | `chat_composer_block` | The composer's rows and caret and, in a tall body, the one plain grey rule above them, naming the bot in capitals at its far end beside the counts of the draft rows the window hides. The screen's own rule under the page closes it below, so the composer draws no second rule. The frame grows to six rows and counts the draft rows it hides on that rule. `pane_frame::paint_open` draws it at the foot of the chat pane, on the page. |
 | `panel.rs` | `rule_line`, `block` | `rule_line` is the bold rule a docked panel draws across its top row, the one mark that sets it off from the pane above. `block` is the bordered box a frame may still draw a panel's rows inside, and a nonzero `above` or `below` adds a right-aligned count of the rows it hides. |
-| `sidebar.rs` | `sidebar_lines`, `sidebar_lines_with_tiles` | The grouped column of bots: each bot once under its group heading, the active bot compact in the side-by-side panel and background rows with their state word and subtitle. |
+| `sidebar.rs` | `panel_name_line`, `panel_news_line`, `sidebar_lines`, `sidebar_lines_with_tiles` | The two lines of a bot row in the bots panel, the first for the mark and the name alone, and a plain column of bots: their count, then two lines and a blank for each. |
 | `tab_strip.rs` | `layout`, `line`, `hit` | The open-bot tab row: one tab per open bot in opening order with state glyph, shown name and close mark, active tab reversed, whole-tab windowing and the shared click hit test. |
 | `markdown.rs` | `md_spans` | The spans of one rendered reply line: the sheet's list mark in place of the typed marker and each block run in its kind's role while highlighting is on. |
 | `highlight.rs` | `token_style`, `code_spans` | `token_style` is the one place a kind of code meets its role, and a rendered reply's block runs reach it through `md_spans`. `code_spans` tokenizes one standalone line by its tag. No screen calls it: the gallery and this file's tests draw with it. |
@@ -122,7 +122,7 @@ src/components/
 | `status_mark.rs` | `marker`, `state_color` | The one place a `RunState` becomes a character and the one place it becomes a style, so a state reads the same in every list. |
 | `empty_state.rs` | `note_line`, `chat_empty_lines`, `CHAT_NO_BOTS`, `CHAT_NO_BOT`, `CHAT_EMPTY_NOTE` | The fixed words the page draws when it holds nothing, so one state reads the same wherever it shows. |
 | `first_run.rs` | `first_run_body` | The page drawn while the repository holds no bot, naming the setup command and the one gap the reader can close. |
-| `footer_keys.rs` | `labels`, `bar_line`, `draw` | The labels the status bar draws, in table order and by priority, so a narrow bar keeps the keys that matter and drops whole labels only, and the bar end's words at its right. |
+| `footer_keys.rs` | `labels`, `bar_line`, `draw` | The hints the status bar draws, in the order of the current mode. A narrow bar writes them short from the last to the first, then drops them from the last and keeps the first. The status line stands at its right end. |
 
 ---
 

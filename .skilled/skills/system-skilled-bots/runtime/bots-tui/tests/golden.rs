@@ -85,6 +85,32 @@ const FIVE: &[(u16, u16, Mode)] = &[
     (80, 24, Mode::Color),
 ];
 
+/// The windows a long question is recorded in: the question page at a narrow, a short and two usual
+/// heights, and the card at a short and the usual one.
+const QUESTION: &[(u16, u16, Mode)] = &[
+    (24, 24, Mode::Color),
+    (40, 12, Mode::Color),
+    (40, 24, Mode::Color),
+    (60, 24, Mode::Color),
+    (80, 12, Mode::Color),
+    (80, 24, Mode::Color),
+];
+
+/// The narrow windows the key hints and the top line are recorded in.
+const HINTS: &[(u16, u16, Mode)] = &[
+    (24, 24, Mode::Color),
+    (40, 24, Mode::Color),
+    (60, 24, Mode::Color),
+];
+
+/// The windows with room for one view: the two narrowest usual heights, a short one and the widest.
+const ONE_VIEW: &[(u16, u16, Mode)] = &[
+    (24, 24, Mode::Color),
+    (40, 14, Mode::Color),
+    (40, 24, Mode::Color),
+    (59, 24, Mode::Color),
+];
+
 /// The two sizes the ascii sweep draws every whole frame at.
 const SWEPT: &[(u16, u16, Mode)] = &[(80, 24, Mode::Ascii), (24, 8, Mode::Ascii)];
 
@@ -210,6 +236,13 @@ const TIER_PAIR: &[(u16, u16, Mode)] = &[
     (120, 40, Mode::C256),
     (80, 24, Mode::Rgb),
     (120, 40, Mode::Rgb),
+];
+
+/// The sizes a long value is read at: a phone held upright, a narrow split and the mockup size.
+const VALUE_SHOTS: &[(u16, u16, Mode)] = &[
+    (24, 24, Mode::Color),
+    (40, 24, Mode::Color),
+    (80, 24, Mode::Color),
 ];
 
 // ───────────────────────────────────────────────────────────────────
@@ -668,6 +701,15 @@ fn failed_status(cols: u16, rows: u16) -> State {
     state
 }
 
+/// The bots list when the first read of the questions failed, so only the status read says who
+/// was asked.
+fn failed_questions(cols: u16, rows: u16) -> State {
+    let mut state = pane_support::base(cols, rows);
+    pane_support::fail(&mut state, Surface::Inbox);
+    state.zone = Zone::Panel;
+    state
+}
+
 /// The chat state the composer draws: a chosen bot, its transcript and a typed line.
 fn composer_state(cols: u16, rows: u16) -> State {
     let mut state = pane_support::base(cols, rows);
@@ -875,6 +917,13 @@ fn bot_page_timeline(cols: u16, rows: u16) -> State {
     state
 }
 
+/// The bots list a narrow terminal goes to from the hello bot's page.
+fn bots_list(cols: u16, rows: u16) -> State {
+    let mut state = bot_page_timeline(cols, rows);
+    update(&mut state, Msg::Key(Key::Tab));
+    state
+}
+
 /// The hello bot's page while a bypass for it is live: the mark on its panel row and at the right of
 /// its schedule line.
 fn bot_page_bypass(cols: u16, rows: u16) -> State {
@@ -887,6 +936,86 @@ fn bot_page_bypass(cols: u16, rows: u16) -> State {
         granted_at: "2026-11-25T21:12:04.000Z".to_string(),
         expires_at: "2026-11-26T01:14:04.000Z".to_string(),
     }];
+    state
+}
+
+/// The bots panel over names that share a long start, with the keys: two that wait, one that
+/// failed under a live bypass, one at work and one that finished.
+fn long_bot_names(cols: u16, rows: u16) -> State {
+    let mut state = State {
+        size: Size { cols, rows },
+        now: chat_support::now(),
+        zone: Zone::Panel,
+        ..State::default()
+    };
+    let bot = |id: &str, failure: Option<&str>| StatusRow {
+        kind: "bot".to_string(),
+        bot_id: id.to_string(),
+        state: "idle".to_string(),
+        last_run: Some(StatusLastRun {
+            dispatched_at: Some("2026-11-25T20:14:04.000Z".to_string()),
+            exit_class: failure.map(|_| "environment".to_string()),
+            exit_reason: failure.map(str::to_string),
+            ..StatusLastRun::default()
+        }),
+        ..StatusRow::default()
+    };
+    chat_support::land(
+        &mut state,
+        Surface::Status,
+        Payload::Status(StatusPayload {
+            rows: vec![
+                bot("spec-factory-builder-checkout", None),
+                bot("spec-factory-builder-payments", None),
+                bot("nightly-dependency-audit", Some("push rejected")),
+                bot("spec-factory-reviewer", None),
+                bot("spec-factory-planner", None),
+            ],
+            ..StatusPayload::default()
+        }),
+    );
+    let item = |id: &str, bot: &str, question: &str| InboxItem {
+        id: ItemId(id.to_string()),
+        bot_id: bot.to_string(),
+        question: question.to_string(),
+        state: ItemState::Open,
+        at: "2026-11-25T21:08:04.000Z".to_string(),
+        ..InboxItem::default()
+    };
+    state.inbox.rows = vec![
+        item(
+            "20261125T210804Z-10a9b8c7",
+            "spec-factory-builder-checkout",
+            "The plan reaches past the approved scope. Should I widen the scope to include it?",
+        ),
+        item(
+            "20261125T210804Z-20a9b8c7",
+            "spec-factory-builder-payments",
+            "Choose a retry limit.",
+        ),
+    ];
+    state.grants.rows = vec![StandingGrant {
+        grant_id: "nightly.bypass".to_string(),
+        bot_id: "nightly-dependency-audit".to_string(),
+        kind: "bypass".to_string(),
+        granted_by: "ada".to_string(),
+        granted_at: "2026-11-25T21:12:04.000Z".to_string(),
+        expires_at: "2026-11-26T01:14:04.000Z".to_string(),
+    }];
+    state.activity = Remote {
+        rows: vec![ActivityGroup {
+            id: "working".to_string(),
+            title: "Working".to_string(),
+            rows: vec![ActivityRow {
+                bot_id: "spec-factory-reviewer".to_string(),
+                state: RunState::Working,
+                at: "2026-11-25T21:00:04.000Z".to_string(),
+                ..ActivityRow::default()
+            }],
+        }],
+        last_ok_at: Some(state.now),
+        ..Remote::default()
+    };
     state
 }
 
@@ -933,17 +1062,84 @@ fn bot_page_card_armed(cols: u16, rows: u16) -> State {
             &["email", "chat"],
         ),
     ];
-    update(&mut state, Msg::Key(Key::Alt('n')));
-    update(&mut state, Msg::Key(Key::Down));
-    update(&mut state, Msg::Key(Key::Enter));
+    for key in [Key::Alt('n'), Key::Down, Key::Enter] {
+        press_and_show(&mut state, key);
+    }
     state
+}
+
+/// Reduces one key and notes what the frame drawn after it shows of the open question, as the loop
+/// does, because an answer leaves only after such a frame.
+fn press_and_show(state: &mut State, key: Key) {
+    update(state, Msg::Key(key));
+    state.question_seen = bots_tui::layout::chat::question_seen_after(state);
+}
+
+/// The hello page with one long question open that no small window holds beside its answers: 260
+/// characters and three answers, the first of which wraps in a narrow window.
+fn question_unread(cols: u16, rows: u16) -> State {
+    let mut state = bot_page_timeline(cols, rows);
+    let id = ItemId("20261125T211304Z-10a9b8c7".to_string());
+    state.inbox.rows = vec![InboxItem {
+        id: id.clone(),
+        bot_id: "hello".to_string(),
+        question: "The live view plan covers one screen, but the review found that small windows \
+                   and narrow boards break the same way. Should this run widen the scope of 014 to \
+                   fix both, or keep the plan as written and hand the small windows to a new spec \
+                   that starts later?"
+            .to_string(),
+        state: ItemState::Open,
+        at: "2026-11-25T21:12:04.000Z".to_string(),
+        options: vec![
+            "Widen the scope of 014 and keep building".to_string(),
+            "Split it into a new spec".to_string(),
+            "Stop the run".to_string(),
+        ],
+        expires_at: "2026-11-26T01:14:04.000Z".to_string(),
+        ..InboxItem::default()
+    }];
+    press_and_show(&mut state, Key::Alt('n'));
+    assert!(state.overlay_view.on_card, "Alt+N opened no question");
+    state
+}
+
+/// The same question after the first answer was chosen and `Enter` read on to the last line.
+fn question_read(cols: u16, rows: u16) -> State {
+    let mut state = question_unread(cols, rows);
+    press_and_show(&mut state, Key::Char('1'));
+    read_to_the_end(&mut state);
+    state
+}
+
+/// The same question read to its end with an answer of the operator's own, up for review.
+fn question_typed(cols: u16, rows: u16) -> State {
+    let mut state = question_unread(cols, rows);
+    for c in "widen it, but keep the phone sizes".chars() {
+        press_and_show(&mut state, Key::Char(c));
+    }
+    press_and_show(&mut state, Key::Enter);
+    read_to_the_end(&mut state);
+    state
+}
+
+/// Presses `Enter` for as long as it reads on, so the frame shows the answer the next one sends.
+fn read_to_the_end(state: &mut State) {
+    for _ in 0..40 {
+        let armed = state.overlay_view.armed.is_some();
+        let read = bots_tui::layout::chat::reading(state);
+        if armed && read.question && read.answer {
+            return;
+        }
+        press_and_show(state, Key::Enter);
+    }
+    panic!("the question never came to its end");
 }
 
 /// The same page after the second Enter sent the approval and it landed: the receipt names the
 /// next bot that waits, and the page keeps showing hello.
 fn bot_page_receipt(cols: u16, rows: u16) -> State {
     let mut state = bot_page_card_armed(cols, rows);
-    update(&mut state, Msg::Key(Key::Enter));
+    press_and_show(&mut state, Key::Enter);
     on_answered(
         &mut state,
         ItemId("20261125T211204Z-7c1e9a40".to_string()),
@@ -1028,7 +1224,8 @@ fn typing_state(cols: u16, rows: u16, text: &str) -> State {
     state
 }
 
-/// The transcript fixture after a short line was sent and three ticks counted under it.
+/// The transcript fixture after a short line was sent and three ticks counted under it. The bot's
+/// question comes in after the send, because a line sent under a question answers it instead.
 fn chat_after_a_send(cols: u16, rows: u16) -> State {
     let mut state = chat_state(cols, rows);
     let started = state.now;
@@ -1036,7 +1233,9 @@ fn chat_after_a_send(cols: u16, rows: u16) -> State {
     for c in "ping".chars() {
         update(&mut state, Msg::Key(Key::Char(c)));
     }
+    let questions = std::mem::take(&mut state.inbox.rows);
     update(&mut state, Msg::Key(Key::Enter));
+    state.inbox.rows = questions;
     for step in 1..=3 {
         update(
             &mut state,
@@ -2091,6 +2290,72 @@ fn help_on_short_inbox(cols: u16, rows: u16) -> State {
     state
 }
 
+/// The run sheet with values far longer than a row: a two-line reply, a deep tree path and a
+/// long branch name.
+fn long_run_detail(cols: u16, rows: u16) -> State {
+    let mut state = mockup_run_detail(cols, rows);
+    let detail = state
+        .health
+        .as_mut()
+        .and_then(|open| open.run.as_mut())
+        .and_then(|read| read.detail.as_mut())
+        .expect("the run sheet holds its detail");
+    detail.answer = Some(
+        "Drafted the release notes and committed them.\nThe push was rejected because main \
+         moved; the tree is kept for a retry."
+            .to_string(),
+    );
+    detail.run_folder =
+        "/Users/ada/state/system-skilled-bots/runs/github.com_2facme_2fweb-platform/\
+                         hello/20261124T205000Z-aa11bb22"
+            .to_string();
+    detail.worktree = Some(KeptTree {
+        path: "/Users/ada/code/web-platform/.worktrees/bots/hello-release-notes-aa11bb22"
+            .to_string(),
+        branch: Some("bots/hello-release-notes-for-the-next-version-aa11bb22".to_string()),
+        kept_reason: Some("for inspection".to_string()),
+        diff_stat: Some("2 files changed, 14 insertions(+), 3 deletions(-)".to_string()),
+    });
+    state
+}
+
+/// The command menu over a bot's page that holds runs of every ending.
+fn command_menu_with_runs(cols: u16, rows: u16) -> State {
+    let mut state = mockup_run_detail(cols, rows);
+    state.health = None;
+    let runs = [
+        ("2026-11-25T18:10:00.000Z", "aa000001", "done", None),
+        (
+            "2026-11-25T19:10:00.000Z",
+            "aa000002",
+            "failed",
+            Some("postcheck-failed"),
+        ),
+        ("2026-11-25T20:15:00.000Z", "aa000003", "done", None),
+        (
+            "2026-11-25T21:08:00.000Z",
+            "aa000004",
+            "stopped",
+            Some("awaiting-decision"),
+        ),
+    ];
+    let entries = runs
+        .into_iter()
+        .map(|(at, id, state, reason)| {
+            TimelineEntry::Run(RunEntry {
+                at: at.to_string(),
+                run_id: Some(format!("20261125T000000Z-{id}")),
+                state: state.to_string(),
+                reason: reason.map(str::to_string),
+                ..RunEntry::default()
+            })
+        })
+        .collect();
+    land_mockup_show(&mut state, "hello", entries);
+    update(&mut state, Msg::Key(Key::Ctrl('p')));
+    state
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 7. LIST STATE ENTRIES
 // ───────────────────────────────────────────────────────────────────
@@ -2299,6 +2564,15 @@ fn chat_state_entries() -> Vec<Entry> {
         state_entry("bot page: the timeline", BOT_PAGE, bot_page_timeline),
         state_entry("bot page: a live bypass", BOT_PAGE, bot_page_bypass),
         state_entry(
+            "long bot names",
+            &[
+                (40, 24, Mode::Color),
+                (60, 24, Mode::Color),
+                (80, 24, Mode::Color),
+            ],
+            long_bot_names,
+        ),
+        state_entry(
             "bot page: runs unavailable",
             BOT_PAGE,
             bot_page_runs_unavailable,
@@ -2421,6 +2695,13 @@ fn panels_entries() -> Vec<Entry> {
             PANEL_SHOTS,
             panel_scrolled,
         ),
+        state_entry("failed questions read", HINTS, failed_questions),
+        state_entry("run detail keys", HINTS, mockup_run_detail),
+        state_entry("narrow: list", ONE_VIEW, bots_list),
+        state_entry("narrow: page", ONE_VIEW, bot_page_timeline),
+        state_entry("question: unread", QUESTION, question_unread),
+        state_entry("question: read to the end", QUESTION, question_read),
+        state_entry("question: typed answer", QUESTION, question_typed),
         state_entry("answer: the decision prompt", FLOW_SHOTS, flow_decision),
         state_entry("answer: the choice prompt", FLOW_SHOTS, flow_choice),
         state_entry("answer: the typed line", FLOW_SHOTS, flow_typing),
@@ -2514,6 +2795,9 @@ fn panels_entries() -> Vec<Entry> {
             ],
             palette_long_confirm,
         ),
+        state_entry("run detail: long values", VALUE_SHOTS, long_run_detail),
+        state_entry("help: more below", VALUE_SHOTS, help_on_chat),
+        state_entry("command menu", VALUE_SHOTS, command_menu_with_runs),
     ]
 }
 
@@ -3460,14 +3744,14 @@ fn run_detail_failure_band_and_inks() {
     let band = Color::Rgb(0x22, 0x1a, 0x1a);
     for y in 0..27 {
         for x in 0..100 {
-            let inside = (1..99).contains(&x) && (2..9).contains(&y);
+            let inside = (1..99).contains(&x) && (2..11).contains(&y);
             assert_eq!(frame[(x, y)].bg == band, inside, "cell {x},{y}");
         }
     }
     for y in [1, 25] {
         assert_eq!(frame[(1, y)].fg, Color::Rgb(0x3f, 0x3f, 0x46));
     }
-    assert_eq!(frame[(24, 7)].fg, Color::Rgb(0x10, 0xb9, 0x81));
+    assert_eq!(frame[(24, 9)].fg, Color::Rgb(0x10, 0xb9, 0x81));
 
     for mode in [Mode::Ascii, Mode::Mono] {
         let opts = Options {
@@ -3488,7 +3772,7 @@ fn run_detail_failure_band_and_inks() {
     run.delivery[0].state = "pending".to_string();
     let frame = drawn_frame(&state, 100, 27, &rgb);
     assert!(frame.content.iter().all(|cell| cell.bg != band));
-    assert_eq!(frame[(24, 7)].fg, Color::Rgb(0xea, 0xb3, 0x08));
+    assert_eq!(frame[(24, 9)].fg, Color::Rgb(0xea, 0xb3, 0x08));
 }
 
 /// Whatever a later change puts on a surface, the text over it must stay readable and no glyph may

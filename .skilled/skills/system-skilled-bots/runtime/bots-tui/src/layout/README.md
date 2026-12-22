@@ -42,11 +42,11 @@ layout/
 | File | Key items |
 |---|---|
 | `mod.rs` | `chat`, `frame`, `overlay`, `palette`, `pane` |
-| `frame.rs` | `Bands`, `BodySplit`, `bands`, `split_body`, `body_rect` |
+| `frame.rs` | `Bands`, `BodySplit`, `bands`, `split_body`, `split_in`, `body_rect` |
 | `pane.rs` | `Geometry`, `geometry`, `rhythm` |
 | `overlay.rs` | `Ink`, `Run`, `ContentLine`, `Content`, `ListLayout`, `rule_rows`, `dock`, `split`, `content`, `ask_shown`, `status_text`, `grant_confirm_text`, `answer_value`, `view_size`, `layout` |
 | `palette.rs` | `Menu`, `HelpRow`, `Help`, `HealthPage`, `menu`, `help`, `health`, `health_page_rows`, `panels_main`, `above_input`, `chat_input_drawn`, `menu_entry_at`, `pane`, `help_rows`, `palette_window`, `window_start`, `confirm_text`, `confirm_view`, `palette_confirm_shown` |
-| `chat.rs` | `TextLine`, `ChatLine`, `ChatScroll`, `viewer_lines`, `viewer_width`, `viewer_rows`, `viewer_max`, `chat_width`, `chat_composer_framed`, `chat_transcript_rows`, `chat_window_rows`, `chat_draft_width`, `chat_draft_rows`, `chat_draft_drawn_rows`, `chat_text_lines`, `chat_turn_lines`, `chat_lines`, `transcript_matches`, `chat_window`, `chat_max_scroll`, `chat_scroll` |
+| `chat.rs` | `TextLine`, `ChatLine`, `ChatScroll`, `viewer_lines`, `viewer_width`, `viewer_rows`, `viewer_max`, `chat_width`, `chat_composer_framed`, `chat_transcript_rows`, `chat_window_rows`, `chat_draft_width`, `chat_draft_rows`, `chat_draft_drawn_rows`, `chat_text_lines`, `chat_turn_lines`, `chat_lines`, `transcript_matches`, `chat_window`, `chat_max_scroll`, `chat_scroll`, `text_column`, `question_page`, `question_rect`, `enter_reads_on`, `question_seen_after` |
 
 `mod.rs` declares the five modules and holds no code of its own.
 
@@ -62,7 +62,7 @@ layout/
 
 Every offset goes through saturating arithmetic, so a smaller frame yields empty rectangles and never an underflow. `body_rect(state)` builds a rectangle from the state's size, takes the body band from `bands` and splits it with `split_body`, so the reducer and the frame never disagree about where the pane sits or how wide a line in it is. `components::too_small` owns the one line the shell draws when the terminal is below the floor.
 
-`split_body(body, column)` returns a `BodySplit` with the bots column's pane and the region the main panes draw into, rules included. `column` is the column's width, 0 for none. The body keeps `BODY_MARGIN` (1) page column at each side. With no column the main region is the body less those margins. Beside it the column's pane takes `column` columns, its rule included, and the main region starts `PANE_GAP` (1) blank column after it. `State::column_width` gives three tenths of the terminal's width, between `RULED_SIDEBAR_MIN` (25) and `RULED_SIDEBAR_MAX` (40), from `RULED_SIDEBAR_FROM` (60) columns up while a status read names a bot, and 0 below, where the bots panel stacks above the page. `stack_body` and `split_in` keep the stacked panel and page heights from one geometry. Inside a region `pane::geometry` draws a rule around each pane from `RULED_FROM_ROWS` (3) rows.
+`split_body(body, column)` returns a `BodySplit` with the bots column's pane and the region the main panes draw into, rules included. `column` is the column's width, 0 for none. The body keeps `BODY_MARGIN` (1) page column at each side. With no column the main region is the body less those margins. Beside it the column's pane takes `column` columns, its rule included, and the main region starts `PANE_GAP` (1) blank column after it. `State::column_width` gives three tenths of the terminal's width, between `RULED_SIDEBAR_MIN` (25) and `RULED_SIDEBAR_MAX` (40), from `RULED_SIDEBAR_FROM` (60) columns up while a status read names a bot, and 0 below, where one view fills the body. `split_in(body, state)` gives the draw, the click and the key logic one split. While the list is the view shown it takes the whole main region, and the main region keeps the page's full size so its scroll places do not move. Inside a region `pane::geometry` draws a rule around each pane from `RULED_FROM_ROWS` (3) rows.
 
 ### Pane geometry
 
@@ -73,6 +73,10 @@ A page and a transcript stand in one pane and never split, so the text starts on
 Every pane's text stands two columns inside its rule, the side and one blank, and keeps the region's whole width. `visible` is the number of lines the pane shows inside its two rules, and `width` is the column count those lines are cut to.
 
 `rhythm(heights, rows)` hands out the blank rows between blocks: one entry per block, a blank row after every block but the last, which takes none. The entry count follows the blocks, and neither the heights nor the rows change an entry, so a group heading reads as the start of a section at any pane height.
+
+### The open question
+
+A turn's words start on `text_column(state)`, two columns in below `RULED_SIDEBAR_FROM` and seven from it, so the wrap, the draw and the copy by mouse read one value. `question_page(state)` is true while the open question fills the body: below `QUESTION_PAGE_BELOW` (80) columns, or where the window has fewer than `QUESTION_CARD_ROWS` (5) rows for the card. The replies and the send line keep their rows and only the question scrolls. `enter_reads_on(state)` says that part of the question is still unread.
 
 ### Answer panel rows
 

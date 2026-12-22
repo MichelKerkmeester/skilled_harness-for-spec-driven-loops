@@ -15,7 +15,7 @@ use crate::model::ItemState;
 use crate::text::draft::draft_byte;
 
 use super::readline_edit;
-use crate::layout::chat::card_shows;
+use crate::layout::chat::{asked_part, card_shows, chosen_part, question_page, read_on, reading};
 use crate::state::{
     confirming_bypass, list_rows, AnswerError, AnswerOk, Effect, ListRow, Overlay, OverlayView,
     Phase, Scope, State, BYPASS_HOURS, GRANT_HOURS,
@@ -30,13 +30,8 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
     match action {
         Action::Close => {
             // The answer in flight still lands, so the pending list is left alone.
-            if let Some(open) = state.overlay.take() {
-                // A typed answer is kept for its item, so a panel closed by mistake loses no words.
-                // A send still out carries its own text, so it keeps no draft.
-                if !open.buffer.is_empty() && open.phase != Phase::Sending {
-                    stash_answer_draft(state, open.item_id, open.buffer);
-                }
-            }
+            keep_typed_answer(state);
+            state.overlay = None;
             state.overlay_view = OverlayView::default();
             Vec::new()
         }
@@ -44,6 +39,17 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             // The card's lines are measured on the page while the prompt is still in the state,
             // because the page draws the card from it.
             let on_card = state.overlay.is_some() && state.overlay_view.on_card;
+            let mut lead = std::mem::take(&mut state.overlay_view.lead);
+            let shortcut = match action {
+                Action::ApproveOnce => Some('y'),
+                Action::Deny => Some('n'),
+                Action::Pick(k) => char::from_digit(u32::from(k), 10),
+                _ => None,
+            };
+            if let Some(key) = shortcut {
+                lead.push(key);
+                state.overlay_view.lead.clone_from(&lead);
+            }
             let ask_on_card = on_card && card_shows(state, None, false);
             let cursor_on_card = on_card && card_shows(state, state.overlay_view.cursor, false);
             let confirm_on_card = on_card && card_shows(state, None, true);
@@ -51,8 +57,23 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             // cursor rests on no row, so a fresh card arms nothing.
             let arm_row = state.overlay_view.cursor;
             let arm_row_on_card = on_card && card_shows(state, arm_row, false);
+            // What the drawn frames showed, which decides whether an answer may leave. Keys that
+            // arrive together are all handled before the next frame, so where the page stands now
+            // says nothing about what the operator read.
+            let seen = match on_card {
+                true => reading(state),
+                false => Default::default(),
+            };
+            // A question read to its end keeps its end in view when the answers take more rows.
+            let ends = seen.question && asked_part(state).is_some_and(|part| part.end == part.of);
             // The page is paged with the prompt still in the state, so the card is measured at
             // the size it draws and the page can scroll up to its ask.
+            if on_card
+                && matches!(action, Action::PageUp | Action::PageDown)
+                && page_question(state, action == Action::PageUp)
+            {
+                return Vec::new();
+            }
             if on_card && matches!(action, Action::PageUp | Action::PageDown) {
                 super::chat::scroll_page(state, action == Action::PageUp);
                 // A page that cuts the ask in two moves on to end at the ask's last line, so a
@@ -78,10 +99,17 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                 reveal_card(state);
                 return Vec::new();
             }
+            // An answer taller than its room scrolls under the arrows before they leave it.
+            if on_card && scroll_answer(state, action) {
+                return Vec::new();
+            }
             let mut reveal = false;
+            // The view goes on to the words that were not drawn yet, in place of an answer.
+            let mut unread = false;
             // The page moves to the reply under the cursor once the overlay is back in the state,
             // since the card is measured from it.
             let mut follow = false;
+            let chosen_before = chosen(state);
             let Some(mut overlay) = state.overlay.take() else {
                 return Vec::new();
             };
@@ -108,12 +136,13 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                         .iter()
                         .position(|row| *row == ListRow::Approve)
                     {
-                        if ask_on_card {
+                        if seen.question && ask_on_card {
                             state.overlay_view.cursor = Some(index);
                             state.overlay_view.armed = Some(id.clone());
                             follow = true;
                         } else {
                             reveal = true;
+                            unread = true;
                         }
                     }
                 }
@@ -123,12 +152,13 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                         .iter()
                         .position(|row| *row == ListRow::Deny)
                     {
-                        if ask_on_card {
+                        if seen.question && ask_on_card {
                             state.overlay_view.cursor = Some(index);
                             state.overlay_view.armed = Some(id.clone());
                             follow = true;
                         } else {
                             reveal = true;
+                            unread = true;
                         }
                     }
                 }
@@ -160,9 +190,25 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                                 state.overlay_view.armed = Some(id.clone());
                                 follow = true;
                             }
-                            None => {}
+                            // No reply carries the number, so it is an answer of its own, and the
+                            // reply its first digit picked must not be sent in its place.
+                            None => {
+                                overlay.phase = Phase::Typing;
+                                insert_typed(&mut overlay, &lead);
+                                state.overlay_view.armed = None;
+                                state.overlay_view.lead.clear();
+                            }
                         }
                     }
+                }
+                Action::Arm
+                    if on_card
+                        && !state.overlay_view.confirm
+                        && !seen.question
+                        && (answerable || overlay.phase == Phase::Typing) =>
+                {
+                    reveal = true;
+                    unread = true;
                 }
                 Action::Arm if on_card && !state.overlay_view.confirm => match overlay.phase {
                     // A typed line is armed only once it holds words, so an empty line arms nothing.
@@ -204,18 +250,21 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                             if !overlay.buffer.trim().is_empty()
                                 && !state.pending_answers.contains(&id)
                             {
-                                if ask_on_card {
+                                if seen.question && seen.answer && ask_on_card {
                                     answer = Some((overlay.buffer.clone(), Scope::Once));
                                 } else {
                                     reveal = true;
+                                    unread = true;
                                 }
                             }
                         }
                         _ if answerable => {
                             if let Some(index) = state.overlay_view.cursor {
-                                if !cursor_on_card {
-                                    // A reply out of view is not sent: the page moves to it first.
+                                if !(seen.question && seen.answer && cursor_on_card) {
+                                    // Nothing is sent before the whole question was drawn and while
+                                    // the answer was not on the screen: the page moves there first.
                                     follow = true;
+                                    unread = true;
                                 } else if matches!(
                                     list_rows(&overlay).get(index),
                                     Some(ListRow::Grant | ListRow::Bypass)
@@ -241,12 +290,13 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                     overlay.phase = Phase::Idle;
                 }
                 Action::GrantConfirm if on_card && answerable && state.overlay_view.confirm => {
-                    if confirm_on_card {
+                    if seen.question && seen.answer && confirm_on_card {
                         let scope = confirm_scope(&overlay, &state.overlay_view);
                         state.overlay_view.confirm = false;
                         answer = Some(("approve".to_string(), scope));
                     } else {
                         reveal = true;
+                        unread = true;
                     }
                 }
                 Action::Pick(k) if listing => {
@@ -368,12 +418,17 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                     // The buffer is kept, so a refused line comes back to be edited.
                     overlay.phase = Phase::Typing;
                 }
+                // Words typed at the replies are a typed answer from their first letter, with the
+                // letters that were taken for shortcuts before the next one showed they open a word.
+                Action::TypeChar(c) if listing && on_card && (!lead.is_empty() || c != ' ') => {
+                    overlay.phase = Phase::Typing;
+                    lead.push(c);
+                    insert_typed(&mut overlay, &lead);
+                }
                 Action::TypeChar(c) if overlay.phase == Phase::Typing => {
                     // The character lands at the caret, so typing into the middle of a line keeps
                     // the tail that follows it.
-                    let at = draft_byte(&overlay.buffer, overlay.caret);
-                    overlay.buffer.insert(at, c);
-                    overlay.caret += 1;
+                    insert_typed(&mut overlay, c.encode_utf8(&mut [0; 4]));
                 }
                 Action::DeleteChar if overlay.phase == Phase::Typing => {
                     // A caret at the start of the line has nothing before it, so the key leaves the
@@ -449,6 +504,12 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             let effects = match answer {
                 Some((text, scope)) => {
                     state.overlay_view.armed = None;
+                    // The words the message box sent leave it with the answer, and stay in its
+                    // history, so an answer changed on the card loses none of them.
+                    if state.overlay_view.words.take().is_some() {
+                        let sent = super::chat::sent_words(&state.chat_view);
+                        super::chat::take_sent_draft(state, &sent);
+                    }
                     overlay.phase = Phase::Sending;
                     state.pending_answers.push(id.clone());
                     vec![Effect::Answer { id, text, scope }]
@@ -456,6 +517,18 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                 None => Vec::new(),
             };
             state.overlay = Some(overlay);
+            if on_card {
+                if chosen_before != chosen(state) {
+                    state.overlay_view.answer_top = 0;
+                }
+                if ends {
+                    state.overlay_view.question_top = usize::MAX;
+                }
+                if let Some((question, answer)) = read_on(state).filter(|_| unread) {
+                    state.overlay_view.question_top = question;
+                    state.overlay_view.answer_top = answer;
+                }
+            }
             if reveal {
                 reveal_card(state);
             }
@@ -465,6 +538,78 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             effects
         }
     }
+}
+
+/// What the open card's keys act on: the row under the cursor, whether the typed line holds the
+/// keys and whether the grant's confirm line does.
+fn chosen(state: &State) -> (Option<usize>, bool, bool) {
+    (
+        state.overlay_view.cursor,
+        state
+            .overlay
+            .as_ref()
+            .is_some_and(|open| open.phase == Phase::Typing),
+        state.overlay_view.confirm,
+    )
+}
+
+/// Pages the open question inside its own rows, and reports whether it did. A card lets the page
+/// take the key where the question has no more lines that way, or while the page stands scrolled
+/// away from the card; the question page has nothing else to page.
+fn page_question(state: &mut State, up: bool) -> bool {
+    let Some(part) = asked_part(state) else {
+        return false;
+    };
+    let page = question_page(state);
+    if !page && state.chat_view.scroll_from_bottom > 0 {
+        return false;
+    }
+    let step = (part.end - part.start).saturating_sub(1).max(1);
+    scroll_question(state, up, step) || page
+}
+
+/// Moves the open question's view by `step` lines, and reports whether it had any left that way.
+pub(super) fn scroll_question(state: &mut State, up: bool, step: usize) -> bool {
+    let Some(part) = asked_part(state) else {
+        return false;
+    };
+    let more = if up {
+        part.start > 0
+    } else {
+        part.end < part.of
+    };
+    if more {
+        state.overlay_view.question_top = match up {
+            true => part.start.saturating_sub(step),
+            false => part.start + step,
+        };
+    }
+    more
+}
+
+/// Moves the view of an answer taller than its room by one line, and reports whether it did. The
+/// answer stays the one the operator chose, so what they armed stays armed.
+fn scroll_answer(state: &mut State, action: Action) -> bool {
+    let up = match action {
+        Action::MoveUp => true,
+        Action::MoveDown => false,
+        _ => return false,
+    };
+    let Some(part) = chosen_part(state) else {
+        return false;
+    };
+    let more = if up {
+        part.start > 0
+    } else {
+        part.end < part.of
+    };
+    if more {
+        state.overlay_view.answer_top = match up {
+            true => part.start - 1,
+            false => part.start + 1,
+        };
+    }
+    more
 }
 
 /// Opens the prompt on one listed item, in the docked panel or on the bot page's card.
@@ -511,6 +656,66 @@ pub(super) fn open_prompt(state: &mut State, id: &ItemId, on_card: bool) -> Vec<
     Vec::new()
 }
 
+/// Gives the open question the words the message box sent: the reply they name picked, or the words
+/// as the typed answer. Either is only armed, so nothing leaves before it was drawn and the next
+/// `Enter`, and the words stay in the message box until then.
+pub(super) fn answer_with(state: &mut State, words: &str) {
+    let Some(overlay) = state
+        .overlay
+        .as_mut()
+        .filter(|open| open.phase == Phase::Idle)
+    else {
+        return;
+    };
+    let named = named_reply(overlay, words);
+    if named.is_none() {
+        overlay.phase = Phase::Typing;
+        insert_typed(overlay, &one_line(words));
+    }
+    state.overlay_view.words = Some(overlay.buffer.clone());
+    state.overlay_view.armed = Some(overlay.item_id.clone());
+    state.overlay_view.cursor = named;
+    match named {
+        Some(_) => reveal_cursor(state),
+        None => reveal_card(state),
+    }
+}
+
+/// The row whose answer or number these words are, in any letter case. An answer's own words come
+/// before a number, because an answer can be a number too, and the row that opens the typed line is
+/// no answer.
+fn named_reply(overlay: &Overlay, words: &str) -> Option<usize> {
+    let said = words.to_lowercase();
+    let rows = list_rows(overlay);
+    let named = rows.iter().position(|row| match row {
+        ListRow::Approve => said == "approve" || said == "approve once",
+        ListRow::Deny => said == "deny",
+        ListRow::Choice(at) => overlay
+            .options
+            .get(*at)
+            .is_some_and(|option| option.trim().to_lowercase() == said),
+        ListRow::Grant | ListRow::Bypass | ListRow::Type => false,
+    });
+    named.or_else(|| {
+        let index = said.parse::<usize>().ok()?.checked_sub(1)?;
+        rows.get(index)
+            .is_some_and(|row| *row != ListRow::Type)
+            .then_some(index)
+    })
+}
+
+/// Puts text at the typed line's caret, so typing into the middle of a line keeps its tail.
+fn insert_typed(overlay: &mut Overlay, text: &str) {
+    let at = draft_byte(&overlay.buffer, overlay.caret);
+    overlay.buffer.insert_str(at, text);
+    overlay.caret += text.chars().count();
+}
+
+/// A text on one line, because the typed answer is one: each line break becomes one space.
+fn one_line(text: &str) -> String {
+    text.replace(['\r', '\n'], " ")
+}
+
 /// The card lines the open prompt's question takes, counted from the card's head at line 0.
 fn ask_rows(state: &State) -> std::ops::Range<usize> {
     let Some(overlay) = state.overlay.as_ref() else {
@@ -548,6 +753,16 @@ pub(super) fn reveal_cursor(state: &mut State) {
         state.chat_view.scroll_from_bottom = scroll.min(most);
     }
     state.overlay_view.revealed_at = Some(state.chat_view.scroll_from_bottom);
+}
+
+/// Places the open question again after the window or the page around it changed: by the chosen
+/// answer when the page follows it, else by the card.
+pub(super) fn place_question(state: &mut State) {
+    if state.overlay_view.follows_cursor {
+        reveal_cursor(state);
+    } else {
+        reveal_card(state);
+    }
 }
 
 /// Whether the page still stands where it last moved to show the open card, so the operator has
@@ -726,6 +941,22 @@ pub fn reconcile_overlay(state: &mut State) {
             .rows
             .iter()
             .any(|item| item.id == overlay.item_id && item.state == ItemState::Open);
+        let changed = state.inbox.rows.iter().find(|item| {
+            item.id == overlay.item_id
+                && item.state == ItemState::Open
+                && (item.question != overlay.item.question || item.options != overlay.options)
+        });
+        if let Some(item) = changed {
+            // The same item with other words is another question: it is read from its first line,
+            // and nothing chosen for the old words is sent for the new ones.
+            overlay.item = item.clone();
+            overlay.options.clone_from(&item.options);
+            state.overlay_view.cursor = None;
+            state.overlay_view.armed = None;
+            state.overlay_view.confirm = false;
+            state.overlay_view.question_top = 0;
+            state.overlay_view.answer_top = 0;
+        }
         if !listed {
             // The item is kept as it stood, because the gone panel draws it, and nothing stays
             // armed on an item that can no longer take the answer.
@@ -746,6 +977,21 @@ pub fn reconcile_overlay(state: &mut State) {
         }
     }
     state.overlay = Some(overlay);
+}
+
+/// Keeps what was typed into the open prompt for its item, before the prompt closes or gives way to
+/// another, so no words are lost. An answer still out carries its own text, and words the message
+/// box still holds as they are stand there once.
+pub(super) fn keep_typed_answer(state: &mut State) {
+    let Some(open) = state.overlay.as_ref() else {
+        return;
+    };
+    let in_box = state.overlay_view.words.as_ref() == Some(&open.buffer);
+    if open.buffer.is_empty() || open.phase == Phase::Sending || in_box {
+        return;
+    }
+    let (id, typed) = (open.item_id.clone(), open.buffer.clone());
+    stash_answer_draft(state, id, typed);
 }
 
 /// Keeps a typed answer for the item it was written for, so a panel that closed and an answer the
@@ -822,25 +1068,38 @@ pub fn overlay_on_answered(
     state.overlay = Some(overlay);
 }
 
-/// Inserts a pasted text at the typed line's caret, and does nothing anywhere else.
+/// Inserts a pasted text at the typed line's caret. Keys typed fast can arrive as one paste too, so
+/// at a card's replies a paste picks the reply it names or opens the typed line, as those words do
+/// from the message box. One that holds a lone shortcut does nothing there, and neither does a
+/// paste anywhere else. Nothing leaves on a paste.
 pub(super) fn overlay_on_paste(state: &mut State, text: &str) {
+    let view = &mut state.overlay_view;
     let Some(overlay) = state.overlay.as_mut() else {
         return;
     };
     if overlay.phase != Phase::Typing {
-        return;
+        let words = text.trim();
+        let resting = matches!(overlay.phase, Phase::Idle | Phase::Refused(_));
+        if !view.on_card || view.confirm || !resting {
+            return;
+        }
+        if let Some(index) = named_reply(overlay, words) {
+            view.cursor = Some(index);
+            view.armed = Some(overlay.item_id.clone());
+            reveal_cursor(state);
+            return;
+        }
+        if words.chars().count() < 2 {
+            return;
+        }
+        overlay.phase = Phase::Typing;
     }
-    // The paste lands where the caret is, and each line break becomes one space.
-    let pasted: String = text
-        .chars()
-        .map(|c| match c {
-            '\r' | '\n' => ' ',
-            other => other,
-        })
-        .collect();
-    let at = draft_byte(&overlay.buffer, overlay.caret);
-    overlay.buffer.insert_str(at, &pasted);
-    overlay.caret += pasted.chars().count();
+    insert_typed(overlay, &one_line(text));
+    // The line changed, so what was armed is no longer what it says.
+    view.armed = None;
+    if view.on_card {
+        reveal_card(state);
+    }
 }
 
 // ───────────────────────────────────────────────────────────────────

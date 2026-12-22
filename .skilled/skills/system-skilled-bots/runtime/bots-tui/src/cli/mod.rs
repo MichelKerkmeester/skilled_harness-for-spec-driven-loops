@@ -8,6 +8,8 @@
 mod argv;
 /// Starts, waits for and kills a child process.
 mod child;
+/// Follows a run's steps through a child that stays open.
+mod follow;
 /// Turns a child's stdout and stderr into payloads, lines and refusals.
 mod parse;
 /// The read calls: status, lists, refresh and transcripts.
@@ -32,6 +34,7 @@ use crate::ids::{BotId, ItemId, Surface};
 use crate::state::{FailKind, Payload, Scope};
 
 pub use argv::{verb, Program};
+pub use follow::{follow, follow_outcome, FollowJob};
 pub use parse::{
     first_line, parse_conversations, parse_grants, parse_payload, parse_run, parse_timeline,
     parse_transcript, parse_transcript_as, refusal_name, run_helper,
@@ -206,6 +209,24 @@ mod tests {
                 "approve"
             ])
             .as_slice()
+        );
+    }
+
+    /// A follow names its run and its place only when it has them, and always ends its options.
+    #[test]
+    fn follow_argv_carries_the_run_and_the_place() {
+        let program = Program::production(Path::new("/s"), Path::new("/r"));
+        let bot = BotId("hello".into());
+        assert_eq!(
+            program.follow_argv(&bot, None, 0)[1..],
+            strings(&["show", "--follow", "--jsonl", "--repo", "/r", "--", "hello"])
+        );
+        assert_eq!(
+            program.follow_argv(&bot, Some("r1"), 7)[1..],
+            strings(&[
+                "show", "--follow", "--jsonl", "--run", "r1", "--after", "7", "--repo", "/r", "--",
+                "hello"
+            ])
         );
     }
 

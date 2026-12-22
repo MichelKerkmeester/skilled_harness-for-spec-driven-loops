@@ -48,7 +48,8 @@ pub(super) fn scroll_help(state: &mut State, up: bool, by: usize) {
         let last = placed.rows.len().saturating_sub(placed.room);
         // The sheet stands above the composer, so a page is the rows it draws, never the whole
         // body, or a page step on a short screen would pass rows no frame ever showed.
-        let by = by.min(placed.room.max(1));
+        // Its last row may count the lines below, so a page is one row short of the room.
+        let by = by.min(placed.room.saturating_sub(1).max(1));
         if let Some(health) = state.health.as_mut() {
             health.scroll = if up {
                 health.scroll.saturating_sub(by)
@@ -60,6 +61,7 @@ pub(super) fn scroll_help(state: &mut State, up: bool, by: usize) {
     }
     let placed = crate::layout::palette::help(state, main);
     let last = placed.rows.len().saturating_sub(placed.room);
+    let by = by.min(placed.room.saturating_sub(1).max(1));
     if let Some(help) = state.help.as_mut() {
         help.scroll = if up {
             help.scroll.saturating_sub(by)
@@ -82,6 +84,7 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
             // it and lists the page's commands, the same menu Ctrl+P opens everywhere else.
             state.help = None;
             state.health = None;
+            state.live = None;
             state.chat_detail = false;
             state.palette = Some(Palette::default());
             // The grants change only on an answer or a revoke, and the menu lists the shown bot's
@@ -213,6 +216,10 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                     state.palette = None;
                     state.health = Some(Health::default());
                     Vec::new()
+                }
+                Command::Live => {
+                    state.palette = None;
+                    apply(state, Action::OpenLive)
                 }
                 Command::Settings => {
                     state.palette = None;

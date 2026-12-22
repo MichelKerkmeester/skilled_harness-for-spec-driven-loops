@@ -527,8 +527,8 @@ describe('bots inbox', () => {
     expect(payload.items.find((row) => row.id === granted.id)?.grants).toEqual(born);
     expect(payload.items.find((row) => row.id === bare.id)?.grants).toBeNull();
 
-    // A NO with no scope records deny, so the answered item's grant names the scope it granted.
-    const answered = runCli(world, ['answer', granted.id, 'no']);
+    // The scope given is the one recorded, so the answered item's grant names it.
+    const answered = runCli(world, ['answer', granted.id, 'no', '--scope', 'deny']);
     expect(answered.status).toBe(0);
     const all = runCli(world, ['inbox', '--all']);
     expect(all.status).toBe(0);
@@ -1228,7 +1228,7 @@ describe('the activity and inbox payloads', () => {
     const payload = JSON.parse(all.stdout) as { version: number; items: Record<string, unknown>[] };
     expect(payload).toEqual(shiftedPayload(INBOX_FIXTURE.expectAll));
 
-    const keys = ['id', 'botId', 'kind', 'question', 'state', 'at', 'options', 'createdAt', 'expiresAt', 'answer', 'grants'];
+    const keys = ['id', 'botId', 'kind', 'question', 'state', 'at', 'options', 'createdAt', 'expiresAt', 'answer', 'grants', 'actionKind', 'args', 'standing', 'askedAgain'];
     expect(payload.items).toHaveLength(3);
     for (const item of payload.items) expect(Object.keys(item)).toEqual(keys);
   }, 60_000);

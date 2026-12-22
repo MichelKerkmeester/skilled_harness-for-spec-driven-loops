@@ -78,7 +78,7 @@ import { identityKey } from './identity.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { PROCESS_STOPPING, processStopping } from './process-stop.js';
 import { buildRequest } from './request-record.js';
-import { COST_CAPPED, GATEWAY_UNAVAILABLE, OUTPUT_CAPPED, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
+import { ANSWER_UNREADABLE, COST_CAPPED, GATEWAY_UNAVAILABLE, OUTPUT_CAPPED, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
 import { settleRunChild, sideFilesNaming } from './run-control.js';
 import { resolveBotContext, runBot as defaultRunBot } from './runner.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
@@ -214,10 +214,11 @@ const TRANSIENT_CAUSES = new Set(['lease-held', 'awaiting-resume-hold']);
  * request draws on one spend ledger, and a retry must never stand in for a fresh cap. A run whose
  * seatbelt was nested or unavailable fails the same way on every attempt on the same host, so a
  * retry never helps. A run fenced off its lease may have done part of its work while another host
- * holds the lease, so it is never started again either. All are quarantined at once under their
+ * holds the lease, so it is never started again either. A run whose answer could not be read
+ * finished its work, so it is not done twice. All are quarantined at once under their
  * own reason, so they stay visible.
  */
-const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', 'args-invalid', POSTCHECK_FAILED, STOPPED_BY_OPERATOR, RUNNER_KILLED, 'lease-fenced', COST_CAPPED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED, SEATBELT_NESTED, SEATBELT_UNAVAILABLE]);
+const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', 'args-invalid', POSTCHECK_FAILED, ANSWER_UNREADABLE, STOPPED_BY_OPERATOR, RUNNER_KILLED, 'lease-fenced', COST_CAPPED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED, SEATBELT_NESTED, SEATBELT_UNAVAILABLE]);
 
 /**
  * A run that used its whole time budget, often after it edited files, would spend the same

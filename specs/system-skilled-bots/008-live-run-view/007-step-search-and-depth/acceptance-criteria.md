@@ -1,0 +1,90 @@
+---
+title: "Acceptance Criteria: Phase 7: step-search-and-depth"
+description: "The criteria this packet must satisfy before it may be closed, each one met, waived by a decision record, or superseded by one."
+trigger_phrases:
+  - "step search and depth acceptance criteria"
+importance_tier: "important"
+contextType: "implementation"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/008-live-run-view/007-step-search-and-depth"
+    last_updated_at: "2026-12-22T14:06:37Z"
+    last_updated_by: "claude-code"
+    recent_action: "Authored the acceptance criteria for this packet"
+    next_safe_action: "Build after phases 003, 005 and 006"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "scaffold-007-step-search-and-depth"
+      parent_session_id: null
+    completion_pct: 0
+    open_questions: []
+    answered_questions: []
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: acceptance-criteria | v2.4 -->
+# Acceptance Criteria: Phase 7: step-search-and-depth
+
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+
+> This document decides whether the packet may close. A packet is closeable when
+> every row below is `Met`, `Waived` or `Superseded`. A `Waived` or `Superseded`
+> row MUST name an ADR that exists in `decision-record.md`.
+
+---
+
+<!-- ANCHOR:metadata -->
+## 1. METADATA
+
+**Packet:** `system-skilled-bots/008-live-run-view/007-step-search-and-depth`
+**Level:** 2
+**Status:** Draft
+**Date:** 2026-12-22
+<!-- /ANCHOR:metadata -->
+
+---
+
+<!-- ANCHOR:criteria -->
+## 2. CRITERIA
+
+One row per criterion. `AC-ID` is stable once written: supersede a criterion, never renumber it. A new row takes the highest AC-ID plus one.
+
+| AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
+|-------|-----|---------------------|--------------|--------|--------|-------------|
+| AC-001 | REQ-001 | Given a Codex run with its own tree that changed one file and added one, When the recorder writes the edit step, Then both files carry a patch that starts with `# all changes so far` | `cd .skilled/skills/system-skilled-bots/runtime && npm test -- tests/run-steps-diff.vitest.ts`, case (a) | Unmet | - | - |
+| AC-002 | REQ-002 | Given a stored secret of three lines written into a new file, When the step is recorded, Then no line of the secret is in `events.jsonl` | `cd .skilled/skills/system-skilled-bots/runtime && npm test -- tests/run-steps-diff.vitest.ts`, secret case | Unmet | - | - |
+| AC-003 | REQ-003 | Given a link out of the tree, an ignored file and a repository config that names a textconv and a filter, When `fileDiff` runs, Then the first two give paths only and no configured program ran | `cd .skilled/skills/system-skilled-bots/runtime && npm test -- tests/run-steps-diff.vitest.ts`, cases (b) and (c) | Unmet | - | - |
+| AC-004 | REQ-004 | Given a live view with a match inside a folded step, When the operator presses `Ctrl+F`, types, then `Enter`, Then the step opens and the line is in view | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --lib live_find_jumps` | Unmet | - | - |
+| AC-005 | REQ-005 | Given a search text that no step holds, When the operator presses `Enter`, Then the view shows `no match` and does not move | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --lib live_find_without` | Unmet | - | - |
+| AC-006 | REQ-006 | Given a picked folded step, and then an empty view, When the operator presses `c`, Then the whole step is copied, and on the empty view nothing is | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --lib live_copy_` | Unmet | - | - |
+| AC-007 | REQ-007 | Given a step whose patch starts with the label, When it is drawn folded and open, Then `all changes so far` shows both times | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --lib live_label_` | Unmet | - | - |
+
+`Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
+
+### Status values
+
+| Value | Meaning |
+|-------|---------|
+| `Met` | Verified. The Verification cell names evidence that was actually observed. |
+| `Unmet` | Not yet satisfied. Blocks closure. |
+| `Waived` | Deliberately not pursued. Requires an ADR in the Waiver cell. |
+| `Superseded` | Replaced by a different criterion or decision. Requires an ADR in the Waiver cell. |
+
+### Waiver cell
+
+Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is
+`Waived` or `Superseded`, naming a decision record that exists in
+`decision-record.md`. A waiver naming an ADR that is not there fails validation:
+the point of a waiver is that someone recorded the reasoning, so an unbacked
+waiver is treated as an unmet criterion rather than as a pass.
+<!-- /ANCHOR:criteria -->
+
+---
+
+<!-- ANCHOR:closure -->
+## 3. CLOSURE STATEMENT
+
+**Closeable:** No
+
+Nothing is built yet, and AC-002 and AC-003 block closure first.
+<!-- /ANCHOR:closure -->

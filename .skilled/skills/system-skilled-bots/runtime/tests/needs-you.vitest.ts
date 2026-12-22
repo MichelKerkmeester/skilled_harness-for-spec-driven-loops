@@ -35,6 +35,7 @@ import { defaultRepoConfig } from '../lib/repo-config.js';
 import { writeRunRecord } from '../lib/run-record.js';
 import { identityStatePaths, userStateRoot, writeStandingGrant } from '../lib/state-root.js';
 import { clearSwitch, setSwitch } from '../lib/switches.js';
+import { ADA, GRANT_BINDING } from './runner-support.js';
 import { cleanupTemp, REAL_CHECKOUT, tempDir } from './support.js';
 
 import type { NeedsYouAnswer, NeedsYouGrant, NeedsYouItem } from '../lib/needs-you.js';
@@ -694,7 +695,7 @@ describe('withdrawn needs-you state', () => {
     const written = writeNeedsYouItem(root, parked);
     if (!written.ok) throw new Error(written.reason);
     expect(setSwitch(root, IDENTITY, 'weekday-deep-review', 'disabled').ok).toBe(true);
-    const grant = writeStandingGrant(root, IDENTITY, { botId: 'weekday-deep-review', kind: 'send', grantedBy: 'ada', hours: 1, now: CREATED });
+    const grant = writeStandingGrant(root, IDENTITY, { ...GRANT_BINDING, botId: 'weekday-deep-review', kind: 'send', target: ADA, grantedBy: 'ada', hours: 1, now: CREATED });
     if (!grant.ok) throw new Error(grant.reason);
     const at = new Date(CREATED.getTime() + 60_000);
     const refused = needsYou.answerByGrant({

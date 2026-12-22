@@ -18,8 +18,9 @@ use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use crate::model::parse_utc;
-use crate::state::{bot_count, waiting, State};
+use crate::state::{bot_count, group_counts, questions_unread, waiting, Group, State};
 use crate::style::look::{Look, Tier};
+use crate::style::metrics::RULED_SIDEBAR_FROM;
 use crate::style::sheet::SHEET;
 use crate::text::age::{age_label, stale_label};
 use crate::text::printable;
@@ -30,6 +31,12 @@ use crate::text::printable;
 
 /// The product name at the header line's left edge.
 pub const BRAND: &str = "BOTS";
+
+/// The columns left of the other view's key from which a list drawn alone counts its bots.
+const COUNTED_FROM: usize = 27;
+
+/// The words that take the place of the waiting count while no questions read has landed.
+const QUESTIONS_NOT_READ: &str = "Questions not read";
 
 /// The name of a role the bar draws in, so the caller resolves it with the sheet that caller holds.
 ///
@@ -236,20 +243,119 @@ pub fn branch_text(state: &State, look: &Look) -> String {
     }
 }
 
-/// The header keeps the refresh or warning visible before making room for the question cue.
+/// The header line. Where one view fills the frame the key to the other one stands at the right end,
+/// unless a warning fits only in its columns.
 pub fn top_bar(state: &State, width: u16, look: &Look) -> TopBar {
     let width = usize::from(width);
+    let Some(words) = state.other_view() else {
+        return bar_within(state, width, look);
+    };
+    // One blank ends the row and one stands before the key, beside the margin the words keep.
+    let room = width.saturating_sub(words.width() + 2);
+    // A first questions read that failed is named before the key is.
+    if questions_unread(state) && room <= QUESTIONS_NOT_READ.width() {
+        return bar_within(state, width, look);
+    }
+    let mut bar = bar_within(state, room, look);
+    if bar.overflow.is_some() {
+        let whole = bar_within(state, width, look);
+        if whole.overflow.is_none() {
+            return whole;
+        }
+    }
+    let drawn: usize = bar.spans.iter().map(Span::width).sum();
+    let (key, name) = words.split_at(words.find(' ').unwrap_or(words.len()));
+    bar.spans.extend([
+        Span::raw(" ".repeat((room + 1).saturating_sub(drawn))),
+        Span::styled(key, RoleName::AppTitle.style(look)),
+        Span::styled(name, look.role(|roles| roles.footer_key_secondary)),
+    ]);
+    bar
+}
+
+/// The header names what needs the operator before anything else: the unread or waiting
+/// questions, then the failed bots, and only in the room they leave the warning, the branch, the
+/// read age and the question cue.
+fn bar_within(state: &State, width: usize, look: &Look) -> TopBar {
+    let narrow = width < usize::from(RULED_SIDEBAR_FROM);
     let primary = RoleName::AppTitle.style(look);
-    let mut spans = vec![Span::raw(" "), Span::styled(BRAND, primary)];
     let brand_width = 1 + BRAND.width();
-    let (text, role) = right_text(state);
+    let gap = if narrow { 2 } else { 4 };
+
+    let bots = state
+        .inbox
+        .rows
+        .iter()
+        .filter(|item| waiting(state, item))
+        .map(|item| item.bot_id.as_str())
+        .collect::<HashSet<_>>();
+    // A screen that never read the questions has no count, and silence would read as none.
+    let asked = match questions_unread(state) {
+        true => Some((QUESTIONS_NOT_READ.to_string(), RoleName::FlagFailed)),
+        false => {
+            (!bots.is_empty()).then(|| (format!("{} need you", bots.len()), RoleName::Waiting))
+        }
+    };
+    // The product's name gives way before the words that say who waits.
+    let branded = asked
+        .as_ref()
+        .is_none_or(|(words, _)| brand_width + gap + words.width() <= width);
+    let mut spans = vec![Span::raw(" ")];
+    let mut used = 1;
+    if branded {
+        spans.push(Span::styled(BRAND, primary));
+        used = brand_width;
+    }
+    let failed = group_counts(state)[Group::Failed as usize];
+    let failed = (failed > 0).then(|| (format!("{failed} failed"), RoleName::FlagFailed));
+    let (mut text, role) = right_text(state);
+    let mut news: Vec<(String, RoleName)> = asked.into_iter().collect();
+    // On a narrow row the failed count gives way to the warning of a failed read it would push
+    // out, because the status row of such a frame has no room for that warning either.
+    let taken = |news: &[(String, RoleName)]| {
+        let named: usize = news.iter().map(|(words, _)| 2 + words.width()).sum();
+        brand_width + named + text.width()
+    };
+    let with_failed: Vec<_> = news.iter().cloned().chain(failed).collect();
+    let crowded = narrow && role == RoleName::FlagFailed && taken(&with_failed) >= width;
+    if !crowded || taken(&news) >= width {
+        news = with_failed;
+    }
+    if branded && state.list_shown() && width >= COUNTED_FROM {
+        let count = format!("  {}", bot_count(state));
+        // How many bots there are gives way before what they ask for and how many failed.
+        let named: usize = news.iter().map(|(words, _)| gap + words.width()).sum();
+        if used + count.width() + named <= width {
+            used += count.width();
+            spans.push(Span::styled(count, RoleName::Quiet.style(look)));
+        }
+    }
+    let cue_at = spans.len();
+    let mut counted = false;
+    for (words, role) in news {
+        let lead = match (counted, branded) {
+            (true, _) => 2,
+            (false, true) => gap,
+            (false, false) => 0,
+        };
+        if used + lead + words.width() > width {
+            continue;
+        }
+        used += lead + words.width();
+        counted = true;
+        spans.push(Span::raw(" ".repeat(lead)));
+        spans.push(Span::styled(words, role.style(look)));
+    }
+
+    // A narrow row has no room to spare on how old the screen is.
+    if narrow && role == RoleName::Quiet {
+        text.clear();
+    }
     let text_width = text.width();
-    let fits = !text.is_empty() && width > brand_width + text_width;
+    let fits = !text.is_empty() && width > used + text_width;
     let margin = if role == RoleName::Quiet { 5 } else { 1 };
     let mut right = if fits {
-        width
-            .saturating_sub(text_width + margin)
-            .max(brand_width + 1)
+        width.saturating_sub(text_width + margin).max(used + 1)
     } else {
         width
     };
@@ -259,38 +365,29 @@ pub fn top_bar(state: &State, width: u16, look: &Look) -> TopBar {
     } else {
         String::new()
     };
-    let show_branch = !branch.is_empty() && right > brand_width + branch.width() + join.width();
+    let show_branch = !branch.is_empty() && right > used + branch.width() + join.width();
     if show_branch {
         right -= branch.width() + join.width();
     }
 
-    let bots = state
-        .inbox
-        .rows
-        .iter()
-        .filter(|item| waiting(state, item))
-        .map(|item| item.bot_id.as_str())
-        .collect::<HashSet<_>>();
-    let mut used = brand_width;
-    if !bots.is_empty() {
-        let count = format!("{} need you", bots.len());
-        let key = crate::keys::next_waiting_key();
-        let label = " Next question   ";
-        let available = right.saturating_sub(used + 4 + count.width());
-        if available > 0 {
-            spans.push(Span::raw("    "));
-            used += 4;
-            if available > key.width() + label.width() {
-                used += key.width() + label.width();
-                spans.push(Span::styled(key, primary));
-                spans.push(Span::styled(
-                    label,
-                    look.role(|roles| roles.footer_key_secondary),
-                ));
-            }
-            used += count.width();
-            spans.push(Span::styled(count, RoleName::Waiting.style(look)));
-        }
+    let key = crate::keys::next_waiting_key();
+    let label = " Next question   ";
+    if !narrow
+        && !bots.is_empty()
+        && !questions_unread(state)
+        && counted
+        && right.saturating_sub(used) > key.width() + label.width()
+    {
+        used += key.width() + label.width();
+        // The cue stands after the gap that follows the brand, in front of the count.
+        let at = cue_at + 1;
+        spans.splice(
+            at..at,
+            [
+                Span::styled(key, primary),
+                Span::styled(label, look.role(|roles| roles.footer_key_secondary)),
+            ],
+        );
     }
     if show_branch || fits {
         spans.push(Span::raw(" ".repeat(right - used)));
@@ -327,7 +424,7 @@ mod tests {
 
     use crate::ids::ItemId;
     use crate::model::{InboxItem, ItemState, StatusPayload, StatusRow};
-    use crate::state::Remote;
+    use crate::state::{Remote, Size, Zone};
 
     /// A state on one tab with four bots behind a landed status read, one read per surface and two
     /// open inbox items, which is the frame the mockups count.
@@ -429,10 +526,14 @@ mod tests {
         calm.inbox.rows.clear();
         calm.activity.rows.clear();
         let (row, _) = bar(&calm, 40);
-        assert_eq!(row, format!("{:<20}Updated 12s ago     ", " BOTS"));
+        assert_eq!(row, format!("{:<40}", " BOTS"));
         assert_eq!(
             bar(&counted(), 40).0,
-            " BOTS    2 need you Updated 12s ago     "
+            format!("{:<40}", " BOTS  2 need you")
+        );
+        assert_eq!(
+            bar(&counted(), 60).0,
+            format!("{:<40}Updated 12s ago     ", " BOTS    2 need you")
         );
     }
 
@@ -524,12 +625,55 @@ mod tests {
         (row, overflow)
     }
 
-    /// The narrowest frame keeps the brand and the read age, with no count to make room for.
+    /// The narrowest frame keeps the brand and the count, and draws no read age.
     #[test]
     fn top_bar_bare_form_at_24() {
         let (row, overflow) = bar(&counted(), 24);
-        assert_eq!(row, " BOTS Updated 12s ago   ");
+        assert_eq!(row, format!("{:<24}", " BOTS  2 need you"));
         assert_eq!(overflow, None);
+    }
+
+    /// A row for one view ends on the key to the other one, in place of the read age. A warning
+    /// that has no room beside that key takes its place, and the list counts its bots where the
+    /// row has room for it.
+    #[test]
+    fn a_row_for_one_view_names_the_other_one() {
+        let at = |cols: u16, zone: Zone| State {
+            size: Size { cols, rows: 24 },
+            zone,
+            ..counted()
+        };
+        let row = |state: &State| bar(state, state.size.cols).0;
+        for cols in [24, 40, 59] {
+            assert!(row(&at(cols, Zone::Pane)).ends_with(" Tab List "));
+            let list = row(&at(cols, Zone::Panel));
+            assert!(list.ends_with(" Tab Page "), "{list:?}");
+            assert_eq!(list.starts_with(" BOTS  3"), cols >= 40, "{list:?}");
+            assert!(!list.contains("Updated"), "{list:?}");
+        }
+        assert!(row(&at(60, Zone::Panel)).ends_with("Updated 12s ago     "));
+
+        // The failed bots have their room before the bots are counted.
+        for cols in 37..60 {
+            let mut state = at(cols, Zone::Panel);
+            state.status.rows.rows[2].last_run = Some(crate::model::StatusLastRun {
+                exit_class: Some("hub".to_string()),
+                ..Default::default()
+            });
+            state.activity.rows.clear();
+            let list = row(&state);
+            assert!(list.contains("1 failed"), "{cols}: {list:?}");
+        }
+
+        for (cols, expected) in [
+            (24, " BOTS     status failed "),
+            (30, " BOTS status failed  Tab List "),
+        ] {
+            let mut failed = at(cols, Zone::Pane);
+            failed.inbox.rows.clear();
+            failed.status.error = Some("x".to_string());
+            assert_eq!(bar(&failed, cols), (expected.to_string(), None));
+        }
     }
 
     /// A flag that does not fit the row is handed back rather than dropped, so a narrow frame can
@@ -541,12 +685,53 @@ mod tests {
         state.now = parse_utc("2026-11-25T21:15:52.000Z").unwrap();
 
         let (row, overflow) = bar(&state, 12);
-        assert!(row.starts_with(" BOTS"), "{row:?}");
+        assert!(row.starts_with(" 2 need you"), "{row:?}");
         assert_eq!(overflow, Some("stale 2m".to_string()));
 
         let (wide, overflow) = bar(&state, 100);
         assert!(wide.ends_with("stale 2m "), "{wide:?}");
         assert_eq!(overflow, None);
+    }
+
+    /// A first questions read that failed is named at every width, in place of a count the
+    /// screen does not have, beside the failed bots and whatever else the bar has to drop.
+    #[test]
+    fn a_failed_question_read_is_named_at_every_width() {
+        let mut state = counted();
+        state.inbox = Remote {
+            error: Some("index locked".into()),
+            ..Remote::default()
+        };
+        state.status.rows.rows[0].last_run = Some(crate::model::StatusLastRun {
+            exit_class: Some("hub".to_string()),
+            ..Default::default()
+        });
+        for width in [24, 32, 40, 59, 60, 80, 120] {
+            let (row, _) = bar(&state, width);
+            assert!(row.contains("Questions not read"), "{width}: {row:?}");
+            assert_eq!(row.contains("1 failed"), width >= 40, "{width}: {row:?}");
+            assert_eq!(row.contains("Updated"), width >= 60, "{width}: {row:?}");
+        }
+        state.status.error = Some("x".to_string());
+        let (row, overflow) = bar(&state, 24);
+        assert!(row.contains("Questions not read"), "{row:?}");
+        assert_eq!(overflow, Some("status failed".to_string()));
+
+        // Where one view fills the frame, neither the other view's key nor the count of the bots
+        // takes its place, and the key returns as soon as both fit.
+        state.status.error = None;
+        for (cols, zone) in (24..60).flat_map(|cols| [(cols, Zone::Pane), (cols, Zone::Panel)]) {
+            state.size = Size { cols, rows: 24 };
+            state.zone = zone;
+            let (row, _) = bar(&state, cols);
+            assert!(row.contains("Questions not read"), "{cols}: {row:?}");
+            assert_eq!(row.contains("Tab "), cols >= 29, "{cols}: {row:?}");
+        }
+
+        // A later read that failed keeps the count of the read that landed.
+        let mut state = counted();
+        state.inbox.error = Some("x".to_string());
+        assert!(bar(&state, 80).0.contains("2 need you"));
     }
 
     /// The bar counts bot rows only, so a needs-you row is not a bot.
@@ -580,7 +765,7 @@ mod tests {
     }
 
     /// The checkout's branch stands at the right edge in front of the read age, its icon in front
-    /// only under the Nerd Font, and a line too narrow for it keeps the read age and drops it.
+    /// only under the Nerd Font, and a line too narrow for it keeps the count and drops it.
     #[test]
     fn the_branch_stands_at_the_right_edge_with_its_icon_under_the_nerd_font() {
         let mut state = counted();
@@ -596,9 +781,10 @@ mod tests {
         let nerd = plain_look().with_nerd_font(true);
         assert_eq!(branch_text(&state, &nerd), "\u{e0a0} main");
 
+        state.branch = Some("feature/long-name".to_string());
         let (narrow, _) = bar(&state, 24);
-        assert!(!narrow.contains("main"), "{narrow:?}");
-        assert!(narrow.contains("Updated 12s ago"), "{narrow:?}");
+        assert!(!narrow.contains("feature"), "{narrow:?}");
+        assert!(narrow.contains("2 need you"), "{narrow:?}");
     }
 
     /// A listener stopped on a rejected credential and one whose polls keep failing are flagged

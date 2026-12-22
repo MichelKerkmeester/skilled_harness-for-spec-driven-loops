@@ -40,15 +40,11 @@ pub struct Bands {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BodySplit {
     /// The bots panel's pane, rule included, present while the panel is drawn: a column beside
-    /// the main region, or a band across the top of it on a narrow terminal.
+    /// the main region, or the whole of that region while a narrow terminal shows the list alone.
     pub sidebar: Option<Rect>,
     /// The region the main panes and every panel draw into, rules included, which is the body
-    /// less its margins and, beside the column, less the column and the gap after it, or under
-    /// a stacked panel, less the panel.
+    /// less its margins and, beside the column, less the column and the gap after it.
     pub main: Rect,
-    /// Whether the panel stands above the main region rather than beside it, so its rule runs
-    /// across its last row rather than down its right edge.
-    pub stacked: bool,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -98,7 +94,6 @@ pub fn split_body(body: Rect, column: u16) -> BodySplit {
         return BodySplit {
             sidebar: None,
             main: inner,
-            stacked: false,
         };
     }
     let taken = column.saturating_add(PANE_GAP);
@@ -110,59 +105,29 @@ pub fn split_body(body: Rect, column: u16) -> BodySplit {
             inner.width.saturating_sub(taken),
             inner.height,
         ),
-        stacked: false,
     }
 }
 
-/// The body split into the bots panel across its top, `panel` rows tall above the rule under it,
-/// and the main region under that rule, both the body's width less its margins. A `panel` of 0
-/// draws no panel.
+/// The split of a body band: the column beside the main region from `RULED_SIDEBAR_FROM`, and under
+/// that the one view the keys are in. The draw, the click and the key logic all read this one
+/// split, so a click lands on the row the eye sees.
 ///
-/// On a titled frame the page's first row is its own title row, so it starts under the panel's
-/// rule. A frame too short for title rows sets the page's title on its top rule, so the page
-/// starts on the panel's rule and the two share it.
-pub fn stack_body(body: Rect, panel: u16, titled: bool) -> BodySplit {
-    let inner = split_body(body, 0).main;
-    if panel == 0 {
-        return BodySplit {
-            sidebar: None,
-            main: inner,
-            stacked: false,
-        };
-    }
-    let pane = Rect::new(
-        inner.x,
-        inner.y,
-        inner.width,
-        panel.saturating_add(1).min(inner.height),
-    );
-    let taken = panel.saturating_add(u16::from(titled)).min(inner.height);
-    BodySplit {
-        sidebar: Some(pane),
-        main: Rect::new(
-            inner.x,
-            inner.y.saturating_add(taken),
-            inner.width,
-            inner.height.saturating_sub(taken),
-        ),
-        stacked: true,
-    }
-}
-
-/// The split of a body band, `titled` when the frame gives each pane a title row: the column
-/// beside the main region from `RULED_SIDEBAR_FROM`, the panel stacked above it under that, or
-/// neither. The draw, the click and the key logic all read this one split, so a click lands on
-/// the row the eye sees.
-pub fn split_in(body: Rect, state: &State, titled: bool) -> BodySplit {
-    match state.stacked_panel_rows() {
-        Some(panel) => stack_body(body, panel, titled),
-        None => split_body(body, state.column_width()),
+/// The main region is the whole page's also while the list covers it, so the page keeps its scroll
+/// places when the operator goes to the list and back.
+pub fn split_in(body: Rect, state: &State) -> BodySplit {
+    let split = split_body(body, state.column_width());
+    match state.list_shown() {
+        true => BodySplit {
+            sidebar: Some(split.main),
+            ..split
+        },
+        false => split,
     }
 }
 
 /// The split a frame of the state's size draws, through `split_in`.
 pub fn state_split(state: &State) -> BodySplit {
-    split_in(state_bands(state).body, state, state.title_row())
+    split_in(state_bands(state).body, state)
 }
 
 /// The bands a frame of the state's size draws, titled as the state's look titles them.
@@ -174,8 +139,7 @@ pub fn state_bands(state: &State) -> Bands {
 }
 
 /// The main region a docked panel lays out in: the body less its margins and, beside it, the
-/// column of bots, with no panel stacked above it, since a docked panel takes the whole body while
-/// it is open. The prompt's layout reads it here rather than through `state_split`, because the
+/// column of bots. The prompt's layout reads it here rather than through `state_split`, because the
 /// reducer holds the prompt out of the state while it applies a key, and the split must not change
 /// under it.
 pub fn docked_rect(state: &State) -> Rect {
@@ -201,6 +165,8 @@ pub fn body_rect(state: &State) -> Rect {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    use crate::state::Zone;
 
     /// The three bands sit on the rows the shell names, and the body takes what is left.
     #[test]
@@ -248,7 +214,7 @@ mod tests {
 
     /// The ruled frame keeps a rule row of its own under the header line from the titled height, so
     /// its body starts a row lower, and its bots column grows with the width between its bounds
-    /// from 60 columns. Under that the panel stacks above the page across the whole width.
+    /// from 60 columns. Under that the page has the whole width.
     #[test]
     fn the_ruled_frame_titles_its_rows_and_grows_its_column() {
         let ruled = |cols: u16, rows: u16| State {
@@ -258,71 +224,41 @@ mod tests {
         assert_eq!(body_rect(&ruled(140, 40)), Rect::new(42, 2, 97, 37));
         assert_eq!(body_rect(&ruled(200, 40)), Rect::new(42, 2, 157, 37));
         assert_eq!(body_rect(&ruled(60, 40)), Rect::new(27, 2, 32, 37));
-        // At 59 columns the panel stacks: half the rows less the page's fewest, then its rule.
-        assert_eq!(body_rect(&ruled(59, 40)), Rect::new(1, 19, 57, 20));
-        // Below the titled height the page's title stands on the panel's rule.
-        assert_eq!(body_rect(&ruled(59, 23)), Rect::new(1, 10, 57, 12));
+        assert_eq!(body_rect(&ruled(59, 40)), Rect::new(1, 2, 57, 37));
+        // Below the titled height the page's title stands on the frame's rule.
+        assert_eq!(body_rect(&ruled(59, 23)), Rect::new(1, 1, 57, 21));
         let bands = bands_titled(Rect::new(0, 0, 80, 24), true);
         assert_eq!(bands.body, Rect::new(0, 2, 80, 21));
         assert_eq!(bands.footer, Rect::new(0, 23, 80, 1));
     }
 
-    /// The split at one size, with the page expanded or not.
-    fn split_at(cols: u16, rows: u16, expanded: bool) -> BodySplit {
-        state_split(&State {
-            size: crate::state::Size { cols, rows },
-            page_expanded: expanded,
-            ..state(cols, 2)
-        })
-    }
-
-    /// At 60 columns the panel stands beside the page as a column, and at 59 it stacks above the
-    /// page, both the body's width less its margins, the page under the panel's rule.
+    /// At 60 columns the panel stands beside the page as a column, and at 59 the zone that holds
+    /// the keys draws alone. The page is measured the same while the list covers it.
     #[test]
-    fn split_stacks_the_panel_under_60_columns() {
-        let wide = split_at(60, 24, false);
-        assert!(!wide.stacked);
-        assert_eq!(wide.sidebar, Some(Rect::new(1, 2, 25, 21)));
-        let narrow = split_at(59, 24, false);
-        assert!(narrow.stacked);
-        assert_eq!(narrow.sidebar, Some(Rect::new(1, 2, 57, 9)));
-        assert_eq!(narrow.main, Rect::new(1, 11, 57, 12));
-    }
-
-    /// The stacked panel keeps at least eight rows over its rule and the page at least nine at the
-    /// mockups' narrow sizes, and an expanded page leaves the panel two rows and its rule.
-    #[test]
-    fn split_keeps_the_stacked_rows_at_59x24_and_59x30() {
-        let small = split_at(59, 24, false);
-        assert_eq!(small.sidebar, Some(Rect::new(1, 2, 57, 9)));
-        assert_eq!(small.main, Rect::new(1, 11, 57, 12));
-        let tall = split_at(59, 30, false);
-        assert_eq!(tall.sidebar, Some(Rect::new(1, 2, 57, 12)));
-        assert_eq!(tall.main, Rect::new(1, 14, 57, 15));
-        let expanded = split_at(59, 24, true);
-        assert_eq!(expanded.sidebar, Some(Rect::new(1, 2, 57, 3)));
-        assert_eq!(expanded.main, Rect::new(1, 5, 57, 18));
-        // At twenty rows, where the page's title stands on the panel's rule, the panel still
-        // keeps eight rows and the page nine.
-        let twenty = split_at(59, 20, false);
-        assert!(twenty
-            .sidebar
-            .is_some_and(|pane| pane.height.saturating_sub(1) >= 8));
-        assert!(twenty.main.height >= 9, "{twenty:?}");
-    }
-
-    /// A body too short for the panel and the page's fewest rows draws the page alone, and so
-    /// does a narrow terminal whose status read names no bot.
-    #[test]
-    fn split_drops_the_stacked_panel_when_it_does_not_fit() {
-        for (cols, rows) in [(24, 8), (45, 12), (50, 13)] {
-            let split = split_at(cols, rows, false);
-            assert_eq!(split.sidebar, None, "{cols}x{rows}");
-            assert!(!split.stacked, "{cols}x{rows}");
+    fn split_gives_one_view_the_body_under_60_columns() {
+        let split = |cols: u16, rows: u16, zone: Zone| {
+            state_split(&State {
+                size: crate::state::Size { cols, rows },
+                zone,
+                ..state(cols, 2)
+            })
+        };
+        for zone in [Zone::Pane, Zone::Panel] {
+            let wide = split(60, 24, zone);
+            assert_eq!(wide.sidebar, Some(Rect::new(1, 2, 25, 21)));
+        }
+        for (cols, rows, body) in [
+            (59, 24, Rect::new(1, 2, 57, 21)),
+            (24, 8, Rect::new(1, 1, 22, 6)),
+        ] {
+            let page = split(cols, rows, Zone::Pane);
+            assert_eq!((page.sidebar, page.main), (None, body));
+            let list = split(cols, rows, Zone::Panel);
+            assert_eq!((list.sidebar, list.main), (Some(body), body));
         }
         let bare = State {
-            size: crate::state::Size { cols: 80, rows: 24 },
-            ..state(80, 0)
+            zone: Zone::Panel,
+            ..state(59, 0)
         };
         assert_eq!(state_split(&bare).sidebar, None);
     }

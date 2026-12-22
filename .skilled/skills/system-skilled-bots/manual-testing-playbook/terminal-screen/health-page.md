@@ -1,7 +1,7 @@
 ---
 title: "BOT-190 -- Alt+S opens a health page that names what each bot needs and reads calm when nothing does"
-description: "This scenario proves that `Alt+S` and the command menu's `Alt+S health` entry open a health page titled `Health`, that it reads `Nothing needs a look.` while no bot needs a look, a bot that has never run included, that a bot held by a parked question gets a block naming its state word and the item that holds it, and that Esc and `Alt+S` close the page without writing anything."
-version: 1.0.2.0
+description: "This scenario proves that `Alt+S` and the command menu's `health` entry open a health page titled `Health`, that it reads `Nothing needs a look.` while no bot needs a look, a bot that has never run included, that a bot held by a parked question gets a block naming its state word and the item that holds it, and that Esc and `Alt+S` close the page without writing anything."
+version: 1.0.2.1
 ---
 
 # BOT-190 -- Alt+S opens a health page that names what each bot needs and reads calm when nothing does
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-190`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with a chat bot and an asking bot, and opens the screen at 140 columns by 40 rows. With nothing parked, `Alt+S` opens the health page and it reads its calm line, though `pb-ask` has never run. From a second shell the operator parks one question from `pb-ask`. Within one poll the page opened again holds a block for `pb-ask` with the state word `held` and the id of the item that holds it, the same id the second shell printed. The command menu's `Alt+S health` entry opens the same page, and Esc and `Alt+S` each close it.
+The operator builds the release binary and a throwaway world with a chat bot and an asking bot, and opens the screen at 140 columns by 40 rows. With nothing parked, `Alt+S` opens the health page and it reads its calm line, though `pb-ask` has never run. From a second shell the operator parks one question from `pb-ask`. Within one poll the page opened again holds a block for `pb-ask` with the state word `held` and the id of the item that holds it, the same id the second shell printed. The command menu's `health` entry opens the same page, and Esc and `Alt+S` each close it.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
@@ -46,7 +46,7 @@ The header flag says that something is wrong, not what or how to repair it. The 
 
 > **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access. A model that words its question differently still passes when the behaviour under test holds, because the turns check what the screen does with it, not the words.
 
-> **Keys from tmux.** A runner driving the screen through tmux sends `Alt+S` as `send-keys M-s`. `Alt+S` is bound while the screen is not typing, so the turns press `Esc` first to leave the composer.
+> **Keys from tmux.** A runner driving the screen through tmux sends `Alt+S` as `send-keys M-s`. `Alt+S` opens the page from the composer too, but `/` types a character there, so Turn 1 presses `Esc` first to leave the composer.
 
 ### Commands
 
@@ -99,17 +99,17 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the page reads calm while no bot needs a look
 
 - Action: run the block and wait for the first reads to land. Press `Esc`, then `Alt+S`.
-- Expected: a page docks at the bottom of the pane under one rule, its first row the title `Health` and under it the one line `Nothing needs a look.`. `pb-ask` has never run, and a bot whose state word is `ok`, `held`, `never-run` or `completed` with nothing else to say gets no block, the same words the bots column draws no status word for. The status bar names `Esc/Alt+S close`.
+- Expected: a sheet covers the whole bot page beside the bots panel, under one rule. Its first row is the title `Health` and the row under it the one line `Nothing needs a look.`. `pb-ask` has never run, and a bot whose state word is `ok`, `held`, `never-run` or `completed` with nothing else to say gets no block, the same words the bots column draws no status word for. The status bar names `Esc/Alt+S close`.
 
 ### Turn 2 -- Esc closes the page
 
 - Action: press `Esc`.
-- Expected: the page is gone, the pane under it draws whole again, and the screen stays open.
+- Expected: the health page is gone, the page of `pb-chat` draws whole again, and the screen stays open.
 
 ### Turn 3 -- a parked question puts a block on the page
 
 - Action: in a second shell run `"$W/pbots" run pb-ask; echo "exit=$?"` with `W` set to the world path, then wait up to fifteen seconds. In the screen press `/`, type `health` and press `Enter`.
-- Expected: the second shell's last line of output, written to stdout, reads `bots: pb-ask run <run id> is waiting on a decision: item <item id>. See bots inbox.` and the line after it prints `exit=5`. The menu narrows to the `Alt+S health` entry with `Open the health page: what each bot needs from you`, and `Enter` closes the menu and opens the page.
+- Expected: the second shell's last line of output, written to stdout, reads `bots: pb-ask run <run id> is waiting on a decision: item <item id>. See bots inbox.` and the line after it prints `exit=5`. The menu narrows to the `health` entry with `what each bot needs`, marked, and the `Alt+S health` key entry under it, and `Enter` closes the menu and opens the page.
 - Expected: under the title the page draws `pb-ask · held` and, indented under it, `held by <item id>` with the id the second shell printed. No line names `pb-chat`, and the calm line is gone.
 
 ### Turn 4 -- Alt+S closes the page
@@ -121,7 +121,7 @@ rm -rf "$W" && unset -f bot
 
 - `Health` and `Nothing needs a look.` on the first page.
 - `pb-ask · held` with `held by <item id>` on the page after the park, the id matching the second shell's, and no `pb-chat` line.
-- The `Alt+S health` menu entry opens the page, and Esc and `Alt+S` each close it.
+- The `health` menu entry opens the page, and Esc and `Alt+S` each close it.
 
 ### Evidence
 
@@ -135,7 +135,7 @@ Copy the frame of each page with its title and the status bar. Copy the second s
 
 ### Failure Triage
 
-1. `Alt+S` does nothing: the composer held the keys, or the terminal sends no Meta for Option. Press `Esc` first, or open `/` and run the `Alt+S health` entry.
+1. `Alt+S` does nothing: the terminal sends no Meta for Option. Press `Esc`, open `/` and run the `health` entry.
 2. The page after the park still reads calm: the status read has not landed since the park. Close the page, wait one more poll, up to ten seconds, and open it again.
 3. The park prints `exit=0`: the bot answered instead of asking. For the external variant rerun the park, the model must print the `[NEEDS-DECISION]` line.
 4. The first page draws `pb-ask · never-run`: the binary predates the shared calm set the page and the bots column read. Rebuild from this checkout.
@@ -157,7 +157,8 @@ Copy the frame of each page with its title and the status bar. Copy the second s
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs` | `health_rows` builds a block for each bot that needs a look, a line for each listener that is down and the calm line, every string through `printable` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/health_page.rs` | Draws the page under its rule with its title and pages it through its own scroll |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/health_page.rs` | Draws the page under its rule with its title and pages it through its own scroll, with `↓ N more lines · PgDn` on the last row while more is below |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/palette.rs` | `health_page_rows` wraps the page's lines to its width |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/health.rs` | The page's keys: scroll, page, Esc and `Alt+S` to close |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | `Alt+S health` in the Main context, which the command menu lists, and the same key in the Composer context from `keys/chat.rs` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs` | The optional status row fields the page reads, so an older payload still parses, and `calm_state_word`, the one set of calm state words the page and the bots column share |

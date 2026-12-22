@@ -16,10 +16,12 @@ use ratatui::widgets::{Clear, Paragraph};
 use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
+use crate::components::status_mark::{marker, state_color};
+use crate::components::timeline_event::run_state;
 use crate::components::{palette_confirm, panel};
 use crate::layout::overlay::rule_rows;
 use crate::layout::palette::menu;
-use crate::state::{MenuEntry, State};
+use crate::state::{Command, MenuEntry, State};
 use crate::style::look::{Look, Surface};
 
 // ───────────────────────────────────────────────────────────────────
@@ -96,7 +98,11 @@ pub fn draw_palette(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
     // name plus one blank and every detail still starts in the same one.
     let columns = entries
         .iter()
-        .map(|entry| UnicodeWidthStr::width(entry.command.name()) + 1)
+        .map(|entry| match &entry.command {
+            Command::RunDetail(id) => crate::state::run_label(state, id)
+                .map_or(0, |(age, _)| UnicodeWidthStr::width(age.as_str()) + 5),
+            command => UnicodeWidthStr::width(command.name()) + 1,
+        })
         .max()
         .unwrap_or(0)
         .max(look.spacing().palette_name);
@@ -111,9 +117,15 @@ pub fn draw_palette(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
             true => raised.on(Surface::Selection),
             false => raised,
         };
+        // A run reads by its age and how it ended, the two things that tell one run from another.
+        let run = match &entry.command {
+            Command::RunDetail(id) => crate::state::run_label(state, id),
+            _ => None,
+        };
         lines.push(entry_line(
             &entry_look,
             entry,
+            run.as_ref(),
             marked,
             columns,
             needle,
@@ -129,6 +141,20 @@ pub fn draw_palette(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
                 raised.role(|roles| roles.row),
             ));
         }
+    }
+    if placed.command {
+        let chosen = entries.get(palette.selected).filter(|_| armed);
+        let command = chosen
+            .and_then(|entry| command_line(state, &entry.command))
+            .unwrap_or_default();
+        lines.push(Line::styled(
+            cut_middle(
+                &command,
+                usize::from(rows.width),
+                look.glyph(|glyphs| glyphs.ellipsis),
+            ),
+            raised.role(|roles| roles.row_meta),
+        ));
     }
     // The armed entry is built on the selection surface so its inks are chosen against the band,
     // and the band runs across the panel's whole width.
@@ -154,17 +180,49 @@ fn title_line(look: &Look, entries: &[MenuEntry], selected: usize, width: usize)
     ])
 }
 
+/// The command an entry sends to the bots program, absent for one the screen carries out itself.
+fn command_line(state: &State, command: &Command) -> Option<String> {
+    let line = match command {
+        Command::Verb(verb) => format!(
+            "bots {} -- {}",
+            verb.word(),
+            crate::state::menu_bot(state)?.0
+        ),
+        Command::Revoke(grant) => format!("bots grants revoke -- {}", grant.grant_id),
+        Command::RunDetail(id) => format!("bots runs show -- {id}"),
+        _ => return None,
+    };
+    Some(crate::text::printable(&line))
+}
+
+/// A command too long for its row keeps both ends, because the id at its end is what tells one
+/// run or grant from another.
+fn cut_middle(line: &str, width: usize, ellipsis: &str) -> String {
+    let chars: Vec<char> = line.chars().collect();
+    if UnicodeWidthStr::width(line) <= width {
+        return line.to_string();
+    }
+    let kept = width.saturating_sub(UnicodeWidthStr::width(ellipsis));
+    let tail = (kept / 2).min(chars.len());
+    let head = (kept - tail).min(chars.len() - tail);
+    let start: String = chars[..head].iter().collect();
+    let end: String = chars[chars.len() - tail..].iter().collect();
+    format!("{start}{ellipsis}{end}")
+}
+
 /// One entry: the mark the selected row opens with, its verb padded to the sheet's column so every
 /// command starts in the same one, and the command the verb runs, muted.
 fn entry_line(
     look: &Look,
     entry: &MenuEntry,
+    past: Option<&(String, String)>,
     marked: bool,
     columns: usize,
     needle: &str,
     width: usize,
 ) -> Line<'static> {
-    let name = entry.command.name();
+    let label = past.map(|(age, _)| format!("run {age}"));
+    let name = label.as_deref().unwrap_or_else(|| entry.command.name());
     // Where no band marks the armed entry, its mark and its verb take the picked ink.
     let picked = |style: Style| match marked {
         true => style.patch(look.role(|roles| roles.row_picked)),
@@ -199,9 +257,15 @@ fn entry_line(
     }
     let pad = columns.saturating_sub(UnicodeWidthStr::width(name));
     spans.push(Span::styled(" ".repeat(pad), row));
+    let mut room = width.saturating_sub(2 + UnicodeWidthStr::width(name).max(columns));
+    if let Some((_, word)) = past {
+        let state = run_state(word);
+        let glyph = format!("{} ", marker(&state, look));
+        room = room.saturating_sub(UnicodeWidthStr::width(glyph.as_str()));
+        spans.push(Span::styled(glyph, state_color(look, &state)));
+    }
     // A detail wider than the room left ends on the ellipsis after its last whole word, so a cut
     // entry reads as cut rather than running into the panel's edge or stopping inside a word.
-    let room = width.saturating_sub(2 + UnicodeWidthStr::width(name).max(columns));
     let detail = crate::text::printable(&entry.detail);
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let fitted = crate::text::clip_words(&detail, room, ellipsis);
@@ -324,10 +388,7 @@ mod tests {
         let rows = drawn(&state, 80, 19);
         assert!(rows[13].trim_end().ends_with("1 of 2"), "{:?}", rows[13]);
         assert_eq!(rows[15].trim_end(), " /hea");
-        assert_eq!(
-            rows[17].trim_end(),
-            "   health       what each bot needs from you"
-        );
+        assert_eq!(rows[17].trim_end(), "   health       what each bot needs");
     }
 
     /// A filter that matches nothing says so under its blank row, so an empty menu never reads as
@@ -390,5 +451,22 @@ mod tests {
         let placed = menu(&state, Rect::new(0, 0, 24, 1));
         assert_eq!(placed.panel, Rect::new(1, 0, 22, 1));
         assert_eq!(placed.window, (0, 0));
+    }
+
+    /// The plain words stand on the entry and the command it sends stands on the menu's last
+    /// row, so neither one is lost.
+    #[test]
+    fn menu_shows_the_command_of_the_chosen_entry_on_its_last_row() {
+        let mut state = state_with("", 80, 24);
+        state.chat_view.bot = Some(crate::ids::BotId("digest".to_string()));
+        let rows = drawn(&state, 80, 24);
+        assert!(rows.concat().contains("start a run now"), "{rows:?}");
+        assert_eq!(rows[23].trim(), "bots run -- digest");
+        if let Some(palette) = state.palette.as_mut() {
+            palette.filter = "pau".to_string();
+        }
+        let rows = drawn(&state, 80, 24);
+        // A short list leaves the tall pane's blank row under the panel, so it ends above that.
+        assert_eq!(rows[22].trim(), "bots pause -- digest");
     }
 }

@@ -40,7 +40,8 @@ import type { Result } from './repo-config.js';
 import type { QueuedRequest } from './request-record.js';
 import type { EnqueueResult } from './request-queue.js';
 import type { RunRecord } from './run-record.js';
-import type { BypassGrant, StandingGrant } from './state-root.js';
+import type { AskedAgain } from './standing-permission.js';
+import type { AnyGrant } from './state-root.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES
@@ -94,6 +95,9 @@ export interface NeedsYouAnswer {
   surface?: AnswerOrigin;
   /** The standing grant that answered for the operator. Absent, never null, on an answer a person gave. */
   grantId?: string;
+  /** When that grant was given and when it ends, so a reader can name it after its file is gone. Absent with it. */
+  grantFrom?: string;
+  grantUntil?: string;
 }
 
 /**
@@ -157,6 +161,10 @@ export interface NeedsYouItem {
   approvalKind?: ActionKind | null;
   /** The full canonical argument JSON text the digest covers. Absent on gated kinds and older items. */
   approvedArgs?: string | null;
+  /** The canonical arguments a gated question named, kept so a person can read them. They bind nothing. Absent when it named none. */
+  shownArgs?: string | null;
+  /** Why the bot asked although it held a standing grant. Absent or null when it held none that applied. */
+  askedAgain?: AskedAgain | null;
   /** The 128-bit one-time nonce binding an ungated-kind approval to one use. Absent on gated kinds and older items. */
   nonce?: string | null;
   /** When the nonce was spent by its one use. Absent or null until then. */
@@ -200,6 +208,8 @@ const ITEM_KEYS = [
   'argsDigest',
   'approvalKind',
   'approvedArgs',
+  'shownArgs',
+  'askedAgain',
   'nonce',
   'nonceSpentAt',
   'conversationId',
@@ -302,6 +312,9 @@ export function validateNeedsYouItem(raw: unknown): Result<NeedsYouItem> {
     }
     if (answer.grantId !== undefined && !(typeof answer.grantId === 'string' && isSafeSegment(answer.grantId))) {
       return { ok: false, reason: 'item-field-invalid', detail: 'answer.grantId' };
+    }
+    for (const key of ['grantFrom', 'grantUntil'] as const) {
+      if (answer[key] !== undefined && !isInstant(answer[key])) return { ok: false, reason: 'item-field-invalid', detail: `answer.${key}` };
     }
   }
   if (raw.resumeRequestId !== null && !nonEmptyString(raw.resumeRequestId)) {
@@ -408,6 +421,18 @@ export function validateNeedsYouItem(raw: unknown): Result<NeedsYouItem> {
       return { ok: false, reason: 'item-field-invalid', detail: 'approvedArgs' };
     }
   }
+  if (raw.shownArgs !== undefined && raw.shownArgs !== null) {
+    let canonical: string | null = null;
+    try {
+      canonical = typeof raw.shownArgs === 'string' ? canonicalArguments(JSON.parse(raw.shownArgs)) : null;
+    } catch {
+      canonical = null;
+    }
+    if (canonical === null || canonical !== raw.shownArgs) return { ok: false, reason: 'item-field-invalid', detail: 'shownArgs' };
+  }
+  if (raw.askedAgain !== undefined && raw.askedAgain !== null && !nonEmptyString(raw.askedAgain)) {
+    return { ok: false, reason: 'item-field-invalid', detail: 'askedAgain' };
+  }
   return { ok: true, value: raw as unknown as NeedsYouItem };
 }
 
@@ -492,6 +517,13 @@ function renderQuestionWithCanonical(question: string, text: string): string {
   return `${question}\nArguments (first 2 KB of ${bytes} bytes, truncated): ${previewOf(text, APPROVAL_ARGS_PREVIEW_BYTES)}…`;
 }
 
+/** An item's question as the bot asked it, without the arguments an ungated approval wrote behind it. */
+export function askedQuestion(item: Pick<NeedsYouItem, 'question' | 'approvedArgs'>): string {
+  if (typeof item.approvedArgs !== 'string') return item.question;
+  const shown = renderQuestionWithCanonical('', item.approvedArgs);
+  return item.question.endsWith(shown) ? item.question.slice(0, -shown.length) : item.question;
+}
+
 /**
  * Render a question with the canonical arguments an ungated approval covers,
  * so the operator reads exactly what the digest binds. Arguments larger than
@@ -510,7 +542,8 @@ export function renderApprovalQuestion(question: string, ...given: [args?: unkno
 /**
  * Bind an ungated-kind item at ask time to a digest of its arguments and a
  * fresh one-time nonce, and show the arguments in its question. A gated kind
- * is returned unchanged, and only an open, unbound, unspent item is bound.
+ * is bound to nothing and keeps the arguments it named beside the question,
+ * and only an open, unbound, unspent item is bound.
  *
  * @param item - The item a parked run raised.
  * @param args - The arguments the action will run with.
@@ -518,8 +551,9 @@ export function renderApprovalQuestion(question: string, ...given: [args?: unkno
  */
 export function prepareApprovalItem(item: NeedsYouItem, ...given: [args?: unknown]): Result<NeedsYouItem> {
   const kind = approvalKindOf(item);
-  if (!isUngatedActionKind(kind)) return { ok: true, value: item };
-  if (item.answer !== null) return { ok: false, reason: 'item-answered' };
+  const isBound = isUngatedActionKind(kind);
+  if (!isBound && given.length === 0) return { ok: true, value: item };
+  if (isBound && item.answer !== null) return { ok: false, reason: 'item-answered' };
   if (item.nonceSpentAt !== undefined && item.nonceSpentAt !== null) return { ok: false, reason: 'approval-reused' };
   if ((item.argsDigest ?? null) !== null || (item.nonce ?? null) !== null) return { ok: false, reason: 'approval-already-bound' };
   if (needsYouState(item) !== 'open') return { ok: false, reason: 'item-expired' };
@@ -530,6 +564,7 @@ export function prepareApprovalItem(item: NeedsYouItem, ...given: [args?: unknow
     if (error instanceof CanonicalArgumentsError) return { ok: false, reason: 'args-invalid', detail: error.message };
     throw error;
   }
+  if (!isBound) return { ok: true, value: canonical === '{}' ? item : { ...item, shownArgs: canonical } };
   return {
     ok: true,
     value: {
@@ -564,7 +599,7 @@ export function writeNeedsYouItem(stateRoot: string, item: NeedsYouItem): Result
 }
 
 /** A stored answer with its optional fields filled in. The surface stays absent when none was stored. */
-export type NormalizedAnswer = Required<Omit<NeedsYouAnswer, 'surface' | 'grantId'>> & Pick<NeedsYouAnswer, 'surface' | 'grantId'>;
+export type NormalizedAnswer = Required<Pick<NeedsYouAnswer, 'text' | 'answeredAt' | 'by' | 'scope'>> & Pick<NeedsYouAnswer, 'surface' | 'grantId' | 'grantFrom' | 'grantUntil'>;
 
 /**
  * Fill in an answer's optional fields. A read never rewrites the file on disk,
@@ -581,6 +616,8 @@ export function normalizeAnswer(answer: NeedsYouAnswer): NormalizedAnswer {
     scope: answer.scope ?? 'once',
     ...(typeof answer.surface === 'string' ? { surface: answer.surface } : {}),
     ...(typeof answer.grantId === 'string' ? { grantId: answer.grantId } : {}),
+    ...(typeof answer.grantFrom === 'string' ? { grantFrom: answer.grantFrom } : {}),
+    ...(typeof answer.grantUntil === 'string' ? { grantUntil: answer.grantUntil } : {}),
   };
 }
 
@@ -870,23 +907,6 @@ export function buildResumedPrompt(item: NeedsYouItem): Result<string> {
   return { ok: true, value: lines.join('\n') };
 }
 
-/** What the ladder decided for one question, and the live grant that answered it, a kind grant or the bot's bypass, if one did. */
-export interface GrantCheck {
-  decision: ApprovalDecision;
-  grant: StandingGrant | BypassGrant | null;
-}
-
-/**
- * Ask the ladder about one question of one bot, reading the live standing
- * grant for the question's kind first, so a grant stops the item asking.
- *
- * @returns The decision and the grant behind it, null when the bot asks.
- */
-export function checkStandingGrant(stateRoot: string, identity: string, botId: string, kind: ActionKind, now: Date = new Date()): GrantCheck {
-  const grant = readLiveGrant(stateRoot, identity, botId, kind, now);
-  return { decision: decideApproval({ kind, grant }), grant };
-}
-
 /**
  * Settle a question a live standing grant answers. The item is written
  * answered `approve` by the operator who gave the grant, with scope once and
@@ -905,7 +925,7 @@ export function checkStandingGrant(stateRoot: string, identity: string, botId: s
 export function answerByGrant(input: {
   stateRoot: string;
   item: NeedsYouItem;
-  grant: Pick<StandingGrant, 'grantId' | 'grantedBy'>;
+  grant: Pick<AnyGrant, 'grantId' | 'grantedBy' | 'grantedAt' | 'expiresAt'>;
   checkoutRoot: string;
   enqueue: (stateRoot: string, request: QueuedRequest) => Result<EnqueueResult>;
   now?: Date;
@@ -923,7 +943,7 @@ export function answerByGrant(input: {
 function answerByGrantLocked(input: {
   stateRoot: string;
   item: NeedsYouItem;
-  grant: Pick<StandingGrant, 'grantId' | 'grantedBy'>;
+  grant: Pick<AnyGrant, 'grantId' | 'grantedBy' | 'grantedAt' | 'expiresAt'>;
   checkoutRoot: string;
   enqueue: (stateRoot: string, request: QueuedRequest) => Result<EnqueueResult>;
   now?: Date;
@@ -937,7 +957,7 @@ function answerByGrantLocked(input: {
   if (item.answer !== null) return { ok: false, reason: 'item-answered-differently', detail: `answered at ${normalizeAnswer(item.answer).answeredAt}` };
   const cause = withdrawnCause({ stateRoot: input.stateRoot, identity: item.identity, item, checkoutRoot: input.checkoutRoot });
   if (cause !== null) return { ok: false, reason: 'item-withdrawn', detail: cause };
-  const answered: NeedsYouItem = { ...item, answer: { text: 'approve', answeredAt, by: grant.grantedBy, scope: 'once', grantId: grant.grantId }, grants: item.grants === undefined || item.grants === null ? null : { ...item.grants, scope: 'once', grantedBy: grant.grantedBy, grantedAt: answeredAt } };
+  const answered: NeedsYouItem = { ...item, answer: { text: 'approve', answeredAt, by: grant.grantedBy, scope: 'once', grantId: grant.grantId, grantFrom: grant.grantedAt, grantUntil: grant.expiresAt }, grants: item.grants === undefined || item.grants === null ? null : { ...item.grants, scope: 'once', grantedBy: grant.grantedBy, grantedAt: answeredAt } };
   const written = writeNeedsYouItem(input.stateRoot, answered);
   if (!written.ok) return written;
   const request = buildRequest({ kind: 'resume', workflowId: item.botId, source: ANSWER_SOURCE, eventId: item.id, origin: `standing grant ${grant.grantId} for needs-you item ${item.id}`, conversationId: item.conversationId ?? null, delivery: item.replyTarget ?? null, target: { identity: item.identity, path: input.checkoutRoot }, now });

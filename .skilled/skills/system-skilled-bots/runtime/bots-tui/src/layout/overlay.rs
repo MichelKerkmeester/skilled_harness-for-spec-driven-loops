@@ -15,11 +15,13 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::layout::frame::docked_rect;
 use crate::model::{parse_utc, InboxItem, ItemState};
-use crate::state::{ListRow, Overlay, Phase, State};
+use crate::state::{
+    AnswerFrame, ListRow, Overlay, Part, Phase, QuestionFrame, QuestionSeen, Size, State,
+};
 use crate::style::metrics::PANEL_MARGIN;
 use crate::text::age::{age_label, short_date};
 use crate::text::wrap;
-use crate::text::{head_within, printable, tail_within};
+use crate::text::{clip, head_within, printable, tail_within};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -56,6 +58,20 @@ pub const CARD_INDENT: usize = 2;
 
 /// Keep the question and its replies close together even on a wide page.
 pub const CARD_MAX_WIDTH: usize = 64;
+
+/// The rows under the question page's head from which its send line stands under a rule. A shorter
+/// page gives that row to the words.
+const PAGE_RULE_FROM: usize = 6;
+
+/// The rows a question keeps over a list of answers that is itself too long for the card: two of
+/// its lines and the count of the rest.
+const QUESTION_KEEPS: usize = 3;
+
+/// The rows for question and answers together from which the question keeps `QUESTION_KEEPS`.
+const QUESTION_KEEPS_FROM: usize = 6;
+
+/// The mark a list line cut to one row ends on.
+const ELLIPSIS: &str = "\u{2026}";
 
 /// The dot between two parts of one fact line, which a sentence writes as a word and not as a
 /// glyph of the sheet.
@@ -124,6 +140,41 @@ pub struct Content {
     pub confirm: Option<(usize, usize)>,
     /// The content lines the view shows at once, the marker row aside.
     pub room: usize,
+    /// The columns the open card's words wrap to.
+    pub width: usize,
+    /// The question lines the open card draws, out of all the question takes.
+    pub asked: Part,
+    /// The answer the open card's keys act on, absent while the cursor rests on none.
+    pub chosen: Option<Chosen>,
+    /// The line that says how many question lines stand below the ones drawn, and that count.
+    pub below: Option<(usize, usize)>,
+    /// The line of the rule over the question page's send line.
+    pub rule: Option<usize>,
+    /// Whether part of the question, or of the answer the next `Enter` would send, is still unread
+    /// once these lines are drawn, so that `Enter` reads on first.
+    pub unread: bool,
+}
+
+/// The answer the open card's keys act on, as its content draws it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Chosen {
+    /// The answer's words: the reply, the typed line or the grant's confirming question.
+    pub text: String,
+    /// The first content line and one past the last one that draw it.
+    pub lines: (usize, usize),
+    /// Which of the answer's own lines those are.
+    pub part: Part,
+}
+
+/// One entry of the open card's answer area, whole and cut to the one line it keeps while the
+/// rows are short and the operator has not chosen it.
+struct Entry {
+    /// The entry's words, as `Chosen` names them.
+    text: String,
+    /// Every line of the entry.
+    whole: Vec<ContentLine>,
+    /// The entry on one line.
+    short: ContentLine,
 }
 
 /// The prompt's content as drawn lines, with the line range each list row takes.
@@ -316,7 +367,7 @@ fn build(
             .lines
             .extend(lines_of(&gone_options(overlay), width, Ink::Quiet));
     } else {
-        content.rows = replies(state, overlay, width, false, &mut content.lines);
+        content.rows = replies(state, overlay, width, &mut content.lines);
     }
     // The grant's words stand under the replies that offered it.
     if let Some(grant) = item.grants.as_ref() {
@@ -368,44 +419,62 @@ fn replies(
     state: &State,
     overlay: &Overlay,
     width: usize,
-    fold: bool,
     lines: &mut Vec<ContentLine>,
 ) -> Vec<(usize, usize)> {
+    (0..crate::state::list_rows(overlay).len())
+        .map(|index| {
+            let start = lines.len();
+            lines.extend(reply_lines(state, overlay, index, width, false));
+            (start, lines.len())
+        })
+        .collect()
+}
+
+/// The words of one numbered reply.
+fn reply_label(state: &State, overlay: &Overlay, row: ListRow) -> String {
+    if state.overlay_view.on_card && row == ListRow::Type {
+        return "Type an answer".to_string();
+    }
+    let bot = crate::state::bot_name_with_id(state, &overlay.item.bot_id);
+    crate::state::row_label(
+        overlay,
+        row,
+        &bot,
+        state.overlay_view.bypass_hours(),
+        state.now,
+        state.local_offset,
+    )
+}
+
+/// The lines of the numbered reply at `index`, or the one line it is cut to when `short`.
+fn reply_lines(
+    state: &State,
+    overlay: &Overlay,
+    index: usize,
+    width: usize,
+    short: bool,
+) -> Vec<ContentLine> {
     let list = crate::state::list_rows(overlay);
     let number = list.len().to_string().len();
     let indent = REPLY_INDENT + number + REPLY_GAP;
     let budget = width.saturating_sub(indent).max(1);
-    let mut rows: Vec<(usize, usize)> = Vec::with_capacity(list.len());
-    for (index, row) in list.iter().enumerate() {
-        let start = lines.len();
-        // A folded card keeps only the typed row, so the question, that row and the typed line fit
-        // a short screen together and the words are never written blind.
-        if fold && *row != ListRow::Type {
-            rows.push((start, start));
-            continue;
-        }
-        let bot = crate::state::bot_name_with_id(state, &overlay.item.bot_id);
-        let card = state.overlay_view.on_card;
-        let label = if card && *row == ListRow::Type {
-            "Type an answer".to_string()
-        } else {
-            crate::state::row_label(
-                overlay,
-                *row,
-                &bot,
-                state.overlay_view.bypass_hours(),
-                state.now,
-                state.local_offset,
-            )
-        };
-        // The reply the keys would send draws bold, and the panel puts the mark in the columns its
-        // number is indented by.
-        let ink = match state.overlay_view.cursor {
-            Some(chosen) if chosen == index => Ink::Strong,
-            _ if card => Ink::Quiet,
-            _ => Ink::Word,
-        };
-        for (at, piece) in wrap(&label, budget).into_iter().enumerate() {
+    let card = state.overlay_view.on_card;
+    let label = reply_label(state, overlay, list[index]);
+    // The reply the keys would send draws bold, and the panel puts the mark in the columns its
+    // number is indented by.
+    let ink = match state.overlay_view.cursor {
+        Some(chosen) if chosen == index => Ink::Strong,
+        _ if card => Ink::Quiet,
+        _ => Ink::Word,
+    };
+    let pieces = match short {
+        true => vec![clip(&label, budget, ELLIPSIS)],
+        false => wrap(&label, budget),
+    };
+    pieces
+        .into_iter()
+        .enumerate()
+        .map(|(at, piece)| {
             let mut runs = Vec::with_capacity(3);
             if at == 0 {
                 runs.push(Run {
@@ -427,11 +496,9 @@ fn replies(
                 });
             }
             runs.push(Run { text: piece, ink });
-            lines.push(ContentLine { runs });
-        }
-        rows.push((start, lines.len()));
-    }
-    rows
+            ContentLine { runs }
+        })
+        .collect()
 }
 
 /// One line of the panel's words, wrapped at the panel's width.
@@ -660,35 +727,53 @@ pub fn card_width(page_width: usize) -> usize {
         .max(1)
 }
 
-/// The card's answer lines at one width, under the head the card draws itself: the question
-/// whole, the numbered replies, a grant's confirming question, the command to re-run, the status
-/// line and the typed line.
+/// The open card's lines under the head it draws itself: the question, the numbered replies, a
+/// grant's confirming question, the command to re-run, the status line and the typed line.
 ///
-/// The question wraps rather than clips, because an answer given to an ask the operator could not
-/// read whole is not an answer. The card scrolls with the page, so every line is in its room.
+/// A card the window holds whole draws every line. One it does not hold keeps its answers and its
+/// status line in place and scrolls only the question, so an answer can be sent once the question
+/// was read. The question wraps rather than clips, because an answer given to an ask the operator
+/// could not read whole is not an answer. On the question page the lines fill the page and `width`
+/// gives way to the page's own.
 pub fn card_content(state: &State, overlay: &Overlay, width: usize) -> Content {
-    let whole = card_content_folded(state, overlay, width, false);
-    // While an answer is typed on a card taller than the window, the other replies fold away, so
-    // the typed line stays in view; a card that fits keeps every reply in sight.
-    if overlay.phase == Phase::Typing
-        && whole.lines.len() + 1 > crate::layout::chat::chat_window_rows(state)
-    {
-        return card_content_folded(state, overlay, width, true);
+    if crate::layout::chat::question_page(state) {
+        let page = crate::layout::chat::question_rect(state);
+        let rows = usize::from(page.height).saturating_sub(PAGE_HEAD_ROWS);
+        let width = usize::from(page.width.saturating_sub(PANEL_MARGIN)).max(1);
+        return split_content(state, overlay, width, rows, true);
     }
-    whole
+    let whole = whole_content(state, overlay, width);
+    let rows = crate::layout::chat::chat_window_rows(state);
+    // A state that never heard its size has no window to fit yet.
+    if state.size == Size::default() || whole.lines.len() < rows {
+        return whole;
+    }
+    // The card's two rules stand around these lines.
+    let mut content = split_content(state, overlay, width, rows.saturating_sub(2), false);
+    content.lines.push(ContentLine::default());
+    content.room = content.lines.len();
+    content
 }
 
-/// The card's answer lines, with the replies other than the typed row folded away when `fold`.
-fn card_content_folded(state: &State, overlay: &Overlay, width: usize, fold: bool) -> Content {
-    let mut content = Content::default();
+/// The rows the question page draws over its content: its title rule and the line naming the bot
+/// and the deadline.
+pub const PAGE_HEAD_ROWS: usize = 2;
+
+/// The card's lines with nothing left out.
+fn whole_content(state: &State, overlay: &Overlay, width: usize) -> Content {
+    let mut content = Content {
+        width,
+        ..Content::default()
+    };
     // Drop decoration before it pushes the first replies past the paging marker.
     let room = crate::layout::chat::chat_window_rows(state);
     let question = lines_of(&printable(&overlay.item.question), width, Ink::Strong);
-    let spaced = room >= question.len() + 11 && !fold;
+    let spaced = room >= question.len() + 11;
     let reply_room = if question.len() == 1 { 1 } else { 2 };
     if room >= question.len() + 5 + reply_room {
         content.lines.push(ContentLine::default());
     }
+    content.asked = Part::whole(question.len());
     let start = content.lines.len();
     content.lines.extend(question);
     content.question = (start, content.lines.len());
@@ -700,12 +785,14 @@ fn card_content_folded(state: &State, overlay: &Overlay, width: usize, fold: boo
             .lines
             .extend(lines_of(&gone_options(overlay), width, Ink::Quiet));
     } else {
-        content.rows = replies(state, overlay, width, fold, &mut content.lines);
+        content.rows = replies(state, overlay, width, &mut content.lines);
     }
+    let mut chosen = None;
     if let Some(ask) = grant_confirm_text(state, overlay) {
         let start = content.lines.len();
         content.lines.extend(lines_of(&ask, width, Ink::Word));
         content.confirm = Some((start, content.lines.len()));
+        chosen = content.confirm.map(|lines| (ask, lines));
     }
     if let Some(rerun) = overlay.rerun.as_deref() {
         content
@@ -716,14 +803,378 @@ fn card_content_folded(state: &State, overlay: &Overlay, width: usize, fold: boo
         content.lines.push(ContentLine::default());
     }
     content.lines.extend(card_status(state, overlay, width));
-    if overlay.phase == Phase::Typing || !overlay.buffer.is_empty() {
-        let (value, _) = answer_value(&overlay.buffer, overlay.caret, width);
-        content.lines.push(ContentLine::one(value, Ink::Word));
+    let start = content.lines.len();
+    content.lines.extend(typed_lines(state, overlay, width));
+    if overlay.phase == Phase::Typing {
+        chosen = Some((overlay.buffer.clone(), (start, content.lines.len())));
+    } else if chosen.is_none() {
+        chosen = state.overlay_view.cursor.and_then(|index| {
+            let row = *crate::state::list_rows(overlay).get(index)?;
+            Some((reply_label(state, overlay, row), *content.rows.get(index)?))
+        });
     }
+    content.chosen = chosen.map(|(text, lines)| Chosen {
+        text,
+        lines,
+        part: Part::whole(lines.1 - lines.0),
+    });
     // Bottom rule.
     content.lines.push(ContentLine::default());
     content.room = content.lines.len();
     content
+}
+
+/// The typed answer: the one line around the caret while it is written, and every line of it once
+/// it is up for review, because the operator may have pasted more than that one line shows.
+fn typed_lines(state: &State, overlay: &Overlay, width: usize) -> Vec<ContentLine> {
+    if overlay.phase != Phase::Typing && overlay.buffer.is_empty() {
+        return Vec::new();
+    }
+    if armed(state, overlay) {
+        let text = format!("> {}", printable(&overlay.buffer));
+        return lines_of(&text, width, Ink::Word);
+    }
+    let (value, _) = answer_value(&overlay.buffer, overlay.caret, width);
+    vec![ContentLine::one(value, Ink::Word)]
+}
+
+/// Whether the open item's answer is up for review, so the next `Enter` sends it.
+fn armed(state: &State, overlay: &Overlay) -> bool {
+    state.overlay_view.armed.as_ref() == Some(&overlay.item_id)
+}
+
+/// The card's lines in fewer rows than they take: the answers and the status line first, and the
+/// question in the rows that are left, never fewer than one.
+///
+/// The answers the operator has not chosen are cut to one line each and the chosen one stays
+/// whole. Rows too few even for those draw the part of the list around the chosen answer, and an
+/// answer taller than that part scrolls in it.
+fn split_content(
+    state: &State,
+    overlay: &Overlay,
+    width: usize,
+    rows: usize,
+    page: bool,
+) -> Content {
+    let question = lines_of(&printable(&overlay.item.question), width, Ink::Strong);
+    let (entries, chosen) = answer_entries(state, overlay, width);
+    let texts: Vec<String> = entries.iter().map(|entry| entry.text.clone()).collect();
+    let ruled = page && rows >= PAGE_RULE_FROM;
+    let mut status = split_status(state, overlay, width, page);
+    status.truncate(rows.saturating_sub(2 + usize::from(ruled)).max(1));
+    let room = rows.saturating_sub(status.len() + usize::from(ruled));
+
+    let taken: usize = entries.iter().map(|entry| entry.whole.len()).sum();
+    let fits = question.len() + taken <= room;
+    let mut answers = Vec::new();
+    let mut ranges = Vec::new();
+    for (index, entry) in entries.into_iter().enumerate() {
+        let start = answers.len();
+        match fits || chosen == Some(index) {
+            true => answers.extend(entry.whole),
+            false => answers.push(entry.short),
+        }
+        ranges.push((start, answers.len()));
+    }
+    // A list that has to scroll anyway leaves the question enough rows to be read by, as long as
+    // the chosen answer keeps its own.
+    let taken = chosen.map_or(1, |index| ranges[index].1 - ranges[index].0);
+    let kept = match answers.len() < room || room < QUESTION_KEEPS_FROM {
+        true => 1,
+        false => question
+            .len()
+            .min(QUESTION_KEEPS)
+            .min(room.saturating_sub(taken))
+            .max(1),
+    };
+    let shown = answers.len().min(room.saturating_sub(kept));
+    let area = room - shown;
+
+    let mut content = Content {
+        width,
+        ..Content::default()
+    };
+    content.asked = question_part(question.len(), area, state.overlay_view.question_top);
+    content
+        .lines
+        .extend_from_slice(&question[content.asked.start..content.asked.end]);
+    content.question = (0, content.lines.len());
+    let hidden = question.len() - content.asked.end;
+    if hidden > 0 && area > content.lines.len() {
+        content.below = Some((content.lines.len(), hidden));
+        content.lines.push(ContentLine::default());
+    }
+    if page && area > content.lines.len() {
+        content.lines.push(ContentLine::default());
+    }
+
+    let first = chosen.map_or(0, |index| {
+        let (start, end) = ranges[index];
+        let over = (end - start).saturating_sub(shown);
+        // The line being written is the entry's last, so it stays in view until it is reviewed.
+        let writing = overlay.phase == Phase::Typing && !armed(state, overlay);
+        match over {
+            0 => end.saturating_sub(shown),
+            _ if writing => start + over,
+            _ => start + state.overlay_view.answer_top.min(over),
+        }
+    });
+    let base = content.lines.len();
+    content
+        .lines
+        .extend_from_slice(&answers[first..first + shown]);
+    let drawn = |(start, end): (usize, usize)| {
+        let from = start.max(first);
+        let to = end.min(first + shown);
+        match from < to {
+            true => (base + from - first, base + to - first),
+            false => (base, base),
+        }
+    };
+    if overlay.phase != Phase::Gone {
+        let replies = crate::state::list_rows(overlay).len();
+        content.rows = ranges[..replies]
+            .iter()
+            .map(|range| drawn(*range))
+            .collect();
+        content.confirm = grant_confirm_text(state, overlay).map(|_| drawn(ranges[replies]));
+    }
+    content.chosen = chosen.map(|index| {
+        let (start, end) = ranges[index];
+        let lines = drawn(ranges[index]);
+        let from = first.max(start) - start;
+        Chosen {
+            text: texts[index].clone(),
+            lines,
+            part: Part {
+                start: from,
+                end: from + lines.1 - lines.0,
+                of: end - start,
+            },
+        }
+    });
+
+    if page {
+        content.lines.resize(room, ContentLine::default());
+    }
+    if ruled {
+        content.rule = Some(content.lines.len());
+        content.lines.push(ContentLine::default());
+    }
+    content.unread = takes_answer(state, overlay) && {
+        let frame = question_frame(state, overlay, &content, true, true);
+        let seen = QuestionSeen::after(state.question_seen.as_ref(), frame.clone());
+        !(question_read(&seen, &frame)
+            && (answer_read(&seen, &frame)
+                || !frame.answer.as_ref().is_some_and(|answer| answer.ready)))
+    };
+    if content.unread {
+        status.pop();
+        status.push(read_on_line(&content, width));
+    }
+    content.lines.extend(status);
+    content.room = content.lines.len();
+    content
+}
+
+/// The question lines an area of this many rows draws from `top` on. While lines stay below them
+/// the area gives its last row to the line that counts them, unless it has no second row for it.
+fn question_part(of: usize, area: usize, top: usize) -> Part {
+    let start = top.min(of.saturating_sub(area));
+    let rest = of - start;
+    let rows = match rest > area && area > 1 {
+        true => area - 1,
+        false => area.min(rest),
+    };
+    Part {
+        start,
+        end: start + rows,
+        of,
+    }
+}
+
+/// The answer area's entries in draw order, and the one the keys act on: the replies with the typed
+/// line under its own row, a grant's confirming question and the command to re-run.
+fn answer_entries(state: &State, overlay: &Overlay, width: usize) -> (Vec<Entry>, Option<usize>) {
+    let one_line = |text: &str, ink| ContentLine::one(clip(text, width, ELLIPSIS), ink);
+    if overlay.phase == Phase::Gone {
+        let text = gone_options(overlay);
+        let entry = Entry {
+            whole: lines_of(&text, width, Ink::Quiet),
+            short: one_line(&text, Ink::Quiet),
+            text,
+        };
+        return (vec![entry], None);
+    }
+    let list = crate::state::list_rows(overlay);
+    let mut entries: Vec<Entry> = Vec::with_capacity(list.len() + 2);
+    for (index, row) in list.iter().enumerate() {
+        let mut whole = reply_lines(state, overlay, index, width, false);
+        let mut text = reply_label(state, overlay, *row);
+        if *row == ListRow::Type {
+            whole.extend(typed_lines(state, overlay, width));
+            text.clone_from(&overlay.buffer);
+        }
+        entries.push(Entry {
+            text,
+            whole,
+            short: reply_lines(state, overlay, index, width, true).remove(0),
+        });
+    }
+    let mut chosen = match overlay.phase {
+        Phase::Typing => list.iter().position(|row| *row == ListRow::Type),
+        _ => state
+            .overlay_view
+            .cursor
+            .filter(|index| *index < list.len()),
+    };
+    if let Some(ask) = grant_confirm_text(state, overlay) {
+        chosen = Some(entries.len());
+        entries.push(Entry {
+            whole: lines_of(&ask, width, Ink::Word),
+            short: one_line(&ask, Ink::Word),
+            text: ask,
+        });
+    }
+    if let Some(rerun) = overlay.rerun.as_deref() {
+        let text = format!("Re-run: {rerun}");
+        entries.push(Entry {
+            whole: lines_of(&text, width, Ink::Word),
+            short: one_line(&text, Ink::Word),
+            text,
+        });
+    }
+    (entries, chosen)
+}
+
+/// Whether the open item can still take an answer, so its status line speaks of `Enter`.
+fn takes_answer(state: &State, overlay: &Overlay) -> bool {
+    matches!(
+        overlay.phase,
+        Phase::Idle | Phase::Typing | Phase::Refused(_)
+    ) && overlay.item.state == ItemState::Open
+        && !item_withdrawn(state, overlay)
+        && parse_utc(&overlay.item.expires_at).is_none_or(|until| until > state.now)
+}
+
+/// The status line of a card whose rows are short: the one row that says what `Enter` does while an
+/// answer is up for review or a grant waits on its confirm, else the card's own status.
+fn split_status(state: &State, overlay: &Overlay, width: usize, page: bool) -> Vec<ContentLine> {
+    if grant_confirm_text(state, overlay).is_some() {
+        return vec![send_line("Confirm", width)];
+    }
+    if !takes_answer(state, overlay) || !armed(state, overlay) {
+        return card_status(state, overlay, width);
+    }
+    if !page {
+        return card_status(state, overlay, width)
+            .pop()
+            .into_iter()
+            .collect();
+    }
+    let rows = crate::state::list_rows(overlay);
+    let chosen = state
+        .overlay_view
+        .cursor
+        .filter(|_| overlay.phase != Phase::Typing);
+    let action = match chosen.and_then(|index| Some((index, rows.get(index)?))) {
+        Some((_, ListRow::Grant)) => "Confirm grant".to_string(),
+        Some((_, ListRow::Bypass)) => "Confirm bypass".to_string(),
+        Some((index, _)) => format!("Send {}", index + 1),
+        None => "Send answer".to_string(),
+    };
+    vec![send_line(&action, width)]
+}
+
+/// What `Enter` does, with the longest reminder that fits at the right that nothing went out yet.
+fn send_line(action: &str, width: usize) -> ContentLine {
+    let short = "Enter ".len() + action.width() + 1;
+    let right = ["Nothing sent yet", "Not sent"]
+        .into_iter()
+        .find(|words| short + words.len() <= width)
+        .unwrap_or_default();
+    enter_line(action, right, width)
+}
+
+/// The send line while words are still unread: `Enter` reads on, and where no other line counts the
+/// lines left, this one does.
+fn read_on_line(content: &Content, width: usize) -> ContentLine {
+    let answer = content
+        .chosen
+        .as_ref()
+        .map_or(0, |chosen| chosen.part.of - chosen.part.end);
+    let left = match content.asked.of - content.asked.end {
+        0 => answer,
+        left => left,
+    };
+    let right = match left {
+        0 => "Not sent".to_string(),
+        _ if content.below.is_some() => "Not sent".to_string(),
+        left => format!("\u{2193} {left} more"),
+    };
+    enter_line("Read on", &right, width)
+}
+
+/// `Enter` with its action at the left and a muted note at the right end of the line.
+fn enter_line(action: &str, right: &str, width: usize) -> ContentLine {
+    let run = |text: String, ink| Run { text, ink };
+    let used = "Enter ".len() + action.width();
+    let mut runs = vec![
+        run("Enter".to_string(), Ink::Strong),
+        run(format!(" {action}"), Ink::Quiet),
+    ];
+    let gap = width.saturating_sub(used + right.width());
+    if !right.is_empty() && gap > 0 {
+        runs.push(run(" ".repeat(gap), Ink::Quiet));
+        runs.push(run(right.to_string(), Ink::Muted));
+    }
+    ContentLine { runs }
+}
+
+/// What a frame that draws `content` shows of the open question. `asked` and `chosen` say whether
+/// the window really draws the question's and the answer's lines, since the page can be scrolled
+/// away from the card.
+pub(super) fn question_frame(
+    state: &State,
+    overlay: &Overlay,
+    content: &Content,
+    asked: bool,
+    chosen: bool,
+) -> QuestionFrame {
+    QuestionFrame {
+        item: overlay.item_id.clone(),
+        text: overlay.item.question.clone(),
+        width: content.width,
+        asked: match asked {
+            true => content.asked,
+            false => Part {
+                of: content.asked.of,
+                ..Part::default()
+            },
+        },
+        answer: content
+            .chosen
+            .as_ref()
+            .filter(|_| chosen)
+            .map(|chosen| AnswerFrame {
+                text: chosen.text.clone(),
+                ready: armed(state, overlay) || content.confirm.is_some(),
+                part: chosen.part,
+            }),
+    }
+}
+
+/// Whether every line of the question `frame` draws from was drawn.
+pub(super) fn question_read(seen: &QuestionSeen, frame: &QuestionFrame) -> bool {
+    seen.asked_of(frame) >= frame.asked.of
+}
+
+/// Whether the last frame left the whole answer `frame` draws from read, as the one `Enter` acts on.
+pub(super) fn answer_read(seen: &QuestionSeen, frame: &QuestionFrame) -> bool {
+    frame
+        .answer
+        .as_ref()
+        .is_some_and(|answer| answer.part.of > 0 && seen.answer_of(frame) >= answer.part.of)
 }
 
 /// The word a card says once its item is no longer open: `Expired` when its time ran out, and
@@ -805,6 +1256,15 @@ pub(crate) fn card_answer(state: &State, overlay: &Overlay) -> (String, String) 
     (answer, action)
 }
 
+/// What `Esc` does at an armed answer: it takes the answer back to be changed, or gives the words
+/// the message box sent back to it.
+pub(crate) fn armed_escape(state: &State) -> &'static str {
+    match state.overlay_view.words.is_some() {
+        true => "Back to message",
+        false => "Change answer",
+    }
+}
+
 /// The card's status line and its ink: what the next `Enter` does, what is armed, or why the card
 /// takes no answer.
 fn card_status(state: &State, overlay: &Overlay, width: usize) -> Vec<ContentLine> {
@@ -838,7 +1298,7 @@ fn card_status(state: &State, overlay: &Overlay, width: usize) -> Vec<ContentLin
             Ink::Quiet,
         );
     }
-    let armed = state.overlay_view.armed.as_ref() == Some(&overlay.item_id);
+    let armed = armed(state, overlay);
     let bot = printable(&crate::state::bot_name(state, &overlay.item.bot_id));
     let (answer, action) = card_answer(state, overlay);
     match &overlay.phase {
@@ -860,7 +1320,7 @@ fn card_status(state: &State, overlay: &Overlay, width: usize) -> Vec<ContentLin
                 run("Enter", Ink::Strong),
                 run(&format!("{gap}{action}"), Ink::Quiet),
             ];
-            let back = format!("{gap}Change answer");
+            let back = format!("{gap}{}", armed_escape(state));
             let used = "Enter".len() + gap.len() + action.width() + "Esc".len() + back.len();
             if width >= used + 2 {
                 keys.push(run(&" ".repeat(width - used), Ink::Quiet));
@@ -1170,5 +1630,53 @@ mod tests {
             "the column {column} is outside {value:?}"
         );
         assert!(value.contains("0123456789"), "{value:?}");
+    }
+
+    /// Where a small window cannot hold the question and its answers, the answers and the line that
+    /// says what `Enter` does keep their rows, and only the question moves.
+    #[test]
+    fn the_answers_stay_when_the_question_scrolls() {
+        let words: Vec<String> = (1..=58).map(|n| format!("word{n:02}")).collect();
+        for (cols, rows) in [(24u16, 24u16), (80, 12)] {
+            let mut item = choice_item();
+            item.question = words.join(" ");
+            let mut state = state_with(None);
+            state.size = Size { cols, rows };
+            state.chat_view.bot = Some(crate::ids::BotId(item.bot_id.clone()));
+            state.inbox.rows = vec![item.clone()];
+            state.overlay = Some(overlay_of(item));
+            state.overlay_view.on_card = true;
+            let width = card_width(crate::layout::chat::chat_width(&state));
+            let at = |state: &State| {
+                let overlay = state.overlay.as_ref().expect("the question is open");
+                card_content(state, overlay, width)
+            };
+
+            let first = at(&state);
+            assert_eq!(first.asked.start, 0, "{cols}x{rows}");
+            assert!(first.asked.end < first.asked.of, "{cols}x{rows}: {first:?}");
+            assert!(first.unread, "{cols}x{rows}");
+            state.overlay_view.question_top = usize::MAX;
+            let last = at(&state);
+            assert_eq!(last.asked.end, last.asked.of, "{cols}x{rows}");
+
+            assert_eq!(first.lines.len(), last.lines.len(), "{cols}x{rows}");
+            assert_eq!(first.rows, last.rows, "{cols}x{rows}: the answers moved");
+            let answers = |content: &Content| -> Vec<String> {
+                let lines = drawn(content);
+                content
+                    .rows
+                    .iter()
+                    .flat_map(|(start, end)| lines[*start..*end].to_vec())
+                    .collect()
+            };
+            assert_eq!(answers(&first), answers(&last), "{cols}x{rows}");
+            assert!(answers(&first)[0].contains("1  email"), "{cols}x{rows}");
+            assert_ne!(
+                drawn(&first)[first.question.0],
+                drawn(&last)[last.question.0],
+                "{cols}x{rows}: the question did not move"
+            );
+        }
     }
 }

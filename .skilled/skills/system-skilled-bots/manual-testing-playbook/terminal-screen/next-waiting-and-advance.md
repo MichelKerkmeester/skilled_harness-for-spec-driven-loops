@@ -1,7 +1,7 @@
 ---
 title: "BOT-100 -- One key opens the next question that waits, and an answer moves on to the one after"
 description: "This scenario proves that `Alt+N` opens the oldest open question on the question card from the bot page, that a second `Alt+N` in the open prompt moves to the next question and wraps, and that an approve closes the prompt and leaves its receipt, so the next question takes one more `Alt+N`."
-version: 1.0.9.0
+version: 1.0.11.0
 ---
 
 # BOT-100 -- One key opens the next question that waits, and an answer moves on to the one after
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-100`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one chat bot and two asking bots, parks one question from each asking bot, then opens the screen at 140 columns by 40 rows. From the bot page `Alt+N` opens the oldest question on the question card. `Alt+N` again moves the prompt to the other question, and once more wraps back. Approving with `y` sends the answer, and once it lands the prompt closes and the page leaves a receipt naming what was decided. `Alt+N` then opens the other question. Approving that one leaves nothing waiting, and `Alt+N` on nothing waiting says so in the status bar.
+The operator builds the release binary and a throwaway world with one chat bot and two asking bots, parks one question from each asking bot, then opens the screen at 140 columns by 40 rows. From the bot page `Alt+N` opens the oldest question on the question card. `Alt+N` again moves to the other question's card, and once more wraps back. `y` picks `Approve once` and `Enter` sends it, and once it lands the card closes and the page leaves a receipt naming what was decided. `Alt+N` then opens the other question. Approving that one leaves nothing waiting, and `Alt+N` on nothing waiting says so in the status bar.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
@@ -27,10 +27,10 @@ Five waiting questions used to cost five round trips of `Esc`, `Alt+N`, an arrow
 - Objective: Prove that `Alt+N` reaches the next waiting question from any tab and wraps, and that an answer closes the prompt and leaves a receipt, so the next question is one `Alt+N` away.
 - Real user request: `Take me to the next thing that needs me, and after I answer it take me to the one after.`
 - Prompt: `Take me to the next thing that needs me, and after I answer it take me to the one after.`
-- Expected execution process: build the binary, make the world, park one question from `pb-ask-a` and one from `pb-ask-b`, open the screen, press `Alt+N` three times, type a half answer and walk away and back, close and reopen the prompt, approve with `y`, check the count while the answer is in flight, wait for the receipt, press `Alt+N` again, approve with `y`, press `Alt+N` on nothing waiting, leave with `Ctrl+D` twice, then read the inbox.
-- Expected signals: both parks print `exit=5`. The first `Alt+N` shows the question card with the prompt naming `pb-ask-a`. The second names `pb-ask-b` and the third names `pb-ask-a` again. The `half` draft follows `pb-ask-a` when the prompt moves or closes. After the first `y` starts, the Inbox count changes from 2 to 1 before its answer returns. After the first answer lands the prompt is closed and the page draws the receipt `Approved once for pb-ask-a`, then the next `Alt+N` opens the `pb-ask-b` prompt. After the second `y` sends the second answer, the waiting count becomes 0 and the next `Alt+N` reads `nothing waits on you` in the status bar. The closing inbox read lists no open item.
-- Desired user-visible outcome: the operator answers both questions with `Alt+N` and `y` alone, never touching the open-bot tab row or the list.
-- Pass/fail: PASS if each `Alt+N` opens the expected prompt, the `Alt+N` after the first receipt opens the other question and the inbox ends with no open item. FAIL if `Alt+N` does nothing from the bot page, a landed answer leaves the prompt open or an item stays open.
+- Expected execution process: build the binary, make the world, park one question from `pb-ask-a` and one from `pb-ask-b`, open the screen, press `Alt+N` three times, type a half answer and walk away and back, close and reopen the card, approve with `y` and `Enter`, check the count while the answer is in flight, wait for the receipt, press `Alt+N` again, approve with `y` and `Enter`, press `Alt+N` on nothing waiting, leave with `Ctrl+D` twice, then read the inbox.
+- Expected signals: both parks print `exit=5`. The first `Alt+N` shows the question card on the page of `pb-ask-a`. The second names `pb-ask-b` and the third names `pb-ask-a` again. The `half` draft follows `pb-ask-a` when the card moves or closes. Once the first `Enter` sends, the header's count changes from `2 need you` to `1 need you` before the answer returns. After the first answer lands the card is closed and the page draws the receipt `Approved once for pb-ask-a`, then the next `Alt+N` opens the `pb-ask-b` card. After the second `Enter` sends the second answer, the header's count goes and the next `Alt+N` reads `nothing waits on you` in the status bar. The closing inbox read lists no open item.
+- Desired user-visible outcome: the operator answers both questions with `Alt+N`, `y` and `Enter` alone, never touching the open-bot tab row or the list.
+- Pass/fail: PASS if each `Alt+N` opens the expected card, the `Alt+N` after the first receipt opens the other question and the inbox ends with no open item. FAIL if `Alt+N` does nothing from the bot page, a landed answer leaves the card open or an item stays open.
 
 ---
 
@@ -42,7 +42,7 @@ Five waiting questions used to cost five round trips of `Esc`, `Alt+N`, an arrow
 
 > **A real terminal only.** Run this from a real interactive terminal or a detached tmux session started with a clean environment, never from inside an AI runtime session, because the recursion guard refuses a run whose ancestry or environment names an executor.
 
-> **No live state.** The world holds its own bots under a throwaway folder, with its own state root, and the identity `local/bots-playbook`.
+> **No live state.** The world holds its own bots under a throwaway folder, with its own state root and the identity `local/bots-playbook`.
 
 > **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access. A model that words its question or reply differently still passes when the behaviour under test holds, because the turns check what the screen does with it, not the words.
 
@@ -108,37 +108,37 @@ rm -rf "$W" && unset -f bot
 ### Turn 2 -- `Alt+N` opens the oldest question from the bot page
 
 - Action: press `Alt+N`.
-- Expected: the question card is active and the prompt docked under the list names `pb-ask-a` and its question.
+- Expected: the page of `pb-ask-a` shows with its question card holding the keys, titled `DECISION  1 of 2`, with `pb-ask-a asks`, the question and the replies `1  Approve once`, `2  Approve all from pb-ask-a for 1 h`, `3  Deny` and `4  Type an answer`.
 
-### Turn 3 -- `Alt+N` in the prompt moves on and wraps
+### Turn 3 -- `Alt+N` on the card moves on and wraps
 
-- Action: press `Alt+N`, read the prompt, then press `Alt+N` again.
-- Expected: the first press shows the prompt for `pb-ask-b`, the second shows the prompt for `pb-ask-a` again.
+- Action: press `Alt+N`, read the card, then press `Alt+N` again.
+- Expected: the first press shows the card of `pb-ask-b` titled `DECISION  2 of 2`, the second shows the card of `pb-ask-a` again.
 
 ### Turn 3b -- a half-typed answer survives the walk
 
-- Action: on the `pb-ask-a` prompt press `t`, type `half`, then press `Alt+N` twice. Then press `Esc` to close the prompt and `Alt+N` to open it again.
-- Expected: the first `Alt+N` shows the `pb-ask-b` prompt, the second brings back the `pb-ask-a` prompt with `half` still in its typed line. After `Esc` and `Alt+N` the `pb-ask-a` prompt opens with `half` still saved for that item.
+- Action: on the `pb-ask-a` card type `half`, then press `Alt+N` twice. Then press `Esc` twice and `Alt+N`.
+- Expected: the first letter starts a typed answer. The first `Alt+N` shows the `pb-ask-b` card, the second brings back the `pb-ask-a` card with `half` still in its typed line. The first `Esc` leaves the typed line for the replies, the second closes the card, and `Alt+N` opens it with `half` still saved for that item.
 
-### Turn 4 -- an answer closes the prompt and leaves its receipt
+### Turn 4 -- an answer closes the card and leaves its receipt
 
-- Action: clear the draft with `Backspace`, press `Esc` and `Alt+N` to reopen the `pb-ask-a` prompt on its shortcuts, then press `y` and watch the count before waiting up to ten seconds for the answer.
-- Expected: while the answer is in flight, the item leaves the open count and no count is drawn on the open-bot tab row. Once the answer lands the prompt closes and the page draws `Approved once for pb-ask-a`.
+- Action: clear the draft with `Backspace`, press `Esc` to leave the typed line, press `y`, then press `Enter` and watch the count before waiting up to ten seconds for the answer.
+- Expected: `y` picks `Approve once` for review and sends nothing. After `Enter`, while the answer is in flight, the item leaves the header's count and no count is drawn on the open-bot tab row. Once the answer lands the card closes and the page draws `Approved once for pb-ask-a`.
 
 ### Turn 5 -- the last answer leaves nothing waiting
 
-- Action: press `Alt+N` to open the `pb-ask-b` prompt, press `y` and check the Inbox label before waiting for the answer to land, then press `Alt+N` once more and press `Ctrl+D` twice.
-- Expected: the Inbox count drops to 0 while the answer is in flight. Once it lands the prompt is closed and the page draws `Approved once for pb-ask-b`, then the next `Alt+N` reads `nothing waits on you` in the status bar for about three seconds. The closing `inbox` read lists no `open` row and prints `exit=0`.
+- Action: press `Alt+N` to open the `pb-ask-b` card, press `y` and `Enter` and check the header's count before waiting for the answer to land, then press `Alt+N` once more and press `Ctrl+D` twice.
+- Expected: the `need you` count leaves the header while the answer is in flight. Once it lands the card is closed and the page draws `Approved once for pb-ask-b`, then the next `Alt+N` reads `nothing waits on you` in the status bar for about three seconds. The closing `inbox` read lists no `open` row and prints `exit=0`.
 
 ### Expected
 
 - `exit=5` for both parks.
-- `Alt+N` from Chat opens the `pb-ask-a` prompt on the question card.
-- `Alt+N` in the prompt shows `pb-ask-b`, then wraps to `pb-ask-a`.
-- A typed `half` on the `pb-ask-a` prompt is still there after `Alt+N` walks away and back and after `Esc` closes and reopens the prompt.
-- The Inbox count drops as each answer enters flight and does not count that pending answer as waiting.
-- After the first `y` lands the prompt closes on the `Approved once for pb-ask-a` receipt, and the next `Alt+N` opens the `pb-ask-b` prompt.
-- After the second `y` lands the prompt closes on its receipt, `Alt+N` reads `nothing waits on you` in the status bar and the inbox has no open row.
+- `Alt+N` from the bot page opens the `pb-ask-a` question card.
+- `Alt+N` on the card shows `pb-ask-b`, then wraps to `pb-ask-a`.
+- A typed `half` on the `pb-ask-a` card is still there after `Alt+N` walks away and back and after `Esc` closes the card and `Alt+N` reopens it.
+- The header's count drops as each answer enters flight and does not count that pending answer as waiting.
+- After the first answer lands the card closes on the `Approved once for pb-ask-a` receipt, and the next `Alt+N` opens the `pb-ask-b` card.
+- After the second answer lands the card closes on its receipt, `Alt+N` reads `nothing waits on you` in the status bar and the inbox has no open row.
 
 ### Evidence
 
@@ -147,13 +147,13 @@ Copy the frame after each turn. Copy both park lines with their exits and the cl
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: `Alt+N` leaves the bot page as it was, a prompt names the wrong bot or the typed `half` is gone after the prompt moves or closes. It also fails if the Inbox count keeps an answer in flight as waiting, a landed answer leaves the prompt open instead of closing on its receipt or an item is still open at the end.
-- **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never asking, naming the blocker
+- **Fail**: `Alt+N` leaves the bot page as it was, a card names the wrong bot or the typed `half` is gone after the card moves or closes. It also fails if the header's count keeps an answer in flight as waiting, a landed answer leaves the card open instead of closing on its receipt or an item is still open at the end.
+- **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session or for the external variant `pi` missing, not logged in or the model never asking, naming the blocker
 
 ### Failure Triage
 
 1. `Alt+N` does nothing: the terminal sends Option as a character, not as Alt. Turn on "Use Option as Meta" or send the key from tmux as `M-n`.
-2. No prompt shows the next question after the first answer: that is expected, because a landed answer closes the prompt and leaves its receipt. Press `Alt+N` to open the next question.
+2. No card shows the next question after the first answer: that is expected, because a landed answer closes the card and leaves its receipt. Press `Alt+N` to open the next question.
 3. A park prints `exit=0`: the bot answered instead of asking. For the external variant rerun the park, the model must print the `[NEEDS-DECISION]` line.
 
 ---
@@ -172,9 +172,9 @@ Copy the frame after each turn. Copy both park lines with their exits and the cl
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `next_needs_you` walks the waiting items oldest first by the time each was asked, and wraps |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs` | `open_next_waiting` opens the next waiting item as a prompt on the question card, and toasts `nothing waits on you` when none waits |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/overlay.rs` | `overlay_on_answered` closes the prompt on a landed answer and leaves the receipt to say what was decided |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `Alt+N next waiting` rows of the main and inbox contexts |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs` | `open_next_waiting` opens the next waiting item on its question card and toasts `nothing waits on you` when none waits. `open_shown_question` opens the shown bot's question by itself, never another bot's |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/overlay.rs` | `overlay_on_answered` closes the card on a landed answer and leaves the receipt to say what was decided |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `Alt+N next waiting` row of the main context |
 
 ---
 

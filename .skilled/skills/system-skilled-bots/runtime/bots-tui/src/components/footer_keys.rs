@@ -16,6 +16,7 @@ use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
+use crate::components::clip_spans;
 use crate::components::status_line::without_speaker;
 use crate::keys::{Action, Context, FooterLine, Row};
 use crate::state::State;
@@ -66,6 +67,15 @@ fn label_rows(state: &State, line: FooterLine) -> Vec<&'static Row> {
             continue;
         }
         if armed_off && row.action == crate::keys::Action::SendArmed {
+            continue;
+        }
+        // With nothing chosen `Enter` does nothing, unless it still reads on through the question.
+        if row.action == crate::keys::Action::Arm
+            && stack.contains(&crate::keys::Context::Card)
+            && !typed
+            && state.overlay_view.cursor.is_none()
+            && !crate::layout::chat::enter_reads_on(state)
+        {
             continue;
         }
         if row.line != line {
@@ -155,6 +165,9 @@ pub fn key_line(state: &State, line: FooterLine, width: usize) -> String {
 
 pub(crate) const BAR_GAP: &str = "    ";
 
+/// The fewest columns a cut status still says something in.
+const LEAST_STATUS: usize = 12;
+
 struct Hint {
     label: String,
     row: Option<&'static Row>,
@@ -168,6 +181,32 @@ struct Bar {
 fn bot(state: &State) -> Option<String> {
     crate::state::shown_bot(state)
         .map(|id| crate::text::printable(&crate::state::bot_name(state, id)))
+}
+
+/// The shorter words a hint takes before a narrow bar drops one, absent for a hint that has
+/// none.
+fn short_form(label: &str) -> Option<String> {
+    let look = plain_look();
+    let arrows = || {
+        let up = look.glyph(|glyphs| glyphs.arrow_up);
+        let down = look.glyph(|glyphs| glyphs.arrow_down);
+        format!("{up}{down}")
+    };
+    let short = match label {
+        "Alt+N Next question" => "Alt+N Next",
+        "Up/Down Move" => return Some(format!("{} Move", arrows())),
+        "Up/Down Scroll" => return Some(format!("{} Scroll", arrows())),
+        "Enter Review answer" => "Enter Review",
+        "Tab Back to bots" => "Tab Bots",
+        "Esc/? close" | "Esc/Alt+S close" => "Esc close",
+        "a Draft question" => "a Draft",
+        "a Draft a question about this run" => "a Ask",
+        _ if label.starts_with("Enter Send ") => "Enter Send",
+        _ if label.starts_with("Esc Change ") => "Esc Change",
+        _ if label.starts_with("Esc Back ") => "Esc Back",
+        _ => return None,
+    };
+    Some(short.to_string())
 }
 
 /// Pick from the active bindings so a held composer or an off-screen answer never offers send.
@@ -188,13 +227,9 @@ fn bar(state: &State, width: usize) -> Bar {
     };
     let mut rows = label_rows(state, FooterLine::One);
     rows.extend(label_rows(state, FooterLine::Two));
-    let mut hints = Vec::new();
-    if run {
-        hints.push(Hint {
-            label: "a Draft a question about this run".into(),
-            row: None,
-        });
-    }
+    // With no bot the keys have no list to go to, so no hint names the key that would.
+    rows.retain(|row| row.action != ToggleFocus || state.has_bots());
+    let mut hints: Vec<Hint> = Vec::new();
     let facts = crate::state::cond(state);
     let actions: &[Action] = match context {
         _ if state.file_list.is_some() || state.rename.is_some() => &[],
@@ -202,27 +237,20 @@ fn bar(state: &State, width: usize) -> Bar {
             BackslashNewLine,
             SendText,
             QueueText,
-            TypeChar('\n'),
             StopSend,
             Close,
             ToggleFocus,
+            TypeChar('\n'),
             NextNeedsYou,
         ],
-        Some(Context::Panel) => &[
-            PrevBot,
-            ExpandPage,
-            FocusPage,
-            AskFailed,
-            NextNeedsYou,
-            OpenHelp,
-        ],
+        Some(Context::Panel) => &[FocusPage, PrevBot, AskFailed, NextNeedsYou, OpenHelp],
         Some(Context::Card) if facts.confirming => {
-            &[GrantConfirm, BypassLonger, GrantBack, ToggleFocus]
+            &[GrantConfirm, GrantBack, ToggleFocus, BypassLonger]
         }
         Some(Context::Card) if facts.armed => &[SendArmed, Disarm, ToggleFocus],
         Some(Context::Card) if facts.typing => &[Arm, StopTyping, ToggleFocus],
-        Some(Context::Card) => &[Arm, MoveUp, Pick(0), EnterText, ToggleFocus, Close],
-        _ if run => &[HelpUp, Close],
+        Some(Context::Card) => &[Arm, Close, ToggleFocus, TypeChar(' '), MoveUp, Pick(0)],
+        _ if run => &[Close, HelpUp],
         _ => &[],
     };
     if actions.contains(&NextNeedsYou) {
@@ -230,7 +258,17 @@ fn bar(state: &State, width: usize) -> Bar {
             rows.push(row);
         }
     }
-    if !actions.is_empty() {
+    if actions.is_empty() {
+        // A view with no order of its own names the key that acts, the way out and the other zone
+        // first, because a narrow bar drops from its end.
+        // The label is read and not the bound key, because one label can name two keys.
+        rows.sort_by_key(|row| match row.label.split([' ', '/']).next() {
+            Some("Enter") => 0,
+            Some("Esc") => 1,
+            Some("Tab") => 2,
+            _ => 3,
+        });
+    } else {
         rows = actions
             .iter()
             .filter_map(|action| rows.iter().find(|row| row.action == *action).copied())
@@ -252,12 +290,19 @@ fn bar(state: &State, width: usize) -> Bar {
             (Some(Context::Composer), TypeChar('\n')) => "Ctrl+J New line".into(),
             (Some(Context::Composer), Close) => "Esc Leave".into(),
             (Some(Context::Composer), StopSend) => "Esc Stop".into(),
+            (_, ToggleFocus) if state.one_view() => state.other_view().unwrap_or(row.label).into(),
             (Some(Context::Composer), ToggleFocus) => "Tab Bots".into(),
             (_, NextNeedsYou) => "Alt+N Next question".into(),
             (Some(Context::Panel), PrevBot) => "Up/Down Move".into(),
             (Some(Context::Panel), FocusPage) => "Enter Open".into(),
             (Some(Context::Panel), AskFailed) => "a Draft question".into(),
             (Some(Context::Panel), OpenHelp) => "? Help".into(),
+            // The label says what `Enter` does now: while words are unread it neither arms nor sends.
+            (Some(Context::Card), Arm | SendArmed | GrantConfirm)
+                if crate::layout::chat::enter_reads_on(state) =>
+            {
+                "Enter Read on".into()
+            }
             (Some(Context::Card), SendArmed) => {
                 let Some(open) = &state.overlay else { continue };
                 format!(
@@ -265,7 +310,15 @@ fn bar(state: &State, width: usize) -> Bar {
                     crate::layout::overlay::card_answer(state, open).1
                 )
             }
-            (Some(Context::Card), Disarm) => "Esc Change answer".into(),
+            (Some(Context::Card), Close) if crate::layout::chat::question_page(state) => {
+                "Esc Close".into()
+            }
+            (Some(Context::Card), Disarm) => {
+                format!("Esc {}", crate::layout::overlay::armed_escape(state))
+            }
+            (Some(Context::Card), StopTyping) if state.overlay_view.words.is_some() => {
+                "Esc Back to message".into()
+            }
             (Some(Context::Card), Arm) if facts.typing => "Enter Review answer".into(),
             (Some(Context::Card), ToggleFocus) if facts.armed => "Tab Back to bots".into(),
             (_, HelpUp) if run => "Up/Down Scroll".into(),
@@ -282,15 +335,33 @@ fn bar(state: &State, width: usize) -> Bar {
             break;
         }
     }
-    let mut used = mode.len();
-    let count = hints
-        .iter()
-        .take_while(|hint| {
-            used += BAR_GAP.len() + hint.label.width();
-            used <= width
+    // The way back leads in run detail, so the question the run can be asked follows its keys.
+    if run {
+        hints.push(Hint {
+            label: "a Draft a question about this run".into(),
+            row: None,
+        });
+    }
+    let taken = |hints: &[Hint]| {
+        hints.iter().fold(mode.len(), |used, hint| {
+            used + BAR_GAP.len() + hint.label.width()
         })
-        .count();
-    hints.truncate(count);
+    };
+    for at in (0..hints.len()).rev() {
+        if taken(&hints) <= width {
+            break;
+        }
+        if let Some(short) = short_form(&hints[at].label) {
+            hints[at].label = short;
+        }
+    }
+    // The first hint may take the column the right margin leaves, so the narrowest frame still
+    // names one key.
+    while taken(&hints) > width + usize::from(hints.len() == 1) {
+        if hints.pop().is_none() {
+            break;
+        }
+    }
     Bar { mode, hints }
 }
 
@@ -322,9 +393,9 @@ fn keys_end(bar: &Bar) -> usize {
 type StatusAt = Option<(usize, Vec<(String, Style)>)>;
 
 /// The bar and the status line one row width holds. The status line keeps the right end the
-/// footer has always given it, so its room is reserved first and the keys take what it leaves; a
-/// status too wide to stand beside the chip is dropped before any key, and the keys take the
-/// whole row. A status that draws comes back with the column it starts at, counted from the row's
+/// footer has always given it, so its room is reserved first and the keys take what it leaves. A
+/// status too wide to stand beside the chip and the first key is cut to the room that key leaves,
+/// and dropped where that says nothing, so the keys take the whole row. A status that draws comes back with the column it starts at, counted from the row's
 /// left edge.
 fn fit(state: &State, width: usize, status: &[(String, Style)]) -> (Bar, StatusAt) {
     let room = width.saturating_sub(2);
@@ -336,9 +407,36 @@ fn fit(state: &State, width: usize, status: &[(String, Style)]) -> (Bar, StatusA
     }
     let budget = room.saturating_sub(size + BAR_GAP.len());
     let fitted = bar(state, budget);
+    // The exit hint is a key line itself, so it alone may stand in place of the first hint.
+    if fitted.hints.is_empty() && state.exit_hint.is_none() {
+        let mut first = bar(state, room);
+        first.hints.truncate(1);
+        if let Some(hint) = first.hints.first_mut() {
+            if let Some(short) = short_form(&hint.label) {
+                hint.label = short;
+            }
+            let left = width.saturating_sub(keys_end(&first) + BAR_GAP.len() + 1);
+            if left < LEAST_STATUS {
+                return (bar(state, room), None);
+            }
+            let look = plain_look();
+            let spans = without_speaker(status, left)
+                .into_iter()
+                .map(|(text, style)| Span::styled(text, style))
+                .collect();
+            let cut = clip_spans(spans, left, look.glyph(|glyphs| glyphs.ellipsis));
+            let at = width.saturating_sub(1 + cut.width());
+            let status = cut
+                .spans
+                .into_iter()
+                .map(|span| (span.content.into_owned(), span.style))
+                .collect();
+            return (first, Some((at, status)));
+        }
+    }
     let shown = size.min(room);
     let at = width.saturating_sub(1 + shown);
-    if at < keys_end(&fitted) {
+    if at <= keys_end(&fitted) {
         return (bar(state, room), None);
     }
     (fitted, Some((at, status)))
@@ -540,6 +638,49 @@ mod tests {
         );
     }
 
+    /// The key that acts and the key that leaves stand first under every view, so a narrow row
+    /// never spends its only room on a key that moves.
+    #[test]
+    fn a_menu_names_enter_and_esc_before_the_keys_that_move() {
+        let menu = State {
+            palette: Some(Palette::default()),
+            ..state_on(Zone::Pane)
+        };
+        assert_eq!(bar_line(&menu, 23), "WRITE    Enter select");
+        assert_eq!(bar_line(&menu, 38), "WRITE    Enter select    Esc close");
+    }
+
+    /// A sheet's way out leads its row and is named whole at the narrowest width, where the label
+    /// that also names its second key does not fit.
+    #[test]
+    fn a_sheet_names_its_way_out_at_every_width() {
+        let help = State {
+            help: Some(crate::state::Help::default()),
+            ..state_on(Zone::Pane)
+        };
+        let health = State {
+            health: Some(crate::state::Health::default()),
+            ..state_on(Zone::Pane)
+        };
+        for (state, long) in [(&help, "Esc/? close"), (&health, "Esc/Alt+S close")] {
+            assert_eq!(bar_line(state, 22), "WRITE    Esc close");
+            let wide = bar_line(state, 200);
+            assert!(wide.starts_with(&format!("WRITE    {long}")), "{wide}");
+        }
+    }
+
+    /// With no bot there is no list to go to, so no hint names the key that would.
+    #[test]
+    fn no_hint_names_a_list_that_is_not_there() {
+        let mut state = state_on(Zone::Pane);
+        assert!(!bar_line(&state, 200).contains("Tab"));
+        state.status.rows.rows = vec![crate::model::StatusRow {
+            kind: "bot".to_string(),
+            ..crate::model::StatusRow::default()
+        }];
+        assert!(bar_line(&state, 200).contains("Tab bots"));
+    }
+
     /// The status bar starts one column in and keeps every key that fits in W-1.
     #[test]
     fn footer_lines_start_one_column_in() {
@@ -555,6 +696,68 @@ mod tests {
         let drawn: String = (0..34u16).map(|x| buffer[(x, 0)].symbol()).collect();
         let expected = format!(" {}", bar_line(&state, 33));
         assert_eq!(drawn.trim_end(), expected);
+    }
+
+    /// A narrow bar shortens its hints from the last to the first before it drops one, keeps the
+    /// first hint at 24 columns and keeps an error before any hint but that one.
+    #[test]
+    fn a_hint_gets_shorter_before_it_goes() {
+        let state = state_on(Zone::Panel);
+        let full = "BOTS    Enter Open    Up/Down Move    Alt+N Next question    ? Help";
+        assert_eq!(bar_line(&state, 80), full);
+        // The later hint gets shorter first, the earlier one only when that is not enough.
+        let one_short = "BOTS    Enter Open    Up/Down Move    Alt+N Next    ? Help";
+        assert_eq!(bar_line(&state, full.width() - 1), one_short);
+        let both_short = "BOTS    Enter Open    \u{2191}\u{2193} Move    Alt+N Next    ? Help";
+        assert_eq!(bar_line(&state, one_short.width() - 1), both_short);
+        assert_eq!(
+            bar_line(&state, both_short.width() - 1),
+            "BOTS    Enter Open    \u{2191}\u{2193} Move    Alt+N Next"
+        );
+        assert_eq!(bar_line(&state, 22), "BOTS    Enter Open");
+
+        let failed = State {
+            last_error: Some(StatusLine {
+                source: Source::Answer,
+                text: "no write".to_string(),
+            }),
+            ..state_on(Zone::Panel)
+        };
+        let row = drawn_status(&failed, 36);
+        assert!(row.contains("Enter Open"), "{row:?}");
+        assert!(row.contains("no write"), "{row:?}");
+        assert!(!row.contains("Move"), "{row:?}");
+    }
+
+    /// A status too wide to stand beside the first hint gives way to it, so a narrow row with an
+    /// error still names the key that acts.
+    #[test]
+    fn the_first_hint_outlives_a_wide_status() {
+        let failed = State {
+            last_error: Some(StatusLine {
+                source: Source::Answer,
+                text: "no write".to_string(),
+            }),
+            ..state_on(Zone::Panel)
+        };
+        for width in 24..36 {
+            let row = drawn_status(&failed, width);
+            assert!(row.contains("Enter Open"), "{width}: {row:?}");
+        }
+        assert!(!drawn_status(&failed, 24).contains("no write"));
+
+        // A status that is only too long keeps its start in the room the hint leaves.
+        let long = State {
+            last_error: Some(StatusLine {
+                source: Source::Answer,
+                text: "index locked, the read is tried again".to_string(),
+            }),
+            ..state_on(Zone::Panel)
+        };
+        let row = drawn_status(&long, 40);
+        assert!(row.contains("Enter Open"), "{row:?}");
+        assert!(row.contains("index lo"), "{row:?}");
+        assert!(row.contains('\u{2026}'), "{row:?}");
     }
 
     /// The row the status bar draws at a width, with the status parts the screens hand it.
@@ -587,6 +790,11 @@ mod tests {
         };
         let wide = drawn_status(&state, 160);
         assert!(wide.contains("bots-ui:"), "{wide}");
+
+        // The room beside the first key holds the whole cause once the speaker is gone.
+        let beside = drawn_status(&state, 74);
+        assert!(beside.contains("Enter type"), "{beside}");
+        assert!(beside.contains("it may have landed"), "{beside}");
 
         let narrow = drawn_status(&state, 56);
         assert!(narrow.contains("answer timed out"), "{narrow}");

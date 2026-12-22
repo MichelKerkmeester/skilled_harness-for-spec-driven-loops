@@ -11,7 +11,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 use ratatui::text::{Line, Span};
-use unicode_width::UnicodeWidthStr;
+use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 use crate::components::activity_row::{reason, working_age};
 use crate::components::clip_spans;
@@ -23,7 +23,7 @@ use crate::state::{
 };
 use crate::style::look::{Look, Surface};
 use crate::text::age::{age, compact_age};
-use crate::text::printable;
+use crate::text::{clip, printable};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -420,7 +420,10 @@ fn panel_question<'a>(state: &'a State, row: &StatusRow) -> Option<&'a InboxItem
 
 fn panel_age(state: &State, row: &StatusRow, group: Group) -> Option<String> {
     let at = match group {
-        Group::NeedsYou => &panel_question(state, row)?.at,
+        Group::NeedsYou => match panel_question(state, row) {
+            Some(item) => &item.at,
+            None => crate::state::unread_question_at(state, &row.bot_id)?,
+        },
         Group::Working => &working_row(state, &row.bot_id)?.at,
         _ => row.last_run.as_ref()?.dispatched_at.as_ref()?,
     };
@@ -509,8 +512,72 @@ fn panel_detail(
     }
 }
 
-/// One bot's first line in the bots panel: the glyph of its group in the group's ink, its name,
-/// in the picked weight when `picked` holds, and the age of its news at the right edge.
+/// What opens a bot's second line: the age of its news, or the mark of a live bypass in the age's
+/// place, because a bot that acts unasked matters more than when it last moved.
+fn panel_opening(
+    state: &State,
+    look: &Look,
+    row: &StatusRow,
+    group: Group,
+) -> Option<Span<'static>> {
+    if crate::state::bypass_until(state, &row.bot_id).is_some() {
+        return Some(Span::styled("BYPASS", look.role(|roles| roles.flag_bypass)));
+    }
+    let age = panel_age(state, row, group)?;
+    Some(Span::styled(age, look.role(|roles| roles.row_meta)))
+}
+
+/// A name too long for its line keeps both ends, because the bots of one family differ in their
+/// endings.
+fn cut_middle(name: &str, width: usize, ellipsis: &str) -> String {
+    if UnicodeWidthStr::width(name) <= width {
+        return name.to_string();
+    }
+    let Some(room) = width.checked_sub(UnicodeWidthStr::width(ellipsis)) else {
+        return clip(name, width, ellipsis);
+    };
+    // The ending is the last hyphenated word with its hyphen, held to about half the room so the
+    // start still reads.
+    let last = name.rsplit('-').next().unwrap_or(name);
+    let wanted = (UnicodeWidthStr::width(last) + 1)
+        .min(room / 2 + 2)
+        .min(room);
+    let mut used = 0;
+    let mut start = name.len();
+    for (at, c) in name.char_indices().rev() {
+        let step = UnicodeWidthChar::width(c).unwrap_or(0);
+        if used + step > wanted {
+            break;
+        }
+        used += step;
+        start = at;
+    }
+    let head = clip(name, room - used, "");
+    format!("{head}{ellipsis}{}", &name[start..])
+}
+
+/// The sentence a question asks with, which stands last when the question ends on its mark, else
+/// its first line.
+fn asking_sentence(question: &str) -> &str {
+    let question = question.trim();
+    if !question.ends_with('?') {
+        return question.lines().next().unwrap_or_default();
+    }
+    let mut start = 0;
+    let mut chars = question.char_indices().peekable();
+    while let Some((at, c)) = chars.next() {
+        // A mark inside a word, as in a file name or a version, ends no sentence.
+        let spaced = chars.peek().is_some_and(|(_, next)| next.is_whitespace());
+        if c == '\n' || (matches!(c, '.' | '!' | '?') && spaced) {
+            start = at + c.len_utf8();
+        }
+    }
+    question[start..].trim_start()
+}
+
+/// One bot's first line in the bots panel: the glyph of its group in the group's ink and its name,
+/// in the picked weight when `picked` holds. The line is the name's alone, so names that share a
+/// long start still read apart.
 pub fn panel_name_line(
     state: &State,
     look: &Look,
@@ -519,15 +586,11 @@ pub fn panel_name_line(
     picked: bool,
     width: usize,
 ) -> Line<'static> {
-    // A live bypass takes the age's place, because a bot that acts unasked matters more than when
-    // it last moved.
-    let bypass = crate::state::bypass_until(state, &row.bot_id).is_some();
-    let age = match bypass {
-        true => Some("BYPASS".to_string()),
-        false => panel_age(state, row, group),
-    };
     let (glyph, ink) = group_mark(look, group);
-    let name = printable(&bot_name(state, &row.bot_id));
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    // The mark and its blanks take four cells. The panel already stops short of its divider.
+    let room = width.saturating_sub(4);
+    let name = cut_middle(&printable(&bot_name(state, &row.bot_id)), room, ellipsis);
     let name_style = match picked {
         true => look
             .role(|roles| roles.row)
@@ -545,26 +608,7 @@ pub fn panel_name_line(
         Span::raw(" "),
         Span::styled(name, name_style),
     ];
-    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let Some(age) = age else {
-        return clip_spans(spans, width, ellipsis);
-    };
-    // The pane inset already leaves one blank before the divider.
-    let age_start = width.saturating_sub(2 + age.len());
-    let mut line = clip_spans(spans, age_start.saturating_sub(1), ellipsis);
-    let gap = age_start.saturating_sub(line.width());
-    let meta = look.role(|roles| roles.row_meta);
-    match bypass {
-        true => {
-            line.spans.push(Span::styled(" ".repeat(gap), meta));
-            line.spans
-                .push(Span::styled(age, look.role(|roles| roles.flag_bypass)));
-        }
-        false => line
-            .spans
-            .push(Span::styled(format!("{}{age}", " ".repeat(gap)), meta)),
-    }
-    line
+    clip_spans(spans, width, ellipsis)
 }
 
 /// The list supplies the first column of the five-column indent.
@@ -576,7 +620,11 @@ pub fn panel_news_line(
     width: usize,
 ) -> Line<'static> {
     let detail = match group {
-        Group::NeedsYou => panel_question(state, row).map(|item| printable(&item.question)),
+        // A bot can wait with no question to show, when only the status read says it was asked.
+        Group::NeedsYou => Some(panel_question(state, row).map_or_else(
+            || "Open question, text not read".to_string(),
+            |item| printable(asking_sentence(&item.question)),
+        )),
         Group::Failed | Group::Done => panel_result(state, row, group),
         Group::Idle => status_word(row).filter(|word| !word.eq_ignore_ascii_case(group.title())),
         Group::Scheduled | Group::Working => {
@@ -584,14 +632,13 @@ pub fn panel_news_line(
         }
     };
     let ink = look.role(|roles| roles.tile);
-    clip_spans(
-        vec![Span::styled(
-            format!("    {}", detail.unwrap_or_default()),
-            ink,
-        )],
-        width,
-        look.glyph(|glyphs| glyphs.ellipsis),
-    )
+    let mut spans = vec![Span::styled("    ", ink)];
+    if let Some(opening) = panel_opening(state, look, row, group) {
+        spans.push(opening);
+        spans.push(Span::styled("  ", ink));
+    }
+    spans.push(Span::styled(detail.unwrap_or_default(), ink));
+    clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
 }
 
 /// The welcome screen keeps the full status description.
@@ -611,7 +658,12 @@ pub fn panel_answered_line(
 ) -> Line<'static> {
     let separator = look.glyph(|glyphs| glyphs.separator);
     let (_, ink) = group_mark(look, Group::Done);
-    let mut spans = vec![Span::raw("   "), Span::styled("Answered", ink)];
+    let mut spans = vec![Span::raw("   ")];
+    if let Some(opening) = panel_opening(state, look, row, group_of(state, row)) {
+        spans.push(opening);
+        spans.push(Span::raw("  "));
+    }
+    spans.push(Span::styled("Answered", ink));
     if let Some(item) = crate::state::answered_items(state, &row.bot_id, filter).first() {
         spans.push(Span::styled(
             format!(" {separator} "),
@@ -780,7 +832,8 @@ mod tests {
 
     use crate::ids::EpochMs;
     use crate::model::{
-        ActivityGroup, ActivityPayload, ActivityRow, InboxPayload, StatusLastRun, StatusPayload,
+        ActivityGroup, ActivityPayload, ActivityRow, InboxPayload, RunProgress, StandingGrant,
+        StatusLastRun, StatusPayload,
     };
     use crate::state::Remote;
     use crate::style::look::Tier;
@@ -1326,5 +1379,139 @@ mod tests {
         let look = look_at(Tier::C16, true);
         let state = state_of(Vec::new());
         assert!(sidebar_lines(&state, &look, None, 29, 40).is_empty());
+    }
+
+    /// The text of one panel line, without its styles.
+    fn words(line: &Line<'static>) -> String {
+        line.spans
+            .iter()
+            .map(|span| span.content.as_ref())
+            .collect()
+    }
+
+    #[test]
+    fn two_long_names_stay_apart() {
+        let look = look_at(Tier::C256, false);
+        let at = "2026-12-02T21:14:00.000Z";
+        let state = with_open(
+            state_of(vec![
+                bot("spec-factory-builder-checkout", "idle", None),
+                bot("spec-factory-builder-payments", "idle", None),
+            ]),
+            vec![item("spec-factory-builder-checkout", "Ship it?", at)],
+        );
+        let names: Vec<String> = state
+            .status
+            .rows
+            .rows
+            .iter()
+            .map(|row| {
+                words(&panel_name_line(
+                    &state,
+                    &look,
+                    row,
+                    group_of(&state, row),
+                    false,
+                    24,
+                ))
+            })
+            .collect();
+        // Twenty cells are left for the name past the mark, and no age shares the line.
+        assert_eq!(names[0], "  ? spec-facto\u{2026}-checkout");
+        assert_eq!(names[1], "  \u{25cb} spec-facto\u{2026}-payments");
+
+        // The stand-in for the ellipsis is wider, and the name still ends as it ends.
+        let ascii = look_at(Tier::C16, true);
+        let row = &state.status.rows.rows[1];
+        let line = words(&panel_name_line(
+            &state,
+            &ascii,
+            row,
+            group_of(&state, row),
+            false,
+            24,
+        ));
+        assert!(line.ends_with("...-payments"), "{line}");
+        assert_eq!(UnicodeWidthStr::width(line.as_str()), 24, "{line}");
+    }
+
+    /// The status read alone still says when the bot asked, so the row opens with that age.
+    #[test]
+    fn an_unread_question_opens_with_its_age() {
+        let look = look_at(Tier::C256, false);
+        let mut state = state_of(vec![bot("asks", "idle", None)]);
+        state.inbox = Remote {
+            error: Some("index locked".to_string()),
+            ..Remote::default()
+        };
+        state.status.rows.rows.push(StatusRow {
+            kind: "needs-you".to_string(),
+            bot_id: "asks".to_string(),
+            state: "needs-you".to_string(),
+            created_at: Some("2026-12-02T21:14:00.000Z".to_string()),
+            ..StatusRow::default()
+        });
+        let row = &state.status.rows.rows[0];
+        let news = panel_news_line(&state, &look, row, group_of(&state, row), 80);
+        assert_eq!(words(&news), "    6m  Open question, text not read");
+    }
+
+    #[test]
+    fn a_waiting_row_shows_what_is_asked() {
+        let look = look_at(Tier::C256, false);
+        let at = "2026-12-02T21:14:00.000Z";
+        let news_of = |state: &State, id: &str| {
+            let row = state
+                .status
+                .rows
+                .rows
+                .iter()
+                .find(|row| row.bot_id == id)
+                .expect("the case lists the bot");
+            words(&panel_news_line(
+                state,
+                &look,
+                row,
+                group_of(state, row),
+                80,
+            ))
+        };
+        let mut state = with_open(
+            state_of(vec![
+                bot("asks", "idle", None),
+                bot("tells", "idle", None),
+                bot("works", "idle", Some(run(None, None))),
+            ]),
+            vec![
+                item(
+                    "asks",
+                    "The plan changes v1.2 of the handler. Should I widen the scope?",
+                    at,
+                ),
+                item("tells", "Choose a provider.\nThe list is in the plan.", at),
+            ],
+        );
+        state = with_working(state, 0, vec!["works"]);
+        state.activity.rows[0].rows[0].at = at.to_string();
+        state.activity.rows[0].rows[0].progress = Some(RunProgress {
+            output_bytes: 2048,
+            last_output_at: Some(at.to_string()),
+            last_event: Some("assistant".to_string()),
+        });
+        assert_eq!(news_of(&state, "asks"), "    6m  Should I widen the scope?");
+        assert_eq!(news_of(&state, "tells"), "    6m  Choose a provider.");
+        assert_eq!(news_of(&state, "works").trim_end(), "    6m");
+
+        // A live bypass stands where the age stood.
+        state.grants.rows = vec![StandingGrant {
+            bot_id: "asks".to_string(),
+            kind: "bypass".to_string(),
+            expires_at: "2026-12-02T23:00:00.000Z".to_string(),
+            ..StandingGrant::default()
+        }];
+        assert_eq!(
+            news_of(&state, "asks"),
+            "    BYPASS  Should I widen the scope?"
+        );
     }
 }

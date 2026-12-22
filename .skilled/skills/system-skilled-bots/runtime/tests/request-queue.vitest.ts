@@ -458,6 +458,8 @@ describe('routeOutcome', () => {
     // Malformed action arguments come from the bot's own output and repeat on every attempt.
     { reason: 'args-invalid', route: 'quarantine' },
     { reason: 'postcheck-failed', route: 'quarantine' },
+    // The run may have done its whole work, so it is not done twice because its answer was lost.
+    { reason: 'answer-unreadable', route: 'quarantine' },
     { reason: 'error', route: 'retry' },
     { reason: 'result-event-unrecorded', route: 'quarantine' },
     { reason: 'runner-error', route: 'retry' },

@@ -8,7 +8,7 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use super::{Action, Context, ExitKey, FooterLine, Key, KeyMatch, Row};
+use super::{Action, Context, ExitKey, FooterLine, Key, KeyMatch, Row, When};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -114,6 +114,15 @@ pub const HEALTH_ROWS: &[Row] = &[
         action: Action::OpenPalette,
         label: "Ctrl+P commands",
         description: "Close this and open the command menu for the page",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Health,
+        key: KeyMatch::Exact(Key::Ctrl('t')),
+        when: &[When::RunOpen],
+        action: Action::OpenLive,
+        label: "Ctrl+T live view",
+        description: "Read each step of this run",
         line: FooterLine::Help,
     },
 ];

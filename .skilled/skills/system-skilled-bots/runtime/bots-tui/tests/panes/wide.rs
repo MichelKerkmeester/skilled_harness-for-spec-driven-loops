@@ -133,7 +133,7 @@ fn bot_lines(drawn: &[String]) -> (String, String) {
 }
 
 /// The column of bots arrives at the width the key logic measures, so a frame one column narrower
-/// stacks the bots above the page across the whole width while a wider one gives up its left
+/// draws the page alone across the whole width while a wider one gives up its left
 /// columns to them. The column takes no key of its own, and a status read that names no bot leaves
 /// the body whole, so a screen that never heard of a bot draws exactly the frame it drew before
 /// the column existed.
@@ -146,19 +146,19 @@ fn vr_14_sidebar_draws_from_60_columns_and_takes_no_key() {
         .count();
     assert_eq!(bots, 4, "the status fixture lists four bots");
 
-    // One column below the width the state measures at, the bots stack above the page: the
-    // count stands on the body's first row across the whole width and no divider runs down it.
+    // One column below the width the state measures at, the page stands alone: no row names the
+    // bots panel and no divider runs down it.
     let below = RULED_SIDEBAR_FROM - 1;
     let narrow = frame_state("Page, every read landed", below, 40);
     assert!(!narrow.sidebar(), "{below} columns draws no column of bots");
     assert!(
-        narrow.stacked(),
-        "{below} columns stacks the bots above the page"
+        narrow.one_view(),
+        "{below} columns draws the list or the page alone"
     );
     let drawn = draw_frame(&narrow, below, 40, boxed());
     assert!(
-        drawn[TITLE].trim() == format!("BOTS  {bots}"),
-        "{below} columns does not name the stacked bots: {:?}",
+        !drawn[TITLE].contains("BOTS"),
+        "{below} columns still draws the bots beside the page: {:?}",
         drawn[TITLE]
     );
     for (y, row) in body_rows(&drawn, LAST_WIDE) {
@@ -233,13 +233,14 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
         let state = one_bot(Some(run(class, reason)));
         let drawn = draw_frame(&state, 140, 40, Options::default());
         let (first, second) = bot_lines(&drawn);
-        assert!(
-            first.starts_with(&format!("  {FAILED} {BOT}")) && first.ends_with("7d"),
-            "the first line for the exit {class:?} and {reason:?}: {first:?}"
+        assert_eq!(
+            first,
+            format!("  {FAILED} {BOT}"),
+            "the first line for the exit {class:?} and {reason:?}"
         );
         assert_eq!(
             second,
-            format!("     {words}"),
+            format!("     7d  {words}"),
             "the second line for the exit {class:?} and {reason:?}"
         );
     }
@@ -249,17 +250,18 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
         (
             Some("operator"),
             Some("awaiting-decision"),
-            "     Waiting for your answer",
+            "     7d  Waiting for your answer",
         ),
-        (None, Some("disabled"), "     disabled"),
-        (None, None, ""),
+        (None, Some("disabled"), "     7d  disabled"),
+        (None, None, "     7d"),
     ] {
         let state = one_bot(Some(run(class, reason)));
         let drawn = draw_frame(&state, 140, 40, Options::default());
         let (first, second) = bot_lines(&drawn);
-        assert!(
-            first.starts_with(&format!("  \u{2713} {BOT}")) && first.ends_with("7d"),
-            "the first line for the exit {class:?} and {reason:?}: {first:?}"
+        assert_eq!(
+            first,
+            format!("  \u{2713} {BOT}"),
+            "the first line for the exit {class:?} and {reason:?}"
         );
         assert_eq!(
             second, words,
@@ -302,7 +304,7 @@ fn vr_14_sidebar_never_claims_work_from_an_old_read() {
             }
             assert_eq!(
                 bot_lines(&drawn).1,
-                "",
+                "     7d",
                 "the {read} Activity read leaves the last run on {tab:?}"
             );
         }
@@ -316,8 +318,9 @@ fn vr_14_sidebar_never_claims_work_from_an_old_read() {
             first.starts_with(&format!("  {WORKING} {BOT}")),
             "a fresh Activity read marks the bot at work on {tab:?}: {first:?}"
         );
+        // The row the case lands names no instant, so its age is the question mark.
         assert_eq!(
-            second, "",
+            second, "     ?",
             "a fresh Activity read says the bot works on {tab:?}"
         );
     }
@@ -447,7 +450,7 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
         drawn.iter().any(|row| row.contains("1  Approve once")),
         "the card draws no first reply: {drawn:?}"
     );
-    assert_whole_footer(&drawn, rows, "Enter arm", "Tab bots");
+    assert_whole_footer(&drawn, rows, "Type to answer", "Tab bots");
 }
 
 /// Draws one state into a terminal the case owns and returns every row's cells, so a case can

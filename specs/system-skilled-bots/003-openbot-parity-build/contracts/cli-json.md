@@ -28,6 +28,7 @@ D2 in `decisions.md` records this rule as taken for the verbs outside the screen
 
 | Verb | Envelope key | Empty shape | Field table | Owner |
 |------|--------------|-------------|-------------|-------|
+| `bots show <bot> --follow --jsonl` | none. A stream of the lines of a run's `events.jsonl`, not one document | nothing on stdout | `records.md` section 20 | the live run view |
 | `bots status --json` | `rows`, beside the report's other top-level keys | the report with no rows, as the screen contract's status table fixes it | screen contract section 4 [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/002-architecture-and-contracts/design/contracts.md, section "4. `bots status --json`"] | today, `version` and `updatedAt` from 001 |
 | `bots activity --json` | `groups` | `{"version": 1, "groups": []}` [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/002-architecture-and-contracts/design/contracts.md, section "Sample"] | screen contract section 5 [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/002-architecture-and-contracts/design/contracts.md, section "5. `bots activity --json`"] | 001 |
 | `bots inbox --json [--all]` | `items` | `{"version": 1, "items": []}` [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/002-architecture-and-contracts/design/contracts.md, section "Sample"] | screen contract section 6 [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/002-architecture-and-contracts/design/contracts.md, section "6. `bots inbox --json`"] | 001 |
@@ -44,6 +45,49 @@ D2 in `decisions.md` records this rule as taken for the verbs outside the screen
 | `bots channel setup <channel> --check --json` | `steps` | a settled channel carries one entry per step, each `done` or `skipped`, and `next` `null`: `{"version": 1, "scope": "channel:telegram", "steps": [{"id": "<step id>", "state": "done", "by": "setup", "detail": null}], "next": null}` | section 3.6 below | 018.018 |
 | `bots setup --check --json` | `steps` | a settled repository carries one entry per first-run step, each `done`, `skipped` or `unavailable`, and `next` `null`: `{"version": 1, "scope": "first-run", "steps": [{"id": "state", "state": "done", "by": "setup", "detail": "<state root>"}], "next": null}` | section 3.11 below | 018.019 |
 | `bots intake listen <provider> [--port <n>] [--secret <name>] [--team <id>]` | none. The verb has no `--json` form: it answers the provider over HTTP, as section 3.8 below fixes, and it stops on SIGINT or SIGTERM with exit 0. With `--team <id>`, for clickup only, it also polls that team on each bot's poll start and logs one line per pass | not applicable | section 3.8 below | 018.010 |
+
+`bots show <bot> --follow [--run <run-id>] [--after <seq>] [--jsonl] [--repo <path>] [--skilled-tree <path>]` follows one run's `events.jsonl`. It is the one read that rules 1 to 3 do not cover, because it stays open and prints lines as they arrive, so it has its own switch `--jsonl` and takes no `--json`. The run is `--run`, else the run in flight, else the newest record of the bot in this repository. The choice is made once and the command does not move to a later run. While the run lives and neither `stdout.log` nor `events.jsonl` is there, it waits. When `stdout.log` is there and `events.jsonl` is not, no steps are kept and it stops. It looks at the file every 250 ms, opens it again when the file behind the name changes and prints no `seq` twice.
+
+With `--jsonl` stdout holds the lines of the file and nothing else, each byte for byte, printed only when it is whole and parses. `--after <seq>` prints records with a higher `seq` only. Every other word goes to stderr. A non-zero exit can follow lines already printed.
+
+Without `--jsonl` stdout starts with `run <run-id> of <bot>: <kind>, <model>`, the model only when known. Each record then prints one block. A row is the local time as `HH:MM:SS`, two spaces, a word padded to 9 characters and the text. A further line is indented 19 spaces. No colour is used.
+
+| Record | Word | Text |
+|--------|------|------|
+| `task` | `task` | the first 5 lines |
+| `thinking` | `thinking` | the text. For `withheld`, once per run: `this model does not share its thinking` |
+| `say` | `says` | the text |
+| `tool`, `running` | `start` | `<kind>: <title>` |
+| `tool`, ended | its state | `<kind>: <title>`, then ` (exit 1, 4.2s, <why>)` with the parts that exist. Then the last 10 lines of output. Then per file `<change> <path>` and the first 40 lines of its patch. A cut names its size: `(12 more lines)`, or `(900 more characters)` when it took no whole line |
+| `plan` | `plan` | `1 of 3 done, now: <item>`. The second part only when one item is `now` |
+| `usage` | `usage` | `in 1200, out 300, thinking 40, $0.0021` with the parts that exist |
+| `note` | `note` | `<level>: <text>` |
+| `gap` | `gap` | `line-too-long`: `a line was too long to read`. `file-full`: `the steps file is full`. `recorder-behind`: `the recorder fell behind`. `recorder-stopped`: `the recorder stopped`. `unread`: `some output could not be read`. With `(<count>)` when there is one |
+| `end` | `end` | `completed` or `awaiting-decision`, else `<outcome>: <reason>` |
+
+A type the reader does not know prints nothing. A later record of a tool that lacks its title uses the title of the first.
+
+| Exit | When | First line on stderr |
+|------|------|----------------------|
+| 0 | The `end` record was read, whatever the outcome of the run. Also on SIGINT, on SIGTERM and when the reader of stdout goes away | none |
+| 1 | The runner is gone and the file has no `end` | `bots: follow-incomplete: run <run-id> has no end and its runner is gone` |
+| 1 | The file cannot be read any more after the start | `bots: steps-unreadable: <error code>` |
+| 2 | Wrong use, as listed below | `bots: <message>`, then the short help |
+| 2 | No such bot | `bots: no bot named <name>` |
+| 2 | Inside a bot run | `bots: child-read-refused: show --follow prints the steps of a run and runs no form inside a bot run` |
+| 4 | The bot never ran | `bots: no-runs: <bot>` |
+| 4 | `--run` names no run of this bot | `bots: run-unknown: <run-id>` |
+| 4 | An old run, a run with steps off or a runtime without steps | `bots: steps-not-kept: No steps were kept for this run.` |
+| 4 | The file is a link or not a regular file | `bots: steps-file-refused: <run-id>` |
+| 4 | The first record has a higher `v` | `bots: steps-version-unsupported: <v>` |
+| 4 | Any refusal `bots show` gives for the repository | as `bots show` gives it |
+| 70 | An internal error | `bots: <message>` |
+
+A reader that goes away is noticed at the next line written, because a pipe reports it only then. A signal ends the command at once, also while its reader takes nothing.
+
+Wrong use: `--run`, `--after` and `--jsonl` without `--follow` say `--<name> needs --follow`. `--follow` with `--json` or `--answered` says `--follow takes no --<name>`. A bad value says `--run takes a run id` or `--after takes a whole number`. With `--json` on the line the answer is the usage object on stdout, as for every verb. A runtime built before the switch answers `bots: unknown option: --follow` with exit 2. A reader takes that first line to mean the runtime has no live view. [SOURCE: .skilled/bin/bots.cjs, followVerb] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-follow.ts]
+
+A `working` row of `bots activity --json`, and the `progress` of a working run entry in `bots show <bot> --json`, may carry `progress.step` `{kind, title, since}`, the step the run is at, read from the last 131072 bytes of its `events.jsonl`. All three are strings. `kind` is the tool's kind, `thinking` or `say`. `title` is the tool's title, the word `Thinking` or the first line of what the bot said, cut to 200 characters. `since` is the ISO instant of the first record of that step. The step is the newest running tool call, else the newest tool call, thought or speech. The key is left out when there is no step to show: no file, a link or anything but a regular file, no step yet, an ended run or records of another version. It is also left out inside a bot run, one with `SKILLED_BOT_RUN_ID` set or `AI_SESSION_CHILD=1`, so a bot never reads another bot's step. No text form prints it. The key is additive and the payload version stays `1`. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-control.ts, readRunStep]
 
 The four screen verbs are fixed in the screen contract and this file copies nothing from it. A change to one of them is a change to that file first. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/002-architecture-and-contracts/design/contracts.md, the opening paragraph]
 

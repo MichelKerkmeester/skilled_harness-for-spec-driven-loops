@@ -67,6 +67,16 @@ export interface ActivityRow {
   progress: RunProgress | null;
 }
 
+/** One step of a live run, so a list can say what the bot is doing. */
+export interface RunStep {
+  /** The kind of a tool call, or `thinking` or `say`. */
+  kind: string;
+  /** One line: the tool's title, the word `Thinking` or the first line of what the bot said. */
+  title: string;
+  /** When the step began, ISO 8601. */
+  since: string;
+}
+
 /** How far a live run has got, read from the tail of its stdout log without printing any of its text. */
 export interface RunProgress {
   /** Bytes the child has written to its stdout log so far. */
@@ -75,6 +85,8 @@ export interface RunProgress {
   lastOutputAt: string | null;
   /** The type word of the last JSON event the child printed, such as `assistant` or `tool_use`, or null for plain text. */
   lastEvent: string | null;
+  /** The step the run is at, from its cleaned steps file. Absent when there is none to show. No text output prints it. */
+  step?: RunStep | null;
 }
 
 /** One group and the rows it holds, in the order the group list gives. */

@@ -73,52 +73,52 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- BOTS    Alt+N Next question   2 need you                    Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed          Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ✓ archive ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │ Schedule   On demand
-  ? digest          9m   │
-     Which channel?      │
-  ? hello           2m   │
-     Ship the release?   │
+  ? digest               │
+     9m  Which channel?  │
+  ? hello                │
+     2m  Ship the relea… │
                          │
  FAILED  1               │
-  × nightly-report  4m   │                archive · 4 bots ready
-     error               │               ✓ Last run ended 1h ago
+  × nightly-report       │                archive · 4 bots ready
+     4m  error           │               ✓ Last run ended 1h ago
                          │
  DONE  1                 │
-❯ ✓ archive         1h   │
-     disabled            │
+❯ ✓ archive              │
+     1h  disabled        │
                          │
                          │
                          │
                          │ ───────────────────────────────────────── ARCHIVE ──
                          │ ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────
- WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots
+ WRITE    Enter Send    Esc Leave    Tab Bots    Ctrl+J New line    Alt+N Next
 ```
 
 **120x40**
 
 ```text
- BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed                                                  Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ✓ archive ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │ Schedule   On demand
-  ? digest                     9m   │
-     Which channel?                 │
-  ? hello                      2m   │
-     Ship the release?              │
+  ? digest                          │
+     9m  Which channel?             │
+  ? hello                           │
+     2m  Ship the release?          │
                                     │
  FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
+  × nightly-report                  │
+     4m  error                      │
                                     │
  DONE  1                            │
-❯ ✓ archive                    1h   │
-     disabled                       │
+❯ ✓ archive                         │
+     1h  disabled                   │
                                     │
                                     │
                                     │                              archive · 4 bots ready
@@ -141,7 +141,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ ────────────────────────────────────────────────────────────────────── ARCHIVE ──
                                     │ ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- WRITE    Enter Send to archive    Ctrl+J New line    Esc Leave    Tab Bots    Alt+N Next question
+ WRITE    Enter Send to archive    Esc Leave    Tab Bots    Ctrl+J New line    Alt+N Next question
 ```
 
 ### Header, status failed, rows kept
@@ -149,23 +149,23 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- BOTS    Alt+N Next question   2 need you                         status failed
+ BOTS    Alt+N Next question   2 need you  1 failed               status failed
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-  ? digest          9m   │
-     Which channel?      │
-  ? hello           2m   │
-     Ship the release?   │
+  ? digest               │
+     9m  Which channel?  │
+  ? hello                │
+     2m  Ship the relea… │
                          │
  FAILED  1               │                    No bot chosen.
-  × nightly-report  4m   │       Press Tab and pick one in the bots list.
-     error               │
+  × nightly-report       │       Press Tab and pick one in the bots list.
+     4m  error           │
                          │              Tab            bots panel
  DONE  1                 │              ?              every key
-  ✓ archive         1h   │              / Ctrl+P       commands
-     disabled            │
+  ✓ archive              │              / Ctrl+P       commands
+     1h  disabled        │
                          │
                          │
                          │
@@ -178,23 +178,23 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- BOTS    Alt+N Next question   2 need you                                                                 status failed
+ BOTS    Alt+N Next question   2 need you  1 failed                                                       status failed
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │
-     Which channel?                 │
-  ? hello                      2m   │
-     Ship the release?              │
+  ? digest                          │
+     9m  Which channel?             │
+  ? hello                           │
+     2m  Ship the release?          │
                                     │
  FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
+  × nightly-report                  │
+     4m  error                      │
                                     │
  DONE  1                            │
-  ✓ archive                    1h   │
-     disabled                       │
+  ✓ archive                         │
+     1h  disabled                   │
                                     │
                                     │                                  No bot chosen.
                                     │                     Press Tab and pick one in the bots list.
@@ -225,52 +225,52 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- BOTS    Alt+N Next question   2 need you                    Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed          Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │ digest ×    ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-  ? digest          9m   │ Today
-     Which channel?      │
-❯ ? hello           2m   │
-     Ship the release?   │
+  ? digest               │ Today
+     9m  Which channel?  │
+❯ ? hello                │
+     2m  Ship the relea… │
                          │
  FAILED  1               │
-  × nightly-report  4m   │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
-     error               │ │ hello asks                        Expires in 23h │
+  × nightly-report       │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
+     4m  error           │ │ hello asks                        Expires in 23h │
                          │ │ Ship the release?                                │
  DONE  1                 │ │                                                  │
-  ✓ archive         1h   │ │   1  Approve once                                │
-     disabled            │ │   2  Deny                                        │
+  ✓ archive              │ │   1  Approve once                                │
+     1h  disabled        │ │   2  Deny                                        │
                          │ │   3  Type an answer                              │
                          │ │                                                  │
                          │ │ 1-3 picks a reply                                │
                          │ └──────────────────────────────────────────────────┘
                          │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
+ REVIEW    Esc close    Tab bots    Type to answer    ↑↓ move    1-9 pick
 ```
 
 **120x40**
 
 ```text
- BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed                                                  Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │ digest ×    ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │ Today
-     Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
+  ? digest                          │ Today
+     9m  Which channel?             │
+❯ ? hello                           │
+     2m  Ship the release?          │
                                     │
  FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
+  × nightly-report                  │
+     4m  error                      │
                                     │
  DONE  1                            │
-  ✓ archive                    1h   │
-     disabled                       │
+  ✓ archive                         │
+     1h  disabled                   │
                                     │
                                     │
                                     │
@@ -293,7 +293,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ └──────────────────────────────────────────────────────────────┘
                                     │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
+ REVIEW    Esc close    Tab bots    Type to answer    ↑↓ move    1-9 pick
 ```
 
 ### Decision overlay, typing
@@ -301,23 +301,23 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- BOTS    Alt+N Next question   2 need you                    Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed          Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │ digest ×    ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-  ? digest          9m   │ Today
-     Which channel?      │
-❯ ? hello           2m   │
-     Ship the release?   │
+  ? digest               │ Today
+     9m  Which channel?  │
+❯ ? hello                │
+     2m  Ship the relea… │
                          │
  FAILED  1               │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
-  × nightly-report  4m   │ │ hello asks                        Expires in 23h │
-     error               │ │ Ship the release?                                │
+  × nightly-report       │ │ hello asks                        Expires in 23h │
+     4m  error           │ │ Ship the release?                                │
                          │ │                                                  │
  DONE  1                 │ │   1  Approve once                                │
-  ✓ archive         1h   │ │   2  Deny                                        │
-     disabled            │ │   3  Type an answer                              │
+  ✓ archive              │ │   2  Deny                                        │
+     1h  disabled        │ │   3  Type an answer                              │
                          │ │                                                  │
                          │ │ Enter    Review answer                           │
                          │ │ > ship it after the freeze                       │
@@ -330,23 +330,23 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed                                                  Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │ digest ×    ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │ Today
-     Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
+  ? digest                          │ Today
+     9m  Which channel?             │
+❯ ? hello                           │
+     2m  Ship the release?          │
                                     │
  FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
+  × nightly-report                  │
+     4m  error                      │
                                     │
  DONE  1                            │
-  ✓ archive                    1h   │
-     disabled                       │
+  ✓ archive                         │
+     1h  disabled                   │
                                     │
                                     │
                                     │
@@ -377,52 +377,52 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- BOTS    Alt+N Next question   2 need you                    Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed          Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │ digest ×    ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-  ? digest          9m   │ Today
-     Which channel?      │
-❯ ? hello           2m   │
-     Ship the release?   │
+  ? digest               │ Today
+     9m  Which channel?  │
+❯ ? hello                │
+     2m  Ship the relea… │
                          │
  FAILED  1               │
-  × nightly-report  4m   │ ┌─ DECISION ───────────────────────────────────────┐
-     error               │ │ hello asks                        Expires in 23h │
+  × nightly-report       │ ┌─ DECISION ───────────────────────────────────────┐
+     4m  error           │ │ hello asks                        Expires in 23h │
                          │ │ Ship the release?                                │
  DONE  1                 │ │                                                  │
-  ✓ archive         1h   │ │   1  Approve once                                │
-     disabled            │ │   2  Deny                                        │
+  ✓ archive              │ │   1  Approve once                                │
+     1h  disabled        │ │   2  Deny                                        │
                          │ │   3  Type an answer                              │
                          │ │                                                  │
                          │ │ Sending your answer to hello…                    │
                          │ └──────────────────────────────────────────────────┘
                          │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- REVIEW    Tab bots    Esc close
+ REVIEW    Esc close    Tab bots
 ```
 
 **120x40**
 
 ```text
- BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed                                                  Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │ digest ×    ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │ Today
-     Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
+  ? digest                          │ Today
+     9m  Which channel?             │
+❯ ? hello                           │
+     2m  Ship the release?          │
                                     │
  FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
+  × nightly-report                  │
+     4m  error                      │
                                     │
  DONE  1                            │
-  ✓ archive                    1h   │
-     disabled                       │
+  ✓ archive                         │
+     1h  disabled                   │
                                     │
                                     │
                                     │
@@ -445,7 +445,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ └──────────────────────────────────────────────────────────────┘
                                     │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- REVIEW    Tab bots    Esc close
+ REVIEW    Esc close    Tab bots
 ```
 
 ### Decision overlay, refused
@@ -453,52 +453,52 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- BOTS    Alt+N Next question   2 need you                    Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed          Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │ digest ×    ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │ Schedule   On demand
-  ? digest          9m   │   ↑ 6 lines above · PgUp · what changed on main sin…
-     Which channel?      │
-❯ ? hello           2m   │ 21:03  hello
-     Ship the release?   │        Three merges: the lint fix, the changelog
+  ? digest               │   ↑ 6 lines above · PgUp · what changed on main sin…
+     9m  Which channel?  │
+❯ ? hello                │ 21:03  hello
+     2m  Ship the relea… │        Three merges: the lint fix, the changelog
                          │        and the CI cache bump.
  FAILED  1               │
-  × nightly-report  4m   │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
-     error               │ │ hello asks                        Expires in 23h │
+  × nightly-report       │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
+     4m  error           │ │ hello asks                        Expires in 23h │
                          │ │ Ship the release?                                │
  DONE  1                 │ │                                                  │
-  ✓ archive         1h   │ │ ❯ 1  Approve once                                │
-     disabled            │ │   2  Deny                                        │
+  ✓ archive              │ │ ❯ 1  Approve once                                │
+     1h  disabled        │ │   2  Deny                                        │
                          │ │   3  Type an answer                              │
                          │ │                                                  │
                          │ │ bots: answer-not-approver                        │
                          │ └──────────────────────────────────────────────────┘
                          │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- REVIEW    Enter arm    ↑↓ move    1-9 pick         × bots: answer-not-approver
+ REVIEW    Enter arm    Esc close    Tab bots       × bots: answer-not-approver
 ```
 
 **120x40**
 
 ```text
- BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed                                                  Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │ digest ×    ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │ Schedule   On demand
-  ? digest                     9m   │
-     Which channel?                 │ Today
-❯ ? hello                      2m   │
-     Ship the release?              │ 21:02  You
+  ? digest                          │
+     9m  Which channel?             │ Today
+❯ ? hello                           │
+     2m  Ship the release?          │ 21:02  You
                                     │        what changed on main since yesterday?
  FAILED  1                          │
-  × nightly-report             4m   │ 21:03  hello
-     error                          │        Three merges: the lint fix, the changelog and the CI cache bump.
+  × nightly-report                  │ 21:03  hello
+     4m  error                      │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
  DONE  1                            │
-  ✓ archive                    1h   │
-     disabled                       │
+  ✓ archive                         │
+     1h  disabled                   │
                                     │
                                     │
                                     │
@@ -521,7 +521,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ └──────────────────────────────────────────────────────────────┘
                                     │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots                           × bots: answer-not-approver
+ REVIEW    Enter arm    Esc close    Tab bots    Type to answer    ↑↓ move                  × bots: answer-not-approver
 ```
 
 ### Decision overlay, gone
@@ -529,52 +529,52 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- BOTS    Alt+N Next question   1 need you                    Updated 0s ago
+ BOTS    Alt+N Next question   1 need you  1 failed          Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │ digest ×    ✓ hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  1            │
-  ? digest          9m   │ Today
-     Which channel?      │
+  ? digest               │ Today
+     9m  Which channel?  │
                          │
  FAILED  1               │
-  × nightly-report  4m   │
-     error               │
+  × nightly-report       │
+     4m  error           │
                          │
  DONE  2                 │
-❯ ✓ hello           2m   │ ┌─ DECISION ───────────────────────────────────────┐
-     Waiting for your a… │ │ hello asks                        Expires in 23h │
-  ✓ archive         1h   │ │ Ship the release?                                │
-     disabled            │ │                                                  │
+❯ ✓ hello                │ ┌─ DECISION ───────────────────────────────────────┐
+     2m  Waiting for yo… │ │ hello asks                        Expires in 23h │
+  ✓ archive              │ │ Ship the release?                                │
+     1h  disabled        │ │                                                  │
                          │ │ none                                             │
                          │ │                                                  │
                          │ │ Answered elsewhere · Esc leaves the card         │
                          │ └──────────────────────────────────────────────────┘
                          │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- REVIEW    Tab bots    Esc close
+ REVIEW    Esc close    Tab bots
 ```
 
 **120x40**
 
 ```text
- BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed                                                  Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │ digest ×    ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │ Schedule   On demand
-  ? digest                     9m   │
-     Which channel?                 │ Today
-❯ ? hello                      2m   │
-     Ship the release?              │ 21:02  You
+  ? digest                          │
+     9m  Which channel?             │ Today
+❯ ? hello                           │
+     2m  Ship the release?          │ 21:02  You
                                     │        what changed on main since yesterday?
  FAILED  1                          │
-  × nightly-report             4m   │ 21:03  hello
-     error                          │        Three merges: the lint fix, the changelog and the CI cache bump.
+  × nightly-report                  │ 21:03  hello
+     4m  error                      │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
  DONE  1                            │
-  ✓ archive                    1h   │
-     disabled                       │
+  ✓ archive                         │
+     1h  disabled                   │
                                     │
                                     │
                                     │
@@ -597,7 +597,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ └──────────────────────────────────────────────────────────────┘
                                     │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- REVIEW    Tab bots    Esc close                                                      × bots: item-answered-differently
+ REVIEW    Esc close    Tab bots                                                      × bots: item-answered-differently
 ```
 
 ### Decision overlay, grant present
@@ -605,52 +605,52 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- BOTS    Alt+N Next question   2 need you                    Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed          Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │ digest ×    ? hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-  ? digest          9m   │ Today
-     Which channel?      │
-❯ ? hello           2m   │
-     Ship the release?   │
+  ? digest               │ Today
+     9m  Which channel?  │
+❯ ? hello                │
+     2m  Ship the relea… │
                          │ ┌─ DECISION  2 of 2 ───────────────────────────────┐
  FAILED  1               │ │ hello asks                        Expires in 23h │
-  × nightly-report  4m   │ │ Ship the release?                                │
-     error               │ │                                                  │
+  × nightly-report       │ │ Ship the release?                                │
+     4m  error           │ │                                                  │
                          │ │   1  Approve once                                │
  DONE  1                 │ │   2  Approve and stop asking for send from       │
-  ✓ archive         1h   │ │      hello until 22:14                           │
-     disabled            │ │   3  Deny                                        │
+  ✓ archive              │ │      hello until 22:14                           │
+     1h  disabled        │ │   3  Deny                                        │
                          │ │   4  Type an answer                              │
                          │ │                                                  │
                          │ │ 1-4 picks a reply                                │
                          │ └──────────────────────────────────────────────────┘
                          │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────
- REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
+ REVIEW    Esc close    Tab bots    Type to answer    ↑↓ move    1-9 pick
 ```
 
 **120x40**
 
 ```text
- BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed                                                  Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │ digest ×    ? hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │ Today
-     Which channel?                 │
-❯ ? hello                      2m   │
-     Ship the release?              │
+  ? digest                          │ Today
+     9m  Which channel?             │
+❯ ? hello                           │
+     2m  Ship the release?          │
                                     │
  FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
+  × nightly-report                  │
+     4m  error                      │
                                     │
  DONE  1                            │
-  ✓ archive                    1h   │
-     disabled                       │
+  ✓ archive                         │
+     1h  disabled                   │
                                     │
                                     │
                                     │
@@ -673,7 +673,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ └──────────────────────────────────────────────────────────────┘
                                     │ Close the question to write to hello.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
+ REVIEW    Esc close    Tab bots    Type to answer    ↑↓ move    1-9 pick
 ```
 
 ### Choice overlay, numbered options
@@ -681,52 +681,52 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- BOTS    Alt+N Next question   2 need you                    Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed          Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ? digest ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-❯ ? digest          9m   │ Today
-     Which channel?      │
-  ? hello           2m   │
-     Ship the release?   │
+❯ ? digest               │ Today
+     9m  Which channel?  │
+  ? hello                │
+     2m  Ship the relea… │
                          │
  FAILED  1               │ ┌─ QUESTION  1 of 2 ───────────────────────────────┐
-  × nightly-report  4m   │ │ digest asks                       Expires in 23h │
-     error               │ │ Which channel?                                   │
+  × nightly-report       │ │ digest asks                       Expires in 23h │
+     4m  error           │ │ Which channel?                                   │
                          │ │                                                  │
  DONE  1                 │ │   1  email                                       │
-  ✓ archive         1h   │ │   2  chat                                        │
-     disabled            │ │   3  Deny                                        │
+  ✓ archive              │ │   2  chat                                        │
+     1h  disabled        │ │   3  Deny                                        │
                          │ │   4  Type an answer                              │
                          │ │                                                  │
                          │ │ 1-4 picks a reply                                │
                          │ └──────────────────────────────────────────────────┘
                          │ Close the question to write to digest.
 ────────────────────────────────────────────────────────────────────────────────
- REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
+ REVIEW    Esc close    Tab bots    Type to answer    ↑↓ move    1-9 pick
 ```
 
 **120x40**
 
 ```text
- BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed                                                  Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ? digest ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-❯ ? digest                     9m   │ Today
-     Which channel?                 │
-  ? hello                      2m   │
-     Ship the release?              │
+❯ ? digest                          │ Today
+     9m  Which channel?             │
+  ? hello                           │
+     2m  Ship the release?          │
                                     │
  FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
+  × nightly-report                  │
+     4m  error                      │
                                     │
  DONE  1                            │
-  ✓ archive                    1h   │
-     disabled                       │
+  ✓ archive                         │
+     1h  disabled                   │
                                     │
                                     │
                                     │
@@ -749,7 +749,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │ └──────────────────────────────────────────────────────────────┘
                                     │ Close the question to write to digest.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- REVIEW    Enter arm    ↑↓ move    1-9 pick    t type    Tab bots
+ REVIEW    Esc close    Tab bots    Type to answer    ↑↓ move    1-9 pick
 ```
 
 ### Palette and help, filtered
@@ -757,52 +757,52 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- BOTS    Alt+N Next question   2 need you                    Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed          Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │
-  ? digest          9m   │
-     Which channel?      │                    No bot chosen.
-  ? hello           2m   │       Press Tab and pick one in the bots list.
-     Ship the release?   │
+  ? digest               │
+     9m  Which channel?  │                    No bot chosen.
+  ? hello                │       Press Tab and pick one in the bots list.
+     2m  Ship the relea… │
                          │              Tab            bots panel
  FAILED  1               │              ?              every key
-  × nightly-report  4m   │              / Ctrl+P       commands
-     error               │
+  × nightly-report       │              / Ctrl+P       commands
+     4m  error           │
                          │
  DONE  1                 │
-  ✓ archive         1h   │
-     disabled            │  ──────────────────────────────────────────────────
+  ✓ archive              │
+     1h  disabled        │  ──────────────────────────────────────────────────
                          │  Commands                                    0 of 0
                          │
                          │  /able
                          │
                          │  Nothing matches able.
 ────────────────────────────────────────────────────────────────────────────────
- WRITE    ↑↓ select    type to filter    Bksp delete    Enter select
+ WRITE    Enter select    Esc close    ↑↓ select    type to filter
 ```
 
 **120x40**
 
 ```text
- BOTS    Alt+N Next question   2 need you                                                            Updated 0s ago
+ BOTS    Alt+N Next question   2 need you  1 failed                                                  Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  2                       │
-  ? digest                     9m   │
-     Which channel?                 │
-  ? hello                      2m   │
-     Ship the release?              │
+  ? digest                          │
+     9m  Which channel?             │
+  ? hello                           │
+     2m  Ship the release?          │
                                     │
  FAILED  1                          │
-  × nightly-report             4m   │
-     error                          │
+  × nightly-report                  │
+     4m  error                      │
                                     │
  DONE  1                            │                                  No bot chosen.
-  ✓ archive                    1h   │                     Press Tab and pick one in the bots list.
-     disabled                       │
+  ✓ archive                         │                     Press Tab and pick one in the bots list.
+     1h  disabled                   │
                                     │                             Tab            bots panel
                                     │                             ?              every key
                                     │                             / Ctrl+P       commands
@@ -825,7 +825,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                                     │
                                     │  Nothing matches able.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- WRITE    ↑↓ select    type to filter    Bksp delete    Enter select    Esc close
+ WRITE    Enter select    Esc close    ↑↓ select    type to filter    Bksp delete
 ```
 
 ### Too-small screen, below 24 columns or 8 rows
@@ -847,23 +847,23 @@ Too small · Ctrl+D exit
 **80x24**
 
 ```text
- BOTS    Alt+N Next question   1 need you                    Updated 0s ago
+ BOTS    Alt+N Next question   1 need you  1 failed          Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │ digest ×    ✓ hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  1            │ Schedule   On demand
-  ? digest          9m   │
-     Which channel?      │ Today
+  ? digest               │
+     9m  Which channel?  │ Today
                          │
  FAILED  1               │ 21:02  You
-  × nightly-report  4m   │        what changed on main since yesterday?
-     error               │
+  × nightly-report       │        what changed on main since yesterday?
+     4m  error           │
                          │ 21:03  hello
  DONE  2                 │        Three merges: the lint fix, the changelog
-❯ ✓ hello           2m   │        and the CI cache bump.
-     Waiting for your a… │
-  ✓ archive         1h   │   ✓ Approved once for hello
-     disabled            │
+❯ ✓ hello                │        and the CI cache bump.
+     2m  Waiting for yo… │
+  ✓ archive              │   ✓ Approved once for hello
+     1h  disabled        │
                          │
                          │
                          │
@@ -876,23 +876,23 @@ Too small · Ctrl+D exit
 **120x40**
 
 ```text
- BOTS    Alt+N Next question   1 need you                                                            Updated 0s ago
+ BOTS    Alt+N Next question   1 need you  1 failed                                                  Updated 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │ digest ×    ✓ hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
  NEEDS YOU  1                       │ Schedule   On demand
-  ? digest                     9m   │
-     Which channel?                 │ Today
+  ? digest                          │
+     9m  Which channel?             │ Today
                                     │
  FAILED  1                          │ 21:02  You
-  × nightly-report             4m   │        what changed on main since yesterday?
-     error                          │
+  × nightly-report                  │        what changed on main since yesterday?
+     4m  error                      │
                                     │ 21:03  hello
  DONE  2                            │        Three merges: the lint fix, the changelog and the CI cache bump.
-❯ ✓ hello                      2m   │
-     Waiting for your answer        │   ✓ Approved once for hello
-  ✓ archive                    1h   │
-     disabled                       │
+❯ ✓ hello                           │
+     2m  Waiting for your answer    │   ✓ Approved once for hello
+  ✓ archive                         │
+     1h  disabled                   │
                                     │
                                     │
                                     │
