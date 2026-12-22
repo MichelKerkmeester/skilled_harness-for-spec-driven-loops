@@ -434,17 +434,46 @@ export function getDb(): Database.Database {
 }
 
 /**
- * Read-only corruption probe for status surfaces. Returns null when this
- * process already owns a live read-write handle: the on-disk database is
- * healthy by construction, because initDb would have recovered any genuine
- * corruption before that handle opened. Otherwise probes the file with
- * quick_check WITHOUT opening the read-write handle or running destructive
- * recovery, so a read-only status call can REPORT corruption rather than
- * silently quarantining the database as a side effect of being asked for
- * counts.
+ * Get the database for a scan, after checking that its file is still usable.
+ *
+ * An open handle keeps answering from its page cache, or from an unlinked
+ * file, after the file on disk was damaged, emptied or deleted. A scan through
+ * that handle reports success and repairs nothing. The handle is therefore
+ * closed and initDb runs its recovery again, in the directory the handle came
+ * from. A lock or I/O error keeps the handle.
  */
-export function probeStatusIntegrity(): { ok: true } | { ok: false; reason: string } | null {
-  if (db) return null;
+function getDbForScan(): Database.Database {
+  if (db && dbPath) {
+    const heldPath = dbPath;
+    const integrity = checkSqliteIntegrity(heldPath);
+    let size: number;
+    try {
+      // Zero for a deleted or emptied file. quick_check passes an empty file,
+      // because SQLite reads it as a new database.
+      size = statSync(heldPath, { throwIfNoEntry: false })?.size ?? 0;
+    } catch {
+      // A permission or I/O error says nothing about the contents.
+      return db;
+    }
+    if (size === 0 || (!integrity.ok && isGenuineCorruptionReason(integrity.reason))) {
+      closeDb();
+      // Another process may still hold the emptied file, so a new one replaces it.
+      if (size === 0) rmSync(heldPath, { force: true });
+      return initDb(dirname(heldPath));
+    }
+  }
+  return getDb();
+}
+
+/**
+ * Read-only corruption probe for status surfaces. Always reads the file on
+ * disk, because an open handle proves nothing about it: the file can be
+ * damaged after the handle opened. Runs quick_check WITHOUT opening the
+ * read-write handle or running destructive recovery, so a read-only status
+ * call can REPORT corruption rather than silently quarantining the database
+ * as a side effect of being asked for counts.
+ */
+export function probeStatusIntegrity(): { ok: true } | { ok: false; reason: string } {
   return checkSqliteIntegrity(getSkillGraphDbPath());
 }
 
@@ -454,17 +483,17 @@ export function probeStatusIntegrity(): { ok: true } | { ok: false; reason: stri
  * malformed-database recovery, so a status call from a secondary or bridge
  * process cannot become a second writer on the daemon-owned skill graph.
  * Reuses the read-write handle when this process already owns one (daemon
- * path). Returns null when the database file is absent or unopenable; callers
- * must report that state rather than open the file for writing.
+ * path) and its file still exists. Returns null when the database file is
+ * absent or unopenable; callers must report that state rather than open the
+ * file for writing.
  */
 export function getDbReadOnly(): Database.Database | null {
-  if (db) return db;
-  if (readOnlyDb) return readOnlyDb;
-
-  const databasePath = join(resolveSkillGraphDbDir(), DB_FILENAME);
+  const databasePath = getSkillGraphDbPath();
   if (!existsSync(databasePath)) {
     return null;
   }
+  if (db) return db;
+  if (readOnlyDb) return readOnlyDb;
 
   try {
     const handle = new Database(databasePath, { readonly: true, fileMustExist: true });
@@ -894,7 +923,7 @@ function harvestSkillDocs(
  * root, so foreign-key cascade removes stale edges without dropping other skills.
  */
 export function indexSkillMetadata(skillDir: string): SkillGraphIndexResult {
-  const database = getDb();
+  const database = getDbForScan();
   const discoveredFiles = discoverGraphMetadataFiles(skillDir);
   const parsedMetadata: ParsedSkillMetadata[] = [];
   const skillMetadataPaths: string[] = [];

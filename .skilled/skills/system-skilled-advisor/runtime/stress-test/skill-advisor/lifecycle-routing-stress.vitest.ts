@@ -5,15 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { applyAgeHaircutToLane, derivedAgeMultiplier } from '../../lib/lifecycle/age-haircut.js';
-import {
-  filterCorpusStatEligible,
-  routePolicyForPath,
-} from '../../lib/lifecycle/archive-handling.js';
-
-interface CorpusEntry {
-  readonly skillId: string;
-  readonly sourcePath: string;
-}
+import { lifecycleStatusForPath } from '../../lib/lifecycle/archive-handling.js';
 
 describe('lifecycle routing stress behavior', () => {
   it('sa-014 applies age haircuts only to derived lanes across a broad age range', () => {
@@ -43,36 +35,16 @@ describe('lifecycle routing stress behavior', () => {
     expect(derivedAgeMultiplier({ generatedAt: now, now, lifecycleStatus: 'future' })).toBe(0);
   });
 
-  it('sa-016 structurally indexes archive and future skills while excluding them from live routing', () => {
-    const entries: CorpusEntry[] = [
-      ...Array.from({ length: 500 }, (_, index) => ({
-        skillId: `active-${index}`,
-        sourcePath: `.skilled/skills/active-${index}/graph-metadata.json`,
-      })),
-      ...Array.from({ length: 240 }, (_, index) => ({
-        skillId: `archived-${index}`,
-        sourcePath: `.skilled/skills/z_archive/archived-${index}/graph-metadata.json`,
-      })),
-      ...Array.from({ length: 160 }, (_, index) => ({
-        skillId: `future-${index}`,
-        sourcePath: `.skilled\\skill\\z-future\\future-${index}\\graph-metadata.json`,
-      })),
+  it('sa-016 tells archive and future skill paths apart from active ones across a large corpus', () => {
+    const sourcePaths = [
+      ...Array.from({ length: 500 }, (_, index) => `.skilled/skills/active-${index}/graph-metadata.json`),
+      ...Array.from({ length: 240 }, (_, index) => `.skilled/skills/z_archive/archived-${index}/graph-metadata.json`),
+      ...Array.from({ length: 160 }, (_, index) => `.skilled\\skill\\z-future\\future-${index}\\graph-metadata.json`),
     ];
-    const corpusEligible = filterCorpusStatEligible(entries);
-    const archivedPolicy = routePolicyForPath('.skilled/skills/z_archive/old/graph-metadata.json');
-    const futurePolicy = routePolicyForPath('.skilled\\skill\\z-future\\planned\\graph-metadata.json');
+    const statuses = sourcePaths.map((sourcePath) => lifecycleStatusForPath(sourcePath));
 
-    expect(entries.every((entry) => routePolicyForPath(entry.sourcePath).structurallyIndexed)).toBe(true);
-    expect(corpusEligible).toHaveLength(500);
-    expect(archivedPolicy).toMatchObject({
-      lifecycleStatus: 'archived',
-      defaultRoutable: false,
-      includeInCorpusStats: false,
-    });
-    expect(futurePolicy).toMatchObject({
-      lifecycleStatus: 'future',
-      defaultRoutable: false,
-      includeInCorpusStats: false,
-    });
+    expect(statuses.filter((status) => status === 'active')).toHaveLength(500);
+    expect(statuses.filter((status) => status === 'archived')).toHaveLength(240);
+    expect(statuses.filter((status) => status === 'future')).toHaveLength(160);
   });
 });

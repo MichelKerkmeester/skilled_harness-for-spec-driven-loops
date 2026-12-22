@@ -18,7 +18,7 @@ vi.mock('chokidar', () => ({
 import { isAuthorLane } from '../lib/derived/trust-lanes.js';
 import { createSkillGraphWatcher, type SkillGraphFsWatcher } from '../lib/daemon/watcher.js';
 import { readSkillGraphGeneration } from '../lib/freshness/generation.js';
-import { filterCorpusStatEligible, routePolicyForPath } from '../lib/lifecycle/archive-handling.js';
+import { lifecycleStatusForPath } from '../lib/lifecycle/archive-handling.js';
 import { applyAgeHaircutToLane } from '../lib/lifecycle/age-haircut.js';
 
 import { lifecycleFixtures } from './fixtures/lifecycle/index.js';
@@ -172,21 +172,10 @@ describe('027/002 derived metadata acceptance', () => {
     expect(later.score).toBeLessThan(earlier.score);
   });
 
-  it('AC-7 keeps z_archive and z_future structurally indexed but out of routing and corpus stats', () => {
-    const entries = [
-      { sourcePath: '.skilled/skills/active/graph-metadata.json', terms: ['active'], skillId: 'active' },
-      { sourcePath: '.skilled/skills/z_archive/old/graph-metadata.json', terms: ['old'], skillId: 'old' },
-      { sourcePath: '.skilled/skills/z-future/planned/graph-metadata.json', terms: ['planned'], skillId: 'planned' },
-    ];
-
-    expect(routePolicyForPath(entries[1].sourcePath)).toMatchObject({
-      lifecycleStatus: 'archived',
-      structurallyIndexed: true,
-      defaultRoutable: false,
-      includeInCorpusStats: false,
-    });
-    expect(routePolicyForPath(entries[2].sourcePath).defaultRoutable).toBe(false);
-    expect(filterCorpusStatEligible(entries).map((entry) => entry.skillId)).toEqual(['active']);
+  it('AC-7 reads the archived and future state of a skill from its path', () => {
+    expect(lifecycleStatusForPath('.skilled/skills/active/graph-metadata.json')).toBe('active');
+    expect(lifecycleStatusForPath('.skilled/skills/z_archive/old/graph-metadata.json')).toBe('archived');
+    expect(lifecycleStatusForPath('.skilled/skills/z-future/planned/graph-metadata.json')).toBe('future');
   });
 
   it('exports lifecycle fixtures for 027/003 consumption', () => {

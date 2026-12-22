@@ -5,7 +5,7 @@ trigger_phrases:
   - "op-003"
   - "unavailable daemon"
   - "unavailable"
-version: 0.8.2.0
+version: 0.8.3.0
 id: OP-003
 category: operator_h5
 stage: routing
@@ -33,12 +33,16 @@ Validate the recovery path when the native advisor graph cannot be read because 
 - Run corruption simulation only in a disposable copy.
 - The operator has a backup of the original database in that copy.
 - Rebuild-from-source tools are available.
+- Every command runs from the root of the copy, with `SPECKIT_IPC_SOCKET_DIR` unset or set to a new
+  directory. The copy then gets its own daemon, because the default socket directory has a subfolder
+  per database directory. A command started from the live repo reaches the live daemon, also with
+  `--workspace-root`.
 
 ---
 
 ## 3. TEST EXECUTION
 
-1. In a disposable copy, replace the copied `skill-graph.sqlite` with invalid bytes.
+1. In the disposable copy, run `advisor_status` once so its daemon is up. Then replace the copied `skill-graph.sqlite` with invalid bytes.
 2. Detect:
 
 ```bash
@@ -60,14 +64,14 @@ node .skilled/bin/skill-advisor.cjs advisor_status --workspace-root /tmp/path-to
 
 - The corrupt state is prompt-safe and does not crash the runtime.
 - Native `advisor_recommend` still answers, reads the metadata files from disk and reports `freshness: "stale"`.
-- The rebuild moves the corrupt file to `skill-graph.sqlite.<timestamp>.corrupt`, fills a new graph from source and restores `live` or `stale` freshness.
+- The scan repairs the file while the daemon keeps running. It moves the corrupt file to `skill-graph.sqlite.<timestamp>.corrupt`, fills a new graph from source and restores `live` freshness.
 
 ### Failure Modes
 
 | Symptom | Detection | Action |
 | --- | --- | --- |
 | Runtime crashes on corrupt DB | Daemon exits or throws raw SQLite stack to user | Block release. Recovery must fail open. |
-| Rebuild does not recover the graph | Status still reports the failed integrity check after the scan | Inspect `initDb()` in `lib/skill-graph/skill-graph-db.ts` and the file permissions. |
+| Rebuild does not recover the graph | Status still reports the failed integrity check after the scan | Inspect `getDbForScan()` and `initDb()` in `lib/skill-graph/skill-graph-db.ts` and the file permissions. |
 | Live DB corrupted | Real repo status reports the failed integrity check | Restore from backup or rebuild immediately before other tests. |
 | Untrusted scan mutates graph | `skill_graph_scan` succeeds without trusted context | Block release. Trusted-caller gate must reject before indexing. |
 

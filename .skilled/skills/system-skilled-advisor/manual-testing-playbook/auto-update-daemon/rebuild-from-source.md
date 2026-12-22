@@ -6,7 +6,7 @@ trigger_phrases:
   - "rebuild from source"
   - "corrupt sqlite advisor"
   - "daemon recovery rebuild"
-version: 0.8.3.0
+version: 0.8.4.0
 id: AU-005
 category: auto_update_daemon
 stage: routing
@@ -35,11 +35,13 @@ Validate that `advisor_rebuild` recovers from a corrupt advisor SQLite database.
 - Backup of the original `skill-graph.sqlite` captured before corruption.
 - Advisor daemon reachable for the copy.
 - Operator has shell access to delete or mutate the copied database.
-- **No daemon is holding the copied database when the rebuild runs.** SQLite refuses to
-  replace a file another process has open, so a daemon still attached to the corrupted
-  copy makes the rebuild fail with `database disk image is malformed` rather than
-  recovering. Stop that daemon first. With the file unheld, the rebuild recovers:
-  `freshness` moves `absent` to `live` and the generation advances.
+- Every command runs from the root of the copy, with `SPECKIT_IPC_SOCKET_DIR` unset or set to a new
+  directory. The copy then gets its own daemon, because the default socket directory has a subfolder
+  per database directory. A command started from the live repo reaches the live daemon, also with
+  `--workspace-root`.
+- The daemon of the copy may keep the database open during the rebuild. The rebuild closes
+  that handle, moves the corrupt file aside and opens a new one. `freshness` moves `stale`
+  to `live` and the generation advances.
 
 ---
 
@@ -47,10 +49,10 @@ Validate that `advisor_rebuild` recovers from a corrupt advisor SQLite database.
 
 > **Structure deviation note (007-deferred-final).** This scenario uses a numbered-step plus Expected Signals plus Failure Modes shape instead of the canonical Prompt/Commands/Expected/Evidence/Pass-Fail/Failure-Triage subsections. The deviation is intentional for this skill playbook category to keep scenario semantics tightly bound to runtime output checks. See `references/decisions/deferred-decisions.md` §F34 for rationale.
 
-1. In the disposable copy, replace `skill-graph.sqlite` with invalid bytes:
+1. In the disposable copy, run `advisor_status` once so its daemon is up. Then replace `skill-graph.sqlite` with invalid bytes:
 
 ```bash
-printf 'corrupt' > /tmp/path-to-copy/.opencode/skills/system-skilled-advisor/runtime/database/skill-graph.sqlite
+printf 'corrupt' > /tmp/path-to-copy/.skilled/skills/system-skilled-advisor/runtime/database/skill-graph.sqlite
 ```
 
 2. Detect the failure:
@@ -72,7 +74,7 @@ node .skilled/bin/skill-advisor.cjs advisor_rebuild --workspace-root /tmp/path-t
 - Step 2 status shows `freshness: "stale"` and an error that says the integrity check failed and names `advisor_rebuild`.
 - Step 3 leaves the old bytes beside the new database as `skill-graph.sqlite.<timestamp>.corrupt`.
 - Step 3 rebuild completes without uncaught exceptions.
-- Step 4 post-rebuild status is `live` or `stale` and `advisor_recommend` returns recommendations for the touchstone prompt.
+- Step 4 post-rebuild status is `live` and `advisor_recommend` returns recommendations for the touchstone prompt.
 - No stack trace in stderr and no prompt leakage in diagnostics.
 
 ### Evidence
@@ -109,7 +111,7 @@ BLOCKED - Missing disposable workspace copy and backup required by the scenario 
 | Symptom | Detection | Action |
 | --- | --- | --- |
 | Runtime crashes on corruption | Stack trace reaches user | Block release, rebuild must fail open. |
-| Rebuild never succeeds | Status still reports the failed integrity check after the rebuild | Inspect `initDb()` in `lib/skill-graph/skill-graph-db.ts` and the file permissions. |
+| Rebuild never succeeds | Status still reports the failed integrity check after the rebuild | Inspect `getDbForScan()` and `initDb()` in `lib/skill-graph/skill-graph-db.ts` and the file permissions. |
 | Cache serves stale recommendations | Post-rebuild results still match pre-corruption cache | Verify `lib/freshness/cache-invalidation.ts` fires on generation reset. |
 
 ---

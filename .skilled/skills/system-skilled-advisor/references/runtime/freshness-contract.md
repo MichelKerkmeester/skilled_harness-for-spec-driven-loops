@@ -8,7 +8,7 @@ trigger_phrases:
   - "daemon contract"
 importance_tier: "important"
 contextType: "implementation"
-version: 0.8.7.0
+version: 0.8.8.0
 ---
 
 # Freshness Contract
@@ -106,7 +106,7 @@ Trigger details:
 - `* → unavailable`: daemon socket unreachable, daemon process not running or unrecoverable internal error.
 - `unavailable → *`: subsystem recovers, fresh `advisor_status` call returns a real state.
 
-A database that fails its integrity check moves none of these on its own. `advisor_status` reports `freshness: "stale"` with an error that names `advisor_rebuild`.
+The integrity check has no transition of its own. A damaged file still moves `live → stale` in most cases, because the source signature covers the database file. `advisor_status` reports `freshness: "stale"` for it with an error that names `advisor_rebuild`.
 
 ---
 
@@ -145,7 +145,7 @@ The freshness daemon (`runtime/lib/daemon/`) is responsible for:
 
 The daemon is NOT responsible for:
 
-- Running a full graph rebuild automatically. The watcher incrementally reindexes changed skill metadata. Full rebuilds still use trusted maintenance paths such as `advisor_rebuild` and `skill_graph_scan`. Corrupt-database recovery may also move aside and recreate the database during lazy initialization.
+- Running a full graph rebuild automatically. The watcher incrementally reindexes changed skill metadata. Full rebuilds still use trusted maintenance paths such as `advisor_rebuild` and `skill_graph_scan`. Corrupt-database recovery may also move aside and recreate the database when a process first opens it or when a scan starts.
 - Validating skill content. Only `skill_graph_validate` checks edge integrity.
 - Caching responses across processes. Each daemon process maintains its own cache.
 
@@ -157,7 +157,7 @@ The daemon is NOT responsible for:
 |---|---|---|
 | Daemon dies | `advisor_status.daemon = "down"`, trustState may stay `live` until next file change but freshness detection lags | Restart the daemon (the next CLI call cold-starts it) |
 | Lease contention | `advisor_rebuild` fails with lease-busy error | Wait for current rebuild to finish, then retry. If stuck, kill the process holding the lease |
-| SQLite corruption | `advisor_status.freshness = "stale"` with a failed integrity check in `errors` | Run `advisor_rebuild`. It moves the bad file aside and rebuilds from source. If that fails, delete `runtime/database/skill-graph.sqlite{,-wal,-shm}` and run `advisor_rebuild --force` |
+| SQLite corruption | `advisor_status.freshness = "stale"` with a failed integrity check in `errors` | Run `advisor_rebuild --trusted`. It moves the bad file aside and rebuilds from source, also while the daemon has the database open. If that fails, delete `runtime/database/skill-graph.sqlite{,-wal,-shm}` and run `advisor_rebuild --trusted` again |
 | File watcher overflow (too many files) | Daemon stops detecting changes | Restart the daemon. Long-term: prune `.skilled/skills/` excludes |
 | Cache poisoning (stale entry survives generation bump) | Recommendations return outdated skill names | Run `advisor_rebuild --force` to invalidate caches |
 | Source-hash regression (rebuild succeeds but state stays stale) | trustState stays `stale` after `advisor_rebuild` | File a bug. The hash computation is broken |
