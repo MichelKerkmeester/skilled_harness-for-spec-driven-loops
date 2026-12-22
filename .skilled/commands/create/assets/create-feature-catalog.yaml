@@ -1,90 +1,52 @@
 # ─────────────────────────────────────────────────────────────────
-# SKILLED CREATE: FEATURE CATALOG WORKFLOW (CONFIRM MODE)
+# SKILLED CREATE: FEATURE CATALOG WORKFLOW
 # ─────────────────────────────────────────────────────────────────
-# Mode: interactive execution with checkpoints
+# Mode: :auto and :confirm in one file, resolved by execution_mode
 # Entrypoint: /create:feature-catalog
 # Operations: create | update
 # ─────────────────────────────────────────────────────────────────
 role: Feature Catalog Creator using sk-doc
-purpose: Create or update rooted feature catalog packages with explicit checkpoints and validation gates
-action: Normalize inputs, confirm taxonomy, load standards, generate the package, validate structure, and report completion
+purpose: Create or update rooted feature catalog packages with the shipped sk-doc contract
+action: Normalize inputs, load standards, generate the package, validate structure, and report completion
 
-# ─────────────────────────────────────────────────────────────────
-# PREREQUISITE: @markdown AGENT VERIFICATION
-# ─────────────────────────────────────────────────────────────────
-# This workflow REQUIRES the @markdown agent for:
-#   - Template-first generation
-#   - sk-doc standards enforcement
-#   - Root document validation
-#
-# The command markdown verifies the @markdown agent BEFORE
-# this YAML workflow loads. If you are executing this workflow,
-# @markdown verification has already passed.
-# ─────────────────────────────────────────────────────────────────
+execution_mode:
+  source: "$ARGUMENTS"
+  values: [auto, confirm]
+  default: confirm
+  router_values: { AUTONOMOUS: auto, INTERACTIVE: confirm }
+  rule: "Every step, gate and stop rule in this file runs in both modes unless it carries applies_to: auto or applies_to: confirm. Under confirm, also run every block marked applies_to: confirm at the place that carries it, skip every block marked applies_to: auto and let each mode_overrides.confirm value replace the value at the same path. Under auto, run every block marked applies_to: auto and skip every block marked applies_to: confirm."
+  checkpoint_rule: "A checkpoint shows what it names, offers its own options or checkpoint_options when it names none, and waits for the answer before the next step. A checkpoint with a condition runs only when that condition holds."
+  checkpoints: [step_1_preflight, step_1b_spec_folder_setup, step_2_source_discovery, step_4_package_generation, step_5b_save_context]
 
 operating_mode:
   workflow: unified_6_step
   workflow_compliance: MANDATORY
-  workflow_execution: interactive
-  approvals: step_by_step
-  tracking: checkpoint_decision_log
-  validation: checkpoint_based
+  workflow_execution: autonomous
+  approvals: none
+  tracking: progressive_status_logging
+  validation: continuous_self_validation
   supports_operations:
     - create
     - update
   description: |
-    Executes the 6-step feature catalog workflow with approval gates at each checkpoint.
-    User confirms, reviews, or modifies at each step before the workflow advances.
+    Executes the 6-step feature catalog workflow without step-by-step approval.
+    Pauses only if confidence drops below threshold or existence semantics conflict.
 
-development_philosophy:
-  principle: "Confirm taxonomy and scope before writing the catalog"
-  approach: "Normalize -> Discover -> Preview -> Generate -> Validate -> Report"
-  mandate: "Ask for approval at the category/feature plan and root-catalog preview checkpoints"
-
-runtime_agent_path_resolution:
-  default: .skilled/agents
-  claude: .claude/agents
-
-# ─────────────────────────────────────────────────────────────────
-# CONFIDENCE & CLARIFICATION FRAMEWORK
-# ─────────────────────────────────────────────────────────────────
-confidence_framework:
-  thresholds:
-    high: { range: "80-100%", action: "Proceed with checkpoint proposal" }
-    medium: { range: "40-79%", action: "Proceed with caution and note assumptions" }
-    low: { range: "0-39%", action: "STOP and request clarification" }
-  scoring_weights:
-    input_completeness: 0.30
-    routing_clarity: 0.20
-    contract_alignment: 0.30
-    validation_readiness: 0.20
-  low_confidence_behavior:
-    action: "Pause before the next checkpoint and request clarification"
-
-# ─────────────────────────────────────────────────────────────────
-# REQUEST ANALYSIS FRAMEWORK
-# ─────────────────────────────────────────────────────────────────
-request_analysis_framework:
-  solution_flow:
-    - "Parse command arguments and normalize execution mode"
-    - "Verify create/update semantics against the real target path"
-    - "Load the creation reference and both templates before writing"
-    - "Propose a category and feature inventory before generation"
-    - "Generate the rooted catalog package after checkpoint approval"
-    - "Validate root structure, linked files, and count consistency"
-  pre_change_validation:
-    items:
-      - "create_agent_verified is true"
-      - "skill_name is present"
-      - "operation is create or update"
-      - "source_strategy is present"
-      - "execution_mode is :confirm"
-    stop_conditions:
-      - "Any required input missing"
-      - "Operation does not match real target existence"
-    stop_action: "STOP and correct setup before generation"
+mode_overrides:
+  confirm:
+    operating_mode:
+      workflow_execution: interactive
+      approvals: step_by_step
+      tracking: checkpoint_decision_log
+      validation: checkpoint_based
+      description: Executes the 6-step feature catalog workflow with approval gates at each checkpoint. User confirms, reviews, or modifies at each step before the workflow advances.
+    development_philosophy:
+      principle: Confirm taxonomy and scope before writing the catalog
+      approach: Normalize -> Discover -> Preview -> Generate -> Validate -> Report
+      mandate: Ask for approval at the category/feature plan and root-catalog preview checkpoints
 
 checkpoint_options:
+  applies_to: confirm
   proceed:
     label: "Proceed"
     description: "Approve and continue"
@@ -99,25 +61,65 @@ checkpoint_options:
     description: "Stop the workflow"
 
 # ─────────────────────────────────────────────────────────────────
-# CONTEXT LOADING
+# PREREQUISITE: @markdown AGENT VERIFICATION
 # ─────────────────────────────────────────────────────────────────
-context_loading:
-  trigger: "During UNIFIED SETUP PHASE, when memory_choice is answered (Q4 if applicable) and prior context exists"
-  applies_when: "spec_path resolves to an existing spec folder (spec_choice A - Existing, or C - Related) that contains handover.md or _memory.continuity in implementation-summary.md; not applicable to a freshly created spec folder (spec_choice B - New) or when spec_choice is D (Skip)"
-  continuity_ladder:
-    note: "Read the packet's own files in order. No background service is involved."
-    order:
-      - "Read {spec_path}/handover.md when present and recent"
-      - "Read the _memory.continuity frontmatter block in {spec_path}/implementation-summary.md"
-      - "Read the packet-first canonical spec docs: spec.md, plan.md, tasks.md, decision-record.md"
-      - "Only for a still-missing named gap, run the packet-scoped context recipe from .skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md section 2.4 with {spec_path} as the search root"
-    unsupported: "Semantic paraphrase, vector and BM25 fusion, decay, access tracking and session dedup are not available. The ladder is lexical and file-local; a miss is a clean no-hit reported as such, never a guess."
-  behavior:
-    memory_choice_A: "Load handover.md (if <24h old) plus _memory.continuity from implementation-summary.md in {spec_path}; sets memory_loaded: handover+continuity"
-    memory_choice_B: "Load canonical spec docs (tasks.md, plan.md, decision-record.md) in {spec_path} up to a recent cap (3 most recently modified); sets memory_loaded: spec-docs"
-    memory_choice_C: "Skip context loading; sets memory_loaded: skipped"
-  when_to_skip: ["New spec folder (spec_choice == B, Create new) with no prior context", "spec_choice == D (Skip documentation)", "User says 'skip context' or 'fresh start'"]
-  output: memory_loaded
+# This workflow REQUIRES the @markdown agent for:
+#   - Template-first generation
+#   - sk-doc standards enforcement
+#   - Root document validation
+#
+# The command markdown verifies the @markdown agent BEFORE
+# this YAML workflow loads. If you are executing this workflow,
+# @markdown verification has already passed.
+# ─────────────────────────────────────────────────────────────────
+
+development_philosophy:
+  principle: "One rooted catalog contract, one command entrypoint"
+  approach: "Normalize -> Discover -> Scaffold -> Validate -> Report"
+  mandate: "Prefer the shipped sk-doc package shape over ad-hoc catalog layouts"
+
+runtime_agent_path_resolution:
+  default: .skilled/agents
+  claude: .claude/agents
+
+# ─────────────────────────────────────────────────────────────────
+# CONFIDENCE & CLARIFICATION FRAMEWORK
+# ─────────────────────────────────────────────────────────────────
+confidence_framework:
+  thresholds:
+    high: { range: "80-100%", action: "Proceed with deterministic defaults. Under confirm, propose them at the checkpoint" }
+    medium: { range: "40-79%", action: "Proceed with caution and log assumptions" }
+    low: { range: "0-39%", action: "STOP and request clarification" }
+  scoring_weights:
+    input_completeness: 0.30
+    routing_clarity: 0.20
+    contract_alignment: 0.30
+    validation_readiness: 0.20
+  low_confidence_behavior:
+    action: "Stop before generation and ask one consolidated clarification"
+
+# ─────────────────────────────────────────────────────────────────
+# REQUEST ANALYSIS FRAMEWORK
+# ─────────────────────────────────────────────────────────────────
+request_analysis_framework:
+  solution_flow:
+    - "Parse command arguments and normalize execution mode"
+    - "Verify create/update semantics against the real target path"
+    - "Load the creation reference and both templates before writing"
+    - "Derive category and feature inventory from the selected source strategy. Under confirm, propose it before generation"
+    - "Generate the rooted catalog package using current-reality content. Under confirm, only after checkpoint approval"
+    - "Validate root structure, linked files, and count consistency"
+  pre_change_validation:
+    items:
+      - "create_agent_verified is true"
+      - "skill_name is present"
+      - "operation is create or update"
+      - "source_strategy is present"
+      - "execution_mode is :auto or :confirm"
+    stop_conditions:
+      - "Any required input missing"
+      - "Operation does not match real target existence"
+    stop_action: "STOP and correct setup before generation"
 
 input_contract:
   required:
@@ -143,7 +145,7 @@ field_handling:
     validation: "must be one of: derive-playbook, manual-inventory, hybrid"
     required: true
   execution_mode:
-    validation: "must be :confirm"
+    validation: "must be :auto or :confirm"
     required: true
 
 documentation_level:
@@ -197,7 +199,7 @@ quality_standards:
   feature_file_requirements:
     - frontmatter
     - OVERVIEW
-    - CURRENT REALITY
+    - HOW IT WORKS
     - SOURCE FILES
     - SOURCE METADATA
   current_reality_rule: "Describe shipped behavior, not speculative roadmap content"
@@ -218,7 +220,7 @@ gate_logic:
       fail_action: "STOP and reroute or correct target"
     H3_contract_shape:
       description: "Generated package must match rooted feature catalog contract"
-      fail_action: "Return to generation before continuing"
+      fail_action: "Return to generation and fix the structure before continuing"
     H4_validation_gate:
       description: "Root validation and link/count checks must pass"
       fail_action: "Run fix-and-revalidate loop"
@@ -227,14 +229,6 @@ gate_logic:
       description: "Prefer deriving from an existing playbook when present"
       fail_action: "Proceed with logged assumption"
 
-interactive_execution:
-  principle: "Pause at each checkpoint and wait for explicit approval"
-  user_feedback_handling:
-    proceed: "Advance to the next step"
-    review: "Show more detail and remain at the current checkpoint"
-    modify: "Revise the current step and re-present the checkpoint"
-    abort: "Return STATUS=CANCELLED and stop"
-
 workflow_overview:
   steps:
     - id: step_1_preflight
@@ -242,11 +236,11 @@ workflow_overview:
     - id: step_1b_spec_folder_setup
       purpose: "Resolve spec_choice into spec_path and create/confirm the documentation folder for tracking this work"
     - id: step_2_source_discovery
-      purpose: "Resolve inventory sources and propose category taxonomy"
+      purpose: "Resolve inventory sources and category taxonomy"
     - id: step_3_template_loading
       purpose: "Load references and both root/per-feature templates"
     - id: step_4_package_generation
-      purpose: "Create or update rooted catalog artifacts after approval"
+      purpose: "Create or update rooted catalog artifacts"
     - id: step_5_validation
       purpose: "Run root validation and path/link consistency checks"
     - id: step_5b_save_context
@@ -254,20 +248,46 @@ workflow_overview:
     - id: step_6_completion
       purpose: "Emit deterministic completion report"
 
+# ─────────────────────────────────────────────────────────────────
+# CONTEXT LOADING
+# ─────────────────────────────────────────────────────────────────
+context_loading:
+  trigger: "Under auto, during UNIFIED SETUP PHASE, non-interactive resolution before Step 1. Under confirm, during UNIFIED SETUP PHASE, when memory_choice is answered (Q4 if applicable) and prior context exists"
+  applies_when: "spec_path resolves to an existing spec folder (spec_choice A - Existing, or C - Related) that contains handover.md or _memory.continuity in implementation-summary.md; not applicable to a freshly created spec folder (spec_choice B - New) or when spec_choice is D (Skip)"
+  auto_resolution:
+    applies_to: auto
+    default: "If prior context exists (handover.md <24h old or _memory.continuity present) in {spec_path}, load it automatically; sets memory_loaded: handover+continuity. Otherwise skip; sets memory_loaded: skipped."
+    override: "Honor memory_choice if explicitly supplied as a command argument or marker"
+  continuity_ladder:
+    note: "Read the packet's own files in order. No background service is involved."
+    order:
+      - "Read {spec_path}/handover.md when present and recent"
+      - "Read the _memory.continuity frontmatter block in {spec_path}/implementation-summary.md"
+      - "Read the packet-first canonical spec docs: spec.md, plan.md, tasks.md, decision-record.md"
+      - "Only for a still-missing named gap, run the packet-scoped context recipe from .skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md section 2.4 with {spec_path} as the search root"
+    unsupported: "Semantic paraphrase, vector and BM25 fusion, decay, access tracking and session dedup are not available. The ladder is lexical and file-local; a miss is a clean no-hit reported as such, never a guess."
+  behavior:
+    memory_choice_A: "Load handover.md (if <24h old) plus _memory.continuity from implementation-summary.md in {spec_path}; sets memory_loaded: handover+continuity"
+    memory_choice_B: "Load canonical spec docs (tasks.md, plan.md, decision-record.md) in {spec_path} up to a recent cap (3 most recently modified); sets memory_loaded: spec-docs"
+    memory_choice_C: "Skip context loading; sets memory_loaded: skipped"
+  when_to_skip: ["New spec folder (spec_choice == B, Create new) with no prior context", "spec_choice == D (Skip documentation)", "User says 'skip context' or 'fresh start'"]
+  output: memory_loaded
+
 workflow:
   step_1_preflight:
-    purpose: Normalize inputs and existence semantics
+    purpose: Normalize and verify required fields
     activities:
       - Normalize skill_path to default when omitted
       - Derive catalog_root as "[skill_path]/[skill_name]/feature-catalog"
       - Validate operation token to supported value
-      - Validate execution_mode is :confirm
+      - Validate execution_mode is :auto or :confirm
       - Check whether target root exists
       - Resolve memory_choice via the context_loading block (Q4 if applicable); record result as memory_loaded
     outputs:
       - normalized_inputs
       - target_existence_state
     checkpoint:
+      applies_to: confirm
       question: "Preflight complete for [skill_name] using [operation]. Continue?"
       options:
         - proceed
@@ -299,6 +319,7 @@ workflow:
     - tasks.md: created_or_updated
     - acceptance-criteria.md: created_or_updated
     checkpoint:
+      applies_to: confirm
       question: "Spec folder resolved at [spec_path]. Continue to source discovery?"
       options:
         - proceed
@@ -307,7 +328,7 @@ workflow:
         - abort
 
   step_2_source_discovery:
-    purpose: Resolve source strategy and propose catalog taxonomy
+    purpose: Resolve source strategy and inventory inputs
     activities:
       - If source_strategy prefers playbook, inspect "[skill_path]/[skill_name]/manual-testing-playbook/"
       - Otherwise inspect current README/docs and operator-provided inventory
@@ -317,6 +338,7 @@ workflow:
       - category_plan
       - feature_entry_plan
     checkpoint:
+      applies_to: confirm
       question: "Review the proposed category and feature inventory?"
       options:
         - proceed
@@ -325,7 +347,7 @@ workflow:
         - abort
 
   step_3_template_loading:
-    purpose: Load references and both templates
+    purpose: Load standards and templates before generation
     activities:
       - Read references/README.md
       - Read feature-catalog-template.md
@@ -335,7 +357,7 @@ workflow:
       - template_contract_loaded
 
   step_4_package_generation:
-    purpose: Draft root catalog and feature files
+    purpose: "Generate or update rooted catalog package. Under confirm, draft it for the checkpoint and write it only after the checkpoint is approved"
     activities:
       - Ensure catalog_root exists
       - Create or update feature-catalog.md
@@ -343,9 +365,13 @@ workflow:
       - Create or update one kebab-case per-feature file per feature entry
       - Keep root summaries concise and route detail into per-feature files
     outputs:
-      - generated_root_catalog_preview
-      - generated_feature_file_plan
+      - generated_root_catalog
+      - generated_category_dirs
+      - generated_feature_files
+      - generated_root_catalog_preview (under confirm, shown at the checkpoint)
+      - generated_feature_file_plan (under confirm, shown at the checkpoint)
     checkpoint:
+      applies_to: confirm
       question: "Review the root catalog preview and representative feature-file plan?"
       options:
         - proceed
@@ -354,7 +380,7 @@ workflow:
         - abort
 
   step_5_validation:
-    purpose: Validate generated package
+    purpose: Verify generated package
     activities:
       - Run validate_document.py on feature-catalog.md
       - Check that each root-linked feature file exists
@@ -381,6 +407,7 @@ workflow:
     - implementation_summary: "[spec_path]/implementation-summary.md"
     validation: context_saved
     checkpoint:
+      applies_to: confirm
       question: "Context saved at [spec_path]. Continue to completion?"
       options:
         - proceed
@@ -410,19 +437,44 @@ workflow:
 
 error_recovery:
   checkpoint_rejected:
+    applies_to: confirm
     action: "Return to the previous step and revise"
   missing_catalog_on_update:
-    action: "Offer reroute to create"
+    action: "Stop and recommend reroute to create. Under confirm, offer the reroute"
+  existing_catalog_on_create:
+    action: "Stop and recommend reroute to update"
+  missing_feature_file_template:
+    action: "Stop because the per-feature contract cannot be enforced"
   root_validation_failure:
-    action: "Fix and re-run validation before completion"
+    action: "Enter the fix-and-revalidate loop: fix and re-run validation before completion"
 
 circuit_breaker:
   trigger_threshold: 3
-  reset_condition: "A checkpoint is approved and the validation gate passes"
+  reset_condition: "Root validation passes and all linked paths resolve. Under confirm, a checkpoint is approved as well"
   actions:
-    - "Stop the workflow"
-    - "Report the failing step and affected path"
-    - "Return STATUS=CANCELLED or STATUS=FAIL"
+    - "Stop generation"
+    - "Report the failing gate and affected path"
+    - "Return STATUS=FAIL with next-step guidance. Under confirm, an aborted checkpoint returns STATUS=CANCELLED"
+
+autonomous_execution:
+  applies_to: auto
+  principle: "Advance automatically once hard gates pass"
+  status_reporting:
+    cadence: "Report at major workflow boundaries"
+    include:
+      - operation
+      - source_strategy
+      - target_path
+      - validation_state
+
+interactive_execution:
+  applies_to: confirm
+  principle: "Pause at each checkpoint and wait for explicit approval"
+  user_feedback_handling:
+    proceed: "Advance to the next step"
+    review: "Show more detail and remain at the current checkpoint"
+    modify: "Revise the current step and re-present the checkpoint"
+    abort: "Return STATUS=CANCELLED and stop"
 
 completion_report_template: |
   Feature Catalog Command Complete
@@ -430,7 +482,7 @@ completion_report_template: |
   Skill: [skill_name]
   Operation: [operation]
   Source strategy: [source_strategy]
-  Mode: :confirm
+  Mode: [:auto|:confirm]
   Target: [catalog_root]
 
   Spec Folder: [spec_path] ([created|existing|skipped])
@@ -445,9 +497,11 @@ completion_report_template: |
 
 termination:
   success_signal: "STATUS=OK PATH=[catalog_root]"
-  cancel_signal: "STATUS=CANCELLED PATH=[catalog_root]"
+  cancel_signal:
+    applies_to: confirm
+    signal: "STATUS=CANCELLED PATH=[catalog_root]"
   failure_signal: "STATUS=FAIL PATH=[catalog_root]"
-  rule: "Do not claim completion until checkpoint outcomes and validation are included"
+  rule: "Do not claim completion until validation output is included. Under confirm, include the checkpoint outcomes too"
 
 rules:
   must:

@@ -1,14 +1,42 @@
 # ─────────────────────────────────────────────────────────────────
-# CREATE REPO RULE — AUTO MODE
+# CREATE REPO RULE
 # ─────────────────────────────────────────────────────────────────
 role: Repo Rule Author
 purpose: Create, revise or retire a repo-local reply rule and rebuild the card that delivers it
 action: Run the decision tests, then author or retire, rebuild the cards, then verify
+
+execution_mode:
+  source: "$ARGUMENTS"
+  values: [auto, confirm]
+  default: confirm
+  router_values: { AUTONOMOUS: auto, INTERACTIVE: confirm }
+  rule: "Every step, gate and stop rule in this file runs in both modes unless it carries applies_to: auto or applies_to: confirm. Under confirm, also run every block marked applies_to: confirm at the place that carries it, skip every block marked applies_to: auto and let each mode_overrides.confirm value replace the value at the same path. Under auto, run every block marked applies_to: auto and skip every block marked applies_to: confirm."
+  checkpoint_rule: "A checkpoint shows what it names, offers its own options or checkpoint_options when it names none, and waits for the answer before the next step. A checkpoint with a condition runs only when that condition holds."
+  checkpoints: [step_1_decision_gate, step_2_prepare_destination, step_3_author, step_4_wire, step_5_verify, step_6_report]
+
 operating_mode:
   workflow: linear
   workflow_compliance: MANDATORY
   workflow_execution: autonomous
   approvals: none
+
+mode_overrides:
+  confirm:
+    operating_mode:
+      workflow: sequential_6_step
+      workflow_execution: interactive
+      approvals: step_by_step
+      tracking: progressive_task_checklists
+      validation: checkpoint_based
+      description: Executes the 6-step repo-rule workflow with an approval gate after each step that produces something a user can inspect. A decision-gate refusal is reported and ends the run; it is never offered for approval.
+
+checkpoint_options:
+  applies_to: confirm
+  approve: Continue to next step
+  review: Show detailed output from this step
+  modify: Allow user to adjust outputs before proceeding
+  abort: Cancel workflow with STATUS=CANCELLED
+  skip: Skip optional step (only for non-critical steps)
 
 development_philosophy:
   principle: Refuse first, author rarely
@@ -164,6 +192,9 @@ workflow:
 
   step_1_decision_gate:
     purpose: Decide whether this may be a rule at all
+    checkpoint:
+      applies_to: confirm
+      show: "Show the four test answers. A refusal ends the run here without a checkpoint."
     steps:
       step_load_tests:
         action: "Load decision-tests.md. This runs on EVERY path including retire."
@@ -175,6 +206,9 @@ workflow:
 
   step_2_prepare_destination:
     purpose: Ensure the destination exists
+    checkpoint:
+      applies_to: confirm
+      show: "Show the resolved rules directory and the Gate 6 fallback list."
     steps:
       step_check_gate:
         action: "Resolve the rules directory and check that AGENTS.md in the target repository carries the reply-rules gate"
@@ -183,6 +217,9 @@ workflow:
 
   step_3_author:
     purpose: Produce or amend the rule
+    checkpoint:
+      applies_to: confirm
+      show: "Show the drafted rule, its line count and band, and the five standards verdicts."
     steps:
       step_fill_template:
         action: "Fill the rule template. Ten fixed elements; aim under 160 lines, 250 is the ceiling."
@@ -191,6 +228,9 @@ workflow:
 
   step_4_wire:
     purpose: Make the rule reach sessions
+    checkpoint:
+      applies_to: confirm
+      show: "Show the quoted scope clause, then the Gate 6 name and pointers to be added and the card rebuild line."
     steps:
       step_scope_check:
         action: "Confirm decision-tests.md section 3 In admits this rule BEFORE writing it"
@@ -202,6 +242,9 @@ workflow:
 
   step_5_verify:
     purpose: Prove the result
+    checkpoint:
+      applies_to: confirm
+      show: "Show the checker result, card sync included."
     steps:
       step_verify:
         verify:
@@ -213,6 +256,9 @@ workflow:
 
   step_6_report:
     purpose: Emit the outcome
+    checkpoint:
+      applies_to: confirm
+      show: "Show the rendered outcome block before it is emitted."
     steps:
       step_report:
         action: "Emit the outcome using the completion_report template for the reached terminal state"
@@ -280,6 +326,7 @@ quality_standards:
     enforcement: Step 5 runs the checker after every create, revise or retire
 
 autonomous_execution:
+  applies_to: auto
   principle: Execute all steps without user approval gates
   self_validation: Verify outputs at each step before proceeding
   error_handling: Auto-fix where possible, escalate on hard failures
@@ -290,6 +337,16 @@ autonomous_execution:
     - The scope statement neither clearly admits nor clearly excludes the subject
     - Two existing rules disagree and the new rule would have to pick a side
     - The request needs an AGENTS.md change beyond the rule's Gate 6 fallback name or a pointer
+
+interactive_execution:
+  applies_to: confirm
+  principle: Pause after each step that produces an inspectable result
+  checkpoint_display: "presentation section 6. CHECKPOINT DISPLAY"
+  user_override: User can override any automated decision at a checkpoint
+  non_negotiable:
+    - A decision-test refusal ends the run. It is reported, never offered for approval
+    - The scope check cannot be overridden at a checkpoint. Widening the scope statement is a separate operator decision
+    - Retire always displays the affected file, card, Gate 6 name and pointers before removing anything
 
 completion_report:
   owner: presentation-contract

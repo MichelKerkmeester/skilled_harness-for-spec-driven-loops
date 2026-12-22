@@ -29,8 +29,7 @@ Route /create:skill-parent to its presentation contract and workflow YAML for sc
 | Purpose | Asset |
 |---------|-------|
 | Presentation contract | `.skilled/commands/create/assets/create-skill-parent-presentation.txt` |
-| Auto workflow | `.skilled/commands/create/assets/create-skill-parent-auto.yaml` |
-| Confirm workflow | `.skilled/commands/create/assets/create-skill-parent-confirm.yaml` |
+| Workflow (both execution modes) | `.skilled/commands/create/assets/create-skill-parent.yaml` |
 
 ---
 
@@ -43,7 +42,7 @@ Route /create:skill-parent to its presentation contract and workflow YAML for sc
 2. Run the presentation contract's Phase 0 verification and setup resolution.
 3. Resolve execution mode from `$ARGUMENTS` or the setup answer: `:auto` or `:confirm`.
 4. Resolve operation from setup: `create` or `update`.
-5. Load the workflow YAML bound to the resolved mode from the EXECUTION TARGETS table below.
+5. Load the workflow YAML and bind `execution_mode` to the resolved mode, as the EXECUTION TARGETS table below states.
 6. Execute the selected YAML step by step and route to the resolved operation branch.
 7. Use the presentation contract, not this router, for user prompts, setup/status dashboards, and final result display.
 
@@ -53,8 +52,8 @@ Route /create:skill-parent to its presentation contract and workflow YAML for sc
 
 | Mode | Target |
 |------|--------|
-| `:auto` | `.skilled/commands/create/assets/create-skill-parent-auto.yaml` |
-| `:confirm` or omitted mode | `.skilled/commands/create/assets/create-skill-parent-confirm.yaml` |
+| `:auto` | `.skilled/commands/create/assets/create-skill-parent.yaml` with `execution_mode` auto: every `applies_to: confirm` block is skipped |
+| `:confirm` or omitted mode | `.skilled/commands/create/assets/create-skill-parent.yaml` with `execution_mode` confirm: every `applies_to: confirm` block runs, every `applies_to: auto` block is skipped and the `mode_overrides.confirm` values apply |
 
 ---
 
@@ -70,7 +69,7 @@ The router must not invent visible wording for those surfaces; it only resolves 
 
 ## 6. WORKFLOW SUMMARY
 
-The bound workflow YAML (`create-skill-parent-auto.yaml` for `:auto`, `create-skill-parent-confirm.yaml` for `:confirm` or an omitted mode) runs the parent-skill scaffolding workflow step by step after Phase 0 verification and setup resolution, then routes to the resolved `create` or `update` operation branch.
+The bound workflow YAML (`create-skill-parent.yaml`, with `execution_mode` auto for `:auto` and confirm for `:confirm` or an omitted mode) runs the parent-skill scaffolding workflow step by step after Phase 0 verification and setup resolution, then routes to the resolved `create` or `update` operation branch.
 `:auto` executes autonomously.
 `:confirm` runs the same steps as an interactive checkpointed workflow.
 All user-facing prompts, setup/status dashboards, and result display come from the presentation contract, not this router.
@@ -79,7 +78,7 @@ All user-facing prompts, setup/status dashboards, and result display come from t
 
 ## 7. ROOT ROUTER STATE CLASSIFICATION
 
-Both workflows classify the target's root `ROUTER.md` on `update` and emit exactly one action line before mutating anything:
+Both modes classify the target's root `ROUTER.md` on `update` and emit exactly one action line before mutating anything:
 
 | Classified state | Meaning | `ROUTER.md` action |
 |------------------|---------|--------------------|

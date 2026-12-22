@@ -43,13 +43,13 @@ STATUS=FAIL ERROR="Create-command packet resource missing"
 
 ## 2. Auto Setup Resolution
 
-For `:auto`, resolve setup using the system auto-mode contract, then load `create-command-auto.yaml` only when every required field is available.
+For `:auto`, resolve setup using the system auto-mode contract, then load `create-command.yaml` with `execution_mode` auto only when every required field is available.
 
 Resolution tiers:
 
 | Tier | Use When | Output |
 | --- | --- | --- |
-| Tier 1 | `$ARGUMENTS`, flags, pre-bound answers, and defaults resolve all required fields | Persist config and load auto workflow |
+| Tier 1 | `$ARGUMENTS`, flags, pre-bound answers, and defaults resolve all required fields | Persist config and load the workflow in auto mode |
 | Tier 2 | One or two required fields remain genuinely ambiguous | Ask one narrow question per missing field |
 | Tier 3 | Required fields remain unresolved | Emit missing-inputs error and do not load YAML |
 
@@ -138,7 +138,7 @@ After parsing setup, display or maintain this dashboard internally before loadin
 
 Proceed only when every required field has a value.
 
-The derived package uses a kebab-case router stem and sibling assets named `<stem>-auto.yaml`, `<stem>-confirm.yaml`, and `<stem>-presentation.txt`.
+The derived package uses a kebab-case router stem and sibling assets named `<stem>-auto.yaml`, `<stem>-confirm.yaml`, and `<stem>-presentation.txt`. In the create, deep and speckit families one `<stem>.yaml` replaces the two workflow files.
 
 ## 5. Completion Result Template
 

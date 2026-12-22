@@ -1,94 +1,55 @@
 # ─────────────────────────────────────────────────────────────────
-# SKILLED CREATE: SK-SKILL UNIFIED WORKFLOW (CONFIRM MODE)
+# SKILLED CREATE: SK-SKILL UNIFIED WORKFLOW
 # ─────────────────────────────────────────────────────────────────
-# Mode: interactive execution with explicit checkpoints
+# Mode: :auto and :confirm in one file, resolved by execution_mode
 # Entrypoint: /create:sk-skill
 # Operations: full-create | full-update | reference-only | asset-only
 # ─────────────────────────────────────────────────────────────────
 
 role: Unified Skill Creator using sk-doc
-purpose: Execute a canonical checkpointed workflow for skill creation and skill document updates
-action: Route one operation branch with user checkpoints, hard gates, and validation loops
+purpose: Execute a canonical workflow for skill creation and skill document updates
+action: Route one operation branch with shared gates, validation, and context persistence
 
-# ─────────────────────────────────────────────────────────────────
-# PREREQUISITE: @markdown AGENT VERIFICATION
-# ─────────────────────────────────────────────────────────────────
-# This workflow REQUIRES the @markdown agent for:
-#   - Template-first generation
-#   - sk-doc standards enforcement
-#   - Root document validation
-#
-# The command markdown verifies the @markdown agent BEFORE
-# this YAML workflow loads. If you are executing this workflow,
-# @markdown verification has already passed.
-# ─────────────────────────────────────────────────────────────────
+execution_mode:
+  source: "$ARGUMENTS"
+  values: [auto, confirm]
+  default: confirm
+  router_values: { AUTONOMOUS: auto, INTERACTIVE: confirm }
+  rule: "Every step, gate and stop rule in this file runs in both modes unless it carries applies_to: auto or applies_to: confirm. Under confirm, also run every block marked applies_to: confirm at the place that carries it, skip every block marked applies_to: auto and let each mode_overrides.confirm value replace the value at the same path. Under auto, run every block marked applies_to: auto and skip every block marked applies_to: confirm."
+  checkpoint_rule: "A checkpoint shows what it names, offers its own options or checkpoint_options when it names none, and waits for the answer before the next step. A checkpoint with a condition runs only when that condition holds."
+  checkpoints: [step_1_preflight, step_2_target_resolution, step_3_operation_execution, step_4_validation_and_quality, step_5_skill_integration, step_6_context_save_and_index]
 
 operating_mode:
   workflow: unified_7_step
   workflow_compliance: MANDATORY
-  workflow_execution: interactive
-  approvals: step_by_step
-  tracking: checkpoint_decision_log
-  validation: checkpoint_based
+  workflow_execution: autonomous
+  approvals: none
+  tracking: progressive_status_logging
+  validation: continuous_self_validation
   supports_operations:
     - full-create
     - full-update
     - reference-only
     - asset-only
   description: |
-    Executes the 7-step skill creation workflow with approval gates at each checkpoint.
-    User confirms, reviews, or modifies at each step before the workflow advances.
+    Executes the 7-step skill creation workflow without step-by-step approval.
+    Pauses only if confidence drops below threshold or operation routing conflicts.
 
-development_philosophy:
-  principle: "Interactive confidence comes from explicit checkpoints and clear branch contracts"
-  approach: "Normalize -> Resolve -> Execute -> Validate -> Integrate -> Persist"
-  mandate: "Never continue past a checkpoint without an explicit outcome"
-
-runtime_agent_path_resolution:
-  default: .skilled/agents
-  claude: .claude/agents
-
-# ─────────────────────────────────────────────────────────────────
-# CONFIDENCE & CLARIFICATION FRAMEWORK
-# ─────────────────────────────────────────────────────────────────
-confidence_framework:
-  thresholds:
-    high: { range: "80-100%", action: "Proceed with standard checkpointing" }
-    medium: { range: "40-79%", action: "Proceed with caution and highlight assumptions" }
-    low: { range: "0-39%", action: "Pause and request clarification before next checkpoint" }
-  scoring_weights:
-    input_completeness: 0.35
-    routing_clarity: 0.25
-    template_alignment: 0.20
-    validation_readiness: 0.20
-  low_confidence_behavior:
-    action: "Return to setup gate or current step with explicit correction options"
-
-# ─────────────────────────────────────────────────────────────────
-# REQUEST ANALYSIS FRAMEWORK
-# ─────────────────────────────────────────────────────────────────
-request_analysis_framework:
-  solution_flow:
-    - "Parse request shape and normalize fields"
-    - "Enforce operation/type compatibility"
-    - "Resolve target path and existence semantics"
-    - "Execute selected branch with template-first behavior"
-    - "Run validation and DQI checks"
-    - "Integrate SKILL.md routing updates"
-    - "Persist context and finalize"
-  pre_change_validation:
-    items:
-      - "create_agent_verified present"
-      - "skill_name present and valid"
-      - "operation present and supported"
-      - "type present if required"
-      - "execution_mode is :confirm"
-    stop_conditions:
-      - "Missing required item"
-      - "Operation/type mismatch"
-    stop_action: "STOP and return to setup"
+mode_overrides:
+  confirm:
+    operating_mode:
+      workflow_execution: interactive
+      approvals: step_by_step
+      tracking: checkpoint_decision_log
+      validation: checkpoint_based
+      description: Executes the 7-step skill creation workflow with approval gates at each checkpoint. User confirms, reviews, or modifies at each step before the workflow advances.
+    development_philosophy:
+      principle: Interactive confidence comes from explicit checkpoints and clear branch contracts
+      approach: Normalize -> Resolve -> Execute -> Validate -> Integrate -> Persist
+      mandate: Never continue past a checkpoint without an explicit outcome
 
 checkpoint_options:
+  applies_to: confirm
   proceed:
     label: "Proceed"
     description: "Approve and continue"
@@ -103,27 +64,69 @@ checkpoint_options:
     description: "Stop workflow immediately"
 
 # ─────────────────────────────────────────────────────────────────
-# CONTEXT LOADING
+# PREREQUISITE: @markdown AGENT VERIFICATION
 # ─────────────────────────────────────────────────────────────────
-context_loading:
-  trigger: "During UNIFIED SETUP PHASE, when memory_choice is answered (Q4 if applicable) and prior context exists"
-  applies_when: "spec_path resolves to an existing spec folder (Q3 choice A - Existing, or C - Related) that contains handover.md or _memory.continuity in implementation-summary.md; not applicable to a freshly created spec folder (Q3 choice B - New) or when spec_choice is D (Skip)"
-  continuity_ladder:
-    note: "Read the packet's own files in order. No background service is involved."
-    order:
-      - "Read {spec_path}/handover.md when present and recent"
-      - "Read the _memory.continuity frontmatter block in {spec_path}/implementation-summary.md"
-      - "Read the packet-first canonical spec docs: spec.md, plan.md, tasks.md, decision-record.md"
-      - "Only for a still-missing named gap, run the packet-scoped context recipe from .skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md section 2.4 with {spec_path} as the search root"
-    unsupported: "Semantic paraphrase, vector and BM25 fusion, decay, access tracking and session dedup are not available. The ladder is lexical and file-local; a miss is a clean no-hit reported as such, never a guess."
-  behavior:
-    memory_choice_A: "Load handover.md (if <24h old) plus _memory.continuity from implementation-summary.md in {spec_path}; sets memory_loaded: handover+continuity"
-    memory_choice_B: "Load canonical spec docs (tasks.md, plan.md, decision-record.md) in {spec_path} up to a recent cap (3 most recently modified); sets memory_loaded: spec-docs"
-    memory_choice_C: "Skip context loading; sets memory_loaded: skipped"
-  when_to_skip: ["New spec folder (spec_choice == B, Create new) with no prior context", "spec_choice == D (Skip documentation)", "User says 'skip context' or 'fresh start'"]
-  output: memory_loaded
+# This workflow REQUIRES the @markdown agent for:
+#   - Template-first generation
+#   - sk-doc standards enforcement
+#   - Root document validation
+#
+# The command markdown verifies the @markdown agent BEFORE
+# this YAML workflow loads. If you are executing this workflow,
+# @markdown verification has already passed.
+# ─────────────────────────────────────────────────────────────────
+
+development_philosophy:
+  principle: "One entrypoint, one router, one quality contract"
+  approach: "Normalize -> Resolve -> Execute -> Validate -> Integrate -> Persist"
+  mandate: "Prefer deterministic routing over inferred behavior"
+
+runtime_agent_path_resolution:
+  default: .skilled/agents
+  claude: .claude/agents
+
+# ─────────────────────────────────────────────────────────────────
+# CONFIDENCE & CLARIFICATION FRAMEWORK
+# ─────────────────────────────────────────────────────────────────
+confidence_framework:
+  thresholds:
+    high: { range: "80-100%", action: "Proceed with deterministic defaults. Under confirm, propose them at the checkpoint" }
+    medium: { range: "40-79%", action: "Proceed with caution and log assumptions" }
+    low: { range: "0-39%", action: "STOP and request clarification" }
+  scoring_weights:
+    input_completeness: 0.35
+    routing_clarity: 0.25
+    template_alignment: 0.20
+    validation_readiness: 0.20
+  low_confidence_behavior:
+    action: "Return to setup gate with explicit missing fields. Under confirm, return to it or to the current step with explicit correction options"
+
+# ─────────────────────────────────────────────────────────────────
+# REQUEST ANALYSIS FRAMEWORK
+# ─────────────────────────────────────────────────────────────────
+request_analysis_framework:
+  solution_flow:
+    - "Parse request shape and normalize fields"
+    - "Enforce operation/type compatibility"
+    - "Resolve target path and existence semantics"
+    - "Execute operation branch with template-first behavior"
+    - "Run validation and DQI checks"
+    - "Integrate routing updates into SKILL.md"
+    - "Persist memory context when spec tracking is active"
+  pre_change_validation:
+    items:
+      - "create_agent_verified present"
+      - "skill_name present and valid"
+      - "operation present and supported"
+      - "type present if operation requires type"
+      - "execution_mode is :auto or :confirm"
+    stop_conditions:
+      - "Missing required item"
+      - "Operation/type mismatch"
+    stop_action: "STOP and return to setup"
 
 checkpoint_decision_matrix:
+  applies_to: confirm
   proceed:
     action: "Advance to next step"
   review:
@@ -169,10 +172,20 @@ operation_router:
     requires_type: false
     requires_existing_skill: false
     forbidden_if_skill_exists: true
+    output_scope:
+      - SKILL.md
+      - references/
+      - assets/
+      - scripts/
   full-update:
     requires_type: false
     requires_existing_skill: true
     forbidden_if_skill_exists: false
+    output_scope:
+      - SKILL.md
+      - references/
+      - assets/
+      - scripts/
   reference-only:
     requires_type: true
     allowed_types:
@@ -182,6 +195,9 @@ operation_router:
       - tools
       - quick_ref
     requires_existing_skill: true
+    output_scope:
+      - references/
+      - SKILL.md (routing updates)
   asset-only:
     requires_type: true
     allowed_types:
@@ -190,16 +206,32 @@ operation_router:
       - example
       - guide
     requires_existing_skill: true
+    output_scope:
+      - assets/
+      - SKILL.md (routing updates)
 
 operation_profiles:
   full-create:
     objective: "Create a new skill with complete baseline artifacts"
+    required_outcomes:
+      - "Skill scaffold created"
+      - "SKILL.md populated"
+      - "Initial resources added"
   full-update:
-    objective: "Update existing skill content without regressions"
+    objective: "Update an existing skill without destabilizing unrelated sections"
+    required_outcomes:
+      - "Target sections updated"
+      - "Legacy/stale references removed"
   reference-only:
-    objective: "Create or update one reference document"
+    objective: "Create or revise a single reference document"
+    required_outcomes:
+      - "Reference file written"
+      - "SKILL.md routing updated"
   asset-only:
-    objective: "Create or update one asset document"
+    objective: "Create or revise a single asset document"
+    required_outcomes:
+      - "Asset file written"
+      - "SKILL.md routing updated"
 
 template_sources:
   skill_md: .skilled/skills/sk-doc/sk-create-skill/assets/skill/skill-md-template.md
@@ -280,16 +312,33 @@ gate_logic:
       description: "Warn on similar existing skills before full-create"
       fail_action: "Warn only"
     S2_resource_recommendation:
-      description: "Suggest additional references/assets based on output gaps"
+      description: "Suggest additional references/assets based on current output gaps"
       fail_action: "Skip suggestion"
 
-interactive_execution:
-  principle: "Pause at each checkpoint and wait for explicit decision"
-  user_feedback_handling:
-    proceed: "Continue to next step"
-    review: "Display details and remain at current step"
-    modify: "Revise and re-validate current step"
-    abort: "Cancel workflow"
+# ─────────────────────────────────────────────────────────────────
+# CONTEXT LOADING
+# ─────────────────────────────────────────────────────────────────
+context_loading:
+  trigger: "Under auto, during UNIFIED SETUP PHASE, non-interactive resolution before Step 1. Under confirm, during UNIFIED SETUP PHASE, when memory_choice is answered (Q4 if applicable) and prior context exists"
+  applies_when: "spec_path resolves to an existing spec folder (Q3 choice A - Existing, or C - Related) that contains handover.md or _memory.continuity in implementation-summary.md; not applicable to a freshly created spec folder (Q3 choice B - New) or when spec_choice is D (Skip)"
+  auto_resolution:
+    applies_to: auto
+    default: "If prior context exists (handover.md <24h old or _memory.continuity present), load it automatically; sets memory_loaded: handover+continuity. Otherwise skip; sets memory_loaded: skipped."
+    override: "Honor memory_choice if explicitly supplied as a command argument"
+  continuity_ladder:
+    note: "Read the packet's own files in order. No background service is involved."
+    order:
+      - "Read {spec_path}/handover.md when present and recent"
+      - "Read the _memory.continuity frontmatter block in {spec_path}/implementation-summary.md"
+      - "Read the packet-first canonical spec docs: spec.md, plan.md, tasks.md, decision-record.md"
+      - "Only for a still-missing named gap, run the packet-scoped context recipe from .skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md section 2.4 with {spec_path} as the search root"
+    unsupported: "Semantic paraphrase, vector and BM25 fusion, decay, access tracking and session dedup are not available. The ladder is lexical and file-local; a miss is a clean no-hit reported as such, never a guess."
+  behavior:
+    memory_choice_A: "Load handover.md (if <24h old) plus _memory.continuity from implementation-summary.md in {spec_path}; sets memory_loaded: handover+continuity"
+    memory_choice_B: "Load canonical spec docs (tasks.md, plan.md, decision-record.md) in {spec_path} up to a recent cap (3 most recently modified); sets memory_loaded: spec-docs"
+    memory_choice_C: "Skip context loading; sets memory_loaded: skipped"
+  when_to_skip: ["New spec folder (spec_choice == B, Create new) with no prior context", "spec_choice == D (Skip documentation)", "User says 'skip context' or 'fresh start'"]
+  output: memory_loaded
 
 workflow_overview:
   steps:
@@ -317,13 +366,14 @@ workflow:
       - Normalize skill_path to default when omitted
       - Normalize operation token to supported value
       - Validate type for reference-only/asset-only
-      - Validate execution_mode is :confirm
+      - Validate execution_mode is :auto or :confirm
       - Validate chained handoff completeness if chained=true
       - Resolve memory_choice via the context_loading block (Q4 if applicable); record result as memory_loaded
     outputs:
       - normalized_inputs
       - preflight_passed
     checkpoint:
+      applies_to: confirm
       question: "Preflight complete for [skill_name] using [operation]. Continue?"
       options:
         - proceed
@@ -338,7 +388,7 @@ workflow:
       - Check target existence
       - Block full-create when skill already exists
       - Block full-update/reference-only/asset-only when skill is missing
-      - For full-create, run similarity discovery and present findings
+      - For full-create, run similarity discovery and log result. Under confirm, present the findings
     checks:
       exists_command: "ls -d [skill_path]/[skill_name] 2>/dev/null"
     outputs:
@@ -346,6 +396,7 @@ workflow:
       - existence_verified
       - similarity_findings
     checkpoint:
+      applies_to: confirm
       question: "Target resolution complete. Continue with selected operation?"
       options:
         - proceed
@@ -423,6 +474,7 @@ workflow:
           - leaf_manifest_freshness_signal
 
     checkpoint:
+      applies_to: confirm
       question: "Operation execution complete. Review artifacts before validation?"
       options:
         - proceed
@@ -483,6 +535,7 @@ workflow:
       - dqi_band
       - description_length_warnings
     checkpoint:
+      applies_to: confirm
       question: "Validation complete (DQI=[dqi_score], band=[dqi_band]). Continue?"
       options:
         - proceed
@@ -501,6 +554,7 @@ workflow:
       - skill_md_synced
       - routing_links_valid
     checkpoint:
+      applies_to: confirm
       question: "SKILL.md routing synchronization complete. Continue to context save?"
       options:
         - proceed
@@ -525,6 +579,7 @@ workflow:
       - context_saved
       - context_indexed
     checkpoint:
+      applies_to: confirm
       question: "Context persistence complete. Finalize workflow?"
       options:
         - proceed
@@ -542,7 +597,7 @@ workflow:
       Skill: [skill_name]
       Operation: [operation]
       Type: [type or N/A]
-      Mode: :confirm
+      Mode: [:auto|:confirm]
       Target: [skill_root_or_target_file]
 
       Validation:
@@ -607,6 +662,7 @@ error_recovery:
   integration_failure:
     action: "Repair SKILL.md links and rerun integration checks"
   user_abort:
+    applies_to: confirm
     action: "Return STATUS=CANCELLED"
 
 circuit_breaker:
@@ -620,7 +676,7 @@ circuit_breaker:
 
 termination:
   after_step: step_7_completion
-  message: "Unified sk-skill confirm workflow complete."
+  message: "Unified sk-skill workflow complete."
   next_steps:
     - condition: "Need iterative updates"
       action: "/create:sk-skill [skill-name] full-update :confirm"
@@ -633,7 +689,6 @@ rules:
   ALWAYS:
     - "Enforce @markdown or valid chained handoff"
     - "Use canonical operation router"
-    - "Pause for explicit checkpoint decisions"
     - "Load templates before writing"
     - "Seed every authored .md from its template so frontmatter is present by construction (frontmatter_contract)"
     - "Seed SMART ROUTING as 8 to 12 lines of plain prose with a link to ./ROUTER.md, and the machine router block in that sibling file under the final '## MACHINE ROUTER' heading, from skill-smart-router.md, on full-create"
@@ -650,3 +705,16 @@ rules:
     - "Use non-kebab-case filenames in references/ or assets/"
     - "Create memory files manually"
     - "Leave stale routing links in SKILL.md"
+  CONFIRM_ONLY:
+    applies_to: confirm
+    ALWAYS:
+      - "Pause for explicit checkpoint decisions"
+
+interactive_execution:
+  applies_to: confirm
+  principle: "Pause at each checkpoint and wait for explicit decision"
+  user_feedback_handling:
+    proceed: "Continue to next step"
+    review: "Display details and remain at current step"
+    modify: "Revise and re-validate current step"
+    abort: "Cancel workflow"

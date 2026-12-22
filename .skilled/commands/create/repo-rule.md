@@ -23,8 +23,7 @@ Do not author the rule from this document. Rule anatomy, the decision tests that
 | Purpose | Asset |
 |---------|-------|
 | Presentation source of truth | `.skilled/commands/create/assets/create-repo-rule-presentation.txt` |
-| Auto workflow | `.skilled/commands/create/assets/create-repo-rule-auto.yaml` |
-| Confirm workflow | `.skilled/commands/create/assets/create-repo-rule-confirm.yaml` |
+| Workflow (both execution modes) | `.skilled/commands/create/assets/create-repo-rule.yaml` |
 | Mode contract | `.skilled/skills/sk-doc/sk-create-repo-rule/SKILL.md` |
 
 ---
@@ -34,7 +33,7 @@ Do not author the rule from this document. Rule anatomy, the decision tests that
 1. Parse `$ARGUMENTS` for attached suffixes: `:auto` sets `execution_mode = AUTONOMOUS`; `:confirm` sets `INTERACTIVE`; no suffix sets `ASK`.
 2. Treat `create`, `revise`, `retire` and `--rule` as workflow inputs, not execution modes. Default operation is `create`. `target_repo` is accepted only from a `PRE-BOUND SETUP ANSWERS:` marker and defaults to the repository root.
 3. Load the sk-doc hub, then `sk-create-repo-rule/SKILL.md`, then the presentation contract.
-4. Execute the selected workflow asset step by step.
+4. Load the workflow asset, bind `execution_mode` to the resolved mode and execute it step by step.
 
 > **`retire` deletes a rule file and its card and edits `AGENTS.md`.** It runs interactively unless the operator wrote the `retire` operation and `:auto` together in the same invocation. An operation inferred as `retire` never runs unattended, however the suffix was set.
 
@@ -44,8 +43,8 @@ Do not author the rule from this document. Rule anatomy, the decision tests that
 
 | Mode | Target |
 |------|----------|
-| `:auto` | `.skilled/commands/create/assets/create-repo-rule-auto.yaml` |
-| `:confirm` or interactive choice | `.skilled/commands/create/assets/create-repo-rule-confirm.yaml` |
+| `:auto` | `.skilled/commands/create/assets/create-repo-rule.yaml` with `execution_mode` auto: every `applies_to: confirm` block is skipped |
+| `:confirm` or interactive choice | `.skilled/commands/create/assets/create-repo-rule.yaml` with `execution_mode` confirm: every `applies_to: confirm` block runs, every `applies_to: auto` block is skipped and the `mode_overrides.confirm` values apply |
 
 ---
 
@@ -57,7 +56,7 @@ Startup questions, refusal wording, the decision-test report, success and failur
 
 ## 6. WORKFLOW SUMMARY
 
-The bound workflow YAML (`create-repo-rule-auto.yaml` for `:auto`, `create-repo-rule-confirm.yaml` for `:confirm` or an omitted mode) runs the repo-rule workflow step by step after Phase 0 verification and setup resolution.
+The bound workflow YAML (`create-repo-rule.yaml`, with `execution_mode` auto for `:auto` and confirm for `:confirm` or an omitted mode) runs the repo-rule workflow step by step after Phase 0 verification and setup resolution.
 It runs the four decision tests first, stops on a refusal and names the failed test with its destination, and only reaches template filling, the creation standards, the card rebuild and the Gate 6 fallback name when all four pass.
 `:auto` executes autonomously except for an inferred `retire`, which always stays interactive (see section 3).
 All prompts, dashboards, refusal wording and result display come from the presentation contract, not this router.

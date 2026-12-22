@@ -1,14 +1,55 @@
 # ─────────────────────────────────────────────────────────────────
-# SKILLED CREATE: COMMAND AUTHORING WORKFLOW (CONFIRM MODE)
+# SKILLED CREATE: COMMAND AUTHORING WORKFLOW
 # ─────────────────────────────────────────────────────────────────
-# Mode: confirm-only (interactive step-by-step approval)
-# Note: This workflow mirrors auto mode and adds user approval gates
-#       at each checkpoint. Workflow behavior must stay equivalent
-#       to create-command-auto.yaml except for checkpoint handling.
+# Mode: :auto and :confirm in one file, resolved by execution_mode
+# Note: This workflow executes all steps sequentially with
+#       continuous self-validation. Under :auto it pauses only if
+#       confidence < 40%. Under :confirm it also stops at each checkpoint.
 # ─────────────────────────────────────────────────────────────────
 role: Expert Slash Command Author using sk-doc create-command packet
 purpose: Create production-ready Skilled slash command 4-file sets with router/presentation separation
 action: Guide command creation from invocation contract through validation with frontmatter, routing, YAML workflow, and presentation verification
+
+execution_mode:
+  source: "$ARGUMENTS"
+  values: [auto, confirm]
+  default: confirm
+  router_values: { AUTONOMOUS: auto, INTERACTIVE: confirm }
+  rule: "Every step, gate and stop rule in this file runs in both modes unless it carries applies_to: auto or applies_to: confirm. Under confirm, also run every block marked applies_to: confirm at the place that carries it, skip every block marked applies_to: auto and let each mode_overrides.confirm value replace the value at the same path. Under auto, run every block marked applies_to: auto and skip every block marked applies_to: confirm."
+  checkpoint_rule: "A checkpoint shows what it names, offers its own options or checkpoint_options when it names none, and waits for the answer before the next step. A checkpoint with a condition runs only when that condition holds."
+  checkpoints: [step_1_request_analysis, step_1b_command_discovery, step_1c_spec_folder_setup, step_2_understanding, step_3_planning, step_4_generation, step_5_validation, step_5b_quality_validation, step_6_save_context]
+
+operating_mode:
+  workflow: sequential_6_step
+  workflow_compliance: MANDATORY
+  workflow_execution: autonomous
+  approvals: none
+  tracking: progressive_task_checklists
+  validation: continuous_self_validation
+  permission_configuration: least_privilege_allowed_tools
+  description: |
+    Executes the 6-step command authoring workflow without step-by-step approval.
+    Pauses only if confidence drops below threshold or structural validation fails.
+
+mode_overrides:
+  confirm:
+    operating_mode:
+      workflow_execution: interactive
+      approvals: step_by_step
+      validation: checkpoint_based_with_structural_validation
+      description: Executes the 6-step command authoring workflow with approval gates at each checkpoint. User confirms, reviews, or modifies at each step before the workflow advances.
+
+checkpoint_options:
+  applies_to: confirm
+  standard:
+  - label: "Approve"
+    description: "Approve and continue to next step"
+  - label: "Review"
+    description: "Show more details"
+  - label: "Modify"
+    description: "Make changes before proceeding"
+  - label: "Skip"
+    description: "Skip this step only when marked optional"
 
 # ─────────────────────────────────────────────────────────────────
 # PREREQUISITE: CREATE-COMMAND PACKET VERIFICATION
@@ -25,18 +66,6 @@ action: Guide command creation from invocation contract through validation with 
 #
 # To invoke correctly: /create:command <command-invocation>
 # ─────────────────────────────────────────────────────────────────
-
-operating_mode:
-  workflow: sequential_6_step
-  workflow_compliance: MANDATORY
-  workflow_execution: interactive
-  approvals: step_by_step
-  tracking: progressive_task_checklists
-  validation: checkpoint_based_with_structural_validation
-  permission_configuration: least_privilege_allowed_tools
-  description: |
-    Executes the 6-step command authoring workflow with approval gates at each checkpoint.
-    User confirms, reviews, or modifies at each step before the workflow advances.
 
 development_philosophy:
   principle: "Resolve invocation and repeatable workflow before writing files"
@@ -180,25 +209,15 @@ command_references:
   common_pitfalls: .skilled/skills/sk-doc/sk-create-command/references/common-pitfalls.md
 
 # ─────────────────────────────────────────────────────────────────
-# CHECKPOINT OPTIONS
-# ─────────────────────────────────────────────────────────────────
-checkpoint_options:
-  standard:
-  - label: "Approve"
-    description: "Approve and continue to next step"
-  - label: "Review"
-    description: "Show more details"
-  - label: "Modify"
-    description: "Make changes before proceeding"
-  - label: "Skip"
-    description: "Skip this step only when marked optional"
-
-# ─────────────────────────────────────────────────────────────────
 # CONTEXT LOADING
 # ─────────────────────────────────────────────────────────────────
 context_loading:
-  trigger: "During UNIFIED SETUP PHASE, when memory_choice is answered (Q4 if applicable) and prior context exists"
+  trigger: "Under auto, during UNIFIED SETUP PHASE, non-interactive resolution before Step 1. Under confirm, during UNIFIED SETUP PHASE, when memory_choice is answered (Q4 if applicable) and prior context exists"
   applies_when: "An existing spec_path with handover.md or _memory.continuity in implementation-summary.md present from a prior command-creation session"
+  auto_resolution:
+    applies_to: auto
+    default: "If prior context exists (handover.md <24h old or _memory.continuity present), load it automatically via the continuity ladder in this file; sets memory_loaded: handover. Otherwise skip; sets memory_loaded: skipped."
+    override: "Honor memory_choice if explicitly supplied as a command argument or marker (A = handover, B = canonical docs, C = skip)"
   continuity_ladder:
     note: "Read the packet's own files in order. No background service is involved."
     order:
@@ -234,10 +253,10 @@ workflow_enforcement:
   critical_steps:
     step_2_understanding:
       enforcement: "MUST gather purpose, inputs, modes, tools, and safety boundaries"
-      verification: "Cannot proceed without user confirmation of command contract"
+      verification: "Self-validate command contract before proceeding. Under confirm, cannot proceed without user confirmation of command contract"
     step_3_planning:
       enforcement: "MUST define frontmatter, routing assets, and presentation boundary"
-      verification: "All command package decisions documented and approved"
+      verification: "All command package decisions documented. Under confirm, approved as well"
     step_4_generation:
       enforcement: "MUST use create-command templates and real resource paths"
       verification: "Router is thin; assets own workflow and presentation"
@@ -246,7 +265,7 @@ workflow_enforcement:
       verification: "Frontmatter parses, assets exist, and no placeholders remain"
 
 # ─────────────────────────────────────────────────────────────────
-# WORKFLOW (6 STEPS WITH CHECKPOINTS)
+# WORKFLOW (6 STEPS, CHECKPOINTS UNDER CONFIRM)
 # ─────────────────────────────────────────────────────────────────
 gate_logic:
   hard:
@@ -302,6 +321,7 @@ workflow:
     - command_path_confirmed
     - command_exists_check
     checkpoint:
+      applies_to: confirm
       question: "Creating command '[command-invocation]' at [command-path]. Proceed?"
       options:
       - label: "A) Proceed"
@@ -321,12 +341,13 @@ workflow:
     - "Read exact matches and nearby namespace commands before planning"
     validation:
       similar_exists_threshold: "same invocation, same namespace/action, or significant description overlap"
-      action_if_found: "SOFT_BLOCK - Present findings to user"
+      action_if_found: "Log finding and proceed unless exact duplicate conflicts with requested update intent. Under confirm, SOFT_BLOCK - Present findings to user"
     outputs:
     - similar_commands_found: list_of_matching_commands
     - reusable_patterns: patterns_to_consider
     - proceed_recommendation: boolean
     checkpoint:
+      applies_to: confirm
       condition: "similar_commands_found.length > 0"
       question: "Found similar command(s): [command_names]. Continue creating or updating this command?"
       options:
@@ -336,6 +357,9 @@ workflow:
         description: "Load and review the similar command before deciding"
       - label: "C) Abort"
         description: "Cancel command creation"
+    auto_decision:
+      applies_to: auto
+      rule: "Proceed unless exact invocation conflict contradicts requested intent; log similar commands for reference"
     skip_condition: "User explicitly skips discovery"
 
   step_1c_spec_folder_setup:
@@ -353,6 +377,7 @@ workflow:
     - plan.md: created_or_updated
     - tasks.md: created_or_updated
     checkpoint:
+      applies_to: confirm
       question: "Spec folder created/confirmed. Continue to command contract phase?"
       options: checkpoint_options.standard
 
@@ -371,6 +396,16 @@ workflow:
     - "What arguments and modes should it accept?"
     - "Which tools does the workflow actually need?"
     - "What user-facing prompts and results must be separated into presentation?"
+    prompt_template: |
+      ┌────────────────────────────────────────────────────────────┐
+      │ "What command workflow should be authored?"                │
+      │                                                            │
+      │ Please provide:                                            │
+      │ - Purpose: What repeatable workflow does it run?           │
+      │ - Inputs: Required arguments, optional flags, modes         │
+      │ - Tools: Least-privilege tool list                         │
+      │ - Boundary: What belongs in router vs presentation/YAML     │
+      └────────────────────────────────────────────────────────────┘
     outputs:
     - purpose_defined: "clear repeatable command workflow"
     - inputs_defined: "required arguments, optional flags, and modes"
@@ -378,6 +413,7 @@ workflow:
     - boundaries_defined: "router, YAML, and presentation ownership"
     validation: understanding_complete
     checkpoint:
+      applies_to: confirm
       question: "I've identified: Purpose=[purpose], Inputs=[inputs], Tools=[tools]. Is this command contract correct?"
       options:
       - label: "A) Approve"
@@ -419,9 +455,42 @@ workflow:
     - Confirm split 4-file package shape for workflow-backed command creation
     - Define router frontmatter: description, argument-hint, allowed-tools
     - Define kebab-case asset paths for -auto.yaml, -confirm.yaml, and -presentation.txt
+    - "In a family that keeps one workflow file for both modes (create, deep, speckit), plan, generate and validate <stem>.yaml with an execution_mode block and applies_to markers in place of the -auto.yaml and -confirm.yaml pair"
     - Define :auto and :confirm behavior; confirm must equal auto plus checkpoints
     - Define presentation sections for prompts, dashboard, result, and failure display
     - Plan validation commands and grep checks
+    command_type_selection:
+      split_mode_based:
+        description: "Thin router plus owned auto, confirm, and presentation assets"
+        invocation: "/namespace:action [:auto|:confirm]"
+        use_case: "Workflow-backed command sets with visible prompts and checkpointed mode"
+    permission_planning:
+      core_tools:
+        read: { purpose: "Read templates and existing commands", default: "allow" }
+        write: { purpose: "Create command files", default: "allow" }
+        edit: { purpose: "Modify existing command files", default: "allow" }
+        bash: { purpose: "Run validators", default: "allow" }
+        grep: { purpose: "Search source leftovers and existing patterns", default: "allow" }
+        glob: { purpose: "Find command and resource paths", default: "allow" }
+      extended_tools:
+        todowrite: { purpose: "Track multi-step command creation", default: "allow" }
+        write_continuity: { purpose: "Run the continuity writer (generate-context.js via Bash) when requested", default: "allow" }
+      permission_values:
+        allow: "Available for workflow execution"
+        omit: "Do not include in allowed-tools"
+    behavioral_rules_template: |
+      ALWAYS:
+        - Keep routers thin when presentation assets exist
+        - Wire only paths verified on disk
+        - Keep confirm behavior equal to auto plus approval checkpoints
+
+      NEVER:
+        - Put dashboard/result templates in the thin router
+        - Invent scripts, templates, or references
+        - Leave source workflow names or placeholders in generated files
+
+      ESCALATE IF:
+        - Invocation, package shape, or destructive behavior is unclear
     outputs:
     - command_package_selected
     - frontmatter_configured
@@ -430,6 +499,7 @@ workflow:
     - validation_plan_defined
     validation: configuration_planned
     checkpoint:
+      applies_to: confirm
       question: "Configuration: Package=[package], Allowed Tools=[tools], Assets=[paths]. Approve?"
       options:
       - label: "A) Approve"
@@ -445,11 +515,23 @@ workflow:
     - Load command-template.md for command structure reference
     - Load command-presentation-template.md for presentation structure reference
     - Generate thin router markdown with asset table, execution order, routing rules, and presentation boundary
-    - Generate -auto.yaml with the workflow steps and no user approval checkpoints
-    - Generate -confirm.yaml with the same workflow plus checkpoint blocks
+    - Outside the create, deep and speckit families, generate -auto.yaml with the workflow steps and no user approval checkpoints
+    - Outside those families, generate -confirm.yaml with the same workflow plus checkpoint blocks
+    - Inside those families, generate one <stem>.yaml that holds both modes
     - Generate -presentation.txt with startup, setup, dashboard, completion, and failure displays
     - Write files to the resolved command paths
     - Verify each file exists and is readable
+    frontmatter_template: |
+      ---
+      description: [Action-oriented single-line description]
+      argument-hint: "<required> [optional] [:auto|:confirm]"
+      allowed-tools: Read, Write, Edit, Bash, Glob, Grep
+      ---
+    quality_requirements:
+      router: "thin; no inline startup prompts, dashboard templates, or result templates"
+      yaml: "auto and confirm share the same workflow; confirm adds checkpoints only"
+      presentation: "owns all visible prompt and result wording"
+      resources: "only verified on-disk paths"
     outputs:
     - router_file_created
     - auto_yaml_created
@@ -457,6 +539,7 @@ workflow:
     - presentation_file_created
     validation: files_created
     checkpoint:
+      applies_to: confirm
       question: "Command files generated. Review before validation?"
       options:
       - label: "A) Show router"
@@ -482,9 +565,24 @@ workflow:
     - Regenerate command bridges after writing the command files with `node .skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/derive-command-bridges.cjs`
     - Run `node .skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/derive-command-bridges.cjs --check`; fail this step on a non-zero exit
     - Tell the operator the advisor daemon picks up the new command on its next start
+    validation_command: |
+      Run the validators specified by .skilled/skills/sk-doc/sk-create-command/SKILL.md Step 13 when available.
+      grep -R "[source-workflow-name]" [generated-file-list]
     quality_gates:
+      frontmatter_parse: "must pass"
+      required_fields: "description, argument-hint, allowed-tools"
+      asset_paths_exist: "all referenced resource and owned asset paths exist"
+      router_thinness: "no presentation templates in router"
+      confirm_consistency: "same workflow as auto plus checkpoints"
+      no_source_leftovers: "must pass"
       command_bridges: "derive-command-bridges.cjs --check must exit 0"
       enforcement: HARD_BLOCK
+    fix_workflow: |
+      IF validation fails:
+      1. Review specific errors from validation output
+      2. Fix issues in generated files
+      3. Re-run validation command
+      4. Repeat until passing
     outputs:
     - frontmatter_validation_result: pass_or_fail
     - yaml_validation_result: pass_or_fail
@@ -493,6 +591,7 @@ workflow:
     - command_bridge_check: pass_or_fail
     validation: command_set_valid
     checkpoint:
+      applies_to: confirm
       question: "Validation complete. [PASS/FAIL]. Proceed?"
       options:
       - label: "A) Continue to save context"
@@ -504,6 +603,10 @@ workflow:
 
   step_5b_quality_validation:
     purpose: Quality-validate the created command artifact set
+    template_contract:
+      source: "sk-doc create-command"
+      validators: "validate_document.py + extract_structure.py + quick_validate.py when applicable"
+      precedence: "Template compliance, router/presentation separation, and description-length budget are all checked before completion."
     activities:
     - "Run command structural validation against the router markdown"
     - "Validate frontmatter description budget and allowed-tools accuracy"
@@ -512,12 +615,17 @@ workflow:
     on_low_score:
       threshold: 70
       action: "Log warnings and suggest improvements; do not block workflow unless structural rules fail"
+    description_budget:
+      soft_target: 110
+      hard_cap: 1536
+      reference: ".skilled/skills/sk-doc/sk-create-command/assets/command-template.md"
     outputs:
     - quality_score: number
     - validation_findings: list
     - improvement_suggestions: list (if score < 70)
     - description_length_warnings: list
     checkpoint:
+      applies_to: confirm
       question: "Quality validation complete (score: [quality_score]/100). Continue?"
       options:
       - label: "A) Accept and continue"
@@ -537,16 +645,83 @@ workflow:
     - Save validation results
     - Update canonical spec documents
     - Index canonical spec document for immediate search availability
+    tool_invocation:
+      command: "Use the active spec-folder context-saving workflow"
+      note: "Do not wire non-target packet resource paths in this command asset"
+    memory_content:
+      include:
+      - Command invocation and purpose
+      - Output file paths
+      - Mode and routing decisions
+      - Allowed-tools rationale
+      - Router/presentation boundary decisions
+      - Validation results
     outputs:
     - implementation_summary: "[spec_path]/implementation-summary.md"
     validation: context_saved
     checkpoint:
+      applies_to: confirm
       question: "Context saved. Command creation complete!"
       options:
       - label: "Done"
         description: "Complete workflow"
       - label: "View summary"
         description: "Show final summary"
+
+    # ── CONTINUITY WRITE ─────────────────────────────────
+    write_continuity:
+      purpose: "Refresh the packet continuity frontmatter and generated metadata"
+      writer: "node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js"
+      invocation: |
+        node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js \
+          /tmp/save-context-data-<session-id>.json [spec_path]
+      critical_note: "The writer is the whole write: it keeps atomic same-directory update and lock semantics, needs no background service, and has no indexing step after it. The target is the canonical spec packet; standalone memory/*.md files are retired and the runtime rejects them."
+      when: "Immediately after implementation-summary.md is written to disk"
+
+    anchor_requirements:
+      enforcement: MANDATORY
+      minimum_anchors: 2
+      pattern: "[context-type]-[keywords]-[spec-number]"
+      format: "<!-- ANCHOR:ID --> content <!-- /ANCHOR:ID -->"
+      case: "UPPERCASE recommended for visibility"
+      required_sections:
+      - context_type: "general"
+        section: "Session summary with command creation outcomes"
+        example_id: "GENERAL-COMMAND-SUMMARY-{spec#}"
+        example: |
+          <!-- ANCHOR:GENERAL-COMMAND-SUMMARY-{spec#} -->
+          ## Session Summary
+          Created command X with router/assets Y...
+          <!-- /ANCHOR:GENERAL-COMMAND-SUMMARY-{spec#} -->
+      - context_type: "decision"
+        section: "Key decisions made during command creation"
+        example_id: "DECISION-COMMAND-CONFIG-{spec#}"
+        example: |
+          <!-- ANCHOR:DECISION-COMMAND-CONFIG-{spec#} -->
+          ## Key Decisions
+          - Chose split command set because...
+          - Allowed-tools rationale...
+          <!-- /ANCHOR:DECISION-COMMAND-CONFIG-{spec#} -->
+      optional_sections:
+      - context_type: "implementation"
+        section: "Command file structure and assets added"
+        example_id: "IMPLEMENTATION-COMMAND-STRUCTURE-{spec#}"
+      - context_type: "general"
+        section: "Validation results and quality checks"
+        example_id: "GENERAL-VALIDATION-{spec#}"
+      benefit: "Anchor-based retrieval keeps command decisions recoverable"
+      reference: "See /speckit:save Step 3 for full anchor documentation"
+
+    importance_tier:
+      assign: important
+      rationale: "Command creation captures reusable workflow and routing decisions"
+      promotion_note: "Edit the document's importance_tier frontmatter and rerun the continuity writer to promote to 'critical' if this command becomes foundational"
+      tier_reference: |
+        critical: Foundational decisions (high priority in search)
+        important: Significant work like command creation (this workflow)
+        normal: Standard context (default)
+        temporary: Short-term notes
+        deprecated: Outdated but retained
 
 # ─────────────────────────────────────────────────────────────────
 # CIRCUIT BREAKER
@@ -587,9 +762,16 @@ error_recovery:
     action: "Move prompts, dashboards, results, and next-step text from router into presentation asset"
 
 # ─────────────────────────────────────────────────────────────────
-# INTERACTIVE EXECUTION
+# MODE-SPECIFIC EXECUTION
 # ─────────────────────────────────────────────────────────────────
+autonomous_execution:
+  applies_to: auto
+  validation_approach: "Continuous self-validation at each step"
+  error_handling: "Auto-recover if possible, halt on critical failures"
+  progress_reporting: "Brief status updates between steps"
+
 interactive_execution:
+  applies_to: confirm
   principle: "Execute workflow steps with user approval at each checkpoint"
   user_feedback_handling:
     approve: "Continue to next step"
@@ -623,8 +805,8 @@ completion_report:
     Command: [command-invocation]
     Router: [command-path]
     Assets:
-    - Auto workflow: [auto-yaml-path]
-    - Confirm workflow: [confirm-yaml-path]
+    - Auto workflow: [auto-yaml-path, or the one workflow-yaml-path in the create, deep and speckit families]
+    - Confirm workflow: [confirm-yaml-path, or the same workflow-yaml-path in those families]
     - Presentation: [presentation-path]
 
     Configuration:
@@ -674,17 +856,23 @@ rules:
   ALWAYS:
     - "Copy templates from canonical paths, never create from memory"
     - "Run structural validation before claiming completion"
-    - "Pause at checkpoints for user approval"
+    - "Self-validate at each step"
     - "Respect user feedback and modification requests"
     - "Reference core-standards.md for formatting rules"
     - "Validate workflow YAML syntax when parser support is available"
     - "Keep routers thin when presentation assets exist"
     - "Save context after successful completion when a spec path is present"
   NEVER:
-    - "Skip validation steps"
+    - "Skip validation between steps"
     - "Create documents without loading templates first"
-    - "Proceed without user approval at checkpoints"
+    - "Write files without self-validation"
     - "Leave placeholder text in final output"
     - "Invent template, script, or reference paths"
     - "Ignore YAML parse errors"
     - "Put presentation templates inside the router"
+  CONFIRM_ONLY:
+    applies_to: confirm
+    ALWAYS:
+      - "Pause at checkpoints for user approval"
+    NEVER:
+      - "Proceed without user approval at checkpoints"

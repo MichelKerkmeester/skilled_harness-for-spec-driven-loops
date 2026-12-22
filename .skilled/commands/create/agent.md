@@ -22,8 +22,7 @@ Route /create:agent to its presentation contract and workflow YAML for creating 
 | Purpose | Asset |
 |---------|-------|
 | Presentation contract | `.skilled/commands/create/assets/create-agent-presentation.txt` |
-| Auto workflow | `.skilled/commands/create/assets/create-agent-auto.yaml` |
-| Confirm workflow | `.skilled/commands/create/assets/create-agent-confirm.yaml` |
+| Workflow (both execution modes) | `.skilled/commands/create/assets/create-agent.yaml` |
 
 ---
 
@@ -35,7 +34,7 @@ Route /create:agent to its presentation contract and workflow YAML for creating 
 1. Read `.skilled/commands/create/assets/create-agent-presentation.txt`.
 2. Run the presentation contract's Phase 0 verification and setup resolution.
 3. Resolve execution mode from `$ARGUMENTS` or the setup answer: `:auto` or `:confirm`.
-4. Load the workflow YAML bound to the resolved mode from the EXECUTION TARGETS table below.
+4. Load the workflow YAML and bind `execution_mode` to the resolved mode, as the EXECUTION TARGETS table below states.
 5. Execute the selected YAML step by step.
 6. Use the presentation contract, not this router, for user prompts, setup/status dashboards, and final result display.
 
@@ -45,8 +44,8 @@ Route /create:agent to its presentation contract and workflow YAML for creating 
 
 | Mode | Target |
 |------|--------|
-| `:auto` | `.skilled/commands/create/assets/create-agent-auto.yaml` |
-| `:confirm` or omitted mode | `.skilled/commands/create/assets/create-agent-confirm.yaml` |
+| `:auto` | `.skilled/commands/create/assets/create-agent.yaml` with `execution_mode` auto: every `applies_to: confirm` block is skipped |
+| `:confirm` or omitted mode | `.skilled/commands/create/assets/create-agent.yaml` with `execution_mode` confirm: every `applies_to: confirm` block runs, every `applies_to: auto` block is skipped and the `mode_overrides.confirm` values apply |
 
 ---
 
@@ -56,7 +55,7 @@ The following content lives only in `.skilled/commands/create/assets/create-agen
 
 - Startup questions, Phase 0 verification, setup dashboard, status display, completion display, and next-step text.
 
-Step checkpoint questions and their options are the exception: the confirm workflow YAML defines them next to the step they gate.
+Step checkpoint questions and their options are the exception: the workflow YAML defines them next to the step they gate.
 
 The router must not invent visible wording for those surfaces; it only selects the workflow YAML and execution mode.
 
@@ -64,7 +63,7 @@ The router must not invent visible wording for those surfaces; it only selects t
 
 ## 6. WORKFLOW SUMMARY
 
-The bound workflow YAML (`create-agent-auto.yaml` for `:auto`, `create-agent-confirm.yaml` for `:confirm` or an omitted mode) runs the agent-creation workflow step by step after Phase 0 verification and setup resolution, producing an OpenCode agent with frontmatter, tool permissions, and behavioral rules.
+The bound workflow YAML (`create-agent.yaml`, with `execution_mode` auto for `:auto` and confirm for `:confirm` or an omitted mode) runs the agent-creation workflow step by step after Phase 0 verification and setup resolution, producing an OpenCode agent with frontmatter, tool permissions, and behavioral rules.
 `:auto` executes autonomously.
 `:confirm` runs the same steps as an interactive checkpointed workflow.
 All user-facing prompts, setup/status dashboards, and result display come from the presentation contract, not this router.

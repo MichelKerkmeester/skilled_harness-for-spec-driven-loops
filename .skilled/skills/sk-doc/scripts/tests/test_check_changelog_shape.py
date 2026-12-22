@@ -177,11 +177,10 @@ def test_the_workflow_ceilings_match_the_checker():
     import re
     import check_changelog_shape as shape
 
-    for mode in ("auto", "confirm"):
-        workflow = (REPO_ROOT / ".skilled" / "commands" / "create" / "assets" / f"create-changelog-{mode}.yaml").read_text(encoding="utf-8")
-        line = workflow.split("Expanded ceilings", 1)[1]
-        assert int(re.search(r"(\d+) words a sentence,", line).group(1)) == shape.SENTENCE_MAX_WORDS, mode
-        assert int(re.search(r"(\d+) words a sentence on average", line).group(1)) == shape.SENTENCE_MEAN_WORDS, mode
+    workflow = (REPO_ROOT / ".skilled" / "commands" / "create" / "assets" / "create-changelog.yaml").read_text(encoding="utf-8")
+    _, line = workflow.split("Expanded ceilings")
+    assert int(re.search(r"(\d+) words a sentence,", line).group(1)) == shape.SENTENCE_MAX_WORDS
+    assert int(re.search(r"(\d+) words a sentence on average", line).group(1)) == shape.SENTENCE_MEAN_WORDS
 
 
 def test_an_expanded_entry_needs_the_checked_section():

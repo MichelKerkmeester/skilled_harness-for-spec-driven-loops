@@ -22,8 +22,7 @@ Route /create:benchmark to its presentation contract and workflow YAML for famil
 | Purpose | Asset |
 |---------|-------|
 | Presentation contract | `.skilled/commands/create/assets/create-benchmark-presentation.txt` |
-| Auto workflow | `.skilled/commands/create/assets/create-benchmark-auto.yaml` |
-| Confirm workflow | `.skilled/commands/create/assets/create-benchmark-confirm.yaml` |
+| Workflow (both execution modes) | `.skilled/commands/create/assets/create-benchmark.yaml` |
 
 ---
 
@@ -37,7 +36,7 @@ Route /create:benchmark to its presentation contract and workflow YAML for famil
 3. Resolve `benchmark_family` from `--family=<FAMILIES-key>` or the single consolidated setup prompt.
 4. Resolve execution mode from `$ARGUMENTS` or the setup answer: `:auto` or `:confirm`.
 5. Resolve operation and family-specific target fields from setup.
-6. Load the workflow YAML bound to the resolved mode from the EXECUTION TARGETS table below.
+6. Load the workflow YAML and bind `execution_mode` to the resolved mode, as the EXECUTION TARGETS table below states.
 7. Execute the selected YAML step by step and route first by family, then by operation.
 8. Use the presentation contract, not this router, for user prompts, setup/status dashboards, and final result display.
 
@@ -47,8 +46,8 @@ Route /create:benchmark to its presentation contract and workflow YAML for famil
 
 | Mode | Target |
 |------|--------|
-| `:auto` | `.skilled/commands/create/assets/create-benchmark-auto.yaml` |
-| `:confirm` or omitted mode | `.skilled/commands/create/assets/create-benchmark-confirm.yaml` |
+| `:auto` | `.skilled/commands/create/assets/create-benchmark.yaml` with `execution_mode` auto: every `applies_to: confirm` block is skipped |
+| `:confirm` or omitted mode | `.skilled/commands/create/assets/create-benchmark.yaml` with `execution_mode` confirm: every `applies_to: confirm` block runs, every `applies_to: auto` block is skipped and the `mode_overrides.confirm` values apply |
 
 ---
 
@@ -64,5 +63,5 @@ The router must not invent visible wording for those surfaces; it only resolves 
 
 ## 6. WORKFLOW SUMMARY
 
-The bound workflow YAML (`create-benchmark-auto.yaml` for `:auto`, `create-benchmark-confirm.yaml` for `:confirm` or an omitted mode) routes `mcp_promotion` through the existing benchmark-folder workflow. `:auto` executes autonomously; `:confirm` runs the same branch with checkpoints. All user-facing prompts, setup/status dashboards, and result display come from the presentation contract.
+The bound workflow YAML (`create-benchmark.yaml`, with `execution_mode` auto for `:auto` and confirm for `:confirm` or an omitted mode) routes `mcp_promotion` through the existing benchmark-folder workflow. `:auto` executes autonomously; `:confirm` runs the same branch with checkpoints. All user-facing prompts, setup/status dashboards, and result display come from the presentation contract.
 

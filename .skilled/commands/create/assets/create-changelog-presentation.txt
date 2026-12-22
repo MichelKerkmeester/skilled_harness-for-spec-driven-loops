@@ -42,13 +42,13 @@ STATUS=FAIL ERROR="Markdown agent required"
 
 ## 2. Auto Setup Resolution
 
-For `:auto`, resolve setup using the system auto-mode contract, then load `create-changelog-auto.yaml` only when every required field is available.
+For `:auto`, resolve setup using the system auto-mode contract, then load `create-changelog.yaml` with `execution_mode` auto only when every required field is available.
 
 Resolution tiers:
 
 | Tier | Use When | Output |
 | --- | --- | --- |
-| Tier 1 | `$ARGUMENTS`, flags, pre-bound answers, and defaults resolve all required fields | Persist config and load auto workflow |
+| Tier 1 | `$ARGUMENTS`, flags, pre-bound answers, and defaults resolve all required fields | Persist config and load the workflow in auto mode |
 | Tier 2 | One or two required fields remain genuinely ambiguous | Ask one narrow question per missing field |
 | Tier 3 | Required fields remain unresolved | Emit missing-inputs error and do not load YAML |
 

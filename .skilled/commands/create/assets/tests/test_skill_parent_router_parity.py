@@ -3,34 +3,32 @@
 # TEST: CREATE-SKILL-PARENT ROOT ROUTER PARITY + NO-LEGACY GREP
 # ───────────────────────────────────────────────────────────────
 
-"""Verify the create-skill-parent auto/confirm workflows agree on the root
-ROUTER.md classification and action contract by comparing the identical
-canonical ``root_router_contract`` block structurally — not by stringifying the
+"""Verify that both modes of the create-skill-parent workflow get the same root
+ROUTER.md classification and action contract by comparing the canonical
+``root_router_contract`` block as each mode reads it — not by stringifying the
 whole YAML and checking for tokens. The block must cover every classification
 state, map each state to exactly one create/migrate/unchanged action, and carry
 the stop-before-write, delete-legacy-after-validation, and machine-block
 byte-preservation invariants. A separate grep keeps every authoring surface
 from instructing creation of a legacy smart-routing.md path. The router lines
-are also compared across :auto and :confirm, and the moved canon surfaces must
-name the sibling ROUTER.md instead of forbidding it.
+each mode states are compared with a pinned list, so a rule lost from the one
+shared file fails too, and the moved canon surfaces must name the sibling
+ROUTER.md instead of forbidding it.
 
 Usage: python3 .skilled/commands/create/assets/tests/test_skill_parent_router_parity.py
 """
 
+import json
 import re
 import unittest
-from pathlib import Path
 
-import yaml
+from workflow_modes import ASSET_ROOT, MODES, load_workflow, project
 
 
-ASSET_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = ASSET_ROOT.parents[3]
+ROUTER_RULES = ASSET_ROOT / "tests" / "fixtures" / "router-rule-lines.json"
 
-AUTO_YAML = ASSET_ROOT / "create-skill-parent-auto.yaml"
-CONFIRM_YAML = ASSET_ROOT / "create-skill-parent-confirm.yaml"
-
-# The six classification states and the three actions both workflows must bind
+# The six classification states and the three actions both modes must bind
 # through the canonical block.
 CLASSIFICATION_STATES = [
     "stage1-only",
@@ -43,17 +41,12 @@ CLASSIFICATION_STATES = [
 ACTION_TOKENS = ["create", "migrate", "unchanged"]
 ACTION_LINE = "ROUTER.md: create|migrate|unchanged"
 
-STANDALONE_AUTO_YAML = ASSET_ROOT / "create-sk-skill-auto.yaml"
-STANDALONE_CONFIRM_YAML = ASSET_ROOT / "create-sk-skill-confirm.yaml"
-
-# The moved canon surfaces that state the routing shape: the four create
+# The moved canon surfaces that state the routing shape: the two create
 # workflows, the presentation summary, and the reference docs. A stale
 # packet-prohibition phrase here would teach the old rule back to authors.
 CANON_SURFACES = [
-    ASSET_ROOT / "create-sk-skill-auto.yaml",
-    ASSET_ROOT / "create-sk-skill-confirm.yaml",
-    ASSET_ROOT / "create-skill-parent-auto.yaml",
-    ASSET_ROOT / "create-skill-parent-confirm.yaml",
+    ASSET_ROOT / "create-sk-skill.yaml",
+    ASSET_ROOT / "create-skill-parent.yaml",
     ASSET_ROOT / "create-sk-skill-presentation.txt",
     REPO_ROOT / ".skilled/skills/sk-doc/sk-create-skill/references/shared/validation-and-packaging.md",
     REPO_ROOT / ".skilled/skills/sk-doc/sk-create-skill/references/skill/creation-workflow.md",
@@ -107,32 +100,29 @@ def _string_leaves(node):
 
 
 def router_lines(workflow):
-    """Return the ROUTER.md lines a workflow states, with the mode token normalized."""
+    """Return the ROUTER.md lines a workflow states."""
     lines = set()
     for value in _string_leaves(workflow):
         for line in value.splitlines():
             if "ROUTER.md" in line:
-                lines.add(line.replace(":auto", ":mode").replace(":confirm", ":mode").strip())
+                lines.add(line.strip())
     return lines
 
 
 class SkillParentRouterParityTest(unittest.TestCase):
-    """Protect auto/confirm router-contract parity and the no-legacy rule."""
+    """Protect router-contract parity between the modes and the no-legacy rule."""
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.auto = yaml.safe_load(AUTO_YAML.read_text(encoding="utf-8"))
-        cls.confirm = yaml.safe_load(CONFIRM_YAML.read_text(encoding="utf-8"))
+        workflow = load_workflow("skill-parent")
+        cls.auto = project(workflow, "auto")
+        cls.confirm = project(workflow, "confirm")
         cls.auto_contract = cls.auto["root_router_contract"]
         cls.confirm_contract = cls.confirm["root_router_contract"]
 
-    def test_both_yamls_parse_and_are_dicts(self) -> None:
-        self.assertIsInstance(self.auto, dict)
-        self.assertIsInstance(self.confirm, dict)
-
-    def test_canonical_contract_is_identical_between_workflows(self) -> None:
-        # Structural equality, not token presence: any drift in a state, an
-        # action, or an invariant between :auto and :confirm fails here.
+    def test_canonical_contract_is_identical_between_modes(self) -> None:
+        # Structural equality, not token presence: a mode-specific block or an
+        # override that changes a state, an action, or an invariant fails here.
         self.assertEqual(self.auto_contract, self.confirm_contract)
 
     def test_canonical_contract_covers_all_classification_states(self) -> None:
@@ -175,9 +165,9 @@ class SkillParentRouterParityTest(unittest.TestCase):
         self.assertEqual(contract["state_action_map"]["active"]["action"], "unchanged")
         self.assertEqual(contract["state_action_map"]["already-current"]["action"], "unchanged")
 
-    def test_both_workflows_bind_the_canonical_block(self) -> None:
+    def test_both_modes_bind_the_canonical_block(self) -> None:
         for label, workflow in (("auto", self.auto), ("confirm", self.confirm)):
-            with self.subTest(workflow=label):
+            with self.subTest(mode=label):
                 self.assertIn("root_router_contract", workflow)
                 self.assertIn("ROUTER.md", str(workflow))
 
@@ -212,17 +202,16 @@ class SkillParentRouterParityTest(unittest.TestCase):
             self.assertIn(state, router)
         self.assertIn("ROUTER.md: create|migrate|unchanged", router)
 
-    def test_router_lines_are_identical_between_workflows(self) -> None:
-        # Every ROUTER.md line a workflow states must match its sibling mode,
-        # so the packet router rule cannot drift between :auto and :confirm.
-        for label, auto_path, confirm_path in (
-            ("parent", AUTO_YAML, CONFIRM_YAML),
-            ("standalone", STANDALONE_AUTO_YAML, STANDALONE_CONFIRM_YAML),
-        ):
-            with self.subTest(workflow=label):
-                auto = router_lines(yaml.safe_load(auto_path.read_text(encoding="utf-8")))
-                confirm = router_lines(yaml.safe_load(confirm_path.read_text(encoding="utf-8")))
-                self.assertEqual(auto, confirm)
+    def test_both_modes_state_every_router_rule(self) -> None:
+        # The pinned list catches a router rule that is lost, reworded or bound
+        # to one mode. Change the list only together with a wanted rule change.
+        rules = json.loads(ROUTER_RULES.read_text(encoding="utf-8"))
+        self.assertEqual(set(rules), {"sk-skill", "skill-parent"})
+        for command, expected in rules.items():
+            workflow = load_workflow(command)
+            for mode in MODES:
+                with self.subTest(command=command, mode=mode):
+                    self.assertEqual(sorted(router_lines(project(workflow, mode))), expected)
 
     def test_moved_surfaces_state_the_sibling_packet_router(self) -> None:
         for surface in CANON_SURFACES:

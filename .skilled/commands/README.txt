@@ -113,7 +113,7 @@ command/
 
 ### Create Commands
 
-Scaffold Skilled components using the `sk-doc` skill. Each command supports `:auto` and `:confirm` execution modes with corresponding YAML workflow files in `create/assets/`.
+Scaffold Skilled components using the `sk-doc` skill. Each command supports `:auto` and `:confirm` execution modes from one YAML workflow file in `create/assets/`.
 
 | Command | Invocation | Purpose |
 |---------|------------|---------|
@@ -262,11 +262,11 @@ Most commands in `bots/`, `create/`, `deep/`, `design/`, `prompt/` and `speckit/
 | **Auto** | `:auto` | Execute all steps without approval prompts |
 | **Confirm** | `:confirm` | Pause at the checkpoints its workflow defines and wait for user approval |
 
-Each mode maps to a separate YAML workflow file in the command's `assets/` folder:
+In `bots/`, `design/`, `doctor/` and `prompt/`, each mode maps to a separate YAML workflow file in the command's `assets/` folder:
 - Auto: `<command>-auto.yaml`
 - Confirm: `<command>-confirm.yaml`
 
-The `<command>` stem carries the group prefix in `bots/`, `create/` and `doctor/`, as in `bots-run-auto.yaml`, `create-agent-auto.yaml` and `doctor-bots-auto.yaml`. It does not in `design/`, as in `chart-auto.yaml`. The `prompt/` group keeps the underscore form, `prompt_improve_auto.yaml` and `prompt_improve_confirm.yaml`. The `deep/` and `speckit/` groups resolve the mode inside one workflow file per command, such as `deep-research.yaml` or `speckit-complete.yaml`, so they carry no `-auto` or `-confirm` file.
+The `<command>` stem carries the group prefix in `bots/` and `doctor/`, as in `bots-run-auto.yaml` and `doctor-bots-auto.yaml`. It does not in `design/`, as in `chart-auto.yaml`. The `prompt/` group keeps the underscore form, `prompt_improve_auto.yaml` and `prompt_improve_confirm.yaml`. The `create/`, `deep/` and `speckit/` groups resolve the mode inside one workflow file per command, such as `create-agent.yaml`, `deep-research.yaml` or `speckit-complete.yaml`, so they carry no `-auto` or `-confirm` file.
 
 The `speckit:complete`, `speckit:implement` and `speckit:plan` commands add a third execution mode, `:autopilot`, which runs the workflow unattended. `:with-research`, `:with-context` and `:with-phases` are workflow modifiers rather than execution modes, and `:with-research` adds a research phase before planning.
 

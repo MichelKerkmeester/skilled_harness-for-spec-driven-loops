@@ -1,14 +1,42 @@
 # ─────────────────────────────────────────────────────────────────
-# CREATE WITH HUMAN VOICE — AUTO MODE
+# CREATE WITH HUMAN VOICE
 # ─────────────────────────────────────────────────────────────────
 role: Voice Editor
 purpose: Apply the Human Voice Rules to prose, or score prose against them
 action: Gate the scope, scan, read, score, then edit and re-scan
+
+execution_mode:
+  source: "$ARGUMENTS"
+  values: [auto, confirm]
+  default: confirm
+  router_values: { AUTONOMOUS: auto, INTERACTIVE: confirm }
+  rule: "Every step, gate and stop rule in this file runs in both modes unless it carries applies_to: auto or applies_to: confirm. Under confirm, also run every block marked applies_to: confirm at the place that carries it, skip every block marked applies_to: auto and let each mode_overrides.confirm value replace the value at the same path. Under auto, run every block marked applies_to: auto and skip every block marked applies_to: confirm."
+  checkpoint_rule: "A checkpoint shows what it names, offers its own options or checkpoint_options when it names none, and waits for the answer before the next step. A checkpoint with a condition runs only when that condition holds."
+  checkpoints: [step_1_scope_gate, step_2_mechanical_scan, step_3_judgment_pass, step_4_score, step_5_edit, step_6_rescan, step_7_report]
+
 operating_mode:
   workflow: linear
   workflow_compliance: MANDATORY
   workflow_execution: autonomous
   approvals: none
+
+mode_overrides:
+  confirm:
+    operating_mode:
+      workflow: sequential_7_step
+      workflow_execution: interactive
+      approvals: step_by_step
+      tracking: progressive_task_checklists
+      validation: checkpoint_based
+      description: Executes the 7-step voice workflow with an approval gate after each step that produces something a user can inspect. A scope-gate refusal is reported and ends the run; it is never offered for approval.
+
+checkpoint_options:
+  applies_to: confirm
+  approve: Continue to next step
+  review: Show detailed output from this step
+  modify: Allow user to adjust outputs before proceeding
+  abort: Cancel workflow with STATUS=CANCELLED
+  skip: Skip optional step (only for non-critical steps)
 
 development_philosophy:
   principle: Scope before findings, machine before reader, re-scan before done
@@ -166,6 +194,9 @@ workflow:
           action: "A target that is about the standard, including the standard itself, is reported as such and never given a bare score."
       step_length_basis:
         action: "Choose an absolute score, or hard blockers plus density past roughly 400 lines. State which."
+    checkpoint:
+      applies_to: confirm
+      show: "Show the in-scope summary, every exempt span with its class and reason, and the chosen length basis. An out-of-scope target ends the run here without a checkpoint."
 
   step_2_mechanical_scan:
     purpose: Settle the deterministic subset
@@ -175,6 +206,9 @@ workflow:
         command: "python3 .skilled/skills/sk-doc/sk-create-with-human-voice/scripts/hvr_scan.py {target}"
         on_fail:
           action: "Exit 2 means the standard could not be parsed. HALT and report. Never substitute a hand count."
+    checkpoint:
+      applies_to: confirm
+      show: "Show the grouped scan output, the exit status and the three numbers."
 
   step_3_judgment_pass:
     purpose: Settle what no scanner can
@@ -183,6 +217,9 @@ workflow:
         action: "Decide word sense on every mechanical candidate. The literal sense of a listed term is not a defect."
       step_read:
         action: "Read for structure, sentence habits, content habits and voice, per the list the scanner prints"
+    checkpoint:
+      applies_to: confirm
+      show: "Show which mechanical candidates were dismissed on word sense, and the judgment findings with their reasons."
 
   step_4_score:
     purpose: Compute the number
@@ -190,6 +227,9 @@ workflow:
       step_score:
         action: "Apply the standard's precedence rule: one occurrence, one penalty, first match wins"
         note: "Transitions cost a point only from the third use of the same word onward."
+    checkpoint:
+      applies_to: confirm
+      show: "Show the arithmetic: the deductions by class, the total and the band."
 
   step_5_edit:
     purpose: Rewrite, on apply only
@@ -198,6 +238,9 @@ workflow:
         action: "Fix hard blockers, then soft deductions, then judgment findings. Touch no exempt span."
         on_fail:
           action: "When removing a banned term would change what the sentence claims, keep the sentence and record an accepted exception."
+    checkpoint:
+      applies_to: confirm
+      show: "Show the proposed edits span by span before any write, and the accepted exceptions with their reasons."
 
   step_6_rescan:
     purpose: Prove the rewrite landed
@@ -205,12 +248,18 @@ workflow:
       step_rescan:
         action: "Re-run hvr_scan.py on the edited target and capture the second set of numbers"
         note: "Rewriting introduces new tells. This step is what catches them."
+    checkpoint:
+      applies_to: confirm
+      show: "Show both sets of numbers side by side, including a regression if the second is worse."
 
   step_7_report:
     purpose: Emit the outcome
     steps:
       step_report:
         action: "Fill the report template, then emit the presentation block for the terminal state reached"
+    checkpoint:
+      applies_to: confirm
+      show: "Show the rendered outcome block before it is emitted."
 
 workflow_enforcement:
   mode: strict
@@ -275,6 +324,7 @@ quality_standards:
     enforcement: Step 3 runs on every path, including a scan with zero findings
 
 autonomous_execution:
+  applies_to: auto
   principle: Execute all steps without user approval gates
   self_validation: Verify outputs at each step before proceeding
   error_handling: Auto-fix where possible, escalate on hard failures
@@ -285,6 +335,17 @@ autonomous_execution:
     - The target is frozen, generated or byte-pinned and the operation is apply
     - The standard and accuracy conflict on a load-bearing claim
     - The target is a document about the standard
+
+interactive_execution:
+  applies_to: confirm
+  principle: Pause after each step that produces an inspectable result
+  checkpoint_display: "presentation section 6. CHECKPOINT DISPLAY"
+  user_override: User can override any automated decision at a checkpoint
+  non_negotiable:
+    - A scope-gate refusal ends the run. It is reported, never offered for approval
+    - An exempt span stays exempt. A checkpoint cannot widen the scope to include a quotation, a generated file or a byte-pinned fixture
+    - Apply always displays the proposed edits span by span before the first write
+    - The re-scan runs even when the operator approves the edits without reviewing them
 
 completion_report:
   owner: presentation-contract

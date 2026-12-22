@@ -32,8 +32,7 @@ const ROUTING_SURFACES = [
   'bin/lib/compiled-routing/013-live-activation/activation/sk-doc/manifest.json',
   'commands/create/readme.md',
   'commands/create/README.txt',
-  'commands/create/assets/create-readme-auto.yaml',
-  'commands/create/assets/create-readme-confirm.yaml',
+  'commands/create/assets/create-readme.yaml',
 ];
 
 function trackedInstallGuides() {

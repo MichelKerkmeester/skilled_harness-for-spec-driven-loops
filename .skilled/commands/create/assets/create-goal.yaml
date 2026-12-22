@@ -1,23 +1,37 @@
 # ─────────────────────────────────────────────────────────────────
-# CREATE GOAL — CONFIRM MODE
+# CREATE GOAL
 # ─────────────────────────────────────────────────────────────────
 role: Packet Goal Author
 purpose: Author or revise a spec packet's goal.md from that packet's own sources
 action: Read the packet sources, pick the operation, copy the template for the goal's kind and fill it, bind phases, measure, check, hand off
+
+execution_mode:
+  source: "$ARGUMENTS"
+  values: [auto, confirm]
+  default: confirm
+  router_values: { AUTONOMOUS: auto, INTERACTIVE: confirm }
+  rule: "Every step, gate and stop rule in this file runs in both modes unless it carries applies_to: auto or applies_to: confirm. Under confirm, also run every block marked applies_to: confirm at the place that carries it, skip every block marked applies_to: auto and let each mode_overrides.confirm value replace the value at the same path. Under auto, run every block marked applies_to: auto and skip every block marked applies_to: confirm."
+  checkpoint_rule: "A checkpoint shows what it names, offers its own options or checkpoint_options when it names none, and waits for the answer before the next step. A checkpoint with a condition runs only when that condition holds."
+  checkpoints: [step_1_route_and_read, step_2_plan_render, step_6_handoff]
+
 operating_mode:
-  workflow: sequential_6_step
+  workflow: linear
   workflow_compliance: MANDATORY
-  workflow_execution: interactive
-  approvals: step_by_step
-  tracking: progressive_task_checklists
-  validation: checkpoint_based
-  description: >-
-    Executes the same six-step goal workflow as auto mode with three fixed approval gates: after
-    the operation is chosen, before any goal file is written, and before the chat slice is handed
-    off. A redirected session-objective request ends the run with its redirect block; it is never
-    offered for approval.
+  workflow_execution: autonomous
+  approvals: none
+
+mode_overrides:
+  confirm:
+    operating_mode:
+      workflow: sequential_6_step
+      workflow_execution: interactive
+      approvals: step_by_step
+      tracking: progressive_task_checklists
+      validation: checkpoint_based
+      description: 'Executes the six-step goal workflow with three fixed approval gates: after the operation is chosen, before any goal file is written, and before the chat slice is handed off. A redirected session-objective request ends the run with its redirect block; it is never offered for approval.'
 
 checkpoint_options:
+  applies_to: confirm
   approve: Continue to next step
   review: Show detailed output from this step
   modify: Allow user to adjust outputs before proceeding
@@ -115,7 +129,7 @@ input_contract:
 user_inputs:
   packet_path: "[PACKET_PATH] - the spec packet directory the goal belongs to. REQUIRED."
   operation: "[top-level|phase-parent|child|retrofit|phase-add|amend] - resolved from the packet's own files when omitted."
-  execution_mode: ":auto or :confirm; INTERACTIVE under :confirm."
+  execution_mode: ":auto or :confirm; AUTONOMOUS under :auto, INTERACTIVE under :confirm."
 
 field_handling:
   packet_path:
@@ -131,7 +145,7 @@ field_handling:
       through the mode's routing decisions, and record it. Never infer it from unrelated
       conversation context.
   execution_mode:
-    validation: INTERACTIVE
+    validation: "AUTONOMOUS under :auto, INTERACTIVE under :confirm"
   defaults:
     goal_file: goal.md
     durable_slice_limit: 4000
@@ -139,7 +153,7 @@ field_handling:
     criteria_max: 7
 
 context_loading:
-  trigger: During setup, before step 1
+  trigger: "Under auto, before step 1, non-interactive resolution. Under confirm, during setup, before step 1"
   applies_when: >-
     Always. The packet's own documents are the only source for goal content; a remembered or
     guessed summary is never a source.
@@ -173,7 +187,9 @@ workflow:
 
   step_1_route_and_read:
     purpose: Classify the request and pick the operation
-    checkpoint: Show the routing decisions and the resolved operation. A redirected session-objective request ends the run here without a checkpoint.
+    checkpoint:
+      applies_to: confirm
+      show: "Show the routing decisions and the resolved operation. A redirected session-objective request ends the run here without a checkpoint."
     steps:
       step_session_boundary:
         action: >-
@@ -195,9 +211,11 @@ workflow:
 
   step_2_plan_render:
     purpose: Choose the template for the goal's kind
-    checkpoint: >-
-      Show the chosen template or create.sh scaffold and the exact files to be written. This checkpoint sits
-      before any goal file is written.
+    checkpoint:
+      applies_to: confirm
+      show: >-
+        Show the chosen template or create.sh scaffold and the exact files to be written. This checkpoint sits
+        before any goal file is written.
     steps:
       step_plan:
         action: >-
@@ -259,7 +277,9 @@ workflow:
       and lint-goal-criteria.cjs exited 0 with loop_cap_violations=0.
       When any finding is left unresolved, for whatever reason, including an operator brief that
       asked for it, report the finding, print no chat_slice and end with STATUS=FAIL.
-    checkpoint: Show the chat slice before it is handed to the operator.
+    checkpoint:
+      applies_to: confirm
+      show: "Show the chat slice before it is handed to the operator."
     steps:
       step_print_slice:
         action: "Print the packet report's chat_slice for the operator to set or resend. On Claude Code, print it as one fenced code block that holds the slice and nothing else. It is not a session bind, and this workflow changes no session state."
@@ -328,7 +348,20 @@ quality_standards:
     minimum: Every direct phase-child directory has exactly one binding row and every row resolves
     enforcement: Step 4 compares folder names, not counts, and step 5 rechecks targets
 
+autonomous_execution:
+  applies_to: auto
+  principle: Execute all steps without user approval gates
+  self_validation: Verify outputs at each step before proceeding
+  error_handling: Auto-fix where possible, escalate on hard failures
+  pause_conditions:
+    - Confidence drops below 40%
+    - The source documents disagree about a decision, criterion or phase structure
+    - The parent phase map and the child directories do not agree
+    - A parent cannot meet the durable budget without losing a criterion
+    - The request needs session-goal state or a change to a system-spec-kit-owned contract
+
 interactive_execution:
+  applies_to: confirm
   principle: Pause at the three fixed checkpoints that bracket the irreversible parts
   checkpoint_display: "presentation section 6. CHECKPOINT DISPLAY"
   user_override: User can override any automated decision at a checkpoint

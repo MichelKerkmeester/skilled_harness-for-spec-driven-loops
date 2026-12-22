@@ -1,90 +1,52 @@
 # ─────────────────────────────────────────────────────────────────
-# SKILLED CREATE: PARENT SKILL WORKFLOW (CONFIRM MODE)
+# SKILLED CREATE: PARENT SKILL WORKFLOW
 # ─────────────────────────────────────────────────────────────────
-# Mode: interactive execution with checkpoints
+# Mode: :auto and :confirm in one file, resolved by execution_mode
 # Entrypoint: /create:skill-parent
 # Operations: create | update
 # ─────────────────────────────────────────────────────────────────
 role: Parent Skill Creator using sk-doc
-purpose: Scaffold a parent skill with nested mode packets with explicit checkpoints and an identity gate
-action: Normalize inputs, confirm the mode plan, load standards, generate the package, validate identity, and report completion
+purpose: Scaffold a parent skill with nested mode packets (one hub identity, registry source of truth)
+action: Normalize inputs, load standards, generate the hub + registry + packets + shared, validate identity, and report completion
 
-# ─────────────────────────────────────────────────────────────────
-# PREREQUISITE: @markdown AGENT VERIFICATION
-# ─────────────────────────────────────────────────────────────────
-# This workflow REQUIRES the @markdown agent for:
-#   - Template-first generation
-#   - sk-doc standards enforcement
-#   - Hub document validation
-#
-# The command markdown verifies the @markdown agent BEFORE
-# this YAML workflow loads. If you are executing this workflow,
-# @markdown verification has already passed.
-# ─────────────────────────────────────────────────────────────────
+execution_mode:
+  source: "$ARGUMENTS"
+  values: [auto, confirm]
+  default: confirm
+  router_values: { AUTONOMOUS: auto, INTERACTIVE: confirm }
+  rule: "Every step, gate and stop rule in this file runs in both modes unless it carries applies_to: auto or applies_to: confirm. Under confirm, also run every block marked applies_to: confirm at the place that carries it, skip every block marked applies_to: auto and let each mode_overrides.confirm value replace the value at the same path. Under auto, run every block marked applies_to: auto and skip every block marked applies_to: confirm."
+  checkpoint_rule: "A checkpoint shows what it names, offers its own options or checkpoint_options when it names none, and waits for the answer before the next step. A checkpoint with a condition runs only when that condition holds."
+  checkpoints: [step_1_preflight, step_1b_spec_folder_setup, step_2_mode_planning, step_4_package_generation, step_5b_save_context]
 
 operating_mode:
   workflow: unified_6_step
   workflow_compliance: MANDATORY
-  workflow_execution: interactive
-  approvals: step_by_step
-  tracking: checkpoint_decision_log
-  validation: checkpoint_based
+  workflow_execution: autonomous
+  approvals: none
+  tracking: progressive_status_logging
+  validation: continuous_self_validation
   supports_operations:
     - create
     - update
   description: |
-    Executes the 6-step parent-skill scaffolding workflow with approval gates at each checkpoint.
-    User confirms, reviews, or modifies at each step before the workflow advances.
+    Executes the 6-step parent-skill scaffolding workflow without step-by-step approval.
+    Pauses only if confidence drops below threshold or existence semantics conflict.
 
-development_philosophy:
-  principle: "Confirm the mode plan and identity before writing the package"
-  approach: "Normalize -> Plan modes -> Preview -> Generate -> Validate -> Report"
-  mandate: "Ask for approval at the mode-plan and hub/registry preview checkpoints"
-
-runtime_agent_path_resolution:
-  default: .skilled/agents
-  claude: .claude/agents
-
-# ─────────────────────────────────────────────────────────────────
-# CONFIDENCE & CLARIFICATION FRAMEWORK
-# ─────────────────────────────────────────────────────────────────
-confidence_framework:
-  thresholds:
-    high: { range: "80-100%", action: "Proceed with checkpoint proposal" }
-    medium: { range: "40-79%", action: "Proceed with caution and note assumptions" }
-    low: { range: "0-39%", action: "STOP and request clarification" }
-  scoring_weights:
-    input_completeness: 0.30
-    routing_clarity: 0.20
-    contract_alignment: 0.30
-    validation_readiness: 0.20
-  low_confidence_behavior:
-    action: "Pause before the next checkpoint and request clarification"
-
-# ─────────────────────────────────────────────────────────────────
-# REQUEST ANALYSIS FRAMEWORK
-# ─────────────────────────────────────────────────────────────────
-request_analysis_framework:
-  solution_flow:
-    - "Parse command arguments and normalize execution mode"
-    - "Verify create/update semantics against the real target path"
-    - "Load the creation reference and both templates before writing"
-    - "Propose the mode list and per-packet plan before generation"
-    - "Generate the hub, registry, packets, and shared dir after checkpoint approval"
-    - "Validate hub structure, registry coverage, per-packet structure, and the one-identity invariant"
-  pre_change_validation:
-    items:
-      - "create_agent_verified is true"
-      - "skill_name is present"
-      - "operation is create or update"
-      - "modes is present and non-empty"
-      - "execution_mode is :confirm"
-    stop_conditions:
-      - "Any required input missing"
-      - "Operation does not match real target existence"
-    stop_action: "STOP and correct setup before generation"
+mode_overrides:
+  confirm:
+    operating_mode:
+      workflow_execution: interactive
+      approvals: step_by_step
+      tracking: checkpoint_decision_log
+      validation: checkpoint_based
+      description: Executes the 6-step parent-skill scaffolding workflow with approval gates at each checkpoint. User confirms, reviews, or modifies at each step before the workflow advances.
+    development_philosophy:
+      principle: Confirm the mode plan and identity before writing the package
+      approach: Normalize -> Plan modes -> Preview -> Generate -> Validate -> Report
+      mandate: Ask for approval at the mode-plan and hub/registry preview checkpoints
 
 checkpoint_options:
+  applies_to: confirm
   proceed:
     label: "Proceed"
     description: "Approve and continue"
@@ -99,25 +61,65 @@ checkpoint_options:
     description: "Stop the workflow"
 
 # ─────────────────────────────────────────────────────────────────
-# CONTEXT LOADING
+# PREREQUISITE: @markdown AGENT VERIFICATION
 # ─────────────────────────────────────────────────────────────────
-context_loading:
-  trigger: "During UNIFIED SETUP PHASE, when memory_choice is answered (Q4 if applicable) and prior context exists"
-  applies_when: "spec_path resolves to an existing spec folder (Q3 choice A - Existing, or C - Related) that contains handover.md or _memory.continuity in implementation-summary.md; not applicable to a freshly created spec folder (Q3 choice B - New) or when spec_choice is D (Skip)"
-  continuity_ladder:
-    note: "Read the packet's own files in order. No background service is involved."
-    order:
-      - "Read {spec_path}/handover.md when present and recent"
-      - "Read the _memory.continuity frontmatter block in {spec_path}/implementation-summary.md"
-      - "Read the packet-first canonical spec docs: spec.md, plan.md, tasks.md, decision-record.md"
-      - "Only for a still-missing named gap, run the packet-scoped context recipe from .skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md section 2.4 with {spec_path} as the search root"
-    unsupported: "Semantic paraphrase, vector and BM25 fusion, decay, access tracking and session dedup are not available. The ladder is lexical and file-local; a miss is a clean no-hit reported as such, never a guess."
-  behavior:
-    memory_choice_A: "Load handover.md (if <24h old) plus _memory.continuity from implementation-summary.md in {spec_path}; sets memory_loaded: handover+continuity"
-    memory_choice_B: "Load canonical spec docs (spec.md, plan.md, tasks.md) in {spec_path} up to a recent cap (3 most recently modified); sets memory_loaded: canonical_docs"
-    memory_choice_C: "Skip context loading; sets memory_loaded: skipped"
-  when_to_skip: ["New spec folder (spec_choice == B, Create new) with no prior context", "spec_choice == D (Skip documentation)", "User says 'skip context' or 'fresh start'"]
-  output: memory_loaded
+# This workflow REQUIRES the @markdown agent for:
+#   - Template-first generation
+#   - sk-doc standards enforcement
+#   - Hub document validation
+#
+# The command markdown verifies the @markdown agent BEFORE
+# this YAML workflow loads. If you are executing this workflow,
+# @markdown verification has already passed.
+# ─────────────────────────────────────────────────────────────────
+
+development_philosophy:
+  principle: "One discoverable hub identity, the registry as the single declarative source of truth"
+  approach: "Normalize -> Plan modes -> Scaffold -> Validate identity -> Report"
+  mandate: "Prefer the shipped sk-doc parent-skill pattern over ad-hoc nested-skill layouts"
+
+runtime_agent_path_resolution:
+  default: .skilled/agents
+  claude: .claude/agents
+
+# ─────────────────────────────────────────────────────────────────
+# CONFIDENCE & CLARIFICATION FRAMEWORK
+# ─────────────────────────────────────────────────────────────────
+confidence_framework:
+  thresholds:
+    high: { range: "80-100%", action: "Proceed with deterministic defaults. Under confirm, propose them at the checkpoint" }
+    medium: { range: "40-79%", action: "Proceed with caution and log assumptions" }
+    low: { range: "0-39%", action: "STOP and request clarification" }
+  scoring_weights:
+    input_completeness: 0.30
+    routing_clarity: 0.20
+    contract_alignment: 0.30
+    validation_readiness: 0.20
+  low_confidence_behavior:
+    action: "Stop before generation and ask one consolidated clarification"
+
+# ─────────────────────────────────────────────────────────────────
+# REQUEST ANALYSIS FRAMEWORK
+# ─────────────────────────────────────────────────────────────────
+request_analysis_framework:
+  solution_flow:
+    - "Parse command arguments and normalize execution mode"
+    - "Verify create/update semantics against the real target path"
+    - "Load the creation reference and both templates before writing"
+    - "Derive the mode list and per-mode packet plan. Under confirm, propose them before generation"
+    - "Generate the hub, registry, packets, and shared dir with one hub identity. Under confirm, only after checkpoint approval"
+    - "Validate hub structure, per-packet structure, registry coverage, and the one-identity invariant"
+  pre_change_validation:
+    items:
+      - "create_agent_verified is true"
+      - "skill_name is present"
+      - "operation is create or update"
+      - "modes is present and non-empty"
+      - "execution_mode is :auto or :confirm"
+    stop_conditions:
+      - "Any required input missing"
+      - "Operation does not match real target existence"
+    stop_action: "STOP and correct setup before generation"
 
 input_contract:
   required:
@@ -147,7 +149,7 @@ field_handling:
     validation: "optional comma-separated bare-noun names, one read-only evidence-base surface packet each (packetKind: surface)"
     required: false
   execution_mode:
-    validation: "must be :confirm"
+    validation: "must be :auto or :confirm"
     required: true
 
 documentation_level:
@@ -175,11 +177,10 @@ defaults:
 # ─────────────────────────────────────────────────────────────────
 # CANONICAL ROOT ROUTER CLASSIFICATION + ACTION CONTRACT
 # ─────────────────────────────────────────────────────────────────
-# Both workflows bind this exact block: the classification states, the action
+# Both modes bind this exact block: the classification states, the action
 # line, and the invariants are one contract shared by :auto and :confirm. The
-# parity test compares this block structurally, so the two workflows can never
-# drift apart on when they create, migrate, leave unchanged, or stop. Only
-# checkpointing differs between the modes.
+# router test fails when a mode-specific block or override changes a rule in it.
+# Only checkpointing differs between the modes.
 # ─────────────────────────────────────────────────────────────────
 root_router_contract:
   action_line: "ROUTER.md: create|migrate|unchanged"
@@ -272,6 +273,8 @@ template_sources:
 validation_scripts:
   validate_document: .skilled/skills/sk-doc/scripts/validate_document.py
   extract_structure: .skilled/skills/sk-doc/scripts/extract_structure.py
+  advisor_projection_emit: "python3 .skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor.py --emit-routing-projection"
+  advisor_projection_guard: "PATH=\"/opt/homebrew/bin:$PATH\" npm test -- routing-registry-drift-guard.vitest.ts"
 
 quality_standards:
   template_first: required
@@ -293,6 +296,10 @@ quality_standards:
     - "advisorRouting fields: routingClass (lexical | alias-fold | metadata | command-bridge), legacyAdvisorId (lexical + alias-fold modes only), advisorDefaultMode (optional, alias-fold default), legacyAliases (lexical + alias-fold only), packetSkillName"
     - "registry keys (mode.packet) match packet folder names; canonical workflow folder == packetSkillName == [hub-prefix]-<mode>, surface folder == packetSkillName == bare noun; grandfathered mismatches recorded via grandfatheredFolderMismatch + packetSkillName"
     - "runtimeLoopType allowed set when present and non-null: research | review | context (or the hub's declared runtime-loop types)"
+  advisor_projection_requirements:
+    - "For lexical/alias-fold modes, emit the generated advisor projection from the finalized mode-registry.json into system-skilled-advisor's TypeScript and Python projection constants"
+    - "Projection emission must include a SHA-256 freshness hash and must not add runtime reads of another skill's mode-registry.json"
+    - "The routing-registry drift guard must pass after projection emission"
   packet_requirements:
     - "RECOMMENDED DEFAULT for a net-new single-mode workflow packet: folder == packetSkillName == [hub-prefix]-<mode> (soft guidance, not a hard gate); surface packets use a bare-noun folder"
     - "ALLOWED: many modes mapping to one packet folder"
@@ -322,7 +329,7 @@ gate_logic:
       fail_action: "STOP and reroute or correct target"
     H3_contract_shape:
       description: "Generated package must match the parent-skill pattern (hub + registry + packets + shared)"
-      fail_action: "Return to generation before continuing"
+      fail_action: "Return to generation and fix the structure before continuing"
     H4_one_identity:
       description: "Exactly one graph-metadata.json at the hub; zero inside packets or shared"
       fail_action: "Remove rogue identities and re-validate"
@@ -337,14 +344,6 @@ gate_logic:
       description: "DEFAULT for a net-new single-mode workflow packet: folder == packetSkillName == [hub-prefix]-<mode> (surfaces use a bare-noun folder). NOT a hard gate. Many-modes-to-one-packet and grandfathered folder!=packetSkillName names are valid."
       fail_action: "Proceed with a logged assumption when grandfathering an existing packet or mapping several modes to one packet"
 
-interactive_execution:
-  principle: "Pause at each checkpoint and wait for explicit approval"
-  user_feedback_handling:
-    proceed: "Advance to the next step"
-    review: "Show more detail and remain at the current checkpoint"
-    modify: "Revise the current step and re-present the checkpoint"
-    abort: "Return STATUS=CANCELLED and stop"
-
 workflow_overview:
   steps:
     - id: step_1_preflight
@@ -352,11 +351,11 @@ workflow_overview:
     - id: step_1b_spec_folder_setup
       purpose: "Resolve spec_choice into spec_path and create/confirm the documentation folder for tracking this work"
     - id: step_2_mode_planning
-      purpose: "Resolve and propose the mode list and per-packet plan"
+      purpose: "Resolve the mode list and per-packet plan"
     - id: step_3_template_loading
       purpose: "Load the reference and both hub/registry templates"
     - id: step_4_package_generation
-      purpose: "Create or update hub, registry, packets, and shared after approval"
+      purpose: "Create or update hub, registry, packets, and shared with one identity"
     - id: step_4b_human_voice_score
       purpose: "Score authored hub and packet documents before validation"
     - id: step_5_validation
@@ -366,15 +365,40 @@ workflow_overview:
     - id: step_6_completion
       purpose: "Emit deterministic completion report"
 
+# ─────────────────────────────────────────────────────────────────
+# CONTEXT LOADING
+# ─────────────────────────────────────────────────────────────────
+context_loading:
+  trigger: "Under auto, during UNIFIED SETUP PHASE, non-interactive resolution before Step 1. Under confirm, during UNIFIED SETUP PHASE, when memory_choice is answered (Q4 if applicable) and prior context exists"
+  applies_when: "spec_path resolves to an existing spec folder (Q3 choice A - Existing, or C - Related) that contains handover.md or _memory.continuity in implementation-summary.md; not applicable to a freshly created spec folder (Q3 choice B - New) or when spec_choice is D (Skip)"
+  auto_resolution:
+    applies_to: auto
+    default: "If prior context exists (handover.md <24h old, or _memory.continuity present in {spec_path}), load it automatically via the continuity ladder in this file (handover.md, then _memory.continuity, then packet-first spec docs); sets memory_loaded: handover+continuity. Otherwise skip; sets memory_loaded: skipped."
+    override: "Honor memory_choice if explicitly supplied as a command argument or pre-bound setup answer (A/B/C)"
+  continuity_ladder:
+    note: "Read the packet's own files in order. No background service is involved."
+    order:
+      - "Read {spec_path}/handover.md when present and recent"
+      - "Read the _memory.continuity frontmatter block in {spec_path}/implementation-summary.md"
+      - "Read the packet-first canonical spec docs: spec.md, plan.md, tasks.md, decision-record.md"
+      - "Only for a still-missing named gap, run the packet-scoped context recipe from .skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md section 2.4 with {spec_path} as the search root"
+    unsupported: "Semantic paraphrase, vector and BM25 fusion, decay, access tracking and session dedup are not available. The ladder is lexical and file-local; a miss is a clean no-hit reported as such, never a guess."
+  behavior:
+    memory_choice_A: "Load handover.md (if <24h old) plus _memory.continuity from implementation-summary.md in {spec_path}; sets memory_loaded: handover+continuity"
+    memory_choice_B: "Load canonical spec docs (spec.md, plan.md, tasks.md) in {spec_path} up to a recent cap (3 most recently modified); sets memory_loaded: canonical_docs"
+    memory_choice_C: "Skip context loading; sets memory_loaded: skipped"
+  when_to_skip: ["New spec folder (spec_choice == B, Create new) with no prior context", "spec_choice == D (Skip documentation)", "User says 'skip context' or 'fresh start'"]
+  output: memory_loaded
+
 workflow:
   step_1_preflight:
-    purpose: Normalize inputs and existence semantics
+    purpose: Normalize and verify required fields
     activities:
       - Normalize skill_path to default when omitted
       - Derive skill_root as "[skill_path]/[skill_name]"
       - Validate operation token to supported value
       - Parse modes into a normalized hyphen-case list
-      - Validate execution_mode is :confirm
+      - Validate execution_mode is :auto or :confirm
       - Check whether skill_root already exists
       - Resolve memory_choice via the context_loading block (Q4 if applicable); record result as memory_loaded
     outputs:
@@ -383,6 +407,7 @@ workflow:
       - target_existence_state
       - memory_loaded
     checkpoint:
+      applies_to: confirm
       question: "Preflight complete for [skill_name] using [operation]. Continue?"
       options:
         - proceed
@@ -414,6 +439,7 @@ workflow:
     - tasks.md: created_or_updated
     - acceptance-criteria.md: created_or_updated
     checkpoint:
+      applies_to: confirm
       question: "Spec folder resolved at [spec_path]. Continue to mode planning?"
       options:
         - proceed
@@ -422,7 +448,7 @@ workflow:
         - abort
 
   step_2_mode_planning:
-    purpose: Resolve and propose the per-packet plan
+    purpose: Resolve the mode list and per-packet plan
     activities:
       - "For a net-new single-mode workflow packet, default packetSkillName = \"[hub-prefix]-[mode]\" and a packet folder of the same name (recommended, not enforced); plan any --surfaces as bare-noun surface packets"
       - "Allow several modes to share one packet folder; allow a grandfathered packet whose folder != packetSkillName (rare; record the rationale via grandfatheredFolderMismatch)"
@@ -437,6 +463,7 @@ workflow:
       - router_state_classification
       - router_action_line
     checkpoint:
+      applies_to: confirm
       question: "Review the proposed mode list, packet names, and advisorRouting plan?"
       options:
         - proceed
@@ -445,7 +472,7 @@ workflow:
         - abort
 
   step_3_template_loading:
-    purpose: Load references and templates
+    purpose: Load standards and templates before generation
     activities:
       - Read parent-skill/parent-skills-nested-packets.md for the Parent Skills with Nested Mode Packets pattern
       - Read references/parent-skill/parent-hub-router-schema.md for the hub-router.json contract
@@ -460,7 +487,7 @@ workflow:
       - template_contract_loaded
 
   step_4_package_generation:
-    purpose: Draft the hub, registry, router, packets, and shared dir
+    purpose: "Generate or update the parent-skill package. Under confirm, draft it for the checkpoint and write it only after the checkpoint is approved"
     activities:
       - Ensure skill_root exists
       - >-
@@ -478,13 +505,20 @@ workflow:
       - "Create the hub changelog/ and manual-testing-playbook/ (changelog files are real files, never symlinks)"
       - Create the non-discoverable shared/ dir with a shared/README.md
       - Never write a graph-metadata.json inside any packet or inside shared/
+      - "When any mode is routingClass lexical or alias-fold, run advisor_projection_emit to emit/update the advisor routing projection from the finalized mode-registry.json and refresh the embedded projection hash"
       - "After mode-registry.json and all packet directories are finalized, run node .skilled/skills/sk-doc/sk-create-skill/scripts/generate-leaf-manifest.cjs --write [skill_root] to generate or refresh this hub's leaf-manifest.json. This is the scoped, hub-only generator; never invoke the fleet ci-skill-root-metadata.cjs --fix from this workflow, since --fix regenerates generated files across all scanned roots and would hide unrelated-root blast radius behind this create operation"
     outputs:
-      - generated_hub_preview
-      - generated_packet_plan
+      - generated_hub
+      - generated_registry
+      - generated_packets
+      - generated_shared
+      - advisor_projection_emitted
+      - generated_hub_preview (under confirm, shown at the checkpoint)
+      - generated_packet_plan (under confirm, shown at the checkpoint)
       - generated_leaf_manifest
       - root_router_actioned
     checkpoint:
+      applies_to: confirm
       question: "Review the hub + registry preview and the representative packet plan?"
       options:
         - proceed
@@ -523,6 +557,7 @@ workflow:
       - "Per mode, assert an advisorRouting block with routingClass in {lexical, alias-fold, metadata, command-bridge}"
       - "Check each mode's top-level packet resolves to an existing direct-child sub-directory (no absolute or ../ paths) that contains its own SKILL.md; workflow folder == [hub-prefix]-<mode> and surface folder == bare noun are recommended, grandfathered mismatches allowed via grandfatheredFolderMismatch"
       - Count graph-metadata.json files under skill_root; assert exactly 1 (the hub) and 0 inside packets/shared
+      - "If any mode is routingClass lexical or alias-fold, run the advisor projection drift guard from system-skilled-advisor and require a pass"
       - "Assert [skill_root]/leaf-manifest.json exists and is valid JSON (step_4 generates it via the scoped generator); parent_skill_check_passed already covers its class-H structural requirement, so a missing/stale file here means step_4's generation activity was skipped, not a separate defect to fix in this step"
       - "Assert the root ROUTER.md conforms to the two-state contract via parent_skill_check's check 12 (stable RRC codes) and, on migrate, assert the machine-block hash before == after"
     outputs:
@@ -533,6 +568,7 @@ workflow:
       - discriminator_passed
       - packet_structure_passed
       - one_identity_passed
+      - advisor_projection_guard_passed
       - leaf_manifest_present
       - root_router_contract_passed
 
@@ -552,6 +588,7 @@ workflow:
     - implementation_summary: "[spec_path]/implementation-summary.md"
     validation: context_saved
     checkpoint:
+      applies_to: confirm
       question: "Context saved at [spec_path]. Continue to completion?"
       options:
         - proceed
@@ -576,7 +613,7 @@ workflow:
       - Provide human_voice_results and human_voice_passed to the presentation contract
       - "When --surfaces added a surface mode, report this follow-up, which this command does not run: author a canary case that routes to each new surface in the hub's .skilled/bin/lib/compiled-routing/009-parent-hub-rollout/<NNN>-<hub>/fixtures/canary-cases.v1.json and copy that fixture to its authored twin under specs/sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/009-parent-hub-rollout/<NNN>-<hub>/fixtures/, or parent-skill-check fails 5k-canary (skip when the hub has no such fixture)"
       - "When --surfaces added a surface mode, report this follow-up, which this command does not run: commit with the git hooks installed (bash .skilled/scripts/install-git-hooks.sh), whose pre-commit gate re-mints the hub's activation manifest and copies it to its authored path; without the hooks, run node .skilled/bin/compiled-route-manifest.cjs refresh --hub <hub> --skill-root <skill_root> and copy .skilled/bin/lib/compiled-routing/013-live-activation/activation/<hub>/manifest.json over specs/sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/013-live-activation/activation/<hub>/manifest.json"
-      - "Emit the advisor-map sync warning when any mode is routingClass lexical or alias-fold (see advisor_map_sync_note): the registry block is registry-declared but INERT until the hardcoded advisor maps and a per-skill drift-guard test are hand-added"
+      - "Report advisor projection emission when any mode is routingClass lexical or alias-fold (see advisor_map_sync_note)"
       - "Render the Advisor/Index Handoff block per .skilled/skills/sk-doc/sk-create-skill/references/shared/advisor-index-handoff.md: description.json/graph-metadata.json ownership lines are static text; leaf-manifest.json state is fresh when step_4's generate-leaf-manifest.cjs --write ran cleanly and leaf_manifest_present held in step_5, missing when the file is absent, stale is not reachable here since this command just generated it; command-metadata.json reports present-and-validated or omitted per whether the hub declares one; refresh status is always NOT RUN — this command never calls skill_graph_scan or advisor_rebuild itself"
       - "Report spec-folder tracking status: [spec_path] ([created|existing|skipped])"
       - Return STATUS=OK PATH=[skill_root]
@@ -588,34 +625,55 @@ workflow:
   advisor_map_sync_note:
     when: "any generated mode has advisorRouting.routingClass == lexical or alias-fold"
     warning: |
-      Advisor routing for lexical/alias-fold modes is registry-declared, NOT live.
-      The advisor does NOT read mode-registry.json at runtime. Each such mode is
-      INERT until you hand-add the matching hardcoded projection-map entries and a
-      per-skill drift-guard test:
-        - Python  DEEP_ROUTING_MODE_BY_KEY  (skill_advisor.py)
-        - TypeScript  DEEP_MODE_BY_CANONICAL  (advisor scorer)
-        - a drift-guard vitest asserting (hardcoded maps == this registry projection)
-      Until then the mode will not route, and adding a lexical/alias-fold mode by
-      update without this wiring will turn an existing drift-guard test RED.
+      Advisor routing for lexical/alias-fold modes is registry-declared and then
+      emitted into the advisor projection constants with a freshness hash.
+      The advisor does NOT read mode-registry.json at runtime. After emission,
+      the system-skilled-advisor drift guard must pass before reporting success.
       metadata and command-bridge modes need no advisor-map entry.
 
 error_recovery:
   checkpoint_rejected:
+    applies_to: confirm
     action: "Return to the previous step and revise"
   missing_skill_on_update:
-    action: "Offer reroute to create"
+    action: "Stop and recommend reroute to create. Under confirm, offer the reroute"
+  existing_skill_on_create:
+    action: "Stop and recommend reroute to update"
+  missing_hub_template:
+    action: "Stop because the parent-skill contract cannot be enforced"
   rogue_packet_identity:
     action: "Remove the per-packet or shared graph-metadata.json and re-validate"
   hub_validation_failure:
-    action: "Fix and re-run validation before completion"
+    action: "Enter the fix-and-revalidate loop: fix and re-run validation before completion"
 
 circuit_breaker:
   trigger_threshold: 3
-  reset_condition: "A checkpoint is approved, the identity gate holds, and the validation gate passes"
+  reset_condition: "Hub validation passes, registry coverage passes, and exactly one graph-metadata.json resolves. Under confirm, a checkpoint is approved as well"
   actions:
-    - "Stop the workflow"
-    - "Report the failing step and affected path"
-    - "Return STATUS=CANCELLED or STATUS=FAIL"
+    - "Stop generation"
+    - "Report the failing gate and affected path"
+    - "Return STATUS=FAIL with next-step guidance. Under confirm, an aborted checkpoint returns STATUS=CANCELLED"
+
+autonomous_execution:
+  applies_to: auto
+  principle: "Advance automatically once hard gates pass"
+  status_reporting:
+    cadence: "Report at major workflow boundaries"
+    include:
+      - operation
+      - mode_list
+      - target_path
+      - identity_count
+      - validation_state
+
+interactive_execution:
+  applies_to: confirm
+  principle: "Pause at each checkpoint and wait for explicit approval"
+  user_feedback_handling:
+    proceed: "Advance to the next step"
+    review: "Show more detail and remain at the current checkpoint"
+    modify: "Revise the current step and re-present the checkpoint"
+    abort: "Return STATUS=CANCELLED and stop"
 
 completion_report_template: |
   Parent Skill Command Complete
@@ -623,7 +681,7 @@ completion_report_template: |
   Skill: [skill_name]
   Operation: [operation]
   Modes: [mode_list]
-  Mode: :confirm
+  Mode: [:auto|:confirm]
   Target: [skill_root]
 
   Root router:
@@ -649,15 +707,17 @@ completion_report_template: |
   - One-identity invariant: [passed/failed]
 
   Advisor map sync (lexical/alias-fold modes only):
-  - [none | REQUIRED: hand-add Python/TS projection maps + drift-guard test before the mode routes]
+  - [none | emitted with projection hash and drift guard passed]
 
   STATUS=[OK|CANCELLED|FAIL] PATH=[skill_root]
 
 termination:
   success_signal: "STATUS=OK PATH=[skill_root]"
-  cancel_signal: "STATUS=CANCELLED PATH=[skill_root]"
+  cancel_signal:
+    applies_to: confirm
+    signal: "STATUS=CANCELLED PATH=[skill_root]"
   failure_signal: "STATUS=FAIL PATH=[skill_root]"
-  rule: "Do not claim completion until checkpoint outcomes, identity counts, and validation are included"
+  rule: "Do not claim completion until identity counts and validation output are included. Under confirm, include the checkpoint outcomes too"
 
 rules:
   must:

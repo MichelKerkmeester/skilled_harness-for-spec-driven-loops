@@ -1,0 +1,33 @@
+{
+  "sk-skill": [
+    "8 to 12 lines of plain prose, and the machine router lives in the sibling ROUTER.md under a final '## MACHINE ROUTER' heading",
+    "Run python3 .skilled/skills/sk-doc/scripts/package_skill.py [skill_path]/[skill_name] --check --strict. The strict completion gate runs that check and rejects the old routing shape (RS-001 to RS-005): a SMART ROUTING section over 12 lines or 180 words, a '## MACHINE ROUTER' section left in SKILL.md, that section not last, a missing sibling ROUTER.md or one whose real path leaves the skill folder, and a SKILL.md with no relative link to ./ROUTER.md.",
+    "Seed SKILL.md Section 2 (SMART ROUTING) as 8 to 12 lines of plain prose that say what selects this skill, what it loads first, and that the machine router lives in the sibling ROUTER.md. Take the machine router block (INTENT_SIGNALS and RESOURCE_MAP) from skill-smart-router.md, keep its four resilience patterns (runtime discovery, existence-check-before-load, extensible routing key, multi-tier fallback), adapt the routing key and resource map to this skill, and write the block to ROUTER.md under a final '## MACHINE ROUTER' heading. Add the relative markdown link to ./ROUTER.md in SMART ROUTING. A SMART ROUTING section over 12 lines, a machine router section left in SKILL.md, or a missing ROUTER.md link fails this branch.",
+    "Seed SMART ROUTING as 8 to 12 lines of plain prose with a link to ./ROUTER.md, and the machine router block in that sibling file under the final '## MACHINE ROUTER' heading, from skill-smart-router.md, on full-create",
+    "Ship a SMART ROUTING section over 12 lines, leave a machine router section in SKILL.md, or omit the sibling ROUTER.md or its link",
+    "Update SMART ROUTING references for new/changed docs, keeping the section at 8 to 12 lines of plain prose, the machine router in the sibling ROUTER.md, and the link to it current"
+  ],
+  "skill-parent": [
+    "- ROUTER.md action: [create|migrate|unchanged]",
+    "- ROUTER.md state: [stage1-only|active|legacy-migratable|already-current|conflict|malformed]",
+    "Assert the root ROUTER.md conforms to the two-state contract via parent_skill_check's check 12 (stable RRC codes) and, on migrate, assert the machine-block hash before == after",
+    "Check 12b-routing-shape rejects an old-shape packet: a SMART ROUTING section over 12 lines, a '## MACHINE ROUTER' section left in SKILL.md, that section not last, a missing sibling ROUTER.md or one whose real path leaves the packet folder, or a missing link to ./ROUTER.md",
+    "Create or update root ROUTER.md from parent_skill_root_router_template.md per the classified action: create -> stage1-only with empty maps; migrate -> root ROUTER.md from the legacy smart-routing.md content with the inner machine block preserved byte-for-byte; unchanged -> leave as-is; conflict/malformed -> STOP before generation",
+    "Emit the full canon set: mode-registry.json, hub-router.json, root ROUTER.md (stage1-only on create), a ROUTER.md in every packet, description.json, graph-metadata.json, and changelogs (real files) at hub and packet level",
+    "Keep every generated mode packet on the packet canon: 8 to 12 lines of SMART ROUTING prose with a link to ./ROUTER.md, and the machine router in that packet's own ROUTER.md under a final '## MACHINE ROUTER' heading. Keep the hub's SMART ROUTING short prose that links to its root ROUTER.md",
+    "Leave a mode packet without its own ROUTER.md or without the SKILL.md link to it",
+    "No root router; only a legacy smart-routing.md exists. Create the root ROUTER.md from the legacy content, preserve the machine block byte-for-byte, then delete the legacy file only after the migrated hub validates",
+    "On update, classify the root ROUTER.md state and emit exactly one ROUTER.md: create|migrate|unchanged action; stop on conflict or malformed; preserve the machine block byte-for-byte in ordinary migration",
+    "On update, classify the target's root ROUTER.md as stage1-only, active, legacy-migratable, already-current, conflict, or malformed and select the ROUTER.md: create|migrate|unchanged action (see skill-parent.md section 7); stop on conflict or malformed",
+    "ROUTER.md",
+    "ROUTER.md: create|migrate|unchanged",
+    "Read parent_skill_root_router_template.md (root ROUTER.md two-state authoring)",
+    "Root ROUTER.md coexists with a legacy smart-routing.md; STOP before any write and require manual resolution",
+    "Root ROUTER.md declares router_state: stage1-only or active. Fresh scaffolds are stage1-only with empty maps; promote to active only after authoring a concrete leaf map. On update, classify the router state and emit exactly one ROUTER.md: create|migrate|unchanged action; stop on conflict or malformed state; preserve the machine block byte-for-byte in ordinary migration.",
+    "Synthesize placeholder leaf intents or promote ROUTER.md to active without a concrete authored leaf map",
+    "Write every generated mode packet to the packet canon: SKILL.md carries 8 to 12 lines of plain SMART ROUTING prose and a relative link to ./ROUTER.md, and that sibling ROUTER.md holds the packet's machine router under a final '## MACHINE ROUTER' heading with router_state: active and its own non-empty maps. Write the hub SKILL.md as short SMART ROUTING prose that links to the hub's root ROUTER.md",
+    "each packet has its own SKILL.md whose SMART ROUTING section is 8 to 12 lines of plain prose with a link to its own ROUTER.md, and its machine router in that sibling file under a final '## MACHINE ROUTER' heading",
+    "root ROUTER.md present with router_state: stage1-only or active, a root skill_pointer, and a four-part version; stage1-only maps stay empty, active maps are non-empty and equal-keyed",
+    "thin routing-only SKILL.md (no per-mode logic): its SMART ROUTING section is short prose that links to the hub's root ROUTER.md"
+  ]
+}

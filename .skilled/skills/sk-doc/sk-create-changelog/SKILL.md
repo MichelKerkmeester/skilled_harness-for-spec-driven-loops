@@ -386,7 +386,7 @@ Packet-local files are deprecated, so no new one is validated here. `validate_do
    `scripts/build_release_notes.py`: builds the GitHub release body from an entry, for a publish and for keeping a published release in step.
 3. `references/README.md`: the route map to `worked-examples.md` (filled-in entries), `version-bump-rules.md` (concrete version choices) and `topology-edge-cases.md` (placement, back-dating, source conflicts and the release flow).
 4. `.skilled/commands/create/changelog.md`: the thin `/create:changelog` router.
-5. `.skilled/commands/create/assets/create-changelog-auto.yaml` and `create-changelog-confirm.yaml`: the `:auto` and `:confirm` workflows, which resolve to this same contract.
+5. `.skilled/commands/create/assets/create-changelog.yaml`: the workflow for `:auto` and `:confirm`, which resolves to this same contract.
 
 ---
 

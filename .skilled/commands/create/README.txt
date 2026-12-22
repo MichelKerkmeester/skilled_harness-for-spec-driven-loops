@@ -85,7 +85,7 @@ create/
 ├── sk-skill.md                   # /create:sk-skill command
 ├── skill-parent.md               # /create:skill-parent command
 ├── with-human-voice.md           # /create:with-human-voice command
-└── assets/                       # One auto YAML, one confirm YAML and one presentation
+└── assets/                       # One workflow YAML for both modes and one presentation
                                   # contract per command; see the folder itself for the
                                   # live file set rather than a count kept here
 ```
@@ -109,9 +109,9 @@ create/
 | **Auto** | `:auto` | Execute all steps without approval prompts |
 | **Confirm** | `:confirm` | Pause at each step and wait for user approval |
 
-Each mode loads a separate YAML workflow from `assets/` when that command ships YAML assets:
-- Auto: `create-<command>-auto.yaml`
-- Confirm: `create-<command>-confirm.yaml`
+Both modes load the same YAML workflow from `assets/`, `create-<command>.yaml`. Its `execution_mode` block says how each mode reads it:
+- Auto skips every block marked `applies_to: confirm`
+- Confirm runs those blocks, skips every block marked `applies_to: auto` and applies the `mode_overrides.confirm` values
 
 The `--chained` flag on `/create:sk-skill` doc-only operations indicates parent workflow handoff.
 

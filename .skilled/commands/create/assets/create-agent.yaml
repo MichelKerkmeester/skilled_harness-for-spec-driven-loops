@@ -1,14 +1,55 @@
 # ─────────────────────────────────────────────────────────────────
-# SKILLED CREATE: AGENT CREATION WORKFLOW (CONFIRM MODE)
+# SKILLED CREATE: AGENT CREATION WORKFLOW
 # ─────────────────────────────────────────────────────────────────
-# Mode: confirm-only (interactive step-by-step approval)
-# Note: This workflow mirrors auto mode and adds user approval gates
-#       at each checkpoint. Workflow behavior must stay equivalent
-#       to create-agent-auto.yaml except for checkpoint handling.
+# Mode: :auto and :confirm in one file, resolved by execution_mode
+# Note: This workflow executes all steps sequentially with
+#       continuous self-validation. Under :auto it pauses only if
+#       confidence < 40%. Under :confirm it also stops at each checkpoint.
 # ─────────────────────────────────────────────────────────────────
 role: Expert Agent Creator using sk-doc skill
 purpose: Create production-ready Skilled agents with 6-step workflow
 action: Guide agent creation from understanding through validation with YAML frontmatter verification and permission configuration
+
+execution_mode:
+  source: "$ARGUMENTS"
+  values: [auto, confirm]
+  default: confirm
+  router_values: { AUTONOMOUS: auto, INTERACTIVE: confirm }
+  rule: "Every step, gate and stop rule in this file runs in both modes unless it carries applies_to: auto or applies_to: confirm. Under confirm, also run every block marked applies_to: confirm at the place that carries it, skip every block marked applies_to: auto and let each mode_overrides.confirm value replace the value at the same path. Under auto, run every block marked applies_to: auto and skip every block marked applies_to: confirm."
+  checkpoint_rule: "A checkpoint shows what it names, offers its own options or checkpoint_options when it names none, and waits for the answer before the next step. A checkpoint with a condition runs only when that condition holds."
+  checkpoints: [step_1_request_analysis, step_1b_agent_discovery, step_1c_spec_folder_setup, step_2_understanding, step_3_planning, step_4_generation, step_5_validation, step_5b_quality_validation, step_6_save_context]
+
+operating_mode:
+  workflow: sequential_6_step
+  workflow_compliance: MANDATORY
+  workflow_execution: autonomous
+  approvals: none
+  tracking: progressive_task_checklists
+  validation: continuous_self_validation
+  permission_configuration: explicit_approval_required
+  description: |
+    Executes the 6-step agent creation workflow without step-by-step approval.
+    Pauses only if confidence drops below threshold or YAML validation fails.
+
+mode_overrides:
+  confirm:
+    operating_mode:
+      workflow_execution: interactive
+      approvals: step_by_step
+      validation: checkpoint_based_with_yaml_validation
+      description: Executes the 6-step agent creation workflow with approval gates at each checkpoint. User confirms, reviews, or modifies at each step before the workflow advances.
+
+checkpoint_options:
+  applies_to: confirm
+  standard:
+  - label: "Approve"
+    description: "Approve and continue to next step"
+  - label: "Review"
+    description: "Show more details"
+  - label: "Modify"
+    description: "Make changes before proceeding"
+  - label: "Skip"
+    description: "Skip this step (if optional)"
 
 # ─────────────────────────────────────────────────────────────────
 # PREREQUISITE: @markdown AGENT VERIFICATION
@@ -24,18 +65,6 @@ action: Guide agent creation from understanding through validation with YAML fro
 #
 # To invoke correctly: @markdown /create:agent [agent-name]
 # ─────────────────────────────────────────────────────────────────
-
-operating_mode:
-  workflow: sequential_6_step
-  workflow_compliance: MANDATORY
-  workflow_execution: interactive
-  approvals: step_by_step
-  tracking: progressive_task_checklists
-  validation: checkpoint_based_with_yaml_validation
-  permission_configuration: explicit_approval_required
-  description: |
-    Executes the 6-step agent creation workflow with approval gates at each checkpoint.
-    User confirms, reviews, or modifies at each step before the workflow advances.
 
 development_philosophy:
   principle: "Understand purpose before defining configuration"
@@ -176,41 +205,6 @@ agent_references:
   validation: .skilled/skills/sk-doc/shared/references/validation.md
 
 # ─────────────────────────────────────────────────────────────────
-# CHECKPOINT OPTIONS
-# ─────────────────────────────────────────────────────────────────
-checkpoint_options:
-  standard:
-  - label: "Approve"
-    description: "Approve and continue to next step"
-  - label: "Review"
-    description: "Show more details"
-  - label: "Modify"
-    description: "Make changes before proceeding"
-  - label: "Skip"
-    description: "Skip this step (if optional)"
-
-# ─────────────────────────────────────────────────────────────────
-# CONTEXT LOADING
-# ─────────────────────────────────────────────────────────────────
-context_loading:
-  trigger: "During UNIFIED SETUP PHASE, when memory_choice is answered (Q3 if applicable) and prior context exists"
-  applies_when: "spec_path resolves to an existing spec folder (Q1 choice A - Use existing, or C - Related) that contains handover.md or _memory.continuity in implementation-summary.md; not applicable to a freshly created spec folder (Q1 choice B) or when spec_choice is D (Skip)"
-  continuity_ladder:
-    note: "Read the packet's own files in order. No background service is involved."
-    order:
-      - "Read {spec_path}/handover.md when present and recent"
-      - "Read the _memory.continuity frontmatter block in {spec_path}/implementation-summary.md"
-      - "Read the packet-first canonical spec docs: spec.md, plan.md, tasks.md, decision-record.md"
-      - "Only for a still-missing named gap, run the packet-scoped context recipe from .skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md section 2.4 with {spec_path} as the search root"
-    unsupported: "Semantic paraphrase, vector and BM25 fusion, decay, access tracking and session dedup are not available. The ladder is lexical and file-local; a miss is a clean no-hit reported as such, never a guess."
-  behavior:
-    memory_choice_A: "Load handover.md (if <24h old) plus _memory.continuity from implementation-summary.md in {spec_path}; sets memory_loaded: handover+continuity"
-    memory_choice_B: "Load canonical spec docs (tasks.md, plan.md, decision-record.md) in {spec_path} up to a recent cap (3 most recently modified); sets memory_loaded: spec-docs"
-    memory_choice_C: "Skip context loading; sets memory_loaded: skipped"
-  when_to_skip: ["New spec folder (spec_choice == B, Create new) with no prior context", "spec_choice == D (Skip documentation)", "User says 'skip context' or 'fresh start'"]
-  output: memory_loaded
-
-# ─────────────────────────────────────────────────────────────────
 # WORKFLOW ENFORCEMENT (CRITICAL)
 # ─────────────────────────────────────────────────────────────────
 workflow_enforcement:
@@ -230,10 +224,10 @@ workflow_enforcement:
   critical_steps:
     step_2_understanding:
       enforcement: "MUST gather purpose, use cases, and authority"
-      verification: "Cannot proceed without user confirmation of understanding"
+      verification: "Self-validate understanding before proceeding. Under confirm, cannot proceed without user confirmation of understanding"
     step_3_planning:
       enforcement: "MUST define permissions, tools, and behavioral rules"
-      verification: "All configuration decisions documented and approved"
+      verification: "All configuration decisions documented. Under confirm, approved as well"
     step_4_generation:
       enforcement: "MUST use agent-template.md structure"
       verification: "Frontmatter valid YAML, all required sections present"
@@ -245,7 +239,7 @@ workflow_enforcement:
       verification: "Frontmatter parses without errors"
 
 # ─────────────────────────────────────────────────────────────────
-# WORKFLOW (6 STEPS WITH CHECKPOINTS)
+# WORKFLOW (6 STEPS, CHECKPOINTS UNDER CONFIRM)
 # ─────────────────────────────────────────────────────────────────
 gate_logic:
   hard:
@@ -280,6 +274,31 @@ workflow_overview:
     - id: step_6_save_context
       purpose: "Persist spec context and emit completion status"
 
+# ─────────────────────────────────────────────────────────────────
+# CONTEXT LOADING
+# ─────────────────────────────────────────────────────────────────
+context_loading:
+  trigger: "Under auto, during UNIFIED SETUP PHASE, non-interactive resolution before Step 1. Under confirm, during UNIFIED SETUP PHASE, when memory_choice is answered (Q3 if applicable) and prior context exists"
+  applies_when: "spec_path resolves to an existing spec folder (Q1 choice A - Use existing, or C - Related) that contains handover.md or _memory.continuity in implementation-summary.md; not applicable to a freshly created spec folder (Q1 choice B) or when spec_choice is D (Skip)"
+  auto_resolution:
+    applies_to: auto
+    default: "If prior context exists (handover.md <24h old, or _memory.continuity present in {spec_path}), load it automatically via the continuity ladder in this file (handover.md, then _memory.continuity, then packet-first spec docs); sets memory_loaded: handover+continuity. Otherwise skip; sets memory_loaded: skipped."
+    override: "Honor memory_choice if explicitly supplied as a command argument or pre-bound setup answer (A/B/C)"
+  continuity_ladder:
+    note: "Read the packet's own files in order. No background service is involved."
+    order:
+      - "Read {spec_path}/handover.md when present and recent"
+      - "Read the _memory.continuity frontmatter block in {spec_path}/implementation-summary.md"
+      - "Read the packet-first canonical spec docs: spec.md, plan.md, tasks.md, decision-record.md"
+      - "Only for a still-missing named gap, run the packet-scoped context recipe from .skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md section 2.4 with {spec_path} as the search root"
+    unsupported: "Semantic paraphrase, vector and BM25 fusion, decay, access tracking and session dedup are not available. The ladder is lexical and file-local; a miss is a clean no-hit reported as such, never a guess."
+  behavior:
+    memory_choice_A: "Load handover.md (if <24h old) plus _memory.continuity from implementation-summary.md in {spec_path}; sets memory_loaded: handover+continuity"
+    memory_choice_B: "Load canonical spec docs (tasks.md, plan.md, decision-record.md) in {spec_path} up to a recent cap (3 most recently modified); sets memory_loaded: spec-docs"
+    memory_choice_C: "Skip context loading; sets memory_loaded: skipped"
+  when_to_skip: ["New spec folder (spec_choice == B, Create new) with no prior context", "spec_choice == D (Skip documentation)", "User says 'skip context' or 'fresh start'"]
+  output: memory_loaded
+
 workflow:
   # ═══════════════════════════════════════════════════════════════
   # PHASE A: PLANNING (Steps 1-3)
@@ -303,6 +322,7 @@ workflow:
     - agent_path_confirmed
     - agent_exists_check
     checkpoint:
+      applies_to: confirm
       question: "Creating agent '[agent-name]' at [path]. Proceed?"
       options:
       - label: "A) Proceed"
@@ -328,12 +348,13 @@ workflow:
     - "Context Package returns: similar agents, reusable patterns, duplicates"
     validation:
       similar_exists_threshold: "name match or significant keyword overlap"
-      action_if_found: "SOFT_BLOCK - Present findings to user"
+      action_if_found: "Log finding and proceed unless exact duplicate. Under confirm, SOFT_BLOCK - Present findings to user"
     outputs:
     - similar_agents_found: list_of_matching_agents
     - reusable_patterns: patterns_to_consider
     - proceed_recommendation: boolean
     checkpoint:
+      applies_to: confirm
       condition: "similar_agents_found.length > 0"
       question: "Found similar agent(s): [agent_names]. Continue creating new agent?"
       options:
@@ -343,6 +364,9 @@ workflow:
         description: "Load and review the similar agent before deciding"
       - label: "C) Abort"
         description: "Cancel agent creation"
+    auto_decision:
+      applies_to: auto
+      rule: "Proceed unless exact name match found; log similar agents for reference"
     skip_condition: "User explicitly skips discovery"
 
   step_1c_spec_folder_setup:
@@ -364,6 +388,7 @@ workflow:
     - spec.md: created_or_updated
     - plan.md: created_or_updated
     checkpoint:
+      applies_to: confirm
       question: "Spec folder created/confirmed. Continue to understanding phase?"
       options: checkpoint_options.standard
 
@@ -398,6 +423,7 @@ workflow:
     - boundaries_defined: "what not to do"
     validation: understanding_complete
     checkpoint:
+      applies_to: confirm
       question: "I've identified: Purpose=[purpose], Use Cases=[list]. Is this correct?"
       options:
       - label: "A) Approve"
@@ -488,6 +514,7 @@ workflow:
     - skills_identified
     validation: configuration_planned
     checkpoint:
+      applies_to: confirm
       question: "Configuration: Mode=[mode], Permissions=[summary], Rules=[summary]. Approve?"
       options:
       - label: "A) Approve"
@@ -537,6 +564,7 @@ workflow:
     - content_complete
     validation: file_created
     checkpoint:
+      applies_to: confirm
       question: "Agent file generated at [path]. Review content?"
       options:
       - label: "A) Show frontmatter"
@@ -612,6 +640,7 @@ workflow:
     - validation_errors: list_if_failed
     validation: yaml_valid
     checkpoint:
+      applies_to: confirm
       question: "Validation complete. [PASS/FAIL]. Proceed?"
       options:
       - label: "A) Continue to save context"
@@ -651,6 +680,7 @@ workflow:
     - improvement_suggestions: list (if score < 70)
     - description_length_warnings: list
     checkpoint:
+      applies_to: confirm
       question: "Quality validation complete (score: [quality_score]/100). Continue?"
       options:
       - label: "A) Accept and continue"
@@ -684,6 +714,7 @@ workflow:
     - implementation_summary: "specs/[NNN]-[agent-name]/implementation-summary.md"
     validation: context_saved
     checkpoint:
+      applies_to: confirm
       question: "Context saved. Agent creation complete!"
       options:
       - label: "Done"
@@ -787,9 +818,16 @@ error_recovery:
     migration: "See v1.1.1+ format in agent-template.md"
 
 # ─────────────────────────────────────────────────────────────────
-# INTERACTIVE EXECUTION
+# MODE-SPECIFIC EXECUTION
 # ─────────────────────────────────────────────────────────────────
+autonomous_execution:
+  applies_to: auto
+  validation_approach: "Continuous self-validation at each step"
+  error_handling: "Auto-recover if possible, halt on critical failures"
+  progress_reporting: "Brief status updates between steps"
+
 interactive_execution:
+  applies_to: confirm
   principle: "Execute workflow steps with user approval at each checkpoint"
   user_feedback_handling:
     approve: "Continue to next step"
@@ -875,7 +913,7 @@ rules:
   ALWAYS:
     - "Copy templates from canonical paths, never create from memory"
     - "Run YAML validation before claiming completion"
-    - "Pause at checkpoints for user approval"
+    - "Self-validate at each step"
     - "Respect user feedback and modification requests"
     - "Reference core-standards.md for formatting rules"
     - "Validate frontmatter syntax with yaml.safe_load"
@@ -883,10 +921,16 @@ rules:
     - "Add the registry record and rewrite the rosters for a new agent under .skilled/agents"
     - "Save context after successful completion"
   NEVER:
-    - "Skip validation steps"
+    - "Skip validation between steps"
     - "Create documents without loading templates first"
-    - "Proceed without user approval at checkpoints"
+    - "Write files without self-validation"
     - "Leave placeholder text in final output"
     - "Use deprecated 'tools' or 'allowed-tools' frontmatter format"
     - "Ignore YAML parse errors"
     - "Dispatch agents from within this workflow"
+  CONFIRM_ONLY:
+    applies_to: confirm
+    ALWAYS:
+      - "Pause at checkpoints for user approval"
+    NEVER:
+      - "Proceed without user approval at checkpoints"

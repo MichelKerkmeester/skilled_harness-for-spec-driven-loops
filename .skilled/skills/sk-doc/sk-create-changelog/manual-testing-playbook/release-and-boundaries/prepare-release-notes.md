@@ -1,7 +1,7 @@
 ---
 title: "CHG-006 -- Prepare release notes without publishing"
 description: "This scenario validates the release-note boundary for CHG-006. Without --release, the run prepares the body and the full-changelog line and runs no tag, push or release command."
-version: 1.3.0.4
+version: 1.3.1.0
 ---
 
 # CHG-006 -- Prepare release notes without publishing
@@ -86,7 +86,7 @@ Capture the prompt, source sections, the named mechanics and gates, prepared bod
 | [`SKILL.md`](../../SKILL.md) | Release-note rule and the release step's gates |
 | [`references/topology-edge-cases.md`](../../references/topology-edge-cases.md) | The release flow as `step_7_publish_release` defines it |
 | [`assets/changelog-template.md`](../../assets/changelog-template.md) | Release-note body format |
-| [`create-changelog-auto.yaml`](../../../../../commands/create/assets/create-changelog-auto.yaml) | `step_7_publish_release` |
+| [`create-changelog.yaml`](../../../../../commands/create/assets/create-changelog.yaml) | `step_7_publish_release` |
 
 ---
 

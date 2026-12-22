@@ -9,7 +9,7 @@ trigger_phrases:
   - "github release changelog option"
 importance_tier: normal
 contextType: implementation
-version: 1.1.4.0
+version: 1.1.5.0
 ---
 
 # create-changelog References. Overflow Map
@@ -43,8 +43,7 @@ Open a reference here when the workflow is clear but you need a filled-in exampl
 
 ### Command surface
 - `.skilled/commands/create/changelog.md` - thin router for `/create:changelog`
-- `.skilled/commands/create/assets/create-changelog-auto.yaml` - autonomous workflow source
-- `.skilled/commands/create/assets/create-changelog-confirm.yaml` - checkpointed workflow source
+- `.skilled/commands/create/assets/create-changelog.yaml` - workflow source for both execution modes
 - `.skilled/commands/create/assets/create-changelog-presentation.txt` - setup fields, release prompt and result display
 
 ### Real entries to model

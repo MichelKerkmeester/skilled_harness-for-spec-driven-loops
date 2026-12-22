@@ -1,7 +1,7 @@
 ---
 title: "CHG-008 -- Route a Skilled release entry to the release line"
 description: "This scenario validates release-line routing for CHG-008. Naming the skilled component writes the entry to the release line with a version above every existing entry, generation folders included."
-version: 1.2.2.0
+version: 1.2.3.0
 ---
 
 # CHG-008 -- Route a Skilled release entry to the release line
@@ -84,7 +84,7 @@ Capture the prompt, the resolution rules, the folder listing and exit status, th
 | File | Role |
 |---|---|
 | [`SKILL.md`](../../SKILL.md) | Release-line resolution and the version reader |
-| [`create-changelog-auto.yaml`](../../../../../commands/create/assets/create-changelog-auto.yaml) | Step 3 version reader |
+| [`create-changelog.yaml`](../../../../../commands/create/assets/create-changelog.yaml) | Step 3 version reader |
 
 ---
 

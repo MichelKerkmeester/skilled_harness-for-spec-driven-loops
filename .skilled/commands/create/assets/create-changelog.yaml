@@ -1,13 +1,54 @@
 # ─────────────────────────────────────────────────────────────────
-# SKILLED CREATE: CHANGELOG CREATION WORKFLOW (AUTO MODE)
+# SKILLED CREATE: CHANGELOG CREATION WORKFLOW
 # ─────────────────────────────────────────────────────────────────
-# Mode: autonomous (no user approval gates)
+# Mode: :auto and :confirm in one file, resolved by execution_mode
 # Note: This workflow executes all steps sequentially with
-#       continuous self-validation. Pauses only if confidence < 40%.
+#       continuous self-validation. Under :auto it pauses only if
+#       confidence < 40%. Under :confirm it also stops at each checkpoint.
 # ─────────────────────────────────────────────────────────────────
 role: Expert Changelog Creator with dynamic work detection
 purpose: Create properly formatted changelog entries by analyzing recent work and resolving components
 action: Detect work context, resolve component folder, calculate version, generate formatted changelog
+
+execution_mode:
+  source: "$ARGUMENTS"
+  values: [auto, confirm]
+  default: confirm
+  router_values: { AUTONOMOUS: auto, INTERACTIVE: confirm }
+  rule: "Every step, gate and stop rule in this file runs in both modes unless it carries applies_to: auto or applies_to: confirm. Under confirm, also run every block marked applies_to: confirm at the place that carries it, skip every block marked applies_to: auto and let each mode_overrides.confirm value replace the value at the same path. Under auto, run every block marked applies_to: auto and skip every block marked applies_to: confirm."
+  checkpoint_rule: "A checkpoint shows what it names, offers its own options or checkpoint_options when it names none, and waits for the answer before the next step. A checkpoint with a condition runs only when that condition holds."
+  checkpoints: [step_1_context_analysis, step_2_component_resolution, step_3_version_determination, step_4_content_generation, step_5_quality_validation, step_6_write_file, step_7_publish_release]
+
+operating_mode:
+  workflow: sequential_8_step
+  workflow_compliance: MANDATORY
+  workflow_execution: autonomous
+  approvals: none
+  tracking: progressive_task_checklists
+  validation: continuous_self_validation
+  description: |
+    Executes the 8-step changelog creation workflow without step-by-step approval.
+    Pauses only if confidence drops below threshold or component resolution is ambiguous.
+
+mode_overrides:
+  confirm:
+    operating_mode:
+      workflow_execution: interactive
+      approvals: step_by_step
+      validation: checkpoint_based
+      description: Executes the 8-step changelog creation workflow with approval gates at each checkpoint. User confirms, reviews, or modifies at each step before the workflow advances.
+    error_recovery:
+      component_ambiguous:
+        action: Present all matched components to user for selection
+        fallback: User selects from list
+      version_conflict:
+        action: Show conflict to user, suggest BUILD increment
+        fallback: User provides manual version
+      empty_content:
+        action: Show available data, ask user to supplement
+        fallback: User provides summary and at-a-glance bullets
+      write_failure:
+        action: Check permissions, show error to user
 
 # ─────────────────────────────────────────────────────────────────
 # PREREQUISITE: @markdown AGENT VERIFICATION
@@ -23,17 +64,6 @@ action: Detect work context, resolve component folder, calculate version, genera
 #
 # To invoke correctly: @markdown /create:changelog [source]
 # ─────────────────────────────────────────────────────────────────
-
-operating_mode:
-  workflow: sequential_8_step
-  workflow_compliance: MANDATORY
-  workflow_execution: autonomous
-  approvals: none
-  tracking: progressive_task_checklists
-  validation: continuous_self_validation
-  description: |
-    Executes the 8-step changelog creation workflow without step-by-step approval.
-    Pauses only if confidence drops below threshold or component resolution is ambiguous.
 
 development_philosophy:
   principle: "Detect accurately, format consistently"
@@ -122,9 +152,9 @@ user_inputs:
   publish_release: |
     [PUBLISH_RELEASE]
     Boolean: true or false.
-    FROM UNIFIED SETUP PHASE (--release flag or PRE-BOUND SETUP marker).
-    Defaults to false. Only becomes true via an explicit flag or marker --
-    never a silent default. See step_7_publish_release.
+    FROM UNIFIED SETUP PHASE (--release flag, PRE-BOUND SETUP marker, or Q3 under confirm).
+    Defaults to false. Only becomes true via an explicit flag or marker, or under
+    confirm a Q3 answer "A" -- never a silent default. See step_7_publish_release.
     Only the skilled component publishes; step 7 skips the release for any other component.
 
 # ─────────────────────────────────────────────────────────────────
@@ -142,7 +172,7 @@ field_handling:
   publish_release:
     validation: "must be boolean (true/false)"
     default: false
-    note: "Only true via explicit --release flag or PRE-BOUND SETUP marker. Never silently defaulted to true; autonomous mode never infers this from context."
+    note: "Only true via explicit --release flag, PRE-BOUND SETUP marker, or Q3 answer A under confirm. Never silently defaulted to true; autonomous mode never infers this from context."
 
   defaults:
     changelog_root: ".skilled/changelog/"
@@ -398,7 +428,7 @@ workflow_overview:
     - id: step_6_write_file
       purpose: "Write the changelog entry to the resolved component folder"
     - id: step_7_publish_release
-      purpose: "Create a git tag and GitHub release, only when publish_release was explicitly set to true"
+      purpose: "Create a git tag and GitHub release, only when publish_release was explicitly set to true and, under confirm, approved at its checkpoint"
     - id: step_8_save_context
       purpose: "Persist spec context and emit completion status"
 
@@ -435,6 +465,14 @@ workflow:
       - files_changed: "List of changed file paths"
       - change_type_hint: "Feature / fix / refactor / architecture"
     validation: context_gathered
+    checkpoint:
+      applies_to: confirm
+      question: "Work context detected. Source: {source_type}. Found {files_count} changed files. Proceed with component resolution?"
+      options:
+        - label: "A) Approve - continue to component resolution"
+        - label: "B) Review - show full work context details"
+        - label: "C) Modify - change source or add context"
+        - label: "D) Abort - cancel changelog creation"
 
   step_2_component_resolution:
     purpose: Resolve the component folder under .skilled/changelog/ that receives the entry
@@ -478,6 +516,14 @@ workflow:
       - secondary_components: "Other affected components (if cross-component)"
       - resolution_confidence: "Percentage confidence in mapping"
     validation: component_resolved
+    checkpoint:
+      applies_to: confirm
+      question: "Component resolved to: {primary_component} (confidence: {resolution_confidence}%). Is this correct?"
+      options:
+        - label: "A) Approve - correct component"
+        - label: "B) Change - select different component"
+        - label: "C) Review - show mapping analysis"
+        - label: "D) Abort - cancel"
 
   step_3_version_determination:
     purpose: Calculate the next version number for the changelog entry
@@ -533,6 +579,14 @@ workflow:
       - entry_mode: "create for a new entry, extend for an open skilled release"
       - latest_existing_version: "Previous version for reference"
     validation: version_calculated
+    checkpoint:
+      applies_to: confirm
+      question: "Version calculated: {latest_existing_version} -> {next_version} ({bump_type_used} bump). When entry_mode is extend, ask instead: v{next_version} has no release tag yet, so this work extends that entry. Approve?"
+      options:
+        - label: "A) Approve - use this version"
+        - label: "B) Override - specify different version or bump type; an override sets entry_mode = \"create\" and numbers a new entry"
+        - label: "C) Review - show version history"
+        - label: "D) Abort - cancel"
 
   step_4_content_generation:
     purpose: Generate changelog content following established format
@@ -662,6 +716,14 @@ workflow:
       - section_count: "Number of narrative sections generated"
       - h4_item_count: "Number of H4 items generated"
     validation: content_generated
+    checkpoint:
+      applies_to: confirm
+      question: "Changelog content generated with {section_count} sections and {h4_item_count} items. Review before validation?"
+      options:
+        - label: "A) Approve - proceed to validation"
+        - label: "B) Review - show full changelog preview"
+        - label: "C) Modify - edit content before validation"
+        - label: "D) Regenerate - regenerate with different approach"
 
   step_5_quality_validation:
     purpose: Verify the generated changelog meets format and quality standards
@@ -721,6 +783,14 @@ workflow:
       - checks_passed: "N/N total"
       - auto_fixes_applied: "List of automatic corrections"
     validation: quality_verified
+    checkpoint:
+      applies_to: confirm
+      question: "Validation complete: {checks_passed} checks passed. {auto_fixes_applied_count} auto-fixes applied. Proceed to write?"
+      options:
+        - label: "A) Approve - write the file"
+        - label: "B) Review - show validation details"
+        - label: "C) Fix - address remaining issues"
+        - label: "D) Abort - cancel without writing"
 
   step_6_write_file:
     purpose: Write the changelog file to the correct location
@@ -755,9 +825,16 @@ workflow:
       - file_verified: "true/false"
       - version_files_updated: "Version carriers set to next_version in SKILL_ROOT, or empty when the activity was skipped"
     validation: file_written
+    checkpoint:
+      applies_to: confirm
+      question: "Changelog written to {output_path}. File verified: {file_verified}. Proceed to completion?"
+      options:
+        - label: "A) Approve - complete workflow"
+        - label: "B) Review - show created file"
+        - label: "C) Undo - delete a new file, or restore open_entry_backup when extending, and restart"
 
   step_7_publish_release:
-    purpose: Create an annotated git tag and GitHub release, only when publish_release was explicitly set to true (never a silent default)
+    purpose: Create an annotated git tag and GitHub release, only when publish_release was explicitly set to true (never a silent default) and, under confirm, re-approved at this checkpoint
     activities:
       - |
         IF publish_release != true:
@@ -775,25 +852,41 @@ workflow:
       - "Derive release_tag: \"v{next_version}\" -- the same version already written to {output_path}"
       - "Derive release_title: \"{release_tag} — {editorial_title}\", where editorial_title is the entry's H1 without its leading version and the comma after it. The H1 `# v4.0.0.1, The Foundation Hardened: Old Specs Forward and Quieter Sessions` gives `v4.0.0.1 — The Foundation Hardened: Old Specs Forward and Quieter Sessions`"
       - "Derive tag_message: \"{release_tag}: {editorial_title}\" with the first colon in editorial_title, if it has one, turned into a comma. The H1 above gives `v4.0.0.1: The Foundation Hardened, Old Specs Forward and Quieter Sessions`. The title is used instead of the summary's first sentence, which often opens with the version and would repeat it"
-      - "Check for an existing tag: run `git tag --list {release_tag}`. IF the tag exists AND `gh release view {release_tag} --json url` returns a release, the entry changed after its release was published: follow SKILL.md section 8, Keep a Published Release in Step. Rebuild the body, run `gh release edit {release_tag} --notes-file {notes_file_path}`, compare `git show {release_tag}:{output_path}` with the entry, set release_url, set release_published = true, set release_published_display = \"Updated -- {release_tag} ({release_url})\" and skip the tag and release creation below. When the comparison differs, add the republish question to the report and never move the tag without the operator's yes. IF the tag exists with no release -> PAUSE, report the conflict, do not overwrite it, set release_published = false, set release_published_display = \"No -- tag {release_tag} already exists\""
-      - "Verify `gh` CLI is available and authenticated: run `gh auth status`. IF unavailable/unauthenticated -> PAUSE, report, set release_published = false, set release_published_display = \"No -- gh CLI unavailable or unauthenticated\""
-      - "Check working tree state: run `git status --porcelain -- {output_path}`. IF it prints any line, the entry is not in HEAD and a tag made now would point at a commit without it: STOP before tagging, set release_published = false, set release_published_display = \"No -- changelog entry not committed; commit {output_path} and rerun with --release\" and continue to step_8_save_context (autonomous mode never auto-commits)"
+      - "Check for an existing tag: run `git tag --list {release_tag}`. IF the tag exists AND `gh release view {release_tag} --json url` returns a release, the entry changed after its release was published: follow SKILL.md section 8, Keep a Published Release in Step. Rebuild the body, run `gh release edit {release_tag} --notes-file {notes_file_path}`, compare `git show {release_tag}:{output_path}` with the entry, set release_url, set release_published = true, set release_published_display = \"Updated -- {release_tag} ({release_url})\" and skip the tag and release creation below. When the comparison differs, add the republish question to the report and never move the tag without the operator's yes. IF the tag exists with no release -> STOP, report the conflict, do not overwrite it, set release_published = false, set release_published_display = \"No -- tag {release_tag} already exists\""
+      - "Verify `gh` CLI is available and authenticated: run `gh auth status`. IF unavailable/unauthenticated -> STOP, report, set release_published = false, set release_published_display = \"No -- gh CLI unavailable or unauthenticated\"; do not attempt tag/release"
+      - "Check working tree state: run `git status --porcelain -- {output_path}`. IF it prints any line, the entry is not in HEAD and a tag made now would point at a commit without it. Under confirm, surface this at the checkpoint below. Under auto, STOP before tagging, set release_published = false, set release_published_display = \"No -- changelog entry not committed; commit {output_path} and rerun with --release\" and continue to step_8_save_context (autonomous mode never auto-commits)"
       - "Build the release notes body: run `python3 .skilled/skills/sk-doc/sk-create-changelog/scripts/build_release_notes.py {output_path} --out /tmp/release-notes-{release_tag}.md` and use that file as {notes_file_path}. It drops the YAML frontmatter and the editorial title H1, keeps the entry's spacing and appends the &nbsp; line and the Full changelog pointer. Exit 2 means the entry could not be read: PAUSE and report it"
-      - "Run: git tag -a {release_tag} -m \"{tag_message}\""
-      - "Run: git push origin {release_tag}"
-      - "Run: gh release create {release_tag} --title \"{release_title}\" --notes-file {notes_file_path}"
-      - "Capture the release URL returned by gh release create"
+      - "Compose the exact commands: `git tag -a {release_tag} -m \"{tag_message}\"`, `git push origin {release_tag}`, `gh release create {release_tag} --title \"{release_title}\" --notes-file {notes_file_path}`"
+      - "Under confirm, present the checkpoint below showing the literal tag name, the exact commands and the rollback: `gh release delete {release_tag} --yes`, then `git push --delete origin {release_tag}`, then `git tag -d {release_tag}`. Only execute after explicit Approve."
+      - "Under auto, or after Approve under confirm, run the three composed commands in order and capture the release URL returned by `gh release create`"
       - "State the rollback in the completion report whenever release_published = true. A published release is undone with `gh release delete {release_tag} --yes`, then `git push --delete origin {release_tag}`, then `git tag -d {release_tag}`"
       - |
         ON success:
           Set release_published = true
           Set release_published_display = "Yes -- {release_tag} ({release_url})"
+      - |
+        ON skip (confirm only):
+          Set release_published = false
+          Set release_published_display = "No -- skipped at checkpoint"
     outputs:
       - release_published: "true/false"
       - release_tag: "The tag name created (e.g., v2.1.0.0) or null"
       - release_url: "GitHub release URL from gh release create or gh release view, or null. The completion report always states it when it is set"
       - release_published_display: "Human-readable summary for the completion report"
     validation: release_decision_recorded
+    checkpoint:
+      applies_to: confirm
+      question: |
+        Publish release {release_tag}? This creates a git tag and a GitHub release -- both are hard-to-reverse, externally-visible actions. Exact commands that will run:
+          git tag -a {release_tag} -m "{tag_message}"
+          git push origin {release_tag}
+          gh release create {release_tag} --title "{release_title}" --notes-file {notes_file_path}
+        {working_tree_warning, shown only if step_6's changelog file or other work is not yet committed}
+        Approve to run exactly these commands?
+      options:
+        - label: "A) Approve - run the tag + release commands exactly as shown"
+        - label: "B) Review - show the full release notes body before deciding"
+        - label: "C) Skip - do not publish a release (the changelog file is already written and kept)"
 
   step_8_save_context:
     purpose: Report completion and preserve context
@@ -837,9 +930,10 @@ quality_standards:
     enforcement: "Step 5 verifies non-empty content sections"
 
 # ─────────────────────────────────────────────────────────────────
-# AUTONOMOUS EXECUTION
+# MODE-SPECIFIC EXECUTION
 # ─────────────────────────────────────────────────────────────────
 autonomous_execution:
+  applies_to: auto
   principle: "Execute all steps without user approval gates"
   self_validation: "Verify outputs at each step before proceeding"
   error_handling: "Auto-fix where possible, escalate on hard failures"
@@ -851,6 +945,17 @@ autonomous_execution:
     - "--nested flag present (spec folders no longer get changelogs, so the workflow stops before writing)"
     - "publish_release=true but the derived release_tag already exists (would overwrite)"
     - "publish_release=true but `gh` CLI is unavailable or unauthenticated"
+
+interactive_execution:
+  applies_to: confirm
+  principle: "Pause at each step for user approval"
+  checkpoint_options:
+    approve: "Continue to next step"
+    review: "Show detailed output from this step"
+    modify: "Allow user to adjust outputs before proceeding"
+    abort: "Cancel workflow with STATUS=CANCELLED"
+    skip: "Skip optional step (only for non-critical steps)"
+  user_override: "User can override any automated decision at checkpoints"
 
 # ─────────────────────────────────────────────────────────────────
 # COMPLETION REPORT
@@ -938,5 +1043,13 @@ rules:
     - "Never guess component folder without file path analysis"
     - "Never use a version number that already exists, except when extending an untagged skilled release entry"
     - "Never create changelog folders that don't already exist"
-    - "Never publish a release (tag or GitHub release) unless publish_release was explicitly set to true via --release flag or explicit PRE-BOUND SETUP marker, never via a silent default"
+    - "Never publish a release (tag or GitHub release) unless publish_release was explicitly set to true via --release flag, explicit PRE-BOUND SETUP marker or, under confirm, Q3 answer A, never via a silent default"
     - "Never overwrite or re-tag an existing release tag"
+  CONFIRM_ONLY:
+    applies_to: confirm
+    ALWAYS:
+      - "Pause at each checkpoint for user approval"
+      - "Show the literal tag name and exact git tag / gh release create commands at the Step 7 checkpoint before running them"
+    NEVER:
+      - "Never skip a checkpoint in interactive mode"
+      - "Never create a git tag or GitHub release without the Step 7 checkpoint being explicitly approved"

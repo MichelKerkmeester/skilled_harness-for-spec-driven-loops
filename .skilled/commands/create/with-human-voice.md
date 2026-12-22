@@ -23,8 +23,7 @@ Do not apply the standard from this document. The scope gate, the pass order, th
 | Purpose | Asset |
 |---------|-------|
 | Presentation source of truth | `.skilled/commands/create/assets/create-with-human-voice-presentation.txt` |
-| Auto workflow | `.skilled/commands/create/assets/create-with-human-voice-auto.yaml` |
-| Confirm workflow | `.skilled/commands/create/assets/create-with-human-voice-confirm.yaml` |
+| Workflow (both execution modes) | `.skilled/commands/create/assets/create-with-human-voice.yaml` |
 | Mode contract | `.skilled/skills/sk-doc/sk-create-with-human-voice/SKILL.md` |
 | Standard | `.skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md` |
 
@@ -35,7 +34,7 @@ Do not apply the standard from this document. The scope gate, the pass order, th
 1. Parse `$ARGUMENTS` for attached suffixes: `:auto` sets `execution_mode = AUTONOMOUS`, `:confirm` sets `INTERACTIVE`, no suffix sets `ASK`.
 2. Treat `apply`, `score` and `--include-code` as workflow inputs, not execution modes. Default operation is `score`. `target` is required and accepts a path or a quoted passage.
 3. Load the sk-doc hub, then `sk-create-with-human-voice/SKILL.md`, then the presentation contract.
-4. Execute the selected workflow asset step by step.
+4. Load the workflow asset, bind `execution_mode` to the resolved mode and execute it step by step.
 
 > **`apply` rewrites a file in place.** It runs interactively unless the operator wrote the `apply` operation and `:auto` together in the same invocation. An operation inferred as `apply` never runs unattended, however the suffix was set.
 
@@ -45,8 +44,8 @@ Do not apply the standard from this document. The scope gate, the pass order, th
 
 | Mode | Target |
 |------|----------|
-| `:auto` | `.skilled/commands/create/assets/create-with-human-voice-auto.yaml` |
-| `:confirm` or interactive choice | `.skilled/commands/create/assets/create-with-human-voice-confirm.yaml` |
+| `:auto` | `.skilled/commands/create/assets/create-with-human-voice.yaml` with `execution_mode` auto: every `applies_to: confirm` block is skipped |
+| `:confirm` or interactive choice | `.skilled/commands/create/assets/create-with-human-voice.yaml` with `execution_mode` confirm: every `applies_to: confirm` block runs, every `applies_to: auto` block is skipped and the `mode_overrides.confirm` values apply |
 
 ---
 
@@ -58,7 +57,7 @@ Startup questions, the scope-gate report, the scan tables, exemption wording, su
 
 ## 6. WORKFLOW SUMMARY
 
-The bound workflow YAML (`create-with-human-voice-auto.yaml` for `:auto`, `create-with-human-voice-confirm.yaml` for `:confirm` or an omitted mode) runs the voice workflow step by step after Phase 0 verification and setup resolution.
+The bound workflow YAML (`create-with-human-voice.yaml`, with `execution_mode` auto for `:auto` and confirm for `:confirm` or an omitted mode) runs the voice workflow step by step after Phase 0 verification and setup resolution.
 It gates the scope first and names every exempt span, runs the mechanical scanner, reads the findings as candidates rather than verdicts, runs the judgment pass the scanner cannot perform, and computes the score under the standard's precedence rule.
 `score` stops there.
 `apply` edits only in-scope spans, re-runs the scanner and reports both numbers.

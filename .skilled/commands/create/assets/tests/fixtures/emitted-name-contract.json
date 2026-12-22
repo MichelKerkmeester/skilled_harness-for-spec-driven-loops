@@ -1,67 +1,42 @@
 {
   "sourceAssetFilenames": [
-    "create-agent-auto.yaml",
-    "create-agent-confirm.yaml",
     "create-agent-presentation.txt",
-    "create-benchmark-auto.yaml",
-    "create-benchmark-confirm.yaml",
+    "create-agent.yaml",
     "create-benchmark-presentation.txt",
-    "create-changelog-auto.yaml",
-    "create-changelog-confirm.yaml",
+    "create-benchmark.yaml",
     "create-changelog-presentation.txt",
-    "create-command-auto.yaml",
-    "create-command-confirm.yaml",
+    "create-changelog.yaml",
     "create-command-presentation.txt",
-    "create-feature-catalog-auto.yaml",
-    "create-feature-catalog-confirm.yaml",
+    "create-command.yaml",
     "create-feature-catalog-presentation.txt",
-    "create-goal-auto.yaml",
-    "create-goal-confirm.yaml",
+    "create-feature-catalog.yaml",
     "create-goal-presentation.txt",
-    "create-manual-testing-playbook-auto.yaml",
-    "create-manual-testing-playbook-confirm.yaml",
+    "create-goal.yaml",
     "create-manual-testing-playbook-presentation.txt",
-    "create-readme-auto.yaml",
-    "create-readme-confirm.yaml",
+    "create-manual-testing-playbook.yaml",
     "create-readme-presentation.txt",
-    "create-repo-rule-auto.yaml",
-    "create-repo-rule-confirm.yaml",
+    "create-readme.yaml",
     "create-repo-rule-presentation.txt",
-    "create-sk-skill-auto.yaml",
-    "create-sk-skill-confirm.yaml",
+    "create-repo-rule.yaml",
     "create-sk-skill-presentation.txt",
-    "create-skill-parent-auto.yaml",
-    "create-skill-parent-confirm.yaml",
+    "create-sk-skill.yaml",
     "create-skill-parent-presentation.txt",
-    "create-with-human-voice-auto.yaml",
-    "create-with-human-voice-confirm.yaml",
-    "create-with-human-voice-presentation.txt"
+    "create-skill-parent.yaml",
+    "create-with-human-voice-presentation.txt",
+    "create-with-human-voice.yaml"
   ],
   "requiredTokens": {
-    "create-agent-auto.yaml": [
+    "create-agent.yaml": [
       "Name for the agent in kebab-case",
       "[agent_path]/[agent_name].md"
     ],
-    "create-agent-confirm.yaml": [
-      "Name for the agent in kebab-case",
-      "[agent_path]/[agent_name].md"
-    ],
-    "create-benchmark-auto.yaml": [
+    "create-benchmark.yaml": [
       "mcp-server/benchmarks/benchmark-YYYY-MM-DD/benchmark-report.md"
     ],
-    "create-benchmark-confirm.yaml": [
-      "mcp-server/benchmarks/benchmark-YYYY-MM-DD/benchmark-report.md"
-    ],
-    "create-changelog-auto.yaml": [
+    "create-changelog.yaml": [
       ".skilled/changelog/{primary_component}/v{next_version}.md"
     ],
-    "create-changelog-confirm.yaml": [
-      ".skilled/changelog/{primary_component}/v{next_version}.md"
-    ],
-    "create-command-auto.yaml": [
-      "Creates router .md plus -auto.yaml, -confirm.yaml, and -presentation.txt assets"
-    ],
-    "create-command-confirm.yaml": [
+    "create-command.yaml": [
       "Creates router .md plus -auto.yaml, -confirm.yaml, and -presentation.txt assets"
     ],
     "create-command-presentation.txt": [
@@ -69,88 +44,50 @@
       "<stem>-confirm.yaml",
       "<stem>-presentation.txt"
     ],
-    "create-feature-catalog-auto.yaml": [
-      "feature-catalog/feature-catalog.md",
-      "feature-catalog/category-name/feature-name.md"
-    ],
-    "create-feature-catalog-confirm.yaml": [
+    "create-feature-catalog.yaml": [
       "feature-catalog/feature-catalog.md",
       "feature-catalog/category-name/feature-name.md"
     ],
     "create-feature-catalog-presentation.txt": [
       ".skilled/skills/system-spec-kit/feature-catalog"
     ],
-    "create-manual-testing-playbook-auto.yaml": [
-      "manual-testing-playbook/manual-testing-playbook.md",
-      "manual-testing-playbook/category-name/scenario-name.md"
-    ],
-    "create-manual-testing-playbook-confirm.yaml": [
+    "create-manual-testing-playbook.yaml": [
       "manual-testing-playbook/manual-testing-playbook.md",
       "manual-testing-playbook/category-name/scenario-name.md"
     ],
     "create-manual-testing-playbook-presentation.txt": [
       ".skilled/skills/system-spec-kit/manual-testing-playbook"
     ],
-    "create-sk-skill-auto.yaml": [
+    "create-sk-skill.yaml": [
       "filename_pattern: \"[topic]-workflow.md\"",
       "filename_pattern: \"quick-reference.md\""
     ],
-    "create-sk-skill-confirm.yaml": [
-      "filename_pattern: \"[topic]-workflow.md\"",
-      "filename_pattern: \"quick-reference.md\""
-    ],
-    "create-skill-parent-auto.yaml": [
-      "manual-testing-playbook/"
-    ],
-    "create-skill-parent-confirm.yaml": [
+    "create-skill-parent.yaml": [
       "manual-testing-playbook/"
     ]
   },
   "forbiddenTokens": {
-    "create-benchmark-auto.yaml": [
+    "create-benchmark.yaml": [
       "mcp_server/benchmarks/benchmark-YYYY-MM-DD/benchmark_report.md"
     ],
-    "create-benchmark-confirm.yaml": [
-      "mcp_server/benchmarks/benchmark-YYYY-MM-DD/benchmark_report.md"
-    ],
-    "create-command-auto.yaml": [
+    "create-command.yaml": [
       "Creates router .md plus _auto.yaml"
     ],
-    "create-command-confirm.yaml": [
-      "Creates router .md plus _auto.yaml"
-    ],
-    "create-feature-catalog-auto.yaml": [
+    "create-feature-catalog.yaml": [
       "catalog_dirname: feature_catalog",
       "feature_catalog/feature_catalog.md"
     ],
-    "create-feature-catalog-confirm.yaml": [
-      "catalog_dirname: feature_catalog",
-      "feature_catalog/feature_catalog.md"
-    ],
-    "create-manual-testing-playbook-auto.yaml": [
+    "create-manual-testing-playbook.yaml": [
       "playbook_dirname: manual_testing_playbook",
       "manual_testing_playbook/manual_testing_playbook.md"
     ],
-    "create-manual-testing-playbook-confirm.yaml": [
-      "playbook_dirname: manual_testing_playbook",
-      "manual_testing_playbook/manual_testing_playbook.md"
-    ],
-    "create-readme-auto.yaml": [
+    "create-readme.yaml": [
       "prefix: \"MCP -\""
     ],
-    "create-readme-confirm.yaml": [
-      "prefix: \"MCP -\""
-    ],
-    "create-sk-skill-auto.yaml": [
+    "create-sk-skill.yaml": [
       "filename_rule: \"snake_case"
     ],
-    "create-sk-skill-confirm.yaml": [
-      "filename_rule: \"snake_case"
-    ],
-    "create-skill-parent-auto.yaml": [
-      "Create the hub changelog/ and manual_testing_playbook/"
-    ],
-    "create-skill-parent-confirm.yaml": [
+    "create-skill-parent.yaml": [
       "Create the hub changelog/ and manual_testing_playbook/"
     ]
   },

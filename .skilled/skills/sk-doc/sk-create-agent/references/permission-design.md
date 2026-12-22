@@ -9,7 +9,7 @@ trigger_phrases:
   - "deprecated tools frontmatter agent"
 importance_tier: normal
 contextType: implementation
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Agent Frontmatter and Permission Design
@@ -67,5 +67,4 @@ Do not treat the old standalone `tools:` object as canonical. The unified `permi
 - [agent-vs-skill-vs-command.md](agent-vs-skill-vs-command.md) - decide the component type before scoping permissions
 - [common-pitfalls.md](common-pitfalls.md) - over-permissive values and other frontmatter failure modes
 - [agent-template.md](../assets/agent-template.md) - canonical scaffold with the frontmatter shape in place
-- `.skilled/commands/create/assets/create-agent-auto.yaml` - machine-executed permission-emitting path for `/create:agent`
-- `.skilled/commands/create/assets/create-agent-confirm.yaml` - confirm-mode execution guide for the same command
+- `.skilled/commands/create/assets/create-agent.yaml` - permission-emitting workflow for `/create:agent`, for both execution modes
