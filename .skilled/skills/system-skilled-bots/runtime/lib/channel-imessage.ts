@@ -327,7 +327,7 @@ export function imessageGate(platform: NodeJS.Platform, entry: ChannelConfigEntr
   const rule = `iMessage runs only on macOS (${IMESSAGE_PLATFORM}) with termsReviewed: true in its channel config`;
   if (platform !== IMESSAGE_PLATFORM) return { ok: false, detail: `${rule}; this host is ${platform}, so the transport stays off` };
   if (entry?.termsReviewed !== true) {
-    return { ok: false, detail: `${rule}; the imessage entry has no termsReviewed: true, so the transport stays off until the operator has read Apple's terms and run bots channel setup imessage` };
+    return { ok: false, detail: `${rule}; the imessage entry has no termsReviewed: true, so the transport stays off until the operator has read Apple's terms and run bots setup channel imessage` };
   }
   return { ok: true };
 }

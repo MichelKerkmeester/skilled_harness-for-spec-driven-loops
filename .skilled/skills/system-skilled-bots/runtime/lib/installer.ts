@@ -1377,7 +1377,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     if (typeof toolPath !== 'string' || !isAbsolute(toolPath) || !isExecutableFile(toolPath)) {
       const channel = service?.channel ?? '';
       // The intake has no channel setup, so its refusal names the tool itself.
-      const fix = input.botId === INTAKE_TUNNEL_ID ? 'install cloudflared' : `run bots channel setup ${channel}`;
+      const fix = input.botId === INTAKE_TUNNEL_ID ? 'install cloudflared' : `run bots setup channel ${channel}`;
       return {
         ok: false,
         reason: 'tool-path-invalid',
@@ -1398,7 +1398,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     // Two connectors of one named tunnel each take part of its traffic and send it to their own listener, so the intake never shares the WhatsApp tunnel.
     if (intakeTunnel && namedName === TUNNEL_NAME) return { ok: false, reason: 'tunnel-kind-invalid', detail: `${TUNNEL_NAME} is the WhatsApp tunnel, and two jobs on one named tunnel would each take part of its traffic; run this again with --tunnel named, which runs ${INTAKE_TUNNEL_NAME}; nothing changed` };
     const valid = named || spec?.kind === 'quick';
-    if (!valid) return { ok: false, reason: 'tunnel-kind-invalid', detail: 'expected a quick tunnel or a named tunnel with a valid name: run bots channel setup whatsapp first; nothing changed' };
+    if (!valid) return { ok: false, reason: 'tunnel-kind-invalid', detail: 'expected a quick tunnel or a named tunnel with a valid name: run bots setup channel whatsapp first; nothing changed' };
   }
   if (input.port !== undefined && pre.agent !== 'intake' && !intakeTunnel) return { ok: false, reason: 'intake-port-invalid', detail: 'only an intake:<provider> id or tunnel:intake takes a port; nothing changed' };
   // The intake job and the tunnel that forwards to it take their port from one resolution, so the

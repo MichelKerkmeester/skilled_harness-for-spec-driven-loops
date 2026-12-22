@@ -1291,7 +1291,7 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
 
   /** The stopped line for a Gateway that closed for good, naming the one step that lets the listener connect again. */
   const gatewayClosedHalt = (code: number): string =>
-    `gateway-closed: the Discord Gateway closed with ${code}, which no reconnect can fix; fix the bot's settings in the Discord developer portal, then run bots channel setup discord to clear the flag`;
+    `gateway-closed: the Discord Gateway closed with ${code}, which no reconnect can fix; fix the bot's settings in the Discord developer portal, then run bots setup channel discord to clear the flag`;
 
   const start = async (next: ChannelSink): Promise<void> => {
     running = true;

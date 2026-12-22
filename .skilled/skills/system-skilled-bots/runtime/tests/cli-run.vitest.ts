@@ -224,14 +224,14 @@ describe('bots argument refusals', () => {
 
   it('refuses --as on channel setup --remove, which names no operator', () => {
     expect(parseArgs(['channel', 'setup', 'telegram', '--remove', '--as', 'alice'])).toEqual({
-      error: 'channel setup --remove takes no --as',
+      error: 'setup channel --remove takes no --as',
     });
   });
 
   it('refuses every flag channel setup --remove would drop', () => {
     for (const [flag, value] of [['--secret', 'tg'], ['--tunnel', 'quick'], ['--hostname', 'bots.example.com']]) {
       expect(parseArgs(['channel', 'setup', 'whatsapp', '--remove', flag, value]), flag).toEqual({
-        error: `channel setup --remove takes no ${flag}`,
+        error: `setup channel --remove takes no ${flag}`,
       });
     }
   });

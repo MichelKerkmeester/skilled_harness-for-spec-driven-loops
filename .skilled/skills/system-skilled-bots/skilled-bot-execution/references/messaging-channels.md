@@ -15,7 +15,7 @@ trigger_phrases:
   - "matrix channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.40.0
+version: 1.0.41.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -32,7 +32,7 @@ Give the operator the credentials to create, the secret names to set, the setup 
 
 `bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and starts again after an exit that is not 0, with at least 60 seconds between starts, so a listener that stopped on purpose stays stopped. A channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms, email or matrix is refused `listen-channel-invalid`. `listen:imessage` installs only as a launchd job: on a Linux host, where the installer writes systemd units, it is refused `listen-platform-refused` and nothing is written.
 
-Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots channel setup <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
+Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots setup channel <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
 
 `bots setup channel <channel>` walks one channel from nothing to a linked chat: it prints the channel's step sheet, installs a missing `signal-cli` or `cloudflared` with brew, stores the secrets with echo off, writes the channel config, probes the provider, adds the operator as the first roster owner, installs and enables the channel's jobs and links the chat. Every brew install and launchd job waits for one typed yes, so there is no `--yes` flag, and a rerun re-checks every step from the top and resumes at the first that is not done. `--check` prints `<id> <state>` per step and changes nothing, and `--check --json` prints the same as one document. `--remove` reverses the steps setup itself did. On WhatsApp it also generates the verify token, which it prints once, runs the handshake on loopback and, when `--hostname` names the public host, through the tunnel, and prints the callback URL to enter in the Meta app. Progress sits in `setup.json` under the identity's state folder, which holds secret names and never a value. The step sheets under [`assets/channels/`](../../assets/channels/) hold the lines only the operator can follow, and the sections below are the same walk by hand.
 
@@ -206,7 +206,7 @@ Reconcile never posts anything. Which providers answer:
 | 2 | `bots channel roster add grace --role member` | Adds a person who may also answer from a chat and start a run from one |
 | 3 | `bots channel roster list` | Prints `owner ada` and `member grace` |
 
-`bots channel setup <channel>` writes the first owner itself, so a channel set up with it skips step 1, and the roster is still where a member is added by hand.
+`bots setup channel <channel>` writes the first owner itself, so a channel set up with it skips step 1, and the roster is still where a member is added by hand.
 
 A member links their own chat, so the link record names them and not the operator. `bots channel link <channel> --as <actor>` takes the actor, and refuses a link whose actor is neither the `owner` nor a `member` with `answer-not-approver` and exit 4. The member runs it from a terminal on the host, because the state root is owner-only:
 
@@ -404,7 +404,7 @@ $ bots channel listen ntfy
 bots: ntfy ready as ada at ntfy.example.com
 ```
 
-`bots channel setup ntfy` does the same and installs the `listen:ntfy` job, whose tick sends the queued notices. A bot names the topic in its delivery targets, for example `delivery.targets: ["ntfy:skilled-alerts"]`. A topic holds 1 to 64 letters, digits, hyphens or underscores, and any other is `failed` with `ntfy-topic-invalid` before a call. `bots channel send ntfy` is refused `channel-send-only`, because a link names the reply topic and never the topic a send names.
+`bots setup channel ntfy` does the same and installs the `listen:ntfy` job, whose tick sends the queued notices. A bot names the topic in its delivery targets, for example `delivery.targets: ["ntfy:skilled-alerts"]`. A topic holds 1 to 64 letters, digits, hyphens or underscores, and any other is `failed` with `ntfy-topic-invalid` before a call. `bots channel send ntfy` is refused `channel-send-only`, because a link names the reply topic and never the topic a send names.
 
 ### The reply topic
 
@@ -419,7 +419,7 @@ bots: and let the user whose token is in secret ntfy read it: ntfy access <that 
 
 | Item | Detail |
 |------|--------|
-| The link | `bots channel link ntfy [--as <name>]` runs on the host after `bots channel setup ntfy` and needs no code, because the host resolves the actor itself and checks it against the roster. It never changes the channel config: a channel not set up is refused `ntfy-not-set-up`, and a `--secret` naming another vault name than the one the channel reads its token from is refused `secret-name-mismatch`, so the link can neither turn the channel on nor point sends at a token that is not there. It makes the reply topic, `skilled-reply-` and 128 random bits, and the answer key, 256 random bits, once, keeps them in the vault as `ntfy-reply` and `ntfy-answer-key`, and links the reply topic to the actor. A later link keeps both values, so the topic the server allows and the buttons already sent stay good. One reply topic serves the channel, so a new link replaces the earlier one. `bots channel unlink ntfy` removes it and turns the channel off, as unlink does for any channel |
+| The link | `bots channel link ntfy [--as <name>]` runs on the host after `bots setup channel ntfy` and needs no code, because the host resolves the actor itself and checks it against the roster. It never changes the channel config: a channel not set up is refused `ntfy-not-set-up`, and a `--secret` naming another vault name than the one the channel reads its token from is refused `secret-name-mismatch`, so the link can neither turn the channel on nor point sends at a token that is not there. It makes the reply topic, `skilled-reply-` and 128 random bits, and the answer key, 256 random bits, once, keeps them in the vault as `ntfy-reply` and `ntfy-answer-key`, and links the reply topic to the actor. A later link keeps both values, so the topic the server allows and the buttons already sent stay good. One reply topic serves the channel, so a new link replaces the earlier one. `bots channel unlink ntfy` removes it and turns the channel off, as unlink does for any channel |
 | The reply topic's access | Set it on the server, operator action: `ntfy access everyone <reply topic> write-only`, and read access for the bot's own user. The listener reads the reply topic once without a credential before it streams it, and a reply topic anyone can read is not streamed: it logs `bots: ntfy reply topic not read: anyone can read the reply topic` and tries again later |
 | What a button carries | A prompt notice draws one `http` button per choice, at most three, labelled as a chat draws them, for example `1  rotate`. Each posts `<item id>:<choice>:<token>` to the reply topic with `Firebase: no` and no other header, and the notice itself is posted with `Firebase: no`, so a server that forwards through Firebase never hands the buttons to the gateway. A press clears the notice from the phone. No button, header or body carries the access token or the answer key, and the question still never leaves the host. A prompt with more than three choices shows the first three, and the deep link opens the host for the rest |
 | The answer token | An HMAC-SHA256 under the answer key over one item, one choice and the actor the reply topic was linked to when the notice went out, with a random 128-bit nonce. The host keeps each open token by its nonce in `channels/ntfy/answers.json`, bound to its item, its choice and the notice topic, until its item expires. A press is checked in this order: the body's shape, the HMAC in constant time for the linked actor the listener holds in memory, the link read again to confirm it still names that actor, the token still open in the store, then the same tier check, roster check and per-item lock a chat press passes, as the linked actor. A relink to someone else makes buttons already sent refuse `ntfy-token-forged`, never answer as the new actor |
@@ -460,13 +460,13 @@ $ bots channel listen discord
 bots: discord ready as <bot username>
 ```
 
-Then send `482913` to the bot in a direct message. `bots channel setup discord` does the same, installs the `listen:discord` job and prints the manual steps from [`assets/channels/discord.md`](../../assets/channels/discord.md).
+Then send `482913` to the bot in a direct message. `bots setup channel discord` does the same, installs the `listen:discord` job and prints the manual steps from [`assets/channels/discord.md`](../../assets/channels/discord.md).
 
 **The daily identify limit.** Discord resets a bot token after 1,000 identifies in 24 hours, and a kept-alive job may relaunch a listener that exits at once every 60 seconds, up to 1,440 times a day, on launchd and on systemd alike. So the listener keeps its session id, last sequence and resume address in `channels/discord-session.json` under the identity's state folder and resumes whenever they are on file, which Discord does not count. Its own stop closes with a code that keeps the session resumable. Every identify is written to the same file before it is sent, and a connect that would identify with 900 identifies already in the last 24 hours holds off: it writes `channels/discord-health.json` with the count and the instant the oldest one leaves the window, prints `bots: discord identify-cap: ...`, marks the listener `degraded` with that instant as its resume time, and waits, alive, in steps of at most a minute so a stop is still heard. Once the window clears it identifies again on its own. It does not exit, because the listener job relaunches only a listener that fails, so an exit would leave Discord down for good. A start that can resume still resumes. A resume Discord refuses is forgotten and the next connect identifies once, counted. The file holds no token.
 
 **A rejected token.** A 401 from REST, or a Gateway close with 4004, stops the listener for good: it raises one needs-you notice, `bots: discord rejected the credential: set a new one with bots secret set discord`, and exits 0. A relaunch probes with one REST call and stops again, so it never identifies with a token Discord refused. Every 401, 403 and 429 is counted, and once 1,000 land inside 10 minutes, a tenth of the 10,000 that get the host's address restricted, every call is held with `invalid-request-guard` until the window moves on. The count is kept per process: the listener, each `bots channel drain` and each run's delivery count apart, so together they may pass the line before any one of them holds. The guard sits a tenth below Discord's limit for that reason.
 
-**A Gateway closed for good.** A close with 4010 to 4014, a bad shard, a bad version or intents Discord will not grant, cannot be fixed by reconnecting. The listener writes `channels/discord-health.json` with `state` `gateway-closed` and the code, writes the listener's health record as `halted` with the reason `gateway-closed` and the code, so status and `/doctor:bots` name the halt rather than an earlier rejected token, prints `bots: discord stopped: gateway-closed: ...` and exits 0. Every relaunch reads the flag and stops before it connects, so it spends no identify. Fix the bot in the developer portal, then run `bots channel setup discord`: its probe clears the flag once it passes, and the next start connects.
+**A Gateway closed for good.** A close with 4010 to 4014, a bad shard, a bad version or intents Discord will not grant, cannot be fixed by reconnecting. The listener writes `channels/discord-health.json` with `state` `gateway-closed` and the code, writes the listener's health record as `halted` with the reason `gateway-closed` and the code, so status and `/doctor:bots` name the halt rather than an earlier rejected token, prints `bots: discord stopped: gateway-closed: ...` and exits 0. Every relaunch reads the flag and stops before it connects, so it spends no identify. Fix the bot in the developer portal, then run `bots setup channel discord`: its probe clears the flag once it passes, and the next start connects.
 
 **A silent Gateway.** A heartbeat Discord does not acknowledge before the next one is due closes the socket, and the listener waits at most 5 seconds for the close to be reported before it connects again and resumes. A Gateway that stays connected but answers nothing never holds the listener.
 
@@ -506,7 +506,7 @@ $ bots channel listen teams
 bots: teams listening on 127.0.0.1:8790/api/messages
 ```
 
-Send the link code to the bot in a one-to-one Teams chat. `bots channel setup teams` does the same, installs the `listen:teams` job and prints the address your ingress must forward to. A bot names the conversation in its delivery targets, for example `delivery.targets: ["teams:a:1abc..."]`. The conversation id is the part after `teams:` in the linked chat's key in `channels/links.json`.
+Send the link code to the bot in a one-to-one Teams chat. `bots setup channel teams` does the same, installs the `listen:teams` job and prints the address your ingress must forward to. A bot names the conversation in its delivery targets, for example `delivery.targets: ["teams:a:1abc..."]`. The conversation id is the part after `teams:` in the linked chat's key in `channels/links.json`.
 
 | Check | How | Pass |
 |-------|-----|------|
@@ -532,13 +532,13 @@ Web push reaches the phone through a small page this host serves and the phone k
 | iOS | Push works only after the page is added to the home screen. Whether a notice's action buttons work on iOS is UNKNOWN, so a notice carries none and the answer buttons are on the page the link opens |
 
 ```text
-$ bots channel setup webpush
+$ bots setup channel webpush
 $ bots channel listen webpush
 bots: webpush ready as push.example.com
 bots: webpush page listening on 127.0.0.1:8789
 ```
 
-`bots channel setup webpush` stores the three values, probes them with no network call, adds the roster owner, installs the `listen:webpush` job, which serves the page and sends the queued notices on its tick, and prints the link the page takes. `bots channel send webpush` is refused `channel-send-only`, because a device is linked by its own id and the delivery target names the group.
+`bots setup channel webpush` stores the three values, probes them with no network call, adds the roster owner, installs the `listen:webpush` job, which serves the page and sends the queued notices on its tick, and prints the link the page takes. `bots channel send webpush` is refused `channel-send-only`, because a device is linked by its own id and the delivery target names the group.
 
 | Check | How | Pass |
 |-------|-----|------|
@@ -553,7 +553,7 @@ bots: webpush page listening on 127.0.0.1:8789
 iMessage has no bot API. On a Mac signed in to Messages the listener reads the Messages database read-only and posts through `osascript`, so every post goes out as your own Apple ID. It is off by default and stays off until two conditions hold, and every listen, poll and send checks both again:
 
 1. The host is a Mac (`darwin`). It never runs on the Linux host: the listener, a send and setup all refuse there.
-2. The `imessage` entry in the channel config holds `termsReviewed: true`. Whether Apple's terms allow automating Messages is UNKNOWN. Read the Apple Media Services and macOS terms and decide for yourself. `bots channel setup imessage` prints this caveat and records `termsReviewed: true` only after you type yes. Setting it back to false stops a running listener at its next poll.
+2. The `imessage` entry in the channel config holds `termsReviewed: true`. Whether Apple's terms allow automating Messages is UNKNOWN. Read the Apple Media Services and macOS terms and decide for yourself. `bots setup channel imessage` prints this caveat and records `termsReviewed: true` only after you type yes. Setting it back to false stops a running listener at its next poll.
 
 A refusal names both conditions, for example `bots: imessage-gate-refused: iMessage runs only on macOS (darwin) with termsReviewed: true in its channel config; this host is linux, so the transport stays off`, and `listen` exits 4.
 
@@ -570,7 +570,7 @@ A refusal names both conditions, for example `bots: imessage-gate-refused: iMess
 | Public URL | None. Nothing leaves the Mac except through Messages |
 
 ```text
-$ bots channel setup imessage
+$ bots setup channel imessage
 $ bots channel link imessage
 bots: imessage link code 731406, valid for 5 minutes
 ```
@@ -579,7 +579,7 @@ Send `731406` from the phone or account you want to link, a handle other than th
 
 | Check | How | Pass |
 |-------|-----|------|
-| Preflight | `bots channel setup imessage --check` | `platform done` and `terms done` |
+| Preflight | `bots setup channel imessage --check` | `platform done` and `terms done` |
 | Health | `bots channel listen imessage` | The first stderr line reads `bots: imessage ready` |
 | First post | After linking, `bots channel send imessage <handle> <text>` from a terminal | macOS asks once whether the listener may control Messages; answer it while you are there, because an unanswered prompt makes every later post end `unknown` after 30 seconds |
 | Live check | On your Mac, after the terms review: link a second handle, park a bot on a question, answer `1` from that handle, and send a post whose text is `-e beep` | The item resolves, the handle receives the answered line, and `-e beep` arrives as that literal text. This check is yours to run; no test reaches Messages |
@@ -611,7 +611,7 @@ $ bots channel listen sms
 bots: sms listening on 127.0.0.1:8788
 ```
 
-`bots channel setup sms` does the same, adds the roster owner, installs the `listen:sms` job and prints the link code you text to the Twilio number. A bot names a linked phone in its delivery targets, for example `delivery.targets: ["sms:+15550123"]`. A base secret name is at most 52 characters, because `-account-sid` and `-webhook-url` add 12, and `bots channel link sms --secret` and `bots channel setup sms` refuse a longer one before they write anything. A recipient who texted STOP fails its entry with `sms-opted-out`, and only a START from that phone undoes it.
+`bots setup channel sms` does the same, adds the roster owner, installs the `listen:sms` job and prints the link code you text to the Twilio number. A bot names a linked phone in its delivery targets, for example `delivery.targets: ["sms:+15550123"]`. A base secret name is at most 52 characters, because `-account-sid` and `-webhook-url` add 12, and `bots channel link sms --secret` and `bots setup channel sms` refuse a longer one before they write anything. A recipient who texted STOP fails its entry with `sms-opted-out`, and only a START from that phone undoes it.
 
 | Check | How | Pass |
 |-------|-----|------|
@@ -649,7 +649,7 @@ $ bots channel listen email
 bots: email probe failed: email-client-missing: no mail library is approved for this runtime yet, so the email channel cannot reach a mail server
 ```
 
-A bot names the address in its delivery targets, for example `delivery.targets: ["email:ops@example.com"]`. `bots channel setup email` stores the five values, makes the reference key, writes the config and stops at the probe until a mail library is approved.
+A bot names the address in its delivery targets, for example `delivery.targets: ["email:ops@example.com"]`. `bots setup channel email` stores the five values, makes the reference key, writes the config and stops at the probe until a mail library is approved.
 
 | Check | How | Pass |
 |-------|-----|------|
@@ -684,7 +684,7 @@ $ bots channel listen matrix
 bots: matrix ready as @skilled-bot:example.org
 ```
 
-Then send `482913` to the bot from a direct chat with encryption off. `bots channel setup matrix` does the same, prints the bot's user id with the code and installs the `listen:matrix` job. A bot names the room in its delivery targets by its room id, for example `delivery.targets: ["matrix:!abcdef:example.org"]`.
+Then send `482913` to the bot from a direct chat with encryption off. `bots setup channel matrix` does the same, prints the bot's user id with the code and installs the `listen:matrix` job. A bot names the room in its delivery targets by its room id, for example `delivery.targets: ["matrix:!abcdef:example.org"]`.
 
 | Check | How | Pass |
 |-------|-----|------|
@@ -711,7 +711,7 @@ Then send `482913` to the bot from a direct chat with encryption off. `bots chan
 | `retry-window-passed` or `token-changed` on a Matrix entry | the queue entry's `error.kind`, state `unknown` | An earlier try of a part may have landed, and the retry fell outside the 10 minutes the transaction id is trusted for, or came under a new token. Nothing was posted again. Check the room by hand and resend only if the message is missing |
 | `whatsapp-window-closed` on a WhatsApp entry, or `window whatsapp <chatId> closed since <instant>` in `bots channel list` | the queue entry's `error.kind`, or the window line | The chat has not written in 24 hours, so the send ended before any call and is never retried. Ask the person to send any message in the chat, then send again, or answer on the host with `bots answer` |
 | `bots: discord identify-cap: ...` in the listener log | stderr, `channels/discord-health.json`, and the listener `degraded` with its resume time | The listener had nothing to resume and 900 identifies in 24 hours. It stays alive and waits until the instant the flag names, then identifies again and clears the flag once a session is live. Find what made it identify so often before then |
-| `bots: discord stopped: gateway-closed: ...` in the listener log | stderr, exit 0, and `channels/discord-health.json` | Discord closed the Gateway with a code no reconnect can fix, so every relaunch stops before it connects. Fix the bot's settings in the developer portal, then run `bots channel setup discord`, whose passing probe clears the flag |
+| `bots: discord stopped: gateway-closed: ...` in the listener log | stderr, exit 0, and `channels/discord-health.json` | Discord closed the Gateway with a code no reconnect can fix, so every relaunch stops before it connects. Fix the bot's settings in the developer portal, then run `bots setup channel discord`, whose passing probe clears the flag |
 | `invalid-request-guard` on a Discord entry | the queue entry's `error.kind` | Discord refused 1,000 calls in 10 minutes, so every call is held until the window moves on. The entry is retried after the wait it carries. Look for a bad token or a chat the bot cannot post in |
 | `queueDepth` grows in `bots channel list` | the channel row | The transport is down or rate limited. `bots channel drain` retries due entries and exits 1 when any due entry ended `failed` or `unknown` in that pass, else 0 |
 | `waits for <key> in its chat` on `bots channel drain`, or `bots channel send` prints `queued` | the drain line, the queue entry | An earlier message to the same chat is in back-off or in flight, so this one keeps its place behind it. It goes once the earlier one is delivered, failed or unknown. With no listener running, run `bots channel drain` after the wait. Section 1 under Pacing and Order |

@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.135.0
+version: 1.2.136.0
 ---
 
 # Skilled Bots User Guide
@@ -1181,7 +1181,7 @@ Seven other job ids install a job of their own. Each is held disabled on a first
 | `gateway` | `bots gateway serve`, kept alive so the credential gateway outlives a crash and a reboot |
 | `bridge` | `bots bridge run`, kept alive so a registered bridge keeps polling for ready runs |
 
-The channel is any network channel the runtime names: every `CHANNEL_NAMES` entry except `terminal`, with `listen:imessage` installing only under launchd on a Mac, and any other name is refused `listen-channel-invalid` with the accepted names listed. The provider is `clickup`, `github` or `linear`. `bots channel setup signal` installs the daemon job and `bots channel setup whatsapp` installs the tunnel job, because each needs its host tool and the channel's own settings first.
+The channel is any network channel the runtime names: every `CHANNEL_NAMES` entry except `terminal`, with `listen:imessage` installing only under launchd on a Mac, and any other name is refused `listen-channel-invalid` with the accepted names listed. The provider is `clickup`, `github` or `linear`. `bots setup channel signal` installs the daemon job and `bots setup channel whatsapp` installs the tunnel job, because each needs its host tool and the channel's own settings first.
 
 One pass runs one request at a time by default, so a long run holds every other bot's request. `"drainLanes": <n>` in `bots/config.json`, from 1 to 8, lets a pass run up to that many bots at once. A bot that works in its own worktree or under a read-only sandbox gets a lane of its own, and every bot that writes the shared checkout shares one lane, so two such bots never edit the checkout at once. A bot worktree still links the shared paths into the checkout: the `worktreeSharedPaths` list when set, else `SPECKIT_WORKTREE_SHARED_PATHS`, else the launcher's six system-spec-kit `node_modules` and `dist` folders, so two worktree bots in different lanes can write those at once. Leave `drainLanes` unset when your bots build or install into them. One bot's requests always run one after another.
 
@@ -1558,12 +1558,12 @@ Two flags change what the link verb does:
 
 ### 7.3 Set a channel up in one command
 
-`bots channel setup <channel>` takes one channel from nothing to a linked chat. It stores the channel's secrets, writes its config entry, probes the transport, adds the first roster owner, installs and enables the listener job, then prints a link code and waits for the chat to send it. Every install waits for a typed yes.
+`bots setup channel <channel>` takes one channel from nothing to a linked chat. It stores the channel's secrets, writes its config entry, probes the transport, adds the first roster owner, installs and enables the listener job, then prints a link code and waits for the chat to send it. Every install waits for a typed yes.
 
 Documented, not run here. A setup run needs a bot token from BotFather, so this guide does not run it.
 
 ```bash
-bots channel setup telegram --check
+bots setup channel telegram --check
 ```
 
 ```text
@@ -1580,10 +1580,10 @@ link missing
 `--check --json` prints one document instead:
 
 ```json
-{"version":1,"scope":"channel:telegram","steps":[{"id":"secret:telegram","state":"missing","by":null,"detail":null},{"id":"config","state":"missing","by":null,"detail":null},{"id":"probe","state":"missing","by":null,"detail":null},{"id":"roster","state":"missing","by":null,"detail":null},{"id":"job:listen:telegram","state":"missing","by":null,"detail":null},{"id":"link","state":"missing","by":null,"detail":null}],"next":"bots channel setup telegram"}
+{"version":1,"scope":"channel:telegram","steps":[{"id":"secret:telegram","state":"missing","by":null,"detail":null},{"id":"config","state":"missing","by":null,"detail":null},{"id":"probe","state":"missing","by":null,"detail":null},{"id":"roster","state":"missing","by":null,"detail":null},{"id":"job:listen:telegram","state":"missing","by":null,"detail":null},{"id":"link","state":"missing","by":null,"detail":null}],"next":"bots setup channel telegram"}
 ```
 
-`by` is `setup`, `found` or null. `next` is `bots channel setup telegram` until every step settled, then null.
+`by` is `setup`, `found` or null. `next` is `bots setup channel telegram` until every step settled, then null.
 
 The six steps of Telegram, in the order they run:
 
@@ -1610,7 +1610,7 @@ The flags:
 | `--tunnel quick\|named\|own` | WhatsApp only. `named` is the default, `quick` gets a new hostname on every start and `own` installs no tunnel job. |
 | `--hostname <host>` | WhatsApp only. The public host a named or own tunnel answers on. |
 
-`--check` and `--remove` are exclusive, and the run refuses both with `bots: channel setup takes --check or --remove, not both`. `--json` without `--check` is refused `bots: channel setup takes --json only with --check`. `--remove` takes no `--secret`, `--tunnel`, `--hostname` or `--as`, and the run refuses one with `bots: channel setup --remove takes no --<flag>`. `--tunnel` takes `quick`, `named` or `own` and nothing else. A channel other than WhatsApp refuses `--tunnel` and `--hostname` with `bots: channel setup <channel> takes no --<flag>`. Each of those is a usage mistake and exits 2.
+`--check` and `--remove` are exclusive, and the run refuses both with `bots: setup channel takes --check or --remove, not both`. `--json` without `--check` is refused `bots: setup channel takes --json only with --check`. `--remove` takes no `--secret`, `--tunnel`, `--hostname` or `--as`, and the run refuses one with `bots: setup channel --remove takes no --<flag>`. `--tunnel` takes `quick`, `named` or `own` and nothing else. A channel other than WhatsApp refuses `--tunnel` and `--hostname` with `bots: setup channel <channel> takes no --<flag>`. Each of those is a usage mistake and exits 2.
 
 The exit codes are 0 for done, 1 for failed, 4 for a run that needs a tty and 5 for a run that is waiting on you. A run with no tty prints the commands a yes would run, one per line with two spaces in front, then prints `bots: setup-needs-tty: nothing changed` and exits 4. A run that stops on a step prints `bots: setup-step-failed: <step>: <detail>` and exits 1, or `bots: setup-waiting: <step>: <detail>` and exits 5. A run that finishes prints `bots: <channel> setup done`.
 
@@ -1620,7 +1620,7 @@ The `link` step prints `bots: send this code to the bot within five minutes: <co
 
 Before the first change, and only while some step is not settled, the run prints the shipped manual steps for the channel. For Telegram they are: open BotFather at `https://t.me/BotFather` and send `/newbot`. Give the bot a name, then a username that ends in bot. Keep the token BotFather replies with. When setup prints a link code, open the bot's t.me link and send the code.
 
-`bots channel setup <channel> --remove` uninstalls the jobs setup installed, unlinks the chat and forgets only the secrets setup stored. One typed yes covers the whole plan, and each host tool setup installed asks on its own. A declined yes prints `bots: nothing changed` and exits 5. With no record to undo it prints `bots: nothing to remove for <channel>` and then `bots: <channel> removed`. A finished removal prints `bots: <channel> removed` and the one line it cannot undo, such as `bots: delete the bot with /deletebot in BotFather if you no longer need it` for Telegram.
+`bots setup channel <channel> --remove` uninstalls the jobs setup installed, unlinks the chat and forgets only the secrets setup stored. One typed yes covers the whole plan, and each host tool setup installed asks on its own. A declined yes prints `bots: nothing changed` and exits 5. With no record to undo it prints `bots: nothing to remove for <channel>` and then `bots: <channel> removed`. A finished removal prints `bots: <channel> removed` and the one line it cannot undo, such as `bots: delete the bot with /deletebot in BotFather if you no longer need it` for Telegram.
 
 The bot stays, because only BotFather can delete it. The state root stays too, and `bots setup --remove` prints `bots: the state root stays at <path>; remove it by hand if you no longer need it`.
 
@@ -1630,7 +1630,7 @@ The bot stays, because only BotFather can delete it. The state root stays too, a
 
 **Secrets to set** One, named `telegram`, holding the bot token.
 
-**Set it up in one command** `bots channel setup telegram` walks six steps in this order: `secret:telegram`, `config`, `probe`, `roster`, `job:listen:telegram` and `link`. It prints the shipped manual steps before the first change, while any step is still open, so you can open BotFather at `https://t.me/BotFather`, send `/newbot`, give the bot a name then a username that ends in bot, then keep the token. The `link` step also prints `bots: open https://t.me/<handle>` once the probe has the bot's handle, and ends `waiting` on an expired code with `bots: the code expired, run this again for a new one`, so the run exits 5. No step ends `manual`, because Telegram needs no host tool. A run that finishes prints `bots: telegram setup done`. `bots channel setup telegram --check` prints one line per step, `<id> <state>` or `<id> <state>: <detail>`, and exits 0 only once every step settled. The states are `done`, `missing`, `manual`, `skipped`, `failed` and `unavailable`. `--check --json` prints one document with `version`, `scope`, `steps` and `next`. `bots channel setup telegram --remove` uninstalls the listener job, unlinks the chat and forgets only the secrets setup stored. It prints `bots: telegram removed` and the line it cannot undo, `bots: delete the bot with /deletebot in BotFather if you no longer need it`.
+**Set it up in one command** `bots setup channel telegram` walks six steps in this order: `secret:telegram`, `config`, `probe`, `roster`, `job:listen:telegram` and `link`. It prints the shipped manual steps before the first change, while any step is still open, so you can open BotFather at `https://t.me/BotFather`, send `/newbot`, give the bot a name then a username that ends in bot, then keep the token. The `link` step also prints `bots: open https://t.me/<handle>` once the probe has the bot's handle, and ends `waiting` on an expired code with `bots: the code expired, run this again for a new one`, so the run exits 5. No step ends `manual`, because Telegram needs no host tool. A run that finishes prints `bots: telegram setup done`. `bots setup channel telegram --check` prints one line per step, `<id> <state>` or `<id> <state>: <detail>`, and exits 0 only once every step settled. The states are `done`, `missing`, `manual`, `skipped`, `failed` and `unavailable`. `--check --json` prints one document with `version`, `scope`, `steps` and `next`. `bots setup channel telegram --remove` uninstalls the listener job, unlinks the chat and forgets only the secrets setup stored. It prints `bots: telegram removed` and the line it cannot undo, `bots: delete the bot with /deletebot in BotFather if you no longer need it`.
 
 **Start and check** `bots channel listen telegram` clears any webhook another host left, calls `getMe` once and prints `bots: telegram ready as <name>`. The name is the bot's username with the `@` in front. The transport long-polls `getUpdates`, so it needs no public URL and no open port.
 
@@ -1652,7 +1652,7 @@ Documented, not run here.
 
 **Secrets to set** Two. The app-level `xapp-` token goes in `slack` and the bot `xoxb-` token goes in `slack-bot`. The bot token is read as the app secret name plus `-bot`, so the two names stay in step.
 
-**Set it up in one command** `bots channel setup slack` walks seven steps in this order: `secret:slack`, `secret:slack-bot`, `config`, `probe`, `roster`, `job:listen:slack` and `link`. It prints the shipped manual steps before the first change, while any step is still open, then one line the sheet does not hold: `bots: create the Slack app from this link: https://api.slack.com/apps?new_app=1&manifest_yaml=<encoded>`. The link carries the shipped manifest, so the app arrives with Socket Mode and interactivity already on. No step ends `manual`, because Slack needs no host tool. The `link` step ends `waiting` on an expired code. A run that finishes prints `bots: slack setup done`. `--check` and `--check --json` read the same way as Telegram's, and the `probe` step's detail on a pass is `ready as <bot user id>`. `bots channel setup slack --remove` uninstalls the listener job, unlinks the chat and forgets only the secrets setup stored. It prints `bots: slack removed` and `bots: delete the app at https://api.slack.com/apps if you no longer need it`.
+**Set it up in one command** `bots setup channel slack` walks seven steps in this order: `secret:slack`, `secret:slack-bot`, `config`, `probe`, `roster`, `job:listen:slack` and `link`. It prints the shipped manual steps before the first change, while any step is still open, then one line the sheet does not hold: `bots: create the Slack app from this link: https://api.slack.com/apps?new_app=1&manifest_yaml=<encoded>`. The link carries the shipped manifest, so the app arrives with Socket Mode and interactivity already on. No step ends `manual`, because Slack needs no host tool. The `link` step ends `waiting` on an expired code. A run that finishes prints `bots: slack setup done`. `--check` and `--check --json` read the same way as Telegram's, and the `probe` step's detail on a pass is `ready as <bot user id>`. `bots setup channel slack --remove` uninstalls the listener job, unlinks the chat and forgets only the secrets setup stored. It prints `bots: slack removed` and `bots: delete the app at https://api.slack.com/apps if you no longer need it`.
 
 **Start and check** `bots channel listen slack` calls `auth.test` with the bot token and `apps.connections.open` with the app token, then prints `bots: slack ready as <name>`. The name is the bot's user id.
 
@@ -1675,7 +1675,7 @@ Documented, not run here.
 
 **Secrets to set** One, named `signal`, holding the account number in E.164 form.
 
-**Set it up in one command** `bots channel setup signal` walks eight steps in this order: `tool:signal-cli`, `secret:signal`, `config`, `job:daemon:signal`, `probe`, `roster`, `job:listen:signal` and `link`. It prints the shipped manual steps before the first change, while any step is still open. The `secret:signal` step links this machine as a device first and prints `bots: scan the QR code signal-cli prints with Signal on your phone, under Settings, Linked devices`. The `tool:signal-cli` step ends `manual` when brew is absent, with `install signal-cli from https://formulae.brew.sh/formula/signal-cli, then run this again`. A missing `signal-cli` fails the step with `signal-cli is not on PATH`. A run that finishes prints `bots: signal setup done`. `--check` and `--check --json` read the same way as Telegram's, and the `probe` step's detail on a pass is `probe passed`, because Signal is not a public handle. `bots channel setup signal --remove` uninstalls the daemon job and the listener job, unlinks the chat and forgets only the secrets setup stored. A `signal-cli` that setup installed goes only after its own typed yes, and one that was there before setup is never removed. It prints `bots: signal removed` and `bots: remove the linked device skilled-bots in Signal under Settings, Linked devices`.
+**Set it up in one command** `bots setup channel signal` walks eight steps in this order: `tool:signal-cli`, `secret:signal`, `config`, `job:daemon:signal`, `probe`, `roster`, `job:listen:signal` and `link`. It prints the shipped manual steps before the first change, while any step is still open. The `secret:signal` step links this machine as a device first and prints `bots: scan the QR code signal-cli prints with Signal on your phone, under Settings, Linked devices`. The `tool:signal-cli` step ends `manual` when brew is absent, with `install signal-cli from https://formulae.brew.sh/formula/signal-cli, then run this again`. A missing `signal-cli` fails the step with `signal-cli is not on PATH`. A run that finishes prints `bots: signal setup done`. `--check` and `--check --json` read the same way as Telegram's, and the `probe` step's detail on a pass is `probe passed`, because Signal is not a public handle. `bots setup channel signal --remove` uninstalls the daemon job and the listener job, unlinks the chat and forgets only the secrets setup stored. A `signal-cli` that setup installed goes only after its own typed yes, and one that was there before setup is never removed. It prints `bots: signal removed` and `bots: remove the linked device skilled-bots in Signal under Settings, Linked devices`.
 
 **Start and check** `bots channel listen signal` calls `/api/v1/check` on the daemon and prints `bots: signal ready`. The line carries no name, because the name is the account's phone number and the listener job writes this line to its log. A daemon that is not up prints `bots: channel-daemon-unreachable: <detail>; start it with bots enable daemon:signal` and exits 4.
 
@@ -1694,11 +1694,11 @@ Documented, not run here.
 
 ### 7.7 WhatsApp
 
-**What you create** A Meta business account with the number added, a Cloud API token, the app secret, a verify token and the sending number's phone number id. `bots channel setup whatsapp` generates the verify token itself and prints it once, so only the by-hand path leaves it to you. The webhook listener binds `127.0.0.1:8787`, so you also need an HTTPS tunnel that forwards a public URL to it. Teams, webpush and SMS each bind a loopback listener behind an operator-supplied ingress too; WhatsApp is the one whose tunnel job setup installs.
+**What you create** A Meta business account with the number added, a Cloud API token, the app secret, a verify token and the sending number's phone number id. `bots setup channel whatsapp` generates the verify token itself and prints it once, so only the by-hand path leaves it to you. The webhook listener binds `127.0.0.1:8787`, so you also need an HTTPS tunnel that forwards a public URL to it. Teams, webpush and SMS each bind a loopback listener behind an operator-supplied ingress too; WhatsApp is the one whose tunnel job setup installs.
 
 **Secrets to set** Four. `whatsapp` holds the Cloud API token, `whatsapp-app-secret` the Meta app secret, `whatsapp-verify-token` the verify token and `whatsapp-phone-number-id` the phone number id. Each further name is the channel's secret name plus a fixed suffix, and the longest suffix adds 16 characters, so a `whatsapp` secret name is at most 48 characters. A longer one is refused `bots: secret-name-invalid: a whatsapp secret name is at most 48 characters` and exits 4.
 
-**Set it up in one command** `bots channel setup whatsapp` walks twelve steps in this order: `tool:cloudflared`, `secret:whatsapp`, `secret:whatsapp-app-secret`, `secret:whatsapp-verify-token`, `secret:whatsapp-phone-number-id`, `config`, `probe`, `roster`, `job:listen:whatsapp`, `job:tunnel:whatsapp`, `handshake` and `link`. With `--tunnel own` the `tool:cloudflared` step is left out, so the walk has eleven steps. It prints the shipped manual steps before the first change, while any step is still open. Two steps can end `manual`: `tool:cloudflared` with no brew, and `job:tunnel:whatsapp` with `--tunnel named` or `--tunnel own` and no `--hostname`. A named tunnel with no host prints the three `cloudflared` commands to run and ends `manual`. A run that finishes prints `bots: whatsapp setup done`. `--check` and `--check --json` read the same way as Telegram's. `bots channel setup whatsapp --remove` uninstalls the listener job and the tunnel job, unlinks the chat and forgets only the secrets setup stored. A `cloudflared` that setup installed goes only after its own typed yes. It prints `bots: whatsapp removed` and `bots: remove the app in the Meta developer dashboard if you no longer need it`.
+**Set it up in one command** `bots setup channel whatsapp` walks twelve steps in this order: `tool:cloudflared`, `secret:whatsapp`, `secret:whatsapp-app-secret`, `secret:whatsapp-verify-token`, `secret:whatsapp-phone-number-id`, `config`, `probe`, `roster`, `job:listen:whatsapp`, `job:tunnel:whatsapp`, `handshake` and `link`. With `--tunnel own` the `tool:cloudflared` step is left out, so the walk has eleven steps. It prints the shipped manual steps before the first change, while any step is still open. Two steps can end `manual`: `tool:cloudflared` with no brew, and `job:tunnel:whatsapp` with `--tunnel named` or `--tunnel own` and no `--hostname`. A named tunnel with no host prints the three `cloudflared` commands to run and ends `manual`. A run that finishes prints `bots: whatsapp setup done`. `--check` and `--check --json` read the same way as Telegram's. `bots setup channel whatsapp --remove` uninstalls the listener job and the tunnel job, unlinks the chat and forgets only the secrets setup stored. A `cloudflared` that setup installed goes only after its own typed yes. It prints `bots: whatsapp removed` and `bots: remove the app in the Meta developer dashboard if you no longer need it`.
 
 **The tunnel** `--tunnel` takes `quick`, `named` or `own` and defaults to `named`. A named tunnel runs `cloudflared tunnel run skilled-bots` and keeps one host across restarts, so the callback URL survives. A quick tunnel runs `cloudflared tunnel --url http://127.0.0.1:8787` and gets a new hostname on every start, so setup warns `bots: warning: a quick tunnel gets a new hostname on every start, so the Meta callback URL breaks after a restart; a named tunnel keeps it` and names the tunnel job's log instead of a host. An own tunnel installs no job at all, and setup warns `bots: warning: an own tunnel is yours to keep running; setup installs no tunnel job and checks only the handshake`. Setup prints the address to paste: `bots: whatsapp callback URL: https://<host>/` for a named tunnel, or `bots: whatsapp callback URL: the trycloudflare address in the tunnel job's log` for a quick one.
 
@@ -1721,7 +1721,7 @@ Documented, not run here.
 
 ### 7.8 ntfy
 
-**What you create** A user, access token and notice topic on a deny-all ntfy server. `bots channel setup ntfy` stores the token, the server address and the deep link a notice opens. [assets/channels/ntfy.md](assets/channels/ntfy.md) has the manual steps, and [Messaging Channels section 8](skilled-bot-execution/references/messaging-channels.md#8-ntfy) covers the server check, the reply topic and answering from the phone.
+**What you create** A user, access token and notice topic on a deny-all ntfy server. `bots setup channel ntfy` stores the token, the server address and the deep link a notice opens. [assets/channels/ntfy.md](assets/channels/ntfy.md) has the manual steps, and [Messaging Channels section 8](skilled-bot-execution/references/messaging-channels.md#8-ntfy) covers the server check, the reply topic and answering from the phone.
 
 **Start and check** `bots channel listen ntfy` checks the server and its token, logs `bots: ntfy ready as <user> at <host>`, and holds the reply stream once a reply topic is linked.
 
@@ -1745,7 +1745,7 @@ Documented, not run here.
 
 ### 7.12 iMessage
 
-**What you create** A Mac signed in to Messages with `termsReviewed: true` in the `imessage` channel config, and Full Disk Access for the node binary the listener runs. `bots channel setup imessage` prints its terms caveat before recording the review; there is no separate assets sheet. [Messaging Channels section 12](skilled-bot-execution/references/messaging-channels.md#12-imessage) covers the gate, the database poll and the numbered answer rule.
+**What you create** A Mac signed in to Messages with `termsReviewed: true` in the `imessage` channel config, and Full Disk Access for the node binary the listener runs. `bots setup channel imessage` prints its terms caveat before recording the review; there is no separate assets sheet. [Messaging Channels section 12](skilled-bot-execution/references/messaging-channels.md#12-imessage) covers the gate, the database poll and the numbered answer rule.
 
 **Start and check** `bots channel listen imessage` polls `~/Library/Messages/chat.db` read-only and logs `bots: imessage ready`; off macOS or without the terms review the probe refuses and leaves a halted health record.
 
@@ -1846,7 +1846,7 @@ Two channels need a second job beside the listener.
 
 Both are held disabled on the first install and both take `bots enable <id>` and `bots schedule uninstall <id>` the same way. `bots enable <id>` on a job that is not installed prints `bots: no <id> job is installed; run bots schedule install <id>` and exits 4.
 
-`bots channel setup <channel>` installs and enables the jobs a channel needs as steps of its own run, so you do not type the schedule verbs. `bots channel setup <channel> --remove` uninstalls them again.
+`bots setup channel <channel>` installs and enables the jobs a channel needs as steps of its own run, so you do not type the schedule verbs. `bots setup channel <channel> --remove` uninstalls them again.
 
 Listener health is the sign to read. `bots channel list` prints `listener <name> up since <instant>` or `listener <name> down` after every channel row. `bots status` prints `listener <identity> <channel> up since <instant>` or `listener <identity> <channel> down`. The terminal screen's header shows `listener down: <channels>` while any channel's listener is down. A listener that is down leaves its channel's sends queued, so a `queued` count that keeps growing is the other sign.
 
@@ -2954,7 +2954,7 @@ Every row below is a line the CLI prints or an exit code it returns. Find your l
 | `FAIL: workflow.<reason>: <message>` | the workflow checker refused the file. The reason is one of `file-invalid`, `duplicate-id`, `step-bot-unknown`, `step-precheck-mismatch`, `needs-unknown`, `needs-cycle` or `event-source-unknown` | fix the file, then `bots workflow check` |
 | `INFO: workflow: no bots/<workflow-id>.workflow.yaml file to check` | the repository holds no workflow file, so there is nothing to check | add `bots/<workflow-id>.workflow.yaml` |
 | `bots: <reason>: <detail>` at exit 2 | `bots workflow check` could not run the checker itself, and the reason is `checker-error` when no FAIL line explains it | run `node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .` |
-| `bots: setup-needs-tty: nothing changed` at exit 4 | `bots setup`, `bots setup --remove` or `bots channel setup` ran with no terminal, so nobody could answer the yes a write needs, and nothing was written | run it at a terminal |
+| `bots: setup-needs-tty: nothing changed` at exit 4 | `bots setup`, `bots setup --remove` or `bots setup channel` ran with no terminal, so nobody could answer the yes a write needs, and nothing was written | run it at a terminal |
 | `bots: setup-record-malformed: <path>` at exit 4 | `bots setup --check` could not parse the setup record, so it cannot tell what setup already did. A run or a removal reports the same reason inside `bots: setup-step-failed: <step>: <detail>` at exit 1 | remove that file, then run `bots setup` again |
 | `<request-id> quarantined: <reason>` | the drain set one request aside instead of running it. The reason is `held-needs-you`, `target-mismatch`, `claim-orphaned`, `malformed-request`, `retry-bound`, `wait-bound`, `result-event-unrecorded`, `decision-marker-empty`, `postcheck-failed`, `stopped-by-operator` or the cause a run was refused for, apart from `lease-held` and `awaiting-resume-hold`, which make the request wait instead. A `wait-bound` request waited 6 hours for a bot that stayed busy | read the reason, then fix the request or the bot |
 | `bots: read failed: <what>` | a read behind a listing failed, so the list is not the whole truth. For a missing bot definition the reason is `definition-missing`; other BOT.md read failures are `definition-unreadable`. The other shapes are `bots: read failed: routine state <id>`, `bots: read failed: the needs-you folder (<code>); open items may be hidden` and `bots: read failed: item <id>` | check the file or folder the line names |
@@ -3017,11 +3017,11 @@ The steps run in this order: `state`, `config`, `bot`, `commit-trigger`, `checke
 - The state root, with `bots: the state root stays at <state-root>; remove it by hand if you no longer need it`.
 - A file that changed since setup wrote it, with `bots: kept <path>: it changed since setup wrote it`.
 - A path outside the checkout, with `bots: kept <path>: it is not a file setup writes inside this checkout`.
-- Each channel the setup run itself finished, with `bots: <channel> stays set up; bots channel setup <channel> --remove undoes it`. A channel you set up with `bots channel setup` gets no line and stays too.
+- Each channel the setup run itself finished, with `bots: <channel> stays set up; bots setup channel <channel> --remove undoes it`. A channel you set up with `bots setup channel` gets no line and stays too.
 - A cargo uninstall you decline, with `bots: kept <formula>`.
 - The provider accounts, which no command here can remove.
 
-It prints `bots: setup removed` and exits 0. When the record holds no first-run scope it prints `bots: nothing to remove for this repository` first. A declined plan prints `bots: nothing changed`, then prints `bots: setup-waiting: remove: setup-waiting` on stderr and exits 5. `bots channel setup <channel> --remove` prints `bots: <channel> removed`.
+It prints `bots: setup removed` and exits 0. When the record holds no first-run scope it prints `bots: nothing to remove for this repository` first. A declined plan prints `bots: nothing changed`, then prints `bots: setup-waiting: remove: setup-waiting` on stderr and exits 5. `bots setup channel <channel> --remove` prints `bots: <channel> removed`.
 
 ---
 

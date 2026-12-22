@@ -1,18 +1,18 @@
 ---
 title: "Web push channel setup"
-description: "The steps only the operator can do for a web push channel, what bots channel setup webpush does, its vault names and how remove undoes it."
+description: "The steps only the operator can do for a web push channel, what bots setup channel webpush does, its vault names and how remove undoes it."
 trigger_phrases:
   - "web push channel setup"
   - "bots channel setup webpush"
   - "web push home screen page"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Web push channel setup
 
-This is the sheet `bots channel setup webpush` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes. A web push notice carries a title and a link to a small page this host serves, never the prompt. You answer on that page, and each answer button works once.
+This is the sheet `bots setup channel webpush` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes. A web push notice carries a title and a link to a small page this host serves, never the prompt. You answer on that page, and each answer button works once.
 
 ## Manual steps
 
@@ -39,5 +39,5 @@ This is the sheet `bots channel setup webpush` prints, and it lists the steps on
 
 ## Remove
 
-- `bots channel setup webpush --remove` unlinks the device, uninstalls the `listen:webpush` job and forgets only the secrets setup stored, after one typed yes.
+- `bots setup channel webpush --remove` unlinks the device, uninstalls the `listen:webpush` job and forgets only the secrets setup stored, after one typed yes.
 - It cannot remove the page from the phone or the hostname from the ingress. That line is printed as a manual step.

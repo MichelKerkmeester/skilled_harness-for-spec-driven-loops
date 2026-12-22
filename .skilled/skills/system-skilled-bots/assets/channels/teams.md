@@ -1,18 +1,18 @@
 ---
 title: "Microsoft Teams channel setup"
-description: "The steps only the operator can do for a Microsoft Teams channel, what bots channel setup teams does, its vault names and how remove undoes it."
+description: "The steps only the operator can do for a Microsoft Teams channel, what bots setup channel teams does, its vault names and how remove undoes it."
 trigger_phrases:
   - "teams channel setup"
   - "bots channel setup teams"
   - "teams bot messaging endpoint"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Microsoft Teams channel setup
 
-This is the sheet `bots channel setup teams` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes. Teams delivers a chat only to a public HTTPS endpoint, so this channel needs the host's own ingress, a named tunnel or a TLS proxy, and an Azure tenant. Registering the bot may cost money.
+This is the sheet `bots setup channel teams` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes. Teams delivers a chat only to a public HTTPS endpoint, so this channel needs the host's own ingress, a named tunnel or a TLS proxy, and an Azure tenant. Registering the bot may cost money.
 
 ## Manual steps
 
@@ -39,5 +39,5 @@ This is the sheet `bots channel setup teams` prints, and it lists the steps only
 
 ## Remove
 
-- `bots channel setup teams --remove` uninstalls the `listen:teams` job, unlinks the chat and forgets only the secrets setup stored, after one typed yes.
+- `bots setup channel teams --remove` uninstalls the `listen:teams` job, unlinks the chat and forgets only the secrets setup stored, after one typed yes.
 - It cannot undo the Azure Bot resource, the app registration, the Teams app or your ingress rule. That line is printed as a manual step, because those live in your Azure tenant and on your host.

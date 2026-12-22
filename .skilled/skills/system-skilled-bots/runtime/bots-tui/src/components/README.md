@@ -110,7 +110,7 @@ src/components/
 | `panel.rs` | `raise` | Paints a docked panel's rows, blank rows included, on the raised surface under its rule and returns the rectangle and the look those rows draw with. |
 | `header.rs` | `draw_top_bar` | Draws the header line on the page: the brand in bold and the read age or a flag at its right end. No cell of it holds a fill. |
 | `status_mark.rs` | `state_color`, `marker` | A state draws as its glyph in its own colour, never on a chip, at every tier. |
-| `welcome.rs` | `welcome_rows` | The welcome block's rows, centred on the open page of the chat pane. |
+| `welcome.rs` | `welcome_rows` | The welcome block's rows, centred on the open page of the chat pane. A chosen bot with no run keeps them on the first rows. |
 | `turn.rs` | `head_line`, `text_line`, `failed_text_line`, `failed_note_line` | One turn's head line, its text lines and the failed note. The chat pane draws every turn as plain text on the page, a blank row between two exchanges. |
 | `composer.rs` | `chat_composer_block` | The composer's rows and caret and, in a tall body, the one plain grey rule above them, naming the bot in capitals at its far end beside the counts of the draft rows the window hides. The screen's own rule under the page closes it below, so the composer draws no second rule. The frame grows to six rows and counts the draft rows it hides on that rule. `pane_frame::paint_open` draws it at the foot of the chat pane, on the page. |
 | `panel.rs` | `rule_line`, `block` | `rule_line` is the bold rule a docked panel draws across its top row, the one mark that sets it off from the pane above. `block` is the bordered box a frame may still draw a panel's rows inside, and a nonzero `above` or `below` adds a right-aligned count of the rows it hides. |

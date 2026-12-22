@@ -427,11 +427,11 @@ export function linkNtfyReplyTopic(input: {
   const config = readChannelConfig(input.stateRoot, input.identity);
   if (!config.ok) return config;
   const entry = config.value.channels.ntfy;
-  if (entry === undefined) return { ok: false, reason: 'ntfy-not-set-up', detail: 'set up the channel first with bots channel setup ntfy' };
+  if (entry === undefined) return { ok: false, reason: 'ntfy-not-set-up', detail: 'set up the channel first with bots setup channel ntfy' };
   const secretName = entry.secret;
   const given = input.secret === undefined || input.secret === null ? null : input.secret.trim();
   if (given !== null && given !== secretName) {
-    return { ok: false, reason: 'secret-name-mismatch', detail: `ntfy reads its access token from secret ${secretName}; link without --secret, or set the channel up again with bots channel setup ntfy --secret ${given}` };
+    return { ok: false, reason: 'secret-name-mismatch', detail: `ntfy reads its access token from secret ${secretName}; link without --secret, or set the channel up again with bots setup channel ntfy --secret ${given}` };
   }
 
   // A value already stored is kept, so the topic the server allows and the tokens already issued stay good.

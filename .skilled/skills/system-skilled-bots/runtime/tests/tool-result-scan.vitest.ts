@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { scanToolResults } from '../lib/tool-result-scan.js';
+import { stressIt } from './stress-support.js';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'tool-results');
 
@@ -245,13 +246,17 @@ describe('tool result scan', () => {
     });
   });
 
-  it('scans a 5 MB stream under 200 ms and lists each rule once', () => {
+  stressIt('scans a 5 MB stream under 200 ms', () => {
+    const large = fixture('large-stream.jsonl');
+    const started = performance.now();
+    scanToolResults('claude-stream-json', large);
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+
+  it('scans a 5 MB stream and lists each rule once', () => {
     const large = fixture('large-stream.jsonl');
     expect(Buffer.byteLength(large, 'utf8')).toBeGreaterThanOrEqual(5_000_000);
-    const started = performance.now();
     const scan = scanToolResults('claude-stream-json', large);
-    const elapsed = performance.now() - started;
-    expect(elapsed).toBeLessThan(200);
     expect(scan.status).toBe('scanned');
     if (scan.status !== 'scanned') throw new Error('expected a scanned result');
     expect(scan.results).toBeGreaterThan(0);

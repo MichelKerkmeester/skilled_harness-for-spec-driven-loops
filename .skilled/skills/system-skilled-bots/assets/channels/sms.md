@@ -1,18 +1,18 @@
 ---
 title: "SMS channel setup"
-description: "The steps only the operator can do for an SMS channel through Twilio, what bots channel setup sms does, its vault names, the keyword rule and how remove undoes it."
+description: "The steps only the operator can do for an SMS channel through Twilio, what bots setup channel sms does, its vault names, the keyword rule and how remove undoes it."
 trigger_phrases:
   - "sms channel setup"
   - "bots channel setup sms"
   - "twilio sms webhook"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # SMS channel setup
 
-This is the sheet `bots channel setup sms` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes. SMS is answer-only: a linked phone answers a prompt by its number, and a text never starts a run or talks to a bot.
+This is the sheet `bots setup channel sms` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes. SMS is answer-only: a linked phone answers a prompt by its number, and a text never starts a run or talks to a bot.
 
 ## Manual steps
 
@@ -46,5 +46,5 @@ This is the sheet `bots channel setup sms` prints, and it lists the steps only t
 
 ## Remove
 
-- `bots channel setup sms --remove` unlinks the phone, uninstalls the `listen:sms` job and forgets only the secrets setup stored, after one typed yes.
+- `bots setup channel sms --remove` unlinks the phone, uninstalls the `listen:sms` job and forgets only the secrets setup stored, after one typed yes.
 - It cannot release the Twilio number, clear its webhook or remove the ingress route. Those lines are printed as manual steps.

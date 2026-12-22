@@ -1,18 +1,18 @@
 ---
 title: "Telegram channel setup"
-description: "The steps only the operator can do for a Telegram channel, what bots channel setup telegram does, its vault names and how remove undoes it."
+description: "The steps only the operator can do for a Telegram channel, what bots setup channel telegram does, its vault names and how remove undoes it."
 trigger_phrases:
   - "telegram channel setup"
   - "bots channel setup telegram"
   - "botfather token"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Telegram channel setup
 
-This is the sheet `bots channel setup telegram` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes.
+This is the sheet `bots setup channel telegram` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes.
 
 ## Manual steps
 
@@ -35,5 +35,5 @@ This is the sheet `bots channel setup telegram` prints, and it lists the steps o
 
 ## Remove
 
-- `bots channel setup telegram --remove` uninstalls the `listen:telegram` job, unlinks the chat and forgets only the secrets setup stored, after one typed yes.
+- `bots setup channel telegram --remove` uninstalls the `listen:telegram` job, unlinks the chat and forgets only the secrets setup stored, after one typed yes.
 - It cannot undo the bot itself. That line is printed as a manual step, because only BotFather can delete or rename a bot.

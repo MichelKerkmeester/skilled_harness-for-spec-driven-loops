@@ -50,6 +50,8 @@ pub fn flow(name: &str, scenario: &str, body: impl FnOnce(&mut App<'_, TestBacke
     let mut terminal = Terminal::new(TestBackend::new(80, 24)).expect("the test terminal opens");
     let mut app = App::new(&mut terminal, fx.program.clone(), Options::default());
     app.state.start_on_chat = false;
+    // A turn draws its clock in the host's zone, so the frames are read in one fixed zone.
+    app.state.local_offset = |_| 0;
 
     app.handle(Msg::Resize { cols: 80, rows: 24 });
     app.handle(Msg::Tick { now: NOW_MS });

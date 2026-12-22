@@ -1,18 +1,18 @@
 ---
 title: "Email channel setup"
-description: "The steps only the operator can do for an email channel, what bots channel setup email does, its vault names, the trust rule and how remove undoes it."
+description: "The steps only the operator can do for an email channel, what bots setup channel email does, its vault names, the trust rule and how remove undoes it."
 trigger_phrases:
   - "email channel setup"
   - "bots channel setup email"
   - "email authserv-id"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Email channel setup
 
-This is the sheet `bots channel setup email` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes. Email is answer-only: a reply can answer a prompt it was sent, and no mail ever starts a run or talks to a bot.
+This is the sheet `bots setup channel email` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes. Email is answer-only: a reply can answer a prompt it was sent, and no mail ever starts a run or talks to a bot.
 
 No mail library is approved for the runtime yet. Until one is, setup stores your values and then stops at the probe with `email-client-missing`, and the listener does not start.
 
@@ -45,5 +45,5 @@ No mail library is approved for the runtime yet. Until one is, setup stores your
 
 ## Remove
 
-- `bots channel setup email --remove` uninstalls the `listen:email` job, unlinks the address and forgets only the secrets setup stored, after one typed yes.
+- `bots setup channel email --remove` uninstalls the `listen:email` job, unlinks the address and forgets only the secrets setup stored, after one typed yes.
 - It cannot revoke the app password or delete the mailbox. That line is printed as a manual step, because both live at your mail provider.

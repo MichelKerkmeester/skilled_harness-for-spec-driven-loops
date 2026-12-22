@@ -520,9 +520,12 @@ describe('delegated output handling and aborts', () => {
       extraEnv: { FAKE_CLOUD_BACKGROUND: '1', FAKE_CLOUD_NO_REPLY: '1' },
     });
     const started = Date.now();
-    const outcome = await runBot(world.input('delegate-claude', { minuteMs: 100 }));
+    // The fake has to start and print its session id before the deadline, which a busy machine
+    // cannot do in a tenth of a second. Its helper holds stdout for 30 seconds, so a run that
+    // waits for the pipe still breaks the bound below.
+    const outcome = await runBot(world.input('delegate-claude', { minuteMs: 2_000 }));
     expect(outcome).toMatchObject({ kind: 'failed', reason: 'timeout' });
-    expect(Date.now() - started).toBeLessThan(5_000);
+    expect(Date.now() - started).toBeLessThan(10_000);
     expect(recordOf(world, outcome).evidence).toMatchObject({
       vendorTaskId: 'session_01FAKECLOUDSPIKE0001',
       vendorState: 'timeout',

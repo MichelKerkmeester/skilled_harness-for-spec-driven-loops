@@ -515,7 +515,7 @@ function rosterStep(options: ChannelSetupOptions): SetupStep {
       if (options.actor === null) {
         return {
           state: 'failed',
-          detail: `no operator name resolved; rerun bots channel setup ${options.channel} --as <name>`,
+          detail: `no operator name resolved; rerun bots setup channel ${options.channel} --as <name>`,
         };
       }
       if (!(await options.io.confirm([command()]))) return { state: 'waiting', detail: 'setup-waiting' };
@@ -629,8 +629,8 @@ function recordedTunnel(options: ChannelSetupOptions): ChannelSetupOptions {
 function tunnelPlan(options: ChannelSetupOptions, id: string, kind: TunnelKind, hostname: string | null): string[] {
   if (kind === 'own') return [];
   if (readInstallRecord(options.stateRoot, options.identity, id) !== null) return tunnelConfirm(id);
-  if (kind === 'quick') return ['bots channel setup whatsapp --tunnel quick'];
-  return [`bots channel setup whatsapp --tunnel named --hostname ${hostname ?? '<host>'}`];
+  if (kind === 'quick') return ['bots setup channel whatsapp --tunnel quick'];
+  return [`bots setup channel whatsapp --tunnel named --hostname ${hostname ?? '<host>'}`];
 }
 
 /**
@@ -1498,7 +1498,7 @@ export async function checkChannel(
     ok: true,
     value: {
       rows,
-      document: checkDocument(scope, rows, `bots channel setup ${options.channel}`),
+      document: checkDocument(scope, rows, `bots setup channel ${options.channel}`),
       exit: checkExit(rows),
     },
   };

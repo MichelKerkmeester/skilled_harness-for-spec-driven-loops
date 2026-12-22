@@ -15,7 +15,7 @@ use unicode_width::UnicodeWidthStr;
 use crate::components::clip_spans;
 use crate::components::status_mark::{marker, state_color};
 use crate::model::{RunEntry, RunState};
-use crate::state::{local_day, State};
+use crate::state::{local_day, reason_headline, State};
 use crate::style::look::Look;
 use crate::text::age::local_clock;
 use crate::text::{clip, printable};
@@ -100,8 +100,9 @@ fn run_words(run: &RunEntry, separator: &str) -> String {
     let reason = run
         .reason
         .as_deref()
-        .map(|reason| printable(reason.trim()))
-        .filter(|reason| !reason.is_empty());
+        .map(str::trim)
+        .filter(|reason| !reason.is_empty())
+        .map(|reason| printable(&reason_headline(reason)));
     match reason {
         Some(reason) => format!("{lead} {separator} {reason}"),
         None => lead,
@@ -337,10 +338,10 @@ mod tests {
         .expect("timed run");
         assert_eq!(
             run_words(&entry, "·"),
-            "Chat run failed after 1h 5m · timeout"
+            "Chat run failed after 1h 5m · Ran out of time"
         );
         entry.duration_ms = None;
-        assert_eq!(run_words(&entry, "·"), "run failed · timeout");
+        assert_eq!(run_words(&entry, "·"), "run failed · Ran out of time");
         entry = serde_json::from_str(r#"{"state":"done"}"#).expect("legacy run");
         entry.duration_ms = Some(240_000);
         assert_eq!(run_words(&entry, "·"), "run done");
@@ -371,7 +372,7 @@ mod tests {
         let drawn = text(&line);
         assert!(drawn.starts_with("21:04  "), "{drawn:?}");
         assert!(
-            drawn.contains("run failed · timeout · r retry · a ask why"),
+            drawn.contains("run failed · Ran out of time · r retry · a ask why"),
             "{drawn:?}"
         );
         assert_eq!(line.spans[4].style, look.role(|roles| roles.turn_failed));

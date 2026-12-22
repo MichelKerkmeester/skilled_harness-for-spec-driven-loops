@@ -317,7 +317,8 @@ fn exit_failed(run: &RunDetail) -> bool {
 
 /// A run record keeps only a raw reason code, so the headline reads a few plain words for each
 /// code the runner writes. A code the table does not know reads as itself, which is still true.
-fn reason_headline(reason: &str) -> String {
+/// Every surface that tells a person why a run ended reads it, so one code has one wording.
+pub fn reason_headline(reason: &str) -> String {
     let words = match reason {
         "" | "unknown" => "Ended without a record of why",
         "converged" => "Finished",

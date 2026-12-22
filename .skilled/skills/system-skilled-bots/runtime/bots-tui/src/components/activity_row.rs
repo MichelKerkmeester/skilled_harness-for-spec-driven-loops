@@ -11,7 +11,7 @@
 
 use crate::ids::EpochMs;
 use crate::model::{parse_utc, ActivityRow, ItemState, RunState};
-use crate::state::{quiet_for, State};
+use crate::state::{quiet_for, reason_headline, State};
 use crate::style::look::Look;
 use crate::text::age::{age, span};
 use crate::text::printable;
@@ -66,10 +66,11 @@ pub fn reason(row: &ActivityRow) -> Option<(String, Option<String>)> {
     ) {
         return None;
     }
-    let reason = printable(row.reason.as_deref()?.trim());
-    if reason.is_empty() {
+    let code = row.reason.as_deref()?.trim();
+    if code.is_empty() {
         return None;
     }
+    let reason = printable(&reason_headline(code));
     let detail = row
         .detail
         .as_deref()

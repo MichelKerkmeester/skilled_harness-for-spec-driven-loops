@@ -87,7 +87,7 @@ allow-count three scripts | the three scripts are named in the same sentence, ty
 |---|---|---|
 | `../../../bin/bots.cjs` | CLI | Front door. Parses one verb and its id, loads the needed `lib/` modules through this folder's `tsx` and maps run outcomes to exit codes 0 to 6. |
 | `../scripts/bot-check.cjs` | CLI | Audits a checkout's bots folder with the same predicates the runner and installer use. It only reads. |
-| `lib/runner.ts` | Module | `runBot` runs one bot once. Every verb that starts a run ends here. |
+| `lib/runner.ts` | Module | `runBot` runs one bot once. Every verb that starts a run ends here. A signal to the runner closes the open run as `runner-killed` before the process ends. |
 | `lib/request-drain.ts` | Module | `drainQueue` claims queued requests and routes each outcome. |
 | `lib/installer.ts` | Module | The only module that writes a launchd job file. `lib/launchctl-print.ts` also calls `launchctl`, read-only, through this module's seam. |
 | `lib/status.ts` | Module | `statusReport` joins the status index with install records and `launchctl print`. |

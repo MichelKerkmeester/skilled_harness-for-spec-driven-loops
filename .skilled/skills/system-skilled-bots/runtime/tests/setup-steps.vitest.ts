@@ -275,7 +275,7 @@ describe('CS-02 the setup record and resume', () => {
     expect(readFileSync(path, 'utf8')).toBe(before);
     expect(rows[0]).toMatchObject({ id: 'secret:telegram', state: 'missing', by: 'setup', commands: ['run secret:telegram'] });
     expect(rows[1]).toMatchObject({ id: 'config', state: 'done', by: 'found', commands: [] });
-    expect(checkDocument(SCOPE, rows, 'bots channel setup telegram').next).toBe('bots channel setup telegram');
+    expect(checkDocument(SCOPE, rows, 'bots setup channel telegram').next).toBe('bots setup channel telegram');
     expect(checkExit(rows)).toBe(1);
   });
 

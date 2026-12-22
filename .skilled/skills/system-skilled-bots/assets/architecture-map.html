@@ -210,7 +210,7 @@
           <li>The terminal app reads four JSON payloads, a conversation list and a transcript. It writes only through <code>bots answer</code>, <code>bots chat</code> and six verbs on one bot.</li>
           <li>The terminal app answers one refresh with one child. When the inbox and a surface beside it are due, it calls <code>bots inbox --json --with &lt;names&gt;</code>, and the chat tab keeps its own transcript read beside it. A single due surface keeps its plain read.</li>
           <li>The terminal app's command menu lists <code>filter</code>, the read commands <code>open</code> and <code>bot</code> and the six verbs <code>run</code>, <code>stop</code>, <code>pause</code>, <code>resume</code>, <code>enable</code> and <code>disable</code>. Each verb sends only after a confirm line <span class="tag">[built: screen-commands]</span>.</li>
-          <li><code>bots channel setup &lt;channel&gt;</code> takes one channel from nothing to a linked chat. It is a sub of the <code>channel</code> verb, so the CLI has 24 verbs, the intake and setup verbs among them <span class="tag">[built: channel-setup]</span>.</li>
+          <li><code>bots setup channel &lt;channel&gt;</code> takes one channel from nothing to a linked chat. It is a sub of the <code>channel</code> verb, so with the <code>intake</code>, <code>grants</code>, <code>setup</code> and <code>stop</code> verbs the CLI has 30 verbs <span class="tag">[built: channel-setup]</span>.</li>
         </ul>
       </section>
       <section class="built">
@@ -602,7 +602,7 @@
           <li>A first install is held disabled until <code>bots enable</code>. Every bot install reruns the definition checker first. The drain, listener, intake, daemon and tunnel jobs have no definition, so their preflight skips it.</li>
           <li>A listener runs in the foreground with <code>bots channel listen</code>.</li>
           <li><code>bots schedule install listen:&lt;channel&gt;</code> installs a kept-alive job for one listener, and that job starts the same <code>bots channel listen</code> command. A first install is held disabled until <code>bots enable listen:&lt;channel&gt;</code> <span class="tag">[built: channel-health]</span>.</li>
-          <li><code>bots channel setup</code> adds a kept-alive job for the Signal daemon and one for the WhatsApp tunnel, with each binary path pinned at install <span class="tag">[built: channel-setup]</span>.</li>
+          <li><code>bots setup channel</code> adds a kept-alive job for the Signal daemon and one for the WhatsApp tunnel, with each binary path pinned at install <span class="tag">[built: channel-setup]</span>.</li>
         </ul>
       </section>
       <section class="built">
@@ -752,7 +752,7 @@
         <ul>
           <li>A chat is linked by a one-time code. Only an actor the roster names may answer from a chat.</li>
           <li>The WhatsApp listener binds <code>127.0.0.1:8787</code> today, and the tunnel job forwards a public hostname to it. Teams binds <code>127.0.0.1:8790</code>, web push (webpush) binds <code>127.0.0.1:8789</code> and SMS binds <code>127.0.0.1:8788</code> behind the operator's ingress.</li>
-          <li><code>bots channel setup whatsapp</code> installs the cloudflared tunnel job as the route from Meta, unless the operator keeps a tunnel of their own, and <code>bots channel setup signal</code> installs the Signal daemon job <span class="tag">[built: channel-setup]</span>.</li>
+          <li><code>bots setup channel whatsapp</code> installs the cloudflared tunnel job as the route from Meta, unless the operator keeps a tunnel of their own, and <code>bots setup channel signal</code> installs the Signal daemon job <span class="tag">[built: channel-setup]</span>.</li>
         </ul>
       </section>
       <section class="built">
@@ -873,7 +873,7 @@
         <h3>Built today</h3>
         <ul>
           <li>Point 1 refuses eleven verbs in every form and the write forms of four more. Point 2 refuses every channel form except two reads.</li>
-          <li>Point 3 is the four bars that run before the arguments are parsed, ahead of both checks: setup, intake, workflow approval and grants. The setup bar refuses every form of <code>bots setup</code> and <code>bots channel setup</code> <span class="tag">[built: channel-setup]</span>.</li>
+          <li>Point 3 is the four bars that run before the arguments are parsed, ahead of both checks: setup, intake, workflow approval and grants. The setup bar refuses every form of <code>bots setup</code> and <code>bots setup channel</code> <span class="tag">[built: channel-setup]</span>.</li>
           <li>It is a bar against the ordinary case and not an authentication. A child that clears its markers is not stopped by it.</li>
         </ul>
       </section>
@@ -890,7 +890,7 @@
   <section class="figure" id="map-setup">
     <p class="eyebrow">Figure 7</p>
     <h2>Setup</h2>
-    <p class="lede">Both halves of setup are built. <code>bots channel setup</code> takes one channel from nothing to a linked chat, and each step checks, applies and undoes itself, so a rerun resumes and a finished setup changes nothing. The first run, <code>bots setup</code>, is built as well.</p>
+    <p class="lede">Both halves of setup are built. <code>bots setup channel</code> takes one channel from nothing to a linked chat, and each step checks, applies and undoes itself, so a rerun resumes and a finished setup changes nothing. The first run, <code>bots setup</code>, is built as well.</p>
     <div class="diagram-container">
 <svg viewBox="0 4800 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="map-setup-title map-setup-desc">
 <title id="map-setup-title">Setup</title>
@@ -962,7 +962,7 @@
 <rect x="784" y="5008" width="176" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
 <rect x="792" y="5016" width="40" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
 <text x="812.0" y="5025" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">FORM</text>
-<text x="872.0" y="5046" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">bots channel setup</text>
+<text x="872.0" y="5046" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">bots setup channel</text>
 <text x="872.0" y="5062" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">[built: channel-setup]</text>
 <rect x="40" y="5152" width="240" height="64" rx="6" fill="#f5f5f5"/>
 <rect x="40" y="5152" width="240" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
@@ -1000,7 +1000,7 @@
       <section class="built">
         <h3>Built today</h3>
         <ul>
-          <li><code>bots channel setup &lt;channel&gt;</code> runs one channel's step table: the step sheet, the secret, the config, the provider probe, the first roster owner, the jobs and the link <span class="tag">[built: channel-setup]</span>.</li>
+          <li><code>bots setup channel &lt;channel&gt;</code> runs one channel's step table: the step sheet, the secret, the config, the provider probe, the first roster owner, the jobs and the link <span class="tag">[built: channel-setup]</span>.</li>
           <li>The engine in <code>setup-steps.ts</code> checks every step again from the top and applies only the first that is not done, and records each step in <code>setup.json</code> <span class="tag">[built: channel-setup]</span>.</li>
           <li>One consent function stands in front of the brew install of <code>signal-cli</code> and <code>cloudflared</code>, every job and the first roster owner. It accepts only a typed yes <span class="tag">[built: channel-setup]</span>.</li>
         </ul>

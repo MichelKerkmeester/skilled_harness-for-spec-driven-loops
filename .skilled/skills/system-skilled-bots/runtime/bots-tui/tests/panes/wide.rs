@@ -227,6 +227,7 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
         (Some("environment"), Some("error"), "error"),
         (Some("hub"), None, "hub"),
         (Some("budget"), None, "budget"),
+        (Some("budget"), Some("timeout"), "Ran out of time"),
         (Some("operator"), Some("crashed"), "crashed"),
     ] {
         let state = one_bot(Some(run(class, reason)));
@@ -244,10 +245,14 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
     }
 
     // A parked run and a run the payload gives no class have not failed, so they ended.
-    for (class, reason) in [
-        (Some("operator"), Some("awaiting-decision")),
-        (None, Some("disabled")),
-        (None, None),
+    for (class, reason, words) in [
+        (
+            Some("operator"),
+            Some("awaiting-decision"),
+            "     Waiting for your answer",
+        ),
+        (None, Some("disabled"), "     disabled"),
+        (None, None, ""),
     ] {
         let state = one_bot(Some(run(class, reason)));
         let drawn = draw_frame(&state, 140, 40, Options::default());
@@ -257,10 +262,7 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
             "the first line for the exit {class:?} and {reason:?}: {first:?}"
         );
         assert_eq!(
-            second,
-            reason
-                .map(|text| format!("     {text}"))
-                .unwrap_or_default(),
+            second, words,
             "the second line for the exit {class:?} and {reason:?}"
         );
     }

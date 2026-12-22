@@ -10546,7 +10546,7 @@ style 23:11-15 fg=Reset bg=Reset mod=BOLD
                                     │
  DONE  2                            │ 21:02  You
 ❯ ✓ hello                      2m   │        what changed on main since yesterday?
-     awaiting-decision              │
+     Waiting for your answer        │
   ✓ archive                    1h   │ 21:03  hello
      disabled                       │        Three merges: the lint fix, the changelog and the CI cache bump.
                                     │
@@ -10667,7 +10667,7 @@ style 35:10-14 fg=Reset bg=Reset mod=BOLD
                          │        what changed on main since yesterday?
  DONE  2                 │
 ❯ ✓ hello           2m   │ 21:03  hello
-     awaiting-decision   │        Three merges: the lint fix, the changelog
+     Waiting for your a… │        Three merges: the lint fix, the changelog
   ✓ archive         1h   │        and the CI cache bump.
      disabled            │
                          │ 21:10  ◐ run working
@@ -10755,7 +10755,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                          |        what changed on main since yesterday?
  DONE  2                 |
 > + hello           2m   | 21:03  hello
-     awaiting-decision   |        Three merges: the lint fix, the changelog
+     Waiting for your... |        Three merges: the lint fix, the changelog
   + archive         1h   |        and the CI cache bump.
      disabled            |
                          | 21:10  * run working
@@ -10843,7 +10843,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                          │        what changed on main since yesterday?
  DONE  2                 │
 ❯ ✓ hello           2m   │ 21:03  hello
-     awaiting-decision   │        Three merges: the lint fix, the changelog
+     Waiting for your a… │        Three merges: the lint fix, the changelog
   ✓ archive         1h   │        and the CI cache bump.
      disabled            │
                          │ 21:10  ◐ run working

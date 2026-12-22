@@ -1,18 +1,18 @@
 ---
 title: "Discord channel setup"
-description: "The steps only the operator can do for a Discord channel, what bots channel setup discord does, its vault names and how remove undoes it."
+description: "The steps only the operator can do for a Discord channel, what bots setup channel discord does, its vault names and how remove undoes it."
 trigger_phrases:
   - "discord channel setup"
   - "bots channel setup discord"
   - "discord bot token"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Discord channel setup
 
-This is the sheet `bots channel setup discord` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes.
+This is the sheet `bots setup channel discord` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes.
 
 ## Manual steps
 
@@ -36,6 +36,6 @@ This is the sheet `bots channel setup discord` prints, and it lists the steps on
 
 ## Remove
 
-- `bots channel setup discord --remove` uninstalls the `listen:discord` job, unlinks the chat and forgets only the secrets setup stored, after one typed yes.
+- `bots setup channel discord --remove` uninstalls the `listen:discord` job, unlinks the chat and forgets only the secrets setup stored, after one typed yes.
 - It cannot undo the application itself. That line is printed as a manual step, because only the developer portal can delete it.
 - The listener's session file and its identify count stay, so a channel set up again keeps counting toward the same daily limit.

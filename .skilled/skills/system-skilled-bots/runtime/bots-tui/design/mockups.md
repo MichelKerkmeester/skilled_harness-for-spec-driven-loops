@@ -460,7 +460,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  NEEDS YOU  2            │ Schedule   On demand
   ? digest          9m   │   ↑ 6 lines above · PgUp · what changed on main sin…
      Which channel?      │
-❯ ? hello           2m   │ 22:03  hello
+❯ ? hello           2m   │ 21:03  hello
      Ship the release?   │        Three merges: the lint fix, the changelog
                          │        and the CI cache bump.
  FAILED  1               │
@@ -543,7 +543,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │
  DONE  2                 │
 ❯ ✓ hello           2m   │ ┌─ DECISION ───────────────────────────────────────┐
-     awaiting-decision   │ │ hello asks                        Expires in 23h │
+     Waiting for your a… │ │ hello asks                        Expires in 23h │
   ✓ archive         1h   │ │ Ship the release?                                │
      disabled            │ │                                                  │
                          │ │ none                                             │
@@ -861,7 +861,7 @@ Too small · Ctrl+D exit
                          │ 21:03  hello
  DONE  2                 │        Three merges: the lint fix, the changelog
 ❯ ✓ hello           2m   │        and the CI cache bump.
-     awaiting-decision   │
+     Waiting for your a… │
   ✓ archive         1h   │   ✓ Approved once for hello
      disabled            │
                          │
@@ -890,7 +890,7 @@ Too small · Ctrl+D exit
                                     │ 21:03  hello
  DONE  2                            │        Three merges: the lint fix, the changelog and the CI cache bump.
 ❯ ✓ hello                      2m   │
-     awaiting-decision              │   ✓ Approved once for hello
+     Waiting for your answer        │   ✓ Approved once for hello
   ✓ archive                    1h   │
      disabled                       │
                                     │

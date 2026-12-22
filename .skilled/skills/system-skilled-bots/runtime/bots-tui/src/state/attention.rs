@@ -18,7 +18,7 @@ use crate::model::{
 use crate::text::age::{age, clock};
 use crate::text::printable;
 
-use super::{local_day, State};
+use super::{local_day, reason_headline, State};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -712,7 +712,9 @@ fn failed_outcome(state: &State, bot: &str, row: Option<&StatusRow>) -> Option<O
     let reason = [run.exit_reason.as_deref(), run.exit_class.as_deref()]
         .into_iter()
         .flatten()
-        .map(|part| printable(part.trim()))
+        .map(str::trim)
+        .filter(|part| !part.is_empty())
+        .map(|part| printable(&reason_headline(part)))
         .find(|part| !part.is_empty())?;
     let ago = age(state.now, run.dispatched_at.as_deref().unwrap_or_default());
     let retry = match bot_working(state, bot) {
@@ -748,9 +750,12 @@ fn last_run_steps(state: &State, bot: &str, run_id: &str) -> Vec<Step> {
                 let words = run
                     .reason
                     .as_deref()
-                    .map(|reason| printable(reason.trim()))
+                    .map(str::trim)
                     .filter(|reason| !reason.is_empty())
-                    .unwrap_or_else(|| printable(&run.state));
+                    .map_or_else(
+                        || printable(&run.state),
+                        |reason| printable(&reason_headline(reason)),
+                    );
                 Some(Step {
                     at: clock(&run.at),
                     ok: run.state == "done",
@@ -1284,6 +1289,29 @@ mod tests {
                 consequence: "Last run failed 12m ago. Retry in progress.".to_string(),
             })
         );
+    }
+
+    /// A failed bot's preview reads a code the runner writes in plain words, and a code it does not
+    /// know as itself.
+    #[test]
+    fn preview_reads_a_known_reason_code_in_plain_words() {
+        for (code, words) in [("timeout", "Ran out of time"), ("denied", "denied")] {
+            let state = State {
+                now: parse_utc("2026-12-01T00:12:00Z").expect("the case writes an instant"),
+                status: status_with(failed_row(
+                    "broke",
+                    "20261201T000000Z-b",
+                    "2026-12-01T00:00:00Z",
+                    Some(code),
+                    "budget",
+                )),
+                ..State::default()
+            };
+            match preview(&state, "broke").outcome {
+                Some(PreviewOutcome::Failed { reason, .. }) => assert_eq!(reason, words),
+                other => panic!("{code} previews {other:?}"),
+            }
+        }
     }
 
     /// A waiting bot's preview names its newest question, and the question wins over the same

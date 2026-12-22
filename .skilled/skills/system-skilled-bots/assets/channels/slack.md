@@ -1,18 +1,18 @@
 ---
 title: "Slack channel setup"
-description: "The steps only the operator can do for a Slack channel, what bots channel setup slack does, its vault names and how remove undoes it."
+description: "The steps only the operator can do for a Slack channel, what bots setup channel slack does, its vault names and how remove undoes it."
 trigger_phrases:
   - "slack channel setup"
   - "bots channel setup slack"
   - "slack app tokens"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Slack channel setup
 
-This is the sheet `bots channel setup slack` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes.
+This is the sheet `bots setup channel slack` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes.
 
 ## Manual steps
 
@@ -35,5 +35,5 @@ This is the sheet `bots channel setup slack` prints, and it lists the steps only
 
 ## Remove
 
-- `bots channel setup slack --remove` uninstalls the `listen:slack` job, unlinks the chat and forgets only the secrets setup stored, after one typed yes.
+- `bots setup channel slack --remove` uninstalls the `listen:slack` job, unlinks the chat and forgets only the secrets setup stored, after one typed yes.
 - It cannot undo the app you created in Slack. That line is printed as a manual step, because the app and its install belong to your workspace.

@@ -2275,7 +2275,7 @@ describe('CS-08 the listener, daemon and tunnel jobs install as kept-alive jobs'
 
     if (refused.ok) throw new Error('expected the install to refuse');
     expect(refused.reason).toBe('tunnel-kind-invalid');
-    expect(refused.detail).toContain('bots channel setup whatsapp');
+    expect(refused.detail).toContain('bots setup channel whatsapp');
   });
 
   it('keeps the service jobs when a bot is uninstalled and removes each by its own id', () => {

@@ -73,7 +73,8 @@ pub const FOLDED: &str = "? help";
 /// column.
 const KEY_COLUMN: usize = 15;
 
-/// The block's rows, centred in `width` columns and `rows` rows. Lines drop from the bottom when
+/// The block's rows, centred in `width` columns and `rows` rows, except that a chosen bot with no
+/// run keeps its two lines on the first rows of the page. Lines drop from the bottom when
 /// the rows run out; below three rows, or where a key line does not fit the width, the block folds
 /// to the one line `? help`.
 pub fn welcome_rows(
@@ -121,9 +122,22 @@ pub fn welcome_rows(
         built.pop();
     }
     // The block stands on the page inside the pane's rule, as the transcript it waits for does.
-    let mut out = vec![(Line::default(), Vec::new()); (rows - built.len()) / 2];
+    // A bot that never ran has only its name to show, and two lines halfway down an empty page
+    // read as lost, so they open the page instead.
+    let above = if never_ran(state, form) {
+        0
+    } else {
+        (rows - built.len()) / 2
+    };
+    let mut out = vec![(Line::default(), Vec::new()); above];
     out.extend(built);
     out
+}
+
+/// Whether the block speaks for a chosen bot that has no conversation and no run. A bot the status
+/// read has not named yet may still have run, so only a landed row says so.
+fn never_ran(state: &State, form: &Form) -> bool {
+    matches!(form, Form::Ready(bot) if bot_row(state, bot).is_some_and(|row| row.last_run.is_none()))
 }
 
 /// The form the pane is in, for the state it holds.
@@ -443,6 +457,18 @@ mod tests {
         }
         assert!(!text.iter().any(|row| row.contains("Activity")), "{text:?}");
 
+        // A reason code reads in plain words here too, with space around it or without.
+        for code in ["timeout", " timeout "] {
+            let run = state.status.rows.rows[0].last_run.as_mut();
+            run.expect("the row has a run").exit_reason = Some(code.to_string());
+            let rows = welcome_rows(&state, &look, &Form::Ready("hello".to_string()), 60, 12);
+            let text: Vec<String> = rows.iter().map(|(line, _)| words(line)).collect();
+            assert!(
+                text.iter().any(|row| row.contains("Ran out of time")),
+                "{code:?}: {text:?}"
+            );
+        }
+
         // A bot with no run keeps `No run yet` and draws no summary line under it.
         state.status.rows.rows[0].last_run = None;
         let rows = welcome_rows(&state, &look, &Form::Ready("hello".to_string()), 60, 12);
@@ -450,6 +476,12 @@ mod tests {
         let drawn: Vec<&String> = text.iter().filter(|row| !row.trim().is_empty()).collect();
         assert_eq!(drawn.len(), 2, "{text:?}");
         assert!(drawn[1].contains("No run yet"), "{text:?}");
+        // Those two lines open the page, while a bot the status read has not named keeps the
+        // block's centred place.
+        assert!(text[0].contains("hello"), "{text:?}");
+        state.status.rows.rows.clear();
+        let rows = welcome_rows(&state, &look, &Form::Ready("hello".to_string()), 60, 12);
+        assert_eq!(words(&rows[0].0).trim(), "");
     }
 
     /// The empty chat's heading opens on the bot's name alone, with the Nerd Font and without it.

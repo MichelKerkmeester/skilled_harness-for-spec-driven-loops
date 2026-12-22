@@ -18,8 +18,8 @@ use crate::components::clip_spans;
 use crate::components::status_mark::{marker, state_color};
 use crate::model::{calm_state_word, parse_utc, InboxItem, ItemState, RunState, StatusRow};
 use crate::state::{
-    bot_name, bots_by_attention, group_of, preview, run_failed, unseen, waiting_items, working_row,
-    Group, State,
+    bot_name, bots_by_attention, group_of, preview, reason_headline, run_failed, unseen,
+    waiting_items, working_row, Group, State,
 };
 use crate::style::look::{Look, Surface};
 use crate::text::age::{age, compact_age};
@@ -464,7 +464,7 @@ fn panel_result(state: &State, row: &StatusRow, group: Group) -> Option<String> 
     .flatten()
     .map(str::trim)
     .find(|text| meaningful(text))
-    .map(printable)
+    .map(|text| printable(&reason_headline(text)))
 }
 
 /// The welcome screen's description of the bot's status.
@@ -496,8 +496,9 @@ fn panel_detail(
             let parts: Vec<String> = [run.exit_reason.as_deref(), run.exit_class.as_deref()]
                 .into_iter()
                 .flatten()
+                .map(str::trim)
                 .filter(|part| !part.is_empty())
-                .map(printable)
+                .map(|part| printable(&reason_headline(part)))
                 .collect();
             let separator = format!(" {} ", look.glyph(|glyphs| glyphs.separator));
             (!parts.is_empty()).then(|| parts.join(&separator))

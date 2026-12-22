@@ -1,18 +1,18 @@
 ---
 title: "Matrix channel setup"
-description: "The steps only the operator can do for a Matrix channel, what bots channel setup matrix does, its vault names, the encryption limit and how remove undoes it."
+description: "The steps only the operator can do for a Matrix channel, what bots setup channel matrix does, its vault names, the encryption limit and how remove undoes it."
 trigger_phrases:
   - "matrix channel setup"
   - "bots channel setup matrix"
   - "matrix access token"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Matrix channel setup
 
-This is the sheet `bots channel setup matrix` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes. The bot reads and writes rooms without end-to-end encryption only.
+This is the sheet `bots setup channel matrix` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes. The bot reads and writes rooms without end-to-end encryption only.
 
 ## Manual steps
 
@@ -44,5 +44,5 @@ This is the sheet `bots channel setup matrix` prints, and it lists the steps onl
 
 ## Remove
 
-- `bots channel setup matrix --remove` uninstalls the `listen:matrix` job, unlinks the room and forgets only the secrets setup stored, after one typed yes.
+- `bots setup channel matrix --remove` uninstalls the `listen:matrix` job, unlinks the room and forgets only the secrets setup stored, after one typed yes.
 - It cannot undo the bot account. That line is printed as a manual step, because only the homeserver can sign the account out or deactivate it.

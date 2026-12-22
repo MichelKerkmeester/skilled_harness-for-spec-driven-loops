@@ -393,7 +393,7 @@ describe('CS-09 --check reports every step and changes nothing', () => {
       expect(step.id).toMatch(/^[a-z:-]+$/);
       expect([...STEP_STATES]).toContain(step.state);
     }
-    expect(document.next).toBe('bots channel setup telegram');
+    expect(document.next).toBe('bots setup channel telegram');
     expect(run.fetch).not.toHaveBeenCalled();
     expect(snapshot(world.root)).toEqual(before);
   }, 120_000);
@@ -587,11 +587,11 @@ describe('ntfy setup refuses a server anonymous callers can read', () => {
     // A channel never set up is refused, because a link must not choose the vault name sends read or turn the channel on.
     const early = await channelRun(world, ['channel', 'link', 'ntfy']);
     expect(early.code).toBe(4);
-    expect(early.stderr).toBe('bots: ntfy-not-set-up: set up the channel first with bots channel setup ntfy\n');
+    expect(early.stderr).toBe('bots: ntfy-not-set-up: set up the channel first with bots setup channel ntfy\n');
     writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { ntfy: { secret: 'ntfy', enabled: false } } });
     const renamed = await channelRun(world, ['channel', 'link', 'ntfy', '--secret', 'other']);
     expect(renamed.code).toBe(4);
-    expect(renamed.stderr).toBe('bots: secret-name-mismatch: ntfy reads its access token from secret ntfy; link without --secret, or set the channel up again with bots channel setup ntfy --secret other\n');
+    expect(renamed.stderr).toBe('bots: secret-name-mismatch: ntfy reads its access token from secret ntfy; link without --secret, or set the channel up again with bots setup channel ntfy --secret other\n');
 
     const linked = await channelRun(world, ['channel', 'link', 'ntfy']);
 

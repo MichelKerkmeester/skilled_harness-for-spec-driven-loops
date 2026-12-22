@@ -1,18 +1,18 @@
 ---
 title: "Signal channel setup"
-description: "The steps only the operator can do for a Signal channel, what bots channel setup signal does, its vault names and how remove undoes it."
+description: "The steps only the operator can do for a Signal channel, what bots setup channel signal does, its vault names and how remove undoes it."
 trigger_phrases:
   - "signal channel setup"
   - "bots channel setup signal"
   - "signal-cli link"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Signal channel setup
 
-This is the sheet `bots channel setup signal` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes.
+This is the sheet `bots setup channel signal` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes.
 
 ## Manual steps
 
@@ -36,6 +36,6 @@ This is the sheet `bots channel setup signal` prints, and it lists the steps onl
 
 ## Remove
 
-- `bots channel setup signal --remove` uninstalls the `daemon:signal` and `listen:signal` jobs, unlinks the chat and forgets only the secrets setup stored, after one typed yes. A signal-cli that setup installed goes only after its own typed yes, and one that was there before setup is never removed.
+- `bots setup channel signal --remove` uninstalls the `daemon:signal` and `listen:signal` jobs, unlinks the chat and forgets only the secrets setup stored, after one typed yes. A signal-cli that setup installed goes only after its own typed yes, and one that was there before setup is never removed.
 - It cannot undo the linked device on your phone. That line is printed as a manual step, because the device stays linked under Settings, Linked devices until you remove it there.
 - Registering or releasing the number stays manual, so the number keeps its own owner either way.

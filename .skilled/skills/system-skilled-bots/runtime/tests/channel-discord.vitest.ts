@@ -947,7 +947,7 @@ describe('a Gateway closed for good', () => {
     // The kept-alive job relaunches the listener, which stops before any connect.
     const relaunched = liveTransport(world, world.identity, fake);
     await relaunched.start({ push: () => {} });
-    expect(relaunched.halted()).toContain('bots channel setup discord');
+    expect(relaunched.halted()).toContain('bots setup channel discord');
     expect(fake.connections).toHaveLength(1);
     expect(fake.identifies()).toBe(1);
 

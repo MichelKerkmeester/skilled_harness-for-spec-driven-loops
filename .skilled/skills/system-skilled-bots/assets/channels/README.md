@@ -4,7 +4,7 @@
 
 ## 1. OVERVIEW
 
-These files are what `bots channel setup <channel>` prints and uses. The step sheets are the text it prints for the steps no program can do. The Slack manifest is what its create link carries.
+These files are what `bots setup channel <channel>` prints and uses. The step sheets are the text it prints for the steps no program can do. The Slack manifest is what its create link carries.
 
 ---
 

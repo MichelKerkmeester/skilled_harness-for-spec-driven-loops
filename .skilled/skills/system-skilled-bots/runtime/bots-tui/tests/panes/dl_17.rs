@@ -2,7 +2,7 @@
 // MODULE: Raised Welcome Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! The welcome block the chat pane centres while the chosen bot's conversation holds no turn keeps
+//! The welcome block the chat pane draws while the chosen bot's conversation holds no turn keeps
 //! the page inside the pane's rule, as the transcript it waits for does, every row it draws
 //! included. A mono screen keeps no fill, so the words alone carry the block.
 
@@ -278,4 +278,45 @@ fn dl_17_ready_welcome_draws_the_last_run_and_no_key_rows() {
         !drawn.iter().any(|row| row.contains("type + Enter")),
         "{text}"
     );
+}
+
+/// A chosen bot with no conversation and no run opens the page on its name instead of leaving two
+/// lines halfway down an empty page.
+#[test]
+fn dl_17_a_bot_with_no_run_opens_the_page() {
+    for (cols, rows) in SIZES {
+        let size = format!("{cols}x{rows}");
+        let mut state = welcome_state(cols, rows);
+        let bot = state.chat_view.bot.clone().expect("the case chose a bot").0;
+        state
+            .status
+            .rows
+            .rows
+            .iter_mut()
+            .find(|row| row.kind == "bot" && row.bot_id == bot)
+            .expect("the status read names the chosen bot")
+            .last_run = None;
+        let body = body_rect(&state);
+        let plain = shell(&state, &mono());
+        // The page's text starts under the pane's title, and under the rule that closes the title
+        // where the frame is tall enough to draw one.
+        let titles = bots_tui::layout::frame::titles_rows(rows);
+        let page = bots_tui::layout::pane::inset(body, titles);
+        assert!(
+            row_text(&plain, page.y, body).contains("hello"),
+            "{size} leaves rows above the bot's name"
+        );
+        assert!(
+            row_text(&plain, page.y + 1, body).contains("No run yet"),
+            "{size}"
+        );
+        let below = page.y + 2..composer_rows(&size, &state, body).start();
+        for y in below {
+            assert_eq!(
+                row_text(&plain, y, page).trim(),
+                "",
+                "{size} row {y} draws under the block"
+            );
+        }
+    }
 }

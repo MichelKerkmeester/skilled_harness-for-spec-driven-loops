@@ -125,9 +125,9 @@ export const DRAIN_HELD = 'installed, not enabled';
  * one question per channel and leaves every step to that command.
  */
 export interface ChannelSeams {
-  /** Runs one channel's own setup, as `bots channel setup` does. */
+  /** Runs one channel's own setup, as `bots setup channel` does. */
   setup(options: ChannelSetupOptions): Promise<RunOutcome>;
-  /** Reports one channel without asking or writing, as `bots channel setup --check` does. */
+  /** Reports one channel without asking or writing, as `bots setup channel --check` does. */
   check(options: ChannelSetupOptions): ReturnType<typeof checkChannel>;
 }
 
@@ -1265,7 +1265,7 @@ function channelStep(options: FirstRunOptions, channel: ConfiguredChannel): Setu
 
   return {
     id,
-    commands: () => [`bots channel setup ${channel}`],
+    commands: () => [`bots setup channel ${channel}`],
     check: async () => {
       const record = readSetupRecord(options.stateRoot, options.identity);
       const entry = record.ok ? record.value.scopes[FIRST_RUN_SCOPE]?.steps[id] : undefined;
@@ -1320,7 +1320,7 @@ export function firstRunSteps(options: FirstRunOptions): SetupStep[] {
     cargoToolStep(options),
     screenStep(options),
     fontStep(options),
-    // iMessage waits on the operator's own reading of Apple's terms, so a first run never offers it; bots channel setup imessage does.
+    // iMessage waits on the operator's own reading of Apple's terms, so a first run never offers it; bots setup channel imessage does.
     ...CONFIGURED_CHANNELS.filter((channel) => channel !== 'imessage').map((channel) => channelStep(options, channel)),
     // The host group sits just before the login proof, which is the host's last readiness item.
     ...hostSteps(options),
@@ -1522,7 +1522,7 @@ function removalPlan(options: FirstRunOptions, scope: ScopeRecord): { actions: R
 
     if (id.startsWith('channel:')) {
       const channel = id.slice('channel:'.length);
-      options.io.out(`bots: ${channel} stays set up; bots channel setup ${channel} --remove undoes it`);
+      options.io.out(`bots: ${channel} stays set up; bots setup channel ${channel} --remove undoes it`);
     }
   }
 

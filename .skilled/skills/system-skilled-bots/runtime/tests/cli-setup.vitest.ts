@@ -200,7 +200,7 @@ describe('FS-01 no tty prints every pending command and changes nothing', () => 
     expect(lines).toContain('  write bots/config.json');
     expect(lines).toContain('  bots schedule install drain');
     expect(lines).toContain('  bots enable drain');
-    expect(lines).toContain('  bots channel setup telegram');
+    expect(lines).toContain('  bots setup channel telegram');
     expect(snapshot(world.checkout)).toEqual(before);
     expect(pathsBelow(world.state)).toEqual(stateBefore);
   }, 120_000);

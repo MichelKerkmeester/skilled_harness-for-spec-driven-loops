@@ -917,20 +917,20 @@ function parseChannel(verb, ids, options) {
     return { verb, id: undefined, args: ['listen', rest[0]], options };
   }
   if (sub === 'setup') {
-    if (rest.length === 0) return { error: `channel setup needs a channel: ${channelLists().network.join(', ')}` };
-    if (!channelLists().network.includes(rest[0])) return { error: `channel setup takes ${channelLists().network.join(', ')}` };
+    if (rest.length === 0) return { error: `setup channel needs a channel: ${channelLists().network.join(', ')}` };
+    if (!channelLists().network.includes(rest[0])) return { error: `setup channel takes ${channelLists().network.join(', ')}` };
     if (rest.length > 1) return { error: `unexpected argument: ${rest[1]}` };
-    if (options.role !== undefined) return { error: 'channel setup takes no --role' };
-    if (options.check === true && options.remove === true) return { error: 'channel setup takes --check or --remove, not both' };
-    if (options.json === true && options.check !== true) return { error: 'channel setup takes --json only with --check' };
+    if (options.role !== undefined) return { error: 'setup channel takes no --role' };
+    if (options.check === true && options.remove === true) return { error: 'setup channel takes --check or --remove, not both' };
+    if (options.json === true && options.check !== true) return { error: 'setup channel takes --json only with --check' };
     if (options.remove === true) {
       const given = ['secret', 'tunnel', 'hostname', 'as'].find((name) => options[name] !== undefined);
-      if (given !== undefined) return { error: `channel setup --remove takes no --${given}` };
+      if (given !== undefined) return { error: `setup channel --remove takes no --${given}` };
     }
     if (options.tunnel !== undefined && !['quick', 'named', 'own'].includes(options.tunnel)) return { error: '--tunnel takes quick, named or own' };
     // A tunnel and its hostname describe WhatsApp's own connection, so only that channel takes them.
     const own = ['tunnel', 'hostname'].find((name) => options[name] !== undefined);
-    if (own !== undefined && rest[0] !== 'whatsapp') return { error: `channel setup ${rest[0]} takes no --${own}` };
+    if (own !== undefined && rest[0] !== 'whatsapp') return { error: `setup channel ${rest[0]} takes no --${own}` };
     return { verb, id: undefined, args: ['setup', rest[0]], options };
   }
   return { error: `unknown channel verb: ${sub}` };
@@ -3202,7 +3202,7 @@ async function listenVerb(rt, ctx, io) {
 }
 
 /**
- * The refusal a bot child gets for bots setup and bots channel setup, whatever form either takes.
+ * The refusal a bot child gets for bots setup and bots setup channel, whatever form either takes.
  *
  * Every form is refused, --check included, because the check reads the state a bot run must not
  * shape its answer on. The words are read leniently, an option skipped without asking whether it

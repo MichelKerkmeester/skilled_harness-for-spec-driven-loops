@@ -1822,9 +1822,9 @@ mod tests {
         );
     }
 
-    /// A conversation with no turn yet and no open question centres the welcome block in the
-    /// transcript's rows and keeps the composer at the bottom, so the rows the first reply lands
-    /// on are already the rows it will stand in.
+    /// A bot with no turn, no run and no open question opens the page on the welcome block and
+    /// keeps the composer at the bottom, so the rows the first reply lands on are already the rows
+    /// it will stand in.
     #[test]
     fn an_empty_conversation_keeps_the_composer_at_the_bottom() {
         let (mut state, area) = state_at(140, 40);
@@ -1833,17 +1833,8 @@ mod tests {
         let body = pane(&state, &look(), area);
         let drawn = rows(&body);
         assert_eq!(words(&body.title), " hello \u{d7} ");
-        assert_eq!(drawn[0], "");
-        assert_eq!(drawn[2], "", "the block is centred, not at the top");
-        let heading = drawn
-            .iter()
-            .position(|row| row.trim() == "hello · 4 bots ready")
-            .unwrap_or_else(|| panic!("the block names the bot: {drawn:#?}"));
-        assert!(heading > 2 && heading < 20, "{drawn:#?}");
-        assert!(
-            drawn.iter().any(|row| row.contains("No run yet")),
-            "{drawn:#?}"
-        );
+        assert_eq!(drawn[0].trim(), "hello · 4 bots ready", "{drawn:#?}");
+        assert_eq!(drawn[1].trim(), "No run yet", "{drawn:#?}");
         // The block shows the bot's last run instead of the key lines the footer already lists.
         assert!(
             drawn.iter().all(|row| !row.contains("type + Enter")),

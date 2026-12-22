@@ -1780,7 +1780,7 @@ describe('FS-10 remove reverses only what setup did', () => {
     await removeFirstRun(remove.options);
 
     expect(setupCalls).toEqual(['telegram']);
-    expect(remove.lines).toContain('bots: telegram stays set up; bots channel setup telegram --remove undoes it');
+    expect(remove.lines).toContain('bots: telegram stays set up; bots setup channel telegram --remove undoes it');
     expect(remove.lines.some((line) => line.includes('slack stays set up'))).toBe(false);
   });
 

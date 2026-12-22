@@ -1,18 +1,18 @@
 ---
 title: "ntfy channel setup"
-description: "The steps only the operator can do for an ntfy channel, what bots channel setup ntfy does, its vault names and how remove undoes it."
+description: "The steps only the operator can do for an ntfy channel, what bots setup channel ntfy does, its vault names and how remove undoes it."
 trigger_phrases:
   - "ntfy channel setup"
   - "bots channel setup ntfy"
   - "ntfy deny-all server"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # ntfy channel setup
 
-This is the sheet `bots channel setup ntfy` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes. A notice carries a short title and your deep link, never the prompt. Prompts can be answered from the phone only after step 7 links a reply topic.
+This is the sheet `bots setup channel ntfy` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes. A notice carries a short title and your deep link, never the prompt. Prompts can be answered from the phone only after step 7 links a reply topic.
 
 ## Manual steps
 
@@ -41,6 +41,6 @@ This is the sheet `bots channel setup ntfy` prints, and it lists the steps only 
 
 ## Remove
 
-- `bots channel setup ntfy --remove` uninstalls the `listen:ntfy` job and forgets only the secrets setup stored, after one typed yes.
+- `bots setup channel ntfy --remove` uninstalls the `listen:ntfy` job and forgets only the secrets setup stored, after one typed yes.
 - `bots channel unlink ntfy` removes the reply-topic link and turns the channel off, as unlink does for any channel, and `bots secret forget ntfy-reply` and `bots secret forget ntfy-answer-key` drop the two values it made.
 - It cannot undo the user, the token or the topic on the server. That line is printed as a manual step, because those live on the server.

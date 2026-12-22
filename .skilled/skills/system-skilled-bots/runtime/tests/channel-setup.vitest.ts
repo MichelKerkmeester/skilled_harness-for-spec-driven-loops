@@ -506,7 +506,7 @@ describe('CS-05 secrets walked through the vault', () => {
     expect(outcome).toMatchObject({
       kind: 'failed',
       step: 'roster',
-      detail: 'no operator name resolved; rerun bots channel setup telegram --as <name>',
+      detail: 'no operator name resolved; rerun bots setup channel telegram --as <name>',
     });
   });
 
@@ -1115,7 +1115,7 @@ describe('CS-07 the tunnel plan names commands that work', () => {
 
     expect(plan.ok).toBe(true);
     if (!plan.ok) return;
-    expect(plan.value).toContain('bots channel setup whatsapp --tunnel quick');
+    expect(plan.value).toContain('bots setup channel whatsapp --tunnel quick');
     expect(plan.value.filter((line) => line.startsWith('bots schedule install tunnel:whatsapp'))).toEqual([]);
   });
 
@@ -1127,13 +1127,13 @@ describe('CS-07 the tunnel plan names commands that work', () => {
 
     expect(plan.ok).toBe(true);
     if (!plan.ok) return;
-    expect(plan.value).toContain('bots channel setup whatsapp --tunnel named --hostname bots.example.com');
+    expect(plan.value).toContain('bots setup channel whatsapp --tunnel named --hostname bots.example.com');
 
     // A run that named no host still gets a command the operator can paste, with the placeholder left to fill.
     const pending = await planChannel({ ...world.options, hostname: undefined });
     expect(pending.ok).toBe(true);
     if (!pending.ok) return;
-    expect(pending.value).toContain('bots channel setup whatsapp --tunnel named --hostname <host>');
+    expect(pending.value).toContain('bots setup channel whatsapp --tunnel named --hostname <host>');
   });
 
   it('plans no tunnel command for an own tunnel', async () => {

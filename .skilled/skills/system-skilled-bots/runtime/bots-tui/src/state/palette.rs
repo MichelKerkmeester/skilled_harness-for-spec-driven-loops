@@ -17,7 +17,7 @@ use super::attention::{waiting_items, PanelFilter};
 use super::chat::chat_bots;
 use super::identity::{bot_name, conversation_title};
 use super::messages::Verb;
-use super::{cond_with, help_stack, stack_of, State};
+use super::{cond_with, help_stack, reason_headline, stack_of, State};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES
@@ -338,7 +338,11 @@ fn page_runs(state: &State) -> Vec<MenuEntry> {
             let reason = run
                 .reason
                 .as_deref()
-                .map_or_else(String::new, |reason| format!(" ({reason})"));
+                .map(str::trim)
+                .filter(|reason| !reason.is_empty())
+                .map_or_else(String::new, |reason| {
+                    format!(" ({})", reason_headline(reason))
+                });
             // The id leads in its short form, so the part that tells two runs apart is never the
             // part a narrow menu cuts; the sheet the entry opens names the whole id.
             MenuEntry {

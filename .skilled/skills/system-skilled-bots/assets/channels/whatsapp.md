@@ -1,18 +1,18 @@
 ---
 title: "WhatsApp channel setup"
-description: "The steps only the operator can do for a WhatsApp channel, what bots channel setup whatsapp does, its vault names and how remove undoes it."
+description: "The steps only the operator can do for a WhatsApp channel, what bots setup channel whatsapp does, its vault names and how remove undoes it."
 trigger_phrases:
   - "whatsapp channel setup"
   - "bots channel setup whatsapp"
   - "whatsapp webhook tunnel"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # WhatsApp channel setup
 
-This is the sheet `bots channel setup whatsapp` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes.
+This is the sheet `bots setup channel whatsapp` prints, and it lists the steps only the operator can do. Setup does the rest after a typed yes.
 
 ## Manual steps
 
@@ -41,5 +41,5 @@ This is the sheet `bots channel setup whatsapp` prints, and it lists the steps o
 
 ## Remove
 
-- `bots channel setup whatsapp --remove` uninstalls the `listen:whatsapp` and `tunnel:whatsapp` jobs, unlinks the chat and forgets only the secrets setup stored, after one typed yes. A cloudflared that setup installed goes only after its own typed yes, and one that was there before setup is never removed.
+- `bots setup channel whatsapp --remove` uninstalls the `listen:whatsapp` and `tunnel:whatsapp` jobs, unlinks the chat and forgets only the secrets setup stored, after one typed yes. A cloudflared that setup installed goes only after its own typed yes, and one that was there before setup is never removed.
 - It cannot undo the Meta app, the business portfolio or the phone number. That line is printed as a manual step, because those live in your Meta account.

@@ -1066,9 +1066,9 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
                          │
  DONE  3                 │
   ✓ hello           2m   │
-     awaiting-decision   │                    No bot chosen.
+     Waiting for your a… │                    No bot chosen.
   ✓ digest          9m   │       Press Tab and pick one in the bots list.
-     awaiting-decision   │
+     Waiting for your a… │
   ✓ archive         1h   │              Tab            bots panel
      disabled            │              ?              every key
                          │              / Ctrl+P       commands
@@ -1137,9 +1137,9 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                                     │
  DONE  3                            │
   ✓ hello                      2m   │
-     awaiting-decision              │
+     Waiting for your answer        │
   ✓ digest                     9m   │
-     awaiting-decision              │
+     Waiting for your answer        │
   ✓ archive                    1h   │
      disabled                       │
                                     │
@@ -1256,9 +1256,9 @@ style 7:10-14 fg=Reset bg=Reset mod=BOLD
                          │
  DONE  3                 │
   ✓ hello           2m   │
-     awaiting-decision   │                    No bot chosen.
+     Waiting for your a… │                    No bot chosen.
   ✓ digest          9m   │       Press Tab and pick one in the bots list.
-     awaiting-decision   │
+     Waiting for your a… │
   ✓ archive         1h   │              Tab            bots panel
      disabled            │              ?              every key
                          │              / Ctrl+P       commands
@@ -1311,9 +1311,9 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                          |
  DONE  3                 |
   + hello           2m   |
-     awaiting-decision   |                    No bot chosen.
+     Waiting for your... |                    No bot chosen.
   + digest          9m   |       Press Tab and pick one in the bots list.
-     awaiting-decision   |
+     Waiting for your... |
   + archive         1h   |              Tab            bots panel
      disabled            |              ?              every key
                          |              / Ctrl+P       commands
@@ -1382,9 +1382,9 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                                     │
  DONE  3                            │
   ✓ hello                      2m   │
-     awaiting-decision              │
+     Waiting for your answer        │
   ✓ digest                     9m   │
-     awaiting-decision              │
+     Waiting for your answer        │
   ✓ archive                    1h   │
      disabled                       │
                                     │
@@ -1469,9 +1469,9 @@ style 39:10-14 fg=Reset bg=Reset mod=BOLD
                                     |
  DONE  3                            |
   + hello                      2m   |
-     awaiting-decision              |
+     Waiting for your answer        |
   + digest                     9m   |
-     awaiting-decision              |
+     Waiting for your answer        |
   + archive                    1h   |
      disabled                       |
                                     |
@@ -2953,7 +2953,7 @@ style 23:10-14 fg=Reset bg=Reset mod=BOLD
                          │       Press Tab and pick one in the bots list.
  DONE  2                 │
   ✓ hello           2m   │              Tab            bots panel
-     awaiting-decision   │              ?              every key
+     Waiting for your a… │              ?              every key
   ✓ archive         1h   │              / Ctrl+P       commands
      disabled            │
                          │
@@ -3599,9 +3599,9 @@ style 11:10-14 fg=Reset bg=Reset mod=BOLD
                          │          No bot chosen.
  DONE  3                 │ Press Tab and pick one in the b…
   ✓ hello           2m   │
-     awaiting-decision   │    Tab            bots panel
+     Waiting for your a… │    Tab            bots panel
   ✓ digest          9m   │    ?              every key
-     awaiting-decision   │    / Ctrl+P       commands
+     Waiting for your a… │    / Ctrl+P       commands
   ✓ archive         1h   │
      disabled            │
                          │
@@ -3656,9 +3656,9 @@ style 15:10-14 fg=Reset bg=Reset mod=BOLD
                          │
  DONE  3                 │
   ✓ hello           2m   │
-     awaiting-decision   │                    No bot chosen.
+     Waiting for your a… │                    No bot chosen.
   ✓ digest          9m   │       Press Tab and pick one in the bots list.
-     awaiting-decision   │
+     Waiting for your a… │
   ✓ archive         1h   │              Tab            bots panel
      disabled            │              ?              every key
                          │              / Ctrl+P       commands
@@ -3789,9 +3789,9 @@ style 11:10-14 fg=Reset bg=Reset mod=BOLD
                          │          No bot chosen.
  DONE  3                 │ Press Tab and pick one in the b…
   ✓ hello           2m   │
-     awaiting-decision   │    Tab            bots panel
+     Waiting for your a… │    Tab            bots panel
   ✓ digest          9m   │    ?              every key
-     awaiting-decision   │    / Ctrl+P       commands
+     Waiting for your a… │    / Ctrl+P       commands
   ✓ archive         1h   │
      disabled            │
                          │
@@ -3846,9 +3846,9 @@ style 15:15-15 fg=Red bg=Reset mod=NONE
                          │
  DONE  3                 │
   ✓ hello           2m   │
-     awaiting-decision   │                    No bot chosen.
+     Waiting for your a… │                    No bot chosen.
   ✓ digest          9m   │       Press Tab and pick one in the bots list.
-     awaiting-decision   │
+     Waiting for your a… │
   ✓ archive         1h   │              Tab            bots panel
      disabled            │              ?              every key
                          │              / Ctrl+P       commands

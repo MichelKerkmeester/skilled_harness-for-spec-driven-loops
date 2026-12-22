@@ -1,7 +1,7 @@
 ---
 title: "BOT-184 -- Channel setup prints its step sheet without inline code marks"
-description: "This scenario proves that `bots channel setup telegram` at a terminal prints the Telegram sheet's manual steps with the BotFather address bare, `https://t.me/BotFather`, and no backtick on any printed sheet line, while the shipped sheet keeps the address in backticks for the markdown checks, and that the run changes nothing when the first prompt gets no answer."
-version: 1.0.3.0
+description: "This scenario proves that `bots setup channel telegram` at a terminal prints the Telegram sheet's manual steps with the BotFather address bare, `https://t.me/BotFather`, and no backtick on any printed sheet line, while the shipped sheet keeps the address in backticks for the markdown checks, and that the run changes nothing when the first prompt gets no answer."
+version: 1.0.4.0
 ---
 
 # BOT-184 -- Channel setup prints its step sheet without inline code marks
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-184`. It names the verb, the sh
 
 ## 1. OVERVIEW
 
-The operator starts `bots channel setup telegram` at a terminal in a throwaway world. Before it asks for anything, setup prints the manual steps of the Telegram sheet. The sheet wraps the BotFather address in backticks so the markdown render check accepts it, and setup takes those marks off, so the terminal reads `https://t.me/BotFather` and no backtick. The first prompt, the bot token, gets no answer, so the run stops there and writes nothing.
+The operator starts `bots setup channel telegram` at a terminal in a throwaway world. Before it asks for anything, setup prints the manual steps of the Telegram sheet. The sheet wraps the BotFather address in backticks so the markdown render check accepts it, and setup takes those marks off, so the terminal reads `https://t.me/BotFather` and no backtick. The first prompt, the bot token, gets no answer, so the run stops there and writes nothing.
 
 ### Why This Matters
 
