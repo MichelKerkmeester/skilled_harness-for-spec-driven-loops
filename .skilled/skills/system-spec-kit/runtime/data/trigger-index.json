@@ -1,5 +1,5 @@
 {
-  "manifestHash": "516e32ab32d7bf94f2cf854caceaf17aab055b5a7ebf951cf575e425487717cc",
+  "manifestHash": "a30ea65cbdfb8df1b4a072ccebb755684be2c060d88ba851ff25492c2e03f52e",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -41546,6 +41546,9 @@
     ],
     "bots ui component library design": [
       "29438dbfba"
+    ],
+    "bots ui component reference": [
+      "a19394112a"
     ],
     "bots ui components": [
       "a19394112a"
