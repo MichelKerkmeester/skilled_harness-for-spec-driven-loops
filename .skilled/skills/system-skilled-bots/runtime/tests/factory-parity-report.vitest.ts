@@ -1,0 +1,289 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Factory Parity Report Tests
+// ───────────────────────────────────────────────────────────────────
+//
+// These tests prove that the handover says what was measured and not what a
+// bot claims, that nothing unjudged is left out, that text from a design or a
+// bot stays text in the page and in the pull request, and that a sheet shows
+// the three pictures at one scale with the same numbers on them.
+
+import { crc32, deflateSync, inflateSync } from 'node:zlib';
+
+import { describe, expect, it } from 'vitest';
+
+import { buildParityPage, buildPictureSheets, buildPullRequestPart } from '../factory/parity-report.js';
+
+import type { Check, Comparison, Gap } from '../factory/parity-compare.js';
+import type { ParityReportInput, Picture } from '../factory/parity-report.js';
+
+type Rgb = readonly [number, number, number];
+
+function chunk(type: string, data: Buffer): Buffer {
+  const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+  const [size, sum] = [Buffer.alloc(4), Buffer.alloc(4)];
+  size.writeUInt32BE(data.length);
+  sum.writeUInt32BE(crc32(body));
+  return Buffer.concat([size, body, sum]);
+}
+
+/** A PNG whose lines use each of the five filters in turn, as a browser's encoder mixes them. */
+function png(width: number, height: number, colorAt: (x: number, y: number) => Rgb): Buffer {
+  const stride = width * 3;
+  const pixels = Buffer.alloc(stride * height);
+  for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) pixels.set(colorAt(x, y), y * stride + x * 3);
+  const lines: Buffer[] = [];
+  for (let y = 0; y < height; y += 1) {
+    const filter = y % 5;
+    const line = Buffer.alloc(stride + 1);
+    line[0] = filter;
+    for (let i = 0; i < stride; i += 1) {
+      const at = y * stride + i;
+      const left = i >= 3 ? pixels[at - 3]! : 0;
+      const up = y > 0 ? pixels[at - stride]! : 0;
+      const corner = i >= 3 && y > 0 ? pixels[at - stride - 3]! : 0;
+      const guess = left + up - corner;
+      const [a, b, c] = [Math.abs(guess - left), Math.abs(guess - up), Math.abs(guess - corner)];
+      const paeth = a <= b && a <= c ? left : b <= c ? up : corner;
+      line[i + 1] = (pixels[at]! - [0, left, up, (left + up) >> 1, paeth][filter]!) & 255;
+    }
+    lines.push(line);
+  }
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header.set([8, 2, 0, 0, 0], 8);
+  return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', header), chunk('IDAT', deflateSync(Buffer.concat(lines))), chunk('IEND', Buffer.alloc(0))]);
+}
+
+/** Reads a sheet back. The module writes RGB lines without a filter. */
+function readSheet(sheet: Buffer): { width: number; height: number; at: (x: number, y: number) => number[] } {
+  const [width, height] = [sheet.readUInt32BE(16), sheet.readUInt32BE(20)];
+  const size = sheet.readUInt32BE(33);
+  const lines = inflateSync(sheet.subarray(41, 41 + size));
+  return { width, height, at: (x, y) => [...lines.subarray(y * (width * 3 + 1) + 1 + x * 3, y * (width * 3 + 1) + 4 + x * 3)] };
+}
+
+const picture = (color: Rgb): Picture => ({ png: png(300, 200, (x, y) => [color[0], color[1], (x + y) % 256]), origin: { x: 0, y: 0 } });
+
+const BOX = { x: 50, y: 60, width: 80, height: 40 };
+
+const check = (id: string, status: Check['status'], actual: string, more: Partial<Check> = {}): Check => ({
+  id, where: id.split(':')[0]!, property: id.split(':')[1]!, design: '16 px', actual, status, designBox: BOX, actualBox: BOX, ...more,
+});
+
+const comparison = (checks: Check[], gaps: Gap[] = []): Comparison => ({
+  result: 'differs', checks, gaps, guesses: [], failed: checks.filter((one) => one.status === 'fail').length, layersMatched: 41, layersTotal: 43,
+});
+
+const TOTAL: Gap = { id: 'text:9', kind: 'text', where: 'Total', reason: 'appears 3 times in the design and 3 times in the code' };
+const NOTHING = { findings: [], notChecked: [] };
+
+function report(): ParityReportInput {
+  return {
+    title: 'Checkout',
+    designVersion: '2026-12-21',
+    startCommit: 'a1b2c3d'.padEnd(40, '0'),
+    branchHead: 'a1b2c3d'.padEnd(40, '0'),
+    fix: { status: 'published', commit: 'e4f5a6b'.padEnd(40, '0'), pullRequest: 41, branch: 'feature/checkout', diff: '', changedFiles: ['src/ui/Button.css'] },
+    noAfterReason: null,
+    ci: 'pending',
+    entriesChecked: 6,
+    entriesTotal: 9,
+    entries: [{
+      name: 'Checkout', state: null,
+      before: comparison([check('Pay button:distance left', 'fail', '12 px'), check('Summary card:radius', 'fail', '12 px'), check('Title:colour', 'pass', '16 px')], [TOTAL]),
+      after: comparison([check('Pay button:distance left', 'pass', '16 px'), check('Summary card:radius', 'fail', '12 px'), check('Title:colour', 'pass', '16 px')], [TOTAL]),
+      pictures: { design: picture([10, 0, 0]), before: picture([20, 0, 0]), after: picture([30, 0, 0]) },
+      reportOnly: { before: NOTHING, after: NOTHING },
+    }],
+    claims: [
+      { id: 'Checkout/Pay button:distance left', cause: 'wrong token', change: 'src/ui/Button.css' },
+      { id: 'Checkout/Summary card:radius', leftBecause: 'card is shared by 6 screens' },
+    ],
+    notChecked: ['hover on "Pay button" (no line in the map)'],
+    mapChanges: [],
+    accepted: [{ part: 'Icon', property: 'width', by: 'Ann', on: '2026-12-22' }],
+    alsoChanged: ['Cart'],
+  };
+}
+
+/** Renames the first layer, which has one name in every measurement. */
+const rename = (input: ParityReportInput, name: string): void => {
+  for (const side of [input.entries[0]?.before, input.entries[0]?.after]) if (side?.checks[0]) side.checks[0].where = name;
+};
+
+const page = (input: ParityReportInput): string => {
+  const built = buildParityPage(input, new Map());
+  if (!built.ok) throw new Error(built.reason);
+  return built.value;
+};
+/** What a reader sees: no tags and one space between words. */
+const seen = (html: string): string => html.replace(/<style>.*?<\/style>/s, '').replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
+
+describe('the page', () => {
+  it('shows design, before and after with the measured outcome of each finding', () => {
+    const html = page(report());
+    const text = seen(html);
+    expect(html.match(/<img /g)).toHaveLength(3);
+    expect(text).toContain('1 fixed · 1 left · 2 not checked');
+    expect(text).toContain('Measured values match (41 of 43 layers) · 6 of 9 mapped entries checked');
+    expect(text).toContain('before a1b2c3d · after e4f5a6b · PR #41 into feature/checkout');
+    expect(text).toContain('1 Pay button distance left 16 px 12 px 16 px fixed: src/ui/Button.css, wrong token');
+    expect(text).toContain('2 Summary card radius 16 px 12 px 12 px left: card is shared by 6 screens');
+    expect(text).toContain('src/ui/Button.css (finding 1)');
+    expect(text).toContain('text "Total" (appears 3 times in the design and 3 times in the code)');
+    expect(text).toContain('hover on "Pay button" (no line in the map)');
+    expect(text).toContain('Icon width (Ann, 2026-12-22)');
+    expect(text).not.toContain('looks right');
+  });
+
+  it('says left when a bot claims a fix the measurement does not show', () => {
+    const input = report();
+    input.claims = [{ id: 'Checkout/Summary card:radius', cause: 'wrong token', change: 'src/ui/Card.css' }];
+    const text = seen(page(input));
+    expect(text).toContain('12 px 12 px left: still wrong after the change');
+    expect(text).not.toContain('Card.css');
+  });
+
+  it('says left when a finding can no longer be measured', () => {
+    const input = report();
+    input.entries[0]!.after = comparison([check('Summary card:radius', 'pass', '16 px'), check('Title:colour', 'pass', '16 px')]);
+    expect(seen(page(input))).toContain('distance left 16 px 12 px not measured left: can no longer be measured');
+  });
+
+  it('prints each list also when it is empty', () => {
+    const input = report();
+    Object.assign(input, { notChecked: [], accepted: [], alsoChanged: [] });
+    input.entries[0]!.before.gaps = [];
+    input.entries[0]!.after!.gaps = [];
+    const text = seen(page(input));
+    for (const name of ['Not checked', 'Map changes in this branch', 'Accepted deviations', 'Also changed by this fix']) expect(text).toContain(`${name} none`);
+  });
+
+  it('shows a layer named as a script as text', () => {
+    const input = report();
+    const evil = '<script>alert(1)</script>"\'&\u202E';
+    input.title = evil;
+    input.entries[0]!.name = evil;
+    rename(input, evil);
+    input.claims = [{ id: `${evil}/Summary card:radius`, leftBecause: evil }];
+    input.notChecked = [evil];
+    input.mapChanges = [evil];
+    const html = page(input);
+    expect(html).not.toMatch(/<script/i);
+    expect(html).not.toContain('\u202E');
+    expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;&quot;&#39;&amp;');
+    expect(seen(html)).toContain('1 &lt;script&gt;alert(1)&lt;/script&gt;"&#39;&amp; distance left');
+    expect(html).toContain("default-src 'none'");
+  });
+
+  it('names why there is no after picture', () => {
+    const input = report();
+    Object.assign(input, { fix: null, ci: null, noAfterReason: 'the bot changed nothing' });
+    Object.assign(input.entries[0]!, { after: null, pictures: { ...input.entries[0]!.pictures, after: null } });
+    const html = page(input);
+    expect(html.match(/<img /g)).toHaveLength(2);
+    expect(seen(html)).toContain('No change made the bot changed nothing');
+    expect(seen(html)).toContain('0 fixed · 2 left');
+  });
+
+  it('holds the diff of a fix that was not published', () => {
+    const input = report();
+    Object.assign(input.fix!, { status: 'not-published', pullRequest: null, diff: '-  gap: 12px;\n+  gap: <b>16px</b>;' });
+    const html = page(input);
+    expect(seen(html)).toContain('After (not published)');
+    expect(html).toContain('-  gap: 12px;\n+  gap: &lt;b&gt;16px&lt;/b&gt;;');
+  });
+
+  it.each([['pending', 'CI: pending'], ['none', 'CI: does not run on this branch'], ['failed', 'CI: failed'], ['passed', 'CI: passed']] as const)(
+    'prints the real CI state %s', (ci, expected) => {
+      expect(seen(page({ ...report(), ci }))).toContain(expected);
+    });
+
+  it('names both commits when the branch moved, and each change of the map', () => {
+    const text = seen(page({ ...report(), branchHead: 'f'.repeat(40), mapChanges: ['Checkout: address changed'] }));
+    expect(text).toContain('checked at a1b2c3d, branch is now at fffffff');
+    expect(text).toContain('Map changes in this branch Checkout: address changed');
+  });
+
+  it('prints the report only checks before and after, without a finding number', () => {
+    const input = report();
+    input.entries[0]!.reportOnly = {
+      before: { findings: [{ kind: 'contrast', where: 'Terms', value: '3.1 to 1' }, { kind: 'overflow', where: '320 px', value: '24 px too wide' }], notChecked: [] },
+      after: { findings: [{ kind: 'contrast', where: 'Terms', value: '2.9 to 1' }, { kind: 'focus', where: 'Back', value: 'no visible focus' }], notChecked: ['contrast on "Photo" (no solid background)'] },
+    };
+    const text = seen(page(input));
+    expect(text).toContain('contrast on "Terms": 2.9 to 1 (before 3.1 to 1)');
+    expect(text).toContain('focus on "Back": no visible focus (before no finding)');
+    expect(text).toContain('overflow on "320 px": no finding (before 24 px too wide)');
+    expect(text).toContain('contrast on "Photo" (no solid background)');
+    expect(text).toContain('1 fixed · 1 left · 2 not checked');
+  });
+
+  it('refuses to hold a stored secret and names only its key', () => {
+    const stored = 'planted-figma-token-0123456789';
+    const input = { ...report(), notChecked: [`seen ${stored}`] };
+    const known = new Map([['vault:figma', stored]]);
+    expect(buildParityPage(input, known)).toEqual({ ok: false, reason: 'secret', detail: 'vault:figma' });
+    // The page drops this sign, which would put the two halves together again.
+    const split = `${stored.slice(0, 5)}\u200e${stored.slice(5)}`;
+    expect(buildParityPage({ ...report(), title: split }, known)).toEqual({ ok: false, reason: 'secret', detail: 'vault:figma' });
+  });
+});
+
+describe('the pull request part', () => {
+  it('is plain text in columns', () => {
+    const lines = buildPullRequestPart(report()).split('\n');
+    const head = lines.findIndex((line) => line.startsWith('#'));
+    const rows = lines.slice(head, head + 3);
+    expect(rows[1]).toMatch(/^1 .*fixed: src\/ui\/Button\.css, wrong token$/);
+    expect(rows[2]).toMatch(/^2 .*left: card is shared by 6 screens$/);
+    expect(new Set([rows[0]!.indexOf('Result'), rows[1]!.indexOf('fixed'), rows[2]!.indexOf('left:')]).size).toBe(1);
+    expect(lines.join('\n')).toContain('Not checked: text "Total"');
+    expect(rows.join('')).not.toContain('|');
+  });
+
+  it('keeps a name with line breaks or great length inside its column', () => {
+    const input = report();
+    rename(input, `Pay\n# Heading\r${'x'.repeat(200)}`);
+    const lines = buildPullRequestPart(input).split('\n');
+    const row = lines.find((line) => line.startsWith('1  '));
+    expect(row).toContain('Pay # Heading xx');
+    expect(row!.length).toBeLessThan(260);
+    expect(lines.some((line) => line.startsWith('# Heading'))).toBe(false);
+  });
+});
+
+describe('a picture sheet', () => {
+  it('puts the three pictures side by side at their own scale with a box on each', () => {
+    const [sheet] = buildPictureSheets(report());
+    expect(sheet!.name).toBe('1-checkout.png');
+    const image = readSheet(sheet!.png);
+    expect(image.width).toBeGreaterThanOrEqual(900);
+    // Every column starts where its first pixel stands, and the filters of the source are undone.
+    const starts = [10, 20, 30].map((red) => {
+      for (let y = 0; y < image.height; y += 1) for (let x = 0; x < image.width; x += 1) if (image.at(x, y).join() === `${red},0,0`) return { x, y };
+      throw new Error(`no column ${red}`);
+    });
+    expect(new Set(starts.map(({ y }) => y)).size).toBe(1);
+    for (const [index, { x, y }] of starts.entries()) {
+      expect(image.at(x + 299, y + 199)).toEqual([(index + 1) * 10, 0, 498 % 256]);
+      const edge = image.at(x + BOX.x + BOX.width - 1, y + BOX.y + 20);
+      expect(edge[0]).toBeGreaterThan(100);
+      expect(image.at(x + BOX.x + 60, y + BOX.y + 30)[0]).toBe((index + 1) * 10);
+    }
+  });
+
+  it('gives one sheet per entry state and keeps outside text out of its name', () => {
+    const input = report();
+    const entry = input.entries[0]!;
+    input.entries.push({ ...entry, name: '../../Button', state: 'State=Hover, Size=M' });
+    expect(buildPictureSheets(input).map((sheet) => sheet.name)).toEqual(['1-checkout.png', '2-button-state-hover-size-m.png']);
+  });
+
+  it('refuses a picture it cannot read', () => {
+    const input = report();
+    input.entries[0]!.pictures.before = { png: Buffer.from('not a picture'), origin: { x: 0, y: 0 } };
+    expect(() => buildPictureSheets(input)).toThrow(/not a PNG/);
+  });
+});

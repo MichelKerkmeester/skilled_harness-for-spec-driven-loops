@@ -38,7 +38,7 @@ contextType: "general"
 
 This is **Phase 9 of 9** of the software factory packet. It needs phases 003, 004 and 005 and nothing from 006 or 008, so it can be built any time after phase 005.
 
-**Scope Boundary**: One new feeder rule, one recipe, one new call in the GitHub adapter and one narrow exception to its author check. Nothing in `runtime/lib/` or in sk-code changes.
+**Scope Boundary**: One new feeder rule, one recipe, two new calls in the GitHub client and one narrow exception to its author check. Nothing in `runtime/lib/` or in sk-code changes.
 
 **Contract**: `../shared-contract.md`. Section 13 holds what this phase adds.
 <!-- /ANCHOR:phase-context -->
@@ -78,7 +78,7 @@ Run on 2026-12-22 at `efc712affab`. The mechanical checks are clean, so this bot
 ## 3. SCOPE
 
 ### In Scope
-- Pick one rule file a day from sk-code's own mode registry, the one that waited longest.
+- Pick one rule file a day from sk-code's own mode registry and its default checklists, the one that waited longest.
 - Give each mismatch one of three verdicts: the code drifted, the rule is outdated or a person must decide.
 - Fix drifted code in one pull request that holds no rule change.
 - File an outdated or unclear rule as a GitHub issue with the current text, the proposed text and the code that shows it.
@@ -93,7 +93,7 @@ Run on 2026-12-22 at `efc712affab`. The mechanical checks are clean, so this bot
 
 ### Files to Change
 
-`B` is `.skilled/skills/system-skilled-bots`. Files under `B/runtime/factory/` marked Modify are made by phases 003 to 005 and do not exist on 2026-12-22.
+`B` is `.skilled/skills/system-skilled-bots`. Files under `B/runtime/factory/` marked Modify are made by phases 003 to 005. Those of phases 004 and 005 do not exist on 2026-12-22.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
@@ -102,9 +102,12 @@ Run on 2026-12-22 at `efc712affab`. The mechanical checks are clean, so this bot
 | `B/runtime/factory/profile.ts`, `records.ts`, `factory-state.ts` | Modify | The rule kind `standards`, the item id `rules-<date>`, the reports of an ending and the path of `standards.json` |
 | `B/runtime/factory/feeder.ts` | Modify | The rule at the end of the order, the reports and the last checks in `status` |
 | `B/runtime/factory/diff-guard.ts` | Modify | The refusal `rule-file-edit` |
-| `B/runtime/factory/tracker-github.ts` | Modify | Create an issue, list the factory's own issues and the author exception for a rule issue |
+| `B/runtime/factory/publisher.ts` | Modify | Hands the guard what `rule-file-edit` is decided by |
+| `B/runtime/factory/github-client.ts` | Modify | The calls that list and create issues and the exported check for the App's own entry |
+| `B/runtime/factory/outgoing-text.ts` | Modify | Build the issue text |
+| `B/runtime/factory/tracker-github.ts` | Modify | Call the two issue calls of the client and hold the author exception for a rule issue |
 | `B/runtime/tests/factory-standards.vitest.ts` | Create | Choice, parser, verdicts, issues, endings and restart |
-| `B/runtime/tests/factory-diff-guard.vitest.ts`, `factory-tracker.vitest.ts`, `recipe-gate.vitest.ts`, `support/fake-github.ts` | Modify | New cases and the issue route |
+| `B/runtime/tests/factory-diff-guard.vitest.ts`, `factory-publisher.vitest.ts`, `factory-github-client.vitest.ts`, `factory-outgoing-text.vitest.ts`, `factory-tracker.vitest.ts`, `recipe-gate.vitest.ts`, `support/fake-github.ts` | Modify | New cases and the issue route |
 | `B/assets/recipes/README.md`, `B/USER-GUIDE.md`, `B/runtime/factory/README.md`, `B/feature-catalog/`, `B/manual-testing-playbook/`, `B/changelog/` | Modify | The bot, how to approve a rule issue and what it cannot see |
 <!-- /ANCHOR:scope -->
 
@@ -114,6 +117,7 @@ Run on 2026-12-22 at `efc712affab`. The mechanical checks are clean, so this bot
 ### Watch Set
 ```text
 .skilled/skills/sk-code/mode-registry.json
+.skilled/skills/sk-code/sk-code-quality/assets/quality-defaults.json
 .skilled/skills/sk-code/sk-code-skilled/scripts/run-all-drift-guards.sh
 .skilled/skills/sk-code/sk-code-quality/scripts/lib/gate-checklists.cjs
 .skilled/skills/system-spec-kit/runtime/cli/retrieval/lib/host-index.mjs
@@ -130,15 +134,16 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | The rule files come from `quality.checklists` in the mode registry, plus the `SKILL.md` of each workflow mode in the Skilled repository. A rule file is compared only with files for which sk-code's own checklist resolution lists it. A mode added there is checked with no change to factory code |
+| REQ-001 | The rule files come from `quality.checklists` in the mode registry and from the rows with the seat `default` of sk-code's checklist resolution, plus the `SKILL.md` of each workflow mode in the Skilled repository. A rule file is compared only with files for which sk-code's own checklist resolution lists it. In another repository the default rows give `code-quality-standards.md`. A checklist from a repository's own quality config is not taken. A mode added to the registry is checked with no change to factory code |
 | REQ-002 | At most one check starts a day. It takes the rule file that waited longest, never one checked in the last 7 days and never one with nothing left to do. At least half of the code files of a check come from a rotation over all governed files |
-| REQ-003 | A code fix is one pull request that changes no file under `.skilled/skills/sk-code/`. In a repository that vendors Skilled it changes nothing under `.skilled/`. The publisher refuses such a tree as `rule-file-edit` |
+| REQ-003 | A code fix is one pull request that changes no file under `.skilled/skills/sk-code/` and no file that a `default` row of the checklist registry names, wherever it lies. The rows are read at the job's base commit and never from the bot's tree. In a repository that vendors Skilled it changes nothing under `.skilled/`. The publisher refuses such a tree as `rule-file-edit`. With `ruleChanges: true` it refuses a change to that folder or one of those files from every other bot without the stop `plan` too |
 | REQ-004 | A rule judged `rule-outdated` or `unclear` becomes a GitHub issue with the current text, the proposed text or the question, the evidence as links to fixed commits and the way to approve it. The bot never opens a pull request for it |
 | REQ-005 | Rule changes are on only with `ruleChanges: true` in the bot's profile entry, which is off by default. In such a repository, here called Skilled, a rule issue becomes a ticket when an allowed person sets the trigger label. The exception to the author check holds only for an issue the factory's App wrote with the marker of a rule change |
 | REQ-006 | In any other repository the issue is a report. Its marker differs, so the trigger label starts nothing |
 | REQ-007 | Findings are parsed strictly. A finding whose rule text is not in the named file, or whose evidence does not exist at the checked commit, makes the whole answer invalid and nothing is posted or published |
 | REQ-008 | `rule-outdated` needs a stated basis: `broken` when the rule names something that does not exist, `contradiction` when two rules cannot both hold, or `practice` with at least 5 files that do it another way. A rule under a P0 heading is never outdated by `practice`. The program turns it into `unclear` |
 | REQ-009 | The operator agrees to the live runs and their cap before the first paid run |
+| REQ-015 | With `ruleChanges: true` the profile's `allowedPaths` must also cover `.skilled/skills/sk-code/`, by that entry or a folder above it, because an approved rule change edits files there. A profile without it is refused as `field-invalid: allowedPaths` |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -172,6 +177,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
 | Dependency | Phases 003 to 005 | Nothing to publish, start or approve with | T002 checks their exports |
+| Dependency | This repository as a target. Its `.codex/config.toml` names the server `code_mode`, so the host check of phase 004 may refuse it as `connector-configured` | While it is refused no cycle starts in the Skilled repository, where approved rule changes are made | The paid run of phase 003 decides (Q028, REQ-032 of phase 004). The live scenario uses the scratch repository, which names no server |
+| Risk | The entry `.skilled/skills/sk-code/` in `allowedPaths` holds for every bot of the profile, so a fixer or an upkeep bot could change a rule without the plan stop. The spec folder checklist of `system-spec-kit` is a rule outside that folder | High | The guard refuses that folder and every file a `default` row names for this bot and for every bot without the stop `plan` (REQ-003) |
 | Dependency | The GitHub tracker in the profile | A rule issue has no trigger label | Without it every issue is a report, and `check` says so |
 | Risk | The bot calls a good rule outdated because much code breaks it | High. A rule loosened that way steers every later bot | REQ-008, a person's label and the plan stop of the ticket bot |
 | Risk | The bot edits code to satisfy a rule that is itself stale | Med | The body forbids it, and an answer that gives one rule both verdicts is invalid |
@@ -216,7 +223,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Dimension | Score | Notes |
 |-----------|-------|-------|
-| Scope | 12/25 | 1 new source file, 6 changed ones, a recipe, tests and documents |
+| Scope | 12/25 | 1 new source file, 9 changed ones, a recipe, tests and documents |
 | Risk | 15/25 | Touches the author check that decides who starts work |
 | Research | 6/20 | The registry and the ticket path exist. How well the bot judges is unknown |
 | **Total** | **33/70** | **Level 2** |

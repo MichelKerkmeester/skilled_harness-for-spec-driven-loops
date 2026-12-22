@@ -82,7 +82,7 @@ export type FetchLike = (
 /** Everything one mint needs. */
 export interface MintInput {
   github: GithubConfig;
-  /** The private key, as PEM text or as one line of base64 of that PEM. */
+  /** The private key, as PEM text, or as one line of base64 of that PEM or of its DER bytes. */
   privateKey: string;
   /** The `owner/name` the token must reach, and nothing else. */
   repository: string;
@@ -168,17 +168,34 @@ function base64url(value: Buffer | string): string {
   return Buffer.from(value).toString('base64url');
 }
 
-// The vault takes one line from a pipe, so a key stored by hand arrives as base64 of its PEM.
-// One set through the API may keep its PEM lines.
-function parsePrivateKey(value: string): Result<KeyObject> {
-  const trimmed = value.trim();
-  const pem = trimmed.startsWith('-----BEGIN') ? trimmed : Buffer.from(trimmed, 'base64').toString('utf8');
+// A DER key is one ASN.1 sequence, and no PEM text starts with that byte.
+const DER_SEQUENCE_TAG = 0x30;
+
+// The key tool writes DER as PKCS#1 or PKCS#8, depending on its version.
+function derPrivateKey(der: Buffer): KeyObject {
   try {
-    const key = createPrivateKey(pem);
+    return createPrivateKey({ key: der, format: 'der', type: 'pkcs1' });
+  } catch {
+    return createPrivateKey({ key: der, format: 'der', type: 'pkcs8' });
+  }
+}
+
+/**
+ * Read an App private key from its stored form. The vault takes one line from a pipe, so a key
+ * stored by hand arrives as base64 of its PEM, or of its DER bytes where the PEM is too long for
+ * the keychain. One set through the API may keep its PEM lines.
+ *
+ * @returns The RSA key, or `github-app-key-missing`.
+ */
+export function parsePrivateKey(value: string): Result<KeyObject> {
+  const trimmed = value.trim();
+  const decoded = trimmed.startsWith('-----BEGIN') ? Buffer.from(trimmed, 'utf8') : Buffer.from(trimmed, 'base64');
+  try {
+    const key = decoded[0] === DER_SEQUENCE_TAG ? derPrivateKey(decoded) : createPrivateKey(decoded.toString('utf8'));
     if (key.asymmetricKeyType !== 'rsa') return refuse('github-app-key-missing', 'the stored key is not an RSA private key');
     return { ok: true, value: key };
   } catch {
-    return refuse('github-app-key-missing', 'the stored value is not a PEM private key, or base64 of one');
+    return refuse('github-app-key-missing', 'the stored value is not a PEM private key, base64 of one, or base64 of a DER key in PKCS#1 or PKCS#8');
   }
 }
 

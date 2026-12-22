@@ -18,6 +18,10 @@
       "repo profile and publisher acceptance criteria",
       "factory publisher closure gate",
       "factory diff guard acceptance",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
       "repo profile and publisher implementation summary"
     ],
     "key_topics": [
@@ -41,9 +45,22 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md",
+      ".codex/config.toml",
+      ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+      ".skilled/skills/system-skilled-bots/assets/bot-template.txt",
+      ".skilled/skills/system-skilled-bots/skilled-bot-creation/README.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
+      ".skilled/skills/system-skilled-bots/feature-catalog/definition/bot-definition-contract.md",
+      ".skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md",
+      ".skilled/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/run-queue-and-answer.md",
+      ".skilled/skills/system-skilled-bots/scripts/factory.cjs",
       ".skilled/skills/system-skilled-bots/scripts/README.md",
-      ".skilled/bin/bots.cjs"
+      ".skilled/bin/bots.cjs",
+      "scratch/baseline.txt"
     ],
     "entities": [
       {
@@ -71,21 +88,87 @@
         "source": "derived"
       },
       {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
         "source": "derived"
       },
       {
+        "name": "config.toml",
+        "kind": "file",
+        "path": ".codex/config.toml",
+        "source": "derived"
+      },
+      {
+        "name": "bot-check.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "bot-template.txt",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/assets/bot-template.txt",
+        "source": "derived"
+      },
+      {
         "name": "README.md",
         "kind": "doc",
-        "path": ".skilled/skills/system-skilled-bots/scripts/README.md",
+        "path": ".skilled/skills/system-skilled-bots/skilled-bot-creation/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "bot-definition.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
+        "source": "derived"
+      },
+      {
+        "name": "bot-definition-contract.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/feature-catalog/definition/bot-definition-contract.md",
+        "source": "derived"
+      },
+      {
+        "name": "loop-protocol.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
+        "name": "run-queue-and-answer.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/run-queue-and-answer.md",
+        "source": "derived"
+      },
+      {
+        "name": "factory.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/scripts/factory.cjs",
         "source": "derived"
       },
       {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
         "source": "derived"
       },
       {
@@ -123,93 +206,28 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Eight",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Test Files",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Intent",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Watch Set",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A Codex bot in the `workspace-write` sandbox can edit files but cannot commit, and the runtime's own delivery stops when there is no commit (research G2)",
     "created_at": "2026-12-22T06:14:03Z",
-    "last_save_at": "2026-12-22T08:39:10.375Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-22T22:17:32.082Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:dbad9f40355c25d54adc2fd01d76392166afbcb90a26b2595d369d2f7bb4aaf9",
+    "source_fingerprint": "sha256:80c2048bf493f8093f01b00b966d1532c5681fe74ead1ef62b7c08ff75d33d1e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6a224f56f4f3e67815a20f99f9531af68a2f4fcb3b255b25a6e61a6c753664f0",
-      "plan.md": "82f3e582e57b64b9900b7ec9ae0a3c42464c5bc74e84af38850fff722e63ce9e",
-      "tasks.md": "6f2b0ef380c13ca1c955bdd8c5dbffce48af04a731c3e438d60aadf2e5a569e8",
-      "implementation-summary.md": "0747ad70f830efbf8307ac76a41dc49dd67f8d30a7fc4432b5c5385db511827f"
+      "spec.md": "ca2b21394486db5de1f4cd030f792633a8d6debddaaa61783a0a4170c4556df7",
+      "plan.md": "e3eb516be04996d6bc71fd9f9164bd7d5dc81145fd41e3820216a1f09cd79738",
+      "tasks.md": "568834463b67efdfb70c10d91f910694d68c36ce696eb5c426d012f4ece1ebfe",
+      "implementation-summary.md": "3a8379fbcec4af3d2bef9b3e08eadc1f1ca28504c62321005b389d5d390ca92c"
     },
     "last_active_child_id": null,
     "last_active_at": null

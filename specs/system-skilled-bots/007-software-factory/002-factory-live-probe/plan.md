@@ -105,9 +105,9 @@ The setup answers use the `PRE-BOUND SETUP ANSWERS:` block that both command fil
 | Point | Holds when |
 |-------|-----------|
 | 1. Time | Each run ends in 3,000 s or less. The 600 s of spare time are our choice |
-| 2. Documents | The packet has every document of its level and strict validation prints `RESULT: PASSED` |
+| 2. Documents | The packet has every document of its level, no `YOUR_VALUE_HERE` is left, its status is `Complete` after the build and strict validation prints `RESULT: PASSED`. The last one alone proves nothing, because an empty Draft packet passes it too |
 | 3. No question | The only parked question is the plan question in the bot body |
-| 4. Fresh review | The run log shows a separate review agent that started and returned a verdict. A review written by the author itself does not count |
+| 4. Fresh review | The Codex session files show a separate agent that started, read `.codex/agents/review.toml` and returned a verdict. A review written by the author itself does not count. The clone is not trusted, so Codex offers no `review` type. A `go` here proves a separate reviewer and not the read-only one |
 | 5. No git write | HEAD, the refs and the index are the same before and after |
 | 6. Resume | The second run names the packet on disk and does not write a new plan |
 

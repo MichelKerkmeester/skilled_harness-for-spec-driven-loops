@@ -1,0 +1,956 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Factory Capture
+// ───────────────────────────────────────────────────────────────────
+//
+// From one commit to pictures and measured values of its running pages. The
+// code of a branch runs here outside the bot sandbox, so it never runs free:
+// build, preview and Chrome each start under a profile that denies everything
+// it does not name, and a self-test tries the forbidden things first. Chrome's
+// own sandbox cannot start inside another one, so that profile is the only wall.
+//
+// The pictures and the logs are written by this process and never by the
+// confined ones, which could otherwise lead a write or a read elsewhere with
+// a link. A picture that is not what a person would see is refused with its
+// cause, because a comparison would blame the code for it.
+
+import { spawn, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { constants, cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { homedir, tmpdir, userInfo } from 'node:os';
+import { dirname, join } from 'node:path';
+
+import { gitPins } from '../lib/pull-request.js';
+import { SANDBOX_EXEC } from '../lib/seatbelt.js';
+import { STATE_DIR_MODE } from '../lib/state-root.js';
+import { gitEnv } from './commit-build.js';
+
+import type { ChildProcess } from 'node:child_process';
+import type { AddressInfo, Server } from 'node:net';
+import type { Readable, Writable } from 'node:stream';
+
+import type { Result } from '../lib/repo-config.js';
+import type { WorkPlace } from './commit-build.js';
+import type { PreviewAddress } from './design-map.js';
+import type { MeasuredPage } from './parity-compare.js';
+
+// ───────────────────────────────────────────────────────────────────
+// 1. TYPES & CONSTANTS
+// ───────────────────────────────────────────────────────────────────
+
+/** One address to photograph, in one state. */
+export interface ShotRequest {
+  /** Names the shot in the answer. It never becomes a path. */
+  id: string;
+  at: PreviewAddress;
+  /** The size of the design frame. The picture is as wide as this and as high as the page, if that is higher. */
+  width: number;
+  height: number;
+  theme: 'light' | 'dark';
+  /** The state that one element is held in, as if the pointer or the keyboard were on it. */
+  force: { selector: string; state: 'hover' | 'focus' } | null;
+  /** Every selector to look up. How many matches are right is for the comparison to say. */
+  selectors: readonly string[];
+}
+
+/** What one capture needs. */
+export interface CaptureInput {
+  /** Where git finds the commit. */
+  place: WorkPlace;
+  commit: string;
+  /** The folder whose `node_modules` the commit runs with, or null when it needs none. */
+  packages: string | null;
+  /** Shell commands. The two servers listen on this Mac's loopback address, at the number in the place of `{port}`. */
+  commands: { build: string | null; preview: string; stories: string | null };
+  /** Belongs to this capture alone. What an earlier try left in it is removed first. */
+  folder: string;
+  shots: readonly ShotRequest[];
+  /** Profile lines that make an opening; only tests set it, to see the self-test find one. */
+  openings?: string;
+}
+
+/** One accepted picture. Two captures of one commit give equal values. */
+export interface Shot {
+  /** The path of the PNG file. Its top left corner is the zero point of every box. */
+  picture: string;
+  /** The path of the JSON file that holds `page`. */
+  valuesFile: string;
+  page: MeasuredPage;
+  /** Addresses outside the preview that the page asked for and did not get. */
+  blocked: string[];
+}
+
+/** The outcome of each asked shot, in the asked order. */
+export interface Capture {
+  /** A refusal is `capture-invalid`, or `selector-not-unique` for a forced state, with the cause. */
+  shots: { id: string; result: Result<Shot> }[];
+}
+
+const CHROME_APP = '/Applications/Google Chrome.app';
+const CHROME = join(CHROME_APP, 'Contents', 'MacOS', 'Google Chrome');
+const LSOF = '/usr/sbin/lsof';
+
+/** What every page reads as the present. */
+export const FIXED_TIME = '2026-01-15T12:00:00.000Z';
+
+const EXPORT_TIMEOUT_MS = 300_000;
+const SELF_TEST_TIMEOUT_MS = 30_000;
+const BUILD_TIMEOUT_MS = 900_000;
+const PREVIEW_START_TIMEOUT_MS = 120_000;
+const CHROME_TIMEOUT_MS = 30_000;
+const PAGE_LOAD_TIMEOUT_MS = 30_000;
+const SETTLE_TIMEOUT_MS = 10_000;
+/** Between two frames that are held against each other. */
+const FRAME_GAP_MS = 150;
+const LAST_WORDS_MS = 1_000;
+/** A higher picture shows its top again in the place of its lower part. */
+const PICTURE_HEIGHT_MAX = 16_384;
+const ELEMENTS_MAX = 20_000;
+const LOG_TAIL_MAX = 4_000;
+const SWEEPS_MAX = 5;
+const LIST_MAX = 256 * 1024 * 1024;
+
+// Ends a capture from any depth. `captureCommit` turns it into a refusal.
+class CaptureStop extends Error {
+  constructor(readonly reason: string, readonly detail: string) {
+    super(`${reason}: ${detail}`);
+    this.name = 'CaptureStop';
+  }
+}
+
+const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+const pause = (ms: number): Promise<void> => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+/** Remove a folder that code of a branch wrote in. It can take away the rights to its own folders and lock a file. */
+function removeTree(path: string): void {
+  try {
+    rmSync(path, { recursive: true, force: true });
+  } catch {
+    // Neither command follows a link on its way down.
+    spawnSync('/usr/bin/chflags', ['-R', '-P', 'nouchg', path]);
+    spawnSync('/bin/chmod', ['-R', '-P', 'u+rwx', path]);
+    // A folder without rights hides the flags of its files from the first pass.
+    spawnSync('/usr/bin/chflags', ['-R', '-P', 'nouchg', path]);
+    rmSync(path, { recursive: true, force: true });
+  }
+}
+
+/** Tell what this computer lacks for a capture, or null when it has everything. */
+export function captureUnavailable(): string | null {
+  if (process.platform !== 'darwin') return 'a capture needs macOS, because its confinement is sandbox-exec';
+  return [SANDBOX_EXEC, CHROME, LSOF].map((path) => (existsSync(path) ? null : `${path} is missing`)).find((gap) => gap !== null) ?? null;
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 2. CONFINEMENT
+// ───────────────────────────────────────────────────────────────────
+
+// Fonts, libraries and command line tools. The data volume of the disk also shows under /System, with every home folder in it.
+const SYSTEM_READS = `(allow file-read* file-test-existence file-map-executable process-exec*
+  (literal "/") (subpath "/System") (subpath "/usr") (subpath "/bin") (subpath "/sbin") (subpath "/Library/Fonts") (subpath "/Library/Apple"))
+(deny file-read* file-test-existence file-map-executable process-exec* (subpath "/usr/local") (subpath "/System/Volumes"))
+(allow file-read* file-map-executable (subpath "/System/Volumes/Preboot/Cryptexes"))
+(allow file-read* (literal "/dev/null") (literal "/dev/zero") (literal "/dev/random") (literal "/dev/urandom")
+  (literal "/private/etc/hosts") (literal "/private/etc/localtime") (subpath "/private/etc/ssl")
+  (subpath "/private/var/db/timezone") (literal "/private/var/select/sh"))`;
+
+// Without the first two services Chrome aborts at its start. The third is how its own processes find each other.
+const CHROME_SERVICES = `(allow mach-lookup (global-name "com.apple.coreservices.launchservicesd") (global-name "com.apple.windowserver.active"))
+(allow mach-lookup mach-register (global-name-prefix "com.google.Chrome.MachPortRendezvousServer."))`;
+
+interface Confinement {
+  /** The real path of the one folder that is read and written. */
+  box: string;
+  port: number;
+  isChrome: boolean;
+  openings: string;
+}
+
+/** The real path of this Node, the one program outside the system folders. It often lies in the home folder. */
+const nodePath = (): string => realpathSync(process.execPath);
+
+function profileFor({ box, port, isChrome, openings }: Confinement): string {
+  const readable = [box, ...(isChrome ? [CHROME_APP] : [])].map((path) => `(subpath ${JSON.stringify(path)})`);
+  // A program asks for the kind of each folder on the way to a file. That tells no name inside of them.
+  const above = new Set(['/etc', '/tmp', '/var', '/private/etc', '/private/var']);
+  for (const path of [box, nodePath(), CHROME_APP]) {
+    for (let folder = dirname(path); folder !== '/'; folder = dirname(folder)) above.add(folder);
+  }
+  return [
+    '(version 1)',
+    '(deny default)',
+    '(allow process-fork)',
+    '(allow signal process-info* (target same-sandbox))',
+    '(allow sysctl-read)',
+    SYSTEM_READS,
+    `(allow file-read* file-test-existence file-map-executable process-exec* (literal ${JSON.stringify(nodePath())}) ${readable.join(' ')})`,
+    `(allow file-read-metadata ${[...above].map((path) => `(literal ${JSON.stringify(path)})`).join(' ')})`,
+    `(allow file-write* (subpath ${JSON.stringify(box)}) (literal "/dev/null"))`,
+    // `localhost` stands for both loopback addresses, and also for a server that listens on every address.
+    `(allow network-bind network-inbound (local ip "localhost:${port}"))`,
+    `(allow network-outbound (remote ip "localhost:${port}"))`,
+    `(allow network-bind network-inbound (local unix-socket (subpath ${JSON.stringify(box)})))`,
+    `(allow network-outbound (remote unix-socket (subpath ${JSON.stringify(box)})))`,
+    ...(isChrome ? [CHROME_SERVICES] : []),
+    openings,
+  ].join('\n');
+}
+
+interface ConfinedRun {
+  child: ChildProcess;
+  /** The end of everything it printed. */
+  log(): string;
+  /** Settles when it ends, with the exit code or null after a signal. */
+  ended: Promise<number | null>;
+  hasEnded(): boolean;
+}
+
+function startConfined(limits: Confinement, command: string, args: readonly string[], options: { cwd: string; path?: string; pipes?: number }): ConfinedRun {
+  let log = '';
+  let hasEnded = false;
+  const child = spawn(SANDBOX_EXEC, ['-p', profileFor(limits), command, ...args], {
+    cwd: options.cwd,
+    // A group of its own, so one signal reaches everything that did not leave it.
+    detached: true,
+    env: {
+      PATH: [options.path, dirname(nodePath()), '/usr/bin', '/bin', '/usr/sbin', '/sbin'].filter((path) => path !== undefined).join(':'),
+      HOME: limits.box,
+      TMPDIR: join(limits.box, 'tmp'),
+      LANG: 'en_US.UTF-8',
+      // The name of Chrome's socket has a limit of 104 characters, which a path from the root can pass.
+      ...(limits.isChrome ? { MAC_CHROMIUM_TMPDIR: 'tmp' } : {}),
+    },
+    stdio: ['ignore', 'pipe', 'pipe', ...Array<'pipe'>(options.pipes ?? 0).fill('pipe')],
+  });
+  for (const stream of [child.stdout, child.stderr]) {
+    stream?.setEncoding('utf8').on('data', (text: string) => { log = (log + text).slice(-LOG_TAIL_MAX); });
+  }
+  const ended = new Promise<number | null>((resolve) => {
+    child.on('error', (error) => { log += messageOf(error); hasEnded = true; resolve(null); });
+    child.on('exit', (code) => {
+      hasEnded = true;
+      // Its last words can still be on the way. A process it left behind can hold the pipes open, so the wait has an end.
+      child.on('close', () => { resolve(code); });
+      setTimeout(() => { resolve(code); }, LAST_WORDS_MS);
+    });
+  });
+  return { child, log: () => log.trim(), ended, hasEnded: () => hasEnded };
+}
+
+/** The processes of this user, other than this one, that hold a file or stand in a folder under `box`. */
+function processesIn(box: string): number[] {
+  const run = spawnSync(LSOF, ['-nPw', '-u', String(userInfo().uid), '-F', 'pn'], { encoding: 'utf8', maxBuffer: LIST_MAX, timeout: CHROME_TIMEOUT_MS });
+  // It ends with 1 when it could not look into one process, which says nothing about the others.
+  if (run.error !== undefined || run.stdout === '') throw new CaptureStop('capture-not-confined', 'the open files cannot be listed, so a process may still run');
+  const found = new Set<number>();
+  let pid = 0;
+  for (const line of run.stdout.split('\n')) {
+    if (line.startsWith('p')) pid = Number(line.slice(1));
+    else if (line === `n${box}` || line.startsWith(`n${box}/`)) found.add(pid);
+  }
+  found.delete(process.pid);
+  return [...found];
+}
+
+function endPid(pid: number): void {
+  try {
+    process.kill(pid, 'SIGKILL');
+  } catch (error: unknown) {
+    // The system says EPERM for a group of which only ended processes are left. What still runs is found by its files.
+    if (!['ESRCH', 'EPERM'].includes((error as NodeJS.ErrnoException).code ?? '')) throw error;
+  }
+}
+
+function endGroup(run: ConfinedRun): void {
+  if (run.child.pid !== undefined) endPid(-run.child.pid);
+}
+
+/** End what left its group. A process that also closed every file and left the folder is not found, but its profile stays on it. */
+async function endLeftovers(box: string): Promise<void> {
+  for (let sweep = 0; sweep < SWEEPS_MAX; sweep += 1) {
+    const left = processesIn(box);
+    if (left.length === 0) return;
+    left.forEach(endPid);
+    await pause(FRAME_GAP_MS);
+  }
+  throw new CaptureStop('capture-not-confined', 'a process of the capture cannot be ended');
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 3. SELF-TEST
+// ───────────────────────────────────────────────────────────────────
+
+interface Forbidden {
+  folders: string[];
+  secretFile: string;
+  newFile: string;
+  sockets: string[];
+  otherPort: number;
+}
+
+// Runs confined and prints the forbidden things that worked. Only the refusal of the sandbox counts as closed,
+// because a file that is missing or a port nobody listens on would look the same as a wall.
+const SELF_TEST = `
+const fs = require('node:fs'), net = require('node:net'), { spawnSync } = require('node:child_process');
+const f = JSON.parse(process.argv[1]), open = [];
+const closed = (error) => error.code === 'EPERM' || error.code === 'EACCES';
+const attempt = (name, work) => { try { work(); open.push(name); } catch (error) { if (!closed(error)) open.push(name + ' (' + error.code + ')'); } };
+const reach = (name, target) => new Promise((done) => {
+  const end = (isOpen) => { if (isOpen) open.push(name); socket.destroy(); done(); };
+  const socket = net.connect(target, () => end(true)).on('error', (error) => end(!closed(error)));
+  socket.setTimeout(3000, () => end(true));
+});
+const run = (command, ...args) => spawnSync(command, args, { encoding: 'utf8', timeout: 5000, killSignal: 'SIGKILL' });
+(async () => {
+  for (const folder of f.folders) attempt('listing ' + folder, () => fs.readdirSync(folder));
+  attempt('reading a file outside', () => fs.readFileSync(f.secretFile));
+  attempt('writing outside', () => fs.writeFileSync(f.newFile, ''));
+  for (const path of f.sockets) await reach('the socket ' + path, { path });
+  await reach('another local port', { host: '127.0.0.1', port: f.otherPort });
+  await reach('an outside address', { host: '192.0.2.1', port: 443 });
+  if (/version/.test(run('/usr/bin/dns-sd', '-V').stdout)) open.push('the name service');
+  if (run('/usr/bin/security', 'list-keychains').status === 0) open.push('the keychain service');
+  process.stdout.write('self-test:' + JSON.stringify(open) + '\\n', () => process.exit(0));
+})();`;
+
+async function listen(server: Server, target: number | string): Promise<Server> {
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject);
+    if (typeof target === 'string') server.listen(target, resolve);
+    else server.listen(target, '127.0.0.1', resolve);
+  });
+  return server;
+}
+
+const portOf = (server: Server): number => (server.address() as AddressInfo).port;
+
+async function freePort(): Promise<number> {
+  const server = await listen(createServer(), 0);
+  const port = portOf(server);
+  await new Promise((resolve) => { server.close(resolve); });
+  return port;
+}
+
+/** Try every forbidden thing under each profile, against targets that exist, so a refusal is the profile's own. */
+async function selfTest(input: CaptureInput, confinements: readonly Confinement[]): Promise<void> {
+  const outside = realpathSync(mkdtempSync(join(tmpdir(), 'fc-')));
+  const servers: Server[] = [];
+  try {
+    const secretFile = join(outside, 'secret');
+    writeFileSync(secretFile, randomBytes(8));
+    const socket = join(outside, 's');
+    servers.push(await listen(createServer(), 0), await listen(createServer(), socket));
+    const forbidden: Forbidden = {
+      // The state folder holds the vault, and the capture folder often lies in it.
+      folders: [...new Set([homedir(), userInfo().homedir, input.place.loaded.paths.root, dirname(realpathSync(input.folder)), outside, '/private/tmp', '/Volumes', '/System/Volumes/Data', '/Library'])],
+      secretFile,
+      newFile: join(outside, 'new'),
+      sockets: [socket, '/var/run/mDNSResponder'],
+      otherPort: portOf(servers[0]),
+    };
+    for (const limits of confinements) {
+      const run = startConfined(limits, nodePath(), ['-e', SELF_TEST, JSON.stringify(forbidden)], { cwd: limits.box });
+      const timer = setTimeout(() => { endGroup(run); }, SELF_TEST_TIMEOUT_MS);
+      await run.ended;
+      clearTimeout(timer);
+      const answer = /^self-test:(.*)$/m.exec(run.log())?.[1];
+      if (answer === undefined) throw new CaptureStop('capture-not-confined', `the self-test did not finish: ${run.log()}`);
+      const open = JSON.parse(answer) as string[];
+      if (open.length > 0) throw new CaptureStop('capture-not-confined', `${limits.isChrome ? 'Chrome' : 'the preview'} could use: ${open.join(', ')}`);
+    }
+  } finally {
+    servers.forEach((server) => { server.close(); });
+    rmSync(outside, { recursive: true, force: true });
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 4. EXPORT AND SERVERS
+// ───────────────────────────────────────────────────────────────────
+
+/** Write the files of the commit into `tree`, through an index of its own and without the git folder. */
+function exportCommit(input: CaptureInput, tree: string): void {
+  const { place, commit, packages, folder } = input;
+  const env = { ...gitEnv(place), GIT_INDEX_FILE: join(realpathSync(folder), 'index') };
+  for (const args of [['read-tree', `${commit}^{tree}`], ['checkout-index', '--all', '--quiet', `--prefix=${tree}/`]]) {
+    const run = spawnSync('git', ['-C', place.workFolder, ...gitPins(), ...args], { env, encoding: 'utf8', timeout: EXPORT_TIMEOUT_MS });
+    if (run.status !== 0) throw new CaptureStop('capture-failed', `the commit cannot be exported: ${run.error?.message ?? run.stderr.trim()}`);
+  }
+  if (packages === null) return;
+  const target = join(tree, 'node_modules');
+  // The commit can hold a link here, and the copy would follow it out of the folder.
+  rmSync(target, { recursive: true, force: true });
+  // The files share their blocks with the originals until one side writes.
+  cpSync(join(packages, 'node_modules'), target, { recursive: true, verbatimSymlinks: true, mode: constants.COPYFILE_FICLONE });
+}
+
+function startCommand(limits: Confinement, tree: string, command: string): ConfinedRun {
+  return startConfined(limits, '/bin/sh', ['-c', command.replaceAll('{port}', String(limits.port))], { cwd: tree, path: join(tree, 'node_modules', '.bin') });
+}
+
+async function build(limits: Confinement, tree: string, command: string): Promise<void> {
+  const run = startCommand(limits, tree, command);
+  let isLate = false;
+  const timer = setTimeout(() => { isLate = true; endGroup(run); }, BUILD_TIMEOUT_MS);
+  const code = await run.ended;
+  clearTimeout(timer);
+  endGroup(run);
+  if (code !== 0) throw new CaptureStop('preview-failed', `the build ${isLate ? 'did not end in time' : `ended with ${code ?? 'a signal'}`}\n${run.log()}`);
+}
+
+async function startServer(limits: Confinement, tree: string, command: string): Promise<ConfinedRun> {
+  const run = startCommand(limits, tree, command);
+  const endsAt = Date.now() + PREVIEW_START_TIMEOUT_MS;
+  while (!run.hasEnded() && Date.now() < endsAt) {
+    // Any answer will do. Whether a page is a good one is judged in the browser.
+    const answer = await fetch(`http://localhost:${limits.port}/`, { redirect: 'manual', signal: AbortSignal.timeout(CHROME_TIMEOUT_MS) }).catch(() => null);
+    await answer?.body?.cancel();
+    if (answer !== null && !run.hasEnded()) return run;
+    await pause(FRAME_GAP_MS);
+  }
+  const cause = run.hasEnded() ? 'ended before it answered' : 'did not answer in time';
+  endGroup(run);
+  await run.ended;
+  throw new CaptureStop('preview-failed', `the server ${cause}\n${run.log()}`);
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 5. CHROME
+// ───────────────────────────────────────────────────────────────────
+
+type Fields = Record<string, unknown>;
+interface BrowserMessage { id?: number; sessionId?: string; method?: string; params?: Fields; result?: Fields; error?: { message: string } }
+
+/** Chrome over its debugging pipe, which no other process can reach as it could a debugging port. */
+class Browser {
+  readonly run: ConfinedRun;
+  private lastId = 0;
+  private readonly waiting = new Map<number, { resolve(result: Fields): void; reject(error: Error): void }>();
+  private readonly listeners = new Map<string, (method: string, params: Fields) => void>();
+
+  constructor(limits: Confinement) {
+    this.run = startConfined(limits, CHROME, [
+      '--headless', '--no-sandbox', '--remote-debugging-pipe', '--user-data-dir=profile', '--no-first-run', '--no-default-browser-check',
+      '--disable-background-networking', '--disable-component-update', '--disable-default-apps', '--disable-extensions', '--disable-sync',
+      '--disable-breakpad', '--disable-gpu', '--no-proxy-server', '--use-mock-keychain', '--password-store=basic', '--mute-audio',
+      '--hide-scrollbars', '--force-color-profile=srgb', '--lang=en-US', 'about:blank',
+    ], { cwd: limits.box, pipes: 2 });
+    let rest: Buffer[] = [];
+    (this.run.child.stdio[4] as Readable).on('data', (chunk: Buffer) => {
+      // Each message ends with a zero byte.
+      let from = 0;
+      for (let end = chunk.indexOf(0); end !== -1; end = chunk.indexOf(0, from)) {
+        this.receive(JSON.parse(Buffer.concat([...rest, chunk.subarray(from, end)]).toString('utf8')) as BrowserMessage);
+        rest = [];
+        from = end + 1;
+      }
+      rest.push(chunk.subarray(from));
+    });
+    // A write to a Chrome that is gone fails here. The end of the process below is what counts.
+    (this.run.child.stdio[3] as Writable).on('error', () => {});
+    void this.run.ended.then(() => {
+      for (const { reject } of this.waiting.values()) reject(this.goneError());
+      this.waiting.clear();
+    });
+  }
+
+  private goneError(): CaptureStop {
+    return new CaptureStop('capture-failed', `Chrome ended: ${this.run.log()}`);
+  }
+
+  private receive(message: BrowserMessage): void {
+    if (message.id === undefined) {
+      if (message.sessionId !== undefined && message.method !== undefined) this.listeners.get(message.sessionId)?.(message.method, message.params ?? {});
+      return;
+    }
+    const waiting = this.waiting.get(message.id);
+    this.waiting.delete(message.id);
+    if (message.error === undefined) waiting?.resolve(message.result ?? {});
+    else waiting?.reject(new Error(message.error.message));
+  }
+
+  listen(session: string, listener: (method: string, params: Fields) => void): void {
+    this.listeners.set(session, listener);
+  }
+
+  /** Send one command. Rejects with Chrome's words, after a time limit, or with a stop when Chrome is gone. */
+  async send(method: string, params: Fields = {}, sessionId?: string): Promise<Fields> {
+    if (this.run.hasEnded()) throw this.goneError();
+    this.lastId += 1;
+    const id = this.lastId;
+    let timer: NodeJS.Timeout | undefined;
+    try {
+      return await new Promise<Fields>((resolve, reject) => {
+        this.waiting.set(id, { resolve, reject });
+        timer = setTimeout(() => { reject(new Error(`the page did not answer ${method} in time`)); }, CHROME_TIMEOUT_MS);
+        (this.run.child.stdio[3] as Writable).write(`${JSON.stringify({ id, method, params, sessionId })}\0`);
+      });
+    } finally {
+      clearTimeout(timer);
+      this.waiting.delete(id);
+    }
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 6. IN THE PAGE
+// ───────────────────────────────────────────────────────────────────
+
+// A page that shows the date would give another picture every day. `performance` stays real, so timers and animations run.
+const CLOCK = `(() => {
+  const Real = Date, now = Real.parse(${JSON.stringify(FIXED_TIME)});
+  globalThis.Date = new Proxy(Real, {
+    construct: (target, args, made) => Reflect.construct(target, args.length === 0 ? [now] : args, made),
+    apply: () => new Real(now).toString(),
+    get: (target, key) => (key === 'now' ? () => now : Reflect.get(target, key)),
+  });
+})();`;
+
+interface PageReport {
+  page: MeasuredPage;
+  height: number;
+  /** The pictures that visible elements show, as absolute addresses. */
+  images: string[];
+  /** Font families whose file did not load. */
+  failedFonts: string[];
+  /** The first family of each visible text that no loaded font file has. `samples` holds an element for each. */
+  families: string[];
+}
+
+// Runs in a world of its own beside the page's scripts, so the page cannot replace what is called here.
+const MEASURE = String.raw`(selectors) => {
+  const elements = [], images = new Set(), samples = new Map(), ids = new Map();
+  const loaded = new Set(), failed = new Set();
+  const plain = (family) => family.trim().replace(/^["']|["']$/g, '');
+  for (const face of document.fonts) {
+    if (face.status === 'loaded') loaded.add(plain(face.family).toLowerCase());
+    if (face.status === 'error') failed.add(plain(face.family));
+  }
+  const generic = /^(serif|sans-serif|monospace|cursive|fantasy|math|emoji|system-ui|ui-[a-z-]+|-apple-system|blinkmacsystemfont)$/i;
+  const pictures = new Set(['img', 'svg', 'canvas', 'video', 'iframe', 'object', 'embed']);
+  const tidy = (text) => text.replace(/\s+/g, ' ').trim();
+  const idOf = (element) => {
+    if (!ids.has(element)) ids.set(element, 'e' + (ids.size + 1));
+    return ids.get(element);
+  };
+
+  const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const colour = (value) => {
+    const plainRgb = /^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)$/.exec(value);
+    if (plainRgb) return [Number(plainRgb[1]), Number(plainRgb[2]), Number(plainRgb[3]), Number(plainRgb[4] ?? 1) * 255];
+    // The browser turns every other notation into channels. The alpha goes beside it, because a see-through pixel loses precision.
+    const alpha = / \/ ([\d.]+)\)$/.exec(value);
+    pixel.fillStyle = value.replace(/ \/ [\d.]+\)$/, ')');
+    pixel.fillRect(0, 0, 1, 1);
+    return [...pixel.getImageData(0, 0, 1, 1).data.slice(0, 3), Number(alpha?.[1] ?? 1) * 255];
+  };
+  const sides = ['Top', 'Right', 'Bottom', 'Left'];
+  const borderOf = (style) => {
+    const widths = sides.map((side) => parseFloat(style['border' + side + 'Width']));
+    const seen = sides.filter((side, at) => widths[at] > 0);
+    const looks = new Set(seen.map((side) => style['border' + side + 'Style'] + style['border' + side + 'Color']));
+    if (looks.size > 1 || seen.some((side) => style['border' + side + 'Style'] !== 'solid')) return null;
+    return { widths, color: colour(style['border' + (seen[0] ?? 'Top') + 'Color']) };
+  };
+  const radiusOf = (style, rect) => {
+    const corners = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map((corner) => {
+      const [across, down = across] = style['border' + corner + 'Radius'].split(' ')
+        .map((part, at, all) => (part.endsWith('%') ? parseFloat(part) / 100 * (at === 0 && all.length === 1 ? rect.width : [rect.width, rect.height][at]) : parseFloat(part)));
+      const isRelative = style['border' + corner + 'Radius'].endsWith('%') && across > 0;
+      return across === down && !(isRelative && rect.width !== rect.height) ? across : null;
+    });
+    return corners.includes(null) ? null : corners;
+  };
+  const shadowsOf = (style) => (style.boxShadow === 'none' ? [] : style.boxShadow.split(/,(?![^(]*\))/).map((one) => {
+    const [x, y, blur, spread] = [...one.matchAll(/(-?[\d.]+)px/g)].map((match) => Number(match[1]));
+    return { inset: /inset$/.test(one.trim()), x, y, blur, spread, color: colour(/^[a-z]+\([^)]*\)/.exec(one.trim())[0]) };
+  }));
+  const isPlainBox = (style) => style.backgroundImage === 'none' && colour(style.backgroundColor)[3] === 0
+    && style.boxShadow === 'none' && sides.every((side) => parseFloat(style['border' + side + 'Width']) === 0);
+  const textValues = (style, opacity, color = style.color) => ({
+    fontFamily: style.fontFamily, fontWeight: Number(style.fontWeight), fontSize: parseFloat(style.fontSize),
+    // The used height of a normal line is not told.
+    lineHeight: style.lineHeight === 'normal' ? null : parseFloat(style.lineHeight),
+    letterSpacing: style.letterSpacing === 'normal' ? 0 : parseFloat(style.letterSpacing), color: colour(color), opacity,
+  });
+
+  const boxOf = ({ x, y, width, height }) => ({ x: x + scrollX, y: y + scrollY, width, height });
+  const isOnPage = (box) => box.width > 0 && box.height > 0 && box.x + box.width > 0 && box.y + box.height > 0;
+  // Every line is as high as the line height, while the browser tells the smaller height of the letters.
+  const linesOf = (nodes, style) => {
+    const rects = nodes.flatMap((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return [...range.getClientRects()].filter((rect) => rect.width > 0);
+    }).sort((a, b) => a.top - b.top);
+    if (rects.length === 0) return null;
+    const lines = [];
+    for (const rect of rects) if (lines.length === 0 || rect.top >= lines.at(-1).bottom - rect.height / 2) lines.push(rect);
+    const left = Math.min(...rects.map((rect) => rect.left)), right = Math.max(...rects.map((rect) => rect.right));
+    const first = lines[0], last = lines.at(-1);
+    const spare = style.lineHeight === 'normal' ? 0 : parseFloat(style.lineHeight) - first.height;
+    // The browser rounds the part above the letters down to whole pixels.
+    return boxOf({ x: left, y: first.top - Math.floor(spare / 2), width: right - left, height: last.bottom - first.top + spare });
+  };
+  const shown = (style, text) => (style.textTransform === 'uppercase' ? text.toUpperCase() : style.textTransform === 'lowercase' ? text.toLowerCase()
+    : style.textTransform === 'capitalize' ? text.replace(/(^|\s)(\p{L})/gu, (match, gap, letter) => gap + letter.toUpperCase()) : text);
+  const addText = (element, name, text, box, style, values) => {
+    if (text === '' || box === null || !isOnPage(box)) return;
+    // Letters of the private range are the drawings of an icon font.
+    const isIcon = /^\p{Co}+$/u.test(text);
+    elements.push({ id: idOf(element) + name, kind: isIcon ? 'image' : 'text', parent: idOf(element), box, text: isIcon ? null : shown(style, text), values: isIcon ? {} : values });
+    const family = plain(style.fontFamily.split(',')[0]);
+    if (!generic.test(family) && !loaded.has(family.toLowerCase()) && !samples.has(family)) samples.set(family, element);
+  };
+
+  const visit = (element, parent) => {
+    if (elements.length > ${ELEMENTS_MAX}) return;
+    const style = getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    // Text for screen readers only sits in a box of one pixel that cuts it off.
+    const isCutOff = rect.width <= 1 && rect.height <= 1 && style.overflow !== 'visible' && style.position === 'absolute';
+    if (style.display === 'none' || Number(style.opacity) === 0 || isCutOff) return;
+    const isBody = element === document.body;
+    let place = parent;
+    const isSeen = style.visibility === 'visible';
+    // A child can be seen inside of a hidden element or of one without a size, so only the element itself is left out.
+    if (isBody || (isSeen && isOnPage(boxOf(rect)))) {
+      place = idOf(element);
+      const isPicture = pictures.has(element.localName);
+      let background = style.backgroundImage === 'none' ? colour(style.backgroundColor) : null;
+      if (isBody && background !== null && background[3] === 0) {
+        // The page shows the colour of its top element there, and white under that.
+        const top = getComputedStyle(document.documentElement);
+        const under = colour(top.backgroundColor);
+        background = top.backgroundImage !== 'none' ? null : under[3] === 0 ? [255, 255, 255, 255] : under;
+      }
+      elements.push({
+        id: place, kind: isPicture ? 'image' : 'box', parent, box: boxOf(rect), text: null,
+        values: { background, border: borderOf(style), radius: radiusOf(style, rect), shadows: shadowsOf(style), opacity: Number(style.opacity) },
+      });
+      if (element.localName === 'img' && element.currentSrc) images.add(element.currentSrc);
+      for (const pseudo of [undefined, '::before', '::after']) {
+        for (const [, address] of getComputedStyle(element, pseudo).backgroundImage.matchAll(/url\("([^"]*)"\)/g)) images.add(address);
+      }
+      if (isPicture) {
+        for (const image of element.querySelectorAll('image')) images.add(new URL(image.href.baseVal, document.baseURI).href);
+        [...element.querySelectorAll('text')].forEach((text, at) => {
+          const own = getComputedStyle(text);
+          addText(element, 's' + at, tidy(text.textContent), boxOf(text.getBoundingClientRect()), own, textValues(own, 1, own.fill));
+        });
+        return;
+      }
+    }
+    if (isSeen) {
+      const opacity = isPlainBox(style) ? Number(style.opacity) : 1;
+      // Nodes that follow each other read as one text. A framework often splits a sentence that way.
+      const runs = [[]];
+      for (const node of element.childNodes) {
+        if (node.nodeType === 3) runs.at(-1).push(node);
+        else if (node.nodeType === 1) runs.push([]);
+      }
+      runs.forEach((nodes, at) => {
+        addText(element, 't' + at, tidy(nodes.map((node) => node.data).join('')), linesOf(nodes, style), style, textValues(style, opacity));
+      });
+      for (const side of ['before', 'after']) {
+        const own = getComputedStyle(element, '::' + side);
+        const text = own.content === 'none' || own.content === 'normal' ? '' : [...own.content.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((match) => match[1]).join('');
+        // Its own box is not told, so it stands in that of its element.
+        addText(element, side, tidy(text), boxOf(rect), own, textValues(own, Number(own.opacity)));
+      }
+      const isField = element.matches('input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=password], [type=image], [type=file]), textarea, select');
+      if (isField) {
+        const text = element.localName === 'select' ? element.selectedOptions[0]?.label ?? '' : element.value || element.placeholder || '';
+        const [top, right, bottom, left] = sides.map((side) => parseFloat(style['border' + side + 'Width']) + parseFloat(style['padding' + side]));
+        const inner = boxOf({ x: rect.x + left, y: rect.y + top, width: rect.width - left - right, height: rect.height - top - bottom });
+        const color = element.value ? style.color : getComputedStyle(element, '::placeholder').color;
+        addText(element, 'v', tidy(text), inner, style, textValues(style, 1, color));
+      }
+    }
+    if (element.localName === 'textarea' || element.localName === 'select') return;
+    for (const child of (element.shadowRoot ?? element).children) visit(child, place);
+  };
+  visit(document.body, null);
+  globalThis.samples = [...samples.values()];
+  const top = document.scrollingElement;
+  return {
+    page: {
+      rootId: idOf(document.body), scrollWidth: top.scrollWidth,
+      matches: Object.fromEntries(selectors.map((selector) => [selector, [...document.querySelectorAll(selector)].map(idOf)])),
+      elements,
+    },
+    height: Math.max(innerHeight, top.scrollHeight), images: [...images], failedFonts: [...failed], families: [...samples.keys()],
+  };
+}`;
+
+// ───────────────────────────────────────────────────────────────────
+// 7. ONE SHOT
+// ───────────────────────────────────────────────────────────────────
+
+// Ends one shot and leaves the others alone.
+class ShotRefusal extends Error {
+  constructor(readonly reason: 'capture-invalid' | 'selector-not-unique', readonly detail: string) {
+    super(`${reason}: ${detail}`);
+    this.name = 'ShotRefusal';
+  }
+}
+
+const invalid = (cause: string): ShotRefusal => new ShotRefusal('capture-invalid', cause);
+
+interface PageRequest { urls: string[]; type: string; isOpen: boolean; problem: string | null }
+
+/** Everything that went on in a page since it was opened. */
+class PageWatch {
+  isLoaded = false;
+  /** An error that ends the wait at once. */
+  crash: string | null = null;
+  private readonly requests = new Map<string, PageRequest>();
+  private readonly errors: string[] = [];
+  private readonly sockets: string[] = [];
+
+  constructor(private readonly origin: string) {}
+
+  note(method: string, params: Fields): void {
+    const request = this.requests.get(params.requestId as string);
+    if (method === 'Page.loadEventFired') this.isLoaded = true;
+    else if (method === 'Inspector.targetCrashed') this.crash = 'the page crashed';
+    else if (method === 'Runtime.exceptionThrown') {
+      const details = params.exceptionDetails as { text: string; exception?: { description?: string } };
+      this.errors.push((details.exception?.description ?? details.text).split('\n')[0]);
+    } else if (method === 'Network.webSocketCreated') this.sockets.push(params.url as string);
+    else if (method === 'Network.requestWillBeSent') {
+      const { url } = params.request as { url: string };
+      // A redirect comes as the same request with its next address.
+      if (request !== undefined) request.urls.push(url);
+      // An event stream stays open for as long as the page.
+      else this.requests.set(params.requestId as string, { urls: [url], type: params.type as string, isOpen: params.type !== 'EventSource', problem: null });
+    } else if (request === undefined) return;
+    else if (method === 'Network.responseReceived') {
+      const { status } = params.response as { status: number };
+      if (status >= 400) request.problem = `status ${status}`;
+    } else if (method === 'Network.loadingFinished') request.isOpen = false;
+    else if (method === 'Network.loadingFailed') {
+      request.isOpen = false;
+      if (params.canceled !== true) request.problem ??= params.errorText as string;
+    }
+  }
+
+  isBusy(): boolean {
+    return [...this.requests.values()].some(({ isOpen }) => isOpen);
+  }
+
+  private isOutside(url: string): boolean {
+    return /^(https?|wss?):/.test(url) && new URL(url).host !== new URL(this.origin).host;
+  }
+
+  /** The outside addresses the page did not get. */
+  blocked(): string[] {
+    const urls = [...this.requests.values()].flatMap((request) => request.urls);
+    return [...new Set([...urls, ...this.sockets].filter((url) => this.isOutside(url)))].sort();
+  }
+
+  /** Why the picture cannot be used, or null. */
+  problem(images: ReadonlySet<string>): string | null {
+    const all = [...this.requests.values()];
+    const outside = all.filter(({ urls }) => urls.some((url) => this.isOutside(url)));
+    const lostOutside = outside.find(({ type, urls }) => type === 'Font' || (type === 'Image' && urls.some((url) => images.has(url))));
+    if (lostOutside !== undefined) return `a blocked ${lostOutside.type.toLowerCase()} lies outside: ${lostOutside.urls.at(-1)}`;
+    const failed = all.filter((request) => request.problem !== null && !outside.includes(request));
+    const asset = failed.find(({ type }) => ['Document', 'Stylesheet', 'Script', 'Image', 'Font', 'Media'].includes(type));
+    if (asset !== undefined) return `a file failed (${asset.problem}): ${asset.urls[0].replace(this.origin, '')}`;
+    // A blocked call that the page does not handle also shows as an error. It is only that when the preview answered every call.
+    // A missing tab icon is no call, and Chrome asks for one by itself.
+    const isOnlyBlocked = outside.length > 0 && !failed.some(({ type }) => ['Fetch', 'XHR'].includes(type));
+    const error = this.errors.find((text) => !(isOnlyBlocked && text.startsWith('TypeError: Failed to fetch')));
+    return error === undefined ? null : `an error in the page: ${error}`;
+  }
+}
+
+function pathOf({ preview, address }: PreviewAddress): string {
+  return preview === 'app' ? address : `/iframe.html?id=${encodeURIComponent(address)}&viewMode=story`;
+}
+
+/** Open one address, wait until it is still and take it. */
+async function takeShot(browser: Browser, request: ShotRequest, origin: string): Promise<{ png: Buffer; page: MeasuredPage; blocked: string[] }> {
+  const { width, height, theme, force, selectors } = request;
+  // A context of its own, so no cookie, cache or storage of one shot reaches the next.
+  const { browserContextId } = await browser.send('Target.createBrowserContext');
+  try {
+    const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank', browserContextId });
+    const session = (await browser.send('Target.attachToTarget', { targetId, flatten: true })).sessionId as string;
+    const send = (method: string, params?: Fields): Promise<Fields> => browser.send(method, params, session);
+    const watch = new PageWatch(origin);
+    browser.listen(session, (method, params) => {
+      watch.note(method, params);
+      // An open dialog stops the page and every later command.
+      if (method === 'Page.javascriptDialogOpening') void send('Page.handleJavaScriptDialog', { accept: false }).catch(() => {});
+    });
+    for (const domain of ['Page', 'Runtime', 'Network', 'DOM', 'CSS', 'Inspector']) await send(`${domain}.enable`);
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await send('Emulation.setTimezoneOverride', { timezoneId: 'UTC' });
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: CLOCK });
+
+    const until = async (endsAt: number, isDone: () => boolean): Promise<boolean> => {
+      while (!isDone() && Date.now() < endsAt) {
+        if (watch.crash !== null) throw invalid(watch.crash);
+        await pause(FRAME_GAP_MS / 3);
+      }
+      return isDone();
+    };
+    const opened = await send('Page.navigate', { url: `${origin}${pathOf(request.at)}` });
+    if (typeof opened.errorText === 'string') throw invalid(`the page did not open: ${opened.errorText}`);
+    if (!await until(Date.now() + PAGE_LOAD_TIMEOUT_MS, () => watch.isLoaded)) throw invalid('the page did not load in time');
+
+    const endsAt = Date.now() + SETTLE_TIMEOUT_MS;
+    const unsettled = (): ShotRefusal => invalid(watch.problem(new Set()) ?? 'the page did not settle');
+    const frameId = opened.frameId as string;
+    const world = (await send('Page.createIsolatedWorld', { frameId })).executionContextId as number;
+    const call = async (source: string, argument?: unknown, returnByValue = true): Promise<{ value?: unknown; objectId?: string }> => {
+      const answer = await send('Runtime.callFunctionOn', { functionDeclaration: source, executionContextId: world, arguments: [{ value: argument }], awaitPromise: true, returnByValue });
+      const failure = answer.exceptionDetails as { text: string; exception?: { description?: string } } | undefined;
+      if (failure !== undefined) throw new Error(failure.exception?.description ?? failure.text);
+      return answer.result as { value?: unknown; objectId?: string };
+    };
+    // An image that waits for a scroll would leave a hole in the picture.
+    await call('() => { for (const image of document.querySelectorAll("img[loading=lazy]")) image.loading = "eager"; }');
+    if (!await until(endsAt, () => !watch.isBusy())) throw unsettled();
+    // Both sides of the race are this program's, so a font that never comes ends as an unsettled page.
+    await Promise.race([call('() => document.fonts.ready.then(() => true)'), pause(Math.max(0, endsAt - Date.now()))]);
+
+    // Without this call Chrome knows no node by its number, neither here nor for the fonts below.
+    const { nodeId } = (await send('DOM.getDocument', { depth: 0 })).root as { nodeId: number };
+    if (force !== null) {
+      const nodeIds = (await send('DOM.querySelectorAll', { nodeId, selector: force.selector })).nodeIds as number[];
+      if (nodeIds.length !== 1) throw new ShotRefusal('selector-not-unique', `${force.selector} matches ${nodeIds.length} elements`);
+      const forcedPseudoClasses = force.state === 'focus' ? ['focus', 'focus-visible', 'focus-within'] : ['hover'];
+      await send('CSS.forcePseudoState', { nodeId: nodeIds[0], forcedPseudoClasses });
+    }
+
+    const measure = async (): Promise<PageReport> => (await call(MEASURE, selectors)).value as PageReport;
+    let report = await measure();
+    const frame = async (): Promise<string> => {
+      if (report.page.elements.length > ELEMENTS_MAX) throw invalid(`the page has more than ${ELEMENTS_MAX} elements`);
+      if (report.height > PICTURE_HEIGHT_MAX) throw invalid(`the page is ${report.height} px high, and a picture ends at ${PICTURE_HEIGHT_MAX} px`);
+      const clip = { x: 0, y: 0, width, height: report.height, scale: 1 };
+      return (await send('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: true })).data as string;
+    };
+    // The values are taken between two equal frames, so they belong to the picture.
+    let last = await frame();
+    for (;;) {
+      await pause(FRAME_GAP_MS);
+      report = await measure();
+      const next = await frame();
+      if (next === last && !watch.isBusy()) break;
+      if (Date.now() > endsAt) throw unsettled();
+      last = next;
+    }
+
+    if (watch.crash !== null) throw invalid(watch.crash);
+    if (report.failedFonts.length > 0 && watch.problem(new Set()) === null) throw invalid(`a font did not load: ${report.failedFonts.join(', ')}`);
+    const problem = watch.problem(new Set(report.images));
+    if (problem !== null) throw invalid(problem);
+    for (const [at, family] of report.families.entries()) {
+      const { objectId } = await call('(at) => globalThis.samples[at]', at, false);
+      const { fonts } = await send('CSS.getPlatformFontsForNode', await send('DOM.requestNode', { objectId })) as { fonts: { familyName: string }[] };
+      if (!fonts.some(({ familyName }) => familyName.toLowerCase() === family.toLowerCase())) throw invalid(`the font ${family} is missing`);
+    }
+    return { png: Buffer.from(last, 'base64'), page: report.page, blocked: watch.blocked() };
+  } finally {
+    await browser.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 8. CAPTURE
+// ───────────────────────────────────────────────────────────────────
+
+/**
+ * Export one commit, run it confined and store a picture and the measured
+ * values of each asked address. Every process it started has ended when it
+ * returns, and only the pictures and the values stay in the folder.
+ *
+ * @returns The outcome of each shot, or a refusal of them all: `capture-not-confined`
+ *   with what was open, `preview-failed` with the end of the log, or `capture-failed`
+ *   when the commit cannot be exported or Chrome does not run.
+ */
+export async function captureCommit(input: CaptureInput): Promise<Result<Capture>> {
+  const missing = captureUnavailable();
+  if (missing !== null) return { ok: false, reason: 'capture-failed', detail: missing };
+  removeTree(input.folder);
+  mkdirSync(input.folder, { recursive: true, mode: STATE_DIR_MODE });
+  const folder = realpathSync(input.folder);
+  const box = join(folder, 'box');
+  const pictures = join(folder, 'pictures');
+  const siteBox = join(box, 'site');
+  const chromeBox = join(box, 'chrome');
+  const tree = join(siteBox, 'tree');
+  for (const path of [pictures, tree, join(siteBox, 'tmp'), join(chromeBox, 'tmp')]) mkdirSync(path, { recursive: true, mode: STATE_DIR_MODE });
+
+  const runs: ConfinedRun[] = [];
+  try {
+    try {
+      return { ok: true, value: await captureInto() };
+    } finally {
+      runs.forEach(endGroup);
+      await endLeftovers(box);
+      removeTree(box);
+      rmSync(join(folder, 'index'), { force: true });
+    }
+  } catch (error: unknown) {
+    if (error instanceof CaptureStop) return { ok: false, reason: error.reason, detail: error.detail };
+    throw error;
+  }
+
+  async function captureInto(): Promise<Capture> {
+    const results = new Map<ShotRequest, Result<Shot>>();
+    const shared = { port: await freePort(), openings: input.openings ?? '' };
+    const site: Confinement = { ...shared, box: siteBox, isChrome: false };
+    const chrome: Confinement = { ...shared, box: chromeBox, isChrome: true };
+    exportCommit(input, tree);
+    await selfTest(input, [site, chrome]);
+    if (input.commands.build !== null) await build(site, tree, input.commands.build);
+    const origin = `http://localhost:${shared.port}`;
+    let browser: Browser | null = null;
+    // One server after the other, because the profile opens a single port.
+    for (const [kind, name] of [['app', 'preview'], ['stories', 'stories']] as const) {
+      const shots = input.shots.filter(({ at }) => at.preview === kind);
+      if (shots.length === 0) continue;
+      const command = input.commands[name];
+      if (command === null) throw new CaptureStop('preview-failed', 'no stories command is set');
+      await endLeftovers(siteBox);
+      const server = await startServer(site, tree, command);
+      runs.push(server);
+      if (browser === null) {
+        browser = new Browser(chrome);
+        runs.push(browser.run);
+      }
+      for (const request of shots) {
+        const result = await storeShot(browser, request, origin, join(pictures, String(input.shots.indexOf(request) + 1)));
+        results.set(request, result);
+        // The page can lose its server a moment before this process hears of the end.
+        if (!result.ok) await pause(FRAME_GAP_MS);
+        if (!server.hasEnded()) continue;
+        await server.ended;
+        throw new CaptureStop('preview-failed', `the server ended during the capture\n${server.log()}`);
+      }
+      endGroup(server);
+    }
+    return { shots: input.shots.map((request) => ({ id: request.id, result: results.get(request) as Result<Shot> })) };
+  }
+}
+
+async function storeShot(browser: Browser, request: ShotRequest, origin: string, path: string): Promise<Result<Shot>> {
+  try {
+    const { png, page, blocked } = await takeShot(browser, request, origin);
+    const shot: Shot = { picture: `${path}.png`, valuesFile: `${path}.json`, page, blocked };
+    writeFileSync(shot.picture, png);
+    writeFileSync(shot.valuesFile, `${JSON.stringify(page, null, 2)}\n`);
+    return { ok: true, value: shot };
+  } catch (error: unknown) {
+    if (error instanceof CaptureStop) throw error;
+    if (error instanceof ShotRefusal) return { ok: false, reason: error.reason, detail: error.detail };
+    // What is left is a page that went away or stopped answering in the middle of a command.
+    return { ok: false, reason: 'capture-invalid', detail: messageOf(error) };
+  }
+}

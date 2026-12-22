@@ -55,7 +55,8 @@ const CHILD_TIMEOUT_MS = 90_000;
 // dispatch path that hands a secret to a child runs, and then scans every run
 // record and every run folder for it.
 const FAKE_SECRET_VALUE = 'fake-github-token-for-the-recipe-smoke';
-const SKILL_REFERENCE = /\{ref:\s*([a-z0-9-]+\/[a-z0-9-]+)\}/g;
+const SKILL_REFERENCE = /\{ref:\s*([a-z0-9-]+(?:\/[a-z0-9-]+)?)\}/g;
+const DECLARED_RUNTIME = /^runtime:\s*\{kind:\s*([a-z0-9-]+)\}\s*$/m;
 const DECLARED_SECRET = /^secrets:\s*([a-z0-9][a-z0-9-]*)\s*$/m;
 const PRECHECK_FILE = /^precheck:\s*test -f "([^"]+)"\s*$/m;
 // The same definition of a workflow-starting recipe the gate uses, so a recipe
@@ -297,7 +298,7 @@ function prepareWorld(world: BotWorld, definition: string): void {
   for (const found of definition.matchAll(SKILL_REFERENCE)) {
     const path = join(world.skilledTree, '.skilled', 'skills', ...(found[1] as string).split('/'), 'SKILL.md');
     mkdirSync(resolve(path, '..'), { recursive: true });
-    writeFileSync(path, `---\nname: ${(found[1] as string).split('/')[1]}\ndescription: A stand-in a recipe smoke run resolves, so no real skill body is read.\n---\nReview what you were given.\n`);
+    writeFileSync(path, `---\nname: ${(found[1] as string).split('/').at(-1)}\ndescription: A stand-in a recipe smoke run resolves, so no real skill body is read.\n---\nReview what you were given.\n`);
   }
   const secret = DECLARED_SECRET.exec(definition);
   if (secret !== null) {
@@ -311,6 +312,13 @@ function prepareWorld(world: BotWorld, definition: string): void {
     });
     if (!stored.ok) throw new Error(`the smoke could not store ${secret[1]}: ${stored.reason}`);
   }
+}
+
+/** The executor a filled definition asks for, so a bot on any runtime is held to its own. */
+function declaredRuntime(definition: string): string {
+  const kind = DECLARED_RUNTIME.exec(definition)?.[1];
+  if (kind === undefined) throw new Error('the filled definition names no runtime kind');
+  return kind;
 }
 
 /** Read the one outcome line a run child prints, or refuse to guess. */
@@ -531,7 +539,7 @@ describe('the Node guard, which is the mode a host without an OS sandbox falls b
 
     expect(run.outcome.kind).toBe('completed');
     expect(existsSync(run.outcome.recordPath as string)).toBe(true);
-    expect(run.record.posture.executorKind).toBe('cli-codex');
+    expect(run.record.posture.executorKind).toBe(declaredRuntime(run.definition));
     expect(stubReceipt(run.world, run.outcome.runId as string)).not.toBeNull();
   }, 120_000);
 });
@@ -542,7 +550,7 @@ describe('every shipped recipe survives one run through the stub', () => {
 
     expect(run.outcome.kind, name).toBe('completed');
     expect(existsSync(run.outcome.recordPath as string), `${name}: ${run.outcome.recordPath}`).toBe(true);
-    expect(run.record.posture.executorKind, name).toBe('cli-codex');
+    expect(run.record.posture.executorKind, name).toBe(declaredRuntime(run.definition));
     expect(stubReceipt(run.world, run.outcome.runId as string), name).not.toBeNull();
 
     // A recipe is held to every condition its own body carries, in the one run

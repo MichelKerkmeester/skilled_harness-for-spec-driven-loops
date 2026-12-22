@@ -17,6 +17,10 @@
       "design parity bot plan",
       "design parity bot tasks",
       "design parity bot acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
       "design parity bot implementation summary"
     ],
     "key_topics": [
@@ -30,8 +34,8 @@
       "tasks",
       "acceptance",
       "criteria",
-      "implementation",
-      "summary"
+      "packet",
+      "goal"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -40,6 +44,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md"
     ],
     "entities": [
@@ -65,6 +70,12 @@
         "name": "acceptance-criteria.md",
         "kind": "doc",
         "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
         "source": "derived"
       },
       {
@@ -180,17 +191,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The factory reviews code and repairs checks, but it never opens the interface it changes",
     "created_at": "2026-12-22T07:31:32Z",
-    "last_save_at": "2026-12-22T08:42:19.462Z",
+    "last_save_at": "2026-12-22T22:40:47.423Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -198,14 +203,15 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:333ce1cbeb1f648a53c0e3a5573f26ea0d61baa05fc46f2cb635ce59943e9b34",
+    "source_fingerprint": "sha256:c823d20c3f8103a1b68e7166d917af2cf2f8a6bccd7775b2da36c0283e72ae5f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a3c94f10c239ef11f48869a687a9201769417e2dde2d28a1865d2dbf1a3ee1da",
-      "plan.md": "a09c10c0a68fa6651f56cbc3dcf44f36d068b2c3ccb6bed94904c120aaa29f3b",
-      "tasks.md": "d6abbab4850d1770e74bd5aad4ff06a5bc53d227b5ed19f534a0b23087e80afc",
+      "spec.md": "501a5813b85b044638a1b329aab8ad74505284d1de78fd84f97412f6cac63748",
+      "plan.md": "b7c6441c4ed78bcfdaf876daf85dbd5f1bd7b764cfea96bb512d0d27a1ddf64d",
+      "tasks.md": "3284005801c3a6b29ec47fa1d49e6254d79d6841b302428ed1f4b4d2311a5eb7",
       "implementation-summary.md": "f4a55cf235621686adde808afbfe969b730e459881afaaef65b7d182590d17bc"
     },
     "last_active_child_id": null,

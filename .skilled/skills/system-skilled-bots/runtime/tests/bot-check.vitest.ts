@@ -218,6 +218,16 @@ describe('bot-check.cjs', () => {
     });
   }
 
+  it('fails a bot named factory as reserved-id, the id the factory job takes', () => {
+    const repo = copyFixture('clean');
+    renameSync(join(repo, 'bots', 'nightly-digest'), join(repo, 'bots', 'factory'));
+    const file = join(repo, 'bots', 'factory', 'BOT.md');
+    writeFileSync(file, readFileSync(file, 'utf8').replace(/^id: .*$/m, 'id: factory'));
+    const result = run(repo);
+    expect(result.status).toBe(1);
+    expect(result.lines).toContain("FAIL: reserved-id: bots/factory/BOT.md: id factory is reserved for the repository's own agent");
+  });
+
   it('fails a remote-less repository with no identity, and passes it once identity is set', () => {
     const repo = copyFixture('no-identity');
     const missing = run(repo);

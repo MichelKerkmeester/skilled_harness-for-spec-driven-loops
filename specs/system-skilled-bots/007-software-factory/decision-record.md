@@ -58,6 +58,22 @@ _memory:
 | Q022 | The sk-code alignment bot is phase 009 of this packet. | Not stated. | None | 009-sk-code-alignment-bot |
 | Q023 | An outdated sk-code rule is changed only after the operator approved it. Code fixes go straight to a pull request. | Not stated. | None | 009-sk-code-alignment-bot |
 | Q024 | The alignment bot proposes sk-code changes in Skilled only. In other repositories it fixes code and reports outdated rules. | Not stated. | None | 009-sk-code-alignment-bot |
+| Q025 | The publisher key and the tracker and design tokens live in the login keychain, never in a file. | Not stated. | None | 003-repo-profile-and-publisher |
+| Q026 | The shared launcher locks bot starts. Read-only Claude runs get Read, Grep and Glob and no connectors. Codex bots run without the operator's rules and config and with web search off. It is the first work of phase 003. | Not stated. | None | 003-repo-profile-and-publisher |
+| Q027 | ADR-003, ADR-004 and ADR-005 of the design parity bot are accepted. | Not stated. | None | 008-design-parity-bot |
+| Q028 | The paid test of the launcher lock decides whether Skilled can be the first factory repository. It also checks whether a locked bot reaches the server its Codex config names. If not, that part of `connector-configured` goes. If so, Skilled stays refused. | Not stated. | None | 004-feeder-and-ticket-trackers |
+| Q029 | The launcher lock covers every bot run by default. A bot can ask for web search or tools in its BOT.md, and a factory bot never can. | Not stated. | Q026 for the reach | 003-repo-profile-and-publisher |
+| Q030 | A factory command opens the existing terminal app on the factory's own bots and runs. The app itself does not change for it. | Not stated. | None | 004-feeder-and-ticket-trackers |
+| Q031 | Phase 002 closes with 11 paid runs and 15 run records. The cap counts paid runs. | Not stated. | The letter of REQ-004 in phase 002 | 002-factory-live-probe |
+| Q032 | Phase 003 is built now, beside the app packet that changes the same launcher files. | Not stated. | None | 003-repo-profile-and-publisher |
+| Q033 | The two paid runs of the lock proof, with a cap of four, and a temporary trust entry for the clone are allowed. | Not stated. | None | 003-repo-profile-and-publisher |
+| Q034 | No date is set for the GitHub App. The operator asked what it is for. | Not stated. | None | 003-repo-profile-and-publisher |
+| Q035 | No loop runs until later. The work goes on from code, context engineering, research and the existing skills. | Not stated. | None | goal.md |
+| Q036 | Phase 009 also takes the checklist rows with the seat `default`, so in another repository the alignment bot reads `code-quality-standards.md`. The seat `repo-config` stays out until a repository config lists checklists. Decided by the lead under the operator's standing order of 2026-12-22. | Q024 already lets other repositories get code fixes and reports, and the only repository config on disk has an empty list. | None | 009-sk-code-alignment-bot |
+| Q037 | Commits of the factory carry no `Commit-Id` trailer. Decided by the lead under the operator's standing order of 2026-12-22. | The trailer comes from a local hook of this repository, the factory builds its commits without hooks on purpose and other repositories do not have it. No gate refuses a pull request without it. | None | shared-contract.md |
+| Q038 | Twelve amendments of the skill fit study go into the plans of phases 004 to 009 and into the shared contract. Decided by the lead under the operator's standing order of 2026-12-22. | A second review checked each one against the code. The appendix names its evidence. | None | shared-contract.md |
+| Q039 | Commits of the factory stay unsigned, and a person with the bypass right merges. Decided by the lead under the operator's standing order of 2026-12-22. | The publisher builds and pushes with git. Signing through GitHub's Commits API changes reviewed code and can only be proven once the App exists. | None | shared-contract.md |
+| Q040 | `rule-file-edit` of phase 009 also protects every file that a `default` row of the checklist registry names, wherever it lies. Decided by the lead under the operator's standing order of 2026-12-22. | One of these rules belongs to `system-spec-kit` and lies outside the sk-code folder. | None | 009-sk-code-alignment-bot |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -556,6 +572,126 @@ Answer:
 Skilled first, others report (Recommended)
 ```
 
+### Q025
+<!-- source: claude:4495e48c-0b50-485a-930d-c4c866a5946e:toolu_016pxdBBBG5FRgkMDLeKo7Ye:0 -->
+
+Question:
+```text
+Test P10 failed for file storage: a Codex bot could read a key stored as a file. The login keychain stayed closed to it, as long as the bot's network is off. Where should the GitHub publisher key and the ClickUp and Figma tokens of the software factory live?
+```
+
+Options:
+```text
+Login keychain (Recommended)
+Separate macOS user
+Keep the file
+```
+
+Answer:
+```text
+Login keychain (Recommended)
+```
+
+### Q026
+<!-- source: claude:4495e48c-0b50-485a-930d-c4c866a5946e:toolu_016pxdBBBG5FRgkMDLeKo7Ye:1 -->
+
+Question:
+```text
+Bots now start with your personal settings. The Claude reviewer had your claude.ai connectors and a shell. Codex bots loaded your allow rules, one of which allows `git push origin main`, and could search the web. How should factory bots be started?
+```
+
+Options:
+```text
+Lock in launcher (Recommended)
+Lock only factory bots
+Change my own settings
+```
+
+Answer:
+```text
+Lock in launcher (Recommended)
+```
+
+### Q027
+<!-- source: claude:4495e48c-0b50-485a-930d-c4c866a5946e:toolu_016pxdBBBG5FRgkMDLeKo7Ye:2 -->
+
+Question:
+```text
+Three rules for the design parity bot (phase 008) were written without your answer. Which do you accept? I recommend all three. Leave one out and I will ask what should change.
+```
+
+Options:
+```text
+Lost check is a failure
+Pull request needs a task
+Judge components on page
+```
+
+Answer:
+```text
+Lost check is a failure, Pull request needs a task, Judge components on page
+```
+
+### Q028
+<!-- source: claude:32e74bc6-1de8-4ac8-ae97-5e6bc748c039:1 -->
+
+Question:
+```text
+The factory refuses Skilled as its first repository, because Skilled's own Codex config names a tool server (code_mode) that a bot might reach. How should I settle that?
+```
+
+Options:
+```text
+Let the test decide (Recommended)
+Keep refusing Skilled
+Allow Skilled anyway
+```
+
+Answer:
+```text
+Let the test decide (Recommended)
+```
+
+### Q029
+<!-- source: claude:32e74bc6-1de8-4ac8-ae97-5e6bc748c039:2 -->
+
+Question:
+```text
+The launcher lock you chose would apply to every Codex bot and every read-only Claude run in all your repositories. They lose web search and probably Code Mode. How far should it reach?
+```
+
+Options:
+```text
+Everywhere, opt-out per bot (Recommended)
+Everywhere, no exceptions
+Factory runs only
+```
+
+Answer:
+```text
+Everywhere, opt-out per bot (Recommended)
+```
+
+### Q030
+<!-- source: claude:32e74bc6-1de8-4ac8-ae97-5e6bc748c039:3 -->
+
+Question:
+```text
+How should the factory show up in the terminal app?
+```
+
+Options:
+```text
+A command that opens the app (Recommended)
+A factory screen in the app
+Nothing for now
+```
+
+Answer:
+```text
+A command that opens the app (Recommended)
+```
+
 ### Request for the component check in phase 008
 
 Messages of 2026-12-22, word for word:
@@ -567,5 +703,167 @@ As we see mistakes ui wise in existing approved components a lot
 Over time
 Becausw of bad component usage
 ```
+
+### Q031
+
+Question:
+```text
+Factory phase 002 allows 14 run records and there are 15. Only 11 were paid runs, the other 4 are chat messages the runtime refused. May I close the phase as complete with that written down?
+```
+
+Options:
+```text
+Yes, close it (Recommended)
+No, keep it open
+```
+
+Answer:
+```text
+Yes, close it (Recommended)
+```
+
+### Q032
+
+Question:
+```text
+When should I start building factory phase 003 (repo profile, publisher and the locked bot start)? It changes the same launcher files as the app packet: runner.ts, dispatch.ts, definition.ts and run-record.ts.
+```
+
+Options:
+```text
+After the app is merged (Recommended)
+Now, side by side
+Not in this loop
+```
+
+Answer:
+```text
+Now, side by side
+```
+
+### Q033
+
+Question:
+```text
+Factory phase 003 ends with a live proof of the locked start: two paid Codex runs with a cap of four, and a temporary trust entry for the scratch clone in your ~/.codex/config.toml. May I do that when the lock is built?
+```
+
+Options:
+```text
+Yes, both (Recommended)
+Ask me again then
+No paid proof
+```
+
+Answer:
+```text
+Yes, both (Recommended)
+```
+
+### Q034
+
+Question:
+```text
+The factory needs a GitHub App before it can publish live. Its steps stand in github-app-steps.md. When do you want to make it?
+```
+
+Options:
+```text
+Later, build on (Recommended)
+Now, show me the steps
+```
+
+Answer:
+```text
+Explain live app? What for?
+```
+
+### Q035
+
+Question:
+```text
+Factory phase 008, the design parity bot, needs a first repository and a Figma file. How do you want to settle that?
+```
+
+Options:
+```text
+Decide later (Recommended)
+I name them now
+```
+
+Answer:
+```text
+Were not running any loops yet untill later, we refine and code and develop purely based on code, context engineering and research and how our existing interconnecting skills and systems work
+```
+
+How the lead reads Q035: it holds for every phase. No bot, no loop and no paid proof runs until the operator says so, which also parks the two paid runs approved in Q033. The GitHub App, the first repository and the Figma file are not asked for before then. Each live task stays open and is marked as waiting. It does not hold up the code of a later phase, which is built and proven with tests, stubs and made-up data.
+
+### Q036
+
+Decided by the lead under the operator's standing order of 2026-12-22. The operator was not asked.
+
+Decision: phase 009 takes the checklist rows with the seat `default` beside those of the mode registry. In another repository that gives `code-quality-standards.md`, because the row of the spec folder checklist holds for the Skilled repository only. The seat `repo-config` stays out until a repository config lists checklists.
+
+Reason: Q024 already lets other repositories get code fixes and reports. Of the 18 registry rows 16 belong to Skilled itself, so without this the bot has almost no rules to compare elsewhere. The only repository config on disk, `sk-code-quality/repository/quality.json`, has an empty `checklists` list.
+
+### Q037
+
+Decided by the lead under the operator's standing order of 2026-12-22. The operator was not asked.
+
+Decision: commits of the factory carry no `Commit-Id` trailer. The shared contract says so in section 5.
+
+Reason: the `prepare-commit-msg` hook stamps the trailer from an allocator in `sk-git`. The factory builds its commits without hooks on purpose, and other repositories do not have the hook.
+
+What was checked on 2026-12-22:
+- **Pull request.** No gate refuses one without the trailer. The workflow `message-contract.yml` runs `validate-message.mjs`, which checks the format and the uniqueness of an id only when one is there. A sample factory message without an id passed with exit 0.
+- **Local hooks.** `commit-msg` and gate 7 of `pre-push` do refuse a commit without an id, in every repository that ships `sk-git` or `system-spec-kit`. The publisher meets neither, because it runs git with `core.hooksPath=/dev/null`. A person's push through the hooks is refused only while no remote holds those commits.
+
+### Q038
+
+Decided by the lead under the operator's standing order of 2026-12-22. The operator was not asked.
+
+Decision: these twelve amendments go into the plans. The numbers are those of the study in `scratch/skill-fit/ranked.md`. Where its review in `scratch/skill-fit/verdicts.md` differs, the review wins. Amendment 15 is Q036.
+
+| No. | What it changes | Evidence |
+|-----|-----------------|----------|
+| 2 | The five Codex bodies count exit 0, 2 and 4 of the quality gate as passed | The gate on this packet's `spec.md` gave exit 2, and `gate-core.cjs:49` holds the five codes |
+| 3 | The fixer writes no note in the packet, runs the gate from its working folder and repairs the same mistake elsewhere in the pull request | `L/dispatch.ts:832` forbids spec documents, and `namedFiles` in `gate-context.cjs` throws `FILE_OUTSIDE_ROOT` |
+| 5 | A second attempt at a ticket sees how the first one ended | REQ-020 of phase 004 leaves the factory's own comments out of the prompt |
+| 6 | A bot that is off or paused is skipped and loses no ticket | `paused` is not in `TRANSIENT_CAUSES` (`L/request-drain.ts:201`), and `L/runner.ts:2030` refuses a resume too |
+| 7 | The feeder stands still while a run it did not start is live | The app offers `run`, and a manual run approves a drifted definition (`L/runner.ts:1973-1987`) |
+| 8 | A provider outage over six hours queues the request again | `WAIT_AGE_BOUND_MS` is six hours, while REQ-015 of phase 004 says the item stays `working` |
+| 9 | The reviewer gets the three checklists of the review floor | Section 8 of `review-core.md` calls their sections floor, and `test-quality-checklist.md:61` is one of them |
+| 10 | The five Codex bodies skip the session steps of `AGENTS.md` and read long files in parts | `probe-results.md:152` shows a rebuilt index and `:161` the advisor failing in each main session |
+| 11 | The pull request gets one comment when the review rule gives up | Section 5 of the contract allowed a comment only for `failed` or `waiting` |
+| 12 | The ticket body names `acceptance-criteria.md` and the two arguments of `recommend-level.sh`. The check in the publisher stays out | The body named three files while level 2 has a fourth, and `recommend-level.sh --help` calls both arguments required |
+| 13 | A round may move a measuring attribute from a replaced copy to the approved component | REQ-007 of phase 008 refused the repair that its SC-005 wants |
+| 14 | The hub gets routing words for the factory and a paragraph that leads to `factory.cjs` | A search for `factory` in the six routing files of the hub found nothing |
+
+`L` is `.skilled/skills/system-skilled-bots/runtime/lib/`.
+
+### Q039
+
+Decided by the lead under the operator's standing order of 2026-12-22. The operator was not asked.
+
+Decision: commits of the factory stay unsigned. A person with the bypass right merges their pull requests.
+
+Reason: the publisher builds and pushes its commits with git. A change to commits made over GitHub's Commits API touches built and reviewed code. That GitHub signs such commits can only be proven once the App exists.
+
+What was checked on 2026-12-22:
+- The ruleset `main-protection` (id 11725786) demands signed commits, pull requests and a linear history on the default branch.
+- GitHub's documentation says "unsigned commits on the head branch can block a squash merge".
+- The repository role with id 5 may always bypass, and the operator's account has that right (`current_user_can_bypass: always`).
+
+Consequence: T028 of phase 003 tries the merge and notes whether the bypass was needed. Setup in phase 007 prints a line about it, for repositories where the person who merges has no such right.
+
+Way out if it is needed: create the commit over the Commits API as the App, without the fields author, committer and signature.
+
+### Q040
+
+Decided by the lead under the operator's standing order of 2026-12-22. The operator was not asked.
+
+Decision: `rule-file-edit` protects `.skilled/skills/sk-code/` and every file that a `default` row of the checklist registry names, wherever it lies. The bot still checks code against these files. The list comes from the registry at the base commit of the job and never from the bot's tree.
+
+Reason: Q036 lets the bot check code against the spec folder checklist, which `system-spec-kit` owns. Without this the bot could edit a rule it checks, where `allowedPaths` covers that file.
 
 <!-- /ANCHOR:operator-answers-verbatim -->

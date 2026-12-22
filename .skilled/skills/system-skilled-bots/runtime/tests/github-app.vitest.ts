@@ -245,6 +245,14 @@ describe('minting', () => {
     expect(api.tokens[0].repositories).toEqual(['widgets']);
   });
 
+  it.each(['pkcs1', 'pkcs8'] as const)('mints with a key stored as base64 of its %s DER form', async (type) => {
+    const api = await fake();
+    const der = createPrivateKey(KEYS.privateKey).export({ type, format: 'der' });
+    const minted = await mintInstallationToken({ github: github(api.apiBase), privateKey: der.toString('base64'), repository: IDENTITY });
+    expect(minted).toMatchObject({ ok: true });
+    expect(api.requests.map((request) => request.refusal)).toEqual([null]);
+  });
+
   it('reuses the run token until five minutes before expiry, then mints again', async () => {
     const time = clock();
     const api = await fake({ now: time.now });

@@ -15,6 +15,10 @@
       "phase 5 ticket review upkeep bots",
       "ticket review upkeep bots plan",
       "ticket review upkeep bots tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
       "ticket review upkeep bots implementation summary"
     ],
     "key_topics": [
@@ -25,11 +29,11 @@
       "phase",
       "plan",
       "tasks",
-      "implementation",
-      "summary",
-      "factory",
-      "claim",
-      "publish"
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -37,6 +41,7 @@
       "spec.md",
       "plan.md",
       "tasks.md",
+      "goal.md",
       "implementation-summary.md",
       "feature-catalog/feature-catalog.md",
       "runtime/tests/README.md",
@@ -59,6 +64,12 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
         "source": "derived"
       },
       {
@@ -180,31 +191,26 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "what",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "After phase 004 the factory can claim a ticket and publish a diff, but only a stub does the work in between",
     "created_at": "2026-12-22T06:14:07Z",
-    "last_save_at": "2026-12-22T08:39:10.726Z",
+    "last_save_at": "2026-12-22T22:40:47.293Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
+      "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d64a9ad4bd88b71284b053710849781107ed14892045dbcabbf6771c1b58b227",
+    "source_fingerprint": "sha256:a05df3b205ca100c83362fd9af3ffa2e4913d87a655d81565bcb85297abd0587",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "56b542a3fef3a99ad12ba1788d03054180c35b207704fddd42343758b41b0f41",
-      "plan.md": "4b99e9cee6fba5a018bfe0749d097d10dd70471ee1a69a2a7ca15bf89d40a65d",
-      "tasks.md": "4241a63046be920147e36e0eeefa1c07c99c45db26278c1d28a07139d72b28ab",
+      "spec.md": "54d8affb04f3ad161ae4a2e08af59b8859220e1ae6942a6b6ec137a704c28a33",
+      "plan.md": "5fafabf807e51461df273cccf6499f267edd7e5674efd8106f08a99ce88aef10",
+      "tasks.md": "585ee4d2c26cbba648845f329c4106c120e66fc2b09111b9806af594f7f53df2",
       "implementation-summary.md": "0abde41970875264e361d4e0ff495bbb1ca68d14ac90005f1f2d7c25647de997"
     },
     "last_active_child_id": null,

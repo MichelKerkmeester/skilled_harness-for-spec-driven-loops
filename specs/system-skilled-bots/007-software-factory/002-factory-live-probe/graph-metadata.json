@@ -15,6 +15,10 @@
       "phase 2 factory live probe",
       "factory live probe plan",
       "factory live probe tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
       "factory live probe implementation summary"
     ],
     "key_topics": [
@@ -24,23 +28,29 @@
       "phase",
       "plan",
       "tasks",
-      "implementation",
-      "summary",
-      "design",
-      "rests",
-      "facts",
-      "nobody"
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion",
+      "criteria"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
+      "goal.md",
       "implementation-summary.md",
+      "scratch/run-probe.sh",
+      "scratch/short-stage-judging.md",
+      "scratch/speckit-pass-1-judging.json",
+      "scratch/speckit-pass-2-judging.json",
       ".skilled/bin/bots.cjs",
       ".skilled/commands/speckit/plan.md",
       ".skilled/commands/speckit/implement.md",
+      ".codex/agents/review.toml",
       ".claude/mcp.json",
       ".claude/.utcp_config.json"
     ],
@@ -64,9 +74,39 @@
         "source": "derived"
       },
       {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "run-probe.sh",
+        "kind": "script",
+        "path": "scratch/run-probe.sh",
+        "source": "derived"
+      },
+      {
+        "name": "short-stage-judging.md",
+        "kind": "doc",
+        "path": "scratch/short-stage-judging.md",
+        "source": "derived"
+      },
+      {
+        "name": "speckit-pass-1-judging.json",
+        "kind": "config",
+        "path": "scratch/speckit-pass-1-judging.json",
+        "source": "derived"
+      },
+      {
+        "name": "speckit-pass-2-judging.json",
+        "kind": "config",
+        "path": "scratch/speckit-pass-2-judging.json",
         "source": "derived"
       },
       {
@@ -79,6 +119,12 @@
         "name": "implement.md",
         "kind": "doc",
         "path": ".skilled/commands/speckit/implement.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.toml",
+        "kind": "file",
+        "path": ".codex/agents/review.toml",
         "source": "derived"
       },
       {
@@ -152,62 +198,27 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Its Skilled",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Claude Code",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The factory design rests on facts nobody has measured with a live bot",
     "created_at": "2026-12-22T06:07:28Z",
-    "last_save_at": "2026-12-22T10:52:43.514Z",
+    "last_save_at": "2026-12-22T22:21:55.006Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
+      "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e66cecb1179abb041fb11dc59033204212ff534ff92cc53998deea75427d39e6",
+    "source_fingerprint": "sha256:85fcd8702195b1dbd813b169577e3caaa03cdfe171cf2d3775d6ce252ec9b7b5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e5e7b05abaf436687d05f09f3dfa83aeaf7b15fda515e8ac2bc29db72f217415",
-      "plan.md": "a776a690947a15a42a60dd9df4e9ba24e5c340da68abbf044fba4a1083e0f9eb",
-      "tasks.md": "da17213ca70d3b96785c446bc68b8ddc0e77b7687de2865e576803a5105ceb7c",
-      "implementation-summary.md": "ca185126141222fedad157bf0e2149dcc0f0d9bdaac10d6edb468841adabd7b4"
+      "spec.md": "531787486a7d868f319f50ac28d1e2895e23df6d3d4c1455253f0e399226e145",
+      "plan.md": "ec20096446146e1ecd95a51445703fb684b79ca338c12076b2b51abc2a3a05b6",
+      "tasks.md": "18bb60d1995af4ba3f61f6605b92704b640e9098e2dbc47b4b8c56386febef86",
+      "implementation-summary.md": "0aeae14e4df8182fd1931d95107de9e2ab0c98a94d328343ab01c8fd6fed2e68"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -15,6 +15,10 @@
       "phase 1 research software factory loop bots",
       "research software factory loop bots plan",
       "research software factory loop bots tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
       "research software factory loop bots implementation summary"
     ],
     "key_topics": [
@@ -26,10 +30,10 @@
       "phase",
       "plan",
       "tasks",
-      "implementation",
-      "summary",
-      "operator",
-      "wants"
+      "packet",
+      "goal",
+      "durable",
+      "directive"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -37,10 +41,10 @@
       "spec.md",
       "plan.md",
       "tasks.md",
+      "goal.md",
       "implementation-summary.md",
       "research/research.md",
       "research/deep-research-strategy.md",
-      "specs/system-skilled-bots/context/repositories/REFERENCE-REPOS.md",
       "scratch/crosscheck-iteration-010.md",
       ".skilled/skills/sk-code/sk-code-quality/scripts/quality-gate.cjs",
       "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/deep-research-strategy.md",
@@ -75,6 +79,12 @@
         "source": "derived"
       },
       {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
@@ -90,12 +100,6 @@
         "name": "deep-research-strategy.md",
         "kind": "doc",
         "path": "research/deep-research-strategy.md",
-        "source": "derived"
-      },
-      {
-        "name": "REFERENCE-REPOS.md",
-        "kind": "doc",
-        "path": "specs/system-skilled-bots/context/repositories/REFERENCE-REPOS.md",
         "source": "derived"
       },
       {
@@ -203,17 +207,18 @@
     ],
     "causal_summary": "The operator wants loop bots that do factory-style development with the Skilled skills",
     "created_at": "2026-12-22T05:23:57Z",
-    "last_save_at": "2026-12-22T06:15:46.268Z",
+    "last_save_at": "2026-12-22T22:21:49.720Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
+      "goal.md",
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:99aa3d12c92dc42a2548bcd36909cbcd3ab5c9183872714538137ff135d0de02",
+    "source_fingerprint": "sha256:2174e0cf4c92430fb9b8fb5c405b8e6d5b42c2be78a9d2ecffc8849d15532b9f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "57a76e7f1496450ef6ffc82b71652dbacd2cbdcd9dab8af2e55e5e72589b7e01",

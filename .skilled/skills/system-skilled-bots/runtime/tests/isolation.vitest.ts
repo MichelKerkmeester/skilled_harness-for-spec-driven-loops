@@ -27,7 +27,9 @@ import {
   createBotWorktree,
   finishBotWorktree,
   inspectWorktree,
+  INSTRUCTION_FILES,
   NAMING_SCRIPT,
+  releaseBotWorktree,
   resolveSharedPaths,
   resolveWorktreeBase,
   worktreeSlug,
@@ -41,7 +43,7 @@ import { identityStatePaths, recordFile } from '../lib/state-root.js';
 import { cleanupTemp, isolatedEnv, REAL_CHECKOUT, tempDir, tempRepo, tempSkilledTree } from './support.js';
 import { approveBots, botWorld, IDENTITY, stubReceipt, waitFor, writeBot } from './runner-support.js';
 
-import type { CreateWorktreeInput } from '../lib/isolation.js';
+import type { BotWorktree, CreateWorktreeInput } from '../lib/isolation.js';
 import type { NeedsYouItem } from '../lib/needs-you.js';
 import type { RunRecord } from '../lib/run-record.js';
 import type { BotWorld } from './runner-support.js';
@@ -411,6 +413,196 @@ describe('worktree removal', () => {
     expect(finishBotWorktree(main.root, tree, main.env)).toMatchObject({ disposition: 'removed' });
     expect(readdirSync(join(main.root, 'node_modules')).sort()).toEqual(['@ws', 'alpha', 'beta', 'gamma']);
     expect(lstatSync(join(main.root, 'node_modules', '@ws', 'own')).isSymbolicLink()).toBe(true);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// Tree at a given commit
+// ───────────────────────────────────────────────────────────────────
+
+/** Commit file changes on top of a parent without touching the checkout. Null deletes, and `link` writes a symlink. */
+function commitOn(root: string, parent: string | null, files: Record<string, string | null | { link: string }>): string {
+  const env = { ...isolatedEnv(), GIT_INDEX_FILE: join(tempDir('bots-index-'), 'index') };
+  if (parent !== null) git(root, ['read-tree', parent], env);
+  for (const [path, content] of Object.entries(files)) {
+    if (content === null) {
+      git(root, ['update-index', '--force-remove', path], env);
+      continue;
+    }
+    const source = join(tempDir('bots-blob-'), 'blob');
+    writeFileSync(source, typeof content === 'string' ? content : content.link);
+    const blob = git(root, ['hash-object', '-w', source], env).trim();
+    // Without this a file could not take the place of a folder, or the other way round.
+    git(root, ['update-index', '--add', '--replace', '--cacheinfo', `${typeof content === 'string' ? '100644' : '120000'},${blob},${path}`], env);
+  }
+  const tree = git(root, ['write-tree'], env).trim();
+  return git(root, ['commit-tree', tree, ...(parent === null ? [] : ['-p', parent]), '-m', 'pull request work'], env).trim();
+}
+
+function headOf(folder: string): string {
+  return git(folder, ['rev-parse', 'HEAD']).trim();
+}
+
+function branchTip(main: MainCheckout, tree: Pick<BotWorktree, 'branch'>): string {
+  return git(main.root, ['for-each-ref', '--format=%(objectname)', `refs/heads/${tree.branch}`]).trim();
+}
+
+/** A checkout, a pull request head ahead of it and a tree at that head. */
+function treeAtCommit(files: Record<string, string> = { 'src.txt': 'pull request\n' }) {
+  const main = mainCheckout();
+  const commit = commitOn(main.root, headOf(main.root), files);
+  return { main, commit, tree: made(main, { workCommit: commit }) };
+}
+
+describe('tree at a work commit', () => {
+  it('starts at the commit on a new numbered branch, with the hooks of the checkout off', () => {
+    const main = mainCheckout();
+    const log = join(tempDir('bots-hook-'), 'ran');
+    writeFileSync(join(main.root, '.git', 'hooks', 'post-checkout'), `#!/bin/sh\necho ran >> '${log}'\n`, { mode: 0o755 });
+    const commit = commitOn(main.root, headOf(main.root), { 'src.txt': 'pull request\n' });
+
+    const tree = made(main, { workCommit: commit });
+    expect(headOf(tree.path)).toBe(commit);
+    expect(tree).toMatchObject({ baseCommit: commit, workCommit: commit, branch: 'worktrees/001-bot-nightly' });
+    expect(readFileSync(join(tree.path, 'src.txt'), 'utf8')).toBe('pull request\n');
+    expect(tree.links).toEqual([join(tree.path, 'node_modules')]);
+    expect(existsSync(log)).toBe(false);
+
+    // A tree without the key starts at HEAD as before, and there the same hook does run.
+    const plain = made(main);
+    expect(headOf(plain.path)).toBe(headOf(main.root));
+    expect(plain).not.toHaveProperty('workCommit');
+    expect(existsSync(log)).toBe(true);
+  });
+
+  it('refuses a commit that is absent, not a full id or without shared history, and never falls back to HEAD', () => {
+    const main = mainCheckout();
+    const head = headOf(main.root);
+    const cases: Array<[string, string]> = [
+      ['work-commit-missing', '1'.repeat(40)],
+      ['work-commit-missing', head.slice(0, 12)],
+      ['work-commit-missing', 'HEAD'],
+      ['work-commit-unrelated', commitOn(main.root, null, { 'other.txt': 'other\n' })],
+    ];
+    for (const [reason, workCommit] of cases) {
+      expect(createBotWorktree(main.input({ workCommit })), workCommit).toEqual({ ok: false, reason, detail: workCommit, kept: null });
+    }
+    expect(worktreePaths(main.root)).toEqual([main.root]);
+    expect(git(main.root, ['branch', '--list', 'worktrees/*'])).toBe('');
+  });
+
+  it('refuses a branch that changes a file the coding CLI loads, and leaves no tree or branch', () => {
+    const main = mainCheckout();
+    const base = commitOn(main.root, headOf(main.root), { 'AGENTS.md': 'rules\n', '.claude/settings.json': '{}\n', 'docs/CLAUDE.md': 'docs rules\n' });
+    git(main.root, ['reset', '-q', '--hard', base]);
+    const listed: Array<[string, Record<string, string | null | { link: string }>]> = [
+      ...INSTRUCTION_FILES.anyFolder.flatMap((name): Array<[string, Record<string, string>]> => [[name, { [name]: 'new\n' }], [`src/deep/${name}`, { [`src/deep/${name}`]: 'new\n' }]]),
+      ...INSTRUCTION_FILES.fromRoot.map((entry): [string, Record<string, string>] => {
+        const path = entry.endsWith('/') ? `${entry}planted` : entry;
+        return [path, { [path]: 'new\n' }];
+      }),
+      ['agents.MD', { 'agents.MD': 'new\n' }],
+      ['.Claude/Settings.json', { '.Claude/Settings.json': 'new\n' }],
+      // A rename shows as the file that is gone.
+      ['AGENTS.md', { 'AGENTS.md': null, 'docs/rules.txt': 'rules\n' }],
+      ['docs/CLAUDE.md', { 'docs/CLAUDE.md': null }],
+      ['AGENTS.md', { 'AGENTS.md': { link: 'README.md' } }],
+      // A link in the place of a folder replaces everything under it.
+      ['.codex', { '.codex': { link: 'pkgs' } }],
+      ['.skilled', { '.skilled': { link: 'pkgs' } }],
+    ];
+    for (const [path, files] of listed) {
+      const workCommit = commitOn(main.root, base, files);
+      expect(createBotWorktree(main.input({ workCommit })), path).toEqual({ ok: false, reason: 'work-commit-instructions', detail: path, kept: null });
+    }
+    expect(worktreePaths(main.root)).toEqual([main.root]);
+    expect(git(main.root, ['branch', '--list', 'worktrees/*'])).toBe('');
+  });
+
+  it('takes a branch that edits only bots/, look-alike names or stands behind a changed base', () => {
+    const main = mainCheckout();
+    const start = headOf(main.root);
+    const workCommit = commitOn(main.root, start, { 'bots/fixer/AGENTS.md': 'bot\n', 'docs/AGENTS.md.txt': 'text\n', 'src/.claude/note.txt': 'text\n' });
+    // The base moved on and changed its own rules, which is no change of the branch.
+    git(main.root, ['reset', '-q', '--hard', commitOn(main.root, start, { 'AGENTS.md': 'newer rules\n' })]);
+    expect(headOf(made(main, { workCommit }).path)).toBe(workCommit);
+  });
+
+  it('removes a clean tree with its branch, which no merged check would allow, and keeps a changed one', () => {
+    const { main, commit, tree } = treeAtCommit();
+    expect(finishBotWorktree(main.root, tree, main.env)).toEqual({ disposition: 'removed', keptReason: null, detail: null });
+    expect(existsSync(tree.path)).toBe(false);
+    expect(branchTip(main, tree)).toBe('');
+
+    const changed = made(main, { workCommit: commit });
+    writeFileSync(join(changed.path, 'src.txt'), 'fixed\n');
+    expect(finishBotWorktree(main.root, changed, main.env)).toEqual({ disposition: 'kept', keptReason: 'dirty', detail: 'src.txt' });
+    expect(branchTip(main, changed)).toBe(commit);
+  });
+});
+
+describe('release of a bot tree', () => {
+  const REMOVED = { disposition: 'removed', keptReason: null, detail: null };
+
+  it('removes a changed tree with its branch, leaves the linked folder whole and can be repeated', () => {
+    const { main, tree } = treeAtCommit();
+    writeFileSync(join(tree.path, 'src.txt'), 'fixed\n');
+    writeFileSync(join(tree.path, 'new.txt'), 'new\n');
+
+    expect(releaseBotWorktree(main.root, tree, main.env)).toEqual(REMOVED);
+    expect(existsSync(tree.path)).toBe(false);
+    expect(worktreePaths(main.root)).toEqual([main.root]);
+    expect(branchTip(main, tree)).toBe('');
+    expect(readFileSync(join(main.root, 'node_modules', 'beta', 'index.js'), 'utf8')).toBe('// beta\n');
+    expect(releaseBotWorktree(main.root, tree, main.env)).toEqual(REMOVED);
+  });
+
+  it('finishes a release that was killed after the folder went or halfway through it', () => {
+    const gone = treeAtCommit();
+    rmSync(gone.tree.path, { recursive: true });
+    expect(releaseBotWorktree(gone.main.root, gone.tree, gone.main.env)).toEqual(REMOVED);
+    expect(worktreePaths(gone.main.root)).toEqual([gone.main.root]);
+    expect(branchTip(gone.main, gone.tree)).toBe('');
+
+    // Git deletes in folder order, so its own pointer file can go before the rest.
+    const half = treeAtCommit();
+    rmSync(join(half.tree.path, '.git'));
+    expect(releaseBotWorktree(half.main.root, half.tree, half.main.env)).toEqual(REMOVED);
+    expect(existsSync(half.tree.path)).toBe(false);
+    expect(readdirSync(join(half.main.root, 'node_modules')).sort()).toEqual(['alpha', 'beta', 'gamma']);
+  });
+
+  it('keeps a branch that moved, and a folder git lists on another branch or not at all', () => {
+    const moved = treeAtCommit();
+    git(moved.tree.path, ['commit', '-q', '--no-verify', '--allow-empty', '-m', 'bot commit']);
+    const tip = headOf(moved.tree.path);
+    const released = releaseBotWorktree(moved.main.root, moved.tree, moved.main.env);
+    expect(released).toMatchObject({ disposition: 'removed', keptReason: null, detail: expect.stringMatching(/^branch kept: /) });
+    expect(existsSync(moved.tree.path)).toBe(false);
+    expect(branchTip(moved.main, moved.tree)).toBe(tip);
+
+    const other = treeAtCommit();
+    git(other.tree.path, ['checkout', '-q', '-b', 'someone-else']);
+    expect(releaseBotWorktree(other.main.root, other.tree, other.main.env)).toMatchObject({ disposition: 'kept', keptReason: 'not-registered' });
+    expect(lstatSync(join(other.tree.path, 'node_modules')).isSymbolicLink()).toBe(true);
+    expect(branchTip(other.main, other.tree)).toBe(other.commit);
+
+    const unlisted = { ...other.tree, path: tempDir('bots-unlisted-') };
+    expect(releaseBotWorktree(other.main.root, unlisted, other.main.env)).toMatchObject({ disposition: 'kept', keptReason: 'not-registered' });
+    expect(existsSync(unlisted.path)).toBe(true);
+  });
+
+  it('never unlinks through a link the bot put in the place of a folder', () => {
+    const main = mainCheckout();
+    mkdirSync(join(main.root, 'node_modules', '@ws'));
+    symlinkSync('../../pkgs/own', join(main.root, 'node_modules', '@ws', 'own'));
+    const tree = made(main, { workCommit: commitOn(main.root, headOf(main.root), { 'src.txt': 'pull request\n' }) });
+    rmSync(join(tree.path, 'node_modules'), { recursive: true });
+    symlinkSync(join(main.root, 'node_modules'), join(tree.path, 'node_modules'));
+
+    expect(releaseBotWorktree(main.root, tree, main.env)).toEqual(REMOVED);
+    expect(lstatSync(join(main.root, 'node_modules', '@ws', 'own')).isSymbolicLink()).toBe(true);
+    expect(readdirSync(join(main.root, 'node_modules')).sort()).toEqual(['@ws', 'alpha', 'beta', 'gamma']);
   });
 });
 

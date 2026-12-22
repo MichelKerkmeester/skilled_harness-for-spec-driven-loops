@@ -86,7 +86,7 @@ Ship ready-made loop bots that do factory-style development with the Skilled ski
 | `002-factory-live-probe/probe-results.md` | Create | 002 | One verdict for each measured fact |
 | `.skilled/skills/system-skilled-bots/runtime/factory/`, `scripts/factory.cjs` | Create | 003 to 009 | Profile, publisher, feeder, trackers, rules and setup, module by module as in `shared-contract.md` section 2 |
 | `.skilled/skills/system-skilled-bots/assets/recipes/factory-*/` | Create | 005, 006, 008, 009 | The six bots |
-| `.skilled/skills/system-skilled-bots/runtime/lib/` | Modify | 003, 006, 007 | One export, the `workCommit` request key and the host job |
+| `.skilled/skills/system-skilled-bots/runtime/lib/` | Modify | 003, 006, 007 | One export, the locked start with its `BOT.md` key, the `workCommit` request key and the host job |
 | `.skilled/skills/system-skilled-bots/runtime/tests/` | Modify | 003 to 009 | One suite per module, the fakes and the recipe tests |
 | `.skilled/bin/bots.cjs`, `.skilled/commands/bots/` | Modify | 007 | `bots setup factory` and private recipe folders |
 | The guides, catalog, playbook and changelog of `system-skilled-bots` | Modify | 005 to 009 | What shipped, version 1.1.0.0 with phase 007 and the next ones with phases 008 and 009 |
@@ -102,7 +102,7 @@ Ship ready-made loop bots that do factory-style development with the Skilled ski
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
 | 1 | 001-research-software-factory-loop-bots/ | Ten Sonnet 5.6 iterations on how to build, fit and extend the factory bots | Complete |
-| 2 | 002-factory-live-probe/ | Scratch repository, one factory clone and live runs that decide go or no-go, the full speckit workflow as a second arm | Pending |
+| 2 | 002-factory-live-probe/ | Scratch repository, one factory clone and live runs that decide go or no-go, the full speckit workflow as a second arm | Complete |
 | 3 | 003-repo-profile-and-publisher/ | The repo profile reader and the publisher, tested without a model | Pending |
 | 4 | 004-feeder-and-ticket-trackers/ | The feeder with ClickUp and GitHub issue adapters, tested against a stub bot | Pending |
 | 5 | 005-ticket-review-upkeep-bots/ | Ticket to pull request bot, reviewer bot and one upkeep bot | Pending |

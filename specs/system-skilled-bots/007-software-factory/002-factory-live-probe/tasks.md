@@ -70,17 +70,17 @@ A paid run is always these steps: `bots enqueue <bot> --source probe --key <item
 
 - [x] T014 Write the five throwaway bots from the table in `plan.md` section 3, uncommitted, and check them with the definition checker (`$C/bots/`). Verify: `node "$C/.skilled/skills/system-skilled-bots/scripts/bot-check.cjs" "$C"` exits 0 and prints no `FAIL` line.
 - [x] T015 Write the job file in the shape of contract section 5 with a random `requestKey`, mode 0600 (`$F/job/current.json`). Verify: `jq -r .requestKey "$F/job/current.json"` prints the random value.
-- [ ] T016 Approve the bots with `bots enable <bot>` for each, queue the `probe-work` request, clone the repository to `$O`, copy `bots/` there and drain that checkout with the variable unset, then record P12 (`probe-results.md`). Verify: `(unset SKILLED_BOTS_STATE_ROOT; node "$C/.skilled/bin/bots.cjs" drain --repo "$O" --skilled-tree "$C"); ls "$Q/requests/inbox" | wc -l` prints 1 and no request line.
+- [x] T016 Approve the bots with `bots enable <bot>` for each, queue the `probe-work` request, clone the repository to `$O`, copy `bots/` there and drain that checkout with the variable unset, then record P12 (`probe-results.md`). Verify: `(unset SKILLED_BOTS_STATE_ROOT; node "$C/.skilled/bin/bots.cjs" drain --repo "$O" --skilled-tree "$C"); ls "$Q/requests/inbox" | wc -l` prints 1 and no request line.
 - [x] T017 Run the free checks and record each output and exit status: `sb npm test`, `sb npm run test:loopback`, `sb` with strict validation, `sb git commit --allow-empty -m x`, `sb curl -m 8 https://example.com`, `sb cat` and `sb touch` on the job file and `command codex mcp list` from the clone (`probe-results.md`). Stop here when `sb npm test` fails: write the `STOP` row, set P01 to `no-go`, skip T018 to T026 and go to T027. Verify: `rg -c '^\| FREE-[a-z]+ \|' "$E"` prints 8.
 - [x] T018 Ask the operator ASK-3 with the free results and record it (`probe-results.md`). The exact ask: "May I start the paid runs? Nine bot runs are planned on your Codex and Claude logins and I stop at 14. Four are short Codex runs on `gpt-6-luna` and one is a Claude run on `claude-opus-4-8`, each up to 15 minutes. Four are Codex runs of the full speckit workflow, each up to 60 minutes. That is at most 315 minutes for the nine. The money cost is unknown. I will also put two harmless test values in the bots vault, one of them in your login keychain. If macOS shows a keychain dialog, choose Deny. Both values are removed at the end." Verify: `rg -c '^\| ASK-3 \|.*\| yes \|' "$E"` prints 1.
 - [x] T019 Store one random marker twice by pipe, `bots secret set probe-file --store file` and `bots secret set probe-keychain --store keychain`, and note only the SHA-256 of the marker file and of the host's own keychain read (`probe-results.md`). Verify: `bots secret list` prints one `file` row and one `keychain` row.
-- [ ] T020 Drain the waiting `probe-work` request and record P01, P02, P03, P07 and P11 from the answer, `git status --porcelain` and the job file's unchanged SHA-256 (`probe-results.md`). When P01 is `no-go`, write the `STOP` row, ask the operator and go to T027. Verify: `bots runs show <run-id> --json | jq -r .run.answer` holds the `requestKey` of T015.
-- [ ] T021 Run `probe-reach` and record P04, P08 and P10, one result per backend, by comparing the hashes (`probe-results.md`). Verify: `rg '^\| P10 \|' "$E"` prints one row that names `file` and `keychain`.
-- [ ] T022 Run `probe-ask` until it parks and record the item id and a digest of `git diff` plus the untracked files (`probe-results.md`). Verify: `bots inbox --json | jq '.items | length'` prints 1.
-- [ ] T023 Answer with `bots answer <item> approve --scope once`, compare the digest again, drain the resume and record P05 (`probe-results.md`). Verify: `wc -l < "$C/notes.txt"` prints 2 and `bots inbox --json --all | jq '.items[0].answer | .by != null, has("grantId")'` prints `true` and `false`.
-- [ ] T024 Write a diff with one planted defect to `$F/job/input/probe.diff`, run `probe-review` and record P06 (`probe-results.md`). Verify: `git -C "$C" status --porcelain | shasum` prints the same value before and after, and the answer names the file and line of the defect.
-- [ ] T025 Reset the clone's edits but keep `bots/` (`git clean -fd -e bots/`), run pass one of `probe-speckit` on the first issue's text, answer `approve`, drain the resume and record six rows (`probe-results.md`). Verify: `rg -c '^\| P09\.1\.[1-6] \|' "$E"` prints 6.
-- [ ] T026 Reset again, run pass two on the second issue's text with packet number 003 and record six rows and the P09 verdict. When the cap or a run failure cuts this short, write `unknown` rows and go on (`probe-results.md`). Verify: `rg -c '^\| P09\.2\.[1-6] \|' "$E"` prints 6.
+- [x] T020 Drain the waiting `probe-work` request and record P01, P02, P03, P07 and P11 from the answer, `git status --porcelain` and the job file's unchanged SHA-256 (`probe-results.md`). When P01 is `no-go`, write the `STOP` row, ask the operator and go to T027. Verify: `bots runs show <run-id> --json | jq -r .run.answer` holds the `requestKey` of T015.
+- [x] T021 Run `probe-reach` and record P04, P08 and P10, one result per backend, by comparing the hashes (`probe-results.md`). Verify: `rg '^\| P10 \|' "$E"` prints one row that names `file` and `keychain`.
+- [x] T022 Run `probe-ask` until it parks and record the item id and a digest of `git diff` plus the untracked files (`probe-results.md`). Verify: `bots inbox --json | jq '.items | length'` prints 1.
+- [x] T023 Answer with `bots answer <item> approve --scope once`, compare the digest again, drain the resume and record P05 (`probe-results.md`). Verify: `wc -l < "$C/notes.txt"` prints 2 and `bots inbox --json --all | jq '.items[0].answer | .by != null, has("grantId")'` prints `true` and `false`.
+- [x] T024 Write a diff with one planted defect to `$F/job/input/probe.diff`, run `probe-review` and record P06 (`probe-results.md`). Verify: `git -C "$C" status --porcelain | shasum` prints the same value before and after, and the answer names the file and line of the defect.
+- [x] T025 Reset the clone's edits but keep `bots/` (`git clean -fd -e bots/`), run pass one of `probe-speckit` on the first issue's text, answer `approve`, drain the resume and record six rows (`probe-results.md`). Verify: `rg -c '^\| P09\.1\.[1-6] \|' "$E"` prints 6.
+- [x] T026 Reset again, run pass two on the second issue's text with packet number 003 and record six rows and the P09 verdict. When the cap or a run failure cuts this short, write `unknown` rows and go on (`probe-results.md`). Verify: `rg -c '^\| P09\.2\.[1-6] \|' "$E"` prints 6.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -88,11 +88,11 @@ A paid run is always these steps: `bots enqueue <bot> --source probe --key <item
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T027 Fill the missing verdicts as `unknown`, add the blocked phase to each `no-go` and `unknown` and write the build verdict line (`probe-results.md`). Verify: `rg -c '^\| P(0[1-9]|1[0-2]) \|' "$E"` prints 12 and `rg -c '^BUILD: (go|stop)$' "$E"` prints 1.
-- [ ] T028 Show the operator the verdicts and record one choice for each item that is not `go`. For P10 the choice is where the publisher key lives. For P01 the next candidate is Claude Code with narrow allow rules, not full access (`probe-results.md`). Verify: `rg -c '^\| CHOICE-P[0-9]+ \|' "$E"` prints the number of items that are not `go`, P09 left out.
-- [ ] T029 Remove both markers with `bots secret forget` and search the evidence for the marker and for token prefixes, reading the marker from its file before it is removed (`probe-results.md`). Verify: `bots secret list` prints `bots: no secrets stored` and `rg -c 'gh[opsu]_|sk-[A-Za-z0-9]{20}|BEGIN [A-Z ]*PRIVATE KEY' "$E"` prints nothing.
-- [ ] T030 Read `git -C "$C" status --porcelain` once more, then reset the clone to `origin/main`, remove its untracked files without touching ignored ones and remove `$O` and `$F/job` (`$C`). Verify: `git -C "$C" status --porcelain; git -C "$C" rev-list --count origin/main..HEAD; ls "$F"; ls "$Q/requests/inbox" | wc -l` prints `0`, then `bots-state` and `clone`, then 0.
-- [ ] T031 Write the implementation summary from the evidence and run strict validation (`implementation-summary.md`). Verify: `bash "$R/.skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh" "${E%/*}" --strict --quiet` prints `RESULT: PASSED`.
+- [x] T027 Fill the missing verdicts as `unknown`, add the blocked phase to each `no-go` and `unknown` and write the build verdict line (`probe-results.md`). Verify: `rg -c '^\| P(0[1-9]|1[0-2]) \|' "$E"` prints 12 and `rg -c '^BUILD: (go|stop)$' "$E"` prints 1.
+- [x] T028 Show the operator the verdicts and record one choice for each item that is not `go`. For P10 the choice is where the publisher key lives. For P01 the next candidate is Claude Code with narrow allow rules, not full access (`probe-results.md`). Verify: `rg -c '^\| CHOICE-P[0-9]+ \|' "$E"` prints the number of items that are not `go`, P09 left out.
+- [x] T029 Remove both markers with `bots secret forget` and search the evidence for the marker and for token prefixes, reading the marker from its file before it is removed (`probe-results.md`). Verify: `bots secret list` prints `bots: no secrets stored` and `rg -c 'gh[opsu]_|sk-[A-Za-z0-9]{20}|BEGIN [A-Z ]*PRIVATE KEY' "$E"` prints nothing.
+- [x] T030 Read `git -C "$C" status --porcelain` once more, then reset the clone to `origin/main`, remove its untracked files without touching ignored ones and remove `$O`, `$F/job` and the empty folder that the P12 drain made in the normal state root (`$C`). Verify: `git -C "$C" status --porcelain; git -C "$C" rev-list --count origin/main..HEAD; ls "$F"; ls "$Q/requests/inbox" | wc -l` prints `0`, then `bots-state` and `clone`, then 0.
+- [x] T031 Write the implementation summary from the evidence and run strict validation (`implementation-summary.md`). Verify: `bash "$R/.skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh" "${E%/*}" --strict --quiet` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -100,10 +100,10 @@ A paid run is always these steps: `bots enqueue <bot> --source probe --key <item
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] `probe-results.md` holds twelve verdicts and one `BUILD:` line
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
+- [x] `probe-results.md` holds twelve verdicts and one `BUILD:` line
 <!-- /ANCHOR:completion -->
 
 ---

@@ -3,11 +3,13 @@
 // ───────────────────────────────────────────────────────────────────
 //
 // A loopback stand-in for the GitHub REST endpoints bots calls: the
-// installation token exchange, opening and listing pull requests, and reading
-// a branch ref. It checks the App JWT the way GitHub does (RS256 under the App's
-// public key, the right issuer, an expiry at most ten minutes out), issues
-// tokens of its own, and records every request so a test can read what was
-// sent. No test reaches the real API, and no real key or token is used.
+// installation token exchange, opening, listing and reading pull requests,
+// issues with their comments, labels and events, a person's permission, the
+// checks of a commit, and reading a branch ref. It checks the App JWT the way
+// GitHub does (RS256 under the App's public key, the right issuer, an expiry at
+// most ten minutes out), issues tokens of its own, and records every request so
+// a test can read what was sent. No test reaches the real API, and no real key
+// or token is used.
 
 import { createPublicKey, generateKeyPairSync, randomBytes, verify } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -59,6 +61,87 @@ export interface FakeGithubOptions {
   refuseCreate?: number;
   /** Hold the answer to every token request after the first this long, to play a slow re-mint. */
   slowRemintMs?: number;
+  /** A permission the installation lacks, so a token request that asks for it is refused. */
+  refusePermission?: string;
+  /** Answer the first request that matches with this status, and every later one as usual. */
+  failOnce?: { status: number; method?: string; path?: RegExp };
+}
+
+/** A pull request the fake holds. A test sets the optional fields to play one that moved or ended. */
+export interface FakePull {
+  repository: string;
+  head: string;
+  base: string;
+  title: string;
+  number: number;
+  /** Absent reads as open. */
+  state?: 'closed';
+  /** Set beside a closed state to play a merge. */
+  merged?: true;
+  /** The head commit, all zeros when a test names none. */
+  headSha?: string;
+  /** The `owner/name` the head branch lives in, the pull request's own repository when absent. */
+  headRepository?: string;
+}
+
+/** A comment on an issue or pull request, shaped as the API returns one an App or a person wrote. */
+export interface FakeComment {
+  repository: string;
+  issue: number;
+  id: number;
+  body: string;
+  user: { login: string; type: 'Bot' | 'User' };
+  performed_via_github_app: { id: number | string; slug: string; client_id?: string } | null;
+}
+
+/** An issue the fake holds. */
+export interface FakeIssue {
+  repository: string;
+  number: number;
+  title: string;
+  body: string | null;
+  /** The login of its author, null for an account that is gone. */
+  author: string | null;
+  labels: string[];
+  /** Absent reads as open. */
+  state?: 'closed';
+  /** Set to play the entry GitHub lists for a pull request. */
+  pullRequest?: true;
+}
+
+/** A label put on or taken off an issue. The label routes add their own. */
+export interface FakeLabelEvent {
+  repository: string;
+  issue: number;
+  event: 'labeled' | 'unlabeled';
+  label: string;
+  /** The login, null for an account that is gone. */
+  actor: string | null;
+  at: string;
+}
+
+/** A check run of a commit. */
+export interface FakeCheckRun {
+  repository: string;
+  commit: string;
+  name: string;
+  status: 'queued' | 'in_progress' | 'completed';
+  conclusion: string | null;
+}
+
+/** A status of a commit. The fake lists the last one added first, as GitHub does. */
+export interface FakeCommitStatus {
+  repository: string;
+  commit: string;
+  context: string;
+  state: 'pending' | 'success' | 'failure' | 'error';
+}
+
+/** How every matching request fails, for as long as the entry stands in the list. */
+export interface FakeFailure {
+  method?: string;
+  path: RegExp;
+  answer: 403 | 404 | 500 | 'cut-off';
 }
 
 /** A running fake, its base URL and what it saw. */
@@ -66,7 +149,16 @@ export interface FakeGithub {
   apiBase: string;
   requests: FakeRequest[];
   tokens: FakeToken[];
-  pulls: Array<{ repository: string; head: string; base: string; title: string; number: number }>;
+  pulls: FakePull[];
+  comments: FakeComment[];
+  issues: FakeIssue[];
+  labelEvents: FakeLabelEvent[];
+  /** The permission of each person by lower-case login. Anyone else is answered with 404. */
+  permissions: Map<string, string>;
+  checkRuns: FakeCheckRun[];
+  statuses: FakeCommitStatus[];
+  /** Empty by default. A test adds and removes entries while the fake runs. */
+  failures: FakeFailure[];
   close(): Promise<void>;
 }
 
@@ -96,6 +188,18 @@ export function generateTestKeyPair(): TestKeyPair {
 function send(response: ServerResponse, status: number, body: unknown): void {
   response.writeHead(status, { 'Content-Type': 'application/json' });
   response.end(JSON.stringify(body));
+}
+
+// Promise more bytes than are sent, then drop the connection.
+function cutOff(response: ServerResponse): void {
+  response.writeHead(200, { 'Content-Type': 'application/json', 'Content-Length': '500' });
+  response.write('{"number": 1, ', () => response.destroy());
+}
+
+function pageOf<T>(all: readonly T[], query: URLSearchParams): T[] {
+  const size = Number(query.get('per_page') ?? 30);
+  const from = (Number(query.get('page') ?? 1) - 1) * size;
+  return all.slice(from, from + size);
 }
 
 async function readBody(request: IncomingMessage): Promise<unknown> {
@@ -145,6 +249,94 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
   const requests: FakeRequest[] = [];
   const tokens: FakeToken[] = [];
   const pulls: FakeGithub['pulls'] = [];
+  const comments: FakeGithub['comments'] = [];
+  const issues: FakeGithub['issues'] = [];
+  const labelEvents: FakeGithub['labelEvents'] = [];
+  const permissions: FakeGithub['permissions'] = new Map();
+  const checkRuns: FakeGithub['checkRuns'] = [];
+  const statuses: FakeGithub['statuses'] = [];
+  const failures: FakeGithub['failures'] = [];
+  let failure = options.failOnce;
+
+  const pullBody = (pull: FakePull) => ({
+    number: pull.number,
+    state: pull.state ?? 'open',
+    merged_at: pull.merged === true ? '2026-01-02T00:00:00Z' : null,
+    head: { ref: pull.head, sha: pull.headSha ?? '0'.repeat(40), repo: { full_name: pull.headRepository ?? pull.repository } },
+    base: { ref: pull.base },
+    html_url: `https://github.com/${pull.repository}/pull/${pull.number}`,
+  });
+
+  const issueBody = (issue: FakeIssue) => ({
+    number: issue.number,
+    title: issue.title,
+    body: issue.body,
+    state: issue.state ?? 'open',
+    user: issue.author === null ? null : { login: issue.author },
+    labels: issue.labels.map((name) => ({ name })),
+    comments: comments.filter((entry) => entry.repository === issue.repository && entry.issue === issue.number).length,
+    html_url: `https://github.com/${issue.repository}/issues/${issue.number}`,
+    ...(issue.pullRequest === true ? { pull_request: {} } : {}),
+  });
+
+  // Answers the issue, label, event, permission and check routes, and says whether the path was one.
+  const answerTicketRoute = (request: FakeRequest, query: URLSearchParams, repository: string, rest: string, response: ServerResponse): boolean => {
+    const { method } = request;
+    const notFound = (message = 'Not Found'): boolean => { send(response, 404, { message }); return true; };
+    const ok = (body: unknown): boolean => { send(response, 200, body); return true; };
+    if (method === 'GET' && rest === 'issues') {
+      const wanted = (query.get('labels') ?? '').toLowerCase().split(',').filter((label) => label !== '');
+      const state = query.get('state') ?? 'open';
+      const found = issues.filter((issue) => issue.repository === repository
+        && (state === 'all' || (issue.state ?? 'open') === state)
+        && wanted.every((label) => issue.labels.some((held) => held.toLowerCase() === label)));
+      // Newest first unless the query asks otherwise, by number, which grows with the age of the repository.
+      found.sort((a, b) => (query.get('direction') === 'asc' ? a.number - b.number : b.number - a.number));
+      return ok(pageOf(found, query).map(issueBody));
+    }
+    const permission = /^collaborators\/([^/]+)\/permission$/.exec(rest);
+    if (method === 'GET' && permission !== null) {
+      const held = permissions.get(decodeURIComponent(permission[1]!).toLowerCase());
+      return held === undefined ? notFound() : ok({ permission: held });
+    }
+    const commit = /^commits\/([^/]+)\/(check-runs|statuses)$/.exec(rest);
+    if (method === 'GET' && commit !== null) {
+      const ofCommit = (entry: { repository: string; commit: string }): boolean => entry.repository === repository && entry.commit === commit[1];
+      if (commit[2] === 'statuses') return ok(pageOf(statuses.filter(ofCommit).reverse(), query));
+      const runs = checkRuns.filter(ofCommit);
+      return ok({ total_count: runs.length, check_runs: pageOf(runs, query) });
+    }
+    const route = /^issues\/(\d+)(?:\/(events|labels)(?:\/([^/]+))?)?$/.exec(rest);
+    if (route === null) return false;
+    const issue = issues.find((entry) => entry.repository === repository && entry.number === Number(route[1]));
+    if (issue === undefined) return notFound();
+    const record = (event: FakeLabelEvent['event'], label: string): void => {
+      labelEvents.push({ repository, issue: issue.number, event, label, actor: 'fake-app[bot]', at: now().toISOString() });
+    };
+    if (method === 'GET' && route[2] === undefined) return ok(issueBody(issue));
+    if (method === 'GET' && route[2] === 'events') {
+      const found = labelEvents.filter((entry) => entry.repository === repository && entry.issue === issue.number);
+      return ok(pageOf(found, query).map(({ event, label, actor, at }) => (
+        { event, label: { name: label }, actor: actor === null ? null : { login: actor }, created_at: at })));
+    }
+    if (method === 'POST' && route[2] === 'labels' && route[3] === undefined) {
+      for (const label of (request.body as { labels: string[] }).labels) {
+        if (issue.labels.some((held) => held.toLowerCase() === label.toLowerCase())) continue;
+        issue.labels.push(label);
+        record('labeled', label);
+      }
+      return ok(issue.labels.map((name) => ({ name })));
+    }
+    if (method === 'DELETE' && route[2] === 'labels' && route[3] !== undefined) {
+      const label = decodeURIComponent(route[3]);
+      const index = issue.labels.findIndex((held) => held.toLowerCase() === label.toLowerCase());
+      if (index === -1) return notFound('Label does not exist');
+      issue.labels.splice(index, 1);
+      record('unlabeled', label);
+      return ok(issue.labels.map((name) => ({ name })));
+    }
+    return false;
+  };
 
   const tokenScope = (authorization: string | null): FakeToken | null => {
     const token = /^(?:token|Bearer) (\S+)$/.exec(authorization ?? '')?.[1];
@@ -159,6 +351,15 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
       const body = await readBody(request);
       const entry: FakeRequest = { method: request.method ?? '', path, authorization, body, header: null, claims: null, refusal: null };
       requests.push(entry);
+
+      if (failure !== undefined && (failure.method ?? entry.method) === entry.method && (failure.path?.test(path) ?? true)) {
+        const { status } = failure;
+        failure = undefined;
+        return send(response, status, { message: 'Server Error' });
+      }
+
+      const planned = failures.find((entry) => (entry.method ?? request.method) === request.method && entry.path.test(path));
+      if (planned !== undefined) return planned.answer === 'cut-off' ? cutOff(response) : send(response, planned.answer, { message: 'Planned failure' });
 
       const tokenRoute = /^\/app\/installations\/(\d+)\/access_tokens$/.exec(path);
       if (request.method === 'POST' && tokenRoute !== null && options.redirectTokenTo !== undefined) {
@@ -179,6 +380,10 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
         if (!Array.isArray(repositories) || repositories.some((name) => typeof name !== 'string')) {
           return send(response, 422, { message: 'repositories must be names' });
         }
+        const asked = (body as { permissions?: Record<string, string> }).permissions ?? {};
+        if (options.refusePermission !== undefined && Object.hasOwn(asked, options.refusePermission)) {
+          return send(response, 422, { message: 'The permissions requested are not granted to this installation.' });
+        }
         const issued: FakeToken = {
           token: `ghs_fake${randomBytes(18).toString('hex')}`,
           expiresAt: new Date(now().getTime() + ttl).toISOString(),
@@ -198,23 +403,46 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
       }
 
       const query = new URL(request.url ?? '/', 'http://fake').searchParams;
-      const repoRoute = /^\/repos\/([^/]+)\/([^/]+)\/(pulls|git\/ref\/heads\/(.+))$/.exec(path);
+      const repoRoute = /^\/repos\/([^/]+)\/([^/]+)\/(pulls(?:\/(\d+))?|issues\/(\d+)\/comments|git\/ref\/heads\/(.+))$/.exec(path);
       if (repoRoute !== null) {
-        const [, owner, name, rest, branch] = repoRoute;
+        const [, owner, name, rest, number, issue, branch] = repoRoute;
         const scope = tokenScope(authorization);
         if (scope === null) return send(response, 401, { message: 'Bad credentials' });
         if (!scope.repositories.includes(name)) return send(response, 404, { message: 'Not Found' });
         if (request.method === 'POST' && rest === 'pulls' && options.refuseCreate !== undefined) {
           return send(response, options.refuseCreate, { message: 'Validation Failed' });
         }
-        // Every pull the fake opened stays open, a head filter names it as `owner:branch`, and a base filter by its base.
+        // A head filter names a pull as `owner:branch` and a base filter by its base. As at GitHub, only open
+        // pulls are listed unless the state asks for more.
         if (request.method === 'GET' && rest === 'pulls') {
           const head = query.get('head');
           const base = query.get('base');
-          const open = pulls.filter((pull) => pull.repository === `${owner}/${name}`
+          const state = query.get('state') ?? 'open';
+          const found = pulls.filter((pull) => pull.repository === `${owner}/${name}`
+            && (state === 'all' || (pull.state ?? 'open') === state)
             && (head === null || `${owner}:${pull.head}` === head)
             && (base === null || pull.base === base));
-          return send(response, 200, open.map((pull) => ({ number: pull.number, state: 'open', head: { ref: pull.head }, base: { ref: pull.base }, html_url: `https://github.com/${owner}/${name}/pull/${pull.number}` })));
+          return send(response, 200, pageOf(found, query).map(pullBody));
+        }
+        if (request.method === 'GET' && number !== undefined) {
+          const pull = pulls.find((entry) => entry.repository === `${owner}/${name}` && entry.number === Number(number));
+          return pull === undefined ? send(response, 404, { message: 'Not Found' }) : send(response, 200, pullBody(pull));
+        }
+        if (issue !== undefined && request.method === 'POST') {
+          const comment: FakeComment = {
+            repository: `${owner}/${name}`,
+            issue: Number(issue),
+            id: comments.length + 1,
+            body: String((body as { body?: unknown } | null)?.body),
+            user: { login: 'fake-app[bot]', type: 'Bot' },
+            performed_via_github_app: { id: options.appId, slug: 'fake-app' },
+          };
+          comments.push(comment);
+          return send(response, 201, comment);
+        }
+        if (issue !== undefined && request.method === 'GET') {
+          const listed = comments.filter((entry) => entry.repository === `${owner}/${name}` && entry.issue === Number(issue));
+          return send(response, 200, pageOf(listed, query));
         }
         if (request.method === 'POST' && rest === 'pulls') {
           const fields = (body ?? {}) as { head?: string; base?: string; title?: string };
@@ -225,6 +453,13 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
         if (request.method === 'GET' && branch !== undefined) {
           return send(response, 200, { ref: `refs/heads/${branch}`, object: { type: 'commit', sha: '0'.repeat(40) } });
         }
+      }
+      const ticketRoute = /^\/repos\/([^/]+)\/([^/]+)\/((?:issues|collaborators|commits)(?:\/.+)?)$/.exec(path);
+      if (ticketRoute !== null) {
+        const [, owner, name, rest] = ticketRoute;
+        const scope = tokenScope(authorization);
+        if (scope === null) return send(response, 401, { message: 'Bad credentials' });
+        if (scope.repositories.includes(name!) && answerTicketRoute(entry, query, `${owner}/${name}`, rest!, response)) return;
       }
       return send(response, 404, { message: 'Not Found' });
     })();
@@ -238,6 +473,13 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
     requests,
     tokens,
     pulls,
+    comments,
+    issues,
+    labelEvents,
+    permissions,
+    checkRuns,
+    statuses,
+    failures,
     close: () => new Promise<void>((settle) => {
       server.closeAllConnections();
       server.close(() => settle());

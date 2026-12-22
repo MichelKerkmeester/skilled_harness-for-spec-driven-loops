@@ -129,13 +129,13 @@ Measured by hand with `sandbox-exec` on 2026-12-22, with a trivial page and no b
 | `B/runtime/factory/capture.ts` | Create | Export, confinement, preview, Chrome and measured values. The bot sandbox cannot open a port |
 | `B/runtime/factory/parity-compare.ts` | Create | Pairing, tolerances, score and the three report-only checks |
 | `B/runtime/factory/component-use.ts` | Create | Component findings and their cause. Without it a copy that looks right passes as `aligned` |
-| `B/runtime/factory/parity-report.ts` | Create | HTML page, picture sheets and the pull request table |
+| `B/runtime/factory/parity-report.ts` | Create | HTML page, picture sheets and the pull request part as plain text columns, because the publisher quotes it as code |
 | `B/assets/recipes/factory-parity/bot.txt`, `recipe.json` | Create | The bot and its parameters |
 | `B/runtime/factory/profile.ts`, `records.ts`, `factory-state.ts` | Modify | New fields, the parity block of an item and the evidence folder |
 | `B/runtime/factory/feeder.ts` | Modify | Arrival listing, rule order, `prepare`, evidence upload and tree sweep |
-| `B/runtime/factory/commit-build.ts` | Modify | A parent that is not the clone's HEAD |
-| `B/runtime/factory/diff-guard.ts` | Modify | Refuses changed measuring attributes and preview files |
-| `B/runtime/factory/publisher.ts` | Modify | `sourceCommit` and `baseBranch` |
+| `B/runtime/factory/commit-build.ts` | Modify | The ref name of a round commit, whose parent is not the HEAD of its tree |
+| `B/runtime/factory/diff-guard.ts` | Modify | One new optional field, then refuses changed measuring attributes, the fixture switch and preview files |
+| `B/runtime/factory/publisher.ts` | Modify | `sourceCommit` and `baseBranch`, the clone check at the recorded head and the new guard field |
 | `B/runtime/factory/clone-prep.ts` | Modify | Fetch the head of a person's pull request, and the package cache |
 | `B/runtime/factory/tracker.ts`, `tracker-clickup.ts` | Modify | Tag filter and `attachFile` |
 | `B/runtime/factory/github-client.ts` | Modify | Open pull requests by task id, and the CI state of a parity pull request |
@@ -176,7 +176,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-004 | The code under test is the one open pull request that names the task. None, two or a fork ends the check with its word and no capture. Pull requests a parity check opened are left out | AC-004 |
 | REQ-005 | `bots/design-map.json` maps pages, screens and component variants to running addresses. The bot cannot change the map, the fixtures or the preview route | AC-005, AC-006 |
 | REQ-006 | A check that was measured before and cannot be measured after counts as failed. `fixed` is given only when both sides were measured | AC-007 |
-| REQ-007 | A round whose diff adds, removes or moves an attribute named in `root` or `parts`, or adds the fixture switch to product code, is refused. Each selector matches exactly one element | AC-008 |
+| REQ-007 | A round whose diff adds, removes or moves an attribute named in `root` or `parts`, or adds the fixture switch to product code, is refused. In a file that a `one-off` finding names, such an attribute may move from the copy to the approved component. The capture after the round then decides: each selector matches exactly one element | AC-008, AC-036 |
 | REQ-008 | `aligned` means that every visible design layer was paired and matched, and no extra visible text was found. Any unjudged image, unmatched container or extra text makes the result `incomplete` | AC-009 |
 | REQ-009 | Every compared property is detected when it is wrong, and the clean page gives no finding. A guessed container never counts | AC-010 |
 | REQ-010 | A bad picture is never compared. A missing font, an unsettled page or a failed asset ends as `capture-invalid` and names the cause | AC-011 |
@@ -184,7 +184,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-012 | At most three rounds. A round is kept only when fewer checks fail and none that passed fails now, other mapped entries included | AC-013 |
 | REQ-013 | The commit in the "after" picture is the pushed commit. The pull request goes into the checked branch, which the factory never pushes to | AC-014, AC-015 |
 | REQ-014 | Every ending that has pictures sends the full handover: design, before and after side by side, findings, changes and what was not checked. The program's numbers win over the bot's claims | AC-016, AC-017 |
-| REQ-015 | No secret reaches the bot, the page or a log, and design text is only ever data | AC-018 |
+| REQ-015 | The Figma token lives in the login keychain and never in a file. No secret reaches the bot, the page or a log, and design text is only ever data | AC-018 |
 | REQ-016 | The live scenario runs only after the operator's yes to it and to a cap of model runs | AC-019, AC-020 |
 | REQ-025 | Where the design holds an instance of an approved component, the running element must come from that component. Anything else is a `one-off` finding that counts as a difference, also when every value matches | AC-029, AC-030 |
 | REQ-026 | A wrong value on an approved component names its cause: `component-wrong` when the component's own entry has it too, or `used-wrong` when only this place has it. Without a component entry for the same variant, state and responsive width the cause is `unknown` and the place is not repaired | AC-031 |

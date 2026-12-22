@@ -1,0 +1,20 @@
+# Rendered by skilled bots from com.skilled.bots.acme_2ftool.factory.plist. Change it with bots schedule install, never by hand.
+[Unit]
+Description=skilled bots job com.skilled.bots.acme_2ftool.factory
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ada/repo
+Environment="XDG_STATE_HOME=/home/ada/.local/state"
+Environment="SKILLED_BOTS_STATE_ROOT=/home/ada/.local/state/skilled-bots"
+Environment="SKILLED_BOTS_IDENTITY=acme/tool"
+Environment="SKILLED_BOTS_OPERATOR=ada"
+Environment="PATH=/home/ada/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+ExecStart="/usr/bin/node" "/home/ada/skilled/.skilled/skills/system-skilled-bots/scripts/factory.cjs" "run" "--repo" "/home/ada/repo"
+Restart=always
+RestartSec=60
+StandardOutput=append:/home/ada/.local/state/skilled-bots/acme-tool/logs/job.log
+StandardError=append:/home/ada/.local/state/skilled-bots/acme-tool/logs/job.log
+
+[Install]
+WantedBy=default.target

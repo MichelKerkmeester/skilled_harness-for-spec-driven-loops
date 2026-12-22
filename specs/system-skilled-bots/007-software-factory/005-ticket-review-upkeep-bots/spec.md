@@ -41,7 +41,7 @@ This is **Phase 5 of 9** of the software factory loop bots. It puts the first th
 
 **Dependencies**:
 - Phase 002 with a go: the tests and `validate.sh` run in the Codex sandbox, a parked run resumes with its edits and a read-only Claude Code run can read the job folder.
-- Phase 003: the profile, the records, the publisher and its `comment` mode.
+- Phase 003: the profile, the records, the publisher and its `comment` mode. Also the locked starts of contract section 9 and their paid proof run. The reviewer waits for both.
 - Phase 004: the feeder cycle, the hold, the `pr-<number>` items, the ticket rule against a stub bot and `factory.cjs approve`, `cycle` and `answer`.
 
 **Deliverables**:
@@ -79,7 +79,7 @@ $ find .skilled/skills/system-skilled-bots/assets/recipes -maxdepth 1 -name 'fac
 ## 3. SCOPE
 
 ### In Scope
-- Add three recipes whose bodies name the skills to follow and the stop points.
+- Add three recipes whose bodies name the skills or rule files to follow and the stop points.
 - Write the review and upkeep rules, and connect the ticket rule to the real bot's result words.
 - Parse the reviewer's findings strictly and work out the verdict from their severity.
 - Let a recipe print a `factory.cjs` command, and update the recipe tests and docs for three more recipes.
@@ -105,7 +105,8 @@ Paths start at `.skilled/skills/system-skilled-bots/`.
 | `runtime/factory/rules/review.ts` | Create | Start rule, finding parser, verdict and comment text |
 | `runtime/factory/rules/upkeep.ts` | Create | Start rule, pause and endings of a chore |
 | `runtime/factory/feeder.ts` | Modify | Add the two rules to the ordered list and write the review record |
-| `runtime/factory/records.ts`, `factory-state.ts` | Modify | Type, parser and path of the review record, which contract section 3 fixes |
+| `runtime/factory/records.ts`, `factory-state.ts` | Modify | Type and parser of the review record of contract section 3, and `reviewFile` beside `itemFile` |
+| `runtime/factory/outgoing-text.ts` | Modify | Export `TEXT_MAX` for the review comment |
 | `runtime/tests/factory-ticket-bot.vitest.ts` | Create | Endings of the ticket bot and its recipe body |
 | `runtime/tests/factory-review.vitest.ts` | Create | Parser, verdict, comment and start rule |
 | `runtime/tests/factory-upkeep.vitest.ts` | Create | Start rule, pause and endings |
@@ -148,16 +149,21 @@ Paths start at `.skilled/skills/system-skilled-bots/`.
 | REQ-009 | Upkeep starts a chore only when a query proved there is no open pull request for it. A failed query skips | A test with a failing query gives no request and the reason `pull-query-failed` |
 | REQ-010 | Upkeep on a red base gives no pull request | Live: with a broken test on the base the run ends `red-base` and no branch or pull request is new |
 | REQ-011 | The operator agrees to the live runs and the cap before the first paid run | The answer and the cap are written in `scratch/live-proof.md` above the first run |
+| REQ-017 | The reviewer needs only `Read`, `Grep` and `Glob`. It pins no skill, its body asks for no shell, git or hook and every input it needs is in the job folder, the review rules included | A test reads the filled definition and the proposal's input names. Live: the first log event of a review run lists those three tools and no connector |
+| REQ-018 | A `done` from a write bot comes with a filled packet. Strict validation alone passes an empty Draft packet | Live: at the published head `spec.md` reads status `Complete`, no file of the packet holds `YOUR_VALUE_HERE` and `validate.sh --strict` had passed |
+| REQ-019 | No review starts until every check of that head has ended. The wait lasts at most `limits.runSeconds` from the head's commit time | Tests give `checks-pending` for a running check and for a head with no check yet. After the limit both heads get their review. The comment names each check that had not ended or says that the head has none |
 
 ### P1 - Required (complete OR user-approved deferral)
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-012 | A skipped plan stop gives no pull request | A publish job with `questionId: null` for the ticket bot ends `not-approved` on the scratch repository |
-| REQ-013 | The write bots stop after 2 local fix rounds and end `gave-up`. This limit sits in the prompt only | Both bodies state the limit, and a `gave-up` answer ends the item `failed` with no publish job |
+| REQ-012 | A skipped plan stop gives no pull request | A publish job with `questionId: null` for the ticket bot, with one allowed file changed in the clone, ends `not-approved` on the scratch repository |
+| REQ-013 | The write bots stop after 2 local fix rounds and end `gave-up`. This limit sits in the prompt only | Both bodies state the limit and say that exit 0, 2 and 4 of the quality gate count as passed. A `gave-up` answer ends the item `failed` with no publish job |
 | REQ-014 | A chore that fails twice in a row pauses for 7 days | A test with two failed items gives `chore-paused` on day 6 and a proposal on day 8 |
 | REQ-015 | A recipe command may start with the factory program, and no other new prefix is accepted | The gate test accepts the `factory.cjs approve` command and refuses `node other.cjs` as `commands-invalid` |
 | REQ-016 | The recipe tests cover all 11 recipes and the docs no longer say eight | `recipe-gate` and `recipe-smoke` pass, and the search in T022 prints nothing |
+| REQ-020 | A pull request the factory gave up reviewing says so once | Tests give one `end` with state `review` for `review-failed-twice` and for `diff-too-large`, one comment on the pull request and only a skip on the next cycle |
+| REQ-021 | The reviewer gets the whole review floor: `review-core.md` and the security, code quality and test quality checklists of the runtime tree | A test finds the four files among the inputs, and a missing one gives `review-rules-read-failed` |
 <!-- /ANCHOR:requirements -->
 
 ---
@@ -165,7 +171,7 @@ Paths start at `.skilled/skills/system-skilled-bots/`.
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: One scratch ticket goes through change, approve and build to one open pull request with a `validate.sh --strict` pass on its packet.
+- **SC-001**: One scratch ticket goes through change, approve and build to one open pull request whose packet passes `validate.sh --strict`, has status `Complete` and holds no `YOUR_VALUE_HERE`.
 - **SC-002**: The reviewer finds the planted defect as P0 or P1 and gives the clean pull request the verdict `clear`.
 - **SC-003**: One chore gives one pull request whose tests pass before and after. The red base and the failed query give none.
 - **SC-004**: The live proofs use at most 14 paid runs.
@@ -179,10 +185,11 @@ Paths start at `.skilled/skills/system-skilled-bots/`.
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
 | Dependency | Phase 002 go | Without tests in the sandbox the two write bots cannot say `done` | Stop and take the choice to the operator. Full access is no fallback, default D6, which the operator confirmed |
-| Dependency | A read-only Claude Code run reads the job folder outside its working folder | High. The launcher passes no extra folder (`fanout-run.cjs:4617-4641`) and print mode refuses what needs approval (`fanout-run.cjs:2790-2801`) | The bot ends `blocked`, which counts as a failed review, and never reviews blind. T017 stops the review proof until the cause is settled |
+| Dependency | The locked Claude start of contract section 9. It is planned and not proven live | High. The reviewer then has `Read`, `Grep` and `Glob` only, inside its working folder and the job folder that `--add-dir` names | No review run before the paid proof run of phase 003 holds. T017 checks its record. A reviewer that cannot read the job folder ends `blocked` and never reviews blind |
 | Risk | The plan stop and the 2 fix rounds are prompt rules | Medium. A bot can skip them | The publisher refuses an item with no person's answer. CI and the reviewer see the result |
 | Risk | A finding is wrong or a defect is missed | Medium | The verdict never merges or approves. A person decides |
-| Risk | Text in a ticket or diff steers a bot | High | The bodies call it data, the bots hold no secret and the publisher checks the tree |
+| Risk | A healthy check takes longer than `limits.runSeconds` | Low. The review runs without its result and says so | A repository with slow checks raises the limit, which also raises the most a bot run may ask for |
+| Risk | Text in a ticket or diff steers a bot | High | The bodies call it data, no bot names a secret, factory secrets sit in the login keychain with bot network off and the publisher checks the tree. A Codex bot can still read other logins on the host, contract section 8 |
 | Risk | Agent code in CI could reach repository secrets | High | Default D5, confirmed by the operator: CI gives agent code no secrets |
 | Risk | A repository with no CI | Medium | Default D8, confirmed by the operator: such a repository is refused before this phase's rules run |
 <!-- /ANCHOR:risks -->
@@ -192,7 +199,7 @@ Paths start at `.skilled/skills/system-skilled-bots/`.
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- UNKNOWN: can a read-only Claude Code run open files under the factory state folder? Probe item 6 of phase 002 or T017 settles it.
+- UNKNOWN: does the locked Claude start read the job folder through `--add-dir`? Probe item 6 of phase 002 read it without the lock. The proof run of phase 003 or the first review run of T026 settles it.
 - UNKNOWN: does one hour cover a build run on a real ticket? The run times in `scratch/live-proof.md` settle it for a small one.
 - UNKNOWN: the cost of a run. The CLIs run on the operator's plans, so the cap counts runs and not money.
 - Do the two sk-code review checkers fit? Decision: no. The findings checker reads only markdown findings and prints OK on a JSON answer that holds a P1. The final-line checker demands `Review status:` as the last line, and the contract puts `FACTORY-RESULT` there. `plan.md` section 3 has the measured output.

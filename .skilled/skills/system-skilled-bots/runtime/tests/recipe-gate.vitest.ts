@@ -25,7 +25,15 @@ const RECIPES = resolve(import.meta.dirname, '..', '..', 'assets', 'recipes');
 // read every markdown file under assets/ as a skill doc, and a definition's
 // {{token}} placeholders are not valid YAML until they are filled.
 const RECIPE_DEFINITION = 'bot.txt';
-const SHIPPED = ['artifact-hand-off', 'ci-queue-worker', 'clickup-code-review', 'commit-reviewer', 'deep-loop-sweep', 'nightly-report', 'review-then-fix', 'scheduled-deep-review'];
+const SHIPPED = ['artifact-hand-off', 'ci-queue-worker', 'clickup-code-review', 'commit-reviewer', 'deep-loop-sweep', 'factory-review', 'factory-ticket', 'factory-upkeep', 'nightly-report', 'review-then-fix', 'scheduled-deep-review'];
+const FACTORY_APPROVE = 'node .skilled/skills/system-skilled-bots/scripts/factory.cjs approve ';
+// Each factory bot's posture is what the publisher and the review rule rely on, so a
+// recipe edit that loosens one of these fields fails here.
+const FACTORY_POSTURE = [
+  { name: 'factory-ticket', runtime: 'cli-codex', sandbox: 'workspace-write', timeoutSeconds: 3600 },
+  { name: 'factory-review', runtime: 'cli-claude-code', sandbox: 'read-only', timeoutSeconds: 1800 },
+  { name: 'factory-upkeep', runtime: 'cli-codex', sandbox: 'workspace-write', timeoutSeconds: 3600 },
+];
 
 interface Run {
   lines: string[];
@@ -54,6 +62,11 @@ function run(...args: string[]): Run {
   return { lines: result.stdout.split('\n').filter((line) => line !== ''), status: result.status, stdout: result.stdout };
 }
 
+/** The frontmatter of a filled BOT.md. */
+function frontmatterOf(bot: string): Record<string, unknown> {
+  return parseYaml(bot.split('\n---\n')[0].replace(/^---\n/, '')) as Record<string, unknown>;
+}
+
 /** A checkout whose bots folder declares an identity, the one repository setting the written bot's check needs. */
 function identifiedCheckout(): string {
   const checkout = tempDir();
@@ -75,7 +88,12 @@ function specCheckout(specFolder: string | undefined): string {
 afterEach(() => cleanupTemp());
 
 describe('WF-13 every shipped recipe passes the checker', () => {
-  it('ships the eight recipes, each with its plain-text definition and recipe.json and no markdown', () => {
+  it('ships the eleven recipes, each with its plain-text definition and recipe.json and no markdown', () => {
+    const onDisk = readdirSync(RECIPES, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+    expect(onDisk).toEqual(SHIPPED);
     for (const name of SHIPPED) {
       expect(existsSync(join(RECIPES, name, RECIPE_DEFINITION)), name).toBe(true);
       expect(existsSync(join(RECIPES, name, 'recipe.json')), name).toBe(true);
@@ -100,6 +118,36 @@ describe('WF-13 every shipped recipe passes the checker', () => {
       expect(definition, name).not.toMatch(/^isolation: shared$/m);
     }
   });
+
+  it('fills each factory recipe with the posture its bot needs and the approve command', () => {
+    for (const { name, runtime, sandbox, timeoutSeconds } of FACTORY_POSTURE) {
+      const checkout = specCheckout('specs/factory/001-tickets');
+      const result = run(name, checkout, '--samples');
+      expect(result.status, name).toBe(0);
+      const bot = readFileSync(join(checkout, 'bots', name, 'BOT.md'), 'utf8');
+      const frontmatter = frontmatterOf(bot);
+      expect(frontmatter.runtime, name).toEqual({ kind: runtime });
+      expect(frontmatter.sandbox, name).toBe(sandbox);
+      expect(frontmatter.isolation, name).toBe('shared');
+      expect(frontmatter.budget, name).toEqual({ timeoutSeconds });
+      expect(frontmatter.memory, name).toBe(false);
+      expect(frontmatter, name).not.toHaveProperty('deliver');
+      expect(frontmatter, name).not.toHaveProperty('secrets');
+      expect(frontmatter, name).not.toHaveProperty('locked_start');
+      expect(bot, name).toContain('The inputs lie in the folder input beside the job file.');
+      expect(result.lines.filter((line) => line.startsWith('COMMAND: ')), name)
+        .toEqual([`COMMAND: ${FACTORY_APPROVE}${name} --repo <clone>`]);
+    }
+  }, 120_000);
+
+  // The reviewer's locked start reads files only and cannot reach the runtime tree a
+  // pinned skill is read from, so its rules arrive as an input instead.
+  it('pins no skill on the factory reviewer', () => {
+    const checkout = identifiedCheckout();
+    expect(run('factory-review', checkout, '--samples').status).toBe(0);
+    const bot = readFileSync(join(checkout, 'bots', 'factory-review', 'BOT.md'), 'utf8');
+    expect(frontmatterOf(bot)).not.toHaveProperty('skills');
+  }, 120_000);
 
   it('keeps the scheduled deep review inside the one-hour executor ceiling and says so', () => {
     const checkout = specCheckout('specs/nightly-review');
@@ -447,6 +495,25 @@ describe('WF-13 guards refuse a bad fill or a broken recipe', () => {
     expect(result.status).toBe(2);
     expect(result.stdout).toContain('FAIL: commit-reviewer: parameter-unknown: colour');
     expect(existsSync(join(checkout, 'bots'))).toBe(false);
+  }, 120_000);
+
+  it('accepts a command that starts with the factory program and refuses any other node script', () => {
+    const copy = tempDir();
+    cpSync(RECIPES, copy, { recursive: true });
+    const file = join(copy, 'nightly-report', 'recipe.json');
+    const recipe = JSON.parse(readFileSync(file, 'utf8')) as { commands: string[] };
+    const withCommand = (command: string): Run => {
+      writeFileSync(file, JSON.stringify({ ...recipe, commands: [...recipe.commands, command] }));
+      return run('--check', '--recipes-dir', copy);
+    };
+
+    expect(withCommand(`${FACTORY_APPROVE}{{bot_id}}`).lines).toContain('PASS: nightly-report');
+
+    for (const command of ['node other.cjs', 'node .skilled/skills/system-skilled-bots/scripts/factory.cjs.bak approve x']) {
+      const refused = withCommand(command);
+      expect(refused.status, command).toBe(1);
+      expect(refused.stdout, command).toMatch(/^FAIL: nightly-report: commands-invalid: commands\[\d+\] /m);
+    }
   }, 120_000);
 
   it('fails the gate for a recipe whose definition lost its origin line', () => {

@@ -28,6 +28,8 @@ import {
   detectSkilledTree,
   disableSchedule,
   enableSchedule,
+  FACTORY_ID,
+  isBotId,
   IDENTITY_CHANGED,
   installSchedule,
   INTAKE_TUNNEL_ID,
@@ -53,7 +55,7 @@ import {
   uninstallSchedule,
 } from '../lib/installer.js';
 import { PINNED_IDENTITY_ENV } from '../lib/identity.js';
-import { FULL_ACCESS_ENV, QUICK_TUNNEL_WARNING, renderBotPlist, renderIntakePlist, SCHEDULED_FIRE_ENV, TUNNEL_NAME } from '../lib/plist-render.js';
+import { FULL_ACCESS_ENV, QUICK_TUNNEL_WARNING, renderBotPlist, renderFactoryPlist, renderIntakePlist, SCHEDULED_FIRE_ENV, TUNNEL_NAME } from '../lib/plist-render.js';
 import { parsePlistXml, renderSystemdUnits } from '../lib/systemd-render.js';
 import { systemdSeams } from '../lib/systemd-seams.js';
 import { lineageCommandBuilder } from '../lib/dispatch.js';
@@ -2824,5 +2826,144 @@ describe('enable of a bot with no schedule and skill references', () => {
     writeFileSync(bot, cronBot('digest', '*/15 * * * *', 'cli-codex', ['skills: [{ref: ../outside}]']));
     expect(enableSchedule(world.input())).toMatchObject({ ok: false, reason: 'definition-malformed', detail: expect.stringContaining('skills-ref-outside') });
     expect(existsSync(approvalFile(world.stateRoot, IDENTITY, 'digest'))).toBe(false);
+  });
+});
+
+describe('the factory job', () => {
+  const GOLDEN = resolve(import.meta.dirname, 'fixtures', 'systemd');
+  const FACTORY_LABEL = `com.skilled.bots.${IDENTITY.replace('/', '_2f')}.factory`;
+
+  /** A temp folder holding the named programs, each a script nothing runs. */
+  function toolFolder(...names: string[]): string {
+    const folder = realpathSync(tempDir('bots-factory-tools-'));
+    for (const name of names) {
+      writeFileSync(join(folder, name), '#!/bin/sh\nexit 0\n');
+      chmodSync(join(folder, name), 0o755);
+    }
+    return folder;
+  }
+
+  /** A world whose Skilled tree holds a stand-in factory program, which answers `check` with the given profile. */
+  function factoryWorld(options: { clone?: (world: InstallWorld) => string; commands?: Record<string, string | null>; tools?: string[]; refusal?: { reason: string; detail: string } } = {}) {
+    const world = installWorld();
+    const stateFolder = join(tempDir('bots-factory-state-'), 'factory', IDENTITY);
+    const clone = options.clone?.(world) ?? join(stateFolder, 'clone');
+    const scripts = join(world.skilledTree, '.skilled', 'skills', 'system-skilled-bots', 'scripts');
+    mkdirSync(scripts, { recursive: true });
+    const commands = options.commands ?? { setup: 'CI=1 pnpm install && pnpm run prepare', test: 'vitest run', lint: './scripts/lint.sh', build: null };
+    const answer = options.refusal === undefined ? { ok: true, stateFolder, profile: { clone, commands } } : { ok: false, ...options.refusal };
+    const program = join(scripts, 'factory.cjs');
+    writeFileSync(program, `process.stdout.write(${JSON.stringify(JSON.stringify(answer))});\n`);
+    const executors = toolFolder('codex', 'claude');
+    const tools = toolFolder(...(options.tools ?? ['pnpm', 'vitest']));
+    const env = { ...world.env, PATH: [executors, tools, LAUNCHD_PATH].join(':') };
+    const input = (extra: Partial<InstallInput> = {}): InstallInput => ({ ...world.input(FACTORY_ID), env, ...extra });
+    return { world, input, env, executors, tools, clone, program: realpathSync(program) };
+  }
+
+  function mustInstallFactory(input: InstallInput) {
+    const result = installSchedule(input);
+    if (!result.ok) throw new Error(`${result.reason}: ${result.detail ?? ''}`);
+    return result.value;
+  }
+
+  it('renders the kept-alive factory job as golden launchd and systemd units', () => {
+    const rendered = renderFactoryPlist({
+      label: 'com.skilled.bots.acme_2ftool.factory',
+      interpreter: '/usr/bin/node',
+      factoryPath: '/home/ada/skilled/.skilled/skills/system-skilled-bots/scripts/factory.cjs',
+      checkoutRoot: '/home/ada/repo',
+      path: '/home/ada/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin',
+      logPath: '/home/ada/.local/state/skilled-bots/acme-tool/logs/job.log',
+      throttleSeconds: LISTEN_THROTTLE_SECONDS,
+      stateHome: '/home/ada/.local/state',
+      pinned: { stateRoot: '/home/ada/.local/state/skilled-bots', identity: IDENTITY, operator: 'ada', fullAccess: false },
+    });
+    if (!rendered.ok) throw new Error(rendered.reason);
+    expect(rendered.value).toBe(readFileSync(join(GOLDEN, 'factory.plist'), 'utf8'));
+    const parsed = parsePlistXml(rendered.value);
+    if (!parsed.ok) throw new Error(parsed.reason);
+    const units = renderSystemdUnits(parsed.value);
+    if (!units.ok) throw new Error(units.reason);
+    expect(units.value.service).toBe(readFileSync(join(GOLDEN, 'factory.service'), 'utf8'));
+    expect([units.value.timer, units.value.path]).toEqual([null, null]);
+  });
+
+  it('installs held, pins a PATH that finds the executors and the setup tool, and records it', () => {
+    const { world, input, executors, tools, clone, program } = factoryWorld();
+    const report = mustInstallFactory(input());
+
+    expect(report.hold).toBe('first-install');
+    expect(report.labels).toEqual([FACTORY_LABEL]);
+    const job = plistJson(report.plistPaths[0] as string);
+    expect(job.ProgramArguments).toEqual([process.execPath, program, 'run', '--repo', report.record.checkoutRoot]);
+    expect(report.record.checkoutRoot).not.toBe(clone);
+    expect(program.startsWith(clone)).toBe(false);
+    expect(job.KeepAlive).toBe(true);
+    expect(job.RunAtLoad).toBe(true);
+    expect(job.ThrottleInterval).toBe(LISTEN_THROTTLE_SECONDS);
+    const environment = job.EnvironmentVariables as Record<string, string>;
+    expect(environment.XDG_STATE_HOME).toBe(world.env.XDG_STATE_HOME);
+    expect(environment[PINNED_STATE_ROOT_ENV]).toBe(world.stateRoot);
+    expect(environment[PINNED_IDENTITY_ENV]).toBe(IDENTITY);
+    expect(environment[SCHEDULED_FIRE_ENV]).toBeUndefined();
+    expect(environment.PATH).toBe([...new Set([executors, dirname(process.execPath), tools, ...LAUNCHD_PATH.split(':')])].join(':'));
+    for (const name of ['codex', 'claude', 'pnpm', 'vitest']) {
+      const found = spawnSync('/bin/sh', ['-c', 'command -v "$1"', 'sh', name], { env: { PATH: environment.PATH }, encoding: 'utf8' });
+      expect(found.stdout.trim(), name).toBe(join(name === 'codex' || name === 'claude' ? executors : tools, name));
+    }
+    expect(readInstallRecord(world.stateRoot, IDENTITY, FACTORY_ID)).toMatchObject({
+      agent: 'factory',
+      plistRunnerPath: program,
+      executors: [{ kind: 'cli-codex', path: join(executors, 'codex') }, { kind: 'cli-claude-code', path: join(executors, 'claude') }],
+    });
+    expect(isBotId(FACTORY_ID)).toBe(false);
+    expect(report.check).toMatchObject({ botId: FACTORY_ID, status: 'ok' });
+  });
+
+  it('reinstalls plainly under the same hold and uninstalls the job file and the record', () => {
+    const { world, input } = factoryWorld();
+    mustInstallFactory(input());
+    expect(enableSchedule(input()).ok).toBe(true);
+    const again = mustInstallFactory(input());
+    expect([again.hold, again.loaded]).toEqual([null, true]);
+
+    const removed = uninstallSchedule(input());
+    if (!removed.ok) throw new Error(removed.reason);
+    expect(removed.value.removed).toEqual([FACTORY_LABEL]);
+    expect(readdirSync(world.agentsDir)).toEqual([]);
+    expect([...world.scheduler.loaded]).toEqual([]);
+    expect(readInstallRecord(world.stateRoot, IDENTITY, FACTORY_ID)).toBeNull();
+  });
+
+  it('refuses a missing executor or setup tool by name and writes no job file', () => {
+    const cases = [
+      { world: factoryWorld({ tools: ['vitest'] }), missing: 'pnpm' },
+      { world: factoryWorld(), missing: 'claude' },
+    ];
+    rmSync(join((cases[1] as (typeof cases)[number]).world.executors, 'claude'));
+    for (const { world: made, missing } of cases) {
+      const result = installSchedule(made.input());
+      expect(result).toMatchObject({ ok: false, reason: 'factory-tool-unresolved' });
+      expect(result.ok ? '' : result.detail).toContain(missing);
+      expect(readdirSync(made.world.agentsDir)).toEqual([]);
+    }
+  });
+
+  it('refuses a checkout, a program or a PATH folder a bot can write, and passes on a profile refusal', () => {
+    // The stand-in answers with the checkout as its clone, then with a clone that holds the Skilled tree.
+    const onCheckout = factoryWorld({ clone: (world) => world.checkoutRoot });
+    expect(installSchedule(onCheckout.input())).toMatchObject({ ok: false, reason: 'clone-job-installed' });
+    const holding = factoryWorld({ clone: (world) => world.skilledTree });
+    expect(installSchedule(holding.input())).toMatchObject({ ok: false, reason: 'runtime-tree-writable' });
+
+    const tools = toolFolder('planted');
+    const planted = factoryWorld({ commands: { test: 'planted' }, clone: () => tools });
+    const withPlanted = installSchedule(planted.input({ env: { ...planted.env, PATH: `${tools}:${planted.env.PATH}` } }));
+    expect(withPlanted).toMatchObject({ ok: false, reason: 'runtime-tree-writable' });
+
+    const refused = factoryWorld({ refusal: { reason: 'profile-missing', detail: 'no settings file' } });
+    expect(installSchedule(refused.input())).toEqual({ ok: false, reason: 'profile-missing', detail: 'no settings file' });
+    for (const made of [onCheckout, holding, planted, refused]) expect(readdirSync(made.world.agentsDir)).toEqual([]);
   });
 });

@@ -8,17 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/007-software-factory/003-repo-profile-and-publisher"
-    last_updated_at: "2026-12-22T06:14:04Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialize continuity block"
-    next_safe_action: "Replace template defaults on first save"
+    last_updated_at: "2026-12-22T17:44:25Z"
+    last_updated_by: "generate-context"
+    recent_action: "Counted the baseline and began the locked start"
+    next_safe_action: "Run build-lock.js and build-parts.js from the phase's scratch folder"
+    packet_purpose: "Purpose: A bot starts with nothing it does not need."
     blockers: []
-    key_files: []
+    key_files:
+      - "specs/system-skilled-bots/007-software-factory/003-repo-profile-and-publisher/scratch/workflows/build-lock.js"
+      - "specs/system-skilled-bots/007-software-factory/003-repo-profile-and-publisher/scratch/baseline.txt"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-003-repo-profile-and-publisher"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "91cef1fb-9294-4373-b11e-7a05132c3c90"
+      workspace: "/Users/michelkerkmeester/worktrees/public/792-software-factory"
+      savedAt: "2026-12-22T17:44:25Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 5
     open_questions: []
     answered_questions: []
 ---

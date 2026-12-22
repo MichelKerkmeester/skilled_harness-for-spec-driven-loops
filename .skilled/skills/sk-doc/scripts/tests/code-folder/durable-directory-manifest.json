@@ -1,6 +1,6 @@
 {
   "baseline_prose_count": 501,
-  "derived_count": 766,
+  "derived_count": 768,
   "directories": [
     ".",
     ".claude",
@@ -636,8 +636,10 @@
     ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/gallery",
     ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden",
     ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes",
+    ".skilled/skills/system-skilled-bots/runtime/factory",
     ".skilled/skills/system-skilled-bots/runtime/lib",
     ".skilled/skills/system-skilled-bots/runtime/tests",
+    ".skilled/skills/system-skilled-bots/runtime/tests/support",
     ".skilled/skills/system-skilled-bots/scripts",
     ".skilled/skills/system-skilled-bots/shared",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation",

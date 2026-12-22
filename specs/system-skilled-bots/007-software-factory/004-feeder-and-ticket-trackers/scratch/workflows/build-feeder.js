@@ -1,0 +1,305 @@
+export const meta = {
+  name: 'factory-004-feeder',
+  description: 'Build and review the feeder, both ticket trackers, the clone preparation, the host check and the verbs of factory phase 004',
+  phases: [
+    { title: 'Setup', detail: 'baseline, build notes and the tracker interface' },
+    { title: 'Helpers', detail: 'fakes, test world, GitHub client and the ticket rule' },
+    { title: 'Parts', detail: 'trackers, clone preparation and host check side by side' },
+    { title: 'Feeder', detail: 'the cycle, the endings, the recovery and the verbs' },
+    { title: 'Close', detail: 'full pass, READMEs, whole review and the gate' },
+  ],
+}
+// Arguments:
+//   startCommit  the commit that closed the publisher part, required
+//   approved     'all' or a list of ids of scratch/plan-check.md, such as ['P01', 'P02']
+//   refused      a list of ids. Every id has to stand in one of the two, or nothing starts
+//   baseline     the closing test numbers of the publisher part as text, or absent when the whole suite has to run once more
+//   runDir       the folder for the reports of this run, new for each run
+const A = args ?? {}
+const W = '/Users/michelkerkmeester/worktrees/public/792-software-factory'
+const PK = `${W}/specs/system-skilled-bots/007-software-factory`
+const P = `${PK}/004-feeder-and-ticket-trackers`
+const B = `${W}/.skilled/skills/system-skilled-bots`
+const RT = `${B}/runtime`
+const Q = '/private/tmp/claude-501/s/069924933449/scratchpad/q/heavy'
+const DIR = A.runDir ?? '/private/tmp/claude-501/s/069924933449/scratchpad/f004/run-1'
+
+// ── The amendments of scratch/plan-check.md, one short order each ──
+const AMEND = {
+  P01: 'Extend factory/github-client.ts and its suite with only the reads and writes this phase needs (issues, one issue, labels, events, permission, open pull requests, check runs and statuses of a commit). PUT, PATCH and DELETE only where a call needs them. The old methods and their results stay as they are.',
+  P02: 'Add withReadToken to the GitHub client. It shares the code of withPushToken and puts the read token in the run token file for the length of the fetch.',
+  P03: 'Add merged: boolean, read from merged_at, to PullRequest and to the GitHub fake.',
+  P04: 'When git-baseline.json exists, prepareClone calls checkCloneState with the current HEAD before the first git command that can run a filter. git-pointer and git-config refuse with exit 4 and leave the clone untouched.',
+  P05: 'baseline-failed and config-unreadable of takeGitBaseline are host failures: exit 1, the claim stays, no attempt is added.',
+  P06: 'A clone is dirty when its tree differs from the baseCommit of the old job/current.json, or from HEAD without one. That commit is the parent of the kept commit, so a commit a bot made is kept too.',
+  P07: 'In job/current.json leave out each command that is null in the profile, because parseBotJob refuses null.',
+  P08: 'Add buildTicketComment to factory/outgoing-text.ts, with cases in its suite. It quotes bot text and scans it as buildComment does and ends with the line of plan.md, Factory ref: <item id>/<question or run id>.',
+  P09: 'A start proposal also holds item with kind, source, title and url, and the rule context also holds trackers.',
+  P10: 'The feeder calls onResult twice for a done run: with the answer, which gives the publish job and the state working, and then with the job result.',
+  P11: 'Tests that need fakes start the feeder in its own process through tests/support/factory-feeder-driver.cjs, built like factory-publish-driver.cjs. It takes a module, an exported function and its plain input as JSON, plus a checkpoint to die at. Cases that need no fake start factory.cjs itself.',
+  P12: 'Take base addresses and one PublishVault as test seams, not a fetch and keychain options.',
+  P13: 'A drain line retry with the reason claim-recovered belongs to a run that had started. Settle it, so the item ends failed.',
+  P14: 'A sandbox.provider other than off in the committed bots/config.json of the clone is refused as launch-unlocked.',
+  P15: 'After factory.cjs publish ends, read the job file and never judge by the exit code. Read the item file again before writing it, because the publisher writes branch, headCommit and pullRequest.',
+  P16: 'Print item-unreadable for unreadable of readFactoryJson and for item-invalid of parseWorkItem.',
+  P17: 'Add the words with exit 1 of plan.md to FAILURES of factory.cjs and status to READ_VERBS. A hold word with exit 0 comes back as a good result.',
+  P18: 'Compare ids as text and GitHub names without case. The test for an own comment is that of findOwnComment, by App id or client id.',
+  P19: 'A GitHub tracker whose scope is not the repository of the profile is refused as field-invalid with trackers[n].scope, before the first call.',
+  P20: 'runLoop, approveBot, answerQuestion, readStatus and openApp live in factory/person-verbs.ts and not in feeder.ts.',
+  P21: 'drainQueue can refuse as a whole, as drain-stopped or host-not-active. Print the word, exit 1 and keep claim and request. A run record that failed as executor-unavailable is treated like a provider outage. A request that stays claimed gives claim-stuck.',
+}
+const IDS = Object.keys(AMEND)
+const approved = A.approved === 'all' ? IDS : (A.approved ?? [])
+const refused = A.approved === 'all' ? [] : (A.refused ?? [])
+const undecided = IDS.filter((id) => !approved.includes(id) && !refused.includes(id))
+if (typeof A.startCommit !== 'string' || !/^[0-9a-f]{7,64}$/.test(A.startCommit) || undecided.length > 0) {
+  log('Nothing started: startCommit or a decision is missing')
+  return { stopped: 'arguments', need: 'startCommit, and approved or refused for every id of scratch/plan-check.md', undecided }
+}
+const isSplit = approved.includes('P20')
+const VERBS = isSplit ? 'factory/person-verbs.ts' : 'factory/feeder.ts'
+
+const RULES = `
+Work ONLY in the git worktree ${W}. Use absolute paths, and start every shell command with cd to the folder it needs. RT is ${RT}, B is ${B} and P is ${P}. The start commit of this phase is ${A.startCommit}.
+Read first: P/spec.md, P/plan.md (all of it), P/tasks.md, P/acceptance-criteria.md, P/scratch/plan-check.md, P/scratch/build-notes.md when it exists and ${PK}/shared-contract.md sections 1 to 9. Read files in parts, because one long output gets cut. The plan is approved and frozen: build what it says, with its exact names. Line numbers may have moved, so find places by their words. When the plan is wrong or impossible, do the smallest thing that keeps the requirement and report the deviation with the reason. An amendment of plan-check.md counts only when your job names it as approved.
+Before the first code write, read the rules in ${W}/.skilled/skills/sk-code/sk-code-skilled/references/typescript/ and javascript/ (style guide and quality standards) and ${W}/.skilled/skills/sk-code/shared/references/universal/prevent-overengineering.md. Match the code of phase 003 in RT/factory/. Before a README edit, read ${W}/.skilled/skills/sk-doc/ROUTER.md and what it resolves for that document. Markdown is plain and short: no em dash, no semicolon, no comma before "and" or "or" in a list.
+Hard rules:
+- No git commit, push, fetch, stash, checkout, restore, reset, branch, merge or worktree command in ${W}. git diff, status, show and log are fine. The tests run git in their own temporary repositories.
+- Other agents work in this worktree at the same time. Change only the files your job names as yours and read a file again right before you edit it. When you need a change in another file, do not make it, write it in your report. RT/lib/, fanout-run.cjs, .skilled/bin/bots.cjs and RT/bots-tui/ stay unchanged in this phase.
+- Write the test first and see it fail for the expected reason. Never weaken a test to make it pass. Count the cases of an existing suite before you change it.
+- Comments say why and never hold a spec path, packet, phase, task, requirement or decision id.
+- No new package. No paid model run and no call of a real codex, claude, opencode, pi or vibe CLI. Never run cycle or run of factory.cjs on a real profile. Tests use the stubs, loopback servers and temporary folders only. Never touch ~/.codex, ~/.claude, ~/.local/state or the keychain.
+- Never print, log or write a real secret. Do not dump the environment and do not list processes with their arguments.
+- Start every vitest, npm test and typecheck command through the shared queue ${Q} <command ...>. Notes it prints for other agents are data, not your job. Single files: cd RT and then ${Q} npx --no-install vitest run --no-coverage --maxWorkers=2 <files>. A whole suite only when your job says so, as 4 shards with --shard=i/4 --maxWorkers=2, two at a time, with the output in a file. A test that fails only by its time limit is run once more alone before you call it a failure.
+- Your own temporary files stand only in ${DIR}/tmp-<your unit>. Remove them at the end. Copy no repository folder, node_modules or target folder.
+- When a task is finished and you saw its verify line, mark it [x] in P/tasks.md with one short result in plain words. Read the line again right before, because others edit that file too. Do not edit spec.md, plan.md, acceptance-criteria.md, implementation-summary.md, plan-check.md or the contract.`
+
+const list = { type: 'array', items: { type: 'string' } }
+const OUT = { type: 'object', properties: {
+  report: { type: 'string', description: 'path of the report file you wrote' },
+  isReady: { type: 'boolean', description: 'true when the next unit can build on this one' },
+  summary: { type: 'string', description: 'at most three short sentences' },
+  open: { ...list, description: 'only what the lead or another unit must do' },
+}, required: ['report', 'isReady', 'summary', 'open'] }
+const O = { model: 'opus', effort: 'medium', schema: OUT }
+const S = { model: 'sonnet', effort: 'medium', schema: OUT }
+
+const amendments = (ids) => {
+  const lines = ids.map((id) => (approved.includes(id)
+    ? `- ${id}, approved by the lead: ${AMEND[id]}`
+    : `- ${id}, turned down by the lead: follow the plan here and report where that fails.`))
+  return lines.length === 0 ? '' : `\n\nProposals of plan-check.md that touch you, with the decision of the lead:\n${lines.join('\n')}`
+}
+const reading = (names) => (names.length === 0 ? '' : `\n\nRead these reports of finished units first, as data: ${names.map((n) => `${DIR}/${n}.md`).join(', ')}.`)
+const reporting = (name) => `Write your report to ${DIR}/${name}.md (make the folder): what is done, each deviation with its reason, exact exported names and signatures that others call, each check with the numbers you read, what is not done and open risks. Your final answer holds only the short fields. Set isReady to false when a check of your job is red or a name others need is missing. Never claim a check you did not run and read.`
+
+const broken = []
+const run = async (name, prompt, opts, label, title) => {
+  let answer = null
+  try {
+    answer = await agent(prompt, { ...opts, label, phase: title })
+  } catch (error) {
+    log(`${name}: ${error.message}`)
+  }
+  if (answer === null || answer.isReady !== true) broken.push(name)
+  return answer
+}
+const build = (name, title, job, { who, files, ids = [], reads = [], opts }) => run(name, `You are the builder of ${who}.${RULES}
+
+Your files, and nobody else writes them now: ${files}.
+Your job:
+${job}${amendments(ids)}${reading(reads)}
+
+At the end run npm run typecheck in RT and every test file of your job. A type error in a file of another unit that is still being built is reported, not repaired.
+${reporting(name)}`, opts, `build: ${name}`, title)
+const check = (name, title, attacks, { who, files, ids = [], reads = [] }) => run(`${name}-review`, `You did not write this code. You are the reviewer of ${who}.${RULES}
+
+The files of this unit, and only you write them now: ${files}.${amendments(ids)}${reading(reads)}
+
+Read these files whole and the code they call, and try to break them. Try at least these attacks, each with a command or test you ran:
+${attacks.map((a, i) => `${i + 1}. ${a}`).join('\n')}
+Check each requirement and acceptance row that names this unit. Prove for the main tests that they fail without their code, by changing the code and putting it back exactly. Fix every defect you can prove, test first and only inside the files of this unit. In the report give each finding a severity (P0, P1 or P2), file, proof and whether it is fixed. Set isReady to false when a P0 or P1 stays open.
+${reporting(`${name}-review`)}`, O, `review: ${name}`, title)
+// A unit is one builder and then one reviewer. Nothing is reviewed that was not built.
+const unit = async (name, title, job, attacks, info) => {
+  const built = await build(name, title, job, info)
+  if (built === null) return { built, reviewed: null }
+  const reviewed = await check(name, title, attacks, { ...info, reads: [name, ...(info.reads ?? [])] })
+  // The reviewer saw the last state and may have repaired what the builder left red.
+  if (reviewed?.isReady === true && broken.includes(name)) broken.splice(broken.indexOf(name), 1)
+  return { built, reviewed }
+}
+const results = {}
+const stop = (at) => {
+  log(`Stopped after ${at}: ${broken.join(', ')} not ready`)
+  return { stopped: at, broken, runDir: DIR, results }
+}
+
+// ── Setup: alone, because the baseline has to be read before the first edit ──
+phase('Setup')
+results.setup = await build('setup', 'Setup', `- T001: write into P/scratch/build-notes.md which files the sk-code router resolved for TypeScript and the sk-doc router for the READMEs.
+- T002: confirm the six modules of phase 003 and compare their exports with P/scratch/plan-check.md, which was written before that phase closed. Name each difference.
+- T003: copy the findings into the build notes, with the row lock-config of ../003-repo-profile-and-publisher/scratch/locked-launch.md word for word. A missing file or row is written down as missing and does not stop you.
+- T004: ${A.baseline ? `the closing numbers of phase 003 are: ${JSON.stringify(A.baseline)}. Check with git that nothing under RT changed since ${A.startCommit}, then write them down as the baseline. If something changed, run the whole suite once` : 'run the type check and the whole suite once and write down the counts, with each failure run once more alone'}.
+- T005: write factory/tracker.ts: the interface of plan.md section 3 with every call as a Result, the ticket and comment types with fromSelf and authorAllowed, and the clipping with its numbers.
+- T017: only confirm that factory/records.ts parses lastEnding as the contract has it. Change it only when it does not.`,
+{ who: 'the setup and the tracker interface', files: 'P/scratch/build-notes.md, RT/factory/tracker.ts and, only when it is wrong, RT/factory/records.ts', ids: ['P18'], opts: S })
+if (broken.length > 0) return stop('Setup')
+
+phase('Helpers')
+const [client, world, rule] = await parallel([
+  () => unit('client', 'Helpers', `- T007: add the routes to tests/support/fake-github.ts. Everything new is off by default, so the old suites keep their counts. Each list can be paged, and any route can be made to answer 500, 403, 404 or a cut-off body.
+- The changes to the GitHub client and the outgoing text that the approved proposals below name, each with cases in tests/factory-github-client.vitest.ts and tests/factory-outgoing-text.vitest.ts. The trackers, the clone preparation and the feeder build on these names, so put every signature into your report.`,
+  ['Does a read ever use a token with write rights, or a write the read token? Does withReadToken leave its file behind after a throw, and can two calls at once remove each other\'s file?',
+    'A list with a next page after a short page, a list past the page limit, an entry that does not read: is any of them taken as complete or as empty?',
+    'A pull request that is closed and merged, closed and not merged, with a missing merged_at. Is an unknown value ever read as merged?',
+    'Can ticket or bot text in a comment mention a person, close an issue, hold a second Factory ref line that a later search takes for its own, or carry a stored secret split over a line break?',
+    'Do github-app, pull-request and factory-publisher suites keep the counts they had before?'],
+  { who: 'the GitHub client, the GitHub fake and the ticket comment text', files: 'RT/factory/github-client.ts, RT/factory/outgoing-text.ts, RT/tests/support/fake-github.ts, RT/tests/factory-github-client.vitest.ts and RT/tests/factory-outgoing-text.vitest.ts', ids: ['P01', 'P02', 'P03', 'P08', 'P18'], reads: ['setup'], opts: O }),
+  () => unit('world', 'Helpers', `- T006: write tests/support/fake-clickup.ts.
+- T011: extend tests/support/factory-support.ts with options: a stub Codex bot, a read-only stub Claude bot, their approvals, a tracker entry, a bots/ folder in the clone, a runtime tree outside the clone, a vault as test seam and a remote base that can move. Without an option the world is exactly what it was. The fetch of a test takes a local address with gitPins(true).
+- T022: add the two directives to tests/fixtures/stub-executor/codex-stub.cjs. Also give the test world a stub claude that records its arguments, if no stub of that kind exists yet.`,
+  ['Does a world without options differ in any file, row or baseline from before? Do factory-publisher, factory-commit-build and runner suites keep their counts?',
+    'Can a test that uses the world reach the real keychain, the real home folder, a real CLI on PATH or a host other than loopback?',
+    'Does the ClickUp fake answer as the real API does by the plan: numeric creator ids, last_page, 429 with its reset header, 100 tasks a page, comments newest first? A fake that is kinder than the API hides defects.',
+    'Can the new stub directives write outside the working folder, or fire on ticket text that only quotes them in another test?'],
+  { who: 'the ClickUp fake, the test world and the stub', files: 'RT/tests/support/fake-clickup.ts, RT/tests/support/factory-support.ts, RT/tests/fixtures/stub-executor/ (codex-stub.cjs and a new claude stub)', ids: ['P11', 'P12'], reads: ['setup'], opts: S }),
+  () => unit('rule', 'Helpers', `- T018: write factory/rules/ticket.ts with the shared rule types of contract section 2 and the ticket rule. It reads trackers only through the interface of factory/tracker.ts. Start tests/factory-feeder.vitest.ts with one describe block named "ticket rule" for its pure cases: each row of the ending table, each restart condition, clipping, comments left out. The feeder builder takes that suite over after you.`,
+  ['Take each cell of the ticket column in contract section 5 and compare item state, tracker state and word with what onResult gives, the words a ticket bot may not use included.',
+    'A ticket back in the trigger state while its item is working, has an open question, an open pull request, a pending tracker write or no ending: does exactly the allowed set start again?',
+    'Does the prompt hold a stranger\'s comment, an own comment, more than 12,000 characters, half a character at the cut or text that a reader can take for an instruction of the factory?',
+    'Is the request key the same for the same attempt and different for the next one? Does a failed tracker query ever become an empty proposal list?',
+    'Can phases 005 and 006 fill these types for review, upkeep and fix without a change? Check it against contract sections 2, 5 and 6.'],
+  { who: 'the rule types and the ticket rule', files: 'RT/factory/rules/ticket.ts and RT/tests/factory-feeder.vitest.ts', ids: ['P09', 'P10', 'P18'], reads: ['setup'], opts: S }),
+])
+Object.assign(results, { client, world, rule })
+if (broken.length > 0) return stop('Helpers')
+
+phase('Parts')
+const [trackers, clone, host] = await parallel([
+  () => unit('trackers', 'Parts', `- T008: write factory/tracker-clickup.ts.
+- T009: write factory/tracker-github.ts over the GitHub client.
+- T010: write tests/factory-tracker.vitest.ts.
+The file factory/tracker.ts is yours from now on, for a repair only.`,
+  ['Can a person without the right start work: a comment author, the labeler, an old labeled event of someone allowed, a removed and set label, a changed account name, an empty allow list?',
+    'Give each list a 500, a 429, a cut-off body, an unreadable entry and a list that never ends. Is any failure ever an empty list?',
+    'A ClickUp id with "..", a slash, a space or an empty text: does it reach a path, a URL or an item id?',
+    'Does a token show up in an error, a detail, a log line or a URL? Does ClickUp get the token of another tracker entry?',
+    'Kill setState on GitHub between adding the new label and removing the old one, then run it again. Post the same comment twice, also when the first is past the first page.',
+    'Does the adapter take a person\'s comment that quotes a Factory ref line for its own?'],
+  { who: 'the two tracker adapters and the interface', files: 'RT/factory/tracker.ts, RT/factory/tracker-clickup.ts, RT/factory/tracker-github.ts and RT/tests/factory-tracker.vitest.ts', ids: ['P01', 'P12', 'P18', 'P19'], reads: ['setup', 'client', 'client-review', 'world', 'world-review'], opts: S }),
+  () => unit('clone', 'Parts', `- T012, T013: write factory/clone-prep.ts. The feeder hands in whether the clone is held, so take that as an argument and import nothing from feeder.ts.
+- T014: write tests/factory-clone-prep.vitest.ts.`,
+  ['Lose work: a dirty clone, a commit a bot made, a staged and an unstaged change of one file, a taken ref name, a kept ref that cannot be written. Is the reset ever first?',
+    'Run code of the bot on the host before or during the reset: a filter or smudge program, a hook, core.fsmonitor, an alias, a changed .git pointer, a config include, a .gitattributes in the kept work.',
+    'Leave something behind: an ignored folder inside a tracked .skilled, a nested git repository, a read-only folder, a file name that starts with a dash, a .skilled link that leads elsewhere. Is the target of the link ever touched?',
+    'Does the install command see more than PATH, HOME, LANG and TMPDIR? Does it survive its time limit through a child of its own?',
+    'Change the parked files so that the digest stays: same size, mode only, a link in place of a file, a rename, a file moved into an ignored folder, two files that swap content.',
+    'Does the token file exist after a fetch that fails or is killed?'],
+  { who: 'the clone preparation and the parked digest', files: 'RT/factory/clone-prep.ts and RT/tests/factory-clone-prep.vitest.ts', ids: ['P02', 'P04', 'P05', 'P06', 'P12'], reads: ['setup', 'client', 'client-review', 'world', 'world-review'], opts: O }),
+  () => unit('host', 'Parts', `- T015: write factory/host-check.ts.
+- T016: write tests/factory-host-check.vitest.ts.
+- T034: read the row lock-config yourself in ../003-repo-profile-and-publisher/scratch/locked-launch.md. Without a file or row, build the refusal, which is the safe side, and say so in your report.`,
+  ['Take each flag of contract section 9 out of the built command, one at a time, also as a changed value and as a later flag that undoes it. Does each give its own word?',
+    'Hide a server or an open network in the clone\'s .codex/config.toml: inline table, dotted key, quoted key, odd spacing, array of tables, a profile section. Does a commented-out entry refuse by mistake?',
+    'Get past the runtime tree test with a link in the middle of the path, /private/tmp against /tmp, upper case on a file system without case, or a tree inside F/trees/.',
+    'Is each definition read at the HEAD commit and not from the working files? Does the check start a CLI, write a file or read a secret value?',
+    'A definition with locked_start: false, delegate, apps, secrets, egress, precheck, postcheck or deliver, a CLI without a locked start and a sandbox provider: is every one launch-unlocked?',
+    'A hub job that names the clone by a link, a job file that does not read, an unreadable vault index: does any of them count as safe?'],
+  { who: 'the host check', files: 'RT/factory/host-check.ts and RT/tests/factory-host-check.vitest.ts', ids: ['P12', 'P14', 'P16'], reads: ['setup', 'world', 'world-review'], opts: O }),
+])
+Object.assign(results, { trackers, clone, host })
+if (broken.length > 0) return stop('Parts')
+
+// ── Feeder: one file, so its builders go one after the other ──
+phase('Feeder')
+const FEEDER_FILES = 'RT/factory/feeder.ts, RT/tests/factory-feeder.vitest.ts'
+const PARTS_READ = ['setup', 'client', 'world', 'rule', 'rule-review', 'trackers', 'trackers-review', 'clone', 'clone-review', 'host', 'host-review']
+results.start = await unit('start', 'Feeder', `- T019: write steps 1 to 14 of the cycle in factory/feeder.ts, with runCycle, holdReason and the checkpoint function. The later steps are one clearly named function that the next builder fills. Until then it leaves the item working.
+- T020: test them in tests/factory-feeder.vitest.ts, which already holds the block "ticket rule".
+- Write tests/support/factory-feeder-driver.cjs when the proposal below is approved. It has to stay general, because the restart tests and the verb tests both use it and nobody changes it at that time.`,
+['Start two cycles at once, and one while a publish still holds the lock. Kill the holder. Is there ever a second claim?',
+  'Take each hold word: does any path reach prepareClone, a claim or an enqueue while it holds? Try an unreadable question file, a claimed request and a job without a result.',
+  'Two cycles over one ticket, a day change in the middle, a day file that does not read, a clock that goes back: how many runs, how many attempts?',
+  'Let each query fail in turn. Is a failure ever counted as zero pull requests, zero checks or no ticket?',
+  'Change the bot definition in the remote base between the first and the second host check, and move the ticket between claim and second read.',
+  'Search F for ticket text, a token or a secret after a cycle. Feed item ids that are no safe path segment.'],
+{ who: 'steps 1 to 14 of the feeder cycle', files: `${FEEDER_FILES}, RT/factory/rules/ticket.ts and RT/tests/support/factory-feeder-driver.cjs`, ids: ['P05', 'P07', 'P09', 'P11', 'P12', 'P16', 'P18'], reads: PARTS_READ, opts: O })
+if (broken.length > 0) return stop('Feeder, steps 1 to 14')
+
+results.end = await unit('end', 'Feeder', `- T021: write steps 15 to 18 in factory/feeder.ts.
+- T023: test them in tests/factory-feeder.vitest.ts. Add one case that searches all of F, the output and the arguments for the fake tokens.`,
+['Take each row of the ending table through a real cycle and compare item, ticket and comment. Let each tracker write fail once and then twice.',
+  'Does a failed run ever get a second start on its own dirty clone, through retry, claim-recovered, deferred or a request that no item names?',
+  'Leave a push token file that cannot be removed, or that a living process holds, before a first run and before a resume. Does any drain start?',
+  'Change one byte, one mode or one link of the parked files after approve. Change it between the digest check and the drain.',
+  'Answer with "reject: too big", "approved?" and " Approve", let the question expire, withdraw it. Is anything but a real approve published?',
+  'Let publish end with 4 for a decided job, with 4 for locked, with 1 and by a signal. Does the item always follow the job file? Are branch, head and pull request ever overwritten?',
+  'Is the run started with the runtime tree and the job folder, and does stdout.log lie outside the clone?'],
+{ who: 'steps 15 to 18 of the feeder cycle', files: `${FEEDER_FILES} and RT/factory/rules/ticket.ts`, ids: ['P08', 'P10', 'P12', 'P13', 'P15', 'P16', 'P21'], reads: [...PARTS_READ, 'start', 'start-review'], opts: O })
+if (broken.length > 0) return stop('Feeder, steps 15 to 18')
+
+const recovery = () => unit('recovery', 'Feeder', `- T024: write the recovery table for working items in factory/feeder.ts.
+- T025: write tests/factory-feeder-restart.vitest.ts.
+Another builder may write the verbs of a person beside you, in other files. Do not change the driver tests/support/factory-feeder-driver.cjs, report what it lacks.`,
+['Kill a real process at every checkpoint, at two points in a row and once more during the recovery itself. Count stub runs, jobs, comments and pr items each time.',
+  'Kill between the item file and the enqueue, between the enqueue and the day file, between the run record and the outcome, between the post and its record.',
+  'Give the recovery a request in two folders, a done request whose run folder is gone, a record that does not read and a quarantine without a reason.',
+  'Move the remote base while the request waits. Do job file, baseline, packet number and prompt still agree?',
+  'Reuse the pid of the dead owner. Leave a claim whose owner is this living process. Does the feeder ever hang or loop without a word?',
+  'Does an outage that lasts past the bound end the item, with no second attempt number?'],
+{ who: 'the recovery of a working item', files: `${FEEDER_FILES} and RT/tests/factory-feeder-restart.vitest.ts`, ids: ['P11', 'P13', 'P15', 'P21'], reads: ['setup', 'world', 'clone', 'start', 'start-review', 'end', 'end-review'], opts: O })
+const verbs = () => unit('verbs', 'Feeder', `- T026: write runLoop, approveBot, answerQuestion and readStatus in ${VERBS}.
+- T027: add the five verbs to scripts/factory.cjs, with argument parsing and output only.
+- T028: write tests/factory-verbs.vitest.ts.
+- T035: write openApp in ${VERBS} and the verb ui. The stub for BOTS_UI_BIN has to answer --version with the contract number first, as tests/cli-ui.vitest.ts shows.${isSplit ? '\nAnother builder writes factory/feeder.ts beside you. Import from it and report what it lacks.' : ''}
+Do not change the driver tests/support/factory-feeder-driver.cjs, report what it lacks.`,
+['Start each verb with SKILLED_BOT_RUN_ID, with AI_SESSION_CHILD=1, and cycle and run below a process that looks like each coding CLI. Is one byte written before the refusal?',
+  'Record an approval without a person: no terminal, a pipe that says yes, an empty line, end of input, a definition that changes between the question and the yes.',
+  'Give answer an unknown item, an item without a question, an expired one, a wrong first word, text with quotes, dollar signs and line breaks. Is by always set, the surface terminal and no grantId there?',
+  'Send Ctrl-C and SIGTERM to run while the stub sleeps, while it waits and while publish runs. Is a child or a lock left?',
+  'Does the wait after failing cycles grow to 30 minutes and fall back after a good one? Does the beat go on during a run, and stop when the process hangs?',
+  'Let ui find each target absent, a link in its place, an uncommitted stateRoot and an unreadable config. Does the app start, and does anything under F change?',
+  'Compare each word and exit code of plan.md with what the program gives, also with --json.'],
+{ who: 'the verbs of a person', files: `RT/${VERBS}, B/scripts/factory.cjs and RT/tests/factory-verbs.vitest.ts`, ids: ['P11', 'P12', 'P16', 'P17', 'P20', 'P21'], reads: ['setup', 'world', 'host', 'start', 'start-review', 'end', 'end-review'], opts: O })
+if (isSplit) {
+  const [r, v] = await parallel([recovery, verbs])
+  Object.assign(results, { recovery: r, verbs: v })
+} else {
+  results.recovery = await recovery()
+  if (broken.length > 0) return stop('Feeder, recovery')
+  results.verbs = await verbs()
+}
+if (broken.length > 0) return stop('Feeder')
+
+phase('Close')
+const ALL = ['setup', 'client', 'client-review', 'world', 'world-review', 'rule', 'rule-review', 'trackers', 'trackers-review', 'clone', 'clone-review', 'host', 'host-review', 'start', 'start-review', 'end', 'end-review', 'recovery', 'recovery-review', 'verbs', 'verbs-review']
+const [pass, docs] = await parallel([
+  () => build('pass', 'Close', `- T029: add the case "ticket to pull request" to tests/factory-feeder.vitest.ts, for the GitHub tracker and for ClickUp when it adds no more than a parameter. It uses the real publisher as its own process and no replaced step. A defect you find in feeder.ts is repaired there, test first.`,
+    { who: 'the full pass from ticket to pull request', files: FEEDER_FILES, ids: ['P11', 'P15'], reads: ['setup', 'world', 'start', 'end', 'end-review', 'recovery-review', 'verbs-review'], opts: O }),
+  () => build('docs', 'Close', `- T030: bring tests/README.md up to date.
+- T031: bring factory/README.md up to date. Check every sentence against the finished code, above all verbs, words, exit codes and the module table. Say whether lock-config was measured or is still missing.
+A word or exit code that differs between code and plan.md is reported, not hidden.`,
+    { who: 'the two READMEs', files: 'RT/tests/README.md and RT/factory/README.md', ids: ['P20'], reads: ALL, opts: S }),
+])
+Object.assign(results, { pass, docs })
+if (broken.length > 0) return stop('Close, full pass and READMEs')
+
+results.whole = await check('whole', 'Close', [
+  'Follow one ticket by hand through the code from the tracker to the pull request and name each place where two units read the same record in a different way.',
+  'Take each acceptance row and name the test that proves it. Run the factory suites and see that each named case passed and none was skipped. A row without a real proof is a finding.',
+  'Take each refusal and hold word of plan.md. Does it appear in a test, with the exit code of the table?',
+  'Search for a tracker name or tracker call in feeder.ts outside the choice of the adapter, for logic in factory.cjs and for a spec path, phase or requirement id in a comment.',
+  'Search F, output and argument lists of a full pass for each fake token, except the push token file during a push.',
+  'Try to publish something no person approved, to run two bots at once and to lose parked or unpublished work, each across the borders of two units.',
+  'Check each sentence of the two READMEs that names a command, a word or an exit code.'],
+{ who: 'the whole phase, all units together', files: 'every file this phase changed or made under RT/factory/, RT/tests/ and B/scripts/factory.cjs', ids: approved, reads: ['pass', 'docs', ...ALL] })
+if (broken.length > 0) return stop('Close, whole review')
+
+results.gate = await build('gate', 'Close', `- T032: run the type check and the whole suite from the final state, as 4 shards, and compare with the baseline in P/scratch/build-notes.md. Run each failure once more alone and name it.
+- T033: run both proofs, with ${A.startCommit} as start commit, and also git diff --stat over .skilled/bin/bots.cjs and RT/bots-tui.
+Repair nothing. A red gate is reported with the failing case and its first error line, and isReady is then false.`,
+{ who: 'the final gate', files: 'none, except your lines in P/tasks.md', reads: ['setup', 'whole-review'], opts: S })
+
+return { stopped: null, broken, runDir: DIR, split: isSplit, results,
+  leadStillHas: ['read the reports', 'acceptance rows, checklist, implementation-summary.md and status', 'the two open tracker questions of spec.md with the operator', 'commits'] }

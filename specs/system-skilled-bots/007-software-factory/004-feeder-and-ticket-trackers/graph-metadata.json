@@ -18,6 +18,10 @@
       "feeder and ticket trackers acceptance",
       "factory feeder closure",
       "phase 4 feeder criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
       "feeder and ticket trackers implementation summary"
     ],
     "key_topics": [
@@ -31,8 +35,8 @@
       "factory",
       "closure",
       "criteria",
-      "implementation",
-      "summary"
+      "packet",
+      "goal"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -41,9 +45,14 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md",
       "runtime/tests/README.md",
-      ".skilled/skills/sk-code/SKILL.md"
+      ".codex/config.toml",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/sk-code/SKILL.md",
+      "scratch/build-notes.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs"
     ],
     "entities": [
       {
@@ -71,6 +80,12 @@
         "source": "derived"
       },
       {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
@@ -83,9 +98,33 @@
         "source": "derived"
       },
       {
+        "name": "config.toml",
+        "kind": "file",
+        "path": ".codex/config.toml",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
         "name": "SKILL.md",
         "kind": "doc",
         "path": ".skilled/skills/sk-code/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "build-notes.md",
+        "kind": "doc",
+        "path": "scratch/build-notes.md",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
         "source": "derived"
       },
       {
@@ -159,41 +198,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Watch Set",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The bots runtime cannot start a bot from a GitHub issue, gives a ClickUp bot only a task id and keeps no attempt count, daily cap or hold over a shared clone",
     "created_at": "2026-12-22T06:14:05Z",
-    "last_save_at": "2026-12-22T08:39:10.558Z",
+    "last_save_at": "2026-12-22T22:40:47.490Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,14 +210,15 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3dcb80b1b273a6fe874ebe66a45680a2a0510f29e4df02498462d9d245b2b98f",
+    "source_fingerprint": "sha256:f55330627b8d288ffe31ae8c859d77caad21fd35597a52d3161a5ad93c2bc0a7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "dadc7f934a64235d50f8afa140454bda63b8e015b299cdceb3b9f8425011f6c3",
-      "plan.md": "ce2636bd012284107f66044404f9dbf0b58667fa1b05f88bdb93ffdbae3654d6",
-      "tasks.md": "c370547a3e6bb6db2277411b271873f581d84f14106d4963e8dda528e748293a",
+      "spec.md": "d89eab3eb6c82f5c9610aad4a4c1f63d99f89b6e617988552084b2840c865a59",
+      "plan.md": "c6c13577048fd47a9f89974ac5d690bd669bce9ff9fe838f5d295133a1489c5f",
+      "tasks.md": "dcfbf50045502f11689734fcf6428a6fb5aa870b4c8a5bcb94759e9d56f34e22",
       "implementation-summary.md": "ac0d3adc5656adef079cf5ea9f45700f78da0ca56cf8025cb3580b72794e6ba4"
     },
     "last_active_child_id": null,

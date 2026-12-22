@@ -21,7 +21,8 @@
       "recipes and repository fit acceptance",
       "factory setup acceptance criteria",
       "second repository pull request proof",
-      "recipes and repository fit implementation summary"
+      "packet goal",
+      "durable directive"
     ],
     "key_topics": [
       "recipes",
@@ -44,6 +45,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md",
       ".skilled/bin/bots.cjs",
       ".skilled/commands/bots/create.md",
@@ -72,6 +74,12 @@
         "name": "acceptance-criteria.md",
         "kind": "doc",
         "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
         "source": "derived"
       },
       {
@@ -187,17 +195,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Test Files",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "After phase 006 the factory works, but a user has to write `profile.json` by hand in a hidden state folder, clone the repository, store the secrets under a special state root, approve four bots and keep the feeder running",
     "created_at": "2026-12-22T06:14:11Z",
-    "last_save_at": "2026-12-22T08:39:11.061Z",
+    "last_save_at": "2026-12-22T22:40:47.368Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,14 +207,15 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4c8cb8746ea9b1bb81c909b223ccd432135f7ae82ef4f67f4df77d351fce1476",
+    "source_fingerprint": "sha256:e5b0b1d191bebd313eba89ffa90b6ee9aa267e94ca514e2604410a1d487bd7f0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2cfa566e98dd421f4346aafe0e0c413675aa50e9f7ec2d7936d38fdbe4a32601",
-      "plan.md": "1ce516105128689d702791025e3312c217a1f5444e92ed77aa9bc07625243ceb",
-      "tasks.md": "a54215de14a7f779c5e6f1cdbaa27768277ff9b503c288799ab7ecedd9be7302",
+      "spec.md": "20592a96e138eb517fe7d0c9c5359c80c279617bbdc70fa96a496c2bd8014af2",
+      "plan.md": "477cc56806298e915cbee4c2954fbdcaa47896c94033342774cd4fc0c48853e5",
+      "tasks.md": "e6a841bcf46e361732b1e4ba593b3892ecd26e3a36a44c2b515745d43a23e7c9",
       "implementation-summary.md": "055bd3ae47c2a89a789d5b488e0d74c39a23d06ea4e93d27c4b2f64970016f8f"
     },
     "last_active_child_id": null,

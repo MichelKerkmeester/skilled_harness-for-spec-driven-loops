@@ -51,8 +51,8 @@ This is **Phase 6 of 9** of the software factory loop bots specification.
 
 **Dependencies**:
 - Phase 002: a go from the live probe, the scratch repository and its clone.
-- Phase 003: `github-client.ts`, `diff-guard.ts`, `commit-build.ts`, `outgoing-text.ts` and `publisher.ts` with its `update` mode.
-- Phase 004: `feeder.ts`, `clone-prep.ts`, `host-check.ts` and the work item with `fixAttempts`, `headCommit` and `history`.
+- Phase 003: `github-client.ts`, `diff-guard.ts`, `commit-build.ts`, `outgoing-text.ts` and `publisher.ts` with its `update` mode. Also the locked starts of contract section 9 and the paid runs that prove them.
+- Phase 004: `feeder.ts`, `clone-prep.ts`, `host-check.ts` and the work item with `fixAttempts`, `headCommit` and `history`. Also `merged` on `PullRequest` and the read of a commit's check runs and statuses.
 - Phase 005: `rules/review.ts` with the findings block, the `factory-review` recipe and the review records under `F/reviews/`. The `pr-<number>` items come from phase 004.
 - `../shared-contract.md`, which this phase quotes and never redefines.
 
@@ -101,6 +101,7 @@ Two git facts were measured on 2026-12-22 with git 2.54.0 in a throwaway reposit
 - Start the fixer from a failed check or a blocking finding, with one count per pull request.
 - Recognise one finding across two reviews, and stop when it survives a fix.
 - Move the reviewer to a tree at the reviewed head.
+- Keep the locked starts and the clean ignored folders of the contract for every run in a bot tree.
 
 ### Out of Scope
 - A `--work-commit` flag on `bots enqueue` - the feeder imports the queue, so no caller needs the flag.
@@ -109,6 +110,7 @@ Two git facts were measured on 2026-12-22 with git 2.54.0 in a throwaway reposit
 - Pull requests from a fork or opened by a person - the factory only repairs what it opened.
 - A rerun of a flaky check - the read token cannot start one, so a person decides.
 - Changes to the terminal screen - it reads the changed record without an edit.
+- A locked start for `cli-opencode`, `cli-pi` or `cli-mistral-vibe` - the rotation runs on Claude Code and Codex only.
 
 ### Files to Change
 
@@ -127,7 +129,7 @@ Two git facts were measured on 2026-12-22 with git 2.54.0 in a throwaway reposit
 | `B/runtime/factory/clone-prep.ts` | Modify | Fetch the pull request head and release trees |
 | `B/runtime/factory/factory-state.ts` | Modify | The place of bot trees |
 | `B/runtime/factory/feeder.ts` | Modify | Register the rule first, write its input files and sweep trees |
-| `B/runtime/factory/github-client.ts` | Modify | Read pull request state, check results, check suites and a job log |
+| `B/runtime/factory/github-client.ts` | Modify | Read check suites, the required checks of the base and a job log |
 | `B/runtime/factory/publisher.ts` | Modify | Publish from a bot tree onto the same pull request |
 | `B/assets/recipes/factory-fix/bot.txt` | Create | The fixer's definition. Without it there is no bot to start |
 | `B/assets/recipes/factory-fix/recipe.json` | Create | Its parameters. The recipe tool refuses a folder without it |
@@ -184,11 +186,14 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-007 | A resume works in the parked tree at the same work commit. A killed run's record keeps the commit. A record without the field still reads | AC-008, AC-009 |
 | REQ-008 | A clean tree at its work commit is removed with its branch. A changed tree is kept until the feeder releases it. A release follows no link and removes a branch only while it still points at the work commit | AC-010 |
 | REQ-009 | The feeder fetches the head into the clone and compares it with the last head the publisher recorded. The runtime never fetches. A pull request from a fork never starts a run | AC-011, AC-012 |
-| REQ-010 | One count per pull request covers failed checks and findings. It is stored before the request is queued, a new head never resets it and a restart never counts twice. A third attempt queues nothing and ends as `fix-attempts-spent` | AC-013, AC-014 |
+| REQ-010 | One count per pull request covers failed checks and findings. It is stored before the request is queued, a new head never resets it and a restart never counts twice. A third attempt queues nothing and ends as `fix-attempts-spent`. The closing comment says when the last head has no review | AC-013, AC-014, AC-030 |
 | REQ-011 | After a person pushes, no run starts, a running fix is not published and a parked one is not resumed | AC-015 |
-| REQ-012 | The publisher commits only what the bot changed in the tree, on top of the work commit, and pushes to the same pull request without force. A skipped or deleted test is refused. A protected path passes only when a person approved a question that names it | AC-016, AC-017, AC-018 |
-| REQ-013 | The `factory-fix` recipe carries the full body from `plan.md`, passes the recipe check and names no secret | AC-019 |
+| REQ-012 | The publisher commits only what the bot changed in the tree, on top of the work commit, and pushes to the same pull request without force. A skipped or deleted test is refused. A protected path passes only when a person approved a question that names it, and then needs no entry in `allowedPaths` | AC-016, AC-017, AC-018 |
+| REQ-013 | The `factory-fix` recipe carries the full body from `plan.md`, passes the recipe check and names no secret | AC-019, AC-031 |
 | REQ-014 | The live scenarios run only after the operator said yes to them and to the cap of 10 model runs, and their records are kept | AC-020, AC-021 |
+| REQ-021 | The reviewer runs on `cli-claude-code` and the fixer on `cli-codex`, each with its locked start of contract section 9. No bot of the rotation runs on a CLI without one | AC-028 |
+| REQ-022 | A first fix or review run gets its tree only after phase 004's reset rebuilt the clone's ignored folders, because the tree links some of them. The factory's programs run from the runtime tree of contract section 3 and never from the clone or a bot tree | AC-029 |
+| REQ-023 | The fix rule waits for the checks of a head as long as the review rule of phase 005 does. After that wait a check that has not ended counts as neither passed nor failed, and a head without a check is judged by its review alone | AC-032 |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -196,7 +201,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|---------------------|
 | REQ-015 | One finding is recognised across two reviews by path, rule and normalised title. A blocking finding that survives a fix ends the rotation as `finding-survived` | AC-022 |
 | REQ-016 | The reviewer runs in a read-only tree at the reviewed head and can open every changed file there | AC-023 |
-| REQ-017 | A flaky check, a failing workflow file, a run with no change and every refused publish end with their reason, one comment and no further run | AC-024 |
+| REQ-017 | A flaky check, a failing workflow file, a run with no change and every refused publish end with their reason, one comment and no further run. A publish refused as `pull-request-closed` ends as merged or closed | AC-024 |
 | REQ-018 | `bots runs show` names the work commit of a kept tree. `bots list`, delivery notices and the terminal screen read the new record without a change | AC-025 |
 | REQ-019 | The feeder releases a tree right after a publish or an empty result, and every other tree when its pull request closes. A crash between the steps is finished on the next cycle | AC-026 |
 | REQ-020 | The documents in the scope table state the new behavior | AC-027 |
@@ -221,6 +226,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
 | Dependency | Phases 003 to 005 | The rule and the publisher have nothing to join | Build the runtime part first. It needs none of them |
+| Dependency | The locked starts of phase 003 are planned and not proven live | A reviewer or fixer could reach a connector or a hook | No live run of this phase before the proof runs of contract section 9 hold |
 | Dependency | `../shared-contract.md` sections 3 and 9 name `trees/` and move the reviewer to `worktree` in this phase | The reviewer cannot move | T002 confirms both rows before T023 |
 | Risk | A linked `node_modules` is outside the Codex write area, so a test tool that writes a cache there fails in a tree | High | T027 measures it before the first live fix. If it fails, stop and take it to the operator |
 | Risk | The numbering script stops at 999 per clone, and each tree uses one number | Med | A new clone starts from the highest branch number it can see. Phase 007 documents it |
@@ -248,9 +254,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:edge-cases -->
 ## 8. EDGE CASES
 
-- Empty input: a pull request with no check at all starts no fixer. The profile refuses a repository without CI, a default the operator confirmed (D8).
+- Empty input: a pull request with no check at all starts no fixer for a check. It is reviewed after the wait of phase 005, and a blocking finding of that review may start one. The profile refuses a repository without CI, a default the operator confirmed (D8).
 - Maximum input: at the limit of 2 attempts the rule queues nothing and the item ends as `fix-attempts-spent`. The operator confirmed the number (D7).
-- Checks still running: the rule waits until every check of the head has finished.
+- Checks still running: the rule waits until every check of the head has finished, for at most the wait of phase 005. A check that never ends then holds up neither the review nor a fix of its findings.
 - Failure path, person pushes: the item ends as `person-pushed` before a run, or the publish job ends as `head-moved` after one.
 - Failure path, skipped test: the job ends as `refused:<rule>` with the rule name of the diff guard, and the pull request goes to a person.
 - Failure path, flaky check: the bot ends with `flaky`, nothing is pushed and the attempt stays counted.
@@ -319,6 +325,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - Do the scratch repository's tests pass in a tree whose `node_modules` is a link to the clone? UNKNOWN. T027 settles it with no model run.
 - Can the App's read token list the required checks of a branch? UNKNOWN. T027 settles it with one API read. Without that list every failed check counts.
+- Does `--ignore-user-config` also stop the hooks in `~/.codex/hooks.json`? UNKNOWN. The help names only `config.toml`.
 - Confirmed by the operator on 2026-12-22: one serial clone (D4), no repository secrets for agent code in CI (D5), Codex full access never as a fallback (D6), the limits (D7), no factory without CI (D8) and a standing permission to push template branches (D11).
 <!-- /ANCHOR:questions -->
 

@@ -18,8 +18,13 @@
 // followed. A tree is removed only when it is clean, gitignored files
 // included, still at its base commit and has no stash; anything else is
 // kept and reported, because losing a bot's work is worse than a tree left
-// on disk. Removal is never forced: git's own refusal is a reason to keep
-// the tree.
+// on disk. A run never forces a removal: git's own refusal is a reason to
+// keep the tree. Only a caller that has published or given up the work
+// forces one, through the release.
+//
+// A tree can start at a given commit instead of HEAD. That commit is someone
+// else's work, so it may not bring a file the coding CLI takes as an
+// instruction, and no git hook runs while its files stand on disk.
 
 import { spawnSync } from 'node:child_process';
 import {
@@ -31,11 +36,14 @@ import {
   readlinkSync,
   realpathSync,
   rmdirSync,
+  rmSync,
   symlinkSync,
   unlinkSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+
+import { WORK_COMMIT_PATTERN } from './request-record.js';
 
 import type { RepoConfig, Result } from './repo-config.js';
 
@@ -57,6 +65,19 @@ export const SHARED_PATHS_ENV = 'SPECKIT_WORKTREE_SHARED_PATHS';
 
 /** The environment variable the numbering script reads for the worktree base. */
 export const WORKTREE_BASE_ENV = 'SPECKIT_WORKTREE_BASE';
+
+/**
+ * The files a coding CLI loads from its working folder on its own, matched
+ * without regard to case. A name in `anyFolder` counts everywhere but under
+ * `bots/`, which no run reads from its tree.
+ */
+export const INSTRUCTION_FILES = {
+  anyFolder: ['AGENTS.md', 'AGENTS.override.md', 'CLAUDE.md', 'CLAUDE.local.md'],
+  fromRoot: ['.mcp.json', '.agents/', '.claude/', '.codex/', '.opencode/', 'opencode.json', '.skilled/hooks/', '.skilled/bin/'],
+} as const;
+
+/** A hooks folder set relative to the checkout would resolve inside the tree and run the commit's own files. */
+const NO_HOOKS = ['-c', 'core.hooksPath=/dev/null'];
 
 const GIT_TIMEOUT_MS = 30_000;
 const CREATE_TIMEOUT_MS = 120_000;
@@ -95,6 +116,8 @@ export interface BotWorktree {
   /** Where the base came from; a base from the environment is reapable only from a shell that sets it too. */
   baseSource: WorktreeBase['source'] | null;
   baseCommit: string;
+  /** Set only for a tree that was made at a given commit, and then equal to `baseCommit`. */
+  workCommit?: string;
   links: string[];
   createdDirs: string[];
   skipped: SkippedPath[];
@@ -113,6 +136,8 @@ export interface CreateWorktreeInput {
   botId: string;
   config: Pick<RepoConfig, 'worktreeSharedPaths'>;
   env: NodeJS.ProcessEnv;
+  /** The full id of the commit the tree starts at. Absent for the checkout's HEAD. */
+  workCommit?: string;
   /** Replaces sk-git's numbering script; only tests point it at a stub. */
   namingScript?: string;
   /** Replaces the launcher the default shared-path list is read from. */
@@ -120,7 +145,7 @@ export interface CreateWorktreeInput {
 }
 
 /** The part of a tree that inspection and removal need. */
-export type TreeHandle = Pick<BotWorktree, 'path' | 'branch' | 'baseCommit' | 'links' | 'createdDirs'>;
+export type TreeHandle = Pick<BotWorktree, 'path' | 'branch' | 'baseCommit' | 'workCommit' | 'links' | 'createdDirs'>;
 
 /** Holds the reason a tree is kept, or null when it may be removed. */
 export interface WorktreeVerdict {
@@ -481,6 +506,47 @@ function isSymlink(path: string): boolean {
 // 6. CREATE
 // ───────────────────────────────────────────────────────────────────
 
+// Upper case first, because some letters meet only there on a disk that ignores case.
+function fold(path: string): string {
+  return path.normalize('NFC').toUpperCase().toLowerCase();
+}
+
+function isInstructionFile(path: string): boolean {
+  const folded = fold(path);
+  if (!path.startsWith('bots/') && INSTRUCTION_FILES.anyFolder.some((name) => basename(folded) === fold(name))) return true;
+  return INSTRUCTION_FILES.fromRoot.some((entry) =>
+    folded === entry
+    || (entry.endsWith('/') && folded.startsWith(entry))
+    // A link in the place of a parent folder replaces everything under it.
+    || entry.startsWith(`${folded}/`));
+}
+
+/**
+ * Check a commit before a tree is made at it. Only the changes since the
+ * merge base count, so a base that moved on is no change of the commit's.
+ *
+ * @returns Null for a usable commit, else the refusal.
+ */
+function workCommitRefusal(checkoutRoot: string, commit: string, env: NodeJS.ProcessEnv): { reason: string; detail: string } | null {
+  if (!WORK_COMMIT_PATTERN.test(commit) || git(checkoutRoot, ['cat-file', '-e', `${commit}^{commit}`], env).status !== 0) {
+    return { reason: 'work-commit-missing', detail: commit };
+  }
+  if (git(checkoutRoot, ['merge-base', 'HEAD', commit], env).status !== 0) return { reason: 'work-commit-unrelated', detail: commit };
+  // Without rename detection a moved instruction file still shows under its old name.
+  const diff = git(checkoutRoot, ['diff', '--name-only', '-z', '--no-renames', `HEAD...${commit}`], env);
+  if (diff.status !== 0) return { reason: 'work-commit-instructions', detail: 'git diff did not answer' };
+  const changed = diff.stdout.split('\0').find((path) => path !== '' && isInstructionFile(path));
+  return changed === undefined ? null : { reason: 'work-commit-instructions', detail: changed };
+}
+
+/** Add one setting after any the caller passes the same way, so both hold for every git the child starts. */
+function addGitConfig(env: NodeJS.ProcessEnv, key: string, value: string): void {
+  const count = Number(env.GIT_CONFIG_COUNT ?? 0) || 0;
+  env[`GIT_CONFIG_KEY_${count}`] = key;
+  env[`GIT_CONFIG_VALUE_${count}`] = value;
+  env.GIT_CONFIG_COUNT = String(count + 1);
+}
+
 /**
  * Make a bot's worktree: check the checkout, resolve the shared paths and the
  * base, call the numbering script's `create` with `--no-provision` and the
@@ -489,6 +555,8 @@ function isSymlink(path: string): boolean {
  * `create` allocates the number under the script's lock; a separate
  * allocate call would burn a number. The base commit is passed explicitly so
  * a session's live-branch setting can never change what a bot starts from.
+ * With `workCommit` the tree starts at that commit, after its checks, and a
+ * commit that fails one is refused: the tree never falls back to HEAD.
  *
  * @returns The tree, or a refusal. A refusal after the tree exists carries it
  *   as `kept`, so the run can record a half-provisioned tree instead of losing it.
@@ -505,7 +573,11 @@ export function createBotWorktree(input: CreateWorktreeInput): CreateWorktreeRes
   }
   const head = git(input.checkoutRoot, ['rev-parse', '--verify', 'HEAD^{commit}'], input.env);
   if (head.status !== 0) return refuse('checkout-has-no-commit', input.checkoutRoot);
-  const baseCommit = head.stdout.trim();
+  if (input.workCommit !== undefined) {
+    const refusal = workCommitRefusal(input.checkoutRoot, input.workCommit, input.env);
+    if (refusal !== null) return refuse(refusal.reason, refusal.detail);
+  }
+  const baseCommit = input.workCommit ?? head.stdout.trim();
 
   const shared = resolveSharedPaths({
     checkoutRoot: input.checkoutRoot,
@@ -520,6 +592,7 @@ export function createBotWorktree(input: CreateWorktreeInput): CreateWorktreeRes
   const childEnv = gitEnv(input.env);
   delete childEnv.SPECKIT_LIVE_BRANCH;
   childEnv[WORKTREE_BASE_ENV] = base.value.base;
+  if (input.workCommit !== undefined) addGitConfig(childEnv, 'core.hooksPath', '/dev/null');
   const run = spawnSync('bash', [input.namingScript ?? NAMING_SCRIPT, 'create', worktreeSlug(input.botId), baseCommit, '--no-provision'], {
     cwd: input.checkoutRoot,
     env: childEnv,
@@ -540,6 +613,7 @@ export function createBotWorktree(input: CreateWorktreeInput): CreateWorktreeRes
     branch,
     baseSource: base.value.source,
     baseCommit,
+    ...(input.workCommit !== undefined ? { workCommit: input.workCommit } : {}),
     links: [],
     createdDirs: [],
     skipped: [],
@@ -573,6 +647,17 @@ export function createBotWorktree(input: CreateWorktreeInput): CreateWorktreeRes
   return { ok: true, value: tree };
 }
 
+/** The entry `git worktree list` holds for a folder. Undefined when it lists none, null when git did not answer. */
+function listedEntry(checkoutRoot: string, path: string, env: NodeJS.ProcessEnv): string[] | undefined | null {
+  const listed = git(checkoutRoot, ['worktree', 'list', '--porcelain'], env);
+  if (listed.status !== 0) return null;
+  const want = canonicalPath(path);
+  return listed.stdout.split('\n\n').map((text) => text.split('\n')).find((lines) => {
+    const line = lines.find((entry) => entry.startsWith('worktree '));
+    return line !== undefined && canonicalPath(line.slice('worktree '.length)) === want;
+  });
+}
+
 /**
  * Take back the tree a parked run kept, for the run that resumes it. The
  * resume must continue the parked work, so it never falls back to a fresh
@@ -584,16 +669,10 @@ export function createBotWorktree(input: CreateWorktreeInput): CreateWorktreeRes
 export function reopenBotWorktree(checkoutRoot: string, tree: Pick<TreeHandle, 'path' | 'branch'>, env: NodeJS.ProcessEnv): Result<void> {
   const missing = (detail: string): Result<void> => ({ ok: false, reason: 'parked-worktree-missing', detail });
   if (tree.path === '' || !existsSync(tree.path)) return missing(`${tree.path} no longer exists`);
-  const listed = git(checkoutRoot, ['worktree', 'list', '--porcelain'], env);
-  if (listed.status !== 0) return missing('git worktree list did not answer');
-  const want = canonicalPath(tree.path);
-  const blocks = listed.stdout.split('\n\n');
-  const block = blocks.find((text) => {
-    const line = text.split('\n').find((entry) => entry.startsWith('worktree '));
-    return line !== undefined && canonicalPath(line.slice('worktree '.length)) === want;
-  });
-  if (block === undefined) return missing(`${tree.path} is no longer a worktree of ${checkoutRoot}`);
-  if (!block.split('\n').includes(`branch refs/heads/${tree.branch}`)) {
+  const entry = listedEntry(checkoutRoot, tree.path, env);
+  if (entry === null) return missing('git worktree list did not answer');
+  if (entry === undefined) return missing(`${tree.path} is no longer a worktree of ${checkoutRoot}`);
+  if (!entry.includes(`branch refs/heads/${tree.branch}`)) {
     return missing(`${tree.path} is no longer on branch ${tree.branch}`);
   }
   return { ok: true, value: undefined };
@@ -624,7 +703,7 @@ export function checkoutBranch(root: string, env: NodeJS.ProcessEnv): string | n
  * or build output often lands in an ignored folder.
  */
 function unexpectedChanges(tree: TreeHandle, env: NodeJS.ProcessEnv): { changed: string[]; ignored: string[] } | null {
-  const status = git(tree.path, ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignored=matching'], env);
+  const status = git(tree.path, [...(tree.workCommit !== undefined ? NO_HOOKS : []), 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignored=matching'], env);
   if (status.status !== 0) return null;
   const ours = new Set(tree.links.map((link) => relative(tree.path, link)));
   const ourDirs = tree.createdDirs.map((dir) => `${relative(tree.path, dir)}/`);
@@ -699,11 +778,28 @@ export function inspectWorktree(checkoutRoot: string, tree: TreeHandle, env: Nod
 }
 
 /**
+ * Remove a branch only while it still points at the commit its tree was made
+ * at. The merged check of `git branch -d` cannot serve here, because a pull
+ * request's head is not merged yet.
+ *
+ * @returns Null when the branch is gone, else what kept it.
+ */
+function dropBranchAt(checkoutRoot: string, branch: string, commit: string, env: NodeJS.ProcessEnv): string | null {
+  const ref = `refs/heads/${branch}`;
+  const deleted = git(checkoutRoot, ['update-ref', '-d', ref, commit], env);
+  if (deleted.status === 0) return null;
+  // A release that is repeated finds the branch already gone.
+  if (git(checkoutRoot, ['show-ref', '--verify', '--quiet', ref], env).status === 1) return null;
+  return `branch kept: ${lastLine(deleted.stderr) || 'git update-ref failed'}`;
+}
+
+/**
  * End a run's tree: keep it when inspection finds a reason, else unlink every
  * recorded link, drop the folders made for them, then remove the tree and its
  * branch with git's plain commands. Links go first because a removal that
  * descends into a link reaches the main checkout's own dependency folders;
- * unlinking removes only the link itself and never what it names.
+ * unlinking removes only the link itself and never what it names. A tree made
+ * at a given commit loses its branch by that commit's id.
  *
  * @returns `removed`, or `kept` with the reason; a refused git step is a reason.
  */
@@ -725,13 +821,62 @@ export function finishBotWorktree(checkoutRoot: string, tree: TreeHandle, env: N
     }
   }
 
-  const removed = git(checkoutRoot, ['worktree', 'remove', tree.path], env);
+  const removed = git(checkoutRoot, [...(tree.workCommit !== undefined ? NO_HOOKS : []), 'worktree', 'remove', tree.path], env);
   if (removed.status !== 0) {
     return { disposition: 'kept', keptReason: 'remove-refused', detail: lastLine(removed.stderr) || 'git worktree remove failed' };
+  }
+  if (tree.workCommit !== undefined) {
+    return { disposition: 'removed', keptReason: null, detail: dropBranchAt(checkoutRoot, tree.branch, tree.workCommit, env) };
   }
   const deleted = git(checkoutRoot, ['branch', '-d', tree.branch], env);
   if (deleted.status !== 0) {
     return { disposition: 'removed', keptReason: null, detail: `branch kept: ${lastLine(deleted.stderr) || 'git branch -d failed'}` };
   }
   return { disposition: 'removed', keptReason: null, detail: null };
+}
+
+/** Unlink the recorded links that still stand where they were made. */
+function unlinkRecorded(tree: TreeHandle): void {
+  const treeReal = realpathSync(tree.path);
+  for (const link of tree.links) {
+    if (!isStrictlyInside(link, tree.path) || !isSymlink(link)) continue;
+    // The bot may have put a link in the place of a folder, and through it this would unlink in the main checkout.
+    const folder = dirname(link);
+    if (realpathSync(folder) === join(treeReal, relative(tree.path, folder))) unlinkSync(link);
+  }
+}
+
+/**
+ * Remove a tree whose work is published or given up, changes included, with
+ * its branch. No run calls this. It can be repeated, so a second call
+ * finishes a first one that was killed.
+ *
+ * @param checkoutRoot - The checkout the tree was made from.
+ * @param tree - The tree as its run recorded it.
+ * @param env - The environment for the git children.
+ * @returns `removed`, with a detail when the branch had moved and was kept, or
+ *   `kept`: `not-registered` for a folder git does not list on the recorded
+ *   branch, `inspect-failed` or `remove-refused`.
+ */
+export function releaseBotWorktree(checkoutRoot: string, tree: TreeHandle, env: NodeJS.ProcessEnv): FinishResult {
+  const kept = (keptReason: string, detail: string): FinishResult => ({ disposition: 'kept', keptReason, detail });
+  const entry = listedEntry(checkoutRoot, tree.path, env);
+  if (entry === null) return kept('inspect-failed', 'git worktree list did not answer');
+  const isOurs = entry === undefined ? !existsSync(tree.path) : entry.includes(`branch refs/heads/${tree.branch}`);
+  if (!isOurs) return kept('not-registered', `${tree.path} is not a worktree on branch ${tree.branch}`);
+
+  if (entry !== undefined) {
+    try {
+      if (existsSync(tree.path)) {
+        unlinkRecorded(tree);
+        // A killed removal can take git's own pointer file first, and then git refuses the rest of the folder.
+        if (!existsSync(join(tree.path, '.git'))) rmSync(tree.path, { recursive: true, force: true });
+      }
+    } catch (error: unknown) {
+      return kept('remove-refused', error instanceof Error ? error.message : String(error));
+    }
+    const removed = git(checkoutRoot, [...NO_HOOKS, 'worktree', 'remove', '--force', tree.path], env);
+    if (removed.status !== 0) return kept('remove-refused', lastLine(removed.stderr) || 'git worktree remove failed');
+  }
+  return { disposition: 'removed', keptReason: null, detail: dropBranchAt(checkoutRoot, tree.branch, tree.baseCommit, env) };
 }
