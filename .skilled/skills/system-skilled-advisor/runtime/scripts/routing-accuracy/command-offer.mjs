@@ -37,7 +37,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { loadSession as loadSharedSession } from '../../../../../hooks/shared/session-readers/index.mjs';
-import { MARK } from './prepare-behaviour-arena.mjs';
+
+// The file name inside `.git` that marks a clone as an arena a replay may run.
+export const MARK = 'skilled-behaviour-arena';
 
 const HOOK_RELATIVE = '.skilled/skills/system-spec-kit/runtime/dist/hooks/claude/user-prompt-submit.js';
 const ADVISOR_CLI_RELATIVE = '.skilled/bin/skill-advisor.cjs';
@@ -307,7 +309,7 @@ export async function briefDelivered({ runtime, locator, loadSession, codexConfi
 // ───────────────────────────────────────────────────────────────
 
 // A run log is input, and the folder it names may hold any code, so only this
-// project root or an arena holding the builder's marker may be replayed.
+// project root or an arena holding the marker may be replayed.
 /**
  * Decide whether a run line's checkout may run its own code.
  *

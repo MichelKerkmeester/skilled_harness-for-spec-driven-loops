@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -19,8 +19,6 @@ import {
   sanitizeDerivedValue,
   sanitizeDiagnostic,
 } from '../../lib/derived/sanitizer.js';
-import { syncDerivedMetadata } from '../../lib/derived/sync.js';
-import { SkillDerivedV2Schema } from '../../schemas/skill-derived-v2.js';
 
 interface SkillFixtureOptions {
   readonly slug: string;
@@ -101,7 +99,7 @@ function writeSkillFixture(options: SkillFixtureOptions): string {
   return skillDir;
 }
 
-describe('sa-008..sa-011 — auto-indexing derived metadata stress behavior', () => {
+describe('sa-008..sa-010 — auto-indexing derived metadata stress behavior', () => {
   it('sa-008 extracts deterministic capped metadata from a large local skill corpus', () => {
     const skillDir = writeSkillFixture({
       slug: 'auto-indexing-large',
@@ -197,54 +195,5 @@ describe('sa-008..sa-011 — auto-indexing derived metadata stress behavior', ()
       '.skilled/skills/provenance/graph-metadata.json',
     ]);
     expect(graphPath).toContain('graph-metadata.json');
-  });
-
-  it('sa-011 syncs many graph-metadata derived blocks without mutating SKILL.md sources', () => {
-    const skillDirs = Array.from({ length: 48 }, (_, index) =>
-      writeSkillFixture({
-        slug: `sync-skill-${index}`,
-        referenceCount: 16,
-        assetCount: 10,
-        keyFileCount: 10,
-      }),
-    );
-    const beforeSkillMd = new Map(skillDirs.map((skillDir) => [
-      skillDir,
-      readFileSync(join(skillDir, 'SKILL.md'), 'utf8'),
-    ]));
-    const now = new Date('2026-04-30T00:00:00.000Z');
-
-    const results = skillDirs.map((skillDir) => syncDerivedMetadata({
-      workspaceRoot: tmpDir,
-      skillDir,
-      now,
-      lifecycleStatus: 'active',
-    }));
-    const secondPass = skillDirs.map((skillDir) => syncDerivedMetadata({
-      workspaceRoot: tmpDir,
-      skillDir,
-      now,
-      lifecycleStatus: 'active',
-    }));
-
-    expect(results.every((result) => result.changed)).toBe(true);
-    // Idempotence invariant: second sync over an unchanged SKILL.md must report
-    // Changed=false. Fixed by excluding `generated_at` from the
-    // derived-block comparison and preserving the existing block on disk when
-    // content is stable.
-    expect(secondPass.every((result) => result.changed === false)).toBe(true);
-    expect(secondPass).toHaveLength(skillDirs.length);
-    for (const skillDir of skillDirs) {
-      const graph = JSON.parse(readFileSync(join(skillDir, 'graph-metadata.json'), 'utf8')) as Record<string, unknown>;
-      const derived = SkillDerivedV2Schema.parse(graph.derived);
-
-      expect(graph.schema_version).toBe(2);
-      expect(graph.retained_author_field).toEqual({ owner: 'stress-test', stable: true });
-      expect(readFileSync(join(skillDir, 'SKILL.md'), 'utf8')).toBe(beforeSkillMd.get(skillDir));
-      expect(derived.generated_at).toBe(now.toISOString());
-      expect(derived.lifecycle_status).toBe('active');
-      expect(derived.source_docs.length).toBeLessThanOrEqual(64);
-      expect(derived.key_files.length).toBeLessThanOrEqual(64);
-    }
   });
 });

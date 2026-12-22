@@ -31,7 +31,6 @@ process.env.SYSTEM_SKILLED_ADVISOR_DB_DIR = mkdtempSync(join(tmpdir(), 'python-t
 process.env.SPECKIT_SKILL_ADVISOR_FORCE_LOCAL = '1';
 delete process.env[PRIVATE_SKILL_ROOTS_ENV];
 
-const { runLaneAblation } = await import('../../lib/scorer/ablation.js');
 const { scoreAdvisorPrompt } = await import('../../lib/scorer/fusion.js');
 
 interface CorpusRow {
@@ -286,17 +285,5 @@ describe('027/003 AC-1/AC-2 regression-protection parity and §11 gates', () => 
     // rows removed). The stratified holdout's 40-row sample shifted strata; net accuracy
     // dropped by 1 row. Threshold lowered to track the new baseline.
     expect(holdoutCorrect).toBeGreaterThanOrEqual(17);
-  });
-
-  it('AC-4 ablation disabling lexical reduces corpus accuracy', () => {
-    const rows = loadCorpus();
-    const report = runLaneAblation({
-      workspaceRoot: WORKSPACE_ROOT,
-      cases: rows.map((row) => ({ prompt: row.prompt, expectedSkill: goldSkill(row) ?? 'UNKNOWN' }))
-        .filter((row) => row.expectedSkill !== 'UNKNOWN'),
-    });
-    const lexical = report.lanes.find((lane) => lane.disabledLane === 'lexical');
-    expect(lexical).toBeDefined();
-    expect((lexical?.accuracy ?? 1)).toBeLessThan(report.baseline.accuracy);
   });
 });

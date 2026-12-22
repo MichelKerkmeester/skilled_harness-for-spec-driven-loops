@@ -167,7 +167,6 @@ export interface AdvisorScoringOptions {
   readonly confidenceThreshold?: number;
   readonly uncertaintyThreshold?: number;
   readonly includeAllCandidates?: boolean;
-  readonly disabledLanes?: readonly ScorerLane[];
   readonly runtimeLaneHealth?: Partial<Record<ScorerLane, LaneRuntimeHealthSignal>>;
   /**
    * Optional scorer lane weights for one scoring call. Overrides are merged over

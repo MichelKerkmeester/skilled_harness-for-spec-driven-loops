@@ -6,7 +6,7 @@ trigger_phrases:
   - "derived extraction"
   - "deterministic n-gram"
   - "graph-metadata derived"
-version: 0.8.2.0
+version: 0.8.3.0
 id: AI-001
 category: auto_indexing
 stage: routing
@@ -23,16 +23,15 @@ Prompt: Manual validation that derived/extract.ts produces deterministic n-gram 
 
 ## 1. OVERVIEW
 
-Validate that derived extraction in `lib/derived/extract.ts` produces deterministic, stable output from SKILL.md frontmatter, body, fenced examples, `references/**`, `assets/**`, `intent_signals`, `source_docs` and declared `key_files` and that `lib/derived/sync.ts` writes the result only to `graph-metadata.json.derived` without mutating SKILL.md.
+Validate that derived extraction in `lib/derived/extract.ts` produces deterministic, stable output from SKILL.md frontmatter, body, fenced examples, `references/**`, `assets/**`, `intent_signals`, `source_docs` and declared `key_files` and that it never mutates SKILL.md.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Disposable workspace copy.
-- Advisor runtime built.
-- A target skill with a SKILL.md plus `references/` and `assets/` content (for example `sk-doc`).
-- `diff` available.
+- The advisor package is installed (`node_modules` present).
+
+The extractor writes no file, so its test suite is the way to run it. The suite builds a throwaway skill with a `SKILL.md`, `references/`, `assets/` and declared key files.
 
 ---
 
@@ -40,40 +39,30 @@ Validate that derived extraction in `lib/derived/extract.ts` produces determinis
 
 ### Commands
 
-1. Capture pre-state of the target skill:
+1. Run the extraction suite twice from the repository root:
 
 ```bash
-cp .skilled/skills/sk-doc/graph-metadata.json /tmp/pre-derived.json
-cp .skilled/skills/sk-doc/SKILL.md /tmp/pre-skill.md
+cd .skilled/skills/system-skilled-advisor/runtime
+node_modules/.bin/vitest run tests/lifecycle-derived-metadata.vitest.ts
+node_modules/.bin/vitest run tests/lifecycle-derived-metadata.vitest.ts
 ```
 
-2. Touch the target skill to force reindex:
+2. Confirm that no tracked file changed:
 
 ```bash
-touch .skilled/skills/sk-doc/SKILL.md
+git status --short ..
 ```
-
-3. Wait for debounce + reindex.
-4. Recompute with a repeat touch and capture again:
-
-```bash
-touch .skilled/skills/sk-doc/SKILL.md
-cp .skilled/skills/sk-doc/graph-metadata.json /tmp/post-derived.json
-```
-
-5. Diff `graph-metadata.json` pre vs post and compare `SKILL.md` pre vs post.
 
 ### Expected
 
-- `graph-metadata.json.derived` section is populated with n-grams, patterns and provenance fingerprints.
-- Two consecutive touches produce identical derived output for unchanged source content (deterministic).
-- `SKILL.md` is byte-identical pre vs post (never mutated by derived extraction).
-- Extracted tokens are scoped to the configured inputs: frontmatter, body, examples, `references/**`, `assets/**`, `intent_signals`, `source_docs` and `derived.key_files`.
+- Both runs exit 0. `AC-1 and B1 extract deterministic derived metadata from every approved source category` is among the passing tests.
+- `git status` prints the same lines as before the runs, so extraction changed no `SKILL.md` and no `graph-metadata.json`.
+- The key file test passes, so absolute, escaping and symlinked-out paths stay out of the extracted values.
 
 ### Evidence
 
 - Capture each command's output and exit status.
-- Record the `graph-metadata.json.derived` entries and provenance fingerprints, output stability across repeated touches, the `SKILL.md` byte comparison, and which configured source types contributed tokens.
+- Record the passing test names and the `git status` output before and after.
 
 ### Pass / Fail
 
@@ -84,9 +73,9 @@ cp .skilled/skills/sk-doc/graph-metadata.json /tmp/post-derived.json
 
 | Symptom | Detection | Action |
 | --- | --- | --- |
-| Non-deterministic output | Diff shows shuffled arrays or timestamps | Inspect `extract.ts` sort order and provenance fingerprints. |
-| SKILL.md mutated | `SKILL.md` byte diff non-empty | Block release. Derived writes must never touch SKILL.md. |
-| Unexpected inputs scraped | Tokens include paths outside allowed inputs | Audit `extract.ts` input enumeration. |
+| Non-deterministic output | The determinism test fails | Inspect `extract.ts` sort order and provenance fingerprints. |
+| A tracked file changed | `git status` shows a new line | Block release. Extraction must never write a file. |
+| Unexpected inputs scraped | The key file test fails | Audit `extract.ts` input enumeration. |
 
 ---
 
@@ -96,7 +85,7 @@ cp .skilled/skills/sk-doc/graph-metadata.json /tmp/post-derived.json
 - Scenario [AI-002](../../manual-testing-playbook/auto-indexing/sanitizer-boundaries.md), A7 sanitizer boundary enforcement.
 - Scenario [AI-003](../../manual-testing-playbook/auto-indexing/provenance-and-trust-lanes.md), provenance and trust lane tagging.
 - Feature [`auto-indexing/derived-extraction.md`](../../feature-catalog/auto-indexing/derived-extraction.md).
-- Source: `.skilled/skills/system-skilled-advisor/runtime/lib/derived/extract.ts` and `lib/derived/sync.ts`.
+- Source: `.skilled/skills/system-skilled-advisor/runtime/lib/derived/extract.ts`.
 
 ---
 

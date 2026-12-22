@@ -8,7 +8,7 @@ trigger_phrases:
   - "advisor daemon"
   - "skill graph"
 importance_tier: "important"
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # Architecture: system-skilled-advisor
@@ -75,7 +75,7 @@ system-skilled-advisor/
 │   ├── handlers/            # Command handlers
 │   ├── tools/               # Command definitions and dispatcher
 │   ├── lib/                 # 21 flat modules (caller-context, df-idf, route-exclusions,
-│   │                        # render, prompt-cache, ...) and 13 domain folders: scorer,
+│   │                        # render, prompt-cache, ...) and 12 domain folders: scorer,
 │   │                        # daemon, freshness, lifecycle, skill-graph, ipc, ...
 │   ├── schemas/             # Zod and JSON contracts
 │   ├── compat/              # Public compatibility export barrel
@@ -124,8 +124,6 @@ The advisor treats its SQLite skill graph as the durable record. Recommendations
 The daemon is composed of focused subsystems that share the IPC layer and the SQLite skill graph.
 
 **Scorer.** Four lanes fuse into a single calibrated score: explicit author signals, lexical overlap, skill-graph causality and derived metadata. The fusion respects per-lane weights and emits per-lane attribution alongside the final score. Command detail lives in `references/runtime/cli-front-door-contract.md`, and lane semantics live in `references/scoring/advisor-scorer.md`. A command row passes on its own phrases or its slash string.
-
-**Shadow-delta sink.** `advisor_recommend` returns shadow comparison data without writing by default. Durable JSONL deltas are recorded only when `SPECKIT_ADVISOR_SHADOW_DELTA_PATH` points to a workspace-contained file or `SPECKIT_ADVISOR_SHADOW_DELTA_ENABLED=1` / `true` enables the default sink; the launcher allowlist forwards both env names to the daemon child.
 
 **Daemon and freshness.** A chokidar watcher under `lib/daemon/` observes `.skilled/skills/*/SKILL.md`, per-skill `ROUTER.md` and per-skill `graph-metadata.json` files. On change, it incrementally reindexes metadata and refreshes the trust-state vocabulary: `live`, `stale`, `absent`, `unavailable`.
 

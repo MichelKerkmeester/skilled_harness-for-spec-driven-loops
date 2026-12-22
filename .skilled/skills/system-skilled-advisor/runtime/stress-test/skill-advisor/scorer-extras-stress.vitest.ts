@@ -4,11 +4,10 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { runLaneAblation } from '../../lib/scorer/ablation.js';
 import { scoreAdvisorPrompt } from '../../lib/scorer/fusion.js';
 import { createFixtureProjection } from '../../lib/scorer/projection.js';
 import { DEFAULT_SCORER_WEIGHTS, SCORER_LANES } from '../../lib/scorer/weights-config.js';
-import type { ScorerLane, SkillProjection } from '../../lib/scorer/types.js';
+import type { SkillProjection } from '../../lib/scorer/types.js';
 
 function skillProjection(input: {
   readonly id: string;
@@ -69,74 +68,6 @@ describe('sa-022 / sa-023 — scorer extras', () => {
       expect(contribution.weightedScore).toBeGreaterThanOrEqual(0);
       expect(typeof contribution.shadowOnly).toBe('boolean');
       expect(JSON.stringify(contribution)).not.toContain('private@example.com');
-    }
-  });
-
-  it('runs lane-by-lane ablation without mutating live scorer weights', () => {
-    const projection = createFixtureProjection([
-      skillProjection({
-        id: 'explicit-heavy',
-        keywords: ['explicit heavy'],
-        intentSignals: ['explicit heavy'],
-      }),
-      skillProjection({
-        id: 'metadata-route',
-        derivedTriggers: ['xqzv generated marker'],
-      }),
-    ]);
-    const weightsBefore = JSON.stringify(DEFAULT_SCORER_WEIGHTS);
-
-    const report = runLaneAblation({
-      workspaceRoot: process.cwd(),
-      projection,
-      cases: [
-        { prompt: 'implement explicit heavy workflow', expectedSkill: 'explicit-heavy' },
-        { prompt: 'implement xqzv generated marker', expectedSkill: 'metadata-route' },
-      ],
-    });
-
-    expect(report.baseline).toEqual(expect.objectContaining({
-      disabledLane: 'none',
-      total: 2,
-    }));
-    expect(report.baseline.correct).toBeGreaterThan(0);
-    expect(report.baseline.accuracy).toBeGreaterThan(0);
-    expect(report.lanes.map((slice) => slice.disabledLane).sort()).toEqual([...SCORER_LANES].sort());
-    expect(report.lanes.every((slice) => slice.total === 2)).toBe(true);
-
-    const derivedSlice = report.lanes.find((slice) => slice.disabledLane === 'derived_generated');
-    expect(derivedSlice).toEqual(expect.objectContaining({
-      disabledLane: 'derived_generated',
-      total: 2,
-    }));
-    expect(JSON.stringify(DEFAULT_SCORER_WEIGHTS)).toBe(weightsBefore);
-  });
-
-  it('keeps every ablation slice labeled with a valid scorer lane', () => {
-    const projection = createFixtureProjection([
-      skillProjection({
-        id: 'stress-route',
-        keywords: ['stress route'],
-        intentSignals: ['stress route'],
-        derivedTriggers: ['stress route'],
-      }),
-    ]);
-    const validLanes = new Set<ScorerLane>(SCORER_LANES);
-
-    const report = runLaneAblation({
-      workspaceRoot: process.cwd(),
-      projection,
-      cases: Array.from({ length: 25 }, () => ({
-        prompt: 'implement stress route',
-        expectedSkill: 'stress-route',
-      })),
-    });
-
-    expect(report.lanes).toHaveLength(SCORER_LANES.length);
-    for (const slice of report.lanes) {
-      expect(validLanes.has(slice.disabledLane as ScorerLane)).toBe(true);
-      expect(slice.accuracy).toBeGreaterThanOrEqual(0);
-      expect(slice.accuracy).toBeLessThanOrEqual(1);
     }
   });
 });

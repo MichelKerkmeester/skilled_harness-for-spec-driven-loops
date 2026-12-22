@@ -31,7 +31,6 @@ derived/
 +-- extract.ts         # Derived metadata extraction
 +-- provenance.ts      # Provenance helpers
 +-- sanitizer.ts       # Prompt-safe metadata sanitization
-+-- sync.ts            # Derived metadata sync helpers
 +-- trust-lanes.ts     # Trust-lane classification
 `-- README.md
 ```
@@ -47,7 +46,6 @@ derived/
 | `anti-stuffing.ts` | Detects content stuffing patterns. |
 | `provenance.ts` | Preserves metadata provenance details. |
 | `trust-lanes.ts` | Classifies metadata into advisor trust lanes. |
-| `sync.ts` | Synchronizes derived metadata state. |
 
 ---
 
@@ -78,7 +76,6 @@ skill source metadata
 | `extract.ts` | TypeScript module | Derived metadata extraction. |
 | `sanitizer.ts` | TypeScript module | Prompt-safe metadata cleanup. |
 | `trust-lanes.ts` | TypeScript module | Trust-lane classification. |
-| `sync.ts` | TypeScript module | Derived metadata sync. |
 
 ---
 

@@ -164,7 +164,7 @@ function repairDerived(skillDir, derived) {
 }
 
 // Stable comparison: the block changed iff anything other than last_updated_at
-// differs. Mirrors the sync.ts stableDerivedJson idempotency contract.
+// differs, so repeated runs over an unchanged skill write nothing.
 function derivedChanged(oldDerived, newDerived) {
   const strip = (d) => {
     const c = { ...d };

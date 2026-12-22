@@ -36,11 +36,6 @@
   },
   {
     "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/auto-indexing/sync.md",
-    "diskPath": "feature-catalog/auto-indexing/sync.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
     "leafResourceId": "feature-catalog/cli-surface/advisor-rebuild.md",
     "diskPath": "feature-catalog/cli-surface/advisor-rebuild.md"
   },
@@ -178,11 +173,6 @@
     "workflowMode": "system-skilled-advisor",
     "leafResourceId": "feature-catalog/python-compat/regression-suite.md",
     "diskPath": "feature-catalog/python-compat/regression-suite.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/scorer-fusion/ablation.md",
-    "diskPath": "feature-catalog/scorer-fusion/ablation.md"
   },
   {
     "workflowMode": "system-skilled-advisor",
@@ -431,11 +421,6 @@
   },
   {
     "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "manual-testing-playbook/native-cli-tools/shadow-delta-sink.md",
-    "diskPath": "manual-testing-playbook/native-cli-tools/shadow-delta-sink.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
     "leafResourceId": "manual-testing-playbook/native-cli-tools/skill-graph-query.md",
     "diskPath": "manual-testing-playbook/native-cli-tools/skill-graph-query.md"
   },
@@ -488,11 +473,6 @@
     "workflowMode": "system-skilled-advisor",
     "leafResourceId": "manual-testing-playbook/python-compat/threshold-flag.md",
     "diskPath": "manual-testing-playbook/python-compat/threshold-flag.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "manual-testing-playbook/scorer-fusion/ablation.md",
-    "diskPath": "manual-testing-playbook/scorer-fusion/ablation.md"
   },
   {
     "workflowMode": "system-skilled-advisor",

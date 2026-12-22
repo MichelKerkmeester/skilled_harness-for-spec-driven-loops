@@ -1,9 +1,8 @@
 ---
 title: "Skill Advisor Data: Static Runtime Inputs"
-description: "Data folder for tracked advisor JSON inputs plus ignored opt-in shadow delta logs."
+description: "Data folder for tracked advisor JSON inputs."
 trigger_phrases:
   - "advisor data"
-  - "shadow deltas"
 ---
 
 # Skill Advisor Data: Static Runtime Inputs
@@ -12,13 +11,12 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`runtime/data/` stores tracked JSON inputs copied into advisor dist during build. Shadow delta JSONL logs may appear here only when shadow-delta recording is explicitly enabled, and they are ignored runtime state.
+`runtime/data/` stores tracked JSON inputs copied into advisor dist during build.
 
 Current state:
 
 - Tracks `prompt-policy.default.json` as the default prompt policy input.
 - Copies tracked `*.json` files into `dist/runtime/data` during `npm run build`.
-- Ignores `shadow-deltas.jsonl` because it is opt-in observed runtime telemetry.
 
 ---
 
@@ -27,7 +25,6 @@ Current state:
 ```text
 data/
 +-- prompt-policy.default.json  # Tracked prompt policy input copied into dist
-+-- shadow-deltas.jsonl         # Ignored runtime telemetry when shadow-delta recording is enabled
 `-- README.md
 ```
 
@@ -38,7 +35,6 @@ data/
 | File | Responsibility |
 |---|---|
 | `prompt-policy.default.json` | Default prompt policy input copied into build output. |
-| `shadow-deltas.jsonl` | Ignored opt-in shadow-delta records for comparison or diagnostics. |
 
 ---
 
@@ -56,7 +52,6 @@ Main flow:
 build or runtime path
   -> read tracked JSON input
   -> copy to dist/runtime/data during build
-  -> append ignored shadow telemetry only when enabled by env
 ```
 
 ---
@@ -66,7 +61,6 @@ build or runtime path
 | Entrypoint | Type | Purpose |
 |---|---|---|
 | `prompt-policy.default.json` | Data file | Default prompt policy input. |
-| `shadow-deltas.jsonl` | Runtime file | Ignored opt-in shadow delta record store. |
 
 ---
 
@@ -85,4 +79,3 @@ Expected result: exit code `0`.
 ## 7. RELATED
 
 - [`../README.md`](../README.md)
-- [`../lib/shadow/README.md`](../lib/shadow/README.md)

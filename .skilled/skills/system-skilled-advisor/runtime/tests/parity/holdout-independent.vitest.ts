@@ -219,7 +219,6 @@ const SCORING_SURFACES: readonly ScoringSurface[] = [
 // Runtime files that name a scored corpus without scoring it.
 const NON_SCORING_REFERENCES: Readonly<Record<string, string>> = {
   'scripts/routing-accuracy/build-holdout.mjs': 'assembles the holdout from its source fixtures and scores nothing',
-  'tests/migration-lineage-identity.vitest.ts': 'checks that an archived corpus path still resolves and scores nothing',
   'tests/parity/holdout-independent.vitest.ts': 'this gate',
   'tests/scorer/fixtures/harder-intent-prompt-corpus.ts': 'defines the harder corpus',
   'tests/scorer/fixtures/intent-prompt-corpus.ts': 'defines the intent corpus',

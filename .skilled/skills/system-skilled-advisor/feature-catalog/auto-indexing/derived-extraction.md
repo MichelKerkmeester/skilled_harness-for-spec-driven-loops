@@ -6,7 +6,7 @@ trigger_phrases:
   - "n-gram extraction"
   - "graph-metadata derived"
   - "deterministic extraction"
-version: 0.8.1.0
+version: 0.8.2.0
 ---
 
 # Deterministic Derived Extraction
@@ -19,7 +19,7 @@ Automatically generate routing-ready derived entries for every skill without han
 
 ## 2. HOW IT WORKS
 
-`lib/derived/extract.ts` reads frontmatter, SKILL.md body, fenced examples, `references/**`, `assets/**`, `intent_signals`, `source_docs` and declared `derived.key_files`. It emits n-grams and triggered patterns with stable sort order. `lib/derived/sync.ts` writes the result into `graph-metadata.json.derived` only. SKILL.md is never mutated. The extraction pipeline is the same path consumed by rebuild-from-source (see [`daemon-and-freshness/rebuild-from-source.md`](../../feature-catalog/daemon-and-freshness/rebuild-from-source.md)).
+`lib/derived/extract.ts` reads frontmatter, SKILL.md body, fenced examples, `references/**`, `assets/**`, `intent_signals`, `source_docs` and declared `derived.key_files`. It emits n-grams and triggered patterns with stable sort order. The extractor returns its result and writes no file, so SKILL.md is never mutated. The `derived` block on disk is written by `sk-doc`, in `sk-create-skill/scripts/regenerate-skill-derived.cjs`. The extraction pipeline is the same path consumed by rebuild-from-source (see [`daemon-and-freshness/rebuild-from-source.md`](../../feature-catalog/daemon-and-freshness/rebuild-from-source.md)).
 
 ---
 
@@ -30,13 +30,12 @@ Automatically generate routing-ready derived entries for every skill without han
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-skilled-advisor/runtime/lib/derived/extract.ts` | Library | Source reference |
-| `.skilled/skills/system-skilled-advisor/runtime/lib/derived/sync.ts` | Library | Source reference |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-advisor/runtime/tests/lifecycle-derived-metadata.vitest.ts` | Automated test | derived-sync correctness |
+| `.skilled/skills/system-skilled-advisor/runtime/tests/lifecycle-derived-metadata.vitest.ts` | Automated test | extraction and fingerprint correctness |
 | `Playbook scenario [AI-001](../../manual-testing-playbook/auto-indexing/derived-extraction.md).` | Manual playbook | Source reference |
 
 ---

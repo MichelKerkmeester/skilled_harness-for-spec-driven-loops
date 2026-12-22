@@ -6,25 +6,24 @@ trigger_phrases:
   - "sanitizeSkillLabel"
   - "write boundary sanitizer"
   - "skill label hygiene"
-version: 0.8.1.0
+version: 0.8.2.0
 ---
 
 # A7 Sanitizer at Every Write Boundary
 
 ## 1. OVERVIEW
 
-Keep malformed or malicious skill labels out of every surface that touches trust: SQLite rows, graph-metadata derived writes, response envelopes and adapter diagnostics. A single sanitizer, applied at every boundary, is the routing surface's anti-injection line.
+Keep malformed or malicious skill labels out of every surface that touches trust: SQLite rows, response envelopes and adapter diagnostics. A single sanitizer, applied at every boundary, is the routing surface's anti-injection line.
 
 ---
 
 ## 2. HOW IT WORKS
 
-`lib/derived/sanitizer.ts` normalizes skill labels to the slug shape `[a-z0-9][a-z0-9-]*` and rejects control characters, path separators and prompt-shaped content. It runs at four write boundaries:
+`lib/derived/sanitizer.ts` normalizes skill labels to the slug shape `[a-z0-9][a-z0-9-]*` and rejects control characters, path separators and prompt-shaped content. It runs at three write boundaries:
 
 1. SQLite persistence writes from the daemon.
-2. `graph-metadata.json.derived` writes from `lib/derived/sync.ts`.
-3. Response envelopes emitted by `handlers/advisor-recommend.ts`.
-4. Diagnostic records written by `hooks/*/user-prompt-submit.ts`.
+2. Response envelopes emitted by `handlers/advisor-recommend.ts`.
+3. Diagnostic records written by `hooks/*/user-prompt-submit.ts`.
 
 Unsanitized labels never leak to readers.
 
@@ -37,7 +36,6 @@ Unsanitized labels never leak to readers.
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-skilled-advisor/runtime/lib/derived/sanitizer.ts` | Library | Source reference |
-| `.skilled/skills/system-skilled-advisor/runtime/lib/derived/sync.ts` | Library | Source reference |
 | `.skilled/skills/system-skilled-advisor/runtime/handlers/advisor-recommend.ts` | Handler | Source reference |
 
 ### Validation And Tests

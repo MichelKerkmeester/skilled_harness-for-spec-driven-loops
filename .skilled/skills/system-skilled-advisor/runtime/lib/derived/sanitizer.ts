@@ -87,5 +87,3 @@ export function sanitizeDiagnostic(value: string): string {
   return sanitizeDerivedValue(value, 'diagnostic')?.value ?? 'SANITIZED_DIAGNOSTIC';
 }
 
-export const DERIVED_SANITIZER_VERSION = SKILL_DERIVED_SANITIZER_VERSION;
-

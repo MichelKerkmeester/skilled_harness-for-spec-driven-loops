@@ -215,13 +215,12 @@ type LaneMatchIndex = Map<string, LaneMatchIndexEntry>;
 
 function buildLaneRuntimeHealth(
   laneScores: LaneScores,
-  disabled: ReadonlySet<ScorerLane>,
   runtimeLaneHealth: AdvisorScoringOptions['runtimeLaneHealth'] | undefined,
 ): readonly LaneRuntimeHealth[] {
   return SCORER_LANES.map((lane): LaneRuntimeHealth => {
     const matchCount = laneScores[lane].length;
     const signal = runtimeLaneHealth?.[lane];
-    if (!disabled.has(lane) && signal?.status === 'runtime_degraded' && matchCount === 0) {
+    if (signal?.status === 'runtime_degraded' && matchCount === 0) {
       return {
         lane,
         status: 'runtime_degraded',
@@ -298,13 +297,12 @@ export function isLowInformationPrompt(prompt: string): boolean {
 export function fuseAdvisorLaneRanks(
   laneScores: LaneScores,
   weights: Readonly<Record<ScorerLane, number>>,
-  disabled: ReadonlySet<ScorerLane> = new Set(),
   runtimeDegraded: ReadonlySet<ScorerLane> = new Set(),
 ): AdvisorRrfFusion {
   const lists: RankedList[] = SCORER_LANES.map((lane) => ({
     source: lane,
     results: rankedRrfItems(laneScores[lane]),
-    weight: disabled.has(lane) || runtimeDegraded.has(lane) || !isLiveScorerLane(lane)
+    weight: runtimeDegraded.has(lane) || !isLiveScorerLane(lane)
       ? 0
       : weights[lane],
   }));
@@ -479,29 +477,24 @@ function uncertaintyFor(contributions: readonly LaneContribution[], confidence: 
 function buildLaneScores(
   prompt: string,
   projection: AdvisorProjection,
-  disabled: Set<ScorerLane>,
   affordances: readonly NormalizedAffordance[],
   useRrfFusion: boolean,
 ): LaneScoreBundle {
   const scores = emptyLaneScores();
-  if (!disabled.has('explicit_author')) {
-    scores.explicit_author = scoreExplicitLane(prompt, projection);
-  }
-  if (!disabled.has('lexical')) scores.lexical = scoreLexicalLane(prompt, projection);
-  if (!disabled.has('derived_generated')) scores.derived_generated = scoreDerivedLane(prompt, projection, new Date(), affordances);
-  let graphConflictMatches: readonly LaneMatch[] = [];
-  let graphSupportBySeed: ReadonlyMap<string, ReadonlyMap<string, number>> = new Map();
-  if (!disabled.has('graph_causal')) {
-    const graphSplit = scoreGraphCausalLaneSplit([
-      ...scores.explicit_author,
-      ...scores.lexical,
-      ...scores.derived_generated,
-    ], projection, {}, affordances);
-    scores.graph_causal = useRrfFusion ? graphSplit.positiveMatches : graphSplit.combinedMatches;
-    graphConflictMatches = graphSplit.conflictMatches;
-    graphSupportBySeed = graphSplit.positiveSupportBySeed;
-  }
-  return { laneScores: scores, graphConflictMatches, graphSupportBySeed };
+  scores.explicit_author = scoreExplicitLane(prompt, projection);
+  scores.lexical = scoreLexicalLane(prompt, projection);
+  scores.derived_generated = scoreDerivedLane(prompt, projection, new Date(), affordances);
+  const graphSplit = scoreGraphCausalLaneSplit([
+    ...scores.explicit_author,
+    ...scores.lexical,
+    ...scores.derived_generated,
+  ], projection, {}, affordances);
+  scores.graph_causal = useRrfFusion ? graphSplit.positiveMatches : graphSplit.combinedMatches;
+  return {
+    laneScores: scores,
+    graphConflictMatches: graphSplit.conflictMatches,
+    graphSupportBySeed: graphSplit.positiveSupportBySeed,
+  };
 }
 
 // Smallest gap the rounded weighted score can still express, so a bounded
@@ -1301,38 +1294,36 @@ export function scoreAdvisorPrompt(rawPrompt: string, options: AdvisorScoringOpt
   );
   const promptLower = prompt.toLowerCase();
   const weights = effectiveScorerWeights(options.laneWeightsOverride);
-  const disabled = new Set(options.disabledLanes ?? []);
   const affordances = normalize(options.affordances ?? []);
   const useRrfFusion = isAdvisorRrfFusionEnabled();
   const { laneScores, graphConflictMatches, graphSupportBySeed } = buildLaneScores(
     prompt,
     projection,
-    disabled,
     affordances,
     useRrfFusion,
   );
   const runtimeLaneHealth = options.runtimeLaneHealth;
-  const laneHealth = buildLaneRuntimeHealth(laneScores, disabled, runtimeLaneHealth);
+  const laneHealth = buildLaneRuntimeHealth(laneScores, runtimeLaneHealth);
   const degradedLanes = laneHealth
     .filter((lane) => lane.status === 'runtime_degraded')
     .map((lane) => lane.lane);
   const runtimeDegradedLanes = new Set(degradedLanes);
   const graphConflictIndex = buildConflictMatchIndex(graphConflictMatches);
   const rrfFusion = useRrfFusion
-    ? fuseAdvisorLaneRanks(laneScores, weights, disabled, runtimeDegradedLanes)
+    ? fuseAdvisorLaneRanks(laneScores, weights, runtimeDegradedLanes)
     : null;
   const laneScoreIndexes = Object.fromEntries(
     SCORER_LANES.map((lane) => [lane, buildLaneMatchIndex(laneScores[lane])]),
   ) as Record<ScorerLane, LaneMatchIndex>;
   const liveTotal = SCORER_LANES
-    .filter((lane) => !disabled.has(lane) && !runtimeDegradedLanes.has(lane))
+    .filter((lane) => !runtimeDegradedLanes.has(lane))
     .reduce((total, lane) => isLiveScorerLane(lane) ? total + weights[lane] : total, 0) || liveWeightTotal();
   const runtimeLiveLaneCount = SCORER_LANES
-    .filter((lane) => isLiveScorerLane(lane) && !disabled.has(lane) && !runtimeDegradedLanes.has(lane))
+    .filter((lane) => isLiveScorerLane(lane) && !runtimeDegradedLanes.has(lane))
     .length;
   if (isSpeckitMetricsEnabled() && liveTotal > 0) {
     for (const lane of SCORER_LANES) {
-      if (!isLiveScorerLane(lane) || disabled.has(lane) || runtimeDegradedLanes.has(lane)) continue;
+      if (!isLiveScorerLane(lane) || runtimeDegradedLanes.has(lane)) continue;
       speckitMetrics.setGauge('spec_kit.scorer.fusion_live_weight_share', weights[lane] / liveTotal, { lane });
     }
   }
@@ -1352,8 +1343,8 @@ export function scoreAdvisorPrompt(rawPrompt: string, options: AdvisorScoringOpt
         return {
           lane,
           rawScore,
-          weightedScore: shadowOnly || disabled.has(lane) || runtimeDegraded ? 0 : rawScore * weights[lane],
-          weight: disabled.has(lane) || runtimeDegraded ? 0 : weights[lane],
+          weightedScore: shadowOnly || runtimeDegraded ? 0 : rawScore * weights[lane],
+          weight: runtimeDegraded ? 0 : weights[lane],
           evidence: laneMatch?.evidence ?? [],
           shadowOnly,
         };
@@ -1369,7 +1360,6 @@ export function scoreAdvisorPrompt(rawPrompt: string, options: AdvisorScoringOpt
   // Rank fusion scores by lane position, so a lent-support amount has no
   // meaning there; the bound applies to the weighted sum only.
   const graphLaneLive = isLiveScorerLane('graph_causal')
-    && !disabled.has('graph_causal')
     && !runtimeDegradedLanes.has('graph_causal');
   const seedBound = useRrfFusion || !graphLaneLive
     ? null

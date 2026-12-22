@@ -21,13 +21,13 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
+  MARK,
   backfillRunLog,
   briefDelivered,
   codexHookApproval,
   parseOffer,
   replayOffer,
 } from '../scripts/routing-accuracy/command-offer.mjs';
-import { MARK } from '../scripts/routing-accuracy/prepare-behaviour-arena.mjs';
 
 const OFFERED_HEAD = 'Advisor: live; use sk-git → /doctor:git hooks (ask) 0.82/0.12 pass.';
 const BRIEF = 'Advisor: live; use sk-doc → /create:readme (start) 0.82/0.12 pass.';

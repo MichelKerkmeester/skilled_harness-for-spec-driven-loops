@@ -18,7 +18,7 @@ trigger_phrases:
 Current state:
 
 - Centralizes prompt policy, normalization, scoring and render helpers.
-- Groups compatibility, daemon, derived metadata, freshness, lifecycle, scorer, shadow and utility modules in focused subfolders.
+- Groups compatibility, daemon, derived metadata, freshness, lifecycle, scorer and utility modules in focused subfolders.
 - Keeps subprocess and source-cache behavior close to the advisor runtime path.
 
 ---
@@ -39,12 +39,7 @@ Current state:
        │              ┌───────────────┐        ┌────────────────┐
        └───────────▶  │ Freshness     │ ───▶   │ Compatibility  │
                       │ daemon        │        │ lifecycle      │
-                      └───────┬───────┘        └────────────────┘
-                              │
-                              ▼
-                      ┌───────────────┐
-                      │ Shadow data   │
-                      └───────────────┘
+                      └───────────────┘        └────────────────┘
 
 Dependency direction: handlers/scripts -> lib -> schemas and shared helpers
 ```
@@ -64,7 +59,6 @@ lib/
 +-- ipc/                        # Launcher IPC bridge and idle-timeout helpers
 +-- lifecycle/                  # Skill lifecycle metadata helpers
 +-- scorer/                     # Advisor scorer implementation
-+-- shadow/                     # Shadow-mode telemetry helpers
 +-- shared/                     # Small advisor-local shared helpers
 +-- utils/                      # Small utility functions
 +-- advisor-runtime-values.ts   # Runtime defaults and constants
@@ -129,7 +123,6 @@ lib/
 +-- ipc/
 +-- lifecycle/
 +-- scorer/
-+-- shadow/
 +-- shared/
 +-- skill-graph/
 +-- utils/

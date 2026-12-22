@@ -193,18 +193,4 @@ ${repeatedSpecReference('038-bar', 5)}
     expect(v8?.passed).toBe(false);
     expect(v8?.message).toContain('foreign spec ids dominate rendered content');
   });
-
-  // SKIP: live spec fixture absent in current checkout
-  it.skip('T047-05 passes the live 014 parent handover quality gate', () => {
-    const repoRoot = path.resolve(__dirname, '../../../../../..');
-    const handoverPath = path.join(
-      repoRoot,
-      '.opencode/specs/system-spec-kit/026-graph-and-context-optimization/014-local-embeddings-migration/handover.md',
-    );
-    const content = fs.readFileSync(handoverPath, 'utf-8');
-    const result = validateMemoryQualityContent(content, { filePath: handoverPath });
-
-    expect(result.valid).toBe(true);
-    expect(result.ruleResults.find((rule) => rule.ruleId === 'V8')?.passed).toBe(true);
-  });
 });

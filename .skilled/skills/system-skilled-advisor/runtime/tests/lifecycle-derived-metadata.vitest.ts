@@ -19,11 +19,9 @@ import { applyAntiStuffing } from '../lib/derived/anti-stuffing.js';
 import { extractDerivedMetadata } from '../lib/derived/extract.js';
 import { hasFingerprintChanged } from '../lib/derived/provenance.js';
 import {
-  DERIVED_SANITIZER_VERSION,
   sanitizeDerivedValue,
   sanitizeDiagnostic,
 } from '../lib/derived/sanitizer.js';
-import { syncDerivedMetadata } from '../lib/derived/sync.js';
 import { capContribution, isAuthorLane, trustLaneForSource } from '../lib/derived/trust-lanes.js';
 import { computeCorpusStats, createDebouncedCorpusUpdater } from '../lib/df-idf.js';
 import { createSkillGraphWatcher, type SkillGraphFsWatcher } from '../lib/daemon/watcher.js';
@@ -31,7 +29,6 @@ import { readSkillGraphGeneration } from '../lib/freshness/generation.js';
 import { filterCorpusStatEligible, routePolicyForPath } from '../lib/lifecycle/archive-handling.js';
 import { applyAgeHaircutToLane } from '../lib/lifecycle/age-haircut.js';
 
-import { SkillDerivedV2Schema } from '../schemas/skill-derived-v2.js';
 import { lifecycleFixtures } from './fixtures/lifecycle/index.js';
 
 interface WatchHarness {
@@ -166,12 +163,13 @@ describe('027/002 derived metadata acceptance', () => {
     const dir = writeSkillFixture(root);
     const harness = createWatchHarness();
     const touched: string[] = [];
+    let after = '';
     const watcher = createSkillGraphWatcher({
       workspaceRoot: root,
       watchFactory: harness.watchFactory,
       reindexSkill: ({ skillSlug, skillDir: changedDir }) => {
         touched.push(skillSlug);
-        syncDerivedMetadata({ workspaceRoot: root, skillDir: changedDir, now: new Date('2026-04-20T00:00:00Z') });
+        after = extractDerivedMetadata({ workspaceRoot: root, skillDir: changedDir }).provenanceFingerprint;
         return { indexedFiles: 1 };
       },
       backpressure: { debounceMs: 20, stableWriteMs: 5 },
@@ -183,8 +181,7 @@ describe('027/002 derived metadata acceptance', () => {
     harness.emit('change', skillPath);
     await advance(25);
 
-    const graph = JSON.parse(readFileSync(join(dir, 'graph-metadata.json'), 'utf8')) as { derived: { provenance_fingerprint: string } };
-    expect(hasFingerprintChanged(before, graph.derived.provenance_fingerprint)).toBe(true);
+    expect(hasFingerprintChanged(before, after)).toBe(true);
     expect(touched).toEqual(['alpha']);
     expect(readSkillGraphGeneration(root).generation).toBe(1);
     await watcher.close();
@@ -249,31 +246,6 @@ describe('027/002 derived metadata acceptance', () => {
     // point and by `addDep` deduplication in extract.ts. The provenance
     // invariant on the next line is the authoritative escape check.
     expect(second.provenanceFingerprint).toBe(first.provenanceFingerprint);
-  });
-
-  it('AC-2 sync writes only graph-metadata.json.derived and preserves SKILL.md author signals', () => {
-    const root = workspace('derived-sync');
-    const dir = writeSkillFixture(root);
-    const skillPath = join(dir, 'SKILL.md');
-    const beforeSkill = readFileSync(skillPath, 'utf8');
-
-    const result = syncDerivedMetadata({ workspaceRoot: root, skillDir: dir, now: new Date('2026-04-20T00:00:00Z') });
-    const graph = JSON.parse(readFileSync(join(dir, 'graph-metadata.json'), 'utf8')) as { schema_version: number; derived: unknown; intent_signals: string[] };
-
-    expect(result.changed).toBe(true);
-    expect(readFileSync(skillPath, 'utf8')).toBe(beforeSkill);
-    expect(graph.intent_signals).toEqual(['intent signal route']);
-    expect(graph.schema_version).toBe(2);
-    expect(SkillDerivedV2Schema.parse(graph.derived).sanitizer_version).toBe(DERIVED_SANITIZER_VERSION);
-  });
-
-  it('rejects sync requests when skillDir escapes workspaceRoot containment', () => {
-    const root = workspace('derived-sync-contained');
-    const outsideRoot = workspace('derived-sync-outside');
-    const outsideSkill = writeSkillFixture(outsideRoot);
-
-    expect(() => syncDerivedMetadata({ workspaceRoot: root, skillDir: outsideSkill }))
-      .toThrow(/skillDir must stay under workspaceRoot/);
   });
 
   it('A7 sanitizer rejects instruction-shaped data at sqlite, graph, and diagnostic boundaries', () => {

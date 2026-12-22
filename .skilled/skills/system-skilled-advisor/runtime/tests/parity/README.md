@@ -18,7 +18,7 @@ Current state:
 
 - Loads the labeled routing corpus from `scripts/routing-accuracy/labeled-prompts.jsonl`.
 - Runs the Python scorer through `skill_advisor.py` and compares it with `scoreAdvisorPrompt()`.
-- Checks corpus accuracy, abstention limits, false-fire limits and lexical lane ablation behavior.
+- Checks corpus accuracy, abstention limits and false-fire limits.
 
 ---
 
@@ -36,7 +36,7 @@ parity/
 
 | File | Responsibility |
 |---|---|
-| `python-ts-parity.vitest.ts` | Runs corpus parity checks, holdout accuracy checks and lexical ablation assertions. |
+| `python-ts-parity.vitest.ts` | Runs corpus parity checks and holdout accuracy checks. |
 
 ---
 
@@ -48,7 +48,7 @@ Run from the repository root.
 npm --prefix .skilled/skills/system-skilled-advisor/runtime run test -- tests/parity
 ```
 
-Expected result: parity and ablation assertions pass.
+Expected result: parity assertions pass.
 
 ---
 

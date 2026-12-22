@@ -216,9 +216,8 @@ export function extractDerivedMetadata(options: ExtractDerivedOptions): DerivedE
 
   const antiStuffing = applyAntiStuffing(rawTriggerCandidates, rawKeywordCandidates);
   // graph-metadata.json is intentionally excluded from the provenance hash:
-  // syncDerivedMetadata writes the derived block back into it, so including
-  // its hash would break idempotence (the second sync would see a different
-  // hash because the first sync mutated the file). Authored graph-metadata
+  // a metadata refresh writes the derived block back into it, so including its
+  // hash would change the fingerprint of an otherwise unchanged skill. Authored graph-metadata
   // content (e.g. intent_signals) is already represented in the buckets.
   // Dependencies are deduplicated by path so priorKeyFiles entries that
   // overlap with the explicit SKILL.md / reference / asset list don't

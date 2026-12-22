@@ -165,9 +165,9 @@ function findDerivedFreshnessWarnings(nodes: SkillNodeRow[]): string[] {
     // on a present-but-outdated version.
     const sanitizerVersion = derived.sanitizer_version;
     if (typeof sanitizerVersion !== 'string') {
-      warnings.push(`DERIVED-FRESHNESS: ${node.skillId} derived block has no sanitizer_version (schema v2 requires ${SKILL_DERIVED_SANITIZER_VERSION}); re-run derived sync`);
+      warnings.push(`DERIVED-FRESHNESS: ${node.skillId} derived block has no sanitizer_version (schema v2 requires ${SKILL_DERIVED_SANITIZER_VERSION}); set derived.sanitizer_version in its graph-metadata.json`);
     } else if (sanitizerVersion !== SKILL_DERIVED_SANITIZER_VERSION) {
-      warnings.push(`DERIVED-FRESHNESS: ${node.skillId} sanitizer_version ${sanitizerVersion} predates current ${SKILL_DERIVED_SANITIZER_VERSION}; re-run derived sync`);
+      warnings.push(`DERIVED-FRESHNESS: ${node.skillId} sanitizer_version ${sanitizerVersion} predates current ${SKILL_DERIVED_SANITIZER_VERSION}; review the derived values, then update derived.sanitizer_version in its graph-metadata.json`);
     }
   }
   return warnings;

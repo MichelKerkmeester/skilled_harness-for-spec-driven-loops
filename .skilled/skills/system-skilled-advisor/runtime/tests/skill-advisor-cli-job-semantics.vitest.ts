@@ -2,8 +2,6 @@
 // MODULE: CLI Job Semantics Tests
 // ───────────────────────────────────────────────────────────────────
 
-import { existsSync, readFileSync } from 'node:fs';
-
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { __testing } from '../skill-advisor-cli.js';
@@ -144,7 +142,7 @@ describe('skill-advisor CLI rebuild and scan job semantics', () => {
     console.log(`skill-advisor skill_graph_scan wall-time-ms=${run.durationMs}`);
   }, 240_000);
 
-  it('keeps status trust-state, shadow telemetry, and scan reporting visible through the CLI', () => {
+  it('keeps status trust-state, recommendations, and scan reporting visible through the CLI', () => {
     const scope = makeScope('resident-service');
     const statusRun = runSkillAdvisorShim([
       'advisor_status',
@@ -176,8 +174,6 @@ describe('skill-advisor CLI rebuild and scan job semantics', () => {
     expect(recommendRun.exitCode, recommendRun.stderr).toBe(0);
     const recommendation = parseJsonOutput<RecommendPayload>(recommendRun);
     expect(recommendation.data?.recommendations?.[0]?.skillId).toBe('sk-code');
-    expect(existsSync(scope.shadowDeltaPath)).toBe(true);
-    expect(readFileSync(scope.shadowDeltaPath, 'utf8').trim().split('\n').length).toBeGreaterThanOrEqual(1);
 
     const scanRun = runSkillAdvisorShim([
       'skill_graph_scan',
