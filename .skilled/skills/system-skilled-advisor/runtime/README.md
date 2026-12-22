@@ -143,7 +143,7 @@ runtime/
 |   +-- daemon/                    # Daemon lifecycle and watcher
 |   +-- freshness/                 # Cache invalidation and trust state
 |   +-- lifecycle/                 # Status, age haircut, archive
-|   +-- derived/                   # Derived-metadata extraction and provenance
+|   +-- derived/                   # Trust lanes and key-file path containment
 |   +-- compat/                    # Daemon probe and redirect metadata
 |   +-- auth/                      # Trusted caller checks
 |   +-- cross-skill-edges/         # Inbound enhance-edge propagation

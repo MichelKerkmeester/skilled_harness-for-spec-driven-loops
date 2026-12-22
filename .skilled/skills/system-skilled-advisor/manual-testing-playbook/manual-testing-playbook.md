@@ -1,7 +1,7 @@
 ---
 title: "Skill Advisor: Manual Testing Playbook"
 description: "Canonical sk-doc manual testing playbook for the Skill Advisor manual scenario corpus across the native command surface, runtime hooks, compatibility, daemon state, indexing, lifecycle, scorer and Python compatibility workflows."
-version: 0.8.23.0
+version: 0.8.24.0
 ---
 
 # Skill Advisor: Manual Testing Playbook
@@ -33,9 +33,9 @@ A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome, its 
 
 ## 1. OVERVIEW
 
-This playbook provides 52 scenario files across 9 categories, one of them a live conversation scenario, validating the Skill Advisor surface. Scenario IDs use a multi-prefix scheme: `NC` for the native command surface, `CL` for CLI hooks plus plugin behavior, `CP` for compatibility plus disable controls, `OP` for operator H5 states, `AU` for auto-update daemon behavior, `AI` for auto-indexing, `LC` for lifecycle routing, `SC` for scorer fusion and `PC` for Python compatibility.
+This playbook provides 49 scenario files across 9 categories, one of them a live conversation scenario, validating the Skill Advisor surface. Scenario IDs use a multi-prefix scheme: `NC` for the native command surface, `CL` for CLI hooks plus plugin behavior, `CP` for compatibility plus disable controls, `OP` for operator H5 states, `AU` for auto-update daemon behavior, `AI` for auto-indexing, `LC` for lifecycle routing, `SC` for scorer fusion and `PC` for Python compatibility.
 
-Coverage note (2026-05-07): the prior operator scenario corpus now lives under `manual-testing-playbook/` as the canonical manual validation package. Former `SAD-NNN` IDs are deprecated plus mapped to current feature files in section 18. The source root index describes 42 scenarios. The category tree holds 52 scenario files named by feature, none of them `NNN-*.md`, and still no `CL-002`. This root playbook reflects the live file inventory.
+Coverage note (2026-05-07): the prior operator scenario corpus now lives under `manual-testing-playbook/` as the canonical manual validation package. Former `SAD-NNN` IDs are deprecated plus mapped to current feature files in section 18. The source root index describes 42 scenarios. The category tree holds 49 scenario files named by feature, none of them `NNN-*.md`, and still no `CL-002`. This root playbook reflects the live file inventory.
 
 ### Realistic Test Model
 
@@ -127,7 +127,7 @@ Scenario verdict:
 
 ### Release Readiness Rule
 
-Release is `READY` only when all 52 scenario files are `PASS` or have an approved `SKIP` with a real blocker and no prompt-safety, rebuild, daemon, indexing, lifecycle, scorer or compatibility failure remains unresolved.
+Release is `READY` only when all 49 scenario files are `PASS` or have an approved `SKIP` with a real blocker and no prompt-safety, rebuild, daemon, indexing, lifecycle, scorer or compatibility failure remains unresolved.
 
 ---
 
@@ -153,7 +153,7 @@ This section records wave planning for the canonical Skill Advisor manual test p
 - **Wave 3**: `CP-001..CP-005` compatibility and disable controls.
 - **Wave 4**: `OP-001..OP-003` H5 operator states.
 - **Wave 5**: `AU-001..AU-005` auto-update daemon behavior.
-- **Wave 6**: `AI-001..AI-007` auto-indexing behavior.
+- **Wave 6**: `AI-002`, `AI-003`, `AI-006` and `AI-007` auto-indexing behavior.
 - **Wave 7**: `LC-001, LC-003 and LC-004` lifecycle routing.
 - **Wave 8**: `SC-001..SC-004` and `SC-006` scorer fusion.
 - **Wave 9**: `PC-001..PC-005` Python compatibility.
@@ -240,15 +240,12 @@ This category validates auto update daemon scenarios `AU-001..AU-005`.
 
 ## 12. AUTO INDEXING
 
-This category validates auto indexing scenarios `AI-001..AI-007`.
+This category validates auto indexing scenarios `AI-002`, `AI-003`, `AI-006` and `AI-007`.
 
 | ID | Scenario | File |
 |---|---|---|
-| AI-001 | Deterministic Derived Extraction | [001-derived-extraction.md](auto-indexing/derived-extraction.md) |
-| AI-002 | A7 Sanitizer at Every Write Boundary | [002-sanitizer-boundaries.md](auto-indexing/sanitizer-boundaries.md) |
-| AI-003 | Provenance Fingerprints and Trust Lanes | [003-provenance-and-trust-lanes.md](auto-indexing/provenance-and-trust-lanes.md) |
-| AI-004 | DF/IDF Corpus Stats Active-Only | [004-corpus-df-idf.md](auto-indexing/corpus-df-idf.md) |
-| AI-005 | Anti-Stuffing and Cardinality Caps | [005-anti-stuffing.md](auto-indexing/anti-stuffing.md) |
+| AI-002 | Metadata and Label Sanitizers | [002-sanitizer-boundaries.md](auto-indexing/sanitizer-boundaries.md) |
+| AI-003 | Trust Lanes and Edge Provenance | [003-provenance-and-trust-lanes.md](auto-indexing/provenance-and-trust-lanes.md) |
 | AI-006 | Doc-Frontmatter Trigger Harvest | [006-doc-frontmatter-harvest.md](auto-indexing/doc-frontmatter-harvest.md) |
 | AI-007 | Private Skill Roots Variable | [private-skill-roots.md](auto-indexing/private-skill-roots.md) |
 

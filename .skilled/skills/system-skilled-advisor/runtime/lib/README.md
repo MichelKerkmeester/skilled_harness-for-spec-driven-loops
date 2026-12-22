@@ -54,7 +54,7 @@ lib/
 +-- compat/                     # Compatibility and daemon probes
 +-- cross-skill-edges/          # Inbound enhances edge detection/apply helpers
 +-- daemon/                     # Advisor daemon helpers
-+-- derived/                    # Derived metadata helpers
++-- derived/                    # Trust lanes and key-file path containment
 +-- freshness/                  # Freshness and cache state helpers
 +-- ipc/                        # Launcher IPC bridge and idle-timeout helpers
 +-- lifecycle/                  # Skill lifecycle metadata helpers
@@ -97,13 +97,11 @@ lib/
 +-- caller-context.ts
 +-- command-attach.ts
 +-- compiled-routing-flag.ts
-+-- df-idf.ts
 +-- error-diagnostics.ts
 +-- freshness.ts
 +-- generation.ts
 +-- legacy-env-aliases.ts
 +-- metrics.ts
-+-- normalize-adapter-output.ts
 +-- policy-plan.ts
 +-- private-skill-target.cjs
 +-- private-skill-target.ts
@@ -141,9 +139,7 @@ lib/
 | `prompt-policy.ts` | Applies prompt-safe routing and rendering policy. |
 | `render.ts` | Renders advisor results into prompt-safe output. |
 | `skill-advisor-brief.ts` | Builds concise advisor recommendation briefs. |
-| `normalize-adapter-output.ts` | Normalizes adapter result shapes. |
 | `subprocess.ts` | Wraps external process execution for advisor scripts or probes. |
-| `df-idf.ts` | Computes DF/IDF statistics over the active corpus, excluding archived and future skills through `lifecycle/archive-handling`, with a cached variant and a debounced updater. Only tests and the stress suite import it today. |
 | `route-exclusions.ts` | Loads the operator denylist of skill ids the advisor never routes: `config/route-exclusions.json`, fully replaced by a gitignored `route-exclusions.local.json` when present, or the directory in `SPECKIT_ADVISOR_ROUTE_EXCLUSIONS_DIR`. A missing or malformed file yields an empty set and never throws. |
 | `caller-context.ts` | Holds the per-request caller context (session id, transport, caller pid, `trusted` flag) in `AsyncLocalStorage`, read by the trusted-caller gate. |
 | `cross-skill-edges/` | Detects and optionally applies inbound `enhances` graph edges. |

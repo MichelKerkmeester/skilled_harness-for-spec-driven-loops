@@ -6,7 +6,7 @@ trigger_phrases:
   - "rebuild from source"
   - "corrupt sqlite advisor"
   - "daemon recovery rebuild"
-version: 0.8.2.0
+version: 0.8.3.0
 id: AU-005
 category: auto_update_daemon
 stage: routing
@@ -25,7 +25,7 @@ Prompt: Manual validation that corruption of the skill graph SQLite database tri
 
 ## 1. OVERVIEW
 
-Validate the rebuild-from-source recovery path in `lib/freshness/rebuild-from-source.ts` when the advisor SQLite database is corrupted, including fail-open behavior and cache-invalidation wiring.
+Validate that `advisor_rebuild` recovers from a corrupt advisor SQLite database. `initDb()` in `lib/skill-graph/skill-graph-db.ts` moves the corrupt file aside and opens a new one, the scan fills it from source and the caches reset with the new generation.
 
 ---
 
@@ -69,7 +69,8 @@ node .skilled/bin/skill-advisor.cjs advisor_rebuild --workspace-root /tmp/path-t
 
 ### Expected Signals
 
-- Step 2 status shows `freshness: "unavailable"` or an explicit trust reason citing DB failure.
+- Step 2 status shows `freshness: "stale"` and an error that says the integrity check failed and names `advisor_rebuild`.
+- Step 3 leaves the old bytes beside the new database as `skill-graph.sqlite.<timestamp>.corrupt`.
 - Step 3 rebuild completes without uncaught exceptions.
 - Step 4 post-rebuild status is `live` or `stale` and `advisor_recommend` returns recommendations for the touchstone prompt.
 - No stack trace in stderr and no prompt leakage in diagnostics.
@@ -108,7 +109,7 @@ BLOCKED - Missing disposable workspace copy and backup required by the scenario 
 | Symptom | Detection | Action |
 | --- | --- | --- |
 | Runtime crashes on corruption | Stack trace reaches user | Block release, rebuild must fail open. |
-| Rebuild never succeeds | Status stays `unavailable` after scan | Inspect `lib/freshness/rebuild-from-source.ts` source-discovery path and file permissions. |
+| Rebuild never succeeds | Status still reports the failed integrity check after the rebuild | Inspect `initDb()` in `lib/skill-graph/skill-graph-db.ts` and the file permissions. |
 | Cache serves stale recommendations | Post-rebuild results still match pre-corruption cache | Verify `lib/freshness/cache-invalidation.ts` fires on generation reset. |
 
 ---
@@ -118,7 +119,7 @@ BLOCKED - Missing disposable workspace copy and backup required by the scenario 
 - Scenario [OP-003](../../manual-testing-playbook/operator-h5/unavailable-daemon.md), operator recovery flow.
 - Scenario [AU-004](../../manual-testing-playbook/auto-update-daemon/generation-publication.md), generation publication after rebuild.
 - Feature [`daemon-and-freshness/rebuild-from-source.md`](../../feature-catalog/daemon-and-freshness/rebuild-from-source.md).
-- Source: `.skilled/skills/system-skilled-advisor/runtime/lib/freshness/rebuild-from-source.ts`.
+- Source: `.skilled/skills/system-skilled-advisor/runtime/lib/skill-graph/skill-graph-db.ts`.
 
 ---
 

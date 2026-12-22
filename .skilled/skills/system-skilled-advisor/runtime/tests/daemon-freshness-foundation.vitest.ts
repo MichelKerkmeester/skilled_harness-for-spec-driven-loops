@@ -5,7 +5,6 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
-import Database from 'better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('chokidar', () => ({
@@ -32,7 +31,6 @@ import {
   publishSkillGraphGeneration,
   readSkillGraphGeneration,
 } from '../lib/freshness/generation.js';
-import { rebuildFromSource } from '../lib/freshness/rebuild-from-source.js';
 import { createTrustState, failOpenTrustState } from '../lib/freshness/trust-state.js';
 
 interface WatchHarness {
@@ -498,36 +496,6 @@ describe('freshness and generation foundation', () => {
     expect(createTrustState({ hasSources: true, hasArtifact: true, sourceChanged: true, daemonAvailable: true, generation: 1 }).state).toBe('stale');
     expect(createTrustState({ hasSources: true, hasArtifact: false, sourceChanged: false, daemonAvailable: true, generation: 1 }).state).toBe('absent');
     expect(failOpenTrustState('DAEMON_DOWN').state).toBe('unavailable');
-  });
-
-  it('AC-8 detects corrupted SQLite and rebuilds from source', async () => {
-    const root = workspace('skill-graph-corrupt');
-    const dbPath = join(root, 'skill-graph.sqlite');
-    write(dbPath, 'not sqlite');
-    const indexer = vi.fn(async () => ({ scannedFiles: 1 }));
-
-    const result = await rebuildFromSource({ dbPath, skillsRoot: join(root, '.skilled', 'skills'), indexer });
-
-    expect(result.rebuilt).toBe(true);
-    expect(result.stateDuringRebuild).toBe('unavailable');
-    expect(result.stateAfterRebuild).toBe('live');
-    expect(result.summary).toEqual({ scannedFiles: 1 });
-    expect(indexer).toHaveBeenCalledTimes(1);
-  });
-
-  it('valid SQLite skips source rebuild', async () => {
-    const root = workspace('skill-graph-valid-db');
-    const dbPath = join(root, 'skill-graph.sqlite');
-    mkdirSync(dirname(dbPath), { recursive: true });
-    const db = new Database(dbPath);
-    db.exec('CREATE TABLE ok (id INTEGER PRIMARY KEY);');
-    db.close();
-    const indexer = vi.fn(async () => ({ scannedFiles: 1 }));
-
-    const result = await rebuildFromSource({ dbPath, skillsRoot: root, indexer });
-
-    expect(result.rebuilt).toBe(false);
-    expect(indexer).not.toHaveBeenCalled();
   });
 
   it('AC-6 fails open when the daemon is absent', () => {

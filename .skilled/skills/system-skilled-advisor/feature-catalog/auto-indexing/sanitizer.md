@@ -1,31 +1,36 @@
 ---
-title: "A7 Sanitizer at Every Write Boundary"
-description: "Skill-label sanitizer applied at every public write boundary (SQLite, graph-metadata derived, envelope, diagnostics) to prevent unsafe labels from crossing trust surfaces."
+title: "Metadata and Label Sanitizers"
+description: "Two sanitizers keep unsafe text out of routing: one cleans skill metadata before it is stored or scored, the other cleans the labels in responses and briefs."
 trigger_phrases:
-  - "a7 sanitizer"
+  - "metadata sanitizer"
   - "sanitizeSkillLabel"
   - "write boundary sanitizer"
   - "skill label hygiene"
-version: 0.8.2.0
+version: 0.8.3.0
 ---
 
-# A7 Sanitizer at Every Write Boundary
+# Metadata and Label Sanitizers
 
 ## 1. OVERVIEW
 
-Keep malformed or malicious skill labels out of every surface that touches trust: SQLite rows, response envelopes and adapter diagnostics. A single sanitizer, applied at every boundary, is the routing surface's anti-injection line.
+Keep malformed or malicious text out of the surfaces that affect trust: SQLite rows, the scorer's input, response envelopes, hook briefs and diagnostics. Skill metadata and the labels shown to a caller each have their own sanitizer.
 
 ---
 
 ## 2. HOW IT WORKS
 
-`lib/derived/sanitizer.ts` normalizes skill labels to the slug shape `[a-z0-9][a-z0-9-]*` and rejects control characters, path separators and prompt-shaped content. It runs at three write boundaries:
+`lib/skill-graph/metadata-sanitizer.ts` cleans the text fields of `graph-metadata.json`:
 
-1. SQLite persistence writes from the daemon.
-2. Response envelopes emitted by `handlers/advisor-recommend.ts`.
-3. Diagnostic records written by `hooks/*/user-prompt-submit.ts`.
+1. `lib/skill-graph/skill-graph-db.ts` calls it before it writes `domains`, `intent_signals` and the `derived` block to SQLite.
+2. `lib/scorer/projection.ts` calls it again when it loads a skill for scoring, from SQLite or straight from disk.
 
-Unsanitized labels never leak to readers.
+It collapses whitespace, then drops an empty value, a value longer than 512 characters, a value with a control character, one shaped like an instruction and one with a `..` path segment. A `source_docs` or `key_files` entry is also dropped when it resolves outside the workspace.
+
+`sanitizeSkillLabel()` in `lib/render.ts` cleans one label at a time. `handlers/advisor-recommend.ts` applies it to every skill id, mode, redirect and status in the response, and the brief renderer applies it to what a hook prints. It strips control characters and rejects a label that holds a line break or is shaped like an instruction. A recommendation whose skill id is rejected is left out.
+
+`lib/metrics.ts` turns the error text of a hook diagnostic into one line of at most 240 characters.
+
+The advisor never writes `graph-metadata.json` through these sanitizers. The `derived` block there is authored, and `regenerate-skill-derived.cjs` in `sk-doc` only prunes its dead paths.
 
 ---
 
@@ -35,14 +40,20 @@ Unsanitized labels never leak to readers.
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-advisor/runtime/lib/derived/sanitizer.ts` | Library | Source reference |
-| `.skilled/skills/system-skilled-advisor/runtime/handlers/advisor-recommend.ts` | Handler | Source reference |
+| `.skilled/skills/system-skilled-advisor/runtime/lib/skill-graph/metadata-sanitizer.ts` | Library | cleans skill metadata |
+| `.skilled/skills/system-skilled-advisor/runtime/lib/skill-graph/skill-graph-db.ts` | Library | sanitizes rows before the write |
+| `.skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts` | Library | sanitizes metadata before scoring |
+| `.skilled/skills/system-skilled-advisor/runtime/lib/render.ts` | Library | cleans a label for a response or brief |
+| `.skilled/skills/system-skilled-advisor/runtime/lib/metrics.ts` | Library | shortens diagnostic error text |
+| `.skilled/skills/system-skilled-advisor/runtime/handlers/advisor-recommend.ts` | Handler | sanitizes the response envelope |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-advisor/runtime/tests/legacy/advisor-privacy.vitest.ts` | Automated test | boundary sanitization |
+| `.skilled/skills/system-skilled-advisor/runtime/tests/skill-graph-db.vitest.ts` | Automated test | stored rows and scorer input |
+| `.skilled/skills/system-skilled-advisor/runtime/tests/legacy/advisor-renderer.vitest.ts` | Automated test | label rejection |
+| `.skilled/skills/system-skilled-advisor/runtime/tests/legacy/advisor-privacy.vitest.ts` | Automated test | no prompt text in envelopes or diagnostics |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/handlers/advisor-recommend.vitest.ts` | Automated test | envelope sanitization |
 | `Playbook scenario [AI-002](../../manual-testing-playbook/auto-indexing/sanitizer-boundaries.md).` | Manual playbook | Source reference |
 
@@ -56,6 +67,5 @@ Unsanitized labels never leak to readers.
 
 Related references:
 
-- [01-derived-extraction.md](../../feature-catalog/auto-indexing/derived-extraction.md).
-- [05-anti-stuffing.md](../../feature-catalog/auto-indexing/anti-stuffing.md).
 - [`cli-surface/advisor-recommend.md`](../../feature-catalog/cli-surface/advisor-recommend.md).
+- [`provenance-and-trust-lanes.md`](../../feature-catalog/auto-indexing/provenance-and-trust-lanes.md).

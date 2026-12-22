@@ -5,7 +5,7 @@ trigger_phrases:
   - "op-003"
   - "unavailable daemon"
   - "unavailable"
-version: 0.8.1.0
+version: 0.8.2.0
 id: OP-003
 category: operator_h5
 stage: routing
@@ -24,7 +24,7 @@ Prompt: H5 operator playbook for corrupted SQLite and rebuild-from-source recove
 
 ## 1. OVERVIEW
 
-Validate the recovery path when the native advisor graph state is unavailable because SQLite is corrupt or unreadable.
+Validate the recovery path when the native advisor graph cannot be read because SQLite is corrupt.
 
 ---
 
@@ -45,7 +45,7 @@ Validate the recovery path when the native advisor graph state is unavailable be
 node .skilled/bin/skill-advisor.cjs advisor_status --workspace-root /tmp/path-to-copy --format json
 ```
 
-3. Confirm `freshness: "unavailable"` or trust reason indicating database failure.
+3. Confirm `freshness: "stale"` and an error that says the skill graph integrity check failed.
 4. Trigger rebuild:
 
 ```bash
@@ -58,25 +58,25 @@ node .skilled/bin/skill-advisor.cjs advisor_status --workspace-root /tmp/path-to
 
 ### Expected Signals
 
-- Unavailable state is prompt-safe and does not crash the runtime.
-- Native `advisor_recommend` either fails open or returns an explicit unavailable/absent trust state.
-- Rebuild-from-source recreates a usable graph and restores `live` or `stale` freshness.
+- The corrupt state is prompt-safe and does not crash the runtime.
+- Native `advisor_recommend` still answers, reads the metadata files from disk and reports `freshness: "stale"`.
+- The rebuild moves the corrupt file to `skill-graph.sqlite.<timestamp>.corrupt`, fills a new graph from source and restores `live` or `stale` freshness.
 
 ### Failure Modes
 
 | Symptom | Detection | Action |
 | --- | --- | --- |
 | Runtime crashes on corrupt DB | Daemon exits or throws raw SQLite stack to user | Block release. Recovery must fail open. |
-| Rebuild uses stale JSON only | Status remains absent/unavailable after scan | Inspect rebuild-from-source path and file permissions. |
-| Live DB corrupted | Real repo status remains unavailable | Restore from backup or rebuild immediately before other tests. |
+| Rebuild does not recover the graph | Status still reports the failed integrity check after the scan | Inspect `initDb()` in `lib/skill-graph/skill-graph-db.ts` and the file permissions. |
+| Live DB corrupted | Real repo status reports the failed integrity check | Restore from backup or rebuild immediately before other tests. |
 | Untrusted scan mutates graph | `skill_graph_scan` succeeds without trusted context | Block release. Trusted-caller gate must reject before indexing. |
 
 ---
 
 ## 4. SOURCE FILES
 
-- `.skilled/skills/system-skilled-advisor/runtime/lib/freshness/rebuild-from-source.ts`
-- `.skilled/skills/system-skilled-advisor/runtime/lib/daemon/lifecycle.ts`
+- `.skilled/skills/system-skilled-advisor/runtime/lib/skill-graph/skill-graph-db.ts`
+- `.skilled/skills/system-skilled-advisor/runtime/lib/freshness/sqlite-integrity.ts`
 
 ---
 

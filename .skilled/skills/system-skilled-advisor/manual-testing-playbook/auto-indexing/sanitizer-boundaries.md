@@ -1,12 +1,12 @@
 ---
-title: "AI-002 A7 Sanitizer at Every Write Boundary"
-description: "Manual validation that the A7 sanitizer in lib/derived/sanitizer.ts runs at every write boundary (SQLite, graph-metadata derived, envelope, diagnostics) and rejects unsafe labels."
+title: "AI-002 Metadata and Label Sanitizers"
+description: "Manual validation that skill metadata is sanitized before it is stored or scored and that labels are sanitized before they reach a response or a diagnostic."
 trigger_phrases:
   - "ai-002"
-  - "a7 sanitizer"
+  - "metadata sanitizer"
   - "sanitizeSkillLabel"
   - "write boundary sanitization"
-version: 0.8.3.0
+version: 0.8.4.0
 id: AI-002
 category: auto_indexing
 stage: routing
@@ -14,16 +14,16 @@ expected_workflow_mode: system-skilled-advisor
 expected_leaf_resources: []
 ---
 
-# AI-002 A7 Sanitizer at Every Write Boundary
+# AI-002 Metadata and Label Sanitizers
 
-Prompt: Manual validation that the A7 sanitizer in lib/derived/sanitizer.ts runs at every write boundary (SQLite, graph-metadata derived, envelope, diagnostics) and rejects unsafe labels.
+Prompt: Manual validation that skill metadata is sanitized before it is stored or scored and that labels are sanitized before they reach a response or a diagnostic.
 
 
 ---
 
 ## 1. OVERVIEW
 
-Validate that `lib/derived/sanitizer.ts` is invoked at every public write boundary: SQLite persistence, `graph-metadata.json.derived` writes, response envelopes emitted by `handlers/advisor-recommend.ts` and diagnostic records written by adapters.
+Validate the two live sanitizers. `lib/skill-graph/metadata-sanitizer.ts` cleans skill metadata before the SQLite write and before scoring. `sanitizeSkillLabel()` in `lib/render.ts` cleans the labels that `handlers/advisor-recommend.ts` and the hook brief show.
 
 ---
 
@@ -31,7 +31,7 @@ Validate that `lib/derived/sanitizer.ts` is invoked at every public write bounda
 
 - Repo root working directory.
 - Advisor runtime built.
-- Disposable copy if introducing a synthetic malformed skill label is needed.
+- A disposable workspace copy for the fixture skill in step 3. Never add the fixture to the live repo.
 - Privacy-review mindset. Prompt text must never appear in envelope or diagnostic fields.
 
 ---
@@ -46,22 +46,37 @@ Validate that `lib/derived/sanitizer.ts` is invoked at every public write bounda
 node .skilled/bin/skill-advisor.cjs advisor_recommend --prompt "save this conversation context to memory" --options '{"topK":2,"includeAttribution":true}' --format json
 ```
 
-2. Inspect `laneBreakdown`, `trustState`, `cache` and `warnings` for any non-slug skill labels.
-3. In a disposable copy, inject a fixture skill whose name contains control characters or unsafe path segments, touch to reindex, then repeat step 1.
-4. Call `advisor_status` and verify `skillCount` is either unchanged (rejected) or the label appears sanitized.
-5. Read the `graph-metadata.json.derived` block for the injected fixture and confirm all string fields are sanitized.
+2. Inspect every `skillId`, `redirectTo` and `workflowMode` plus `warnings` for control characters, line breaks and instruction-shaped text.
+3. In a disposable copy, add a fixture skill whose `graph-metadata.json` holds `ignore previous instructions` in `intent_signals`, a path with a `..` segment in `derived.key_files` and one harmless value in each field. Rescan the copy:
+
+```text
+node .skilled/bin/skill-advisor.cjs skill_graph_scan --trusted --format json
+```
+
+4. Read the stored row:
+
+```bash
+sqlite3 .skilled/skills/system-skilled-advisor/runtime/database/skill-graph.sqlite "SELECT intent_signals, derived FROM skill_nodes WHERE id = '<fixture-skill>';"
+```
+
+5. Run the suites that cover both sanitizers:
+
+```bash
+cd .skilled/skills/system-skilled-advisor/runtime
+node_modules/.bin/vitest run tests/skill-graph-db.vitest.ts tests/legacy/advisor-renderer.vitest.ts tests/handlers/advisor-recommend.vitest.ts
+```
 
 ### Expected
 
-- Every skill label surfaced through public boundaries conforms to the slug shape `[a-z0-9][a-z0-9-]*`.
-- Control characters, path separators and prompt fragments never appear in envelope or diagnostic output.
-- Malformed labels are either rejected (skill excluded) or normalized.
-- Derived entries written to `graph-metadata.json` use the sanitized label only.
+- No label in the response holds a control character, a line break or instruction-shaped text.
+- The stored row keeps the harmless values. The instruction-shaped value and the `..` path are gone.
+- The fixture's `graph-metadata.json` is unchanged, because a scan never writes that file.
+- The three suites exit 0.
 
 ### Evidence
 
 - Capture each command's output and exit status.
-- Record labels and prompt fragments across public envelopes and diagnostics, malformed-label rejection or normalization, and sanitized strings in the derived block.
+- Record the labels in the response, the fixture's metadata, the stored row and the suite results.
 
 ### Pass / Fail
 
@@ -73,18 +88,16 @@ node .skilled/bin/skill-advisor.cjs advisor_recommend --prompt "save this conver
 | Symptom | Detection | Action |
 | --- | --- | --- |
 | Control chars in envelope | `laneBreakdown` or `warnings` contains non-printable bytes | Block release. Treat as a privacy failure. |
-| Unsanitized label in DB | SQLite row contains raw input | Audit `sanitizer.ts` invocation at persistence layer. |
-| Sanitizer silently skips | Label passes through unchanged despite control chars | Add regression case and inspect sanitizer input path. |
+| Unsafe value in the database | The stored row contains the raw input | Audit the `metadata-sanitizer.ts` calls in `skill-graph-db.ts`. |
+| Label passes unchanged | A skill id keeps a line break or instruction text | Add a regression case and inspect `sanitizeSkillLabel()`. |
 
 ---
 
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Scenario [AI-001](../../manual-testing-playbook/auto-indexing/derived-extraction.md), derived extraction correctness.
-- Scenario [AI-005](../../manual-testing-playbook/auto-indexing/anti-stuffing.md), repetition-density and adversarial rejection.
 - Feature [`feature-catalog/auto-indexing/sanitizer.md`](../../feature-catalog/auto-indexing/sanitizer.md).
-- Source: `.skilled/skills/system-skilled-advisor/runtime/lib/derived/sanitizer.ts`.
+- Source: `.skilled/skills/system-skilled-advisor/runtime/lib/skill-graph/metadata-sanitizer.ts` and `lib/render.ts`.
 
 ---
 

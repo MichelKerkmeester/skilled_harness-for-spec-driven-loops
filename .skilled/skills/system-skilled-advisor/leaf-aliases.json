@@ -1,21 +1,6 @@
 [
   {
     "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/auto-indexing/anti-stuffing.md",
-    "diskPath": "feature-catalog/auto-indexing/anti-stuffing.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/auto-indexing/derived-extraction.md",
-    "diskPath": "feature-catalog/auto-indexing/derived-extraction.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/auto-indexing/df-idf-corpus.md",
-    "diskPath": "feature-catalog/auto-indexing/df-idf-corpus.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
     "leafResourceId": "feature-catalog/auto-indexing/doc-frontmatter-harvest.md",
     "diskPath": "feature-catalog/auto-indexing/doc-frontmatter-harvest.md"
   },
@@ -238,21 +223,6 @@
     "workflowMode": "system-skilled-advisor",
     "leafResourceId": "hooks/skill-advisor-hook.md",
     "diskPath": "hooks/skill-advisor-hook.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "manual-testing-playbook/auto-indexing/anti-stuffing.md",
-    "diskPath": "manual-testing-playbook/auto-indexing/anti-stuffing.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "manual-testing-playbook/auto-indexing/corpus-df-idf.md",
-    "diskPath": "manual-testing-playbook/auto-indexing/corpus-df-idf.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "manual-testing-playbook/auto-indexing/derived-extraction.md",
-    "diskPath": "manual-testing-playbook/auto-indexing/derived-extraction.md"
   },
   {
     "workflowMode": "system-skilled-advisor",

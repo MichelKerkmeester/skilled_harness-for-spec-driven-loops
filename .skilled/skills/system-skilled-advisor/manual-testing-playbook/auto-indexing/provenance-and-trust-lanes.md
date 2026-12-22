@@ -1,12 +1,11 @@
 ---
-title: "AI-003 Provenance Fingerprints and Trust Lanes"
-description: "Manual validation that derived entries carry provenance fingerprints and are tagged with the correct trust lane (author, frontmatter, body, examples, local_docs, derived_local)."
+title: "AI-003 Trust Lanes and Edge Provenance"
+description: "Manual validation that author trust lanes keep their score with age, derived lanes lose score and skill-graph edges record who wrote them."
 trigger_phrases:
   - "ai-003"
-  - "provenance fingerprint"
+  - "edge provenance"
   - "trust lanes"
-  - "derived provenance"
-version: 0.8.2.0
+version: 0.8.3.0
 id: AI-003
 category: auto_indexing
 stage: routing
@@ -14,24 +13,24 @@ expected_workflow_mode: system-skilled-advisor
 expected_leaf_resources: []
 ---
 
-# AI-003 Provenance Fingerprints and Trust Lanes
+# AI-003 Trust Lanes and Edge Provenance
 
-Prompt: Manual validation that derived entries carry provenance fingerprints and are tagged with the correct trust lane (author, frontmatter, body, examples, local_docs, derived_local).
+Prompt: Manual validation that author trust lanes keep their score with age, derived lanes lose score and skill-graph edges record who wrote them.
 
 
 ---
 
 ## 1. OVERVIEW
 
-Validate that `lib/derived/provenance.ts` writes provenance fingerprints for each derived entry and that `lib/derived/trust-lanes.ts` assigns the correct lane among `author`, `frontmatter`, `body`, `examples`, `local_docs` and `derived_local`.
+Validate that `lib/derived/trust-lanes.ts` and `lib/lifecycle/age-haircut.ts` age every trust lane except the author lanes, and that `lib/cross-skill-edges/apply-graph-metadata-patch.ts` stamps `source_kind` on the edges it writes.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Disposable workspace copy or read-only inspection against the live repo.
-- Advisor runtime built. Daemon reachable.
-- A target skill with content spanning multiple lane sources (frontmatter, body, a fenced example and a local references/ or assets/ doc).
+- The advisor package is installed (`node_modules` present).
+
+Both behaviors need a fixed clock or a throwaway skill tree, so their test suites are the way to run them.
 
 ---
 
@@ -39,34 +38,30 @@ Validate that `lib/derived/provenance.ts` writes provenance fingerprints for eac
 
 ### Commands
 
-1. Read the target skill's `graph-metadata.json.derived` block for the current state.
-2. Identify the derived lane sources present in the target (frontmatter terms, fenced examples, local docs, body n-grams).
-3. Confirm the derived block carries the block-level `provenance_fingerprint` and `trust_lane` fields (provenance is tracked per derived block, not per entry).
-4. Touch the target skill to force a reindex:
+1. Run both suites from the repository root:
 
 ```bash
-touch .skilled/skills/sk-doc/SKILL.md
+cd .skilled/skills/system-skilled-advisor/runtime
+node_modules/.bin/vitest run tests/lifecycle-derived-metadata.vitest.ts tests/cross-skill-edges.vitest.ts --reporter=verbose
 ```
 
-5. Re-read `graph-metadata.json.derived` and verify fingerprints are stable for unchanged sources and changed for mutated sources.
+2. Confirm that no tracked file changed:
+
+```bash
+git status --short ..
+```
 
 ### Expected
 
-- The derived block carries block-level `provenance_fingerprint` and `trust_lane` fields. The shipped schema does not define per-entry provenance or lane fields.
-- The trust lane matches the block's source tier. Author-tier frontmatter signals resolve to the author lane. Harvested content resolves to the derived lane.
-- Fingerprints are stable across reindex for unchanged content and change only when the underlying source bytes change.
-- Author-tier tokens (intent_signals in frontmatter) resolve to the `author` lane.
+- The run exits 0.
+- `trust lanes keep author intent non-decaying and decay derived scores` passes.
+- `preserves manual provenance on automated reruns`, `allows trusted maintainer writes over protected edge fields` and `tolerates legacy edges without source provenance` pass.
+- `git status` prints the same lines as before the run.
 
 ### Evidence
 
 - Capture each command's output and exit status.
-- Record the block-level `provenance_fingerprint` and `trust_lane`, source-tier lane assignments, fingerprints for unchanged and changed source bytes, and the lane for author-tier `intent_signals`.
-
-For the derived-field values, capture this inspection output and exit status:
-
-```bash
-jq '.derived | {provenance_fingerprint, trust_lane, intent_signals, source_docs}' '.skilled/skills/sk-doc/graph-metadata.json'
-```
+- Record the four passing test names and the `git status` output before and after.
 
 ### Pass / Fail
 
@@ -77,19 +72,19 @@ jq '.derived | {provenance_fingerprint, trust_lane, intent_signals, source_docs}
 
 | Symptom | Detection | Action |
 | --- | --- | --- |
-| Missing provenance | Derived entry lacks fingerprint | Inspect `lib/derived/provenance.ts` write path. |
-| Wrong lane tag | Body token shows `author` or vice versa | Audit `trust-lanes.ts` classification rules. |
-| Unstable fingerprints | Fingerprint changes without source change | Verify sort order and fingerprint input normalization. |
+| An author lane ages | The trust lane test fails on the author score | Inspect `isAuthorLane()` in `trust-lanes.ts`. |
+| A derived lane does not age | The trust lane test fails on the derived score | Inspect `derivedAgeMultiplier()` in `age-haircut.ts`. |
+| An automated write replaces a manual edge | The manual provenance test fails | Block release. Inspect the guard in `apply-graph-metadata-patch.ts`. |
 
 ---
 
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Scenario [AI-001](../../manual-testing-playbook/auto-indexing/derived-extraction.md), deterministic extraction.
+- Scenario [LC-001](../../manual-testing-playbook/lifecycle-routing/age-haircut.md), the age haircut on live recommendations.
 - Scenario [SC-004](../../manual-testing-playbook/scorer-fusion/lane-attribution.md), lane attribution on the read side.
 - Feature [`auto-indexing/provenance-and-trust-lanes.md`](../../feature-catalog/auto-indexing/provenance-and-trust-lanes.md).
-- Source: `.skilled/skills/system-skilled-advisor/runtime/lib/derived/provenance.ts` and `lib/derived/trust-lanes.ts`.
+- Source: `.skilled/skills/system-skilled-advisor/runtime/lib/derived/trust-lanes.ts` and `lib/cross-skill-edges/apply-graph-metadata-patch.ts`.
 
 ---
 

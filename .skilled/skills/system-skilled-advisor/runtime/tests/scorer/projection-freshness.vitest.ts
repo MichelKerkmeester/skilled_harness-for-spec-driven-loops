@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // Locks in the per-skill derived-content freshness contract:
 //   1. The projection reads `derived.generated_at` as the canonical per-skill
-//      freshness (V2 author/sync time), ahead of a stray legacy
+//      freshness (author time), ahead of a stray legacy
 //      `last_updated_at`/`created_at`.
 //   2. The derived lane's age haircut decays by THAT per-skill value, not by
 //      the near-now `projection.generatedAt` (which is rebuilt every run and

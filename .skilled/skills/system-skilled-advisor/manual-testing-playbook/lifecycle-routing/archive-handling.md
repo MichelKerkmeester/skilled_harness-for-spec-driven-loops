@@ -6,7 +6,7 @@ trigger_phrases:
   - "z_archive skills"
   - "z_future skills"
   - "indexed not routed"
-version: 0.8.3.0
+version: 0.8.4.0
 id: LC-003
 category: lifecycle_routing
 stage: routing
@@ -52,13 +52,12 @@ node .skilled/bin/skill-advisor.cjs advisor_status --workspace-root /absolute/pa
 
 - `advisor_status.skillCount` includes archived and future skills for visibility purposes or is documented to exclude them if `skillCount` is defined as active-only.
 - Archived and future skill slugs do not appear in `recommendations[]` under `advisor_recommend`.
-- IDF computed by `lib/df-idf.ts` uses the active corpus only (see AI-004).
 - Lifecycle metadata on archived entries is available via inspection tools.
 
 ### Evidence
 
 - Capture the output and exit status from the advisor_status and advisor_recommend commands.
-- Record skillCount and its documented scope, the archived and future skill slugs, their inspection visibility, the recommendation list, the IDF corpus used by lib/df-idf.ts and lifecycle metadata.
+- Record skillCount and its documented scope, the archived and future skill slugs, their inspection visibility, the recommendation list and lifecycle metadata.
 
 ### Pass / Fail
 
@@ -78,7 +77,6 @@ node .skilled/bin/skill-advisor.cjs advisor_status --workspace-root /absolute/pa
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Scenario [AI-004](../../manual-testing-playbook/auto-indexing/corpus-df-idf.md), active-only corpus.
 - Feature [`lifecycle-routing/archive-handling.md`](../../feature-catalog/lifecycle-routing/archive-handling.md).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/lifecycle/archive-handling.ts`.
 
