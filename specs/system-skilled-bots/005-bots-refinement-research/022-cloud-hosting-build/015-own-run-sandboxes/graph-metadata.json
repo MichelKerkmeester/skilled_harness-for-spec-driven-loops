@@ -37,7 +37,7 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -55,6 +55,7 @@
       ".skilled/skills/system-skilled-bots/runtime/tests/sandbox-adapters.vitest.ts",
       ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      "review/review.md",
       ".skilled/bin/bots.cjs",
       "scratch/.gitkeep",
       "runtime/package.json"
@@ -157,6 +158,12 @@
         "source": "derived"
       },
       {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
@@ -197,17 +204,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "If bots acts on untrusted input such as public issues or external webhooks, a prompt-injected run on the host sits beside the state root, the secret vault and every other checkout",
     "created_at": "2026-12-12T19:16:44Z",
-    "last_save_at": "2026-12-17T07:44:10.283Z",
+    "last_save_at": "2026-12-21T22:49:32.741Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,14 +219,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d09374e0db6a986b9aded8341bb78f1de0de90f509a747ce808615971b353c4f",
+    "source_fingerprint": "sha256:47601733a7de026e185041d67f9be96374a285ae09385af1822ca76886526e41",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5ceae6de7f239927be4c9c6a9c0a7db98e978d749bd4aca6f9b25b200d869f6f",
-      "plan.md": "5978f72f73439662c9c1f2a6cfeb150663e9ada7dc2ff00ff62792d026027a3b",
-      "tasks.md": "774a7a49436371f836a0d4f4a4eebe7ac975be6f3e511f82b0d23c1aee669146",
-      "implementation-summary.md": "c5b99df1d25d21948c37fe0c01c0ef8d86c0e6c80a02fac500e83d740316851e"
+      "spec.md": "9d9a58cd52f877b288151470c16d544667a6342a1c6f6ab90e402d2fcbe7c622",
+      "plan.md": "e981347f83426dbec625ad0ad9451e31fb3490be8034d1719010f836970f359f",
+      "tasks.md": "0dfeaf07912b9e41512b387b5199c6126d479fe50060cf0cde5d1b7041b2f7c6",
+      "implementation-summary.md": "b9dab13ed601cbf4cc54f5f2a25f94f1780308281ce1050727f4ee3dd273b049"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

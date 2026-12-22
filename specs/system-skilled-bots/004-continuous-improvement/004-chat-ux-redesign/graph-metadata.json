@@ -111,12 +111,6 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -124,6 +118,12 @@
       },
       {
         "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -173,7 +173,7 @@
     ],
     "causal_summary": "The bots chat still reads like a log, not like the agent apps the operator uses every day",
     "created_at": "2026-12-07T10:56:57Z",
-    "last_save_at": "2026-12-09T21:26:30.126Z",
+    "last_save_at": "2026-12-21T23:38:49.690Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -181,11 +181,11 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:e56f61eb11fd3365786706b2507821d39150090ce3a6e81a276f8d7f83d49293",
+    "source_fingerprint": "sha256:72420c77db84d3c441b21ea87947c2c81a5ec4e9123ccb09bf76675945ffbed7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0f36e598a4b713a3cafd027d44dc28fcdbac4fcf03d70d09e17383106868eb7a",
-      "decision-record.md": "aa9eac99f390cec9e8b171faf47966cf42a7f4cfa5e77615051a74132ccffdad"
+      "spec.md": "47ec9fd56dc12baef9ef07021bc365c2c44defb4c3793d4e54b89974573316b1",
+      "decision-record.md": "ff4920d1f384fe827de14e84eca703abadeec853887d785f85ce9395c8d67448"
     },
     "last_active_child_id": "system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/004-open-items-fixes",
     "last_active_at": "2026-12-09T21:26:30.126Z"

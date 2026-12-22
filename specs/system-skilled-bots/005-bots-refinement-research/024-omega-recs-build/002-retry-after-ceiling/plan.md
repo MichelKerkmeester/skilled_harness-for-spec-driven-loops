@@ -35,13 +35,13 @@ The drain reads the provider's asked wait once, before it picks a branch. When t
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] The builder's worktree is off this branch, and the baseline pass count of `tests/channel-queue.vitest.ts` is written in `goal.md` section 4
-- [ ] The new test file fails against the code before the change, recorded in `goal.md` section 4
+- [x] The builder's worktree is off this branch, and the baseline pass count of `tests/channel-queue.vitest.ts` is written in `goal.md` section 4. Evidence: goal log rows `Baseline` (84 passed) and `Build`.
+- [x] The new test file fails against the code before the change, recorded in `goal.md` section 4. Evidence: goal log row `Failing first`: 8 failed.
 
 ### Definition of Done
-- [ ] Every row of `acceptance-criteria.md` is Met
-- [ ] `(cd $R && npx vitest run tests/channel-queue-retry-ceiling.vitest.ts tests/channel-queue.vitest.ts tests/channel-transports.vitest.ts)` reports 0 failed and `npm --prefix $R run typecheck` exits 0
-- [ ] Spec, plan and tasks name the same four files
+- [x] Every row of `acceptance-criteria.md` is Met. Evidence: every row in `acceptance-criteria.md` reads Met.
+- [x] `(cd $R && npx vitest run tests/channel-queue-retry-ceiling.vitest.ts tests/channel-queue.vitest.ts tests/channel-transports.vitest.ts)` reports 0 failed and `npm --prefix $R run typecheck` exits 0. Evidence: goal log row `Verification`: 215 passed, 0 failed.
+- [x] Spec, plan and tasks name the same four files. Evidence: the three docs name the same four files.
 <!-- /ANCHOR:quality-gates -->
 
 ---

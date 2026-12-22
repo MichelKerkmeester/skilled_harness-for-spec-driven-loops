@@ -36,7 +36,7 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -207,7 +207,7 @@
     ],
     "causal_summary": "Bots keeps a record of every finished run but has no path that turns one into a regression fixture",
     "created_at": "2026-12-13T08:27:47Z",
-    "last_save_at": "2026-12-17T00:11:40.855Z",
+    "last_save_at": "2026-12-22T04:26:31.193Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,14 +218,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:20be35e5e61c4dc08a3d567b0bb0816404d7aaaef6b2dd21805d9cda3b8646ed",
+    "source_fingerprint": "sha256:e4579f9e39fe73a82d7b2da8c44525ad8458f467533830540f1df8e7b5a7cf05",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "34a6870b28a7ea8968608b5920259344f2009d2dc16e254840b8438f31087e56",
-      "plan.md": "7ec49914cff5be3942bcdb474411e34e171eaf592c0eba07a59a778585a1e9db",
-      "tasks.md": "ef15d2f6a8f3d868fb4a6fdb469aad7969186437e769c23ebc945e05f0cc389b",
-      "implementation-summary.md": "e7c96401d7746587facdd02f1ab209934d2fd1ede148e966ac14fa1292c23656"
+      "spec.md": "323c80fbc323741606ef6fc1cf3ec33f7384e14d32f02a49db3e49bbec82cff8",
+      "plan.md": "4bf3693dd08ed3655883a63ac659b611a83604d0cbe5f14acd1eaaeec6d94eae",
+      "tasks.md": "b813e3602ad303b6e6f0666746f6e62624b8302d759fa8414fd7beafb8b44fcd",
+      "implementation-summary.md": "2cdc5cf5ed2e8c7ac6c03487db3e4691b466682b300a9d24cb3dc81bdf077649"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

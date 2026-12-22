@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line"
-    last_updated_at: "2026-12-13T08:27:34Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "[SESSION-ID]"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -56,11 +56,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/needs-you.vitest.ts -t withdrawn)` prints 0 failed, with a removed, a disabled and a re-approved bot's items reading `withdrawn`.
-- [ ] A withdrawn item's answer and resume are each refused `item-withdrawn`, pinned by passing cases in `answer.vitest.ts` and `resume.vitest.ts`.
-- [ ] `bots status` text ends a bot row with `since approval <approvedAt>: <done> of <n> runs done`, pinned by a passing case in `status.vitest.ts`.
-- [ ] `cargo test --locked` in the screen crate prints no FAILED line, with the fold, the withdrawn card and the success line row drawn whole at 80x24, 70x16 and 60x14.
-- [ ] The whole bots vitest suite reports 0 failed, typecheck exits 0 and clippy exits 0.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/needs-you.vitest.ts -t withdrawn)` prints 0 failed, with a removed, a disabled and a re-approved bot's items reading `withdrawn`. Evidence: 5 passed, 0 failed on 2026-12-21.
+- [x] A withdrawn item's answer and resume are each refused `item-withdrawn`, pinned by passing cases in `answer.vitest.ts` and `resume.vitest.ts`. Evidence: cases `refuses an answer to a withdrawn item and writes nothing` and `refuses the resume of an item whose approval changed` passed.
+- [x] `bots status` text ends a bot row with `since approval <approvedAt>: <done> of <n> runs done`, pinned by a passing case in `status.vitest.ts`. Evidence: case `bot row reads the success line since the approval` passed.
+- [x] `cargo test --locked` in the screen crate prints no FAILED line, with the fold, the withdrawn card and the success line row drawn whole at 80x24, 70x16 and 60x14. Evidence: crate suite in UTC 2026-12-21: 1,258 passed, 0 failed, 1 ignored, `cargo fmt --check` and clippy with `--all-targets -D warnings` exit 0. The goal log records the frame review.
+- [x] The whole bots vitest suite reports 0 failed, typecheck exits 0 and clippy exits 0. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0, clippy exit 0.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -78,14 +78,14 @@ and findings belong here.
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-13 on `3dde91c9091` |
 | 020/014 merged | Done | `git log --oneline --grep 'fold expired questions on the screen' | head -1` printed `f98c526b3d3`; `rg -n 'PageItem::Expired' bots-tui/src/state/timeline.rs` printed lines 232 and 361 |
-| Baseline | Recorded | Full baseline was not captured before edit because the task brief restricts vitest to named files; final observed gates are recorded below. |
+| Baseline | Recorded at closeout | Not run by this phase's builder. The whole suite recorded at `5c64308c0ec`, which lacks this phase, printed 3,294 passed, 1 skipped, 0 failed. The builder captured no baseline before the edit, because the brief restricted vitest to named files. No crate or clippy baseline exists |
 | Build | Done | Built in worktree `761-r024-007`; all tasks complete, gates green (see below) |
 
 ### Verification evidence and red-first log
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Baseline | Not captured before edit | Instruction restricted vitest to named files; final named suite plus command-assets and cli-golden-output: 11 files, 270 passed, 0 failed. Typecheck exit 0. Cargo test: 1191 passed across targets, 0 failed. Clippy and fmt check exit 0. |
+| Final named files at build time | Done | Instruction restricted vitest to named files; final named suite plus command-assets and cli-golden-output: 11 files, 270 passed, 0 failed. Typecheck exit 0. Cargo test: 1191 passed across targets, 0 failed. Clippy and fmt check exit 0. |
 | Red first: approval key and summary | Failed before fix | `npx vitest run tests/approval.vitest.ts tests/status-index.vitest.ts ... -t 'approval key|stamps the same approval key|summary carries the run'` failed: `approvalKeyOf is not a function`; `summarizeRecord(...).approvalKey` was `undefined`. |
 | Red first: status/runs success line | Failed before fix | `tests/status.vitest.ts` `since approval` failed with `approvalKeyOf is not a function`; `tests/run-history.vitest.ts` failed with `payload.run.sinceApproval` received `undefined`. |
 | Red first: withdrawn state, answer, resume, board, CLI | Failed before fix | 15 tests in the initial red run failed on the unchanged code: withdrawn listing, answer, resume, board, status item row, inbox/show ordering and card/screen cases; e.g. `status.vitest.ts` item row received `state: 'needs-you'`, `run-history.vitest.ts` `sinceApproval` undefined. |

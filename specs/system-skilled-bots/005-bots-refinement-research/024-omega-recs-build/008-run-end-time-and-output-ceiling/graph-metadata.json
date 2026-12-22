@@ -194,7 +194,7 @@
     ],
     "causal_summary": "A run never learns when it will be killed",
     "created_at": "2026-12-13T08:27:35Z",
-    "last_save_at": "2026-12-13T11:20:22.526Z",
+    "last_save_at": "2026-12-22T04:26:30.505Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,14 +205,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:68cc869f387421c828cdd6c0efdb868d071bdc74a4542b124be71a78d321c085",
+    "source_fingerprint": "sha256:fd21692f107cfc9ef1291e8341fdbf53d90e4efc649edcd1a9b1aee42fbc00b9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c56cf10d6d84d1cd4b89b4f7990562bb3a901c07b886e23e2380099657f956e2",
-      "plan.md": "8ce5277e2c8d15228b5e854c4dec0663f4c9ebbe15b93fd2240efa77dd14ee7e",
-      "tasks.md": "434f5248ad602afcbeb509abb1afb32a9877b53c907f003b923e37212841c6d6",
-      "implementation-summary.md": "55c9756c0160036a9657c44edfa865c6e4a69bf0326303a5928f5b4f56d05c9e"
+      "spec.md": "b3e3dab33c4616b663876c69bd4ea935c13fe64b4009e982a516de6540ec58f3",
+      "plan.md": "9a290808d4e078eb031c4a5a87971f53fae1bd6ddcb5af8d53d9887d95591f1c",
+      "tasks.md": "d0095dac4337b9b4dfc71e9307251f219b63213e89b6901b7d50bfb4a9f75890",
+      "implementation-summary.md": "25c9ad7b302735cb2405ba9849180a1031904d600f3f5a93db6d209f5e6bd242"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

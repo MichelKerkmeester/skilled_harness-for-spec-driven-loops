@@ -1,11 +1,26 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike",
-  "description": "Phase 5: seatbelt-nesting-spike",
+  "description": "Bots admits a gate-only executor kind for a read-only posture alone, because its sandbox is an approval or tool gate and no OS boundary stops a write",
   "keywords": [
-    "phase",
-    "seatbelt-nesting-spike"
+    "bots",
+    "admits",
+    "gate-only",
+    "executor",
+    "kind",
+    "read-only",
+    "posture",
+    "alone",
+    "because",
+    "sandbox",
+    "approval",
+    "tool",
+    "gate",
+    "boundary",
+    "stops",
+    "write"
   ],
-  "lastUpdated": "2026-12-13T08:27:25.935Z",
+  "lastUpdated": "2026-12-21T23:38:13.441Z",
   "specId": "005",
   "folderSlug": "seatbelt-nesting-spike",
   "parentChain": [
@@ -14,6 +29,5 @@
     "024-omega-recs-build"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }

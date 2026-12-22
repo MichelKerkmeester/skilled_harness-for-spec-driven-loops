@@ -165,9 +165,9 @@ Base: 241727126ba
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The close batch awaits its narrow check.** Its nine rows in `evidence/review.md` read `open` until the coordinator's Opus 5.5 medium check (Q127). No criterion waits on it.
+1. **Four P2 rows of the close check were not reviewed again.** The coordinator's narrow Opus 5.5 medium check (Q127) returned PASS on the close batch, so its nine rows in `evidence/review.md` read `pass`. Its own four `close-r1-` findings were fixed in `68e68898a65` and still read `open`, because no reviewer read that fix. No criterion waits on them.
 2. **The markdown subset is the one the row names.** Block quotes, numbered list marks, tables and links draw as their text (PD-3). A numbered item sets the column a fence under it may stand at, and its number draws as typed.
-3. **Two readings wait on the operator.** The quiet inks above 16 colours (#29) and what `Esc` restores after a kept theme (#30).
+3. **Two readings were the operator's, and both are answered.** Q119 keeps the greys above 16 colours (#29) and keeps `Esc` restoring the theme that was active when the list opened (#30).
 4. **PD-1's literal check does not pass.** 020.004 holds AC-006 and AC-011 (ADR-008).
 5. **No playbook gap.** No existing scenario quotes a changed line, and the count stays 58.
 <!-- /ANCHOR:limitations -->

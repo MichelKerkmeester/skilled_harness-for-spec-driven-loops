@@ -36,7 +36,7 @@
       "implementation"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,8 +44,6 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "scratch/capture/harness.log",
-      "scratch/capture/capture-desktop-128.log",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/design_md.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/README.md",
@@ -57,7 +55,9 @@
       ".skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/before-after.html",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/mockups.md",
       ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md"
+      ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
+      ".skilled/skills/system-skilled-bots/feature-catalog/terminal-screen/terminal-screen.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/README.md"
     ],
     "entities": [
       {
@@ -94,18 +94,6 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "harness.log",
-        "kind": "file",
-        "path": "scratch/capture/harness.log",
-        "source": "derived"
-      },
-      {
-        "name": "capture-desktop-128.log",
-        "kind": "file",
-        "path": "scratch/capture/capture-desktop-128.log",
         "source": "derived"
       },
       {
@@ -203,11 +191,23 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "DESIGN.md mentions tabs 18 times, `keys/README.md` documents `SHELLSPLIT` and Alt+1..4, and the 116 desktop and 16 mobile screenshots all show the tabbed screen",
     "created_at": "2026-12-12T16:56:18Z",
-    "last_save_at": "2026-12-17T10:27:20.653Z",
+    "last_save_at": "2026-12-22T04:26:27.592Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,14 +218,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4d1d8c0e80a5ed6bccca6c68843707c1152421b5b2ab9ce6a214aee1de61b2cf",
+    "source_fingerprint": "sha256:6606eab49b5622f0727201a6104b82f583da13d9ed85d949c78846c7da65b0fe",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "774962198128ca79d5725f8a4b86d2fd1f7d396101165b7c57985a2aad77eea8",
-      "plan.md": "fa2300cfaa4144044d479918a83a38f6d7d0614c680668bba231405b6a5a9c91",
-      "tasks.md": "628f605521cc799cc27258e2a44ffb40eefb6f28466cc357ac20843569d242a9",
-      "implementation-summary.md": "a10542779bb72c3f01ecc6c8cfecd693b7b09a0fa366ad846f918dfce6a0ea35"
+      "spec.md": "b621fd7c690faf9ac9577ccead67d71ecb16662d942607afbc1664df9c2ff0d8",
+      "plan.md": "f825509658fdaaee881bf786738375ed24b230b2c35197f09526b07ad6c5fb5e",
+      "tasks.md": "87edfb0c0a26b9272f3651cf98157e586fa7199a2d2bcf260ae580cb64c72e46",
+      "implementation-summary.md": "c35928d8a37dc80998e172164a03be40cc211340eb56335e9ec7f898346caccc"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

@@ -9,10 +9,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes"
-    last_updated_at: "2026-12-17T00:00:00Z"
-    last_updated_by: "codex-worker"
-    recent_action: "Fixed review findings F-001 through F-007"
-    next_safe_action: "Conductor runs the whole bots suite, then closes the phase"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/lib/sandbox.ts"
@@ -28,7 +28,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "build-022-015"
       parent_session_id: null
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -46,7 +46,7 @@ _memory:
 |-------|-------|
 | **Spec Folder** | 015-own-run-sandboxes |
 | **Completed** | 2026-12-17 |
-| **Status** | Implemented |
+| **Status** | Complete |
 | **Level** | 3 |
 <!-- /ANCHOR:metadata -->
 
@@ -138,7 +138,7 @@ The failing tests in `tests/sandbox.vitest.ts` and `tests/sandbox-adapters.vites
 | `npx vitest run --no-coverage tests/runner.vitest.ts tests/dispatch.vitest.ts tests/repo-config.vitest.ts` in `$R` | 3 files passed, 185 tests passed, 0 failed, exit 0 |
 | `bash .../validate.sh specs/.../015-own-run-sandboxes --strict` | RESULT: PASSED after generated metadata repair and anchor fix |
 | CHK-011 / CHK-013 / CHK-030 grep checks | printed nothing, exit 0 |
-| Whole bots suite, review phase | pending: conductor |
+| Whole bots suite, review phase | The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0. The review ends `COUNTS p0=0 p1=0 p2=3` |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -146,8 +146,8 @@ The failing tests in `tests/sandbox.vitest.ts` and `tests/sandbox-adapters.vites
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-- Whole bots suite and rollback verification wait on the conductor; this worker ran the two named sandbox test files, the runner/dispatch/repo-config suite and typecheck.
-- The review file records `Review status: clean` with `COUNTS p0=0 p1=0 p2=3`; P2 findings F-008, F-009 and F-010 remain open for the conductor.
+- The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0. No provider is configured by default, so that run also covers the rollback state.
+- The review file records `Review status: clean` with `COUNTS p0=0 p1=0 p2=3`; P2 findings F-008, F-009 and F-010 remain open. None blocks closure.
 - Live E2B and Daytona adapters are not exercised; only the local fake and loopback vendor fakes run, and live adapters wait on operator actions OA8 and OA10.
 <!-- /ANCHOR:limitations -->
 
@@ -155,6 +155,6 @@ The failing tests in `tests/sandbox.vitest.ts` and `tests/sandbox-adapters.vites
 
 ## Deviations and Follow-Ups
 
-- AC-004 was verified on the changed `dispatch.ts` and `repo-config.ts` with `tests/runner.vitest.ts tests/dispatch.vitest.ts tests/repo-config.vitest.ts` passing 3 files, 185 tests, 0 failed, exit 0; the whole bots suite row stays pending for the conductor.
+- AC-004 was verified on the changed `dispatch.ts` and `repo-config.ts` with `tests/runner.vitest.ts tests/dispatch.vitest.ts tests/repo-config.vitest.ts` passing 3 files, 185 tests, 0 failed, exit 0; the whole bots suite passed later, on 2026-12-21.
 - `CHK-041` and `CHK-142` are done: `USER-GUIDE.md:2955` carries the `sandbox.provider` section.
-- `CHK-130` waits on the separate review phase.
+- `CHK-130` is met by `review/review.md`, which leaves three P2 findings open.

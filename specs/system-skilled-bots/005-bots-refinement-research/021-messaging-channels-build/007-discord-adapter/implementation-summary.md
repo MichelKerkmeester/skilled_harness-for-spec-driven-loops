@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter"
-    last_updated_at: "2026-12-13T03:30:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Built the Discord transport and ran the targeted gates"
-    next_safe_action: "Review, then merge into the integration branch"
+    last_updated_at: "2026-12-22T00:00:00Z"
+    last_updated_by: "claude-opus-5-6"
+    recent_action: "Ticked the open criteria on the closeout runs"
+    next_safe_action: "None: the phase is closed"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/lib/channel-discord.ts"
@@ -23,7 +23,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "build-021-007"
       parent_session_id: null
-    completion_pct: 95
+    completion_pct: 100
     open_questions:
       - "Can a Discord session resume after a full process restart? Proven against the fake Gateway only; the live answer waits for OA-1."
     answered_questions:
@@ -130,7 +130,7 @@ The worktree was brought to the integration head `bf660fbff54` by a fast-forward
 | Final `npm run typecheck` | exit 0 |
 | `-t ack`, `-t resume`, `-t "identify cap"`, `-t 401`, `-t "late edit"`, `-t offline` | 5, 3, 3, 3, 1 and 1 passed, each exit 0 |
 | The ack case bites | With the acknowledgement moved after the answer path, the ack case fails |
-| Whole suite | Not run here: the builder brief reserves it for the coordinator's merge run on the integration branch |
+| Whole suite | Not run by the builder. Passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files |
 | Comment hygiene on the diff from the base, untracked files included | no match, exit 1 |
 | After merging the integration branch (`a12bc2ebb51`), 10 channel files | 372 passed, exit 0; typecheck exit 0 |
 | After the review fixes, the same 10 files | 379 passed, exit 0: +7, all new Discord cases |
@@ -186,7 +186,7 @@ The review found three P1 and five P2 findings, all fixed after the integration 
 | Planned | Actual | Reason |
 |---------|--------|--------|
 | Modify `installer.ts`, `plist-render.ts` and `systemd-render.ts` | Unchanged, pinned by an installer test | The listen job already derives from the one name list |
-| T012 runs the whole runtime suite | Targeted files only | The builder brief reserves the whole suite for the coordinator's merge run |
+| T012 runs the whole runtime suite | Targeted files at build time, the whole suite on 2026-12-21 | The builder brief left the whole suite to the coordinator |
 | Files to Change list | Also `delivery.ts`, `lib/README.md`, `assets/channels/discord.md` and its README, two feature catalog pages and seven existing test files | A new name in the one list adds a delivery row, a setup offer and a step sheet, and those tests and pages describe output this change alters |
 
 ### Seams for the merge

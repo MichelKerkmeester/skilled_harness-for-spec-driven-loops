@@ -35,7 +35,7 @@ contextType: "general"
 
 - [x] T001 Prove the dependency gate (worktree root). Verify: the gate command in `plan.md` section 2 exits 0. Stop here if it exits 1. Evidence: the chained gate printed `GATE_EXIT=0`. All five files the two deep-loop merges bring are present, and `record-playbook-run.cjs` matched `--evidence-class` and `check-documentation-drift.cjs` matched `verified-by`.
 - [x] T002 Find the exported `verified-by` rule (`$K`). Verify: `node -e "console.log(Object.keys(require('./$K')))"` prints a function name that runs the rule over a file list, recorded in `goal.md` section 4. The `[B]` was lifted by the conductor, who added the export. Evidence: the exported names are `indexedReportFolders`, `libraryWiring`, `localLinkFailures`, `registryCounts`, `reportFolders`, `runChecks`, `runFacts`, `scanMarkers` and `verifiedByErrors`, and `typeof` reads `function`. `verifiedByErrors(paths, root = REPO_ROOT)` sits at `check-documentation-drift.cjs:748` and loops `verifiedByFileErrors`, the same per-file helper that `factsVerifiedByErrors(root)` now calls at `:735`, so the split is behavior-preserving and `runFacts` still reaches the rule through it. A named path that is missing or a directory reports `not a file` instead of throwing ENOENT. That checker is outside this build's write set, so the change is the conductor's and none of it was made here. The export list is recorded in `implementation-summary.md` because `goal.md` is outside this build's write set.
-- [ ] T003 Record the baselines (`$R`, `$K`). Verify: `(cd $R && npx vitest run --no-coverage)` passed and failed counts and the error list of `node $K --facts` are written in `goal.md` section 4 as `Baseline`. Partial: the facts baseline was captured before the first edit as `{"errors": []}` at exit 0. The whole-suite count is not: pending: conductor runs the whole suite.
+- [x] T003 Record the baselines (`$R`, `$K`). Verify: `(cd $R && npx vitest run --no-coverage)` passed and failed counts and the error list of `node $K --facts` are written in `goal.md` section 4 as `Baseline`. Evidence: the facts baseline was captured before the first edit as `{"errors": []}` at exit 0. The bots count is the whole suite recorded at `7ab50d2a19a`, which lacks this phase: 3,462 passed, 1 skipped, 0 failed. It was not run by this phase's builder.
 - [x] T004 Re-read the ten fence lines against the merged HEAD (`$S/README.md`, `$S/INSTALL-GUIDE.md`, `$S/USER-GUIDE.md`). Verify: `rg -n -B1 'parent-skill-check.cjs|bots.cjs setup --check|bot-check.cjs \.|recipe-instantiate.cjs' $S/README.md $S/INSTALL-GUIDE.md $S/USER-GUIDE.md` prints each planned fence, and any moved line is noted in `goal.md` section 4. Evidence: every planned fence is present and every line had moved from the planned number, as the plan's line-drift risk predicted: `README.md:105`, `INSTALL-GUIDE.md:94`, `:273`, `:777`, `USER-GUIDE.md:120`, `:240`, `:264`, `:622`, `:2169` and `:2531`. Each marker was placed by its fence's command text, never by the planned line, and the four named test files exist and mention their fence's script basename (`parent-skill-check.cjs` 2 times, `bots.cjs` 5, `bot-check.cjs` 2, `recipe-instantiate.cjs` in `recipe-gate.vitest.ts`).
 <!-- /ANCHOR:phase-1 -->
 
@@ -72,7 +72,7 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`. Not met on one row: T003 stays open because the whole bots suite is the conductor's to run, and every other task is `[x]`.
+- [x] All tasks marked `[x]`. Evidence: every task reads `[x]`.
 - [x] No `[B]` blocked tasks remaining. Evidence: T002 reads `[x]` after the conductor added `verifiedByErrors`, and no task carries `[B]`.
 - [x] Every row of `acceptance-criteria.md` reads `Met`. Evidence: all seven rows read `Met`, each citing the command that observed it.
 - [x] Ten fences carry a checked `verified-by` marker and the benchmark README documents the label flags. Evidence: `verifiedByErrors` over the three guides returns `[]` when called directly, the marker counts read 1, 3 and 6, and the README carries both label flags with both class words.
@@ -185,7 +185,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 | P1 Items | 9 | 9/9 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-16
+**Verification Date**: 2026-12-21
 
-**Unverified**: none in these checklists. The two rows that read unverified, CHK-020 and CHK-022, were re-run after the conductor exported `verifiedByErrors` from the deep-loop checker, and the doc test now prints `Tests 9 passed (9)` at exit 0. The one open item is T003's whole-suite baseline, which this build may not run and the conductor supplies.
+**Unverified**: none in these checklists. The two rows that read unverified, CHK-020 and CHK-022, were re-run after the conductor exported `verifiedByErrors` from the deep-loop checker, and the doc test now prints `Tests 9 passed (9)` at exit 0. T003's whole-suite baseline, which this build could not run, was recorded at closeout from an earlier commit.
 <!-- /ANCHOR:summary -->

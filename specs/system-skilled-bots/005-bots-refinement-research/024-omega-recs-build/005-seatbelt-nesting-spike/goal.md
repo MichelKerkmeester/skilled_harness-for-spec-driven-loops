@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike"
-    last_updated_at: "2026-12-13T08:27:26Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "[SESSION-ID]"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -57,11 +57,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/seatbelt.vitest.ts)` prints 0 failed with no darwin case skipped.
-- [ ] `decision-record.md` holds ADR-001 with a Status, a ship or stop verdict and four `Pending` probe rows.
-- [ ] On ship, the posture, dispatch and repo-config suites print 0 failed and `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 0.
-- [ ] `git diff --name-only | rg 'system-deep-loop'` prints nothing.
-- [ ] Every row of `acceptance-criteria.md` reads `Met`, or `Waived` by ADR-001.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/seatbelt.vitest.ts)` prints 0 failed with no darwin case skipped. Evidence: 0 failed in the 2026-12-21 whole suite. The one skipped case is the timing case.
+- [x] `decision-record.md` holds ADR-001 with a Status, a ship or stop verdict and a probe table with a row per kind. Evidence: ADR-001 reads Accepted with a ship verdict, and the live run of 2026-12-21 filled the rows.
+- [x] On ship, the posture, dispatch and repo-config suites print 0 failed and `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 0. Evidence: the three files passed in the 2026-12-21 whole suite, `npm run typecheck` exit 0.
+- [x] `git diff --name-only | rg 'system-deep-loop'` prints nothing. Evidence: commits `a5a04df3ded`, `2eb14589a30` and `20fba1382dc` touch no `system-deep-loop` file.
+- [x] Every row of `acceptance-criteria.md` reads `Met`, or `Waived` by ADR-001. Evidence: every row in `acceptance-criteria.md` reads Met.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -80,7 +80,7 @@ and findings belong here.
 | Phase planned | Done | Spec docs written 2026-12-13. A planning probe in a temp folder showed confinement, exit 71 on nesting, equal pids and the `/tmp` symlink trap (spec Measured Behavior) |
 | Baseline | Done | Before any edit, from the worktree root with a throwaway HOME and state root: `(cd $R && npx vitest run tests/posture.vitest.ts tests/dispatch.vitest.ts tests/repo-config.vitest.ts)` printed `Test Files 3 passed (3)` and `Tests 77 passed (77)`, 0 failed, exit 0. `npm --prefix $R run typecheck` exited 0 on Node v26.13.0. Host: `sw_vers -productName` printed `macOS` and `/usr/bin/sandbox-exec` is executable |
 | Build | Done | Built in its own numbered worktree off this branch: the wrapper, the `seatbelt` key, the posture and dispatch wiring, and ADR-001's ship verdict with the spike cases recorded there. The live per-kind run is the row below |
-| Operator probe | Pending | Spec section 11, outside the gate |
+| Operator probe | Done 2026-12-21 | All three remaining kinds start, do not nest and are confined. OpenCode and Pi need home paths, see the probe table in `decision-record.md` |
 
 ### Deviations and findings
 

@@ -9,17 +9,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build"
-    last_updated_at: "2026-12-12T20:00:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive and the loop decision"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-21T23:10:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the parent on the final suites and recursive validation"
+    next_safe_action: "Run nothing: every phase is Complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-021-parent"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -91,11 +91,11 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs status --packet specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build` prints `"stop":"done"`.
-- [ ] `npx vitest run --no-coverage` exits 0 in `.skilled/skills/system-skilled-bots/runtime` on branch `worktrees/679-bots-claude-code-dark-match`.
-- [ ] `cargo test --locked` and `cargo clippy --locked --all-targets -- -D warnings` exit 0 in `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
-- [ ] `validate.sh specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build --strict --recursive` prints `RESULT: PASSED` on every line.
-- [ ] The one channel-name list in `.skilled/skills/system-skilled-bots/runtime/lib/channel.ts` names discord, ntfy, email, matrix, imessage, webpush, teams and sms.
+- [x] The last row of each of the 55 items of `loop.md` in `loop-state.jsonl` reads `verified`, except `merge-018` and `test-all`, whose checks the log records as run after the loop.
+- [x] `npx vitest run --no-coverage` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
+- [x] `cargo test --locked` and `cargo clippy --locked --all-targets -- -D warnings` exit 0 in `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
+- [x] `validate.sh specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build --strict --recursive` prints `RESULT: PASSED` on every line.
+- [x] The one channel-name list in `.skilled/skills/system-skilled-bots/runtime/lib/channel.ts` names discord, ntfy, email, matrix, imessage, webpush, teams and sms.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -111,11 +111,14 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Packet planned | Done | Seventeen phases and the loop table written 2026-12-12; nothing built yet |
+| Packet planned | Done | Seventeen phases and the loop table written 2026-12-12. Phase 018 joined later |
+| Loop | Done, two items closed outside the runner | 53 of 55 items read `verified`. `merge-018` failed three times, only on a 200 ms wall-clock test in `spend-window.vitest.ts` that took about 245 ms. `b0ab205543e` moved that test to `spend-window-timing.vitest.ts` with a CPU-time bound. The merge `8ded862c0e5` is an ancestor of HEAD, and the whole suite that `test-all` would have run passes |
+| Parent closed | Done | Eighteen children read Complete. 2026-12-21 on `82630f56658` plus the closeout edits: bots suite 3,558 passed, 10 skipped, 0 failed, typecheck exit 0, crate 1,258 passed, 0 failed, 1 ignored, clippy with `--all-targets -D warnings` exit 0. The recursive strict run prints 19 `RESULT: PASSED` lines and no `FAILED` |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The loop has not started |
+| Criterion 2 no longer names branch 679 | The work merged into main and that worktree is gone, so the suite runs on the current tree. |
+| Criterion 1 reads the state file directly | It asked for `"stop":"done"` from the runner. `loop.cjs status` accepts this state file only in worktree 679, which was removed after the merge. It prints `loop-state.jsonl is bound to a different packet or worktree` everywhere else, and `rebind` needs the operator's approval, so it was not run. |
 <!-- /ANCHOR:log -->

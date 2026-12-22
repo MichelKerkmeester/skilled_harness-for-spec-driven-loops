@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay"
-    last_updated_at: "2026-12-18T00:15:00Z"
-    last_updated_by: "builder-agent"
-    recent_action: "Implemented provider reset delay and recorded observed verification"
-    next_safe_action: "Finish remaining verification"
+    last_updated_at: "2026-12-22T00:00:00Z"
+    last_updated_by: "claude-opus-5-6"
+    recent_action: "Ticked the open criteria on the closeout runs"
+    next_safe_action: "None: the phase is closed"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "build-026-002"
       parent_session_id: null
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -96,9 +96,9 @@ Changes were made only in the files named by `spec.md` section 3 plus the packet
 - Diff checks found no added spec path, phase number, task id or requirement id in code comments, no package.json change, and no new `console.` or `process.env` line in the changed runtime libraries.
 - `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay --strict` printed `Summary: Errors: 0  Warnings: 0` and `RESULT: PASSED`.
 
-### Not run
+### Run by the orchestrator, not the builder
 
-- The whole bots vitest suite, the T001 whole-suite baseline, and the bots-tui cargo test and clippy checks were not run because the operator instruction forbids whole-suite and cargo runs for this build. The corresponding rows remain unticked in `tasks.md`.
+- The operator's instruction kept whole-suite and cargo runs out of this build. On 2026-12-18 the orchestrator ran them on the integration branch: baseline 3,510 passed, after the merge 3,521 passed, 1 skipped, 0 failed, `cargo test` 1,198 passed and clippy exit 0. T001, T015 and T018 are ticked on those runs.
 <!-- /ANCHOR:verification -->
 
 ---
@@ -106,7 +106,7 @@ Changes were made only in the files named by `spec.md` section 3 plus the packet
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Whole-suite and cargo verification open** The whole bots vitest suite, whole-suite baseline and bots-tui `cargo test`/`cargo clippy` were not run per operator instruction, so tasks T001, T015, T018 and checklist items CHK-003, CHK-021 and CHK-024 remain unticked.
+1. **The builder ran no whole suite.** The operator's instruction left the whole bots suite and the cargo checks to the orchestrator, who ran them on 2026-12-18. The results are under Verification.
 2. **Pre-existing `typecheck:tests` failure** `npm run -s typecheck:tests` in the deep-loop runtime exits 2 on the out-of-scope, untouched `tests/unit/fanout-pool.vitest.ts` `pool` type errors, so task T016 stayed unticked at closeout. Closed 2026-12-18 in `../005-open-ends`, which fixed those type errors, so `typecheck:tests` exits 0 and T016 is ticked.
 3. **First deferral only** A provider reset up to seven days away is honored on the first provider deferral; the existing six-hour `WAIT_AGE_BOUND_MS` still applies to a later deferral, as designed in the spec.
 <!-- /ANCHOR:limitations -->

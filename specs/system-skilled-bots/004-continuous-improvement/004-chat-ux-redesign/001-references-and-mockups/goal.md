@@ -1,5 +1,5 @@
 ---
-title: "Goal: Phase 2: references-and-mockups"
+title: "Goal: References and mockups"
 description: "The durable directive this packet executes against and the criteria that decide when it is done."
 trigger_phrases:
   - "references and mockups goal"
@@ -8,22 +8,22 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/001-references-and-mockups"
-    last_updated_at: "2026-12-07T10:57:00Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-22T00:00:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Wrote the goal after the phase had closed"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "[SESSION-ID]"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
-# Goal: Phase 2: references-and-mockups
+# Goal: References and mockups
 
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
 <!-- GOAL_AUTHORING: .skilled/skills/sk-doc/sk-create-goal/SKILL.md -->
@@ -32,9 +32,8 @@ _memory:
 
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
-<!-- FILL: Write one sentence: what the packet is for, not how. GOOD: Keep only the newest n archives on request. WEAK: Improve the script. -->
 
-**Objective:** [One sentence. What this packet is for. Not how, not progress.]
+**Objective:** Give the operator two or three drawn directions for the bots chat, its input, its working line and its typing, beside reference frames of Claude Code and Warp, so one can be picked before any build.
 
 ### Decisions
 
@@ -42,7 +41,8 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | [The decision, stated so a reader can tell whether work honors it] |
+| D1 | Claude Code and Warp are studied as patterns only: no code, asset or value is copied from either. |
+| D2 | No file outside this phase folder changes. |
 
 <!-- /ANCHOR:directive -->
 
@@ -51,18 +51,16 @@ Frozen choices. Changing one is an amendment.
 
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
-<!-- FILL: Write one command-checkable criterion per line. GOOD: `--keep 3` leaves 3 archives in `logs/archive` and exits 0. WEAK: The work is done. -->
 
-- [ ] [A check whose answer is an exit code, a count, or a named artifact]
-- [ ] [Another]
-- [ ] [Another]
+- [x] `ls scratch/mockups/*.png | wc -l` prints at least 6.
+- [x] `scratch/references/index.md` names each pattern with its source and licence.
+- [x] The parent `decision-record.md` holds the operator's pick word for word.
 <!-- /ANCHOR:completion -->
 
 ---
 
 <!-- ANCHOR:log -->
 ## 4. LOG
-<!-- FILL: Record each step with its command output. Keep this table current. GOOD: T001 Done. `ls logs/archive | wc -l` printed 3. WEAK: Progress is good. -->
 
 Everything below is VOLATILE. It is not part of the directive, it is not copied
 into the objective, and it is expected to grow. Progress, evidence, deviations
@@ -72,11 +70,13 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| [Item] | [Pending/In Progress/Done] | [Command output, file:line, or artifact] |
+| Mockups | Done | The count printed 8 on 2026-12-22 |
+| References | Done | 6 Claude Code and 14 Warp patterns in `scratch/references/index.md` |
+| Pick | Done | Q186, direction C, in `../decision-record.md` |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| [What diverged from the directive] | [Why, and what was done instead] |
+| Goal written late | The phase closed with this file still holding template text. It was filled on 2026-12-22 from `spec.md` and the three Met rows of `acceptance-criteria.md` |
 <!-- /ANCHOR:log -->

@@ -35,7 +35,7 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -199,7 +199,7 @@
     ],
     "causal_summary": "`CHANNELNAMES` is the one list a new channel is added to, but many other places name channels by hand and were never updated when a later phase added a channel",
     "created_at": "2026-12-13T07:16:27Z",
-    "last_save_at": "2026-12-19T07:05:44.193Z",
+    "last_save_at": "2026-12-21T22:49:30.634Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,13 +210,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2f3178b68e40093912bca61f8dd130e2ede0e396a0e6a82b7e91a1c390ac5c66",
+    "source_fingerprint": "sha256:bebb6925de04abd0829efc9c2fd32fb60499b24478a8e230ffc649c9c08bb6ee",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9ee8e94dd7bd5c6c92178936b77ed0b0bd7fcea2d69bbbf04af2947122de70f2",
-      "plan.md": "8620a4eb9d55f4005f83f6fdc90f90b0dfcfb87e24259620bfe0443ba3b1622c",
-      "tasks.md": "72d7d42f1de76b4ba308b8b9fa3be73f5029f9933f00f31e842dc13600780599",
-      "implementation-summary.md": "7c61724a11073a58de7f80aefab4b7e63f0a02af51c7f9e57fda4b0859718f13"
+      "spec.md": "23680da94728784b47409d21ffa9528e174d57cf8bd4adb7212bd2ab8bec297c",
+      "plan.md": "729dd965551bf84765e26869998aae8d61888fe6edaa203f82cb75870e7c8a19",
+      "tasks.md": "8423df333d8a13884f096955d523a108d0e7d44593fc780cfc63dcdf6aad0a29",
+      "implementation-summary.md": "a7da6f89be39fe0905792637a3d2b54d19f3069e723e9ef452c60f8095087f83"
     },
     "last_active_child_id": null,
     "last_active_at": null

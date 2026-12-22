@@ -1,11 +1,19 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line",
-  "description": "Phase 7: withdrawn-and-success-line",
+  "description": "`R` below is `.skilled/skills/system-skilled-bots/runtime`, `L` is `$R/lib`, `C` is `$R/bots-tui` and `B` is `.skilled/bin/bots.cjs`",
   "keywords": [
-    "phase",
-    "withdrawn-and-success-line"
+    "skilled",
+    "skills",
+    "system-skilled-bots",
+    "runtime",
+    "lib",
+    "bots-tui",
+    "bin",
+    "bots",
+    "cjs"
   ],
-  "lastUpdated": "2026-12-13T08:27:34.516Z",
+  "lastUpdated": "2026-12-21T22:46:13.057Z",
   "specId": "007",
   "folderSlug": "withdrawn-and-success-line",
   "parentChain": [
@@ -14,6 +22,5 @@
     "024-omega-recs-build"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }

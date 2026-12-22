@@ -35,7 +35,7 @@
       "implementation"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -124,12 +124,6 @@
         "source": "derived"
       },
       {
-        "name": "In Review",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -149,6 +143,12 @@
       },
       {
         "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -198,7 +198,7 @@
     ],
     "causal_summary": "The cloud hosting research ranks handing PR-producing bots to the vendors' cloud sandboxes (`claude --cloud`, a Claude Code cloud scheduled task fired through its API trigger, and `codex cloud exec`) as the cheap isolation path, but its open question 5 is still open: can a bots run start one, get a session or task id, and learn when the work finished? Bots has no code that calls any of these surfaces, so phase 008 cannot be designed against a known contract",
     "created_at": "2026-12-12T19:16:05Z",
-    "last_save_at": "2026-12-13T06:34:20.813Z",
+    "last_save_at": "2026-12-22T04:26:30.154Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,14 +208,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c2087e285337bdba2a1927d4f3b2e7858989966c4d7f9fa6fd0120129fdcd1ea",
+    "source_fingerprint": "sha256:d1362816b215ba5a3bbf5d460516f36498c12abdf84b0d9eaad2b624ff4e0abd",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ad8ee5e557bb40657ae11b743e9d9b0d8d5d6402367969f40451145c1a6cfe6e",
-      "plan.md": "6373c71e3e6d3fe5dde2f614e0074acfbb4521e875e5b4bc22402ca6ee21cb7c",
-      "tasks.md": "e338d162130b3133c399bf119dc2a9c442b62306a2527e3f2e6f0bfd4cd24aee",
-      "implementation-summary.md": "b7ca484a9aea012ae19c453a48f6aa08e3397b6d83b7165570e0fbbac0535674"
+      "spec.md": "571ba0980eb58c3d3d696fa15cfb9b4d7fb953888e120aea8608739e03948544",
+      "plan.md": "f2f9a34b0d8ceef3c30475070a16b1cb33ddc6dd81ea9bf74647e60adfc4bc3d",
+      "tasks.md": "ba2b45dc5fb47c07455c9ca6ef5882a18baaea0654e590bd59f8dda03113f05c",
+      "implementation-summary.md": "d94edb76350f6f9a47f801659e1dcc612c27ede071056c9de5a417c4698ccfbb"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

@@ -1,17 +1,16 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build",
-  "description": "Build the 28 ranked bots logic, reliability, security and Skilled integration fixes from the skilled integration research",
+  "description": "The core of system-skilled-bots is sound, but its edges fail silently",
   "keywords": [
-    "ranked",
-    "bots",
-    "logic",
-    "reliability",
-    "security",
-    "skilled",
-    "integration",
-    "research"
+    "core",
+    "system-skilled-bots",
+    "sound",
+    "edges",
+    "fail",
+    "silently"
   ],
-  "lastUpdated": "2026-12-12T19:15:28.985Z",
+  "lastUpdated": "2026-12-21T23:38:13.262Z",
   "specId": "020",
   "folderSlug": "bots-logic-build",
   "parentChain": [
@@ -19,6 +18,5 @@
     "005-bots-refinement-research"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }

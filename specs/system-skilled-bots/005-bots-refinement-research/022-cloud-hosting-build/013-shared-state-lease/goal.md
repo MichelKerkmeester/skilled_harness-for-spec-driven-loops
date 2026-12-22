@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease"
-    last_updated_at: "2026-12-12T20:30:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Build the phase in its own worktree against the completion criteria"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-022-013"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/shared-lease.vitest.ts)` prints 0 failed, its race case run 100 times.
-- [ ] A write from a lapsed holder is refused `lease-fenced`, pinned by a passing test.
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/runner.vitest.ts)` prints 0 failed.
-- [ ] The whole bots vitest suite and the deep-loop vitest suite each report 0 failed.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/shared-lease.vitest.ts)` prints 0 failed, its race case run 100 times. Evidence: with `SKILLED_BOTS_STRESS=1` 26 passed, 0 failed, its race case over 100 races.
+- [x] A write from a lapsed holder is refused `lease-fenced`, pinned by a passing test. Evidence: the case passed in the same run.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/runner.vitest.ts)` prints 0 failed. Evidence: passed in the 2026-12-21 whole suite.
+- [x] The whole bots vitest suite and the deep-loop vitest suite each report 0 failed. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files. Whole deep-loop suite 2026-12-21, same tree: 4,678 passed, 10 skipped, 0 failed, 258 files.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,12 +73,12 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12 |
-| Baseline | Pending | Recorded by the first setup task before any edit |
-| Build | Pending | Built in worktree `*-r022-013` |
+| Baseline | Recorded at closeout | Not run by this phase's builder. The whole suite recorded at `5c64308c0ec`, which lacks this phase, printed 3,294 passed, 1 skipped, 0 failed. The builder ran the named runner suite before the edits: 109 passed |
+| Build | Done | Built in worktree `*-r022-013`, merged. The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0, and the whole deep-loop suite passed on the same tree: 4,678 passed, 10 skipped, 0 failed. `shared-lease.vitest.ts` with `SKILLED_BOTS_STRESS=1` printed 26 passed, its race case over 100 races |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The builder records any deviation from the directive here |
+| Baseline source | Taken from a recorded earlier commit instead of a run before the first edit |
 <!-- /ANCHOR:log -->

@@ -206,7 +206,7 @@
     ],
     "causal_summary": "A chat reply with long links costs hundreds of kilobytes on every full redraw, because each link cell carries the whole OSC 8 pair",
     "created_at": "2026-12-05T14:20:16Z",
-    "last_save_at": "2026-12-07T09:32:30.407Z",
+    "last_save_at": "2026-12-21T23:38:41.479Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,7 +217,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a6dca2dfa20392550ed99ee7740d11422956430657c372c2363a53a0eaafb272",
+    "source_fingerprint": "sha256:a064258a0602a58e1a8432db6a52fc73e2ee33d0f8e3cd5a31324b4a85c23653",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "63d3dac73e8d42ef2da48df280abc4fd16f50d92d7a6a1f2aa30ca21f2d8529f",
@@ -225,6 +225,7 @@
       "tasks.md": "ce04e03076f8f02b5ea4efd7798556e9cc53b0a70f19a38a1c519b1ea1be3195",
       "implementation-summary.md": "163be04d3970bb7df43194b0bbb6a1a7f82a30fc9f60839226268b24eb7992ae"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

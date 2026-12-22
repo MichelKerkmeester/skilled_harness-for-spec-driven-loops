@@ -1,12 +1,21 @@
 {
   "level": "2",
   "specFolder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build",
-  "description": "Omega recommendations build",
+  "description": "The Omega research (`../023-omega-research/research/research.md`, sections 1 to 5) ranks seventeen small ideas bots should take from the Omega agent",
   "keywords": [
     "omega",
-    "recommendations"
+    "research",
+    "023-omega-research",
+    "sections",
+    "ranks",
+    "seventeen",
+    "small",
+    "ideas",
+    "bots",
+    "take",
+    "agent"
   ],
-  "lastUpdated": "2026-12-16T15:00:36.763Z",
+  "lastUpdated": "2026-12-21T23:38:13.409Z",
   "specId": "024",
   "folderSlug": "omega-recs-build",
   "parentChain": [

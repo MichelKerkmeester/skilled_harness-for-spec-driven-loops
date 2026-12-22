@@ -182,7 +182,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 | P1 Items | 10 | 10/10 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-13
+**Verification Date**: 2026-12-21
 <!-- /ANCHOR:summary -->
 
 ---

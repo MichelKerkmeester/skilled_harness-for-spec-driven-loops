@@ -21,7 +21,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "docs-refresh-009"
       parent_session_id: null
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -56,7 +56,7 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] A rerun of `/local-doc-alignment system-skilled-bots` reports 0 open findings.
+- [ ] A rerun of `/local-doc-alignment system-skilled-bots` reports 0 open findings. Waived by ADR-004, no clean run ever came.
 - [x] `evidence/scenario-runs.md` holds a PASS stub row and a PASS pi row for BOT-184.
 - [x] The contact sheet's `<img>` count equals `find .skilled/skills/system-skilled-bots/assets/screenshots -name '*.png' | wc -l`, 162 each.
 - [x] `npm test`, `npm run typecheck`, `cargo test`, `cargo fmt --check` and `cargo clippy -- -D warnings` exit 0, and the playbook validator prints `violations=0`.

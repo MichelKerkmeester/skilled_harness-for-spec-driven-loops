@@ -33,7 +33,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Record the baselines before any edit (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and its passed count is written in `goal.md` section 4 as `Baseline`. pending: conductor runs the whole suite. Worker record: pre-edit baseline for the named runner suite `npx vitest run --no-coverage tests/runner.vitest.ts` printed `Test Files 1 passed (1)`, `Tests 109 passed (109)`, 0 failed, exit 0; `goal.md` is outside the worker write scope, so the whole-suite baseline count is not recorded there.
+- [x] T001 Record the baselines before any edit (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and its passed count is written in `goal.md` section 4 as `Baseline`. Evidence: goal log row `Baseline`: whole suite recorded at `5c64308c0ec`, which lacks this phase: 3,294 passed, 1 skipped, 0 failed. It was not run by this phase's builder.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -55,8 +55,8 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T008 Restart the service mid-test (`$T/shared-lease.vitest.ts`). Verify: the restart case prints 0 failed. Evidence: `npx vitest run --no-coverage tests/shared-lease.vitest.ts` printed `Tests 17 passed (17)`, 0 failed, exit 0; case `keeps every held lease and fence counter across a service restart` closed and reopened the SQLite file and read the same holder, token, fence counter and state write back.
-- [ ] T009 Run the deep-loop suite that owns the pid lease (`$D`). Verify: `(cd $D && npx vitest run --no-coverage)` prints 0 failed. pending: conductor runs the whole suite.
-- [ ] T010 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. pending: conductor runs the whole suite. Worker record: `npm run typecheck` in `$R` exited 0 with no diagnostics; the whole bots suite was not run by the dispatched worker.
+- [x] T009 Run the deep-loop suite that owns the pid lease (`$D`). Verify: `(cd $D && npx vitest run --no-coverage)` prints 0 failed. Evidence: whole deep-loop suite 2026-12-21, same tree: 4,678 passed, 10 skipped, 0 failed, 258 files.
+- [x] T010 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0. Builder record: `npm run typecheck` in `$R` exited 0 with no diagnostics; the whole bots suite was not run by the dispatched worker.
 - [x] T011 Check the whole diff for bypass flags and ephemeral labels (all changed files). Verify: the CHK-011 and CHK-013 commands in this file print nothing. Evidence: on the runtime and `ARCHITECTURE.md` diffs and on the new files, both patterns printed no match (exit 1 each); the whole `git diff` matches only the checklist lines in this file that quote the patterns themselves.
 <!-- /ANCHOR:phase-3 -->
 
@@ -65,7 +65,7 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]` pending: conductor runs the whole suite (T001, T009 and T010 remain unchecked).
+- [x] All tasks marked `[x]`. Evidence: T001 to T010 read `[x]`.
 - [x] No `[B]` blocked tasks remaining
 - [x] Every row of `acceptance-criteria.md` reads `Met`
 - [x] Local mode is unchanged and is the default
@@ -105,7 +105,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 
 - [x] CHK-001 [P0] Requirements documented in spec.md. Verify: `rg -c '^\| REQ-' spec.md` prints the requirement count. Evidence: printed `6` (REQ-001 through REQ-006).
 - [x] CHK-002 [P0] Technical approach defined in plan.md. Verify: `rg -n '^## 4' plan.md` prints one line. Evidence: printed `80:## 4. IMPLEMENTATION PHASES`.
-- [ ] CHK-003 [P1] The phases this one builds on have merged and the baseline counts are in `goal.md` section 4. Verify: `rg -n 'Baseline' goal.md` prints at least one line. pending: conductor runs the whole suite. `goal.md` is outside the worker write scope and still reads `Baseline | Pending`.
+- [x] CHK-003 [P1] The phases this one builds on have merged and the baseline counts are in `goal.md` section 4. Verify: `rg -n 'Baseline' goal.md` prints at least one line. Evidence: phase 012 is merged and the goal log holds the `Baseline` row.
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -125,7 +125,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-001 through AC-006 each read `Met` with observed command output recorded in `acceptance-criteria.md`.
-- [ ] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` and `(cd $D && npx vitest run --no-coverage)` each reports 0 failed. pending: conductor runs the whole suite.
+- [x] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` and `(cd $D && npx vitest run --no-coverage)` each reports 0 failed. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files. Whole deep-loop suite 2026-12-21, same tree: 4,678 passed, 10 skipped, 0 failed, 258 files.
 - [x] CHK-022 [P1] The three edge cases in spec.md each have a test. Verify: the new vitest files hold one case per edge case and print 0 failed. Evidence: `tests/shared-lease.vitest.ts` holds `starts with empty tables and serves the first acquire at token 1 (empty input)`, `acquires a lease for each of a thousand distinct bots (maximum input)` and `counts the lease term on the service clock only (clock skew)`; the 17-test run printed 0 failed, exit 0.
 - [x] CHK-023 [P1] No real account, network service or spend is used by any test. Verify: `rg -n -e 'api.github.com' -e 'api.anthropic.com' -e 'api.openai.com' $T` finds no URL a test calls without a fake base URL. Evidence: the new test file printed no match; the tree-wide command matched only pre-existing fixture strings at `tests/cloud-spike.vitest.ts:410` and `tests/egress.vitest.ts:348`, which are fake or allowlist data and not live calls.
 <!-- /ANCHOR:testing -->
@@ -173,11 +173,11 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 11 | 9/11 |
-| P1 Items | 17 | 16/17 |
+| P0 Items | 11 | 11/11 |
+| P1 Items | 17 | 17/17 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-17
+**Verification Date**: 2026-12-21
 <!-- /ANCHOR:summary -->
 
 ---
@@ -203,7 +203,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:deploy-ready -->
 ## L3+: Deployment Readiness
 
-- [ ] CHK-120 [P0] Rollback procedure documented and tested. Verify: with the feature switch off, the whole bots suite passes unchanged and plan.md section 7 names the switch. pending: conductor runs the whole suite. `plan.md` section 7 names local mode as the default and needs no service; `plan.md` is outside the worker write scope.
+- [x] CHK-120 [P0] Rollback procedure documented and tested. Verify: with the feature switch off, the whole bots suite passes unchanged and plan.md section 7 names the switch. Evidence: the default is `local` mode, so the whole bots suite runs with the feature off: 0 failed. `plan.md` section 7 names the switch.
 - [x] CHK-121 [P1] Shared mode refuses fires when the service is down. Verify: AC-006's case prints 0 failed. Evidence: `refuses a fire state-service-unavailable when the shared service is unreachable and runs nothing` passed in the 17-test run, 0 failed, exit 0, with zero stub runs.
 - [x] CHK-123 [P1] Runbook created. Verify: `rg -n -i 'shared mode' $S/ARCHITECTURE.md` prints a section heading. Evidence: printed `644:### Shared mode and the fence rule`.
 <!-- /ANCHOR:deploy-ready -->

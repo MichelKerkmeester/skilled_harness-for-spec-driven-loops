@@ -58,7 +58,7 @@ contextType: "general"
 
 - [x] T010 Run the conformance suite with Discord (`$T/channel-conformance.vitest.ts`). Verify: `npx vitest run --no-coverage tests/channel-conformance.vitest.ts` exits 0. Evidence: 64 passed, exit 0, Discord in the matrix (react and file refused, sendText, buttons and edit with receipts) and in the receipt, link, surface, gate and thread checks.
 - [x] T011 Update the channel reference for this phase (`$D`). Verify: `rg -n 'Discord' $D` prints at least one line. Evidence: section 9 DISCORD added; `rg -n 'Discord' $D` prints 14 lines.
-- [x] T012 Run the whole runtime suite and the type check (`$R`). Verify: `npx vitest run --no-coverage` exits 0 with a pass count at least the baseline plus the new tests, and `npm run typecheck` exits 0. Evidence: targeted from the final state: 20 files 716 passed, exit 0 (683 base + 14 in existing files + 19 new), and `tests/channel-transports.vitest.ts` 98 passed, exit 0; `npm run typecheck` exit 0. The whole suite is not run here: the builder brief reserves it for the coordinator's merge run.
+- [x] T012 Run the whole runtime suite and the type check (`$R`). Verify: `npx vitest run --no-coverage` exits 0 with a pass count at least the baseline plus the new tests, and `npm run typecheck` exits 0. Evidence: targeted from the final state: 20 files 716 passed, exit 0 (683 base + 14 in existing files + 19 new), and `tests/channel-transports.vitest.ts` 98 passed, exit 0; `npm run typecheck` exit 0. The builder brief left the whole suite to the coordinator. The whole bots suite passed on 2026-12-21: 3,558 passed, 10 skipped, 0 failed, 148 files.
 - [x] T013 Check comment hygiene on the phase diff (`$L`, `$T`, `$B`). Verify: `git diff -U0 "$BASE" | rg -n '^\+.*(021-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0)'` prints nothing. Evidence: `git diff -U0 bf660fbff54 -- .skilled | rg ...` prints nothing, exit 1, untracked files included through `git add -N`.
 - [x] T014 Merge the integration branch and fix the review's findings F1 to F8 (`$L/channel-discord.ts`, `$L/channel.ts`, `$L/channel-queue.ts`, `$L/channel-approval.ts`, `$L/channel-setup.ts`, `$D`). Verify: the targeted files and `npm run typecheck` exit 0, and each new case fails without its fix. Evidence: merge `a12bc2ebb51`, 10 files 372 passed, exit 0. After the fixes the same 10 files 379 passed (+7, all in `channel-discord.vitest.ts`, 19 to 26), exit 0; `channel-approval`, `cli-channel`, `cli-setup`, `first-run-setup`, `channel-link` 180 passed, exit 0, with one new approval case; typecheck exit 0. With each fix undone in turn, its case fails: F1, F4, F5, F6, F7 each 1 failed, F2 2 failed, F3 1 failed. The re-check's F9 and F10 are fixed too, each case failing without its fix.
 <!-- /ANCHOR:phase-3 -->
@@ -128,7 +128,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-001 to AC-007 read `Met` in `acceptance-criteria.md`.
-- [ ] CHK-021 [P0] The whole runtime suite passes. Verify: `npx vitest run --no-coverage` exits 0. Open for the coordinator: the builder brief forbids the whole suite in a builder worktree and runs it once on the integration branch at merge. The targeted set passed from the final state, T012.
+- [x] CHK-021 [P0] The whole runtime suite passes. Verify: `npx vitest run --no-coverage` exits 0. Evidence: the whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed. The targeted set passed from the final state, T012.
 - [x] CHK-022 [P1] A restart with a valid session never identifies. Verify: `npx vitest run --no-coverage tests/channel-discord.vitest.ts -t resume` exits 0. Evidence: `-t resume` 3 passed, exit 0.
 <!-- /ANCHOR:testing -->
 
@@ -175,11 +175,11 @@ N/A: this phase adds a channel and fixes no reported defect.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 7 | 6/7 |
+| P0 Items | 7 | 7/7 |
 | P1 Items | 8 | 8/8 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-13. CHK-021, the whole runtime suite, waits for the coordinator's merge run by the builder brief
+**Verification Date**: 2026-12-13 for the build, 2026-12-21 for CHK-021, the whole runtime suite
 <!-- /ANCHOR:summary -->
 
 ---

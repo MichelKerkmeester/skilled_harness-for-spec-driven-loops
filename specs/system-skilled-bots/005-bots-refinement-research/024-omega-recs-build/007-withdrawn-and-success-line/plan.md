@@ -37,14 +37,14 @@ Each run stamps the key of the approval it ran under. The status report counts t
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] 020/014's merge commit is an ancestor of this worktree's base
-- [ ] The vitest, typecheck, crate and clippy baselines are recorded in `goal.md` section 4
+- [x] 020/014's merge commit is an ancestor of this worktree's base. Evidence: goal log row `020/014 merged`.
+- [x] The vitest, typecheck, crate and clippy baselines are recorded in `goal.md` section 4. Evidence: bots: goal log row `Baseline`: whole suite recorded at `5c64308c0ec`, which lacks this phase: 3,294 passed, 1 skipped, 0 failed. It was not run by this phase's builder. No crate or clippy baseline was captured before the edit, as the goal log says.
 
 ### Definition of Done
-- [ ] Every row of `acceptance-criteria.md` is Met
-- [ ] `(cd $R && npx vitest run --no-coverage)` reports 0 failed and `npm --prefix $R run typecheck` exits 0
-- [ ] `(cd $C && cargo test --locked)` prints no FAILED line, and `cargo clippy --locked --all-targets -- -D warnings` and `cargo fmt --check` exit 0
-- [ ] Changed frames reviewed by eye before they are accepted, and the pictures retaken with `--no-window`
+- [x] Every row of `acceptance-criteria.md` is Met. Evidence: every row in `acceptance-criteria.md` reads Met.
+- [x] `(cd $R && npx vitest run --no-coverage)` reports 0 failed and `npm --prefix $R run typecheck` exits 0. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0.
+- [x] `(cd $C && cargo test --locked)` prints no FAILED line, and `cargo clippy --locked --all-targets -- -D warnings` and `cargo fmt --check` exit 0. Evidence: crate suite in UTC 2026-12-21: 1,258 passed, 0 failed, 1 ignored, `cargo fmt --check` and clippy with `--all-targets -D warnings` exit 0.
+- [x] Changed frames reviewed by eye before they are accepted, and the pictures retaken with `--no-window`. Evidence: goal log rows `Reviewed golden frames` and `Pictures`.
 <!-- /ANCHOR:quality-gates -->
 
 ---

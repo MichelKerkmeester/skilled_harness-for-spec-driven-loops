@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers"
-    last_updated_at: "2026-12-13T08:27:47Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "[SESSION-ID]"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -54,10 +54,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The dependency gate in `plan.md` section 2 exits 0 in the build worktree.
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/doc-truth-markers.vitest.ts)` prints 0 failed, after it failed on the base.
-- [ ] `grep -c verified-by` prints 1, 3 and 6 for `README.md`, `INSTALL-GUIDE.md` and `USER-GUIDE.md`.
-- [ ] `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 0 and no file under the bots `runtime/lib`, `scripts` or `.skilled/bin` changed.
+- [x] The dependency gate in `plan.md` section 2 exits 0 in the build worktree. Evidence: exit 0 on 2026-12-21.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/doc-truth-markers.vitest.ts)` prints 0 failed, after it failed on the base. Evidence: 9 passed on 2026-12-21. `implementation-summary.md` records 6 failed, 1 passed on the base.
+- [x] `grep -c verified-by` prints 1, 3 and 6 for `README.md`, `INSTALL-GUIDE.md` and `USER-GUIDE.md`. Evidence: prints 1, 3 and 6 on 2026-12-21.
+- [x] `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 0 and no file under the bots `runtime/lib`, `scripts` or `.skilled/bin` changed. Evidence: `npm run typecheck` exit 0. Commit `f1da6532495` touches no file in those folders.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -74,9 +74,9 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-13 at HEAD `3dde91c9091` |
-| Dependency gate | Pending | Exits 1 at planning HEAD, as neither deep-loop merge is here |
-| Baseline | Pending | Recorded by T003 before any edit |
-| Build | Pending | Built in this phase's own numbered worktree |
+| Dependency gate | Done | Exits 0 on 2026-12-21. It exited 1 at planning HEAD, before the deep-loop merges |
+| Baseline | Done | `--facts` printed `{"errors": []}`, exit 0, before the first edit. Bots suite: not run by this phase's builder. The whole suite recorded at `7ab50d2a19a`, which lacks this phase, printed 3,462 passed, 1 skipped, 0 failed |
+| Build | Done | Built in worktree `766-r024-011`, merged as `ad09b439540`. The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0 |
 
 ### Deviations and findings
 

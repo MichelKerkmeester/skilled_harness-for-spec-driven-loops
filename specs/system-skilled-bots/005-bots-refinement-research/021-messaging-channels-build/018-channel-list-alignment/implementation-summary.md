@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment"
-    last_updated_at: "2026-12-17T00:00:00Z"
-    last_updated_by: "build-021-018"
-    recent_action: "Built and verified the channel list alignment phase against fakes and named test files"
-    next_safe_action: "Coordinator reviews and merges into the integration branch"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files:
       - ".skilled/bin/bots.cjs"
@@ -107,5 +107,5 @@ The baseline ran on the five named runtime files before the first edit. The fail
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-- The whole runtime suite and `channel-conformance.vitest.ts` were not run in this worker because the dispatch brief restricts test runs to the acceptance files; no transport behaviour changed beyond listener health writes.
+- The builder did not run the whole runtime suite or `channel-conformance.vitest.ts`. The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0, that file among them. No transport behaviour changed beyond listener health writes.
 <!-- /ANCHOR:limitations -->

@@ -20,7 +20,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "020-plan-parent"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -47,7 +47,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-02 |
 | **Branch** | `system-skilled-bots` |
 | **Parent Spec** | `../spec.md` |
@@ -69,7 +69,7 @@ The 016.006 research ranked 28 rows, `TX-01` to `TX-28`, that bring the terminal
 ### Purpose
 Build the 28 reviewed TX rows in children 001 to 007, the key-map delta first and approved by the operator, so the terminal app works closer to Claude Code. Child 008 captures every screen and UI state of the terminal app as PNG before and after that build (Q070 to Q074). Child 009 redesigns the look toward Orca and Claude Code's conversation text, approved by the operator with the approve guard folded in (Q075 to Q078, Q082). Child 010 gives the code one Rust style sheet, a component library with a gallery and a module layout with one import direction, in two cuts (Q083 to Q085).
 
-> **Phase-parent note:** This `spec.md` and `goal.md` are the only authored documents at the parent level. The plan, tasks, acceptance criteria and continuity of each work stream live in the twelve child folders listed in the Phase Documentation Map below.
+> **Phase-parent note:** This `spec.md` and `goal.md` are the only authored documents at the parent level. The plan, tasks, acceptance criteria and continuity of each work stream live in the nineteen child folders listed in the Phase Documentation Map below.
 <!-- /ANCHOR:problem -->
 
 ---
@@ -80,7 +80,7 @@ Build the 28 reviewed TX rows in children 001 to 007, the key-map delta first an
 ### In Scope
 - The 28 `TX-` rows the 016.006 review passed, built in children 001 to 007, each row in exactly one child's Rows table and none from the research's Rejected table (AUTO-DECISION 2)
 - The key-map delta for the 16 key-changing rows first, in child 001, stopped at the operator's approval before any child with a key-changing row builds (AUTO-DECISION 3)
-- The three lifted Codex modules, each an adapted port pinned to Codex commit `7fbe0a8018eb3ea4db1cefa7cd37005c83b24bbc`, with its Apache-2.0 header, its NOTICE lines and a `THIRD_PARTY_NOTICES.md` entry naming its source path and that commit, and no new dependency (AUTO-DECISION 6, PD-2, PD-14)
+- The three lifted Codex modules, each an adapted port pinned to Codex commit `7fbe0a8018eb3ea4db1cefa7cd37005c83b24bbc`, with its Apache-2.0 header, its NOTICE lines and a `THIRD-PARTY-NOTICES.md` entry naming its source path and that commit, and no new dependency (AUTO-DECISION 6, PD-2, PD-14)
 - The two in-crate renderers, the markdown subset renderer and the code tokenizer, with no new dependency in `Cargo.toml` (PD-3)
 - A pty or snapshot test in `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/` for every behaviour a row changes, named `tx_NN_`, or `ph_NN_` for a phone row, with the crate gate green through `suite-lock.sh` (AUTO-DECISION 7, PD-12)
 - One crate unit at a time, 019.003 first, closed as a whole unit or released by an escape clause of PD-15, then 020.010 cut 1, 020.009, 020.002 to 020.007, 020.010 cut 2, 020.011 and 020.012 (PD-1, Q084, Q085, Q108, Q134)
@@ -130,7 +130,7 @@ The coordinator's plan decisions, revisable like the AUTO-DECISIONs (Q058). Ever
 | PD-23 | Golden refresh. Every TX and VR row whose change draws a different cell rewrites `tests/golden/` with `BOTS_GOLDEN_WRITE=1` in its own commit, and runs `design/write-frames.sh` when it changes a glyph or a column width. Both exist once 020.010 cut 1 has merged. Section 19 of `010-ui-architecture/design/ui-architecture.md` lists the 24 checks of 002 to 009 that read a path cut 1 moves. This amendment re-pointed all 24 in the sibling docs to the path that table names, by the coordinator's ruling on cut 1's review, and a check that reads `state.rs`, `keys.rs` or `cli.rs` stays as written until cut 2. |
 
 ### Files to Change
-Every write lands under the twelve children's own folders, except the product files the rows change. Each child's `spec.md` section 3 lists its own files. One row per file group, with the children that own it.
+Every write lands under the nineteen children's own folders, except the product files the rows change. Each child's `spec.md` section 3 lists its own files. One row per file group, with the children that own it.
 
 | File Path | Change Type | Phase | Description |
 |-----------|-------------|-------|-------------|
@@ -142,7 +142,7 @@ Every write lands under the twelve children's own folders, except the product fi
 | `.skilled/crates/bots-tui/README.md` | Modify | 002 to 007 | The key table, the glyph table, the licence section and the `NO_COLOR` line |
 | `.skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md` | Modify | 002 to 007 | The key and screen reference, one owner at a time |
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modify | 003 to 007 | The guide lines for the keys and screens each child adds |
-| `.skilled/skills/system-skilled-bots/THIRD_PARTY_NOTICES.md` | Modify | 009, 002, 003, 007 | One entry per lifted file, naming its source path (AUTO-DECISION 6), and the Orca section that 009's VR-01 writes |
+| `.skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md` | Modify | 009, 002, 003, 007 | One entry per lifted file, naming its source path (AUTO-DECISION 6), and the Orca section that 009's VR-01 writes |
 | `.skilled/bin/bots.cjs` | Modify | 004, 005 | The `ui` verb passes `--mouse` and `--theme` through (PD-4) |
 | `specs/system-skilled-bots/003-openbot-parity-build/019-performance-audit/001-measure-and-audit/scratch/harness/cases.json` and `measure.mjs` | Modify | 002 | TX-21's ready metric and the report step that prints it beside 019.001's baseline (PD-10, PD-16) |
 | `.skilled/crates/bots-tui/design/mockups.md` and `design/chat-mockups.md` with their packet copies | Modify | 002 to 007, only when a frame changes | A frame fixture changes only when a row requires it, and its packet copy changes in the same commit (PD-11) |
@@ -180,7 +180,7 @@ Rows before 020.012 name the crate at `.skilled/crates/bots-tui/`, where it live
 | 11 | `011-desktop-grade-look/` | Research, design and build of a look that reads like a dedicated desktop app, like the context repos' apps and Warp, while it stays a terminal app: one `/deep:research` run of 12 DeepSeek flash max iterations through `cli-pi`, a Fable 5.2 medium synthesis peer-reviewed by Opus medium, a design the operator approves and a build. The research and design write only its own folder, and its build is the crate unit after 020.010 cut 2 (Q108) | Complete |
 | 12 | `012-crate-move/` | The move of the `bots-tui` crate from `.skilled/crates/bots-tui/` to `.skilled/skills/system-skilled-bots/runtime/bots-tui/` as one rename commit, then every live path, the skill tools' ignores for the crate's `target/` and the open units' commands. It changes no drawn cell and no key, and it is the crate unit after 020.011 (Q109, Q134) | Complete |
 | 13 | `013-review-redesign-build/` | The build of the operator-approved review of the bots terminal screen: an explicit pick and review line before a question card sends, one focus treatment and a mode chip with ranked footer keys, a failure state for a failed read, stable two-line rows, a next-question cue, timeline backfill, outcome-first diagnostic sheets and date-style distant deadlines, all in the current palette and glyphs. It is the crate unit after 020.012 | Complete |
-| 14 | 014-loop-finish-the-review-redesign/ | [Phase 14 scope] | Complete |
+| 14 | `014-loop-finish-the-review-redesign/` | One graph loop that finishes the review redesign: the pty harness flake closed, the four mockup frames brought close to the approved mockups, then the gate, the review, the difference list and new screenshots | Complete |
 | 15 | `015-mockup-gap-followups/` | The four mockup gaps 013 left open: the divider row across the right pane, the `WRITE  <bot>` composer chip, a stale working tab that read Done, and the run detail lines in `DESIGN.md` and the user guide. It is the crate unit after 020.014 | Complete |
 | 16 | `016-astra-mockup-fidelity/` | The drawing gaps between the screen and the approved mockups: the decision card's own surface, the one-row run detail band, the timeline that sank to the bottom of an empty page and the placeholder data in the published captures, all in the Claude palette | Complete |
 | 17 | `017-bot-wide-bypass/` | One answer that lets a trusted bot act without asking for 1 to 24 hours, except send, merge, deploy and credentials, with its card row, `BYPASS` mark and revoke on the screen | Complete |
@@ -219,7 +219,7 @@ A file two or more children write, or that 019.003 and a 020 child could both wr
 | `.skilled/skills/system-skilled-bots/ARCHITECTURE.md` and `assets/architecture-map.html` | 019.003, then the child whose row changes how parts connect | The same rule |
 | `.skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md` | 010 cut 1, 009, 002, 003, 004, 005, 006, 007 and 010 cut 2 | One owner at a time, in the order of PD-1 |
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | 003, 004, 005, 006 and 007 | One owner at a time, in number order (PD-1) |
-| `.skilled/skills/system-skilled-bots/THIRD_PARTY_NOTICES.md` | 009, then 002, 003 and 007 | One owner at a time. One entry per lifted file, naming its source path (AUTO-DECISION 6). 009's VR-01 writes the Orca section first |
+| `.skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md` | 009, then 002, 003 and 007 | One owner at a time. One entry per lifted file, naming its source path (AUTO-DECISION 6). 009's VR-01 writes the Orca section first |
 | `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/` | 009, then 008 | 009's VR-19 replaces `desktop/` with its after set and fills `mobile/` with its phone after set, and 008 replaces `desktop/` with its own after set in the change that closes it (operator amendments, Q090) |
 | `specs/system-skilled-bots/003-openbot-parity-build/019-performance-audit/001-measure-and-audit/scratch/harness/cases.json` and `measure.mjs` | 019.001, then 019.003, then 002 | TX-21's edits (PD-10, PD-16). The TX-21 task waits for 019.003 closed in every case, because 019.003 measures with this harness, and 002's T000 writes the exact edit into the TX-21 task before that task runs |
 
@@ -239,15 +239,15 @@ A file two or more children write, or that 019.003 and a 020 child could both wr
 | 007-composer-extras | 010-ui-architecture, cut 2 | No Unmet row and merged into `system-skilled-bots` (crate order, Q085) | `rg -c '\| Unmet \|' specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/007-composer-extras/acceptance-criteria.md` prints nothing |
 | 011-desktop-grade-look | 012-crate-move | No Unmet row and merged into `system-skilled-bots` (crate order, Q134) | `rg -c '\| Unmet \|' specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/011-desktop-grade-look/acceptance-criteria.md` prints nothing |
 | 012-crate-move | 013-review-redesign-build | No Unmet row and merged into `system-skilled-bots` (crate order) | `rg -c '\| Unmet \|' specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/012-crate-move/acceptance-criteria.md` prints nothing |
-| 013-review-redesign-build | 014-loop-finish-the-review-redesign | [Criteria TBD] | [Verification TBD] |
-| 015-mockup-gap-followups | 016-astra-mockup-fidelity | [Criteria TBD] | [Verification TBD] |
-| 016-astra-mockup-fidelity | 017-bot-wide-bypass | [Criteria TBD] | [Verification TBD] |
+| 013-review-redesign-build | 014-loop-finish-the-review-redesign | 013 is built and names the frame differences and the harness flake it left open | 013's acceptance rows hold no Unmet row |
+| 015-mockup-gap-followups | 016-astra-mockup-fidelity | No Unmet row in 015 | 015's acceptance rows hold no Unmet row |
+| 016-astra-mockup-fidelity | 017-bot-wide-bypass | No Unmet row in 016 | 016's acceptance rows hold no Unmet row |
 | 017-bot-wide-bypass | 018-mockup-pairs-fidelity | No Unmet row in 017 | `rg -c '\| Unmet \|' specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/017-bot-wide-bypass/acceptance-criteria.md` prints nothing |
 | 018-mockup-pairs-fidelity | 019-composer-claude-input | No Unmet row in 018 | `rg -c '\| Unmet \|' specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/acceptance-criteria.md` prints nothing |
 
 ### Playbook gaps
 
-Empty until 007 closes. The coordinator then copies here every playbook gap children 001 to 007 recorded under Known Limitations, for the operator (PD-13).
+None. Children 001 to 007 name no gap under Known Limitations (PD-13). New screen scenarios went into the playbook through the scenarios lane (Q130).
 <!-- /ANCHOR:phase-map -->
 
 ---
@@ -267,7 +267,7 @@ Empty until 007 closes. The coordinator then copies here every playbook gap chil
 
 ## RELATED DOCUMENTS
 
-- **Phase children**: the twelve `[0-9][0-9][0-9]-*/` folders beside this file
+- **Phase children**: the nineteen `[0-9][0-9][0-9]-*/` folders beside this file
 - **Parent Spec**: `../spec.md`
 - **Parent Goal**: `../goal.md`, whose row for this phase binds this folder's `goal.md`
 - **Decisions**: Q057, Q058, Q070 to Q078 and Q082 to Q085 in `../decision-record.md`

@@ -45,7 +45,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 004-open-items-fixes |
-| **Completed** | In progress, 2026-12-08 |
+| **Completed** | 2026-12-09, with AC-006 waived by ADR-001 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -412,7 +412,8 @@ Rounds eleven to thirteen lost lineages to two runner defects, not to anything t
 
 1. **Devin did no review.** Its weekly quota ran out before its first iteration, so rounds ran on vibe and pi through round thirteen and on vibe and opencode from round fourteen.
 2. **Lineages stamp future times.** Some pi and vibe lineages wrote iteration times later than their own end, so the runner marked them failed in rounds eleven and twelve. The runner fix above stops that from failing a lineage. The models still write those stamps, and the runner still reports them as timestamp anomalies.
-3. **Some playbook citations are old.** Line numbers cited for `markdown.rs` and `pane_title.rs` in the touched scenarios were not rechecked.
+3. **No review round was clean.** Twenty-eight rounds ran and AC-006 is waived by ADR-001. No trusted lineage ever covered the BOT-190 to BOT-194 cells on the playbook root page. A later `/deep:review --rereview` can.
+4. **Some playbook citations are old.** Line numbers cited for `markdown.rs` and `pane_title.rs` in the touched scenarios were not rechecked.
 <!-- /ANCHOR:limitations -->
 
 ---

@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-004-chat-ux-redesign"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -45,7 +45,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-07 |
 | **Branch** | `worktrees/661-openbot-chat-ux-redesign` |
 | **Parent Spec** | `../spec.md` |
@@ -113,7 +113,7 @@ Summary across phases; each child's plan.md holds the detail.
 | 1 | 001-references-and-mockups/ | Capture Claude Code and study Warp; mock up the chat, input, working line and typing in JetBrains Mono NF; the operator picks | Complete |
 | 2 | 002-chat-and-font-build/ | Build the chosen look and logic, the font default, the own window and the setup check, tests red first, as three phases: the look, stop and progress, the window and font | Complete |
 | 3 | 003-docs-pictures-and-merge/ | Scenario runs, docs, pictures in the new font, gate and the merge into `main` | Complete |
-| 4 | 004-open-items-fixes/ | The open items phase 3 left: a stale comment and README, old scenario cells, gallery icons and the shot 108 emoji | In Progress |
+| 4 | 004-open-items-fixes/ | The open items phase 3 left: a stale comment and README, old scenario cells, gallery icons and the shot 108 emoji | Complete |
 | 5 | 005-tellurion-picks/ | Six terminal UI and UX picks from the Tellurion review, in three children | Complete |
 
 ### Phase Transition Rules

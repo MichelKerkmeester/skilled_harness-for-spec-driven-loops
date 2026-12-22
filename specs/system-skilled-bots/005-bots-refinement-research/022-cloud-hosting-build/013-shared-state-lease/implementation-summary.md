@@ -9,10 +9,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease"
-    last_updated_at: "2026-12-17T00:45:00Z"
-    last_updated_by: "build-022-013"
-    recent_action: "Built and verified phase 013; all acceptance rows Met"
-    next_safe_action: "Conductor runs the whole suites, then dispatch review"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     packet_purpose: "Purpose: let two hosts share a bot's runs with one active run and no stale write, without changing local mode."
     blockers: []
     key_files:
@@ -44,7 +44,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 013-shared-state-lease |
-| **Status** | Implemented |
+| **Status** | Complete |
 | **Completed** | 2026-12-17 |
 | **Level** | 3 |
 <!-- /ANCHOR:metadata -->
@@ -159,9 +159,9 @@ No whole-suite vitest run was performed because the dispatched worker bans whole
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Whole bots and deep-loop suites not run.** The worker brief bans whole-suite vitest runs; the named shared-lease suite, the runner suite (unchanged at 109), the affected host-deploy suite and typecheck passed. The conductor's gate runs both whole suites.
+1. **The builder did not run the whole suites.** They ran at closeout. The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0, and the whole deep-loop suite passed on the same tree: 4,678 passed, 10 skipped, 0 failed.
 2. **Review leaves five P2 findings open.** F-01 (P1), F-02 (P2) and F-07 (P2) are fixed and the review ends `Review status: clean` with `COUNTS p0=0 p1=0 p2=5`; F-03, F-04, F-05, F-06 and F-08 remain as the reviewer left them.
-3. **Whole-suite baseline not recorded in `goal.md`.** `goal.md` is outside the worker write scope; the pre-edit baseline for the named runner suite is recorded in `tasks.md` and above.
+3. **The builder ran no whole-suite baseline.** `goal.md` section 4 now holds one, taken at closeout from the suite recorded at `5c64308c0ec`, which lacks this phase: 3,294 passed, 1 skipped, 0 failed. The builder's own baseline covers the named runner suite and is in `tasks.md` and above.
 <!-- /ANCHOR:limitations -->
 
 ---
@@ -172,6 +172,6 @@ No whole-suite vitest run was performed because the dispatched worker bans whole
 |---------|-------|-----|
 | `run-context.ts` owns every refusal cause | Merged `REFUSAL_CAUSES` with `state-service-unavailable` in `runner.ts` | `run-context.ts` is outside the allowed write paths; the runner adds the cause with class `environment` while keeping the base taxonomy intact |
 | Runner and host-deploy suites only | Also ran `tests/host-deploy.vitest.ts` | Plan's affected-surfaces table names the host-deploy suite because `state-root.ts` host-file parsing changed |
-| Whole-suite baseline in `goal.md` (T001) | Left T001 pending for the conductor | Whole-suite runs are banned for the worker and `goal.md` is not writable by the worker |
+| Whole-suite baseline in `goal.md` (T001) | Left T001 pending at build time, closed on 2026-12-21 from a recorded earlier commit | Whole-suite runs are banned for the worker and `goal.md` is not writable by the worker |
 | Generated metadata untouched | Re-derived `graph-metadata.json` with `repair-derived.cjs --apply` | `validate.sh --strict` requires derived metadata to match the edited source docs; the tool was the validator's own offered repair |
 | Review follow-up fixes scoped to F-01, F-02, F-07 | Runner state writes now route through `SharedLeaseClient.writeState` with `lease-fenced` close; signalled close awaits bounded release; `setHostRole` refuses malformed state | Each fix matches its review finding; other findings stay untouched |

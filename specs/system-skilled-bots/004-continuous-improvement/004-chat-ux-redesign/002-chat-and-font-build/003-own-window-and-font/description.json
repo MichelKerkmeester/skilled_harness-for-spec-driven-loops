@@ -1,11 +1,21 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/002-chat-and-font-build/003-own-window-and-font",
-  "description": "Phase 3: own-window-and-font",
+  "description": "A terminal app cannot pick its font, so `bots ui` draws in whatever font its terminal uses and the Nerd Font icons cannot be relied on",
   "keywords": [
-    "phase",
-    "own-window-and-font"
+    "terminal",
+    "app",
+    "cannot",
+    "pick",
+    "font",
+    "bots",
+    "draws",
+    "whatever",
+    "nerd",
+    "icons",
+    "relied"
   ],
-  "lastUpdated": "2026-12-07T15:20:44.932Z",
+  "lastUpdated": "2026-12-21T23:38:13.031Z",
   "specId": "003",
   "folderSlug": "own-window-and-font",
   "parentChain": [
@@ -15,6 +25,5 @@
     "002-chat-and-font-build"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }

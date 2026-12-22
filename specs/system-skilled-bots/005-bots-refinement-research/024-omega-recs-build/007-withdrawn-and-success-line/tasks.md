@@ -64,7 +64,7 @@ contextType: "implementation"
 - [x] T015 Add the three-size frames for the fold, the card and the sheet, review each by eye, then re-record (`$C/tests/golden.rs`, `$C/tests/golden/`). Verify: `(cd $C && cargo test --locked --test golden withdrawn)` prints no FAILED line, and the reviewed frame names are listed in `goal.md`.
 - [x] T016 Copy the capture harness into `scratch/capture/`, retake the affected terminal-screen pictures headless and bump the index and contact sheet (`$K/assets/screenshots/terminal-screen/`). Verify: `bash scratch/capture/capture.sh --set desktop --no-window` and `--set phone --no-window` each exit 0, and `git status --short $K/assets/screenshots` lists only the retaken shots, the index and the sheet.
 - [x] T017 Document the withdrawn state, its causes and the success line (`$K/USER-GUIDE.md`, `$C/design/DESIGN.md`). Verify: `rg -n 'withdrawn' $K/USER-GUIDE.md $C/design/DESIGN.md` prints at least one line in each, and `rg -n 'since approval' $K/USER-GUIDE.md` prints one line.
-- [ ] T018 Run the whole gates (`$R`, `$C`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, `npm --prefix $R run typecheck` exits 0, `(cd $C && cargo test --locked)` prints no FAILED line, and `cargo clippy --locked --all-targets -- -D warnings` and `cargo fmt --check` exit 0. Pending: conductor runs the whole suite. Conductor ran the Rust gates on 2026-12-17: cargo test 1191 passed, 0 failed, fmt and clippy exit 0, and 14 named vitest files 396 passed.
+- [x] T018 Run the whole gates (`$R`, `$C`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, `npm --prefix $R run typecheck` exits 0, `(cd $C && cargo test --locked)` prints no FAILED line, and `cargo clippy --locked --all-targets -- -D warnings` and `cargo fmt --check` exit 0. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0. Crate suite in UTC 2026-12-21: 1,258 passed, 0 failed, 1 ignored, `cargo fmt --check` and clippy with `--all-targets -D warnings` exit 0.
 - [x] T019 Check the whole diff for ephemeral labels and leaked text (all changed files). Verify: the CHK-011 and CHK-030 commands in this file print nothing.
 <!-- /ANCHOR:phase-3 -->
 
@@ -73,7 +73,7 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]` (T018 waits on the whole suite at merge)
+- [x] All tasks marked `[x]`. Evidence: T001 to T018 read `[x]`.
 - [x] No `[B]` blocked tasks remaining
 - [x] Every row of `acceptance-criteria.md` reads `Met`
 - [x] A removed bot's open question reads `withdrawn` in `bots status`, the inbox JSON and on the screen
@@ -182,9 +182,9 @@ N/A: this phase fixes no reported finding, so no finding class applies. The cons
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 0/8 |
-| P1 Items | 10 | 0/10 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 8 | 8/8 |
+| P1 Items | 10 | 10/10 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: not yet verified
+**Verification Date**: 2026-12-21
 <!-- /ANCHOR:summary -->

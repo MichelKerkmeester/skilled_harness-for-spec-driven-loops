@@ -170,11 +170,11 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 9 | 8/9 |
-| P1 Items | 9 | 8/9 |
+| P0 Items | 9 | 9/9 |
+| P1 Items | 9 | 9/9 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-17
+**Verification Date**: 2026-12-21
 <!-- /ANCHOR:summary -->
 
 ---

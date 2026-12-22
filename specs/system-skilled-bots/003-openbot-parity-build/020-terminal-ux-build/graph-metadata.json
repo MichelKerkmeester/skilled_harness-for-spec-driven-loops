@@ -66,6 +66,7 @@
       "001-key-map-delta/evidence/review.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
       ".skilled/bin/bots.cjs",
       "specs/system-skilled-bots/003-openbot-parity-build/019-performance-audit/001-measure-and-audit/scratch/harness/cases.json",
       ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
@@ -74,8 +75,7 @@
       ".skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh",
       "001-key-map-delta/goal.md",
       "002-status-signals/goal.md",
-      "003-composer-editing/goal.md",
-      "004-navigation-and-help/goal.md"
+      "003-composer-editing/goal.md"
     ],
     "entities": [
       {
@@ -136,6 +136,12 @@
         "name": "USER-GUIDE.md",
         "kind": "doc",
         "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
+        "name": "THIRD-PARTY-NOTICES.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
         "source": "derived"
       },
       {
@@ -215,27 +221,21 @@
         "kind": "proper_noun",
         "path": "goal.md",
         "source": "derived"
-      },
-      {
-        "name": "its",
-        "kind": "key_phrase",
-        "path": "goal.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The 016.006 research ranked 28 rows, `TX-01` to `TX-28`, that bring the terminal app closer in UI and UX to Claude Code and the best terminal UIs in the context repos and online, and its `research/review.md` ends `Final verdict: PASS`",
     "created_at": "2026-12-02T02:30:32Z",
-    "last_save_at": "2026-12-20T16:32:08.452Z",
+    "last_save_at": "2026-12-22T04:26:27.057Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:6674fb861d6bf8e1140989627768a851b08903b253d784ba2c9109dcf472076b",
+    "source_fingerprint": "sha256:65b6e4b3358bb8067794ea4cba48288137726efb6d8b85b5ede5c466582ce722",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "122fb24100338d8d6cf17d9a13cdc88e28560a81f57738313cacc6aa3b1feae4"
+      "spec.md": "a06772528d038558121d44dca0a2dfe2758a3d05fc1f8fa08facb024039efdb0"
     },
     "last_active_child_id": "system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/019-composer-claude-input",
     "last_active_at": "2026-12-20T16:32:08.452Z"

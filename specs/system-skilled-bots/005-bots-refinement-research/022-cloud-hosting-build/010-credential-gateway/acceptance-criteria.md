@@ -87,5 +87,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** Yes
 
-Every row is Met in worktree `736-r022-010`. The targeted set of 18 files gave 678 passed, 0 failed, and the type check exited 0. The whole suite is the coordinator's at merge. AC-008 to AC-010 were added by the coordinator on 2026-12-13 from the verified Omega research, sections 2.1 and 2.2.
+Every row is Met in worktree `736-r022-010`. The targeted set of 18 files gave 678 passed, 0 failed, and the type check exited 0. The whole bots suite passed on 2026-12-21: 3,558 passed, 10 skipped, 0 failed, 148 files. AC-008 to AC-010 were added by the coordinator on 2026-12-13 from the verified Omega research, sections 2.1 and 2.2.
 <!-- /ANCHOR:closure -->

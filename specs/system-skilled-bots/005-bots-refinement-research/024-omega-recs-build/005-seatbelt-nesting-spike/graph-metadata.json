@@ -209,7 +209,7 @@
     ],
     "causal_summary": "Bots admits a gate-only executor kind for a read-only posture alone, because its sandbox is an approval or tool gate and no OS boundary stops a write once a call is approved [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:9-10] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:75-80]",
     "created_at": "2026-12-13T08:27:24Z",
-    "last_save_at": "2026-12-16T04:57:34.230Z",
+    "last_save_at": "2026-12-22T04:26:30.343Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,15 +221,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3c762463257fd905ed0f987d802012c62fe0e77d44b0fdff5a58489f1de00f9d",
+    "source_fingerprint": "sha256:b587fded50736d2f6c559a6ad354fcb7b725b4656691314c0bc54916085a3feb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7a1088cf8ba8f886fa954f4db51fae48c982eadaa870a5939723462582c81b07",
-      "plan.md": "a06c2814fea141fb25794ba64191df441d4df043deb18be555a8412a8314a049",
-      "tasks.md": "eeaf729581518a19cede31a78ab8a0bfe0154fc8ecdbae6f6e271fcc59254b62",
-      "decision-record.md": "ac347669f8e02e2ca29ba0b028b7ef53b7affaaebf03d098cca934ae394e7a52",
-      "implementation-summary.md": "9e347912c0b21d013431b6a29513b2a59a8b4443cf8e969b5f5cfc5f1bd69be5"
+      "spec.md": "342730806b192389cb93a348a1beabb14bb98f6f4d79e4c6907c32b22807c98d",
+      "plan.md": "fd46f28aa897db4999c0d1416cf2a0927f5c7ca786b7c770576acf3719401f8c",
+      "tasks.md": "2b2ba2e0152a2636b4d5791cde5fe20ee69f8237adad361dde86157c2d0f4c98",
+      "decision-record.md": "ed595194d9411e4af3c27b57a7784781751fbe324a31a18963ccc907289664df",
+      "implementation-summary.md": "8ce1478b5707ff233d5a78319b75e0fcf7691fd5469576cc6040afd55943371b"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

@@ -1,11 +1,24 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice",
-  "description": "Phase 1: chain-step-loss-notice",
+  "description": "When an approved workflow chain queues its next ready step, `queueReadySteps` calls `enqueueRequest` and discards a refused result with the bare `if",
   "keywords": [
-    "phase",
-    "chain-step-loss-notice"
+    "approved",
+    "workflow",
+    "chain",
+    "queues",
+    "next",
+    "ready",
+    "step",
+    "queuereadysteps",
+    "calls",
+    "enqueuerequest",
+    "discards",
+    "refused",
+    "result",
+    "bare"
   ],
-  "lastUpdated": "2026-12-17T06:14:04.846Z",
+  "lastUpdated": "2026-12-21T23:37:36.901Z",
   "specId": "001",
   "folderSlug": "chain-step-loss-notice",
   "parentChain": [
@@ -14,6 +27,5 @@
     "026-hapimatic-recs-build"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }

@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-022-parent"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -51,6 +51,38 @@ D001 to D007 are the operator's binding answers, which reached this packet throu
 | D013 | The loop is a graph with at most 3 rounds. Each child gets build, review and merge items; build and review write only the child's own worktree `*-r022-NNN`, the coordinator merges, and a final test-all item checks the whole result. | The brief's loop shape. | None | specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/goal.md, specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/loop.md |
 | D014 | The always-on Linux VM is an OVHcloud VPS, and the first live tests of the cloud capabilities run there. The plan and size are chosen with the coordinator once 004 and 005 are built, against OVHcloud's prices at that time. | The operator's answer on 2026-12-13. Nothing built here depends on the provider: every child still tests against stubs and fakes (D012). | The research's example host, a Hetzner CPX22 at about EUR 16.99 a month | spec.md, Operator Actions OA1 |
 <!-- /ANCHOR:operator-decisions -->
+
+---
+
+<!-- ANCHOR:oa6-live-record -->
+## Live Spike Record (OA6)
+
+**Claude leg, run on 2026-12-21 with Claude Code 2.1.354: not passed.** `delegate.enabled` stays off for `claude-cloud`.
+
+The harness ran once with `--live` from the primary checkout. The CLI refused, because the harness gives it no terminal, and no session was created:
+
+```text
+{"vendor":"claude","id":null,"url":null,"state":"started-unknown","finished":false,"sent":true,"fake":false,"live":true,"raw":"","reason":"claude --cloud exited 1: Error: --cloud requires an interactive terminal."}
+exit=5
+```
+
+The same command under a pseudo-terminal started one session, printed plain text and exited 0:
+
+```text
+Created cloud session: Acknowledge request
+View: https://claude.ai/code/session_01RCAMP8GheMAXE9LW8QuNro?from=cli&m=0
+Resume with: claude --teleport session_01RCAMP8GheMAXE9LW8QuNro
+```
+
+What that settles for phase 008:
+
+- `--cloud=<task>` is accepted, so binding the task text to its flag is right.
+- A headless caller cannot use this start. `runtime/lib/delegate.ts` spawns the CLI the same way the harness does, so a delegated Claude run would end `started-unknown` every time.
+- `--output-format json` changed nothing. There is no JSON line and no `Session ID:` line, so both parsers would find the URL and no id even with a terminal. The id is in the URL and in the `--teleport` line.
+- A start that needs no terminal is still open. The routine leg, a scheduled task's `/fire` endpoint, is the candidate and has not been run live.
+
+**Codex leg: not run.** The installed codex 0.177.4 has no `codex cloud`, and `codex exec --cloud` was not part of this run.
+<!-- /ANCHOR:oa6-live-record -->
 
 ---
 

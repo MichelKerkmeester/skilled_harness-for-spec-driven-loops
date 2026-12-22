@@ -52,7 +52,7 @@
       "packet"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -203,7 +203,7 @@
     ],
     "causal_summary": "The core of system-skilled-bots is sound, but its edges fail silently",
     "created_at": "2026-12-12T19:15:28Z",
-    "last_save_at": "2026-12-12T19:36:07.335Z",
+    "last_save_at": "2026-12-21T23:39:22.073Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,12 +211,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:7fe0abffb77c92b788a30090bfd4b3195eb4be5c9195218f490c38bd35b77a80",
+    "source_fingerprint": "sha256:b2862f37c475b4372cf8292b23caa54d4a648303cc05608da83f65a95319f226",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6f31909bec7fdbfbc7d19afe783c6cec46936b100554c1389782636f6c67cb64",
-      "decision-record.md": "433ca8a904cd17a462000fee808fedae343c122fdaa34137a09510cb4967d716"
+      "spec.md": "009415e155008487b196ee72f6eb95ccaa80d0782985b20b5559f03fb2e6782e",
+      "decision-record.md": "8039a8f95c57e5fefc09651e826f880c98e21709510f9903a894ecef19feba15"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

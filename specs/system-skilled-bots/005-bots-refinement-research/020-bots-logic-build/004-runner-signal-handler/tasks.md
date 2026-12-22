@@ -56,7 +56,7 @@ The stop verb already signals a group, so setup reads it before the handler copi
 ## Phase 3: Verification
 
 - [x] T007 Check the chat and channel SIGTERM paths still behave (`$R/tests/cli-chat.vitest.ts`, `$R/tests/cli-channel.vitest.ts`). Verify: `npx vitest run --no-coverage tests/cli-chat.vitest.ts tests/cli-channel.vitest.ts` prints 0 failed. Evidence: both are in the targeted set, 0 failed. The own-listener case in runner-kill.vitest.ts shows a run leaves a signal to a listener the process added.
-- [x] T008 Run the whole gates for the suites this phase touches (`$R`). Verify: `npx vitest run --no-coverage` prints 0 failed and `npm run typecheck` exits 0. Evidence: the 55 test files that import runner.ts, run-control.ts, request-drain.ts or github-app.ts, plus cli-chat, cli-channel, run-record, orphan-recovery, import-closure and suite-shape: 55 passed (55), 1126 passed (1126), 0 failed, exit 0. The baseline on the base files was 1120 passed (1120), so the delta is +6 tests, all passing. After the review fixes, the set with `repo-config` and `routine-state` added printed 57 passed (57), 1168 passed (1168), 0 failed. `npm run typecheck` exit 0. Deviation: the whole suite was not run here; the builder brief reserves it for the coordinator's merge gate.
+- [x] T008 Run the whole gates for the suites this phase touches (`$R`). Verify: `npx vitest run --no-coverage` prints 0 failed and `npm run typecheck` exits 0. Evidence: the 55 test files that import runner.ts, run-control.ts, request-drain.ts or github-app.ts, plus cli-chat, cli-channel, run-record, orphan-recovery, import-closure and suite-shape: 55 passed (55), 1126 passed (1126), 0 failed, exit 0. The baseline on the base files was 1120 passed (1120), so the delta is +6 tests, all passing. After the review fixes, the set with `repo-config` and `routine-state` added printed 57 passed (57), 1168 passed (1168), 0 failed. `npm run typecheck` exit 0. Deviation: the builder did not run the whole suite, which the brief left to the coordinator. The whole bots suite passed on 2026-12-21: 3,558 passed, 10 skipped, 0 failed, 148 files.
 - [x] T009 Mark each acceptance row Met with the evidence observed (`$P/acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' $P/acceptance-criteria.md` prints nothing. Evidence: every row is Met.
 - [x] T010 Write `implementation-summary.md` in the shape of `.skilled/skills/system-spec-kit/templates/examples/level-2/implementation-summary.md`, naming every changed file and the commands that proved it (`$P/implementation-summary.md`). Verify: `rg -c '0 failed' $P/implementation-summary.md` prints a number above 0. Evidence: `implementation-summary.md` written.
 - [x] T011 Validate this phase folder (`$P`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $P --strict --quiet` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED`.
@@ -129,7 +129,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: six rows Met.
-- [x] CHK-021 [P0] The whole suites pass. Verify: `npx vitest run --no-coverage` prints 0 failed. Evidence: the 55 test files that import runner.ts, run-control.ts, request-drain.ts or github-app.ts, plus cli-chat, cli-channel, run-record, orphan-recovery, import-closure and suite-shape: 55 passed (55), 1126 passed (1126), 0 failed, exit 0. The baseline on the base files was 1120 passed (1120), so the delta is +6 tests, all passing. After the review fixes, the set with `repo-config` and `routine-state` added printed 57 passed (57), 1168 passed (1168), 0 failed. The whole suite is the coordinator's merge gate per the builder brief.
+- [x] CHK-021 [P0] The whole suites pass. Verify: `npx vitest run --no-coverage` prints 0 failed. Evidence: the 55 test files that import runner.ts, run-control.ts, request-drain.ts or github-app.ts, plus cli-chat, cli-channel, run-record, orphan-recovery, import-closure and suite-shape: 55 passed (55), 1126 passed (1126), 0 failed, exit 0. The baseline on the base files was 1120 passed (1120), so the delta is +6 tests, all passing. After the review fixes, the set with `repo-config` and `routine-state` added printed 57 passed (57), 1168 passed (1168), 0 failed. The whole bots suite passed on 2026-12-21: 3,558 passed, 10 skipped, 0 failed, 148 files.
 - [x] CHK-022 [P1] The spawn test leaves no stray process. Verify: after `npx vitest run --no-coverage tests/runner-kill.vitest.ts`, `pgrep -f runner-kill-fixture` prints nothing. Evidence: the stub runs as `codex-stub.cjs`, so the check was `pgrep -f codex-stub.cjs`: no output, exit 1.
 <!-- /ANCHOR:testing -->
 
@@ -157,7 +157,7 @@ This phase fixes the research's rank 4 finding. The class is "a terminal state w
 
 - [x] CHK-040 [P1] Spec, plan and tasks name the same files. Verify: each path in spec.md's Files to Change appears in plan.md or tasks.md. Evidence: runner.ts, run-control.ts, run-record.ts, request-drain.ts and both test files appear in tasks.md T004 to T006.
 - [x] CHK-041 [P1] Code comments keep the durable why and no ephemeral label. Verify: CHK-011's command prints nothing. Evidence: no output.
-- [ ] CHK-042 [P2] The runtime README names the runner-killed reason. Verify: `rg -n 'runner-killed' $R/README.md` prints one line. Deferred: Files to Change names no README, and the user guide and feature catalog belong to a docs pass.
+- [x] CHK-042 [P2] The runtime README names the runner-killed reason. Verify: `rg -n 'runner-killed' $R/README.md` prints one line. Evidence: it prints the `lib/runner.ts` row, added on 2026-12-21. It was deferred at build time, because Files to Change names no README.
 <!-- /ANCHOR:docs -->
 
 ---
@@ -178,7 +178,7 @@ This phase fixes the research's rank 4 finding. The class is "a terminal state w
 |----------|-------|----------|
 | P0 Items | 7 | 7/7 |
 | P1 Items | 9 | 9/9 |
-| P2 Items | 1 | 0/1 |
+| P2 Items | 1 | 1/1 |
 
 **Verification Date**: 2026-12-13
 <!-- /ANCHOR:summary -->

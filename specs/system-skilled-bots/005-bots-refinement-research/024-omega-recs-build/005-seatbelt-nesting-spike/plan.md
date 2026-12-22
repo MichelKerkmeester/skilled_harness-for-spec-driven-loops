@@ -35,15 +35,15 @@ The work has two halves with a decision between them. The spike builds `seatbelt
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] The build runs in its own numbered worktree off `worktrees/679-bots-claude-code-dark-match`, never the coordinator's checkout.
-- [ ] `sw_vers -productName` prints `macOS` and `test -x /usr/bin/sandbox-exec` exits 0 on the build host.
-- [ ] The baseline `(cd $R && npx vitest run tests/posture.vitest.ts tests/dispatch.vitest.ts tests/repo-config.vitest.ts)` passed count and the typecheck exit are in `goal.md` section 4.
+- [x] The build runs in its own numbered worktree off `worktrees/679-bots-claude-code-dark-match`, never the coordinator's checkout. Evidence: goal log row `Build`.
+- [x] `sw_vers -productName` prints `macOS` and `test -x /usr/bin/sandbox-exec` exits 0 on the build host. Evidence: the probe ran on macOS 27.2 through `sandbox-exec`.
+- [x] The baseline `(cd $R && npx vitest run tests/posture.vitest.ts tests/dispatch.vitest.ts tests/repo-config.vitest.ts)` passed count and the typecheck exit are in `goal.md` section 4. Evidence: goal log row `Baseline`: 77 passed, typecheck exit 0.
 
 ### Definition of Done
-- [ ] `(cd $R && npx vitest run tests/seatbelt.vitest.ts)` prints 0 failed with no darwin case skipped.
-- [ ] On ship: `(cd $R && npx vitest run tests/posture.vitest.ts tests/dispatch.vitest.ts tests/repo-config.vitest.ts)` prints 0 failed and `npm --prefix $R run typecheck` exits 0.
-- [ ] `decision-record.md` holds ADR-001 with a Status and a verdict.
-- [ ] Every row of `acceptance-criteria.md` is Met, or Waived by ADR-001 on a stop verdict.
+- [x] `(cd $R && npx vitest run tests/seatbelt.vitest.ts)` prints 0 failed with no darwin case skipped. Evidence: 0 failed in the 2026-12-21 whole suite. The one skipped case is the timing case.
+- [x] On ship: `(cd $R && npx vitest run tests/posture.vitest.ts tests/dispatch.vitest.ts tests/repo-config.vitest.ts)` prints 0 failed and `npm --prefix $R run typecheck` exits 0. Evidence: the three files passed in the 2026-12-21 whole suite, `npm run typecheck` exit 0.
+- [x] `decision-record.md` holds ADR-001 with a Status and a verdict. Evidence: ADR-001 reads Accepted with a ship verdict.
+- [x] Every row of `acceptance-criteria.md` is Met, or Waived by ADR-001 on a stop verdict. Evidence: every row in `acceptance-criteria.md` reads Met.
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -132,7 +132,7 @@ Each new case must fail on the code before the change. The seatbelt cases fail b
 |------------|------|--------|-------------------|
 | `/usr/bin/sandbox-exec` on the build host | External, OS | Green, present on macOS 27.2.1 | Off macOS the darwin cases skip by name and the spike cannot conclude, so the build must run on a Mac |
 | Deep-loop phase 009 `executor-config.ts` edits | Internal, cross-skill | Draft, not merged | None at build time. A renamed `sandboxSurface` field would break posture after its merge |
-| Operator live probe | External, operator | Pending | Adoption only. The flag stays off and the build still closes |
+| Operator live probe | External, operator | Done 2026-12-21 | Adoption only. The flag stays off and the build still closes |
 <!-- /ANCHOR:dependencies -->
 
 ---

@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike"
-    last_updated_at: "2026-12-13T14:15:00Z"
-    last_updated_by: "review-fix-worker"
-    recent_action: "Closed the review P0, its two P1s and six P2s, each with a case"
-    next_safe_action: "Probe each gate-only kind live, then fill the four Pending rows"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/lib/seatbelt.ts"
@@ -22,7 +22,7 @@ _memory:
       parent_session_id: null
     completion_pct: 100
     open_questions:
-      - "Does each real executor start and stay confined under the wrapper? The four probe rows stay Pending until an operator runs them."
+      - "Which home paths do OpenCode and Pi get before required is set? The probe table names them."
     answered_questions:
       - "Does a seatbelt wrapper hold an agent CLI to its roots? Proven for stub children, including a real git commit in a linked worktree."
       - "Can a confined run in a linked worktree retarget the primary checkout? No: the shared HEAD and each worktree pointer are denied after every allow."
@@ -73,7 +73,7 @@ An independent review returned one P0, two P1s and six P2s against the built chi
 | R-004: an unreadable `.git` or `commondir` threw out of a dispatch | P2 | Both reads are guarded and return the empty confinement pair, which the doc comment already promised | `reads a git folder this process cannot open as no confinement rather than throwing` |
 | R-005: the profile case could not fail the way its name claimed | P2 | It now builds the profile over the root list the dispatch seam builds, git roots and git denies included | the same case, under `profile` |
 | R-006: no case covered dispatch's git wiring | P2 | A dispatch-level worktree run commits under the wrapper and reads the profile back from the intent receipt | `seatbelt worktree git: a confined worktree run commits, its hook and config writes fail, and it cannot retarget the primary HEAD` |
-| R-007: `goal.md` still read Build `Pending` | P2 | The Build row reads `Done` and the operator probe row stays `Pending` | `goal.md` section 4 |
+| R-007: `goal.md` still read Build `Pending` | P2 | The Build row reads `Done` and the operator probe row stayed `Pending` until the live run of 2026-12-21 | `goal.md` section 4 |
 | R-008: no user-facing document named the `seatbelt` key | P2 | The user guide names it where the sandbox class is chosen, and the architecture note adds one line. The guide holds no config-key table, so the key sits in section 3.3 beside the class it changes | `USER-GUIDE.md` section 3.3, `ARCHITECTURE.md` |
 | R-009: ADR-001 did not name the shared temp folder | P2 | ADR-001 now names `TMPDIR`, the refs a run may still move and the admin files it may still write | `decision-record.md`, ADR-001 Consequences |
 
@@ -151,7 +151,7 @@ The review pass ran its own loop: write the case first, run it against the code 
 | Mutation: `writeRunRecord` dropping `posture.confinement` | `carries the confinement a run was wrapped in` failed on the read-back, so the record pin reads the written file rather than the validator alone |
 | `npm --prefix $R run typecheck` | Exit 0, after the review pass |
 | Each acceptance row's own command, AC-001 to AC-009 | Every row printed 0 failed and exit 0; the per-row counts are in `acceptance-criteria.md` under Evidence |
-| `rg -n '^### ADR-001' decision-record.md` and `rg -c 'Pending' decision-record.md` | One heading line and 5 `Pending` occurrences, four of them the probe rows |
+| `rg -n '^### ADR-001' decision-record.md` and the probe rows | One heading line and four probe rows, filled by the live run of 2026-12-21 |
 | `git diff -U0 \| rg -n '^\+.*(024-\|[Pp]hase [0-9]\|T0[0-9]{2}\|REQ-0\|ADR-0)'` | Printed nothing outside the packet folder, and the two new source files carry no such label |
 | The CHK-013 bypass-flag command, `git diff -U0` filtered for an added bypass mode | One line, and it is the CHK-013 checklist row itself, whose Verify cell restates the pattern. No source file matched |
 | The CHK-030 secrets command, `git diff` filtered for an added credential assignment | Printed nothing, exit 1 |
@@ -165,9 +165,9 @@ The review pass ran its own loop: write the case first, run it against the code 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **No real executor has run under the wrapper.** Every case used a stub, so whether cli-claude-code, cli-opencode, cli-devin and cli-pi start and stay confined is the operator's probe, and its four rows in `decision-record.md` read `Pending` at closure. Until a row is filled, `required` is for a kind an operator has probed.
+1. **OpenCode and Pi do not start under the wrapper without their home paths.** The live run of 2026-12-21 showed that Claude Code, OpenCode and Pi start, do not nest and stay confined, and that OpenCode and Pi exit 1 until the paths in the `decision-record.md` probe table are writable. Devin was not probed, because its integration was removed. `required` is for a kind whose paths are set.
 2. **What the wrapper does not do.** The profile starts from `(allow default)`, so it confines writes only. Reads, the Keychain and egress are untouched, and a run can still read anything the user can.
-3. **A kind that writes under its own home at start-up will fail.** No home path is writable by default, and the per-kind table stays empty until a probe names the narrowest folder that satisfied the kind.
+3. **A kind that writes under its own home at start-up will fail.** No home path is writable by default, and the per-kind table is still empty. It takes whole folders only, and the probe of 2026-12-21 named single files, so ADR-001 left them out rather than open a whole home folder.
 4. **The wrapper is macOS only.** Off darwin the key admits nothing and refuses the write posture, so a Linux host gets a clear refusal rather than a boundary it cannot have.
 5. **The temp folder is shared.** `TMPDIR` is one of the run's roots, because a shell and a CLI need it, so a confined run may write any file there that another process owns. ADR-001 records it as an operator decision rather than a case.
 6. **The shared git folder keeps only what a commit writes.** A linked worktree's run cannot write the primary `HEAD`, `index`, `HEAD.lock`, `ORIG_HEAD` or `info` folder, another worktree's `gitdir` pointer, `HEAD` or `index`, while its own admin folder stays writable; the refs, objects and logs a commit writes stay writable, so a branch ref it moves stays moved. ADR-001 names this.

@@ -37,7 +37,7 @@
       "real-window"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -208,7 +208,7 @@
     ],
     "causal_summary": "The OpenBot parity build left coverage gaps behind it",
     "created_at": "2026-12-05T14:20:17Z",
-    "last_save_at": "2026-12-05T16:52:36.013Z",
+    "last_save_at": "2026-12-21T23:03:43.977Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,14 +219,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:da82055d82854c4139246497588417e7b888fea121735abebc0056674cc55ec2",
+    "source_fingerprint": "sha256:3a30975274ad40f15b8e24e80a6276824bc24426986431fd2757de63f5f05601",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a4332ee08cc4bb9d387367a63b5c3460d39dbdadf7d9ae115e1d3698946f4ac8",
       "plan.md": "a129889beb7452e4273916e867188af369226af67bdee25c86762e50be4d5c55",
-      "tasks.md": "b508387b5a2b68a82efb66d39c3f8b4fc2cb7b369b32a53db66891c03cb36319",
+      "tasks.md": "bcfd19662907199fd89d324127eef79b1106074669b5dc5d1a3f745f8dadc65c",
       "implementation-summary.md": "19a4d119f6ac7b7ea6cb938eb75c048502bbfd2697d6cc98636f275c5730f291"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

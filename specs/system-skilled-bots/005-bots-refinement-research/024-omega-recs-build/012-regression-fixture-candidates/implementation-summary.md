@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates"
-    last_updated_at: "2026-12-17T00:45:00Z"
-    last_updated_by: "deepseek-v4.1-flash"
-    recent_action: "Built the fixture-candidate module, review kind, CLI verb, tests, golden help and guide section"
-    next_safe_action: "Conductor runs the wider suites, commits the phase and closes it after review"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/lib/fixture-candidate.ts"
@@ -42,7 +42,7 @@ _memory:
 | **Spec Folder** | 012-regression-fixture-candidates |
 | **Completed** | 2026-12-17 |
 | **Level** | 2 |
-| **Status** | Implemented |
+| **Status** | Complete |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -86,7 +86,7 @@ The final tree was verified from `.skilled/skills/system-skilled-bots/runtime` w
 
 **Deviation on T001:** the literal gate command in `goal.md` exits 1 because it greps `.skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts` for `acceptance`, and that file has no match. The dependency it guards is present in the merged tree: `lib/acceptance.ts`, `tests/acceptance.vitest.ts`, `bots run --acceptance`, deep-loop `trial-stats.cjs` and `compare-variants.cjs` all exist. The build proceeded on that evidence and records the stale grep here.
 
-**Outside this worker's write paths:** `goal.md` was not edited, so its section 4 Baseline row and T003 record are left to the conductor. `tests/command-assets.vitest.ts` was not edited; its owner check pins `VERB_SPECS` to route-owned or CLI-only verbs, so the `fixture` verb parses through a local `FIXTURE_SPEC` branch beside `VERB_SPECS` and the file stays green. Adding `fixture` to that test's `CLI_ONLY` list is a clean follow-up for the conductor. `graph-metadata.json` is generated metadata, not hand-authored content; it was rewritten only by the validator-prescribed `repair-derived.cjs --apply` because editing the packet docs made its stored fingerprint and synopsis stale, and `validate.sh --strict` requires it to match.
+**Outside this worker's write paths:** `goal.md` was not edited, so its section 4 Baseline row and T003 record were filled at closeout. `tests/command-assets.vitest.ts` was not edited; its owner check pins `VERB_SPECS` to route-owned or CLI-only verbs, so the `fixture` verb parses through a local `FIXTURE_SPEC` branch beside `VERB_SPECS` and the file stays green. Adding `fixture` to that test's `CLI_ONLY` list is a clean follow-up for the conductor. `graph-metadata.json` is generated metadata, not hand-authored content; it was rewritten only by the validator-prescribed `repair-derived.cjs --apply` because editing the packet docs made its stored fingerprint and synopsis stale, and `validate.sh --strict` requires it to match.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -129,7 +129,7 @@ The final tree was verified from `.skilled/skills/system-skilled-bots/runtime` w
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Wider suites left to the conductor.** This worker ran only the three named test files; `tests/needs-you.vitest.ts`, `tests/cli-run.vitest.ts` and the whole bots suite were not run, and `goal.md` was not edited because it is outside the allowed write paths.
+1. **The builder ran only three named test files.** The wider suites ran at closeout. The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0.
 2. **The check is stub-only.** A pass shows the stub plumbing works and checks no prompt behaviour; a live model run is deliberately out of scope.
 3. **Candidate file carries the prompt.** `candidate.json` holds the request prompt as REQ-001 requires, while results, baseline, reports and error lines omit the prompt text; a prompt holding a known secret or hidden character is refused before any candidate file is written.
 4. **`command-assets.vitest.ts` does not list `fixture` as CLI-only.** The verb parses beside `VERB_SPECS` to keep the drift test green without editing that file; adding `fixture` to its `CLI_ONLY` list is a clean follow-up when that file is next in scope.

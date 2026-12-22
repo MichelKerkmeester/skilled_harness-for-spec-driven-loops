@@ -35,13 +35,13 @@ The service keeps one row per bot lease with holder, term end and fence token. A
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] 012 is merged
-- [ ] The baseline vitest count is recorded in `goal.md`
+- [x] 012 is merged. Evidence: 012 reads Complete and is on main.
+- [x] The baseline vitest count is recorded in `goal.md`. Evidence: goal log row `Baseline`: whole suite recorded at `5c64308c0ec`, which lacks this phase: 3,294 passed, 1 skipped, 0 failed. It was not run by this phase's builder.
 
 ### Definition of Done
-- [ ] Every row of `acceptance-criteria.md` is Met
-- [ ] `(cd $R && npx vitest run --no-coverage)` reports 0 failed and typecheck exits 0
-- [ ] The ADR below is Accepted
+- [x] Every row of `acceptance-criteria.md` is Met. Evidence: every row in `acceptance-criteria.md` reads Met.
+- [x] `(cd $R && npx vitest run --no-coverage)` reports 0 failed and typecheck exits 0. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0.
+- [x] The ADR below is Accepted. Evidence: the ADR reads Accepted.
 <!-- /ANCHOR:quality-gates -->
 
 ---

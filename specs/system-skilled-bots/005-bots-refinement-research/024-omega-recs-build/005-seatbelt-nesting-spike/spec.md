@@ -22,7 +22,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Implemented |
+| **Status** | Complete |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -43,7 +43,7 @@ This is **Phase 5** of the Omega recommendations build. It plans Omega research 
 
 **Dependencies**:
 - None to start. The build can begin at once.
-- Live adoption waits for the operator probe in section 11.
+- The operator probe in section 11 ran on 2026-12-21. OpenCode and Pi need their home paths set before `required`.
 - The deep-loop track `010-omega-recs-build/009-executor-guards-and-secrets` (Draft, worktree 726) edits `executor-config.ts`, which `posture.ts` imports. Section 6 names the seam.
 
 **Deliverables**:
@@ -156,7 +156,7 @@ REQ-001 to REQ-004 and REQ-010 are the spike. REQ-005 to REQ-009 are the ship ha
 |----|-------------|
 | REQ-008 | A wrapped run that fails with the REQ-003 marker on stderr ends with reason `seatbelt-nested` and class `environment`, and its run record's honored posture carries `confinement: 'seatbelt'`. A record written before the field reads as no confinement. |
 | REQ-009 | Under the wrapper, a stub that runs `git commit` in a bot worktree made by `git worktree add` commits. A write to `<common git dir>/hooks/` or `<common git dir>/config`, and in a shared checkout to `.git/hooks/` or `.git/config`, is denied, because the profile places those denies after every allow. A run in a linked worktree cannot write the primary checkout's `<common git dir>/HEAD` or another worktree's `gitdir` pointer either, while the refs a commit writes and the folders a new worktree needs stay writable. |
-| REQ-010 | `decision-record.md` holds ADR-001 with a Status, the observed result of each REQ-001 to REQ-004 case, a ship or stop verdict, and the per-kind live probe table from section 11 with every row `Pending`. |
+| REQ-010 | `decision-record.md` holds ADR-001 with a Status, the observed result of each REQ-001 to REQ-004 case, a ship or stop verdict, and the per-kind live probe table from section 11 with one row per kind. A row reads `Pending` until the operator's probe fills it. |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
 > which is the document that decides whether this packet may close.
@@ -236,7 +236,7 @@ REQ-001 to REQ-004 and REQ-010 are the spike. REQ-005 to REQ-009 are the ship ha
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Which home paths does each kind write at start-up? UNKNOWN until section 11 runs. The per-kind table starts with none.
+- Which home paths does each kind write at start-up? Answered on 2026-12-21: Claude Code needs none to start, OpenCode and Pi need the paths in the ADR-001 probe table.
 - Does a Keychain login still work under `(allow default)` with writes denied? UNKNOWN. Probe step 1 answers it for each kind that logs in through the Keychain.
 - Does Claude Code's own Bash sandbox nest under the wrapper? UNKNOWN. Probe step 3 answers it when that setting is on.
 - Should the wrapper later serve deep-loop too? Not here. The deep-loop track's phase 009 records that the operator excluded the preventive OS sandbox there, so this stays bots-only.

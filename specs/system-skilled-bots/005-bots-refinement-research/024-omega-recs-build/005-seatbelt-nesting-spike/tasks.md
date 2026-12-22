@@ -84,7 +84,7 @@ Ship, only on a ship verdict:
 - [x] All tasks marked `[x]` [EVIDENCE: T001 to T020 all read `[x]`, and no ship task was waived because ADR-001 returned a ship verdict]
 - [x] No `[B]` blocked tasks remaining [EVIDENCE: `rg -c '^- \[B\]' $F/tasks.md` prints nothing, exit 1; the three `[B]` matches in the file are the legend, this line and the protocol sentence]
 - [x] ADR-001 names a verdict, and every acceptance row is Met or Waived by it [EVIDENCE: `rg -n '^### ADR-001' $F/decision-record.md` prints one line under `**Status**: Accepted`, and `rg -c '\| (Met|Waived) \|' $F/acceptance-criteria.md` prints 11]
-- [x] The operator probe stays outside the gate: its four rows may read `Pending` at closure [EVIDENCE: `rg -c 'Pending' $F/decision-record.md` prints 5, four of them the probe rows, and no acceptance row depends on them]
+- [x] The operator probe stays outside the gate: its four rows may read `Pending` at closure [EVIDENCE: no acceptance row depends on the rows' content. The live run of 2026-12-21 filled them]
 <!-- /ANCHOR:completion -->
 
 ---
@@ -195,5 +195,5 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 | P1 Items | 8 | 8/8 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-13
+**Verification Date**: 2026-12-21
 <!-- /ANCHOR:summary -->

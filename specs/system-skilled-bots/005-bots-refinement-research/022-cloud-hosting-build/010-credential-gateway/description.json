@@ -1,11 +1,21 @@
 {
+  "level": "3",
   "specFolder": "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway",
-  "description": "Phase 10: credential-gateway",
+  "description": "When an executor runs on an API key, that key sits in the child's environment, where any tool the agent runs can read and send it",
   "keywords": [
-    "phase",
-    "credential-gateway"
+    "executor",
+    "runs",
+    "api",
+    "key",
+    "sits",
+    "child",
+    "environment",
+    "tool",
+    "agent",
+    "read",
+    "send"
   ],
-  "lastUpdated": "2026-12-12T19:16:34.857Z",
+  "lastUpdated": "2026-12-21T23:37:37.069Z",
   "specId": "010",
   "folderSlug": "credential-gateway",
   "parentChain": [
@@ -14,6 +24,5 @@
     "022-cloud-hosting-build"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "3"
+  "memoryNameHistory": []
 }

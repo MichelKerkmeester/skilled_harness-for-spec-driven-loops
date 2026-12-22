@@ -20,7 +20,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-021-parent"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -37,7 +37,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | `../spec.md` |
@@ -99,24 +99,24 @@ The send queue survives sleep and long messages, each channel may do only what i
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-offline-send-classification/ | Offline-safe send classification by cause code, a send timeout, WhatsApp throttling by error code (rec #1 (defects D1 and D5) and #6 (defect D8); wave 1; S plus S) | Pending |
-| 2 | 002-channel-names-and-hygiene/ | One channel-name list, queue and `seen/` retention, a reply for a dead press and for attachments, a quick-tunnel warning (rec #8, #7, #5 step one, #13 (defect D6) and #14; wave 1; five times S) | Pending |
-| 3 | 003-per-chat-pacing/ | Per-chat send interval, spaced chunks, one head per chat in the drain (rec #2 (defect D4); wave 2; S-M) | Pending |
-| 4 | 004-per-part-cursor/ | Queue entry schema v2 with a per-part cursor and receipts; resume at the failed part (rec #3 (defect D2); wave 2; M) | Pending |
-| 5 | 005-channel-verb-policy/ | A trust tier per channel and default verbs: answer, start, chat (rec #4; wave 3; S) | Pending |
-| 6 | 006-prompt-escalation/ | One prompt held by several chats, opt-in escalation, answered-via note (rec #5 step two; wave 3; M) | Pending |
-| 7 | 007-discord-adapter/ | Discord over the Gateway: type 6 ack, resume across relaunches, identify counter (rec #9; wave 4; M) | Pending |
-| 8 | 008-ntfy-notify/ | ntfy send-only notices: title and link, deny-all server (rec #10 first step (notify-only); wave 4; S) | Pending |
-| 9 | 009-ntfy-answers/ | ntfy answer buttons through single-use tokens on a write-only reply topic (rec #10 second step (answer buttons); wave 4; M) | Pending |
-| 10 | 010-email-channel/ | Answer-only email over IMAP IDLE and SMTP with a DKIM trust rule and a token (rec #11; wave 4; M) | Pending |
-| 11 | 011-degradation-ladder/ | Mandatory fallback per rich part, Markdown dialects, file send, thread model (rec #12; wave 5; M-L) | Pending |
-| 12 | 012-reconcile-dead-letter/ | Reconcile hook for unknown sends and a dead-letter view with resend and dismiss (rec #15; wave 5; M) | Pending |
-| 13 | 013-matrix-adapter/ | Matrix for unencrypted rooms with an idempotent transaction id (rec #16; wave 5; M, L with end-to-end encryption) | Pending |
-| 14 | 014-imessage-host-mac/ | Answer-only iMessage on an operator's Mac, gated on platform and a terms flag (rec #17; wave 5; M) | Pending |
-| 15 | 015-web-push-pwa/ | A home-screen web push page with VAPID on `node:crypto` and token answers (rec #18; wave 5; M) | Pending |
-| 16 | 016-teams-channel/ | Teams with a loopback webhook, Bot Framework token checks and Adaptive Cards (rec #19 (Microsoft Teams half); wave 5; L) | Pending |
-| 17 | 017-sms-channel/ | Answer-only SMS through Twilio with a signed loopback webhook (rec #19 (SMS half, through Twilio); wave 5; M plus fees) | Pending |
-| 18 | 018-channel-list-alignment/ | Every hand-written channel list aligned with the channel registry, listener health from every listener, and a drift guard test (channel-list audit, not a ranked row; after phases 010 to 013 and 017; M) | Pending |
+| 1 | 001-offline-send-classification/ | Offline-safe send classification by cause code, a send timeout, WhatsApp throttling by error code (rec #1 (defects D1 and D5) and #6 (defect D8); wave 1; S plus S) | Complete |
+| 2 | 002-channel-names-and-hygiene/ | One channel-name list, queue and `seen/` retention, a reply for a dead press and for attachments, a quick-tunnel warning (rec #8, #7, #5 step one, #13 (defect D6) and #14; wave 1; five times S) | Complete |
+| 3 | 003-per-chat-pacing/ | Per-chat send interval, spaced chunks, one head per chat in the drain (rec #2 (defect D4); wave 2; S-M) | Complete |
+| 4 | 004-per-part-cursor/ | Queue entry schema v2 with a per-part cursor and receipts; resume at the failed part (rec #3 (defect D2); wave 2; M) | Complete |
+| 5 | 005-channel-verb-policy/ | A trust tier per channel and default verbs: answer, start, chat (rec #4; wave 3; S) | Complete |
+| 6 | 006-prompt-escalation/ | One prompt held by several chats, opt-in escalation, answered-via note (rec #5 step two; wave 3; M) | Complete |
+| 7 | 007-discord-adapter/ | Discord over the Gateway: type 6 ack, resume across relaunches, identify counter (rec #9; wave 4; M) | Complete |
+| 8 | 008-ntfy-notify/ | ntfy send-only notices: title and link, deny-all server (rec #10 first step (notify-only); wave 4; S) | Complete |
+| 9 | 009-ntfy-answers/ | ntfy answer buttons through single-use tokens on a write-only reply topic (rec #10 second step (answer buttons); wave 4; M) | Complete |
+| 10 | 010-email-channel/ | Answer-only email over IMAP IDLE and SMTP with a DKIM trust rule and a token (rec #11; wave 4; M) | Complete |
+| 11 | 011-degradation-ladder/ | Mandatory fallback per rich part, Markdown dialects, file send, thread model (rec #12; wave 5; M-L) | Complete |
+| 12 | 012-reconcile-dead-letter/ | Reconcile hook for unknown sends and a dead-letter view with resend and dismiss (rec #15; wave 5; M) | Complete |
+| 13 | 013-matrix-adapter/ | Matrix for unencrypted rooms with an idempotent transaction id (rec #16; wave 5; M, L with end-to-end encryption) | Complete |
+| 14 | 014-imessage-host-mac/ | Answer-only iMessage on an operator's Mac, gated on platform and a terms flag (rec #17; wave 5; M) | Complete |
+| 15 | 015-web-push-pwa/ | A home-screen web push page with VAPID on `node:crypto` and token answers (rec #18; wave 5; M) | Complete |
+| 16 | 016-teams-channel/ | Teams with a loopback webhook, Bot Framework token checks and Adaptive Cards (rec #19 (Microsoft Teams half); wave 5; L) | Complete |
+| 17 | 017-sms-channel/ | Answer-only SMS through Twilio with a signed loopback webhook (rec #19 (SMS half, through Twilio); wave 5; M plus fees) | Complete |
+| 18 | 018-channel-list-alignment/ | Every hand-written channel list aligned with the channel registry, listener health from every listener, and a drift guard test (channel-list audit, not a ranked row; after phases 010 to 013 and 017; M) | Complete |
 
 ### Phase Transition Rules
 
@@ -184,7 +184,7 @@ These are never loop items. Each dependent phase builds and passes its checks ag
 <!-- ANCHOR:follow-ups -->
 ## FOLLOW-UPS
 
-The loop's no-progress exit writes every open item and finding here. None yet: the loop has not run.
+None. `merge-018` stopped the loop on a wall-clock test that was later fixed, and the goal log records how it and `test-all` were closed.
 <!-- /ANCHOR:follow-ups -->
 
 ---

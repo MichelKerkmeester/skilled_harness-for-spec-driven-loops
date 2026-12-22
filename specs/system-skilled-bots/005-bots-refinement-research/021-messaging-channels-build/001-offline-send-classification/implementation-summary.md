@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification"
-    last_updated_at: "2026-12-12T22:30:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Built offline send classification"
-    next_safe_action: "Review, then merge into the integration branch"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/lib/channel-errors.ts"
@@ -23,7 +23,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "build-021-001"
       parent_session_id: null
-    completion_pct: 95
+    completion_pct: 100
     open_questions: []
     answered_questions:
       - "What cause code does a TLS handshake failure carry? DEPTH_ZERO_SELF_SIGNED_CERT for a self-signed certificate on Node v26.13.0; it is not on the allowlist, so the send stays unknown."
@@ -43,7 +43,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 001-offline-send-classification |
-| **Completed** | 2026-12-12, full-suite criterion open on host load |
+| **Completed** | 2026-12-12 for the build, 2026-12-21 for the whole-suite criterion |
 | **Level** | 1 |
 | **Base commit** | `0b276ed2397` |
 <!-- /ANCHOR:metadata -->
@@ -123,7 +123,7 @@ The baseline ran on the clean base tree before the first code change. The new te
 2. **`131056` backs off the whole entry, not only the recipient.** Per-chat pacing narrows it.
 3. **`ENETUNREACH` and `EHOSTUNREACH` are trusted as pre-connect.** On a reused keep-alive socket the network stack could in principle report one after the request was written, and the send would then be refused as offline and sent again, a duplicate rather than a loss. This is inferred from undici's socket-error path and was not probed; the 30 second per-call timeout usually ends such a call first. A later hardening step could check the socket's bytes written before trusting the code.
 4. **An offline refusal stops the whole drain pass.** `bots channel drain` with several cloud channels configured stops at the first unreachable one, so healthy channels wait for the next pass. This is what the spec asks for; each listener drains only its own channel and is unaffected. Stopping only the refused channel would need a spec amendment.
-5. **The full suite has not exited 0 on this host.** Three load timeouts in untouched files fail the run, as they did on the base commit; each passes alone. The goal criterion for the full suite stays open, so completion reads 95 percent here and in goal.md.
+5. **The full suite did not exit 0 at build time.** Three load timeouts in untouched files failed the run, as they did on the base commit, and each passed alone. The criterion closed on 2026-12-21, when the whole bots suite passed on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files.
 6. **The `ENOTFOUND` case is built, not probed.** The tests build the error the way the Node v26.13.0 probe saw it; a real refused port is probed live in the transport tests. A real DNS failure would depend on the host resolver.
 
 ### Seams for the merge

@@ -1,11 +1,27 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins",
-  "description": "Phase 2: headless-executor-logins",
+  "description": "On a Linux host three executor logins break or change billing: the child env allowlist keeps `USER` and `LOGNAME` for the claude OAuth Keychain",
   "keywords": [
-    "phase",
-    "headless-executor-logins"
+    "linux",
+    "host",
+    "three",
+    "executor",
+    "logins",
+    "break",
+    "change",
+    "billing",
+    "child",
+    "env",
+    "allowlist",
+    "keeps",
+    "user",
+    "logname",
+    "claude",
+    "oauth",
+    "keychain"
   ],
-  "lastUpdated": "2026-12-12T19:16:17.866Z",
+  "lastUpdated": "2026-12-21T23:38:12.700Z",
   "specId": "002",
   "folderSlug": "headless-executor-logins",
   "parentChain": [
@@ -14,6 +30,5 @@
     "022-cloud-hosting-build"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }

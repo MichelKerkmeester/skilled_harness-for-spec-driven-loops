@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates"
-    last_updated_at: "2026-12-13T08:27:49Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "[SESSION-ID]"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -57,10 +57,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/fixture-candidate.vitest.ts)` prints 0 failed, and each of its cases failed before the change.
-- [ ] On fakes, a flipped sample makes `bots fixture check` print `lost-pass` and exit 1, and the baseline file is unchanged.
-- [ ] `rg -n 'function wilson' .skilled/skills/system-skilled-bots/runtime/lib` prints nothing.
-- [ ] The targeted suites and `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` pass, and the full suite is left to the coordinator's merge gate.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/fixture-candidate.vitest.ts)` prints 0 failed, and each of its cases failed before the change. Evidence: 17 passed on 2026-12-21. Before the change the file failed on the missing module.
+- [x] On fakes, a flipped sample makes `bots fixture check` print `lost-pass` and exit 1, and the baseline file is unchanged. Evidence: the `lost-pass` case passed in `fixture-candidate.vitest.ts`.
+- [x] `rg -n 'function wilson' .skilled/skills/system-skilled-bots/runtime/lib` prints nothing. Evidence: prints nothing on 2026-12-21.
+- [x] The targeted suites and `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` pass, and the full suite is left to the coordinator's merge gate. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -77,9 +77,10 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-13 at HEAD `3dde91c9091` |
-| Gate check | Pending | Exited 1 at planning time: `trial-stats.cjs` and `compare-variants.cjs` absent, no acceptance run in the bots runtime |
-| Baseline | Pending | Recorded by the first setup task before any edit |
-| Build | Pending | Built in this phase's own numbered worktree |
+| Gate check | Done | `trial-stats.cjs`, `compare-variants.cjs` and the acceptance run are present. The literal command still exits 1 at its `recipe-gate.vitest.ts` search, because the acceptance run landed in `acceptance.vitest.ts` |
+| Baseline | Recorded at closeout | Not run by this phase's builder. The whole suite recorded at `5c64308c0ec`, which lacks this phase, printed 3,294 passed, 1 skipped, 0 failed |
+| Failing first | Done | T003 before any edit: `Test Files 1 failed (1)`, `Tests no tests`, exit 1, `Cannot find module '../lib/fixture-candidate.js'` |
+| Build | Done | The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0 |
 
 ### Deviations and findings
 

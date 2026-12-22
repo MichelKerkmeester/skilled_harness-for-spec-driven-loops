@@ -1,12 +1,21 @@
 {
   "level": "2",
   "specFolder": "system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/004-open-items-fixes",
-  "description": "Phase 4: open-items-fixes",
+  "description": "The comment on `chatdraftdrawnrows` says the composer draws at most five rows, while the code allows six",
   "keywords": [
-    "phase",
-    "open-items-fixes"
+    "comment",
+    "chatdraftdrawnrows",
+    "says",
+    "composer",
+    "draws",
+    "five",
+    "rows",
+    "while",
+    "code",
+    "allows",
+    "six"
   ],
-  "lastUpdated": "2026-12-09T21:26:27.363Z",
+  "lastUpdated": "2026-12-21T23:38:13.099Z",
   "specId": "004",
   "folderSlug": "open-items-fixes",
   "parentChain": [

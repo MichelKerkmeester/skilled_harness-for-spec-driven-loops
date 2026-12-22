@@ -200,7 +200,7 @@
     ],
     "causal_summary": "When a send fails with a retryable error, the drain schedules the next attempt at `Math.max(BACKOFFMS[entry.attempts], retryAfterMs)` (`runtime/lib/channel-queue.ts:1524-1528`)",
     "created_at": "2026-12-13T08:27:18Z",
-    "last_save_at": "2026-12-13T09:39:13.523Z",
+    "last_save_at": "2026-12-21T22:49:32.746Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,14 +211,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d9de64bb5fa6e996ec1137bd86be2dacb32b332d418989c574d482f0835d82a9",
+    "source_fingerprint": "sha256:132e0be0882a6876ff94f2976aeb9150e14c010562dd6e816c03345581ceafd7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "89a5f69bb4c50eb32c8e1b8a3f9a0bad277310a8f132aef9f399db34d4a8d121",
-      "plan.md": "868d358b5dd286c267e79bcb4e7b7cde8d0449943f247a4951ced5a2a8b8c52c",
-      "tasks.md": "f8d2d8eb5b0e8bb578cd1c98a0b5d901709bd831d00c8dd0f166dec5e209a009",
-      "implementation-summary.md": "41793c86afc79bf2cc3c4ea3b9a50145ad0039d1148ff7c983b8a750b7c14497"
+      "spec.md": "63a1ddf60d02c2c7619abbab622d33eeafd5f818260991b611f1511daa0cdfc0",
+      "plan.md": "de291f1320fb38ee62335b54d1de42de2906ea140a73c913bb0ee4682d1a5353",
+      "tasks.md": "4e8e001605cf4a3cab05030f50f09fc92c3be4a67fd1c8b92165105fba0e25c0",
+      "implementation-summary.md": "2ff3307605401d99c36fc1d9080328027412ce18579338a1a29886e44028bbc7"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

@@ -73,10 +73,10 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]`
 - [x] No `[B]` blocked tasks remaining
 - [x] Every row of `acceptance-criteria.md` reads `Met`
-- [ ] The whole bots suite, every typecheck, the affected deep-loop tests and the bots-tui cargo test and clippy pass, with counts and evidence recorded in `goal.md` section 4
+- [x] The whole bots suite, every typecheck, the affected deep-loop tests and the bots-tui cargo test and clippy pass, with counts and evidence recorded in `goal.md` section 4. Evidence: the whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0. The whole deep-loop suite printed 4,678 passed, 0 failed, the crate suite 1,258 passed, 0 failed, and clippy exited 0 on the same tree.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -184,11 +184,11 @@ N/A: this phase fixes no reported finding, so no finding class applies. The same
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 9 | 8/9 |
-| P1 Items | 11 | 9/11 |
+| P0 Items | 9 | 9/9 |
+| P1 Items | 11 | 11/11 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-17
+**Verification Date**: 2026-12-17 for the build, 2026-12-18 for the whole suite, the typechecks and cargo
 <!-- /ANCHOR:summary -->
 
 ---

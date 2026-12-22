@@ -128,7 +128,7 @@ The review (`review/review.md`) found one P0, one P1 and six P2s; all eight are 
 | Typecheck | Pass | `npm run typecheck` exit 0, before and after |
 | Stray processes | Pass | `pgrep -f codex-stub.cjs` after the runs: no process, exit 1 |
 
-The whole runtime suite was not run in this worktree. The builder brief reserves it for the coordinator's run on the integration branch at merge time.
+The builder did not run the whole runtime suite, because the brief reserved it for the coordinator. It passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files.
 
 ### Test Coverage Summary
 

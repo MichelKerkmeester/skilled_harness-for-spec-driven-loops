@@ -35,13 +35,13 @@ The registry already exists; the drift is in the places that copy it. Runtime an
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Phases 010, 011, 012, 013 and 017 are merged
-- [ ] `CHANNEL_NAMES` is re-measured and the baseline pass count is recorded in `goal.md`
+- [x] Phases 010, 011, 012, 013 and 017 are merged. Evidence: all five read Complete.
+- [x] `CHANNEL_NAMES` is re-measured and the baseline pass count is recorded in `goal.md`. Evidence: goal log rows T001 and T002: 350 passed, 13 names.
 
 ### Definition of Done
-- [ ] Every acceptance row is Met
-- [ ] `npx vitest run --no-coverage` exits 0 in `.skilled/skills/system-skilled-bots/runtime` and `npm run typecheck` exits 0
-- [ ] Every audit gap group in section 3 is closed or recorded in `goal.md` with a reason
+- [x] Every acceptance row is Met. Evidence: every row in `acceptance-criteria.md` reads Met.
+- [x] `npx vitest run --no-coverage` exits 0 in `.skilled/skills/system-skilled-bots/runtime` and `npm run typecheck` exits 0. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0.
+- [x] Every audit gap group in section 3 is closed or recorded in `goal.md` with a reason. Evidence: goal log: C1 to C43 and N1 to N10 read closed.
 <!-- /ANCHOR:quality-gates -->
 
 ---

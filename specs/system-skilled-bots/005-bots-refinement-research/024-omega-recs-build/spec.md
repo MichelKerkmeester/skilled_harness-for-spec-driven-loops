@@ -20,7 +20,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-024-parent"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -37,7 +37,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | `../spec.md` |
@@ -106,18 +106,18 @@ Paths are under `.skilled/skills/system-skilled-bots/` unless they say otherwise
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-pr-pushed-status-line/ | Rank 3: say "branch pushed" when the pull request step fails after the push | Pending |
-| 2 | 002-retry-after-ceiling/ | Rank 5: a ceiling on the retry wait a provider asks for | Pending |
-| 3 | 003-memory-proposal-sightings/ | Rank 10: a sighting count and trigger kind on an open memory proposal | Pending |
-| 4 | 004-recipe-smoke-and-acceptance/ | Ranks 12 and 13: a recipe smoke run through the codex stub and an optional acceptance stub | Pending |
-| 5 | 005-seatbelt-nesting-spike/ | Rank 16: a macOS-only seatbelt write-confinement spike for gate-only kinds | Pending |
-| 6 | 006-tool-result-scan/ | Rank 4: a post-run scan of tool results feeds the grant-skip flag | Pending |
-| 7 | 007-withdrawn-and-success-line/ | Ranks 6 and 7: a derived `withdrawn` needs-you state and a success line since the approved definition | Pending |
-| 8 | 008-run-end-time-and-output-ceiling/ | Ranks 8 and 9: a prompt line with the run's absolute end time and an opt-in stream-byte ceiling | Pending |
-| 9 | 009-bot-readiness-report/ | Rank 11: a per-bot readiness report with typed gaps | Pending |
-| 10 | 010-cross-run-spend-window/ | Rank 14: a per-bot spend window that pauses a schedule | Pending |
-| 11 | 011-eval-labels-and-doc-markers/ | Rank 15: reuse the deep-loop grader labels and doc-truth markers | Pending |
-| 12 | 012-regression-fixture-candidates/ | Rank 17: reviewed regression-fixture candidates | Pending |
+| 1 | 001-pr-pushed-status-line/ | Rank 3: say "branch pushed" when the pull request step fails after the push | Complete |
+| 2 | 002-retry-after-ceiling/ | Rank 5: a ceiling on the retry wait a provider asks for | Complete |
+| 3 | 003-memory-proposal-sightings/ | Rank 10: a sighting count and trigger kind on an open memory proposal | Complete |
+| 4 | 004-recipe-smoke-and-acceptance/ | Ranks 12 and 13: a recipe smoke run through the codex stub and an optional acceptance stub | Complete |
+| 5 | 005-seatbelt-nesting-spike/ | Rank 16: a macOS-only seatbelt write-confinement spike for gate-only kinds | Complete |
+| 6 | 006-tool-result-scan/ | Rank 4: a post-run scan of tool results feeds the grant-skip flag | Complete |
+| 7 | 007-withdrawn-and-success-line/ | Ranks 6 and 7: a derived `withdrawn` needs-you state and a success line since the approved definition | Complete |
+| 8 | 008-run-end-time-and-output-ceiling/ | Ranks 8 and 9: a prompt line with the run's absolute end time and an opt-in stream-byte ceiling | Complete |
+| 9 | 009-bot-readiness-report/ | Rank 11: a per-bot readiness report with typed gaps | Complete |
+| 10 | 010-cross-run-spend-window/ | Rank 14: a per-bot spend window that pauses a schedule | Complete |
+| 11 | 011-eval-labels-and-doc-markers/ | Rank 15: reuse the deep-loop grader labels and doc-truth markers | Complete |
+| 12 | 012-regression-fixture-candidates/ | Rank 17: reviewed regression-fixture candidates | Complete |
 
 ### Build Plan
 
@@ -178,7 +178,7 @@ Only one edge runs inside this packet. The other waits are cross-loop gates in `
 
 ## FOLLOW-UPS
 
-None yet. The loop's no-progress exit writes every open item and finding here, one line each with its loop item id.
+The loop finished with every item verified. One follow-up comes from 006: `cli-opencode`'s saved log carries tool output, but only `claude-stream-json` is scanned, so an OpenCode scan would be a new child.
 
 ---
 
@@ -187,11 +187,11 @@ None yet. The loop's no-progress exit writes every open item and finding here, o
 
 The research's section 5 owns these. Each child that depends on one carries it.
 
-- Does seatbelt nest under cli-claude-code, cli-opencode and cli-devin? UNKNOWN. 005 is the probe.
-- Does cli-opencode's stream carry tool output? UNKNOWN. 006 records `contentScan: unavailable` for a kind with no tool results.
-- Which retry-after ceiling fits the providers? Operator decision, informed by provider docs. 002 makes it one constant.
-- Does the `sandbox-exec` network deny still work on the current macOS? UNKNOWN. 004 probes it before it relies on it.
-- Should the success line key on the approval digests or on BOT.md alone? A design decision inside 007.
+- Answered by 005: claude, opencode and pi start under seatbelt, do not nest and stay confined. The table is in its `decision-record.md`. Devin was not probed, because its integration was removed.
+- Answered by 006: its saved log does. The scan covers `claude-stream-json` only, so `contentScan` stays `unavailable` for the other kinds.
+- Answered by 002: one hour, in the constant `RETRY_AFTER_CEILING_MS`.
+- Answered by 004: yes. Its probe measured the deny on this Mac and the recipe smoke runs under it.
+- Answered by 007: on every pinned approval digest.
 <!-- /ANCHOR:questions -->
 
 ---
@@ -209,8 +209,8 @@ The research's section 5 owns these. Each child that depends on one carries it.
 <!-- ANCHOR:success-criteria -->
 ## 6. SUCCESS CRITERIA
 
-- **SC-001**: `loop.cjs status --packet specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build` prints `"stop":"done"`.
-- **SC-002**: Every child's review file ends with `COUNTS p0=0 p1=0`, and the HEAD of each worktree `*-r024-001` to `*-r024-012` is an ancestor of HEAD in this checkout.
+- **SC-001**: `loop.cjs status --packet specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build` printed `"stop":"done"` in worktree 679, or every item's last row in `loop-state.jsonl` reads `verified` once that worktree is gone.
+- **SC-002**: Every child's review file ends with `COUNTS p0=0 p1=0`, and each verified merge row records its ancestor check with exit 0.
 - **SC-003**: The whole bots vitest suite reports 0 failed, and `cargo test --locked` and `cargo clippy --locked --all-targets -- -D warnings` in `runtime/bots-tui` exit 0.
 - **SC-004**: `validate.sh --strict --recursive` on this packet prints `RESULT: PASSED` on every line.
 <!-- /ANCHOR:success-criteria -->

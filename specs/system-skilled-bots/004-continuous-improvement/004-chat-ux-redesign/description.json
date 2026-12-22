@@ -1,21 +1,21 @@
 {
   "level": "2",
   "specFolder": "system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign",
-  "description": "Chat UX redesign closer to Claude Code and Warp, with JetBrains Mono Nerd Font by default",
+  "description": "The bots chat still reads like a log, not like the agent apps the operator uses every day",
   "keywords": [
+    "bots",
     "chat",
-    "redesign",
-    "closer",
-    "claude",
-    "code",
-    "warp",
-    "jetbrains",
-    "mono",
-    "nerd",
-    "font",
-    "default"
+    "still",
+    "reads",
+    "like",
+    "log",
+    "agent",
+    "apps",
+    "operator",
+    "every",
+    "day"
   ],
-  "lastUpdated": "2026-12-09T21:26:30.069Z",
+  "lastUpdated": "2026-12-21T23:38:12.985Z",
   "specId": "004",
   "folderSlug": "chat-ux-redesign",
   "parentChain": [

@@ -55,7 +55,7 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T008 Check the live switch refuses a real binary (`$S/scripts/cloud-spike.cjs`). Verify: with an executable named `claude` outside the fixtures folder first on PATH, the harness without `--live` exits 2. Evidence: exit 2 with one stderr line `cloud-spike: refused: <tmp>/claude is not a spike fake; pass --live to call a real vendor CLI`, and the stand-in's marker file was never written.
-- [ ] T009 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Evidence: typecheck exit 0. The suite printed 2 failed, 2038 passed (2040), 108 files, exit 1. The 11 new tests pass. The two failures are the baseline's: the same `queue-property` test timing out at 120 s and the same `race` hook timing out at 10 s, at a load average near 11. Rerun alone once, both files failed again the same way (2 failed, 3 passed of 5, exit 1) at a load average near 10. Delta against the baseline: +1 file, +11 tests, +11 passed, failures unchanged at 2. Open until the suite runs on a quieter host or the merged tree.
+- [x] T009 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0. Earlier run: The suite printed 2 failed, 2038 passed (2040), 108 files, exit 1. The 11 new tests pass. The two failures are the baseline's: the same `queue-property` test timing out at 120 s and the same `race` hook timing out at 10 s, at a load average near 11. Rerun alone once, both files failed again the same way (2 failed, 3 passed of 5, exit 1) at a load average near 10. Delta against the baseline: +1 file, +11 tests, +11 passed, failures unchanged at 2.
 - [x] T010 Check the whole diff for bypass flags and ephemeral labels (all changed files). Verify: `git diff -U0 | rg -n -i '^\+.*(dangerously|bypassPermissions|skip-permissions|yolo|022-|T0[0-9]{2})'` prints nothing. Evidence: run over the code diff under `.skilled/skills/system-skilled-bots` with the new files added as intent-to-add, rg exit 1, no line. The spec docs are left out because their own folder path holds `022-`.
 - [x] T011 Refuse any trigger redirect and trust loopback by address (`$S/scripts/cloud-spike.cjs`). Verify: a loopback trigger answering 307 to `[::ffff:127.0.0.1]` exits 2 and the redirect target is never reached; a `localhost` trigger exits 2 unreached. Evidence: both cases pass; both fail against the previous harness.
 - [x] T012 Report `started-unknown` (exit 5) once a vendor task may exist (`$S/scripts/cloud-spike.cjs`, `plan.md` section 3). Verify: `FAKE_CODEX_FINAL=BOGUS`, `FAKE_CODEX_BAD_URL=1`, `FAKE_CLOUD_BAD_ID=1` and a 2xx trigger answer without a session id each exit 5 with the id or URL kept. Evidence: four cases pass (`polls: 1` and the task id kept for BOGUS); all four fail against the previous harness. The plan mapping names the new state and its exit code.
@@ -73,7 +73,7 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]` (open: T009, the full suite on this host)
+- [x] All tasks marked `[x]`. Evidence: T001 to T009 read `[x]`.
 - [x] No `[B]` blocked tasks remaining
 - [x] Every success criterion in `spec.md` holds, with its evidence in `goal.md` section 4
 - [x] The harness field mapping is written in `plan.md` section 3

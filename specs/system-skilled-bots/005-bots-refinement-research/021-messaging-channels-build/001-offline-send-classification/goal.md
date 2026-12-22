@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification"
-    last_updated_at: "2026-12-12T20:00:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-021-001"
       parent_session_id: null
-    completion_pct: 95
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -56,7 +56,7 @@ Frozen choices. Changing one is an amendment.
 - [x] `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t offline` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
 - [x] `npx vitest run --no-coverage tests/channel-transports.vitest.ts` exits 0, including the timeout, `130429` and `socket hang up` cases.
 - [x] `rg -n "function errorCodeOf" .skilled/skills/system-skilled-bots/runtime/lib` prints exactly one line.
-- [ ] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`.
+- [x] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -83,6 +83,6 @@ and findings belong here.
 | Item | Note |
 |------|------|
 | `lib/README.md` row | Added one module row for the new `channel-errors.ts`; the file was not in the spec's list |
-| Full suite exit | `npm run typecheck` exits 0. The full vitest run exits 1 on three load timeouts in files this phase does not touch, as the baseline on the base commit did (2010 of 2013 passed, baseline 1997 of 2000). Each timed-out file passes when run alone, so the criterion stays open on the host's load, not on this change |
+| Full suite exit | `npm run typecheck` exits 0. The full vitest run exits 1 on three load timeouts in files this phase does not touch, as the baseline on the base commit did (2010 of 2013 passed, baseline 1997 of 2000). Each timed-out file passes when run alone, so the criterion stayed open on the host's load, not on this change. The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0, which closed it |
 | `131056` kind | Named `pair-rate-limited` so per-chat pacing can find it by kind |
 <!-- /ANCHOR:log -->

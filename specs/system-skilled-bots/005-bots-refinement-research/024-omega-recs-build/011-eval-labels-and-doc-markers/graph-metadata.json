@@ -3,7 +3,6 @@
   "packet_id": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers",
   "spec_folder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers",
   "parent_id": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build",
-  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -206,7 +205,7 @@
     ],
     "causal_summary": "The bots guides hold zero doc-truth markers",
     "created_at": "2026-12-13T08:27:45Z",
-    "last_save_at": "2026-12-19T07:05:41.048Z",
+    "last_save_at": "2026-12-22T04:26:30.501Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,13 +216,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ec034da4aaa8e90208e351bbe250b8fcc1fe51447aa65e096ccb0ee011e1a5b6",
+    "source_fingerprint": "sha256:721801932c2748c2c95df4fb76e59e2355056557df5234ad3989e012c61dd21c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4ac014ef00369f46944ff7699b7249f22625874c650e7d0becbd4deec9fbe146",
-      "plan.md": "f0ca74c913c3faedc5add03e4044c6204f3cf636c922eace41fa39ea71a1474c",
-      "tasks.md": "2227cd9b2414f0f4ee5f3f33702bf2bd4b5439a18ebc46277280dd730a5e1b9e",
-      "implementation-summary.md": "27655f71215017f97a62b294f941c87a672739fe6730df098247adb66670d5cc"
+      "spec.md": "a524b3ab140e9849384271ad40fee934712b352a7b73cd11ebccbd1d735c6487",
+      "plan.md": "0d9358d9d47fb82e32e675f4f88e6ce544cc8126bb79291e7cc2426dc72b52f1",
+      "tasks.md": "e8a459399505946054392ef9522f12fd6190325cb6b456ac6017a216cdc4342d",
+      "implementation-summary.md": "c9039d8c153906669f73619a4d39464b916f16a3dfb2c004b91702fc299beddc"
     },
     "last_active_child_id": null,
     "last_active_at": null

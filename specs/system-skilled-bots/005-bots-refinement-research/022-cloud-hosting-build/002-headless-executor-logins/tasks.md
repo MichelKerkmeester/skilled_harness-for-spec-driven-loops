@@ -57,9 +57,9 @@ contextType: "general"
 
 - [x] T009 Check no credential reaches a written file (`$T/executor-login.vitest.ts`). Verify: the marker-token case prints 0 failed. Evidence: the marker case greps the state root and `bots/` and finds no credential, and the probe folder is gone.
 - [x] T010 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Evidence: final `npx vitest run --no-coverage` 2044 passed, 0 failed, 108 files, exit 0. `npm run typecheck` exit 0.
-- [ ] T011 Run the deep-loop suite the dispatch path imports (`$D`). Verify: `(cd $D && npx vitest run --no-coverage)` prints 0 failed. Evidence: The full run reported 4140 passed, 11 failed (4162), 240 files, exit 1. All 11 are in `tests/stress/cli-adapter/`, ten of them timing assertions (`expected 5304 to be less than 5000` and the like) and one a fixture `git init` failure, at a load average near 9. No deep-loop file changed in this phase. Rerun in three smaller groups, the nine failing files passed: 37 of 37, 60 of 60 and 78 of 78 run, skips aside. The base export's own run of that folder also failed one case, a different one.
+- [x] T011 Run the deep-loop suite the dispatch path imports (`$D`). Verify: `(cd $D && npx vitest run --no-coverage)` prints 0 failed. Evidence: whole deep-loop suite 2026-12-21, same tree: 4,678 passed, 10 skipped, 0 failed, 258 files. Earlier run: The full run reported 4140 passed, 11 failed (4162), 240 files, exit 1. All 11 are in `tests/stress/cli-adapter/`, ten of them timing assertions (`expected 5304 to be less than 5000` and the like) and one a fixture `git init` failure, at a load average near 9. No deep-loop file changed in this phase. Rerun in three smaller groups, the nine failing files passed: 37 of 37, 60 of 60 and 78 of 78 run, skips aside. The base export's own run of that folder also failed one case, a different one.
 - [x] T012 Check the whole diff for bypass flags and ephemeral labels (all changed files). Verify: the CHK-011 and CHK-013 commands in this file print nothing. Evidence: both diff checks print nothing, and the new test file matches neither pattern.
-- [x] T013 Fix the review findings F1 to F8 (`$L/dispatch.ts`, `$L/first-run-setup.ts`, `$L/installer.ts`, `$L/systemd-seams.ts`, `$L/runner.ts`, `$B`). Verify: `(cd $R && npx vitest run --no-coverage tests/executor-login.vitest.ts)` prints 0 failed, and each new case fails with its fix undone. Evidence: 18 passed. With each fix undone in turn and restored afterwards, the matching cases fail: F1 4, F2 4, F3 3, F4 1, F6 1, F7 1. The 11 affected test files ran 356 passed, 0 failed, and `npm run typecheck` exits 0. The whole bots suite after the fixes is the coordinator's merge gate.
+- [x] T013 Fix the review findings F1 to F8 (`$L/dispatch.ts`, `$L/first-run-setup.ts`, `$L/installer.ts`, `$L/systemd-seams.ts`, `$L/runner.ts`, `$B`). Verify: `(cd $R && npx vitest run --no-coverage tests/executor-login.vitest.ts)` prints 0 failed, and each new case fails with its fix undone. Evidence: 18 passed. With each fix undone in turn and restored afterwards, the matching cases fail: F1 4, F2 4, F3 3, F4 1, F6 1, F7 1. The 11 affected test files ran 356 passed, 0 failed, and `npm run typecheck` exits 0. The whole bots suite passed on 2026-12-21: 3,558 passed, 10 skipped, 0 failed, 148 files.
 - [x] T014 Fix the re-check findings N1 to N4 (`$L/first-run-setup.ts`, `$L/dispatch.ts`). Verify: the macOS-style probe case fails with the launchd account variables left out and passes with them. Evidence: it fails `not logged in` without them, and `tests/executor-login.vitest.ts` runs 19 passed with them. `AZURE_OPENAI_API_KEY` joins `METERED_KEYS`, and the limitations and merge note are in `implementation-summary.md`.
 <!-- /ANCHOR:phase-3 -->
 
@@ -68,7 +68,7 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]`. Evidence: T001 to T011 read `[x]`.
 - [x] No `[B]` blocked tasks remaining
 - [x] Every row of `acceptance-criteria.md` reads `Met`
 - [x] The setup walk prints one result line per executor kind in use
@@ -128,7 +128,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: all six rows read Met.
-- [ ] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` and `(cd $D && npx vitest run --no-coverage)` each reports 0 failed. Evidence: bots 2044 passed, 0 failed. Deep-loop: 11 load-timing failures in the full run, all nine files green when rerun, see T011.
+- [x] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` and `(cd $D && npx vitest run --no-coverage)` each reports 0 failed. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files. Whole deep-loop suite 2026-12-21, same tree: 4,678 passed, 10 skipped, 0 failed, 258 files.
 - [x] CHK-022 [P1] The three edge cases in spec.md each have a test. Verify: the new vitest files hold one case per edge case and print 0 failed. Evidence: the no-executor, several-kinds and hung cases each pass.
 - [x] CHK-023 [P1] No real account, network service or spend is used by any test. Verify: `rg -n -e 'api.github.com' -e 'api.anthropic.com' -e 'api.openai.com' $T` finds no URL a test calls without a fake base URL. Evidence: prints nothing for the new file. Every executor is a fake on PATH.
 <!-- /ANCHOR:testing -->
@@ -176,11 +176,11 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 9 | 8/9 |
+| P0 Items | 9 | 9/9 |
 | P1 Items | 9 | 9/9 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-13
+**Verification Date**: 2026-12-21
 <!-- /ANCHOR:summary -->
 
 ---

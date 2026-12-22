@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway"
-    last_updated_at: "2026-12-12T20:30:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Build the phase in its own worktree against the completion criteria"
+    last_updated_at: "2026-12-22T00:00:00Z"
+    last_updated_by: "claude-opus-5-6"
+    recent_action: "Ticked the open criteria on the closeout runs"
+    next_safe_action: "None: the phase is closed"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-022-010"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/gateway.vitest.ts)` prints 0 failed.
-- [ ] A run past a 0.01 `maxCostUsd` ends `cost-capped`, pinned by a passing test.
-- [ ] The env test shows no real key variable in a gateway-routed child.
-- [ ] The whole bots vitest suite and the deep-loop vitest suite each report 0 failed.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/gateway.vitest.ts)` prints 0 failed. Evidence: `tests/gateway.vitest.ts` passed inside the whole run of 2026-12-21.
+- [x] A run past a 0.01 `maxCostUsd` ends `cost-capped`, pinned by a passing test. Evidence: `tests/gateway.vitest.ts` expects `cost-capped` for it.
+- [x] The env test shows no real key variable in a gateway-routed child. Evidence: two cases in `tests/gateway.vitest.ts` pin the stripped keys.
+- [x] The whole bots vitest suite and the deep-loop vitest suite each report 0 failed. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files. Whole deep-loop suite, same day and tree: 4,678 passed, 10 skipped, 0 failed, 258 files.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -81,7 +81,7 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
-| Whole-suite gates | T001, T010 and T011 name the whole bots and deep-loop suites. The coordinator's brief replaces them with the targeted files and the type check, and runs the whole suite at merge. No deep-loop file changed |
+| Whole-suite gates | T001, T010 and T011 name the whole bots and deep-loop suites. The coordinator's brief replaces them with the targeted files and the type check, and leaves the whole suites to the coordinator. Both passed on 2026-12-21. No deep-loop file changed |
 | Routing switch | A bot routes through the gateway with `gateway: true` beside `metered: true`, a key the plan did not name. It is the feature switch CHK-120 asks for |
 | Price table | It prices OpenAI models only, so a capped Claude bot is refused `unpriced:<model>` until Claude prices are added |
 <!-- /ANCHOR:log -->

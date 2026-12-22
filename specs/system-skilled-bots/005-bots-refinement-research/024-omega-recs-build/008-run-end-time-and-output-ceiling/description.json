@@ -1,11 +1,14 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling",
-  "description": "Phase 8: run-end-time-and-output-ceiling",
+  "description": "A run never learns when it will be killed",
   "keywords": [
-    "phase",
-    "run-end-time-and-output-ceiling"
+    "run",
+    "never",
+    "learns",
+    "killed"
   ],
-  "lastUpdated": "2026-12-13T08:27:37.146Z",
+  "lastUpdated": "2026-12-21T22:46:13.057Z",
   "specId": "008",
   "folderSlug": "run-end-time-and-output-ceiling",
   "parentChain": [
@@ -14,6 +17,5 @@
     "024-omega-recs-build"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }

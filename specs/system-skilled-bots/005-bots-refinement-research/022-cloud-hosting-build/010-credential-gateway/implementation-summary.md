@@ -172,7 +172,7 @@ Each new case was run against the code with the fix taken out and failed there:
 | New and extra files | `gateway` 20 passed, rerun alone on the final state. The 5 extra files (55 cases) have no baseline: they were added after the baseline once the change reached them |
 | Amendment tests against the unfixed code | AC-008, AC-009 and AC-010 each failed, as listed above |
 | `npm run typecheck` | exit 0 on the final state |
-| Whole bots suite and deep-loop suite | Not run, per the coordinator's brief; no deep-loop file changed |
+| Whole bots suite and deep-loop suite | Not run by the builder, per the coordinator's brief. Both passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: bots 3,558 passed, 10 skipped, 0 failed, 148 files, deep-loop 4,678 passed, 10 skipped, 0 failed, 258 files |
 | sk-code quality gate over the 13 changed code files | `NO_BLOCKER_FOUND`, exit 0, 0 findings |
 | CHK-011 and CHK-013 greps over the diff and the new files | no output |
 

@@ -8,10 +8,10 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures"
-    last_updated_at: "2026-12-17T10:00:00Z"
-    last_updated_by: "deepseek-v4.1-flash"
-    recent_action: "Built docs, pictures, indexes and verification"
-    next_safe_action: "Conductor runs the whole suite and closes the phase after review"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md"
@@ -55,7 +55,7 @@ _memory:
 - **Pictures retaken headless.** The capture harness was copied into this phase's `scratch/capture/` with its shot lists rebuilt for the bot-tabs layout and the 60-column breakpoint. The desktop set ran 125 shots and the phone set 16 shots with `capture.sh --no-window` from the fixture world and the release build: every shot passed `--no-window` (window column `-`, `run-meta.txt` `window: skipped`, logged in `scratch/capture/harness.log`). Run 1 stopped at shot 128 `run-detail-sheet` (`capture: shot 128: the text never showed: hello asks`, `exit=1`) and that shot was retaken alone in a fresh temp root (`scratch/capture/capture-desktop-128.log`, which records only its temp root and no failure line); the retake's `out-desktop/run.tsv` holds all 125 rows. The gallery run drew the 30 current component pictures again from a fresh `BOTS_GALLERY_NERD_FONT=1 cargo test --locked --test gallery -- --nocapture` run, `tab-strip.png` among them, and the six archived renders of removed parts were left as they were.
 - **Contact sheet, indexes and mockup frames.** `contact-sheet.html` was rebuilt with 177 `<img>` tags matching 177 PNGs on disk; `terminal-screen/index.md` is version 1.8.0.0 with the 125 desktop and 16 phone shot tables and `components/index.md` is version 1.2.0.0 with the tab-strip row, a 30-row inventory of the parts the screen draws, and an archive section for the six renders of removed parts. `BOTS_FRAMES_ACCEPT=1 bash design/write-frames.sh` exited 0 and both packet copies match byte for byte (`cmp` exit 0).
 - **Before and after page.** `assets/screenshots/terminal-screen/before-after.html` is self-contained and pairs the tabbed Activity, Inbox and Chat pictures with their one-screen counterparts (6 `<img>` tags, one per line).
-- **Packet state.** `spec.md` Status is Implemented, `tasks.md` carries task evidence and leaves only the whole-suite and clippy rows for the conductor, `acceptance-criteria.md` marks AC-001 to AC-006 Met with observed evidence and the goal log records the baseline counts.
+- **Packet state.** `spec.md` Status is Complete, `tasks.md` carries task evidence, with the whole-suite and clippy rows closed on 2026-12-21, `acceptance-criteria.md` marks AC-001 to AC-006 Met with observed evidence and the goal log records the baseline counts.
 
 ### Files Changed
 
@@ -144,7 +144,7 @@ The crate's existing design drift test was kept and the new structure assertion 
 | Capture shot lists rebuilt for the final bot-tabs layout under the same 125 desktop and 16 phone filenames | Keeps the published inventory names and counts while every picture is retaken headless from the finished screen |
 | Before/after page embeds both before and after pictures as data URIs | Keeps the page self-contained and leaves the PNG inventory count at 177 for the contact sheet check |
 | Component gallery renders all current component `.ans` files and adds `tab-strip.png` | The gallery now has the tab-strip component states; the 36 published component pictures all correspond to files on disk |
-| Whole-suite and clippy checklist rows left unchecked with the required conductor note | The leaf worker's verification scope is the typecheck, crate `cargo test --locked`, doc validator and `validate.sh --strict`; the conductor runs the whole suite |
+| Whole-suite and clippy checklist rows left unchecked at build time, closed on 2026-12-21 | The leaf worker's verification scope is the typecheck, crate `cargo test --locked`, doc validator and `validate.sh --strict`; the conductor runs the whole suite |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -180,7 +180,7 @@ The crate's existing design drift test was kept and the new structure assertion 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Whole-suite and clippy gates are left for the conductor.** `T010`, `CHK-010` and `CHK-021` remain unchecked with `pending: conductor runs the whole suite.` as required for the leaf worker; the crate `cargo test --locked`, runtime `npm run typecheck` and doc validator were run and passed.
+1. **The builder did not run the whole suites or clippy.** They ran at closeout. The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0. The crate suite printed 1,258 passed, 0 failed, 1 ignored, and clippy with `--all-targets` exited 0.
 2. **Shot filenames are retained from the published inventory.** The capture lists were rebuilt for the bot-tabs one screen under the same 125 desktop and 16 phone filenames; some old-surface filenames now show the closest one-screen state (for example activity, inbox and routine shots show the grouped panel, loading/error, stale header and empty first-run states), and the index tables record the exact steps each picture was taken with.
 3. **Six historical component pictures remain in the published folder.** Deleting pre-existing pictures is out of bounds for this worker; the 30 current component pictures were rendered again, `tab-strip.png` among them, and `components/index.md` keeps the six renders of removed parts in an archive section outside the 30-row inventory, so the folder still holds 36 PNGs and the index still names every one.
 4. **One desktop shot needed a second try.** Shot 128 `run-detail-sheet` failed its first run on `wait hello asks` and the shot was retaken alone; both logs are kept in `scratch/capture/` and the published picture comes from the retake.

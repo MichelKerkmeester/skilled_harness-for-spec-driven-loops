@@ -35,7 +35,7 @@ This phase adds no mechanism. It places `verified-by` markers before ten bots gu
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] The dependency gate exits 0 in the build worktree. It tests for files only the 010/011 and 010/012 merges bring:
+- [x] The dependency gate exits 0 in the build worktree. It tests for files only the 010/011 and 010/012 merges bring:. Evidence: exit 0 on 2026-12-21.
 
 ```bash
 cd "$(git rev-parse --show-toplevel)" \
@@ -47,14 +47,14 @@ cd "$(git rev-parse --show-toplevel)" \
 ```
 
   At planning HEAD `3dde91c9091` it exits 1.
-- [ ] The merged checker exports a function that runs the `verified-by` rule over a given list of files (task T002).
-- [ ] The baseline bots vitest count is recorded in `goal.md` section 4.
+- [x] The merged checker exports a function that runs the `verified-by` rule over a given list of files (task T002). Evidence: `verifiedByErrors(paths, root)`.
+- [x] The baseline bots vitest count is recorded in `goal.md` section 4. Evidence: goal log row `Baseline`: whole suite recorded at `7ab50d2a19a`, which lacks this phase: 3,462 passed, 1 skipped, 0 failed. It was not run by this phase's builder.
 
 ### Definition of Done
-- [ ] Every row of `acceptance-criteria.md` reads `Met`
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/doc-truth-markers.vitest.ts)` prints 0 failed
-- [ ] `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 0
-- [ ] `node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs --facts` prints the same errors as before the change
+- [x] Every row of `acceptance-criteria.md` reads `Met`. Evidence: every row in `acceptance-criteria.md` reads Met.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/doc-truth-markers.vitest.ts)` prints 0 failed. Evidence: 9 passed, 0 failed on 2026-12-21.
+- [x] `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 0. Evidence: `npm run typecheck` exit 0.
+- [x] `node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs --facts` prints the same errors as before the change. Evidence: `"errors": []`, exit 0 on 2026-12-21, as before the change.
 <!-- /ANCHOR:quality-gates -->
 
 ---

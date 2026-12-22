@@ -86,5 +86,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** Yes
 
-Every row is Met in worktree `750-r022-008` on 2026-12-16, each by a case observed passing in the named test file. The whole bots vitest suite is the coordinator's merge gate under the builder brief, so this phase ran the named acceptance files plus `tests/command-assets.vitest.ts` and `tests/cli-golden-output.vitest.ts`.
+Every row is Met in worktree `750-r022-008` on 2026-12-16, each by a case observed passing in the named test file. The builder brief left the whole bots suite to the coordinator, so this phase ran the named acceptance files plus `tests/command-assets.vitest.ts` and `tests/cli-golden-output.vitest.ts`. The whole bots suite passed on 2026-12-21: 3,558 passed, 10 skipped, 0 failed, 148 files.
 <!-- /ANCHOR:closure -->

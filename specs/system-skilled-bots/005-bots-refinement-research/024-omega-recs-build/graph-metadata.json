@@ -48,7 +48,7 @@
       "directive"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -135,6 +135,12 @@
         "source": "derived"
       },
       {
+        "name": "exit",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
         "name": "1. DURABLE DIRECTIVE",
         "kind": "heading",
         "path": "goal.md",
@@ -154,12 +160,6 @@
       },
       {
         "name": "3. COMPLETION CRITERIA",
-        "kind": "heading",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "4. LOG",
         "kind": "heading",
         "path": "goal.md",
         "source": "derived"
@@ -203,7 +203,7 @@
     ],
     "causal_summary": "The Omega research (`../023-omega-research/research/research.md`, sections 1 to 5) ranks seventeen small ideas bots should take from the Omega agent framework",
     "created_at": "2026-12-13T08:27:15Z",
-    "last_save_at": "2026-12-17T08:09:36.949Z",
+    "last_save_at": "2026-12-21T23:40:10.106Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,11 +211,11 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:518b71473ce32c8365423aadc0d23ae94ad3d782b7204fb63e27d82e149cca31",
+    "source_fingerprint": "sha256:d6f871c1f6773f01162ded959fc73b280e8e9d3db777f325bb41cf4af43343d6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ae980c183faf2c390eced7c6d2ae2a74ce102473b02bde4b8244b41d6c9db3f9",
-      "decision-record.md": "ae7979767ce2c2abf202311c892a60cccf67cef802416009862da93b261a0cbc"
+      "spec.md": "3edcc0df5e33567a9158621f7fe38bd2ba34359c18b7c3611ee0404f318d2a15",
+      "decision-record.md": "8566845a810ba6025eda043cdd6a242be19e23bfe8a60039b46202b9a6e2a9df"
     },
     "last_active_child_id": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report",
     "last_active_at": "2026-12-16T18:42:44.439Z"

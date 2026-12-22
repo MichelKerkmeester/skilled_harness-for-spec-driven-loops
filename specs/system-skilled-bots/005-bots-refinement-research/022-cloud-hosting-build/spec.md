@@ -20,7 +20,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-022-parent"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -37,7 +37,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | `../spec.md` |
@@ -103,21 +103,21 @@ Bots keeps working with the laptop shut on one always-on Linux VM, delivers its 
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-vendor-sandbox-spike/ | Wave 0, rank 7 spike (S): a harness that starts a `claude --cloud`, Codex cloud or scheduled-task run and maps its id and completion, against fake CLIs | Pending |
-| 2 | 002-headless-executor-logins/ | Wave 1, rank 3 (S): Keychain-free logins, a round-trip probe per executor, metered-key guards, amended auth policy text | Pending |
-| 3 | 003-run-cost-capture/ | Wave 1, rank 6 (M): `costUsd` from executor usage output, a dated price table | Pending |
-| 4 | 004-linux-host-move/ | Wave 1, ranks 1 and 4 (S each): chat delivery off macOS, the `tunnel:intake` job, a host check, the Linux VM runbook | Pending |
-| 5 | 005-host-deploy-routine/ | Wave 1, rank 5 (S): `bots host redeploy` and an active or standby host role | Pending |
-| 6 | 006-github-app-tokens/ | Wave 2, rank 2 (M, first half): one-hour, one-repository App tokens through a git credential helper | Pending |
-| 7 | 007-push-and-pr-step/ | Wave 2, rank 2 (M, second half): push the bot branch and open one App-authored pull request | Pending |
-| 8 | 008-vendor-sandbox-delegate/ | Wave 2, rank 7 (M): an opt-in delegated executor for Claude Code cloud and Codex cloud, closed through intake | Pending |
-| 9 | 009-approval-narrowing/ | Wave 3, rank 9 (M): argument digest and one-time nonce for actions with no later gate | Pending |
-| 10 | 010-credential-gateway/ | Wave 3, rank 8 (M, first half): loopback key and cost gateway with short-lived run tokens | Pending |
-| 11 | 011-egress-allowlist/ | Wave 3, rank 8 (M, second half): a loopback CONNECT proxy that allows listed domains only | Pending |
-| 12 | 012-team-roles/ | Wave 4, rank 10 (M): per-bot owners, per-kind approvers, an actor on every approval; default off | Pending |
-| 13 | 013-shared-state-lease/ | Wave 4, rank 11 (L, first half): a SQLite lease service with compare-and-swap and fence tokens; default off | Pending |
-| 14 | 014-executor-bridge/ | Wave 4, rank 11 (L, second half): a registered machine claims ready runs over an outbound connection; default off | Pending |
-| 15 | 015-own-run-sandboxes/ | Wave 4, rank 12 (L): a sandbox provider interface, a local fake, E2B and Daytona adapters; default off | Pending |
+| 1 | 001-vendor-sandbox-spike/ | Wave 0, rank 7 spike (S): a harness that starts a `claude --cloud`, Codex cloud or scheduled-task run and maps its id and completion, against fake CLIs | Complete |
+| 2 | 002-headless-executor-logins/ | Wave 1, rank 3 (S): Keychain-free logins, a round-trip probe per executor, metered-key guards, amended auth policy text | Complete |
+| 3 | 003-run-cost-capture/ | Wave 1, rank 6 (M): `costUsd` from executor usage output, a dated price table | Complete |
+| 4 | 004-linux-host-move/ | Wave 1, ranks 1 and 4 (S each): chat delivery off macOS, the `tunnel:intake` job, a host check, the Linux VM runbook | Complete |
+| 5 | 005-host-deploy-routine/ | Wave 1, rank 5 (S): `bots host redeploy` and an active or standby host role | Complete |
+| 6 | 006-github-app-tokens/ | Wave 2, rank 2 (M, first half): one-hour, one-repository App tokens through a git credential helper | Complete |
+| 7 | 007-push-and-pr-step/ | Wave 2, rank 2 (M, second half): push the bot branch and open one App-authored pull request | Complete |
+| 8 | 008-vendor-sandbox-delegate/ | Wave 2, rank 7 (M): an opt-in delegated executor for Claude Code cloud and Codex cloud, closed through intake | Complete |
+| 9 | 009-approval-narrowing/ | Wave 3, rank 9 (M): argument digest and one-time nonce for actions with no later gate | Complete |
+| 10 | 010-credential-gateway/ | Wave 3, rank 8 (M, first half): loopback key and cost gateway with short-lived run tokens | Complete |
+| 11 | 011-egress-allowlist/ | Wave 3, rank 8 (M, second half): a loopback CONNECT proxy that allows listed domains only | Complete |
+| 12 | 012-team-roles/ | Wave 4, rank 10 (M): per-bot owners, per-kind approvers, an actor on every approval; default off | Complete |
+| 13 | 013-shared-state-lease/ | Wave 4, rank 11 (L, first half): a SQLite lease service with compare-and-swap and fence tokens; default off | Complete |
+| 14 | 014-executor-bridge/ | Wave 4, rank 11 (L, second half): a registered machine claims ready runs over an outbound connection; default off | Complete |
+| 15 | 015-own-run-sandboxes/ | Wave 4, rank 12 (L): a sandbox provider interface, a local fake, E2B and Daytona adapters; default off | Complete |
 
 ### Phase Transition Rules
 
@@ -174,7 +174,7 @@ These are not loop items. Each one needs the operator's account, money, secret o
 
 ## FOLLOW-UPS
 
-None yet. The loop's no-progress exit writes every open item and finding here, one line each with its loop item id. One known follow-up from the research is outside this build: a phone re-approve for definition and skill drift, named in rank 9 as later work.
+The loop finished with every item verified and left none. One known follow-up from the research is outside this build: a phone re-approve for definition and skill drift, named in rank 9 as later work.
 
 ---
 

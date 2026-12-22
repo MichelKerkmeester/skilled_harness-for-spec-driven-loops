@@ -163,15 +163,19 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 16 | 016-skilled-integration-research/ | A 10-iteration deep research on every facet of the bots logic and its integration into Skilled, ending in 20 ranked fixes in three waves | Complete |
 | 17 | 017-messaging-channels-research/ | A 10-iteration deep research on messaging channels: hardening the existing send queue first, then ntfy, Discord and email, with the relay kept local-first | Complete |
 | 18 | 018-cloud-hosting-research/ | A 10-iteration deep research on hosting the bots in the cloud like hosted agent products, ending in a phased rollout from one always-on host | Complete |
-| 19 | 019-one-screen-redesign/ | The one-screen redesign: a grouped bots panel and one timeline per bot replace the tabs, with `bots list`, `bots show`, a short CLI help and the four /bots commands re-pointed, planned as eight phases | Draft |
-| 20 | 020-bots-logic-build/ | All 28 bots logic and integration fixes from the 016 research, built in 14 phases by a /deep:loop graph that builds, reviews and merges each phase | Planned |
-| 21 | 021-messaging-channels-build/ | All 19 messaging channel recommendations from the 017 research, built in 17 phases by a /deep:loop graph | Planned |
-| 22 | 022-cloud-hosting-build/ | All 12 cloud hosting recommendations from the 018 research, built in 15 phases by a /deep:loop graph, with operator-only steps listed apart | Planned |
+| 19 | 019-one-screen-redesign/ | The one-screen redesign: a grouped bots panel and one timeline per bot replace the tabs, with `bots list`, `bots show`, a short CLI help and the four /bots commands re-pointed, planned as eight phases | Complete |
+| 20 | 020-bots-logic-build/ | All 28 bots logic and integration fixes from the 016 research, built in 14 phases by a /deep:loop graph that builds, reviews and merges each phase | Complete |
+| 21 | 021-messaging-channels-build/ | All 19 messaging channel recommendations from the 017 research, built in 17 phases by a /deep:loop graph | Complete |
+| 22 | 022-cloud-hosting-build/ | All 12 cloud hosting recommendations from the 018 research, built in 15 phases by a /deep:loop graph, with operator-only steps listed apart | Complete |
 | 23 | 023-omega-research/ | A 10-iteration deep research on what bots can take from the Omega agent framework, re-synthesized after verification into 17 ranked recommendations | Complete |
-| 24 | 024-omega-recs-build/ | The 15 Omega recommendations not amended into 022/010, built in 12 phases by a /deep:loop graph, each gated on the merge it builds on | Planned |
+| 24 | 024-omega-recs-build/ | The 15 Omega recommendations not amended into 022/010, built in 12 phases by a /deep:loop graph, each gated on the merge it builds on | Complete |
 | 25 | 025-hapimatic-core-research/ | A cli-codex gpt-6.3-astra medium deep research on what bots can take from SolidPD/hapimatic-core; seven iterations until a codex usage limit, five recommendations | Complete |
+| 26 | 026-hapimatic-recs-build/ | Four ideas from the hapimatic-core research: a lost chain step is reported, a provider's stated reset time is waited for, chat search crosses wrapped rows and a cost records its model | Complete |
 | 27 | 027-safety-layer-fixes/ | Fixes the eleven confirmed safety-layer defects from three Codex review rounds, each pinned by a regression test | Complete |
-| 28 | 028-test-suite-slimming/ | A measured first slimming pass over the bots test suite from six Astra test-architecture review findings | Planned |
+| 28 | 028-test-suite-slimming/ | A measured first slimming pass over the bots test suite from six Astra test-architecture review findings | Complete |
+| 29 | 029-test-suite-slimming-pass-2/ | The remaining test-architecture findings: less repeated Git setup, fewer fixed sleeps and tests that say what they protect | Complete |
+| 30 | 030-docs-alignment-remediation/ | 154 places where the bots docs no longer matched the code, and three alignment tooling gaps | Complete |
+| 31 | 031-open-ends-closeout/ | Every open end of the bots skill closed with evidence, or kept open with a written reason | In Progress |
 
 ### Phase Transition Rules
 

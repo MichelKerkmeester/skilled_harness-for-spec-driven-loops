@@ -125,7 +125,7 @@ The tests were written before the implementation. On the untouched code the two 
 | Typecheck | `npm run typecheck`: exit 0 |
 | Diff checks | CHK-011 and CHK-013 print nothing over the changed code and guide and over the new untracked files scanned directly (rg exit 1); over the whole tracked diff CHK-011 matches only the phase docs' own paths, session id and REQ rows and CHK-013 matches only the CHK-013 checklist row quoting the pattern. CHK-030 prints nothing over the tracked diff and the runtime-built fake token values in the new test avoid a literal match |
 | Direct runner note | Running `tests/runner.vitest.ts` directly inside this worker shell fails 8 CLI cases because the existing deep-loop ancestry guard matches the word codex in the worker prompt carried by the parent command line; running the same suite with a parent command line that does not carry the prompt passes 98/98. `tests/runner.vitest.ts` is unchanged |
-| Whole bots suite | Not run here: the builder brief reserves the whole suite for the coordinator's merge gate |
+| Whole bots suite | Not run by the builder, whose brief left it to the coordinator. The whole bots suite passed on 2026-12-21: 3,558 passed, 10 skipped, 0 failed, 148 files. |
 
 <!-- /ANCHOR:verification -->
 ---

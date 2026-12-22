@@ -35,14 +35,14 @@ The runner already finds the open item a repeated fact matches. This phase makes
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] The build runs in its own numbered worktree off `worktrees/679-bots-claude-code-dark-match`, never in the coordinator's checkout
-- [ ] The targeted suites' baseline passed counts are recorded in `goal.md` section 4 before any edit
+- [x] The build runs in its own numbered worktree off `worktrees/679-bots-claude-code-dark-match`, never in the coordinator's checkout. Evidence: `review/review.md` names it, `740-r024-003`.
+- [x] The targeted suites' baseline passed counts are recorded in `goal.md` section 4 before any edit. Evidence: goal log row `Baseline`: 248 passed.
 
 ### Definition of Done
-- [ ] Every row of `acceptance-criteria.md` reads `Met`
-- [ ] `(cd $R && npx vitest run --no-coverage tests/needs-you.vitest.ts tests/runner.vitest.ts tests/cli-run.vitest.ts tests/answer.vitest.ts tests/payload-contract.vitest.ts)` prints 0 failed
-- [ ] `npm --prefix $R run typecheck` exits 0
-- [ ] The full bots suite is left to the coordinator's merge gate
+- [x] Every row of `acceptance-criteria.md` reads `Met`. Evidence: every row in `acceptance-criteria.md` reads Met.
+- [x] `(cd $R && npx vitest run --no-coverage tests/needs-you.vitest.ts tests/runner.vitest.ts tests/cli-run.vitest.ts tests/answer.vitest.ts tests/payload-contract.vitest.ts)` prints 0 failed. Evidence: goal log row `Verification`: 258 passed, 0 failed.
+- [x] `npm --prefix $R run typecheck` exits 0. Evidence: goal log row `Verification`: exit 0.
+- [x] The full bots suite is left to the coordinator's merge gate. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files.
 <!-- /ANCHOR:quality-gates -->
 
 ---

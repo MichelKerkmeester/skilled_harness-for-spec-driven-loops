@@ -21,7 +21,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-020-parent"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | `../spec.md` |
@@ -107,20 +107,20 @@ None. All 28 ranked recommendations are planned; the synthesis marks none of the
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-drain-grants-and-review-items/ | Wave 1, ranks 1, 2, 8, 11: no budget retries, no grants over high warnings, memory room and duplicate checks, visible drift approval (S x4) | Pending |
-| 2 | 002-listener-credentials/ | Wave 1, rank 3: a rejected Telegram or Slack credential is terminal with one item, shared capped backoff (S-M) | Pending |
-| 3 | 003-definition-checks/ | Wave 1, ranks 5, 7: unknown runtime keys, git-hook-disabled, spec-folder-missing (S x2) | Pending |
-| 4 | 004-runner-signal-handler/ | Wave 2, rank 4: SIGTERM and SIGHUP handler, runner-killed record, lease release (M, medium risk) | Pending |
-| 5 | 005-listener-health-and-retention/ | Wave 2, ranks 6, 13: four-state listener row, restart on failure, agent-log cap, conversation retention (M, S) | Pending |
-| 6 | 006-skill-proposal-hygiene/ | Wave 2, rank 9: placeholder refusal, run reference, install location by ADR (S, M) | Pending |
-| 7 | 007-advisor-routing-and-recipes/ | Wave 3, ranks 10, 21, 25: metadata-generated bots bridges, worktree recipes, scheduled deep review recipe (S-M, S, S) | Pending |
-| 8 | 008-skill-pin-references/ | Wave 3, rank 12: digest-pinned skill references that may name a hub mode (M) | Pending |
-| 9 | 009-author-loop/ | Wave 3, rank 14: every refusal per file, checker --bot and --json, recipe post-check (M) | Pending |
-| 10 | 010-cli-contracts-and-status-reads/ | Wave 3, ranks 15, 16: usage refusal object, internal-error exit, per-verb help, --json writes, status allowlist (S-M x2) | Pending |
-| 11 | 011-schedule-and-queue-guards/ | Wave 4, ranks 17, 23, 24: misfire policy, stale-sidecar race, stuck-loop judge (M, S, M) | Pending |
-| 12 | 012-grants-and-secrets/ | Wave 4, ranks 19, 20, 27: grant targets and history, same-user secrets model with encoded matching, stranger cooldown (M, M, S) | Pending |
-| 13 | 013-spec-kit-and-git-integration/ | Wave 4, ranks 18, 22, 26: goal slice and validate postcheck, post-rewrite leg, bot commit trailer (M, M, S) | Pending |
-| 14 | 014-screen-grants-and-runs/ | Wave 4, rank 28: grant revoke, run-detail view, folded expired group on the one-screen layout (M) | Pending |
+| 1 | 001-drain-grants-and-review-items/ | Wave 1, ranks 1, 2, 8, 11: no budget retries, no grants over high warnings, memory room and duplicate checks, visible drift approval (S x4) | Complete |
+| 2 | 002-listener-credentials/ | Wave 1, rank 3: a rejected Telegram or Slack credential is terminal with one item, shared capped backoff (S-M) | Complete |
+| 3 | 003-definition-checks/ | Wave 1, ranks 5, 7: unknown runtime keys, git-hook-disabled, spec-folder-missing (S x2) | Complete |
+| 4 | 004-runner-signal-handler/ | Wave 2, rank 4: SIGTERM and SIGHUP handler, runner-killed record, lease release (M, medium risk) | Complete |
+| 5 | 005-listener-health-and-retention/ | Wave 2, ranks 6, 13: four-state listener row, restart on failure, agent-log cap, conversation retention (M, S) | Complete |
+| 6 | 006-skill-proposal-hygiene/ | Wave 2, rank 9: placeholder refusal, run reference, install location by ADR (S, M) | Complete |
+| 7 | 007-advisor-routing-and-recipes/ | Wave 3, ranks 10, 21, 25: metadata-generated bots bridges, worktree recipes, scheduled deep review recipe (S-M, S, S) | Complete |
+| 8 | 008-skill-pin-references/ | Wave 3, rank 12: digest-pinned skill references that may name a hub mode (M) | Complete |
+| 9 | 009-author-loop/ | Wave 3, rank 14: every refusal per file, checker --bot and --json, recipe post-check (M) | Complete |
+| 10 | 010-cli-contracts-and-status-reads/ | Wave 3, ranks 15, 16: usage refusal object, internal-error exit, per-verb help, --json writes, status allowlist (S-M x2) | Complete |
+| 11 | 011-schedule-and-queue-guards/ | Wave 4, ranks 17, 23, 24: misfire policy, stale-sidecar race, stuck-loop judge (M, S, M) | Complete |
+| 12 | 012-grants-and-secrets/ | Wave 4, ranks 19, 20, 27: grant targets and history, same-user secrets model with encoded matching, stranger cooldown (M, M, S) | Complete |
+| 13 | 013-spec-kit-and-git-integration/ | Wave 4, ranks 18, 22, 26: goal slice and validate postcheck, post-rewrite leg, bot commit trailer (M, M, S) | Complete |
+| 14 | 014-screen-grants-and-runs/ | Wave 4, rank 28: grant revoke, run-detail view, folded expired group on the one-screen layout (M) | Complete |
 
 ### Phase Transition Rules
 
@@ -165,7 +165,7 @@ These need the operator: a machine, a secret, a terms acceptance or spend. None 
 ## 4. OPEN QUESTIONS
 
 - The research's seven open questions are each owned by a phase: rank 20's sandbox defaults (012, operator probe), rank 22's rebase behavior (013, scratch repository test), rank 4's bootout signal (004, spawn test), rank 23's race frequency (011, two-claimer test), rank 25's review fit (007, operator run), rank 15's exit-code readers (010, survey first) and rank 10's probe result (007, golden prompts).
-- Phase 014 waits on the one-screen redesign's screen phases (019: 002, 004, 005 and 006). When they will be Complete is UNKNOWN; the `gate-019-screen` loop item checks it.
+- Answered: the one-screen redesign's screen phases (019: 002, 004, 005 and 006) are Complete, and the `gate-019-screen` loop item is verified.
 <!-- /ANCHOR:questions -->
 
 ---

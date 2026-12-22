@@ -98,5 +98,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** Yes
 
-AC-001 to AC-009 are Met with the evidence in their rows. AC-008 rests on Z2 round 2, a Fable 5.2 medium pass, and its check accepts an Opus 5.5 medium row under Q127. The close batch's nine rows read `open` in `evidence/review.md` until the coordinator's narrow Opus medium check, which no criterion waits on.
+AC-001 to AC-009 are Met with the evidence in their rows. AC-008 rests on Z2 round 2, a Fable 5.2 medium pass, and its check accepts an Opus 5.5 medium row under Q127. The coordinator's narrow Opus medium check passed the close batch's nine rows in `evidence/review.md`. Its four own P2 findings are fixed in `68e68898a65` and read `open` there, and no criterion waits on them.
 <!-- /ANCHOR:closure -->

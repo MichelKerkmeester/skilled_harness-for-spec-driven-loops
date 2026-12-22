@@ -8,10 +8,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate"
-    last_updated_at: "2026-12-16T09:40:00Z"
-    last_updated_by: "opencode-worker"
-    recent_action: "Built the delegated executor, its tests and docs, and met every acceptance criterion"
-    next_safe_action: "Review and merge into the integration branch; the coordinator runs the whole bots suite"
+    last_updated_at: "2026-12-22T00:00:00Z"
+    last_updated_by: "claude-opus-5-6"
+    recent_action: "Ticked the open criteria on the closeout runs"
+    next_safe_action: "None: the phase is closed"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/lib/delegate.ts"
@@ -58,7 +58,7 @@ Frozen choices. Changing one is an amendment.
 - [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/delegate.vitest.ts)` prints 0 failed.
 - [x] A delegated fixture run records a vendor id and ends `finished`, and a stuck one ends `timeout` with its lease released.
 - [x] A matching intake pull_request event adds the URL to the delegated run, pinned by a passing intake test.
-- [ ] The whole bots vitest suite reports 0 failed. (Not run here: the builder brief limits runs to the named acceptance files; left to the coordinator's merge gate.)
+- [x] The whole bots vitest suite reports 0 failed. Not run by the builder, whose brief named the acceptance files only. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files.
 <!-- /ANCHOR:completion -->
 
 ---

@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins"
-    last_updated_at: "2026-12-13T02:00:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Fixed the review findings F1 to F8: probe environment, five metered names, run-time guard"
-    next_safe_action: "Reviewer re-check, then merge into the integration branch"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts"
@@ -23,7 +23,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "build-022-002"
       parent_session_id: null
-    completion_pct: 95
+    completion_pct: 100
     open_questions:
       - "Does Anthropic permit one operator's setup-token on an always-on host? UNKNOWN; operator action OA4."
     answered_questions:
@@ -43,7 +43,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 002-headless-executor-logins |
-| **Completed** | 2026-12-13, deep-loop full-suite criterion open on host load |
+| **Completed** | 2026-12-13 for the build, 2026-12-21 for the whole-suite criterion |
 | **Level** | 2 |
 | **Base commit** | `54a8389784c` |
 <!-- /ANCHOR:metadata -->
@@ -152,8 +152,8 @@ The baseline was measured on a clean export of the base commit, with `specs/` li
 5. **Vibe on macOS with a plain `MISTRAL_API_KEY` is outside this spec.** On a Mac with no stored Vibe sign-in key such a key also bills the Mistral API budget, and the guard does not refuse it there, as the spec limits that guard to hosts off macOS.
 6. **Bedrock and Vertex switches are not in the list.** `CLAUDE_CODE_USE_BEDROCK` and `CLAUDE_CODE_USE_VERTEX` move Claude billing to a cloud account. The review raised them as a consideration. They are switches, not keys, and the list holds keys only.
 7. **The setup token covers headless print-mode runs only.** A lead from the vendor sandbox spike, passed on by the coordinator and not confirmed here: the one-year `claude setup-token` token reportedly cannot control Claude cloud sessions, which need `claude auth login` renewed within 30 days, and upstream Codex removed `codex cloud` on 2026-12-02 in favour of `codex exec --cloud`. Nothing in this phase uses cloud sessions or `codex cloud`: the probe and the policy text cover `claude -p` and `codex exec` on the host. The vendor sandbox delegation phase should confirm both against the vendor docs before it relies on the setup token.
-8. **No clean whole bots suite run after the review fixes.** The one run hit a full disk, and the coordinator's rule now reserves the whole suite for the merge gate on the integration branch.
-9. **The deep-loop suite did not exit 0 in one full run on this host.** Its 11 failures are load-timing cases in `tests/stress/cli-adapter/`, a folder this phase does not touch, and every failing file passed when rerun. The goal criterion for both suites stays open, so completion reads 95 percent here and in goal.md.
+8. **The one whole bots run after the review fixes hit a full disk.** A clean run followed at closeout. The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0.
+9. **The deep-loop suite did not exit 0 in one full run at build time.** Its 11 failures were load-timing cases in `tests/stress/cli-adapter/`, a folder this phase does not touch, and every failing file passed when rerun. The criterion closed on 2026-12-21, when both whole suites passed on `82630f56658` plus the open-ends closeout edits: bots 3,558 passed, 10 skipped, 0 failed, 148 files, deep-loop 4,678 passed, 10 skipped, 0 failed, 258 files.
 
 ### Seams for the merge
 

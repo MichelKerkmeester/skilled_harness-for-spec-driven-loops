@@ -3,7 +3,6 @@
   "packet_id": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line",
   "spec_folder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line",
   "parent_id": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build",
-  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -209,7 +208,7 @@
     ],
     "causal_summary": "`R` below is `.skilled/skills/system-skilled-bots/runtime`, `L` is `$R/lib`, `C` is `$R/bots-tui` and `B` is `.skilled/bin/bots.cjs`",
     "created_at": "2026-12-13T08:27:31Z",
-    "last_save_at": "2026-12-17T05:17:16.023Z",
+    "last_save_at": "2026-12-21T22:49:34.745Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,14 +219,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5341bd8e50fffb41545a1aa825e582872896508481f9d9b545b7bebbe188ca97",
+    "source_fingerprint": "sha256:4f08ed5a8e2ed33a5eea1e44e3ad5d75f329c8c70bae50cbbbca191d4aac19f0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "64d261a4182f3633d3f90cfad29abccdae2882a06ee52b289e5f7952c5e2e2c8",
-      "plan.md": "6a856014b4b11fb5de97f149612c4ca7d35ac6c33344ff9bae061ead00aadd4c",
-      "tasks.md": "e84a90b08d65127c17be590b0ae3b574ec909e16052bfbc53f372d0c992dc336",
-      "implementation-summary.md": "42ae0309c379a72488fc186847390f07211002931f1e35b4ab56c9486c17f57f"
+      "spec.md": "244383e05234ef76336f0919189a70205afbd978a6f3dcd577f4b96614d61af7",
+      "plan.md": "8019b5f5482277168945643cef9be8a8042f53e3807da32e66741c4362e7b507",
+      "tasks.md": "ac1007ab2de633ae9c5cb7e0269ae920a7c34212dd2db76207414a3789e41600",
+      "implementation-summary.md": "c2a28f3040b662ba576055d57cb5b25e022509dc816ddd6c0a3d7009ceffe51f"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

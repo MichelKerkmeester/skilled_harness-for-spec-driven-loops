@@ -21,7 +21,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "89ccf26b-46fe-4aad-ab79-61aad588531b"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -89,12 +89,12 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout --recursive --strict` prints `RESULT: PASSED` for the parent and eleven children.
-- [ ] `rg -l '\| (Unmet|Pending) \|' -g acceptance-criteria.md specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout | rg -c --include-zero .` prints `0`.
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npm test && npm run typecheck && cargo test --locked --manifest-path bots-tui/Cargo.toml)` exits 0.
-- [ ] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` and `violations=0`, and this packet's `010-final-gate-and-merge/evidence/scenario-runs.md` holds one `| PASS |` row per scenario it counts and no `| FAIL |` row.
-- [ ] `git fetch origin && git merge-base --is-ancestor origin/system-skilled-bots origin/main` exits 0.
-- [ ] `git worktree list | rg -c --include-zero '/6(4[0-9]|5[0-4])-'` prints `0`.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout --recursive --strict` prints `RESULT: PASSED` for the parent and eleven children.
+- [x] `rg -l '\| (Unmet|Pending) \|' -g acceptance-criteria.md specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout | rg -c --include-zero .` prints `0`.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npm test && npm run typecheck && cargo test --locked --manifest-path bots-tui/Cargo.toml)` exits 0.
+- [x] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` and `violations=0`, and this packet's `010-final-gate-and-merge/evidence/scenario-runs.md` holds one `| PASS |` row per scenario it counts and no `| FAIL |` row.
+- [x] `git fetch origin && git merge-base --is-ancestor origin/system-skilled-bots origin/main` exits 0.
+- [x] `git worktree list | rg -c --include-zero '/6(4[0-9]|5[0-4])-'` prints `0`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -112,7 +112,8 @@ and findings belong here.
 |------|-------|----------|
 | Packet scaffolded with ten children | Done | `create.sh --level phase-parent` and `create.sh --phase --phases 10` exited 0 on 2026-12-05 |
 | Operator rulings Q138 to Q143 recorded | Done | `decision-record.md` |
-| Q144 (3.4 and 3.5) | Pending | The operator asked for reference screenshots first |
+| Q144 (3.4 and 3.5) | Done | Q147 answered it: both are built, by child 007 (`decision-record.md`) |
+| Goal closed | Done | Checked 2026-12-22. The recursive strict run prints `RESULT: PASSED` for all twelve folders and no criteria file holds an Unmet or Pending row. On 2026-12-21 the bots suite printed 3,558 passed and 0 failed, typecheck exited 0 and the crate printed 1,258 passed and 0 failed. The playbook validator prints `violations=0`, and the scenario record holds 0 `FAIL` rows. Branch `system-skilled-bots` is gone from origin, and its merge `1fe2078f7e8` is an ancestor of `origin/main`. No worktree 640 to 654 is left |
 | Q159 to Q162: child 011 bound by `/create:goal` phase-add | Done | Binding row, D2 lanes and criterion 1 amended to eleven children; `check-goal.cjs` passed on parent and child |
 
 ### Deviations and findings

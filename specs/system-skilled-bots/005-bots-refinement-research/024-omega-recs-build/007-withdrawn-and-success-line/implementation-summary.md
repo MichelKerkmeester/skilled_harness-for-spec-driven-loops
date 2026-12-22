@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line"
-    last_updated_at: "2026-12-16T22:55:00Z"
-    last_updated_by: "build-007"
-    recent_action: "Built the withdrawn state, refusals, approval key, success line and screen frames"
-    next_safe_action: "Review and merge the child"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
@@ -129,7 +129,7 @@ Built test-first in worktree `761-r024-007` on the 020/014 base. New vitest case
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Whole vitest suite was not run in this worker.** The task brief restricted vitest to the acceptance-named files plus `command-assets.vitest.ts` and `cli-golden-output.vitest.ts`; the whole-suite gate remains for the conductor's merge verification. Workaround: run `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage)` at merge time.
+1. **The builder did not run the whole vitest suite.** It ran at closeout. The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0.
 2. **Baseline count before edits was not captured** for the same restriction; the final gates and red-first lines are recorded in `goal.md`.
 <!-- /ANCHOR:limitations -->
 

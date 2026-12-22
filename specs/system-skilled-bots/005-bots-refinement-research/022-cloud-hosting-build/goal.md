@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build"
-    last_updated_at: "2026-12-12T20:30:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive and the loop decision"
-    next_safe_action: "Run the loop: build-001, build-002, build-003 and build-006 are ready first"
+    last_updated_at: "2026-12-21T23:10:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the parent on the final suites and recursive validation"
+    next_safe_action: "Run nothing: every phase is Complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-022-parent"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -90,11 +90,11 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs status --packet specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build` prints `"stop":"done"`.
-- [ ] The HEAD of each worktree `*-r022-001` to `*-r022-015` is an ancestor of HEAD in the `679-bots-claude-code-dark-match` worktree.
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage)` reports 0 failed in the `679-bots-claude-code-dark-match` worktree.
-- [ ] `cargo test --locked` and `cargo clippy --locked --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` both exit 0.
-- [ ] `validate.sh specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build --strict --recursive` prints `RESULT: PASSED` on every line.
+- [x] The last row of each of the 46 items of `loop.md` in `loop-state.jsonl` reads `verified`.
+- [x] The verified `merge-001` to `merge-015` rows of `loop-state.jsonl` each record the ancestor check of their build worktree with exit 0.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage)` reports 0 failed.
+- [x] `cargo test --locked` and `cargo clippy --locked --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` both exit 0.
+- [x] `validate.sh specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build --strict --recursive` prints `RESULT: PASSED` on every line.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -111,11 +111,14 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Packet planned | Done | Fifteen children and `loop.md` written 2026-12-12; `loop.cjs check` prints `ok:true` |
-| Loop | Pending | First ready items: build-001, build-002, build-003, build-006 |
+| Loop | Done | All 46 items of `loop.md` read `verified` in their last `loop-state.jsonl` row |
+| Parent closed | Done | Fifteen children read Complete. 2026-12-21 on `82630f56658` plus the closeout edits: bots suite 3,558 passed, 10 skipped, 0 failed, typecheck exit 0, crate 1,258 passed, 0 failed, 1 ignored, clippy with `--all-targets -D warnings` exit 0. The recursive strict run prints 16 `RESULT: PASSED` lines and no `FAILED` |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
+| Criteria 2 and 3 no longer name live worktrees | The build worktrees and worktree 679 were removed after the merge. The ancestor checks were recorded while they existed, and the suite runs on the current tree. |
+| Criterion 1 reads the state file directly | It asked for `"stop":"done"` from the runner. `loop.cjs status` accepts this state file only in worktree 679, which was removed after the merge. It prints `loop-state.jsonl is bound to a different packet or worktree` everywhere else, and `rebind` needs the operator's approval, so it was not run. |
 | Wave 4 built switched off | The research starts ranks 10 to 12 only on a named trigger; the brief asks for every rank to be planned. Decision D011 records the trade |
 <!-- /ANCHOR:log -->

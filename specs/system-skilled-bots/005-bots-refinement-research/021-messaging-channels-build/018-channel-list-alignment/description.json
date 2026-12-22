@@ -1,11 +1,23 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment",
-  "description": "Phase 18: channel-list-alignment",
+  "description": "`CHANNELNAMES` is the one list a new channel is added to, but many other places name channels by hand and were never updated when a later phase added",
   "keywords": [
-    "phase",
-    "channel-list-alignment"
+    "channelnames",
+    "one",
+    "list",
+    "new",
+    "channel",
+    "many",
+    "places",
+    "name",
+    "channels",
+    "hand",
+    "never",
+    "later",
+    "phase"
   ],
-  "lastUpdated": "2026-12-13T07:16:27.655Z",
+  "lastUpdated": "2026-12-21T22:46:13.054Z",
   "specId": "018",
   "folderSlug": "channel-list-alignment",
   "parentChain": [
@@ -14,6 +26,5 @@
     "021-messaging-channels-build"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }

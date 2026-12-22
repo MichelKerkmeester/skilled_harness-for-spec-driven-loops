@@ -9,10 +9,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge"
-    last_updated_at: "2026-12-17T07:35:00Z"
-    last_updated_by: "build-022-014"
-    recent_action: "Built and verified the executor bridge; all acceptance rows Met"
-    next_safe_action: "Conductor runs the whole suites, then dispatch review"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     packet_purpose: "Purpose: let a registered machine claim ready runs from the shared state service over an outbound connection and run them locally under a fence."
     blockers: []
     key_files:
@@ -44,7 +44,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 014-executor-bridge |
-| **Status** | Implemented |
+| **Status** | Complete |
 | **Completed** | 2026-12-17 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
@@ -164,9 +164,9 @@ No whole-suite vitest run was performed because the dispatched worker bans whole
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Whole bots and deep-loop suites not run.** The worker brief bans whole-suite vitest runs; the named gates, importer files and typecheck were run. The conductor's gate runs the whole suites.
-2. **Baseline count not in `goal.md`.** `goal.md` is outside the allowed write paths and still records `Baseline | Pending`; T001, T007 and CHK-003/CHK-021 remain pending for the conductor.
-3. **Pre-existing failures outside this phase.** `tests/request-queue.vitest.ts` fails because `runner.ts` names `lease-fenced` without listing it in `FAILED_RUN_REASONS`; `tests/cli-run.vitest.ts` has 7 failures from the fixture inbox `bot-removed`/enable cases; `tests/channel-list-alignment.vitest.ts` has one pre-existing ARCHITECTURE drift failure unrelated to this phase. `runner.ts`, `label.ts` and `ARCHITECTURE.md` are outside the allowed write paths and were not edited.
+1. **The builder did not run the whole suites.** They ran at closeout. The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0, and the whole deep-loop suite passed on the same tree: 4,678 passed, 10 skipped, 0 failed.
+2. **The builder could not write the baseline.** `goal.md` section 4 now holds it, taken from the integration branch at `862f81264da`: 3,445 passed, 1 skipped, 0 failed.
+3. **Failures outside this phase at build time, fixed since.** `tests/request-queue.vitest.ts` failed because `runner.ts` names `lease-fenced` without listing it in `FAILED_RUN_REASONS`; `tests/cli-run.vitest.ts` had 7 failures from the fixture inbox `bot-removed`/enable cases; `tests/channel-list-alignment.vitest.ts` had one ARCHITECTURE drift failure unrelated to this phase. The builder could not edit `runner.ts`, `label.ts` or `ARCHITECTURE.md`. All three test files pass in the whole run of 2026-12-21.
 4. **Bot id `bridge` not reserved in `label.ts`.** The job id `bridge` is excluded by `isBotId` and `labelFor` in `installer.ts`, but `RESERVED_BOT_IDS` in `label.ts` is outside the allowed write paths and does not list it.
 5. **`runOn` is a sidecar marker.** `definition.ts` is outside the allowed write paths and rejects unknown BOT.md frontmatter keys, so the marker lives in `bots/<id>/run-on.json` rather than inside `BOT.md`.
 <!-- /ANCHOR:limitations -->

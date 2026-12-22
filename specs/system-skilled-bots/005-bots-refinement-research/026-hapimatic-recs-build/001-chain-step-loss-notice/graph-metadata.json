@@ -3,7 +3,6 @@
   "packet_id": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice",
   "spec_folder": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice",
   "parent_id": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build",
-  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -203,7 +202,7 @@
     ],
     "causal_summary": "When an approved workflow chain queues its next ready step, `queueReadySteps` calls `enqueueRequest` and discards a refused result with the bare `if (!sent.ok) continue` at `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:574-575`",
     "created_at": "2026-12-17T06:14:04Z",
-    "last_save_at": "2026-12-18T05:52:29.295Z",
+    "last_save_at": "2026-12-21T23:40:27.511Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -214,14 +213,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:04e1317cff43b0a69a0637627499bc46541ff48a2fe9b4664b6330507ab9208a",
+    "source_fingerprint": "sha256:b89d8fbcca60e93eef0f0582d5c3839aa38d6e04b30e64007b737678c6fa5011",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "87b8a3e97bb1a616d7d19b132cb91677ca771eed696678119f6d641400efd42f",
       "plan.md": "0a65d557587bca9c951f486920820d73fd5a15c328796cb4c741c9a276debb34",
-      "tasks.md": "14776ec8a5bbcc74c539d8195c8c8c0a7172eddb3f094c850f3d91d2144fdb91",
-      "implementation-summary.md": "a82cd0d1742814df84b2a0c566f4b639dc6a097d0afe1831fb96503f04d1f69d"
+      "tasks.md": "7bf961a9a68610178d594c060c11e7ed0ca5809a5287206a4dc03fd1bca99939",
+      "implementation-summary.md": "e7922f97ab51cd53c125fc03e686b610379f2c4528417b929dd07120ec6d0982"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

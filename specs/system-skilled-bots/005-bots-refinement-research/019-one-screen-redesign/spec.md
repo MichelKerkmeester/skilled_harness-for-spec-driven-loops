@@ -20,7 +20,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-019-parent"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -37,7 +37,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | `../spec.md` |
@@ -100,15 +100,15 @@ One screen: every bot once on the left in the group of its most urgent state, an
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-runtime-reads/ | `bots list` and `bots show <bot>`, answered items readable, the timeline joined on item id, the payload contract bump plan | Pending |
-| 2 | 002-grouped-panel/ | The grouped panel and header line in place of the bots column, Activity list and tab strip; reverse-video selection at low colour; the light theme removed first, and the frame-writer guard | Pending |
-| 3 | 003-bot-page-timeline/ | The bot page as one timeline: schedule line, messages, run events, read-only cards, composer | Pending |
-| 4 | 004-inline-answer/ | Answering on the card: first Enter arms the least-granting answer, second sends, receipt, Alt+N | Pending |
-| 5 | 005-remove-tabs-keymap/ | Tabs and dead screens removed, Tab focus, Ctrl+P everywhere and `/` from the panel and page, palette and help homes for orphaned features | Pending |
-| 6 | 006-narrow-layout/ | The stacked layout under 100 columns and its height rules | Pending |
-| 7 | 007-cli-commands/ | Short help, aliases with stderr notices, bare `bots`, `bots setup channel`, contract 2, the four /bots:* commands and routing | Pending |
-| 8 | 008-docs-and-pictures/ | DESIGN.md, READMEs, headless pictures with `--no-window`, mockups and a before and after page | Pending |
-| 9 | 009-bot-tabs/ | Bot tabs above the right column, one conversation per tab, the question card shown once, duplicated lines removed, the `b` picker replaced (D013 to D015); runs after 007 and before 008 | Pending |
+| 1 | 001-runtime-reads/ | `bots list` and `bots show <bot>`, answered items readable, the timeline joined on item id, the payload contract bump plan | Complete |
+| 2 | 002-grouped-panel/ | The grouped panel and header line in place of the bots column, Activity list and tab strip; reverse-video selection at low colour; the light theme removed first, and the frame-writer guard | Complete |
+| 3 | 003-bot-page-timeline/ | The bot page as one timeline: schedule line, messages, run events, read-only cards, composer | Complete |
+| 4 | 004-inline-answer/ | Answering on the card: first Enter arms the least-granting answer, second sends, receipt, Alt+N | Complete |
+| 5 | 005-remove-tabs-keymap/ | Tabs and dead screens removed, Tab focus, Ctrl+P everywhere and `/` from the panel and page, palette and help homes for orphaned features | Complete |
+| 6 | 006-narrow-layout/ | The stacked layout under 100 columns and its height rules | Complete |
+| 7 | 007-cli-commands/ | Short help, aliases with stderr notices, bare `bots`, `bots setup channel`, contract 2, the four /bots:* commands and routing | Complete |
+| 8 | 008-docs-and-pictures/ | DESIGN.md, READMEs, headless pictures with `--no-window`, mockups and a before and after page | Complete |
+| 9 | 009-bot-tabs/ | Bot tabs above the right column, one conversation per tab, the question card shown once, duplicated lines removed, the `b` picker replaced (D013 to D015); runs after 007 and before 008 | Complete |
 
 ### Phase Transition Rules
 
@@ -139,7 +139,7 @@ One screen: every bot once on the left in the group of its most urgent state, an
 ## 4. OPEN QUESTIONS
 
 - Answered 2026-12-12: the question of whether the one-screen layout applies to the light theme is moot. The operator dropped the light theme (D009, amending D007), so 002 removes it first and no later phase builds a light path.
-- How many past runs can one bot's timeline show? UNKNOWN until 001 reads the activity snapshot depth in `runtime/lib/status-index.ts`; 001 names the fallback to run records if the depth is under 20 runs.
+- Answered by 001: one bot's timeline shows up to 200 past runs. The status index keeps 1,000 run rows per identity, shared by all its bots, so the fallback to run records was not built.
 <!-- /ANCHOR:questions -->
 
 ---

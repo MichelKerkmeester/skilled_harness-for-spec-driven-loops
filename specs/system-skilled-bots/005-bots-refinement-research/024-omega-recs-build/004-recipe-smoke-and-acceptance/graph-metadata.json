@@ -207,7 +207,7 @@
     ],
     "causal_summary": "The recipe gate fills every shipped recipe with its samples and runs the definition checker on the result, and it never runs a recipe (`runtime/tests/recipe-gate.vitest.ts:4-7`, `:86`)",
     "created_at": "2026-12-13T08:27:22Z",
-    "last_save_at": "2026-12-16T04:50:50.859Z",
+    "last_save_at": "2026-12-21T22:49:32.785Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,14 +218,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6ab7ac9ebf0f316adc35a166ed1892534f031b474a4b19ba8e468027aa76b509",
+    "source_fingerprint": "sha256:13e71be8b37a3a98d744e4abb4a1c27dba6f50feacbac1350fb17d0e4f12bcc5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1886f6e806a8c692a1fdbdcca3dbb35a8b458260b3efc17107c4a662a27b401f",
+      "spec.md": "a6bf4b98d3db5dbd2d7fbc1115dc75c32e13793ce1a4925d94c8e0e251da2d3e",
       "plan.md": "1aaa3f6e7984c41e1501c6e726cd46d0f73ff178e697eece095f17cd0500324d",
-      "tasks.md": "7434e361872ee5588b58c785cd1e0e0c9634f4842aff838e7657fe2e5bfae1da",
-      "implementation-summary.md": "7d31e9e1dbf001d1d89abc378a0222be4fe8b89ac7b816443a381ab963bf4f10"
+      "tasks.md": "26fa99f736ff3319cc4079de6dac8c7b7a9169c079c45180ad333d3b444944bc",
+      "implementation-summary.md": "63be79006bac6087518cb1873023af2ca6d6922524eb6fe8cb2f6eb58395e743"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

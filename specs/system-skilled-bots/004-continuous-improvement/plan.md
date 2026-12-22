@@ -40,9 +40,9 @@ Each cycle reviews one area of the skill with a four-lineage deep-review fan-out
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `suite-lock.sh <runtime> npm test` and `npm run typecheck` exit 0 and the playbook validator prints `violations=0`
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met: six rows Met, AC-002 superseded under ADR-009
+- [x] `suite-lock.sh <runtime> npm test` and `npm run typecheck` exit 0 and the playbook validator prints `violations=0`
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---

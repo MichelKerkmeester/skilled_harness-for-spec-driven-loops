@@ -200,7 +200,7 @@
     ],
     "causal_summary": "The terminal screen made the operator walk to what needed them: no key reached the next waiting question, an answer closed its prompt, the bots column sat in payload order, a run that ended while the operator chatted looked like last week's, and the notice fired on a count rise, so an item swapped for another rang nothing and its text named nothing",
     "created_at": "2026-12-05T14:20:21Z",
-    "last_save_at": "2026-12-06T17:25:31.525Z",
+    "last_save_at": "2026-12-21T23:03:43.978Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,7 +211,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2cff789ccb7db2f91e466db1e81a9bc0bdab700646b24fc7221bf1421002ee6b",
+    "source_fingerprint": "sha256:8ae7cc5a027f8c698b57a099362dee011e802c7ce58649e19eee586ed8710afe",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "06203b40367379bb2c118e4dc8d81b5730bd57c16168d0c6ea24b4e2a45f46a7",
@@ -219,6 +219,7 @@
       "tasks.md": "f4e8d8bbd24ced38c95735918095cffaeeddb34961f2aa7b0ebd2612af9552af",
       "implementation-summary.md": "bc39b4ba2ccb618c0e7934559ff10a8a20ce3cad87c44fb38901a86b39e1178f"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

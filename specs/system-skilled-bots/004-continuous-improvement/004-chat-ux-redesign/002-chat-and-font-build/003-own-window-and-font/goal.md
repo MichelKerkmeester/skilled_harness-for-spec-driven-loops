@@ -21,7 +21,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "b634c3f4-e652-4bd7-a4d8-75ad8e6917f3"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -55,11 +55,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/002-chat-and-font-build/003-own-window-and-font --strict` prints `RESULT: PASSED`.
-- [ ] `rg -c --include-zero '\| (Unmet|Pending) \|' specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/002-chat-and-font-build/003-own-window-and-font/acceptance-criteria.md` prints `0`.
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npm test && npm run typecheck)` exits 0.
-- [ ] `node .skilled/bin/bots.cjs setup --check --json | jq -e '.steps[] | select(.id=="font")'` exits 0.
-- [ ] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` and `violations=0`.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/002-chat-and-font-build/003-own-window-and-font --strict` prints `RESULT: PASSED`.
+- [x] `rg -c --include-zero '\| (Unmet|Pending) \|' specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/002-chat-and-font-build/003-own-window-and-font/acceptance-criteria.md` prints `0`.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npm test && npm run typecheck)` exits 0.
+- [x] `node .skilled/bin/bots.cjs setup --check --json | jq -e '.steps[] | select(.id=="font")'` exits 0.
+- [x] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` and `violations=0`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -83,6 +83,7 @@ and findings belong here.
 | BOT-189 on the same worker | PASS | Same `verdict.md` and `189.log` |
 | Playbook validator | PASS | `scenarios=165 … violations=0` |
 | Operator's look at the window | Done | `scratch/captures/ui-window-nerd-font.png`: Ghostty with `--font-family=JetBrainsMono NF`, robot and branch icons drawn; the operator asked the session to check it by screenshot |
+| Goal closed | Done | Checked 2026-12-22: strict validation prints `RESULT: PASSED`, no row reads Unmet or Pending, the font step reads `"state":"done"` with exit 0 and the playbook validator prints `violations=0`. On 2026-12-21 the bots suite printed 3,558 passed and 0 failed and typecheck exited 0 |
 
 ### Deviations and findings
 

@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/004-continuous-improvement"
-    last_updated_at: "2026-12-04T00:00:00Z"
-    last_updated_by: "cycle-06"
-    recent_action: "Cycle 06 fixed three runtime failure paths"
-    next_safe_action: "Next cycle: rotation item 2"
+    last_updated_at: "2026-12-22T00:00:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the loop after cycle 06"
+    next_safe_action: "None. A later loop gets its own packet"
     blockers: []
     key_files:
       - "specs/system-skilled-bots/004-continuous-improvement/cycles.md"
@@ -23,7 +23,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "ci-loop-cycle-01"
       parent_session_id: null
-    completion_pct: 15
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -41,7 +41,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 004-continuous-improvement |
-| **Completed** | Cycles 01 to 06 of the overnight loop on 2026-12-04 |
+| **Completed** | Cycles 01 to 06 ran on 2026-12-04, closed on 2026-12-21 by the operator |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -149,6 +149,7 @@ Each fix went to one CLI worker as a one-change brief. Then the orchestrator ran
 |----------|-----|
 | Fix the enqueue hole at the CLI, not in the key derivation | Namespacing the resume key moves request ids already on disk; the CLI refusal closes the producer-owned sources now, and the rest is operator question 17 |
 | Hold the cross-checkout drain finding | The identity-wide queue may be what worktree commits rely on; it is operator question 16 |
+| Close the loop at cycle 06 and judge the path bar on its own commits | The operator chose to close it, and merges brought in the 109 barred paths, not the loop (ADR-009) |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -186,7 +187,8 @@ Each fix went to one CLI worker as a one-change brief. Then the orchestrator ran
 2. **Some tests still lean on the clock.** The answer lock-wait lower bound, the intake listener deadline and the probabilistic claim count in `race.vitest.ts` can flake on a loaded host; cycle 05 held them for a later tests cycle.
 3. **State files are rewritten with no lock.** Routine state, run records, the registered-roots file and the slot snapshot can lose a field when two writers overlap within about a millisecond; cycle 06 held the lock change.
 4. **A kill inside a chain follow can still stall the chain.** After a step is queued and before the progress write, nothing re-drives the chain; it needs a recovery sweep from the run records.
-5. **Seven cycle 04 P2s are still open**, listed in the cycle 05 row of `cycles.md`; the `chat` usage line waits on a doc outside this loop's bounds.
+5. **The rotation stopped after cycle 06.** The items above and the Held cells of `cycles.md` were not picked up by a later cycle. A check on 2026-12-21 found no lock in `routine-state.ts` or `run-record.ts` and no chain recovery sweep. `request-drain.ts` now reports a refused chain enqueue as `chain-step-lost`. A later loop gets its own packet.
+6. **Seven cycle 04 P2s are still open**, listed in the cycle 05 row of `cycles.md`; the `chat` usage line waits on a doc outside this loop's bounds.
 <!-- /ANCHOR:limitations -->
 
 ---

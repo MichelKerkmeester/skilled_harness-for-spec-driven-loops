@@ -8,10 +8,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment"
-    last_updated_at: "2026-12-17T00:00:00Z"
-    last_updated_by: "build-021-018"
-    recent_action: "Built and verified the phase"
-    next_safe_action: "Coordinator reviews and merges"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
@@ -53,9 +53,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/listener-health-channels.vitest.ts tests/channel-list-alignment.vitest.ts` exits 0 in `.skilled/skills/system-skilled-bots/runtime`, with email and matrix in `CHANNEL_NAMES`.
-- [ ] The golden CLI output is regenerated with `BOTS_GOLDEN_UPDATE=1` and its diff changes only channel-list lines.
-- [ ] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`.
+- [x] `npx vitest run --no-coverage tests/listener-health-channels.vitest.ts tests/channel-list-alignment.vitest.ts` exits 0 in `.skilled/skills/system-skilled-bots/runtime`, with email and matrix in `CHANNEL_NAMES`. Evidence: both files passed in the 2026-12-21 whole suite, and `CHANNEL_NAMES` holds email and matrix.
+- [x] The golden CLI output is regenerated with `BOTS_GOLDEN_UPDATE=1` and its diff changes only channel-list lines. Evidence: goal log row `Golden rewrap`: every changed line names a channel, but for one rewrapped line.
+- [x] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -166,6 +166,6 @@ Every confirmed (`C1`-`C43`) and critic-found (`N1`-`N10`) item is closed in its
 |------|------|
 | Audit paths | Several audit items cite paths that do not exist; `plan.md` gives the real files |
 | SMS | The audit brief called sms unmerged, but `sms` is in `CHANNEL_NAMES` at `f631d41a1c1`, so it is covered like every other channel |
-| Whole-suite run | The worker brief bars running the whole vitest suite, so verification ran the named acceptance files plus `command-assets.vitest.ts`, `cli-golden-output.vitest.ts` and `npm run typecheck` |
+| Whole-suite run | The worker brief bars running the whole vitest suite, so verification ran the named acceptance files plus `command-assets.vitest.ts`, `cli-golden-output.vitest.ts` and `npm run typecheck`. The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0 |
 | Golden rewrap | The link help entry rewrapped its last line (`reads, the channel name by default`) after the longer channel list; every other changed golden line names a channel |
 <!-- /ANCHOR:log -->

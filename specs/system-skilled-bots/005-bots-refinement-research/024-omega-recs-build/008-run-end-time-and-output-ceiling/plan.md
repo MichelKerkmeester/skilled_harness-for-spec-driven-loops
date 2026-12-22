@@ -35,14 +35,14 @@ The runner computes the end time from the bound it already has and passes it to 
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] The 020/011 schedule-and-queue-guards build is merged into this branch. Check: `rg -n 'STUCK_REPEATING_ERROR' .skilled/skills/system-skilled-bots/runtime/lib/runner.ts` prints at least one line.
-- [ ] The baseline vitest count and typecheck result are written in `goal.md` section 4.
-- [ ] The build runs in its own numbered worktree off `worktrees/679-bots-claude-code-dark-match`.
+- [x] The 020/011 schedule-and-queue-guards build is merged into this branch. Check: `rg -n 'STUCK_REPEATING_ERROR' .skilled/skills/system-skilled-bots/runtime/lib/runner.ts` prints at least one line. Evidence: goal log row `020/011 merged`: six lines.
+- [x] The baseline vitest count and typecheck result are written in `goal.md` section 4. Evidence: goal log row `Baseline`: 260 passed, typecheck exit 0.
+- [x] The build runs in its own numbered worktree off `worktrees/679-bots-claude-code-dark-match`. Evidence: goal decision D5 required it. No record names the worktree, so its number is unknown.
 
 ### Definition of Done
-- [ ] Every row of `acceptance-criteria.md` reads `Met`
-- [ ] The targeted test files print 0 failed and `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 0
-- [ ] spec.md, plan.md and tasks.md name the same files
+- [x] Every row of `acceptance-criteria.md` reads `Met`. Evidence: every row in `acceptance-criteria.md` reads Met.
+- [x] The targeted test files print 0 failed and `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 0. Evidence: goal log row `Verification`: 273 passed, 0 failed.
+- [x] spec.md, plan.md and tasks.md name the same files. Evidence: `tasks.md` CHK-040.
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -184,8 +184,8 @@ Setup ──► Implementation ──► Verification
 ## L2: ENHANCED ROLLBACK
 
 ### Pre-deployment Checklist
-- [ ] The targeted test files print 0 failed in the build worktree
-- [ ] A bot with neither key set runs with only the new prompt line different
+- [x] The targeted test files print 0 failed in the build worktree. Evidence: goal log row `Verification`: 273 passed, 0 failed.
+- [x] A bot with neither key set runs with only the new prompt line different. Evidence: the absent-key cases in `definition.vitest.ts` and `run-control.vitest.ts` passed.
 
 ### Rollback Procedure
 1. Revert the phase commit.

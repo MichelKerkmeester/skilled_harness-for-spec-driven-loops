@@ -139,7 +139,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: all ten rows read `Met`; AC-006 states the five-press, nearest-step-first order.
 - [x] CHK-021 [P0] The whole Rust and runtime suites pass. Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, and `npx vitest run --no-coverage` prints 0 failed. Evidence: Rust: 1143 passed, 0 failed, 0 ignored. The whole vitest suite was not run, because the brief forbids it; the 29 files the second merge changed gave 1054 passed and `npm run typecheck` exit 0, and no TypeScript changed since.
-- [ ] CHK-022 [P1] Goldens draw the static working glyph, never a spinner frame. Verify: `rg -c '[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]' $C/tests/golden/*.txt` prints 0 for every file. Evidence: `tests/golden/chat.txt` holds 9 spinner-frame lines, the same 9 as at `303919a79f0`; not introduced here.
+- [ ] CHK-022 [P1] Goldens draw the static working glyph, never a spinner frame. Verify: `rg -c '[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]' $C/tests/golden/*.txt` prints 0 for every file. Evidence: `tests/golden/chat.txt` holds 9 spinner-frame lines, the same 9 as at `303919a79f0`; not introduced here. Stays open: the test clock pins that one frame, so the golden is stable and the crate suite passes, but the check asks for none.
 - [x] CHK-023 [P1] No light theme path came back: 002 removed the light theme (parent D009). Verify: 002's AC-003 sweep prints nothing. Evidence: `rg -i '\blight\b' src tests` finds only the removed-theme notice constants in `src/lib.rs`, unchanged.
 - [x] CHK-024 [P1] No coverage lost. Verify: every row of `scratch/test-map.md` names a passing test or a reason. Evidence: every row of `scratch/test-map.md` names a test or a reason.
 <!-- /ANCHOR:testing -->
@@ -195,7 +195,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:perf-verify -->
 ## L3+: Performance Verification
 
-- [ ] CHK-110 [P1] Cold start meets NFR-P01. Verify: the PTY smoke first-frame time is at most the baseline's, both recorded. Evidence: not measured in this run.
+- [ ] CHK-110 [P1] Cold start meets NFR-P01. Verify: the PTY smoke first-frame time is at most the baseline's, both recorded. Evidence: not measured in this run. Stays open: `pty_smoke.rs` prints no first-frame time, so neither side was recorded, and later phases redrew the start screen.
 <!-- /ANCHOR:perf-verify -->
 
 ---

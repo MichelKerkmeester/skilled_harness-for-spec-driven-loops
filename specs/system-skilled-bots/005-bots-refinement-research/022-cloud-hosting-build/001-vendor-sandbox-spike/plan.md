@@ -40,7 +40,7 @@ The harness wraps three vendor surfaces behind one `--vendor` switch and prints 
 
 ### Definition of Done
 - [x] Every success criterion in `spec.md` holds
-- [ ] `(cd $R && npx vitest run --no-coverage)` reports 0 failed (open: two load timeouts in untouched files, as on the base commit)
+- [x] `(cd $R && npx vitest run --no-coverage)` reports 0 failed. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files.
 - [x] The field mapping below is written
 <!-- /ANCHOR:quality-gates -->
 

@@ -88,9 +88,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Each cycle's gates recorded in `cycles.md`
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Each cycle's gates recorded in `cycles.md`: rows 01 to 06
 <!-- /ANCHOR:completion -->
 
 ---

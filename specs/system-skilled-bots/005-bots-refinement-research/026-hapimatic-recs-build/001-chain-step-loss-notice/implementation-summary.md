@@ -68,7 +68,7 @@ A ready workflow chain step whose enqueue is refused no longer vanishes silently
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Ran the baseline chain suite before any edit, wrote the four new cases and confirmed the notice cases failed against the unchanged code (and typecheck failed on the missing collector), then implemented the reporting path and doc rows, ran the chain suite and typecheck, and ran four direct-importer single-file suites. The whole bots suite was not run because the operator restricted verification to single-file runs.
+Ran the baseline chain suite before any edit, wrote the four new cases and confirmed the notice cases failed against the unchanged code (and typecheck failed on the missing collector), then implemented the reporting path and doc rows, ran the chain suite and typecheck, and ran four direct-importer single-file suites. The builder did not run the whole bots suite, because the operator restricted the build to single-file runs. The coordinator ran it on the integration branch on 2026-12-18 (`d6bbd981635`): 148 files, 3,521 passed, 1 skipped, 0 failed.
 
 | Command (from `.skilled/skills/system-skilled-bots/runtime`) | Observed result |
 |-------|-----------------|
@@ -121,7 +121,7 @@ No Rust work was done, so `cargo test` and `cargo clippy` remain parent handoff 
 | Extra direct-importer single-file suites | PASS: request-queue 70, race 6, gateway 27, host-deploy 22, all 0 failed |
 | Doc searches | PASS: USER-GUIDE 2 lines, lib/README 1 line, tests/README 1 line, stale phrase 0 matches |
 | Diff scope | `request-drain.ts` 38 added / 13 removed; no `bots-tui`, `chain.ts` or `request-queue.ts` changes; no code comment carries a spec path, phase number or task id |
-| Whole bots suite `npx vitest run --no-coverage` | NOT RUN per operator instruction; single-file verification used instead |
+| Whole bots suite `npx vitest run --no-coverage` | PASS on 2026-12-18 on the integration branch, run by the coordinator: 3,521 passed, 1 skipped, 0 failed. Not run by the builder |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -129,7 +129,7 @@ No Rust work was done, so `cargo test` and `cargo clippy` remain parent handoff 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The whole bots suite was not run.** The operator restricted this build to `tests/chain.vitest.ts`, typecheck and single test files that import the changed module. The coordinator should run `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage)` at integration handoff.
+1. **The builder did not run the whole bots suite.** The operator restricted this build to `tests/chain.vitest.ts`, typecheck and single test files that import the changed module. The coordinator ran it at integration, see Verification.
 2. **The `request-drain.ts` diff removed 13 lines against a plan target of under 10.** The extra removed lines are the updated `reason` doc, `queueReadySteps` return doc and lock-callback lines; added lines are 38, under the 50 target, and behavior outside the loss notice is unchanged.
 3. **The CHK-022 grep reports 6 matching lines rather than 4.** The two extra matches are the explicit `chain step lost:` expected strings in the new assertions; the four test names and all edge cases are present and the chain suite passes.
 <!-- /ANCHOR:limitations -->

@@ -56,7 +56,7 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T009 Run the changed chain file (`$T/chain.vitest.ts`). Verify: `(cd $R && npx vitest run tests/chain.vitest.ts)` prints 0 failed and its existing-case count is not below the T001 baseline, with the four new cases passing.
-- [x] T010 Run the whole bots vitest suite (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed and exits 0. Not run: the operator restricted verification to the chain file, typecheck and single test files that import the changed module. Observed 2026-12-18 on the integration branch with all four phases merged (`d6bbd981635`): 148 files, 3521 passed, 1 skipped, 0 failed, exit 0.
+- [x] T010 Run the whole bots vitest suite (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed and exits 0. The builder did not run it: the operator restricted verification to the chain file, typecheck and single test files that import the changed module. Observed 2026-12-18 on the integration branch with all four phases merged (`d6bbd981635`): 148 files, 3521 passed, 1 skipped, 0 failed, exit 0.
 - [x] T011 Run the typecheck (`$R`). Verify: `npm --prefix $R run typecheck` exits 0 with no diagnostic.
 - [x] T012 Check the diff stays inside the five named files, the seam `plan.md` names and the line budget (all changed files). Verify: `git diff --stat` lists only the files in `spec.md` section 3, and `git diff --numstat $L/request-drain.ts` shows under 50 added and 10 removed lines. Verify separately that `git diff --name-only -- $S/runtime/bots-tui` prints nothing, so `cargo test` and `cargo clippy` are N/A for this child and remain parent handoff gates. Actual: `request-drain.ts` is 38 added / 13 removed, and the packet docs were also edited per the build instruction; no `bots-tui` changes. Accepted 2026-12-18: the 13 removed lines against a budget of 10 were reviewed and kept, recorded in `../005-open-ends`.
 <!-- /ANCHOR:phase-3 -->
@@ -66,7 +66,7 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]`
 - [x] No `[B]` blocked tasks remaining
 - [x] Every row of `acceptance-criteria.md` reads `Met`
 - [x] A failed chain step enqueue prints one `chain step lost: <workflowId>/<stepId> (<reason>)` line beside the unchanged `ran` line in a passing case
@@ -175,11 +175,11 @@ N/A: this phase fixes no reported finding, so no finding class applies. The same
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 7/8 |
+| P0 Items | 8 | 8/8 |
 | P1 Items | 10 | 10/10 |
 | P2 Items | 1 | 1/1 |
 
-P0 gap: CHK-021 awaits the whole bots suite, which the operator restricted to single-file runs. **Verification Date**: 2026-12-17
+**Verification Date**: 2026-12-17 for the build, 2026-12-18 for CHK-021, the whole bots suite, which the coordinator ran
 <!-- /ANCHOR:summary -->
 
 ---

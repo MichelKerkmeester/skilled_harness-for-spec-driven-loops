@@ -35,13 +35,13 @@ The probe sends one fixed prompt through the real dispatch path for each executo
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] The baseline vitest count is recorded in `goal.md`
-- [ ] T002 has read how a vault secret reaches a dispatch
+- [x] The baseline vitest count is recorded in `goal.md`. Evidence: goal log row `Baseline`.
+- [x] T002 has read how a vault secret reaches a dispatch. Evidence: goal log row `Token location`.
 
 ### Definition of Done
-- [ ] Every row of `acceptance-criteria.md` is Met
-- [ ] `(cd $R && npx vitest run --no-coverage)` reports 0 failed and typecheck exits 0
-- [ ] The policy text and install guide name each login path
+- [x] Every row of `acceptance-criteria.md` is Met. Evidence: every row in `acceptance-criteria.md` reads Met.
+- [x] `(cd $R && npx vitest run --no-coverage)` reports 0 failed and typecheck exits 0. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0.
+- [x] The policy text and install guide name each login path. Evidence: `INSTALL-GUIDE.md` lines 451 to 454 name each login path.
 <!-- /ANCHOR:quality-gates -->
 
 ---

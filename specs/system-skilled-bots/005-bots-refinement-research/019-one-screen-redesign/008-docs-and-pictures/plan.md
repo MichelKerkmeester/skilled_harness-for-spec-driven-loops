@@ -35,13 +35,13 @@ Docs are rewritten first so `design_md` passes; then the pictures are retaken he
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] 002 to 007 landed
-- [ ] The capture harness copied into `scratch/capture/`
+- [x] 002 to 007 landed. Evidence: phases 002 to 007 read Complete.
+- [x] The capture harness copied into `scratch/capture/`. Evidence: `scratch/capture/` exists.
 
 ### Definition of Done
-- [ ] Every acceptance row is Met
-- [ ] `design_md` passes and the doc validator reports 0 failures
-- [ ] Every picture retaken with `--no-window`
+- [x] Every acceptance row is Met. Evidence: every row in `acceptance-criteria.md` reads Met.
+- [x] `design_md` passes and the doc validator reports 0 failures. Evidence: goal log row `Built`: `design_md` 3 passed, and it passed again in the 2026-12-21 crate suite.
+- [x] Every picture retaken with `--no-window`. Evidence: goal log row `Built`: 125 desktop and 16 phone captures with `--no-window`, exit 0.
 <!-- /ANCHOR:quality-gates -->
 
 ---

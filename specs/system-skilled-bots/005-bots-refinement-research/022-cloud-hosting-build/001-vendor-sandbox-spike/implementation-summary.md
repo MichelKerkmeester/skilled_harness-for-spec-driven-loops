@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike"
-    last_updated_at: "2026-12-13T07:10:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Fixed the third review findings"
-    next_safe_action: "Review, then merge into the integration branch; OA6 runs the harness live"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/scripts/cloud-spike.cjs"
@@ -23,10 +23,10 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "build-022-001"
       parent_session_id: null
-    completion_pct: 95
-    open_questions:
-      - "Does a real `claude --cloud <task> --output-format json` print the documented JSON on start? OA6 records it."
+    completion_pct: 100
+    open_questions: []
     answered_questions:
+      - "Does a real `claude --cloud <task> --output-format json` print the documented JSON on start? No. A headless start is refused because `--cloud` requires an interactive terminal, and under a pseudo-terminal it printed plain text with a `View:` link and no JSON."
       - "How does a Claude cloud session report completion? Not through the CLI: it has no status call. The published signal is a Stop hook writing `<session_id>.txt`."
       - "How does `codex cloud status` report completion? A `[PENDING|READY|APPLIED|ERROR] <title>` line, exit 1 for every state but READY."
 ---
@@ -44,7 +44,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 001-vendor-sandbox-spike |
-| **Completed** | 2026-12-12, full-suite criterion open on host load |
+| **Completed** | 2026-12-12 for the build, 2026-12-21 for the whole-suite criterion |
 | **Level** | 1 |
 | **Base commit** | `54a8389784c` |
 <!-- /ANCHOR:metadata -->
@@ -127,7 +127,7 @@ The baseline suite ran on the base tree before the first edit. The vendor shapes
 | Second review fixes: the file against the first-round harness | 9 failed, 18 passed (27). The mid-body case fails on the defect itself (exit 3); the hang and never-answers cases fail there on the missing `--call-seconds` flag, and the others on the missing `sent` field |
 | Third review fixes: `npx vitest run --no-coverage tests/cloud-spike.vitest.ts` | 36 passed (36), exit 0; delta +9 tests over the second round |
 | Third review fixes: the file against the second-round harness | 8 failed, 28 passed (36): the four probes, the three failures before sending, and the nonzero-exit case. The two new `unavailable` exception cases pass on both, since that behavior did not change |
-| Full suite after the review fixes | Not rerun here: the builder brief leaves the whole suite to the coordinator at merge. No other file imports the harness or the fakes |
+| Full suite after the review fixes | The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0. No other file imports the harness or the fakes |
 | Final `npx vitest run --no-coverage` (first build) | 2 failed, 2038 passed (2040), 108 files, exit 1. The 11 new tests pass. The two failures are the baseline's: the same `queue-property` test timing out at 120 s and the same `race` hook timing out at 10 s, at a load average near 11. Rerun alone once, both files failed again the same way (2 failed, 3 passed of 5, exit 1) at a load average near 10. Delta against the baseline: +1 file, +11 tests, +11 passed, failures unchanged at 2 |
 <!-- /ANCHOR:verification -->
 
@@ -142,7 +142,7 @@ The baseline suite ran on the base tree before the first edit. The vendor shapes
 4. **The start output of `claude --cloud <task> --output-format json` is not documented.** The docs publish that JSON for a follow-up send and for `--environment` dispatch. The harness accepts JSON or the text lines; OA6 records what the real CLI prints.
 5. **The catch-all has no test.** It reads the `sent` marker, but no known path throws after the start goes out, so it is checked by reading `main` only.
 6. **The trigger guard is the spike's, not a general fetch policy.** It refuses every redirect, including one between two loopback ports. Phase 008 decides its own policy if a real trigger ever answers with one.
-7. **The full suite has not exited 0 on this host.** Two load timeouts in untouched files (`queue-property`, `race`) fail it, on the base commit and after this change alike, and they failed again when rerun alone under the same load. The goal criterion for the full suite and T009 stay open, so completion reads 95 percent here and in goal.md.
+7. **The full suite did not exit 0 at build time.** Two load timeouts in untouched files (`queue-property`, `race`) failed it, on the base commit and after this change alike, and they failed again when rerun alone under the same load. The criterion and T009 closed on 2026-12-21, when the whole bots suite passed on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files.
 
 ### Seams for the merge
 

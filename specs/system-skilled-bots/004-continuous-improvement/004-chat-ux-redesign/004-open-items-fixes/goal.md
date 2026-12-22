@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "1632a4b0-e191-4b19-85e3-f92598c89261"
       parent_session_id: null
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -55,13 +55,13 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `rg -n "at most five" .skilled/skills/system-skilled-bots/runtime/bots-tui/src` prints nothing.
-- [ ] `rg -n "two rules" .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/README.md` prints no line about the composer.
-- [ ] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` and `violations=0`.
-- [ ] `cargo test --release` in the crate passes, and `bash .skilled/skills/system-skilled-bots/runtime/bots-tui/design/write-frames.sh` exits 0 with no `still failing:` line.
-- [ ] Two component pictures and shot 108, read as images, show their icons and the rocket emoji drawn.
-- [ ] Every P0 and P1 finding of each expansive deep review round is fixed or recorded as refuted in `implementation-summary.md`, and the newest round, run after the last fix on DeepSeek Flash max lineages, leaves `activeP0` and `activeP1` both at 0 and `failedRequiredGateIds` empty in the merged registry, `review/deep-review-findings-registry.json` in this packet.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/004-open-items-fixes --strict` prints `RESULT: PASSED`.
+- [x] `rg -n "at most five" .skilled/skills/system-skilled-bots/runtime/bots-tui/src` prints nothing.
+- [x] `rg -n "two rules" .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/README.md` prints no line about the composer.
+- [x] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` and `violations=0`.
+- [x] `cargo test --release` in the crate passes, and `bash .skilled/skills/system-skilled-bots/runtime/bots-tui/design/write-frames.sh` exits 0 with no `still failing:` line.
+- [x] Two component pictures and shot 108, read as images, show their icons and the rocket emoji drawn.
+- [ ] Every P0 and P1 finding of each expansive deep review round is fixed or recorded as refuted in `implementation-summary.md`, and the newest round, run after the last fix on DeepSeek Flash max lineages, leaves `activeP0` and `activeP1` both at 0 and `failedRequiredGateIds` empty in the merged registry, `review/deep-review-findings-registry.json` in this packet. Waived by ADR-001, no round was clean.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/004-open-items-fixes --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -83,6 +83,7 @@ and findings belong here.
 | Round twenty-seven fixes | Done | 11 P1 come to six defects; REQ-006 and the fix paragraph now carry the two-minute tolerance; D5 and the review criterion now also require no failed required gate, the ground Q191 refused round twenty-five's 0/0 on (its scope gate failed); the other four were fixed while the round ran |
 | Review round twenty-eight | In progress | /deep:review --restart, generation 28, seven DeepSeek lineages; operator answers saved to decision-record.md |
 | Review round twenty-eight | Done, not clean | FAIL: 0 P0, 8 P1 (two defects: AC-006 and plan.md lacked the failed-gate condition), coverage and evidence gates failed; on the operator's answer both were fixed and the phase merges with AC-006 Unmet and the BOT-190 to BOT-194 root cells uncovered |
+| Goal closed | Done | Checked 2026-12-22: both searches print nothing, the playbook validator prints `violations=0` and strict validation prints `RESULT: PASSED`. The crate suite printed 1,258 passed and 0 failed on 2026-12-21. The frame script and the pictures keep their 2026-12-08 evidence in `acceptance-criteria.md` |
 | AC-006 waiver | Done | ADR-001 waives AC-006 on the operator's answer after round 28; no Unmet acceptance row remains |
 
 ### Deviations and findings

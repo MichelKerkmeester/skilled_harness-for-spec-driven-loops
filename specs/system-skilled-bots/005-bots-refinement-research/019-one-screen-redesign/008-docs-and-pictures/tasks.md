@@ -57,7 +57,7 @@ contextType: "general"
 
 - [x] T009 Run the doc validator on every changed `.md` (the changed list). Verify: each run exits 0. Evidence: `validate_document.py` exits 0 on all 55 changed `.md` files (37 playbook terminal-screen pages, the crate and folder READMEs, USER-GUIDE, terminal-screen reference, DESIGN.md, both screenshot indexes and the five packet docs checked with `--type spec`); the run logged 55 PASS and exit 0.
 - [x] T011 Address the review findings F-01..F-14 (`review/review.md`). Verify: every fixed finding carries a `fixed` line and its own REPRO `rg` prints nothing. Evidence: 13 findings fixed in the documents (F-12 in part, because the six archived PNGs and `contact-sheet.html` are outside this worker's write paths) and F-09 left open for the same reason; `cargo test --locked --test design_md` 4 passed, 0 failed, exit 0; `cargo test --locked` in `$C` 1193 passed, 0 failed, exit 0; `npm run typecheck` in `$R` exit 0; `validate.sh --strict` prints `RESULT: PASSED`.
-- [ ] T010 Run the whole gates (`$C`, `$R`). Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, vitest prints 0 failed, clippy exits 0. pending: conductor runs the whole suite. (Observed in-scope only: crate `cargo test --locked` 1192 passed, 0 failed, exit 0; runtime `npm run typecheck` exit 0; `cargo fmt --check` exit 0. Vitest and clippy were not run by this worker.)
+- [x] T010 Run the whole gates (`$C`, `$R`). Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, vitest prints 0 failed, clippy exits 0. Evidence: crate suite in UTC 2026-12-21: 1,258 passed, 0 failed, 1 ignored, `cargo fmt --check` and clippy with `--all-targets -D warnings` exit 0. Whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -65,7 +65,7 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]` pending: conductor runs the whole suite (T010 remains open for the conductor).
+- [x] All tasks marked `[x]`. Evidence: T001 to T010 read `[x]`.
 - [x] No `[B]` blocked tasks remaining. Evidence: no task is marked `[B]`.
 - [x] Manual verification passed. Evidence: the retaken desktop, phone and component pictures, both screenshot indexes, the contact sheet count and the before/after page were checked; the regenerated frame documents were read by eye.
 - [x] The contact sheet shows only one-screen pictures. Evidence: `contact-sheet.html` was rebuilt from the 125 desktop and 16 phone headless one-screen captures plus the 36 current component renders (177 `<img>` tags against 177 PNGs on disk).
@@ -112,7 +112,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] Format and lint pass. Verify: `cargo fmt --check` exits 0 and `cargo clippy --locked --all-targets -- -D warnings` exits 0 in `$C`. pending: conductor runs the whole suite. (Observed: `cargo fmt --check` exit 0; clippy was not run by this worker.)
+- [x] CHK-010 [P0] Format and lint pass. Verify: `cargo fmt --check` exits 0 and `cargo clippy --locked --all-targets -- -D warnings` exits 0 in `$C`. Evidence: crate suite in UTC 2026-12-21: 1,258 passed, 0 failed, 1 ignored, `cargo fmt --check` and clippy with `--all-targets -D warnings` exit 0.
 - [x] CHK-011 [P0] No comment carries a spec path, phase number or task id. Verify: `git diff --cached -U0 | rg -n '^\+.*(019-|[Pp]hase [0-9]|T0[0-9]{2})'` prints nothing. Evidence: nothing is staged; the unstaged equivalent `git diff -U0 -- $C/tests/design_md.rs | rg -n '^\+.*(019-|[Pp]hase [0-9]|T0[0-9]{2})'` prints nothing (exit 1).
 - [x] CHK-012 [P1] Error handling follows the existing `Remote<T>` and exit-code patterns. Verify: code review of the diff names no new error path without a test. Evidence: the diff adds no runtime code or error path; it changes docs, pictures, packet docs and one doc-reading test.
 - [x] CHK-013 [P1] Code follows project patterns: glyphs and colours only in the sheet. Verify: `cargo test --locked --test architecture` prints `0 failed`. Evidence: `cargo test --locked` ran the architecture target 6 passed, 0 failed, exit 0.
@@ -124,7 +124,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-001 to AC-006 each read `Met`, Waiver `-`, with observed evidence in the Verification cell.
-- [ ] CHK-021 [P0] The whole Rust and runtime suites pass. Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, and `npx vitest run --no-coverage` prints 0 failed. pending: conductor runs the whole suite. (Observed in-scope: `cargo test --locked` 1192 passed, 0 failed, exit 0; vitest was not run by this worker.)
+- [x] CHK-021 [P0] The whole Rust and runtime suites pass. Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, and `npx vitest run --no-coverage` prints 0 failed. Evidence: crate suite in UTC 2026-12-21: 1,258 passed, 0 failed, 1 ignored, `cargo fmt --check` and clippy with `--all-targets -D warnings` exit 0. Whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files.
 - [x] CHK-022 [P1] Pictures are headless only. Verify: the harness log shows `--no-window` on every shot. Evidence: `scratch/capture/harness.log` has 141 shot lines with `--no-window` and `window=-`; both `run-meta.txt` files print `window: skipped`.
 - [x] CHK-023 [P1] The packet mockup copies match. Verify: `cmp` of each pair exits 0. Evidence: `cmp` exits 0 for `design/mockups.md` vs the 003-terminal-screen design copy and for `design/chat-mockups.md` vs the 010-conversations design copy.
 <!-- /ANCHOR:testing -->
@@ -134,7 +134,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
 
-Finding class: documentation drift (P1) from `review/review.md`. Of the 14 P1 findings, 13 have their documentation half fixed, each with a `fixed` line under it, and F-12 stays partly open because the six archived component PNGs and `contact-sheet.html` are outside this worker's write paths. F-09 stays open: its sweep needs `manual-testing-playbook/manual-testing-playbook.md`, `manual-testing-playbook/conversations/*.md` and `manual-testing-playbook/bot-identity/*.md`, which this worker may not edit. F-15 to F-22 are P2 and untouched.
+Finding class: documentation drift (P1) from `review/review.md`. Of the 14 P1 findings, 13 have their documentation half fixed, each with a `fixed` line under it, and F-12 stays partly open because the six archived component PNGs and `contact-sheet.html` are outside this worker's write paths. F-09 stayed open in this worker's pass and the conductor's later sweep fixed it, as `review/review.md` records: its sweep needed `manual-testing-playbook/manual-testing-playbook.md`, `manual-testing-playbook/conversations/*.md` and `manual-testing-playbook/bot-identity/*.md`, which this worker could not edit. F-15 to F-22 are P2 and untouched.
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -173,11 +173,11 @@ Finding class: documentation drift (P1) from `review/review.md`. Of the 14 P1 fi
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 6/8 |
+| P0 Items | 8 | 8/8 |
 | P1 Items | 10 | 10/10 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-17 (P0 CHK-010 and CHK-021 pending conductor whole-suite/clippy run)
+**Verification Date**: 2026-12-21
 <!-- /ANCHOR:summary -->
 
 ---

@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling"
-    last_updated_at: "2026-12-13T11:17:25Z"
-    last_updated_by: "code"
-    recent_action: "Recorded the closure: 13 new cases, gate at 273 passed, typecheck clean"
-    next_safe_action: "Merge gate runs the full bots suite before the packet closes"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
@@ -130,7 +130,7 @@ The gates ran on the final tree, in this order. The targeted files and the typec
 1. **The ceiling is approximate by one poll.** A child that writes a burst inside one poll interval overshoots the ceiling by that burst, and the run ends at the next poll with the size it reached. The template, the reference and the guide all say so.
 2. **The end line is a prompt line, not an enforcement.** A child that ignores it still ends at the kill. The line gives the child a chance to finish with what it has, and only the bound enforces anything.
 3. **`output-capped` counts toward the failure streak.** A bot that reaches its own ceiling often enough is switched off by the streak, which is the intent, though an author who raised the ceiling once may meet it again sooner than expected.
-4. **The full bots suite is not run here.** The six targeted files are the scope of this phase, and the rest of the suite belongs to the coordinator's merge gate.
+4. **The builder did not run the full bots suite.** It ran at closeout. The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0.
 <!-- /ANCHOR:limitations -->
 
 ---

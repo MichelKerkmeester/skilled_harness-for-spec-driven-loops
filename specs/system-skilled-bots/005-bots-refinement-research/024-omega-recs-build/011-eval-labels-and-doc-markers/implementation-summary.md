@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers"
-    last_updated_at: "2026-12-16T23:42:09Z"
-    last_updated_by: "vibe-doc-worker"
-    recent_action: "Recorded the conductor's verifiedByErrors export and the green re-runs"
-    next_safe_action: "Run the whole bots suite for the T003 baseline, then close the packet"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/tests/doc-truth-markers.vitest.ts"
@@ -20,7 +20,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "build-011-eval-labels-and-doc-markers"
       parent_session_id: null
-    completion_pct: 95
+    completion_pct: 100
     open_questions: []
     answered_questions:
       - "The deep-loop checker exports verifiedByErrors(paths, root), which runs the rule over a file list (added by the conductor during the build)"
@@ -41,7 +41,7 @@ _memory:
 | **Spec Folder** | 011-eval-labels-and-doc-markers |
 | **Completed** | 2026-12-13 |
 | **Level** | 2 |
-| **Status** | Implemented. All seven acceptance rows are `Met`, and the one open task, T003's whole-suite baseline, is the conductor's to run |
+| **Status** | Complete |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -147,7 +147,7 @@ The conductor made the one edit this build could not. It added `verifiedByErrors
 ## Known Limitations
 
 1. **The blocker cleared, and the fix is the conductor's.** The checker the deep-loop merges brought exported eight functions, none of which ran the marker rule over a file list, so AC-002 and AC-004 read `Unmet` and three of the seven cases were red. The conductor added `verifiedByErrors(paths, root = REPO_ROOT)` at `check-documentation-drift.cjs:748` and moved the rule's per-file body into `verifiedByFileErrors`, which `factsVerifiedByErrors(root)` calls too. The split changes which loop drives the rule, not what the rule decides: the export list now carries nine names, the rule returns `[]` over the three guides, every case is green and every acceptance row reads `Met`. That edit is the conductor's, and it sits outside this build's write set; the named-path guard added in review keeps a missing path or a directory as a `not a file` error instead of a throw.
-2. **The whole-suite baseline was not taken.** T003 asks for the passed and failed counts of the full bots suite, which this build may not run. The deep-loop facts baseline was taken and matched, and the conductor's whole-suite run supplies the rest.
+2. **The whole-suite baseline comes from an earlier commit.** The builder could not run it. The suite recorded at `7ab50d2a19a`, which lacks this phase, printed 3,462 passed, 1 skipped, 0 failed. The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0.
 3. **The recorder case is green on the base.** The 010/011 merge already carries both label flags, so that case documents rather than guards. Its guard value comes from the fixture: the run must produce both rows and a six-cell index row, so a future change that stops writing them fails it.
 4. **`<!-- n: key -->` count spans are absent.** The bots guides carry no counted span, because the deep-loop registry maps no bots counter and adding one is a widening of 010/012, which spec.md leaves to its open question 1.
 5. **Strict validation needed one derived-metadata repair, and it was run.** The two errors it printed were stale fields in `graph-metadata.json`, a generated file, and both came from the packet docs changing under it. `node .skilled/skills/system-spec-kit/runtime/cli/spec/repair-derived.cjs --folder <this folder> --apply` re-derived it with `repaired=1 failed=0`, leaving every authored word alone, and the validation after it reads `RESULT: PASSED` with no errors and no warnings. The same repair was repeated after the review edits with the same result.

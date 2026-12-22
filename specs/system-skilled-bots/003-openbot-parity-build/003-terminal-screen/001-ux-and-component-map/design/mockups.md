@@ -24,20 +24,20 @@ The frames are ours. openhuman's client is the design reference and is GPL-3.0-o
 
 | Row | 80x24 | 120x40 | Content |
 |-----|-------|--------|---------|
-| 1 | 1 | 1 | Header line: the brand `bots` at its left and nothing else until a flag, the count waiting elsewhere or the read age at its right. It repeats no count, because the panel's group headings carry them |
+| 1 | 1 | 1 | Header line: the brand `BOTS` in capitals at its left, the question cue `Alt+N Next question` and the count `n need you` in the middle while a bot waits on an answer, and `Updated <age>` at its right, or the flag when a read failed. The count restates what the panel's group headings carry, and the cue drops before the count as the row narrows |
 | 2 | 2 | 2 | The rule under the header line, on its own row from 24 rows and set on that rule below 24 |
 | 3 | 3-23 | 3-39 | Body band, 21 rows at 80x24 and 37 at 120x40: the panel and the page at once, or a sheet over them |
-| 4 | 3 | 3 | Pane top rule, the pane's title drawn into it on a short frame |
-| 5 | 4-22 | 4-38 | Pane text, 19 rows at 80x24 and 35 at 120x40 |
+| 4 | 3-4 | 3-4 | Pane title row, then the top rule, the title drawn into that rule on a short frame |
+| 5 | 5-22 | 5-38 | Pane text, 18 rows at 80x24 and 34 at 120x40 |
 | 6 | 23 | 39 | Pane bottom rule |
 | 7 | 24 | 40 | Status bar left: the bound keys of the current context, the selected row's action first |
 | 8 | 24 | 40 | Status bar right: one status line, the exit hint, a toast, the newest failure, a flag the header could not hold or a finished run, and blank when none stands |
 
-The body is 21 rows at 80x24 and 37 at 120x40, and the page's own rules take two of them, so the page draws 19 text rows at 80x24 and 35 at 120x40, which is what `body_rows()` gives. From 60 columns the body is two regions: the bots panel at its left, a quarter of the terminal's width between 25 and 40 columns including its right rule, and the bot page beside it. Below 60 columns the panel stacks above the page instead, sharing the body's rows. There is no list body and no detail region: a page holds one bot's timeline, and the conversation's fields dock under the transcript when `d` asks for them. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs:63-83] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:510-561]
+The body is 21 rows at 80x24 and 37 at 120x40, and the page's title row and its two rules take three of them, so the page draws 18 text rows at 80x24 and 34 at 120x40, which is what `body_rows()` gives. From 60 columns the body is two regions: the bots panel at its left, three tenths of the terminal's width between 25 and 40 columns including its right rule, and the bot page beside it. Below 60 columns the panel stacks above the page instead, sharing the body's rows. There is no list body and no detail region: a page holds one bot's timeline, and the conversation's fields dock under the transcript when `d` asks for them. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs:63-83] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:510-561]
 
 One status bar row holds the keys at its left and one status line at its right, because the packet requires every bound key to be drawn in the frame that binds it and the bar is the one row the frame gives it. The keys are generated from the key table in context order, so a key with no label cannot be bound and the selected row's action leads the line. A key that does not fit is dropped whole by priority rather than wrapped, and the bar narrows its three-column gap to two before it drops one. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs:129-194]
 
-At 80 columns the page draws `Enter type`, `Tab bots`, `↑↓ scroll`, `/ commands`, `? help`, `t title` and `Ctrl+D exit`, the bots panel draws `Enter open`, `Tab page` and `↑↓ bot` in the page's first three places, and a card in front of the page leads with `Enter arm`. Once a status line stands at the right end the keys give it the room, dropping whole labels from the end. The answer keys appear only on the card, where they are bound. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs:247-261]
+At 80 columns the page draws `Enter type`, `Tab bots`, `↑↓ scroll`, `Ctrl+W close` and `/ commands`, which fills the bar's five hints. The bots panel draws `Up/Down Move`, `Enter Open`, `a Draft question`, `Alt+N Next question` and `? Help`, and a card in front of the page leads with `Enter arm`. Once a status line stands at the right end the keys give it the room, dropping whole labels from the end. The answer keys appear only on the card, where they are bound. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs:246-284]
 
 Trailing blanks are trimmed in this document. Each frame is exactly 24, 40 or 7 lines, and its longest line is at most its width, so a reader can check the height and the ceiling without counting spaces.
 
@@ -460,7 +460,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  NEEDS YOU  2            │ Schedule   On demand
   ? digest          9m   │   ↑ 6 lines above · PgUp · what changed on main sin…
      Which channel?      │
-❯ ? hello           2m   │ 22:03  hello
+❯ ? hello           2m   │ 21:03  hello
      Ship the release?   │        Three merges: the lint fix, the changelog
                          │        and the CI cache bump.
  FAILED  1               │
@@ -543,7 +543,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                          │
  DONE  2                 │
 ❯ ✓ hello           2m   │ ┌─ DECISION ───────────────────────────────────────┐
-     awaiting-decision   │ │ hello asks                        Expires in 23h │
+     Waiting for your a… │ │ hello asks                        Expires in 23h │
   ✓ archive         1h   │ │ Ship the release?                                │
      disabled            │ │                                                  │
                          │ │ none                                             │
@@ -861,7 +861,7 @@ Too small · Ctrl+D exit
                          │ 21:03  hello
  DONE  2                 │        Three merges: the lint fix, the changelog
 ❯ ✓ hello           2m   │        and the CI cache bump.
-     awaiting-decision   │
+     Waiting for your a… │
   ✓ archive         1h   │   ✓ Approved once for hello
      disabled            │
                          │
@@ -890,7 +890,7 @@ Too small · Ctrl+D exit
                                     │ 21:03  hello
  DONE  2                            │        Three merges: the lint fix, the changelog and the CI cache bump.
 ❯ ✓ hello                      2m   │
-     awaiting-decision              │   ✓ Approved once for hello
+     Waiting for your answer        │   ✓ Approved once for hello
   ✓ archive                    1h   │
      disabled                       │
                                     │

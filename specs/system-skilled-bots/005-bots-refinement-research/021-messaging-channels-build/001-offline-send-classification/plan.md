@@ -35,13 +35,13 @@ A shared `errorCodeOf` reads the cause code. Each cloud transport returns a new 
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] The baseline pass count is recorded in `goal.md`
-- [ ] The Measured Behavior lines are re-checked on the build's base commit
+- [x] The baseline pass count is recorded in `goal.md`. Evidence: goal log row `baseline`.
+- [x] The Measured Behavior lines are re-checked on the build's base commit. Evidence: goal log row `measured`: no drift.
 
 ### Definition of Done
-- [ ] Every requirement's acceptance command exits 0
-- [ ] `npx vitest run --no-coverage` exits 0 in `.skilled/skills/system-skilled-bots/runtime` and `npm run typecheck` exits 0
-- [ ] The channel reference names the offline refusal and the timeout
+- [x] Every requirement's acceptance command exits 0. Evidence: commands listed per requirement in `implementation-summary.md`, and their files passed in the 2026-12-21 whole suite.
+- [x] `npx vitest run --no-coverage` exits 0 in `.skilled/skills/system-skilled-bots/runtime` and `npm run typecheck` exits 0. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0.
+- [x] The channel reference names the offline refusal and the timeout. Evidence: `messaging-channels.md` holds the refusal and the timeout row.
 <!-- /ANCHOR:quality-gates -->
 
 ---

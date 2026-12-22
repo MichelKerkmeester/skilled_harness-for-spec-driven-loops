@@ -33,7 +33,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Record the baselines before any edit (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and its passed count is written in `goal.md` section 4 as `Baseline`. pending: conductor runs the whole suite.
+- [x] T001 Record the baselines before any edit (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and its passed count is written in `goal.md` section 4 as `Baseline`. Evidence: goal log row `Baseline`: whole suite recorded at `7ab50d2a19a`, which lacks this phase: 3,462 passed, 1 skipped, 0 failed. It was not run by this phase's builder.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -53,7 +53,7 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T007 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. pending: conductor runs the whole suite (in `$R`, `npm run typecheck` exited 0 on the final state).
+- [x] T007 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0.
 - [x] T008 Check the whole diff for bypass flags and ephemeral labels (all changed files). Verify: the CHK-011 and CHK-013 commands in this file print nothing. Observed on the runtime and architecture diff before packet-doc edits: both `git diff -U0 | rg` commands printed nothing, exit 0; final packet-doc additions carry task and requirement ids and the check text itself, not code comments.
 <!-- /ANCHOR:phase-3 -->
 
@@ -62,7 +62,7 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]` — pending: conductor runs the whole suite (T001 and T007 remain open).
+- [x] All tasks marked `[x]`. Evidence: T001 to T007 read `[x]`.
 - [x] No `[B]` blocked tasks remaining — observed: no task carries `[B]`.
 - [x] Every row of `acceptance-criteria.md` reads `Met` — observed: all six rows read `Met`; named sandbox files passed 32 tests and `tests/runner.vitest.ts tests/dispatch.vitest.ts tests/repo-config.vitest.ts` passed 185 tests, 0 failed, exit 0.
 - [x] No sandbox outlives its run in any test — observed: every sandbox test asserts the fake sandbox root is empty and every named test passed.
@@ -102,7 +102,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 
 - [x] CHK-001 [P0] Requirements documented in spec.md. Verify: `rg -c '^\| REQ-' spec.md` prints the requirement count. Observed: printed 6.
 - [x] CHK-002 [P0] Technical approach defined in plan.md. Verify: `rg -n '^## 4' plan.md` prints one line. Observed: printed line 80 `## 4. IMPLEMENTATION PHASES`.
-- [ ] CHK-003 [P1] The phases this one builds on have merged and the baseline counts are in `goal.md` section 4. Verify: `rg -n 'Baseline' goal.md` prints at least one line. pending: conductor runs the whole suite and records the baseline count.
+- [x] CHK-003 [P1] The phases this one builds on have merged and the baseline counts are in `goal.md` section 4. Verify: `rg -n 'Baseline' goal.md` prints at least one line. Evidence: 007, 011 and 014 are merged and the goal log holds the `Baseline` row.
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -122,7 +122,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Observed: all six rows read `Met`; `npx vitest run --no-coverage tests/runner.vitest.ts tests/dispatch.vitest.ts tests/repo-config.vitest.ts` passed 3 files, 185 tests, 0 failed, exit 0.
-- [ ] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` reports 0 failed. pending: conductor runs the whole suite.
+- [x] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` reports 0 failed. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files.
 - [x] CHK-022 [P1] The three edge cases in spec.md each have a test. Verify: the new vitest files hold one case per edge case and print 0 failed. Observed: empty no-commit case, disk-limit create case, provider-down case all passed in the named 32-test run.
 - [x] CHK-023 [P1] No real account, network service or spend is used by any test. Verify: `rg -n -e 'api.github.com' -e 'api.anthropic.com' -e 'api.openai.com' $T` finds no URL a test calls without a fake base URL. Observed: the two new test files matched no such URL; vendor adapters use a loopback fake.
 <!-- /ANCHOR:testing -->
@@ -170,11 +170,11 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 11 | 9/11 |
-| P1 Items | 17 | 15/17 |
+| P0 Items | 11 | 11/11 |
+| P1 Items | 17 | 17/17 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-17 (named sandbox tests, typecheck, runner/dispatch/repo-config suite and documentation verified; whole-suite and review rows left to the conductor)
+**Verification Date**: 2026-12-21
 <!-- /ANCHOR:summary -->
 
 ---
@@ -200,7 +200,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:deploy-ready -->
 ## L3+: Deployment Readiness
 
-- [ ] CHK-120 [P0] Rollback procedure documented and tested. Verify: with the feature switch off, the whole bots suite passes unchanged and plan.md section 7 names the switch. pending: conductor runs the whole suite; plan.md section 7 names the absent-provider switch and the absent-provider sandbox test passed.
+- [x] CHK-120 [P0] Rollback procedure documented and tested. Verify: with the feature switch off, the whole bots suite passes unchanged and plan.md section 7 names the switch. Evidence: no provider is configured by default, so the whole bots suite runs with the feature off: 0 failed. `plan.md` section 7 names the switch.
 - [x] CHK-121 [P1] Every sandbox is destroyed on every path. Verify: AC-003's cases print 0 failed. Observed: all destroy-on-every-path cases passed in the named 32-test run.
 - [x] CHK-123 [P1] Runbook created. Verify: `rg -n -i 'sandbox' $S/ARCHITECTURE.md` prints a section heading. Observed: printed line 506 `### Own per-run sandboxes`.
 <!-- /ANCHOR:deploy-ready -->
@@ -210,7 +210,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:compliance-verify -->
 ## L3+: Compliance Verification
 
-- [ ] CHK-130 [P1] Security review completed. Verify: the review file for this phase ends with `COUNTS p0=0 p1=0`. pending: conductor runs the review phase.
+- [x] CHK-130 [P1] Security review completed. Verify: the review file for this phase ends with `COUNTS p0=0 p1=0`. Evidence: `review/review.md` ends `COUNTS p0=0 p1=0 p2=3`.
 - [x] CHK-131 [P1] No new runtime dependency, or its licence is MIT, Apache-2.0 or BSD. Verify: `git diff $R/package.json` adds no dependency, or the added one names a compatible licence in its package metadata. Observed: `git diff` on `runtime/package.json` is empty.
 <!-- /ANCHOR:compliance-verify -->
 

@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "ci-loop-cycle-01"
       parent_session_id: null
-    completion_pct: 10
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -770,6 +770,98 @@ Cycle 06 reviewed the runtime under failure: locks, crash windows, idempotency a
 **How to roll back**: revert the three cycle 06 fix commits one by one.
 <!-- /ANCHOR:adr-008-impl -->
 <!-- /ANCHOR:adr-008 -->
+
+---
+
+<!-- ANCHOR:adr-009 -->
+## ADR-009: The loop closes at cycle 06 and the path bar is judged on its own commits
+
+### Metadata
+
+| Field | Value |
+|-------|-------|
+| **Status** | Accepted |
+| **Date** | 2026-12-21 |
+| **Deciders** | Operator for the closure, the closeout session for the AC-002 reading |
+
+---
+
+<!-- ANCHOR:adr-009-context -->
+### Context
+
+The loop was ordered to run until 07:00 on 2026-12-04 and stopped after cycle 06. The packet stayed In Progress. Asked on 2026-12-21 what should happen to it, the operator answered "Close it (Recommended)", described as: "I mark the finished cycles as the result and record that the rotation stopped there. A later loop would get its own packet."
+
+AC-002 asks that the whole branch diff lists no barred path. Other units merged into the same branch during the night, so that diff lists 109 barred paths the loop never wrote.
+
+### Constraints
+
+- A criterion that is false as written cannot read Met.
+- REQ-002 bars the loop from committing under those paths. It does not bar merges.
+<!-- /ANCHOR:adr-009-context -->
+
+---
+
+<!-- ANCHOR:adr-009-decision -->
+### Decision
+
+**We chose**: to close the packet on its six cycles and to replace AC-002 with AC-007, which reads the loop's own commits.
+
+**How it works**: `git log --first-parent --no-merges --name-only 587f2cb0707..1f081212a4b` lists the 21 commits the loop made and no barred path. AC-002 reads Superseded and names this record.
+<!-- /ANCHOR:adr-009-decision -->
+
+---
+
+<!-- ANCHOR:adr-009-alternatives -->
+### Alternatives Considered
+
+| Option | Pros | Cons | Score |
+|--------|------|------|-------|
+| **Supersede AC-002 with AC-007** | Tests what REQ-002 asks | One more row | 9/10 |
+| Mark AC-002 Met | No new row | False: the command it names lists 109 paths | 1/10 |
+| Keep the packet open | Nothing to decide | The operator chose to close it | 2/10 |
+
+**Why this one**: it keeps the bar and moves the check to the commits the bar is about.
+<!-- /ANCHOR:adr-009-alternatives -->
+
+---
+
+<!-- ANCHOR:adr-009-consequences -->
+### Consequences
+
+**What improves**:
+- The packet states what it delivered and stops reading as running work.
+
+**What it costs**:
+- The held items have no owner until someone opens a packet for them. They are listed in `cycles.md` and in the summary's Known Limitations.
+<!-- /ANCHOR:adr-009-consequences -->
+
+---
+
+<!-- ANCHOR:adr-009-five-checks -->
+### Five Checks Evaluation
+
+| # | Check | Result | Evidence |
+|---|-------|--------|----------|
+| 1 | **Necessary?** | PASS | AC-002 can never pass on this branch |
+| 2 | **Beyond Local Maxima?** | PASS | Marking it Met and staying open were weighed |
+| 3 | **Sufficient?** | PASS | AC-007 runs one command and prints no barred path |
+| 4 | **Fits Goal?** | PASS | REQ-002 speaks of what a cycle commits |
+| 5 | **Open Horizons?** | PASS | The held items stay listed for a later packet |
+
+**Checks Summary**: 5/5 PASS
+<!-- /ANCHOR:adr-009-five-checks -->
+
+---
+
+<!-- ANCHOR:adr-009-impl -->
+### Implementation
+
+**What changes**:
+- The status fields and criteria of this packet. No code.
+
+**How to roll back**: restore the packet's documents from git.
+<!-- /ANCHOR:adr-009-impl -->
+<!-- /ANCHOR:adr-009 -->
 
 ---
 

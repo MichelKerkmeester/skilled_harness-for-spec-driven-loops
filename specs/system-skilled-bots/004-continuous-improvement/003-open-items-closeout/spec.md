@@ -22,7 +22,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "89ccf26b-46fe-4aad-ab79-61aad588531b"
       parent_session_id: "1922316a-1307-40a9-b74e-e9cb0dc98a67"
-    completion_pct: 2
+    completion_pct: 100
     open_questions: []
     answered_questions:
       - "Q138 to Q143, see decision-record.md"

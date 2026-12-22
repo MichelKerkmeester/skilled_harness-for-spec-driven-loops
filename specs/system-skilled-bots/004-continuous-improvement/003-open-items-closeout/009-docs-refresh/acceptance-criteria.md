@@ -9,17 +9,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/004-continuous-improvement/003-open-items-closeout/009-docs-refresh"
-    last_updated_at: "2026-12-06T11:06:10Z"
-    last_updated_by: "docs-refresh-lane"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    last_updated_at: "2026-12-22T00:00:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Every criterion reads Met or Waived"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-009-docs-refresh"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -41,7 +41,7 @@ _memory:
 
 **Packet:** `009-docs-refresh`
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-06
 <!-- /ANCHOR:metadata -->
 
@@ -89,7 +89,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-AC-001 is unmet until the confirming alignment run reads the docs after the provider cap resets.
+AC-001 is waived by ADR-004 under operator ruling Q180: eleven alignment runs were made, every finding was fixed and no run came back clean. Every other row is Met.
 <!-- /ANCHOR:closure -->

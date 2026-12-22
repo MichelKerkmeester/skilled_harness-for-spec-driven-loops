@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins"
-    last_updated_at: "2026-12-13T02:00:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Fixed the review findings; criterion 4 still waits on one full deep-loop run"
-    next_safe_action: "Reviewer re-check, then one full deep-loop run on an idle host"
+    last_updated_at: "2026-12-21T22:45:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Closed the phase on the whole-suite runs of 2026-12-21"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-022-002"
       parent_session_id: null
-    completion_pct: 95
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -56,7 +56,7 @@ Frozen choices. Changing one is an amendment.
 - [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/executor-login.vitest.ts)` prints 0 failed.
 - [x] An install whose job env names `ANTHROPIC_API_KEY` without `--metered` is refused with `metered-key-in-unit`, pinned by a passing installer test.
 - [x] `rg -n setup-token .skilled/skills/system-cli-orchestration/cli-claude-code/SKILL.md` prints at least one line.
-- [ ] The whole bots vitest suite and the deep-loop vitest suite each report 0 failed.
+- [x] The whole bots vitest suite and the deep-loop vitest suite each report 0 failed. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files. Whole deep-loop suite 2026-12-21, same tree: 4,678 passed, 10 skipped, 0 failed, 258 files.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -76,7 +76,7 @@ and findings belong here.
 | Baseline | Done | Base `54a8389784c`, run from a clean export of that commit with `specs/` linked: `npx vitest run --no-coverage` 2027 passed, 2 failed (2029), 107 files, both failures load timeouts in `queue-property` and `race`. `npm run typecheck` exit 0. A first run inside the worktree was stopped and discarded, because files changed under it |
 | Token location | Decided: the vault | A vault secret reaches a dispatch today only as `SKILLED_BOT_SECRET_<NAME>`, which the deep-loop caller-key gate admits and Claude does not read, so the name needed a bridge. The bridge lives in bots dispatch, not in the shared gate: `withLoginToken` reads the vault entry `claude-code-oauth-token` and sets `CLAUDE_CODE_OAUTH_TOKEN` on the environment the dispatch starts from, which the allowlist already admits through the `CLAUDE_CODE_` prefix. No `EnvironmentFile=` was needed |
 | Build | Done | Built in worktree `698-r022-002`, see `implementation-summary.md` |
-| Final gates | Partly met | Before the review fixes: bots suite 2044 passed, 0 failed, typecheck exit 0. After them: the 11 affected test files 356 passed, 0 failed, typecheck exit 0, and the whole bots suite is the coordinator's merge gate on the integration branch, because a whole run here hit a full disk. Deep-loop full run 4140 passed, 11 failed, all load-timing cases in `tests/stress/cli-adapter/`, which this phase does not touch. Each failing file passed on rerun, so criterion 4 stays open until one full deep-loop run exits 0 |
+| Final gates | Done 2026-12-21 | The whole bots suite passed on 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, typecheck exit 0, and the whole deep-loop suite passed on the same tree: 4,678 passed, 10 skipped, 0 failed. Before the review fixes: bots suite 2044 passed, 0 failed, typecheck exit 0. After them: the 11 affected test files 356 passed, 0 failed, typecheck exit 0, and the whole bots suite was left to the coordinator, because a whole run here hit a full disk. Deep-loop full run 4140 passed, 11 failed, all load-timing cases in `tests/stress/cli-adapter/`, which this phase does not touch. Each failing file passed on rerun |
 
 ### Deviations and findings
 

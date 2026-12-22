@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-001-references-and-mockups"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -53,7 +53,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the references, When the mockups are drawn, Then `ls scratch/mockups/*.png \| wc -l` prints at least 6, today plus two directions at 132x30 and 80x24 in JetBrains Mono Nerd Font | `ls scratch/mockups/*.png \| wc -l` printed 7: today and three directions at both sizes, drawn by `render.py` in JetBrainsMono NF, compared in `scratch/mockups/index.md:29` | Met | - |
+| AC-001 | REQ-001 | Given the references, When the mockups are drawn, Then `ls scratch/mockups/*.png \| wc -l` prints at least 6, today plus two directions at 132x30 and 80x24 in JetBrains Mono Nerd Font | `ls scratch/mockups/*.png \| wc -l` printed 8 on 2026-12-22: today and three directions at both sizes, drawn by `render.py` in JetBrainsMono NF, compared in `scratch/mockups/index.md:29` | Met | - |
 | AC-002 | REQ-002 | Given Claude Code and Warp, When their patterns are listed, Then `scratch/references/index.md` names each with its source and licence and copies no value | `scratch/references/index.md` lists 6 Claude Code and 14 Warp patterns, each with file, lines and licence, all marked pattern only, from `scratch/references/index.md:5` and `scratch/references/index.md:31` | Met | - |
 | AC-003 | REQ-003 | Given the pictures, When the operator is asked, Then the parent `decision-record.md` holds the pick word for word | Q186 row and its verbatim appendix entry in `../decision-record.md:44` | Met | - |
 

@@ -1,19 +1,27 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/004-continuous-improvement",
-  "description": "Continuous improvement loop for system-skilled-bots",
+  "description": "The `system-skilled-bots` skill grew fast through the OpenBot parity build, and each unit was reviewed against its own plan rather than against the",
   "keywords": [
-    "continuous",
-    "improvement",
-    "loop",
-    "system-skilled-bots"
+    "system-skilled-bots",
+    "skill",
+    "grew",
+    "fast",
+    "openbot",
+    "parity",
+    "unit",
+    "reviewed",
+    "against",
+    "own",
+    "plan",
+    "rather"
   ],
-  "lastUpdated": "2026-12-03T23:09:33.613Z",
+  "lastUpdated": "2026-12-21T23:38:12.814Z",
   "specId": "004",
   "folderSlug": "continuous-improvement",
   "parentChain": [
     "system-skilled-bots"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }

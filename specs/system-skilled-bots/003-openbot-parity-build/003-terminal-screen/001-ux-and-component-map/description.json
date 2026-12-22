@@ -1,12 +1,13 @@
 {
   "level": "2",
   "specFolder": "system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map",
-  "description": "Phase 1: ux-and-component-map",
+  "description": "The screen has no agreed shape",
   "keywords": [
-    "phase",
-    "ux-and-component-map"
+    "screen",
+    "agreed",
+    "shape"
   ],
-  "lastUpdated": "2026-11-26T08:25:57.775Z",
+  "lastUpdated": "2026-12-21T21:36:31.217Z",
   "specId": "001",
   "folderSlug": "ux-and-component-map",
   "parentChain": [

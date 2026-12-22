@@ -86,5 +86,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** Yes
 
-Every row is `Met` with observed evidence: chain tests, typecheck, direct-importer single-file suites and the doc searches passed. The whole bots suite was not run because the operator restricted verification to single-file runs; see `implementation-summary.md`.
+Every row is `Met` with observed evidence: chain tests, typecheck, direct-importer single-file suites and the doc searches passed. The builder did not run the whole bots suite. The coordinator ran it on the integration branch on 2026-12-18 (`d6bbd981635`): 148 files, 3,521 passed, 1 skipped, 0 failed.
 <!-- /ANCHOR:closure -->

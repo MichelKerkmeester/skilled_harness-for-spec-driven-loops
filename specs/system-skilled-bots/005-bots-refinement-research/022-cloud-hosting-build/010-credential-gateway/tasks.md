@@ -59,8 +59,8 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T009 Grep every written file for the fake key (`$T/gateway.vitest.ts`). Verify: the leak case prints 0 failed. Evidence: the routed dispatch case scans every file under the state root, the child home, the run folder and the work folder: no key or host marker.
-- [x] T010 Run the deep-loop suite the dispatch path imports (`$D`). Verify: `(cd $D && npx vitest run --no-coverage)` prints 0 failed. Evidence: not run. No deep-loop file changed, and the coordinator's brief bars whole-suite runs; the coordinator runs it at merge.
-- [x] T011 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Evidence: the targeted set of 18 files gave 678 passed, 0 failed, exit 0; `npm run typecheck` exit 0. The whole suite is the coordinator's at merge.
+- [x] T010 Run the deep-loop suite the dispatch path imports (`$D`). Verify: `(cd $D && npx vitest run --no-coverage)` prints 0 failed. Evidence: not run by the builder, whose brief bars whole-suite runs. Passed on 2026-12-21: 4,678 passed, 10 skipped, 0 failed, 258 files.
+- [x] T011 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Evidence: the targeted set of 18 files gave 678 passed, 0 failed, exit 0; `npm run typecheck` exit 0. The whole suite passed on 2026-12-21: 3,558 passed, 10 skipped, 0 failed, 148 files.
 - [x] T012 Check the whole diff for bypass flags and ephemeral labels (all changed files). Verify: the CHK-011 and CHK-013 commands in this file print nothing. Evidence: both greps print nothing over the code, test and guide files; the label grep's only hits are this folder's spec docs.
 <!-- /ANCHOR:phase-3 -->
 
@@ -129,7 +129,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-001 to AC-010 read `Met`.
-- [x] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` and `(cd $D && npx vitest run --no-coverage)` each reports 0 failed. Evidence: the targeted set gave 678 passed, 0 failed. The whole bots and deep-loop suites are the coordinator's at merge; no deep-loop file changed.
+- [x] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` and `(cd $D && npx vitest run --no-coverage)` each reports 0 failed. Evidence: the targeted set gave 678 passed, 0 failed. Both whole suites passed on 2026-12-21: bots 3,558 passed, 10 skipped, 0 failed, 148 files, deep-loop 4,678 passed, 10 skipped, 0 failed, 258 files.
 - [x] CHK-022 [P1] The six edge cases in spec.md each have a test. Verify: the new vitest files hold one case per edge case and print 0 failed. Evidence: the no-cap, streaming, upstream-down, retried-after-cap, no-request-id and unpriced cases each pass.
 - [x] CHK-023 [P1] No real account, network service or spend is used by any test. Verify: `rg -n -e 'api.github.com' -e 'api.anthropic.com' -e 'api.openai.com' $T` finds no URL a test calls without a fake base URL. Evidence: the grep finds nothing in `tests/gateway.vitest.ts`; every upstream is a loopback fake.
 <!-- /ANCHOR:testing -->
@@ -178,7 +178,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 | Category | Total | Verified |
 |----------|-------|----------|
 | P0 Items | 11 | 11/11 |
-| P1 Items | 17 | 16/17 |
+| P1 Items | 17 | 17/17 |
 | P2 Items | 1 | 1/1 |
 
 **Verification Date**: 2026-12-13. CHK-130 waits on the reviewer's `review/review.md`, which this build does not write.
@@ -217,7 +217,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:compliance-verify -->
 ## L3+: Compliance Verification
 
-- [ ] CHK-130 [P1] Security review completed. Verify: the review file for this phase ends with `COUNTS p0=0 p1=0`.
+- [x] CHK-130 [P1] Security review completed. Verify: the review file for this phase ends with `COUNTS p0=0 p1=0`. Evidence: `review/review.md` ends `COUNTS p0=0 p1=0 p2=0`.
 - [x] CHK-131 [P1] No new runtime dependency, or its licence is MIT, Apache-2.0 or BSD. Verify: `git diff $R/package.json` adds no dependency, or the added one names a compatible licence in its package metadata. Evidence: `package.json` unchanged; the gateway uses `node:http`.
 <!-- /ANCHOR:compliance-verify -->
 

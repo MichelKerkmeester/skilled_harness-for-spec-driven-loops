@@ -49,7 +49,6 @@
       ".skilled/bin/bots.cjs",
       ".skilled/commands/doctor/bots.md",
       "scratch/terminal-flags.md",
-      ".skilled/skills/.state/vibe-runs/c002-003-188-189/verdict.md",
       "scratch/captures/ui-window-nerd-font.png",
       ".skilled/skills/system-skilled-bots/runtime/lib/ui-window.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts",
@@ -108,12 +107,6 @@
         "name": "terminal-flags.md",
         "kind": "doc",
         "path": "scratch/terminal-flags.md",
-        "source": "derived"
-      },
-      {
-        "name": "verdict.md",
-        "kind": "doc",
-        "path": ".skilled/skills/.state/vibe-runs/c002-003-188-189/verdict.md",
         "source": "derived"
       },
       {
@@ -199,11 +192,17 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "A terminal app cannot pick its font, so `bots ui` draws in whatever font its terminal uses and the Nerd Font icons cannot be relied on",
     "created_at": "2026-12-07T15:20:43Z",
-    "last_save_at": "2026-12-08T15:56:17.619Z",
+    "last_save_at": "2026-12-21T23:39:03.027Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -214,14 +213,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7388f26672d78b5a7ad5d6967d5d091080539dc0b96de08a49ee9b610894c60e",
+    "source_fingerprint": "sha256:9831607ce959e80ce6aa574a6906685054322ba2b9eda582e962687b3997799b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "6978e6f639f65a1ca605d37b344043cccd3da4e034f18de9a061c9f20db60acc",
       "plan.md": "6cac6e73fc0e7f823b6f7a7841107afaaafb6e7a5ba235879b690be9b9c4d453",
       "tasks.md": "1d35fc5e8bd95f2e96e2d8cd466c0a333322e01df4be418b9a438ea780931841",
-      "implementation-summary.md": "9b6d8edd4d70818abbe053d8663cbe0bf772bdf967d99099005fe21fd21a0e88"
+      "implementation-summary.md": "a7a12dd76c8c890f42b10cec18b5319e334dd3765292f476f8a36a71661cae40"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

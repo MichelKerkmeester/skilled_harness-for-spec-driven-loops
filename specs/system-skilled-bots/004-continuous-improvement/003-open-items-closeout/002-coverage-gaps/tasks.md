@@ -126,60 +126,60 @@ The coordinator's review r1 returned REVISE with one P1 and five P2 findings. Ea
 
 - [x] CHK-001 [P0] Requirements documented in spec.md. Evidence: `spec.md` §4 carries six REQ rows, REQ-001 to REQ-006, across the P0 and P1 tables.
 - [x] CHK-002 [P0] Technical approach defined in plan.md. Evidence: `plan.md` holds the summary and the technical context in §1, the quality gates in §2, the architecture in §3, the implementation phases in §4, the testing strategy in §5 and the dependencies in §6.
-- [ ] CHK-003 [P1] Dependencies identified and available
+- [x] CHK-003 [P1] Dependencies identified and available. Evidence: `plan.md` section 6 lists them, and the capture, crate and playbook runs that need them all ran
 <!-- /ANCHOR:pre-impl -->
 
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] Code passes lint/format checks
-- [ ] CHK-011 [P0] No console errors or warnings
-- [ ] CHK-012 [P1] Error handling implemented
-- [ ] CHK-013 [P1] Code follows project patterns
+- [x] CHK-010 [P0] Code passes lint/format checks. Evidence: `cargo fmt --check` and clippy with `--all-targets -- -D warnings` both exited 0 (`implementation-summary.md`, Verification)
+- [x] CHK-011 [P0] No console errors or warnings. Evidence: clippy printed no warning and the playbook validator printed `warnings=0`
+- [x] CHK-012 [P1] Error handling implemented. N/A: this phase changed tests, pictures and scenarios, no runtime path
+- [x] CHK-013 [P1] Code follows project patterns. Evidence: coordinator review r2 passed `tests/conversations.rs` with no P0 or P1 (AC-007)
 <!-- /ANCHOR:code-quality -->
 
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met
-- [ ] CHK-021 [P0] Manual testing complete
+- [x] CHK-020 [P0] All acceptance criteria met. Evidence: AC-001 to AC-008 read Met
+- [x] CHK-021 [P0] Manual testing complete. Evidence: BOT-094 and BOT-095 ran PASS on the headless part, by stub and by cli-pi. Their window turns read SKIP, `operator window only`, and stay a known limitation
 - [x] CHK-022 [P1] Edge cases tested. Evidence: the empty-input case held the component picture count at `35` and a rerun of `render.py` reproduced the committed `working_line.png` byte for byte (`cmp` printed nothing), BOT-094's three headless greps read 140x40, 46x36 and 92x12 and each printed `1`, and the failure path showed in the cut 2 runs as shot 29 left at the timeout while the three unequal shots (01, 33, 34) differ only by one spinner frame or by whether the inbox read had landed.
-- [ ] CHK-023 [P1] Error scenarios validated
+- [x] CHK-023 [P1] Error scenarios validated. Evidence: two truncation mutations turned the wrap check red (`evidence/mutations.txt`)
 <!-- /ANCHOR:testing -->
 
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
 
-- [ ] CHK-FIX-001 [P0] Each actionable finding has a finding class: `instance-only`, `class-of-bug`, `cross-consumer`, `algorithmic`, `matrix/evidence`, or `test-isolation`.
-- [ ] CHK-FIX-002 [P0] Same-class producer inventory completed, or instance-only status proven by grep.
-- [ ] CHK-FIX-003 [P0] Consumer inventory completed for changed helpers, policies, schema fields, response fields, docs, and tests.
-- [ ] CHK-FIX-004 [P0] Security/path/parser/redaction fixes include adversarial table tests for delimiter, joined-input, outside-root, no-op, and fallback cases.
-- [ ] CHK-FIX-005 [P1] Matrix axes and row count are listed before completion is claimed.
-- [ ] CHK-FIX-006 [P1] Hostile env/global-state variant executed when tests or code read process-wide state.
-- [ ] CHK-FIX-007 [P1] Evidence is pinned to a fix SHA or explicit diff range, not a moving branch-relative range.
+- [x] CHK-FIX-001 [P0] Each actionable finding has a finding class: `instance-only`, `class-of-bug`, `cross-consumer`, `algorithmic`, `matrix/evidence`, or `test-isolation`. Evidence: the r1 and r2 findings were `test-isolation` and doc drift, listed in AC-007.
+- [x] CHK-FIX-002 [P0] Same-class producer inventory completed, or instance-only status proven by grep. N/A: no producer in the crate or the runtime changed.
+- [x] CHK-FIX-003 [P0] Consumer inventory completed for changed helpers, policies, schema fields, response fields, docs, and tests. N/A: no helper, policy or schema field changed.
+- [x] CHK-FIX-004 [P0] Security/path/parser/redaction fixes include adversarial table tests for delimiter, joined-input, outside-root, no-op, and fallback cases. N/A: no security, path, parser or redaction fix.
+- [x] CHK-FIX-005 [P1] Matrix axes and row count are listed before completion is claimed. Evidence: the axes are two scenarios by two executors, four rows, and 86 shots by two binaries.
+- [x] CHK-FIX-006 [P1] Hostile env/global-state variant executed when tests or code read process-wide state. N/A: the new test target reads fixture files, no process-wide state.
+- [x] CHK-FIX-007 [P1] Evidence is pinned to a fix SHA or explicit diff range, not a moving branch-relative range. Evidence: `be8948ef239`, `eaaa9b8c279`, `1fe76738e86` and merge `d24dad3b5a0`.
 <!-- /ANCHOR:fix-completeness -->
 
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No hardcoded secrets
-- [ ] CHK-031 [P0] Input validation implemented
-- [ ] CHK-032 [P1] Auth/authz working correctly
+- [x] CHK-030 [P0] No hardcoded secrets. Evidence: a search of this folder for OpenAI, GitHub, Slack and AWS key shapes on 2026-12-22 found none
+- [x] CHK-031 [P0] Input validation implemented. N/A: no code here reads external input
+- [x] CHK-032 [P1] Auth/authz working correctly. N/A: nothing here touches a login or a grant
 <!-- /ANCHOR:security -->
 
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Spec/plan/tasks synchronized
-- [ ] CHK-041 [P1] Code comments adequate
-- [ ] CHK-042 [P2] README updated (if applicable)
+- [x] CHK-040 [P1] Spec/plan/tasks synchronized. Evidence: strict validation prints `RESULT: PASSED` and `spec.md` reads Complete
+- [x] CHK-041 [P1] Code comments adequate. Evidence: review r2 raised none
+- [x] CHK-042 [P2] README updated (if applicable). N/A: the picture indexes and the playbook page were the docs to change, AC-001, AC-003 and AC-004
 <!-- /ANCHOR:docs -->
 
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temp files in scratch/ only
-- [ ] CHK-051 [P1] scratch/ cleaned before completion
+- [x] CHK-050 [P1] Temp files in scratch/ only. Evidence: the harness and the shot runs sit under `scratch/`, the proof under `evidence/`
+- [x] CHK-051 [P1] scratch/ cleaned before completion. Kept on purpose: `scratch/capture/` is the harness that reproduces the pictures
 <!-- /ANCHOR:file-org -->
 
 <!-- ANCHOR:summary -->
@@ -187,11 +187,11 @@ The coordinator's review r1 returned REVISE with one P1 and five P2 findings. Ea
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 12 | 2/12 |
-| P1 Items | 13 | 1/13 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 12 | 12/12 |
+| P1 Items | 13 | 13/13 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-05 (partial: 3 of 26 rows ticked, the rest open)
+**Verification Date**: 2026-12-22, from the evidence recorded on 2026-12-05
 <!-- /ANCHOR:summary -->
 
 ---

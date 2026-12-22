@@ -77,12 +77,12 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/002-chat-and-font-build --recursive --strict` prints `RESULT: PASSED` for this folder and its three children.
-- [ ] `rg -c --include-zero '\| (Unmet|Pending) \|' -g acceptance-criteria.md specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/002-chat-and-font-build | rg -v ':0$' | wc -l` prints `0`.
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npm test && npm run typecheck) && cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` exits 0.
-- [ ] `cargo clippy --locked --all-targets --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml -- -D warnings` exits 0.
-- [ ] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` and `violations=0`.
-- [ ] `test -f specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/002-chat-and-font-build/scratch/review.md && rg -c --include-zero '^- P[01] ' specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/002-chat-and-font-build/scratch/review.md` prints `0`.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/002-chat-and-font-build --recursive --strict` prints `RESULT: PASSED` for this folder and its three children.
+- [x] `rg -c --include-zero '\| (Unmet|Pending) \|' -g acceptance-criteria.md specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/002-chat-and-font-build | rg -v ':0$' | wc -l` prints `0`.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npm test && npm run typecheck) && cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` exits 0.
+- [x] `cargo clippy --locked --all-targets --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml -- -D warnings` exits 0.
+- [x] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` and `violations=0`.
+- [x] `test -f specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/002-chat-and-font-build/scratch/review.md && rg -c --include-zero '^- P[01] ' specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/002-chat-and-font-build/scratch/review.md` prints `0`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -103,6 +103,7 @@ and findings belong here.
 | Phase 002 stop-and-progress | Done | Code `b179b35245d`; closed in `0aa8f48b3be`; BOT-186 and BOT-187 PASS on cli-pi |
 | Build review | Done | `scratch/review.md`: 2 P1 and 3 P2 fixed with tests, 5 P2 open, 1 pre-existing P1-class defect outside the build's diff. After the fixes: runtime 1932 of 1932, typecheck 0, cargo test all ok, clippy and fmt 0 |
 | Phase 003 own-window-and-font | Done | Code `d8cb8205547`; BOT-188 and BOT-189 PASS on cli-pi `llmgateway/deepseek-v4.1-flash-1017`; the Ghostty window shows the font and the icons, `003-own-window-and-font/scratch/captures/ui-window-nerd-font.png` |
+| Goal closed | Done | Checked 2026-12-22: the recursive strict run prints `RESULT: PASSED`, no criteria file holds an Unmet or Pending row, the playbook validator prints `violations=0` and the review file holds 0 open P0 or P1 lines. On 2026-12-21 the bots suite printed 3,558 passed and 0 failed, the crate 1,258 passed and 0 failed, and typecheck and clippy exited 0 |
 
 ### Deviations and findings
 

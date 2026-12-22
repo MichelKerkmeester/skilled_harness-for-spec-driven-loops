@@ -43,9 +43,9 @@ The comment, the screens README and the playbook cells change to match the code 
 
 ### Definition of Done
 
-- [ ] All acceptance criteria met
+- [x] All acceptance criteria met, with AC-006 waived by ADR-001
 - [x] `cargo test --release` passes and `write-frames.sh` exits 0 with no `still failing:` line
-- [ ] A deep review round reports no open P0 or P1 and no failed required gate
+- [ ] A deep review round reports no open P0 or P1 and no failed required gate. Waived by ADR-001, no round was clean
 <!-- /ANCHOR:quality-gates -->
 
 ---

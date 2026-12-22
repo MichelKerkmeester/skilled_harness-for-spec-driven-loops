@@ -143,6 +143,12 @@
         "source": "derived"
       },
       {
+        "name": "a CPU-time",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
         "name": "1. DURABLE DIRECTIVE",
         "kind": "heading",
         "path": "goal.md",
@@ -162,12 +168,6 @@
       },
       {
         "name": "3. COMPLETION CRITERIA",
-        "kind": "heading",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "4. LOG",
         "kind": "heading",
         "path": "goal.md",
         "source": "derived"
@@ -211,7 +211,7 @@
     ],
     "causal_summary": "The bots runtime has a sound local-first channel layer with five transports, but its send queue misbehaves on an ordinary laptop day",
     "created_at": "2026-12-12T19:16:21Z",
-    "last_save_at": "2026-12-13T07:21:23.972Z",
+    "last_save_at": "2026-12-21T23:39:28.502Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,12 +219,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:ad4d6066f366c2576dfd551b51014f48914196d5e59647301231192723783079",
+    "source_fingerprint": "sha256:6910311b333e39b6349269c0c55ae76a953a07fc3d70b681a6a0f08246e25a32",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b41faf79459c72cccbcebffd39e73adb92942887d7fbad998cdfed6ec3e00316",
-      "decision-record.md": "49bcd29d008780cba06a80e635422793893772e43e7ac1d05e28d7c912b3a3b9"
+      "spec.md": "56fcd3b142c999b1e7d94b3909f6aa991cd87e75c4898c19fe7b8c4a48350028",
+      "decision-record.md": "bf5f6b3506be620c3be9c33dd63324a570358956cc2b9626b664c26600476abd"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

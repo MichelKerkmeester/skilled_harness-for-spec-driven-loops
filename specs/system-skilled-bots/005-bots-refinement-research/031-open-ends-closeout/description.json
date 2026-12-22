@@ -1,0 +1,42 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/031-open-ends-closeout",
+  "description": "Close every open end of system-skilled-bots",
+  "keywords": [
+    "close",
+    "every",
+    "open",
+    "end",
+    "system-skilled-bots"
+  ],
+  "lastUpdated": "2026-12-22T04:21:23.571Z",
+  "specId": "031",
+  "folderSlug": "open-ends-closeout",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research"
+  ],
+  "memorySequence": 21,
+  "memoryNameHistory": [
+    "21-12-26_22-49__filled-the-packet-docs-and-fixed-most-of-the-red.md",
+    "21-12-26_22-58__ran-the-two-live-checks-and-reran-packaging-the.md",
+    "21-12-26_22-58__open-ends-closeout-for-system-skilled-bots-the.md",
+    "21-12-26_23-10__closed-the-baseline-router-vocabulary-corpus-pin.md",
+    "21-12-26_23-14__traced-every-remaining-red-ci-check-to-its-cause.md",
+    "21-12-26_23-24__ran-and-finished-the-remaining-ci-fixes-including.md",
+    "21-12-26_23-32__fixed-the-six-red-rust-tests-and-six-causes.md",
+    "21-12-26_23-42__ran-both-whole-suites-the-rust-gates-and-the.md",
+    "21-12-26_23-48__closed-the-17-waiting-phases-of-the-bots-packets.md",
+    "21-12-26_23-51__all-23-edited-phases-under-019-020-021-022-024.md",
+    "21-12-26_23-59__the-seven-parents-read-complete-003-its-020.md",
+    "22-12-26_00-05__the-004-improvement-loop-packet-and-its-chat.md",
+    "22-12-26_00-21__the-design-copy-step-is-fixed-by-adding-the.md",
+    "22-12-26_00-26__the-three-p1-review-findings-were-confirmed.md",
+    "22-12-26_00-34__the-two-p2-code-findings-the-roster-test-of-the.md",
+    "22-12-26_00-41__all-ten-docs-review-findings-are-fixed-with-the.md",
+    "22-12-26_00-53__all-review-findings-are-fixed-and-the-crate-suite.md",
+    "22-12-26_01-04__every-shard-of-both-suites-and-every-formerly-red.md",
+    "22-12-26_01-05__every-shard-of-both-suites-and-every-formerly-red.md",
+    "22-12-26_05-21__suites-and-formerly-red-ci-groups-are-green-in.md"
+  ]
+}

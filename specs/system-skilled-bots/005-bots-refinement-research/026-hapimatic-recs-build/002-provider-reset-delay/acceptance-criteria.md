@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay"
-    last_updated_at: "2026-12-17T09:30:00Z"
-    last_updated_by: "planning-agent"
-    recent_action: "Authored the planning criteria for this packet"
-    next_safe_action: "Build the phase and record observed evidence for each criterion"
+    last_updated_at: "2026-12-22T00:00:00Z"
+    last_updated_by: "claude-opus-5-6"
+    recent_action: "Ticked the open criteria on the closeout runs"
+    next_safe_action: "None: the phase is closed"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-026-002"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 002-provider-reset-delay
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-17
 <!-- /ANCHOR:metadata -->
 
@@ -70,8 +70,8 @@ Every Verification cell names a planned case in `.skilled/skills/system-skilled-
 - Deep-loop single-file neighbors passed: `tests/unit/executor-audit.vitest.ts` 96/96, `tests/unit/executor-audit-async-parity.vitest.ts` 5/5, `tests/unit/executor-audit-ledger-projection.vitest.ts` 18/18, `tests/unit/deep-research-ledger-schema.vitest.ts` 64/64, `tests/unit/dispatch-failure.vitest.ts` 2/2, `tests/unit/check-projection-coverage.vitest.ts` 8/8.
 - Bots single-file neighbors passed: `tests/provider-wait.vitest.ts` 7/7, `tests/request-queue.vitest.ts` 70/70, `tests/run-logic-review.vitest.ts` 10/10, `tests/runner.vitest.ts` 109/109, `tests/dispatch.vitest.ts` 55/55, `tests/runner-hardening.vitest.ts` 17/17, `tests/channel-queue-retry-ceiling.vitest.ts` 8/8.
 - Doc checks printed matching lines in `USER-GUIDE.md`, `ARCHITECTURE.md`, `run-control-and-recovery.md` and `executor-audit.md`, and in `runtime/tests/README.md`, `runtime/tests/unit/README.md` and `run-control-and-recovery.md`.
-- Typechecks: `npm run -s typecheck` in the bots runtime exited 0; `npm run -s typecheck` in the deep-loop runtime exited 0; `npm run -s typecheck:tests` in the deep-loop runtime exited 2 on the pre-existing, untouched `tests/unit/fanout-pool.vitest.ts` `pool` errors (lines 1691, 1702, 1703, 1706).
-- The whole bots suite and the bots-tui cargo test and clippy rows were not run because the operator instruction forbids whole-suite and cargo runs for this build; those rows remain unticked in `tasks.md`.
+- Typechecks: `npm run -s typecheck` in the bots runtime exited 0; `npm run -s typecheck` in the deep-loop runtime exited 0; `npm run -s typecheck:tests` in the deep-loop runtime exited 2 on the pre-existing, untouched `tests/unit/fanout-pool.vitest.ts` `pool` errors (lines 1691, 1702, 1703, 1706), which `../005-open-ends` fixed.
+- The builder ran neither the whole bots suite nor cargo, on the operator's instruction. The orchestrator ran them on the integration branch on 2026-12-18: 3,521 passed, 1 skipped, 0 failed, `cargo test` 1,198 passed, clippy exit 0.
 
 ### Status values
 
@@ -98,5 +98,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** Yes
 
-Every acceptance row is `Met` with observed evidence recorded above. The unticked whole-suite, cargo and `typecheck:tests` task rows in `tasks.md` are recorded separately in `tasks.md` and `implementation-summary.md`.
+Every acceptance row is `Met` with observed evidence recorded above. The whole-suite, cargo and `typecheck:tests` rows closed after the build, with their runs in `tasks.md`.
 <!-- /ANCHOR:closure -->

@@ -9,17 +9,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike"
-    last_updated_at: "2026-12-13T14:20:00Z"
+    last_updated_at: "2026-12-21T22:00:00Z"
     last_updated_by: "review-fix-worker"
-    recent_action: "Added the review evidence rows and named the wrapper limits"
-    next_safe_action: "Run the operator probe per kind, then fill each probe row"
+    recent_action: "Filled the probe table from the live run of 2026-12-21"
+    next_safe_action: "Decide the home paths for OpenCode and Pi before setting required"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "build-005-seatbelt-nesting-spike"
       parent_session_id: null
-    completion_pct: 70
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -68,15 +68,19 @@ Repeated attempts at the same wall show why the trailing denies matter: a deny p
 - What the wrapper does not do: it confines writes only. Reads stay open, the Keychain stays readable, and egress is untouched, because the profile starts from `(allow default)`.
 - What stays writable inside the shared git folder, so an operator can weigh it: a run in a linked worktree cannot write the primary checkout's `HEAD`, `index`, `HEAD.lock`, `ORIG_HEAD` or `info` folder, another worktree's `gitdir` pointer, `HEAD` or `index`, while its own admin folder stays writable; it can write the branch refs, objects and logs a commit writes, so a ref it moves stays moved.
 - The temp folder is shared. `TMPDIR` is one of the run's roots, because a shell and a CLI need it, so a confined run may write any file there that another process owns. Narrowing it to a per-run folder is the operator's call and no case here pins it.
-- A home path is not writable by default. A kind that writes under its own home at start-up will fail until the operator's probe names the narrowest folder it needs, and only that folder joins the per-kind table.
+- A home path is not writable by default. A kind that writes under its own home at start-up fails under `required`. The live probe below named the paths, but they include single files and the per-kind table takes whole folders only, so no path joined the table.
 
 **Later merge candidate**
 
 The recipe smoke phase (024/004) may also shell out to `sandbox-exec` for its network-off run. Two callers are not yet a pattern, so neither shares code with the other. If a third appears, the profile builder here is the one to lift.
 
-**Open question left to the operator**
+**The live probe, answered on 2026-12-21**
 
-Does a real executor start and stay confined under the wrapper, per kind and with its own sandbox setting? That needs a real model call per kind, so it is the operator's probe below and no acceptance row depends on it. Until it runs, `required` is for a kind an operator has probed.
+A real executor starts and stays confined under the wrapper for all three kinds that remain. None applies its own seatbelt with this Mac's settings, and each one wrote inside the probe folder and was refused outside it. Only cli-claude-code starts with no home path writable. cli-opencode and cli-pi stop at start-up until the home paths in the table are writable, so under `required` they fail closed today, because `SEATBELT_KIND_WRITABLE_PATHS` is still empty.
+
+The table holds the narrowest paths that let each kind start. They are single files and one folder each, and the wrapper's per-kind table takes whole folders only. Allowing the whole `~/.pi/agent` or `~/.local/share/opencode` folder would also start them, but it would let a confined run rewrite Pi's extensions, the trust list and the saved logins. No path was added to the code for that reason. An operator who wants `required` for either kind needs a table that can name files first.
+
+**Amendment of 2026-12-21**: REQ-010 and AC-010 asked for probe rows that read `Pending`, because the build could not run the probe. The probe has now run, so AC-010 asks for one row per kind and its check counts the rows. The build met the earlier wording, and the filled table meets this one.
 <!-- /ANCHOR:adr-001 -->
 
 ---
@@ -84,14 +88,30 @@ Does a real executor start and stay confined under the wrapper, per kind and wit
 <!-- ANCHOR:probe -->
 #### ADR-001 Probe Table: the live per-kind nesting run
 
-One row per wrapper-eligible kind. Every row starts `Pending`, because the build ran no model and no vendor CLI. Run the probe in `spec.md` section 11 and fill the row with what the run showed, including the date and the version the CLI reports for `--version`.
+One row per wrapper-eligible kind. The build left every row `Pending`, because it ran no model and no vendor CLI. The rows below hold what the live run of the probe in `spec.md` section 11 showed on macOS 27.2.
 
 | Kind | Starts under the wrapper | Nests (applies its own seatbelt) | Confines writes | Home paths it needs writable | Date | CLI version |
 |------|--------------------------|----------------------------------|-----------------|------------------------------|------|-------------|
-| cli-claude-code | Pending | Pending | Pending | Pending | - | - |
-| cli-opencode | Pending | Pending | Pending | Pending | - | - |
-| cli-devin | Pending | Pending | Pending | Pending | - | - |
-| cli-pi | Pending | Pending | Pending | Pending | - | - |
+| cli-claude-code | yes, exit 0 | no | yes | None to start. Its shell tool needs `/private/tmp/claude-<uid>` | 2026-12-21 | 2.1.354 |
+| cli-opencode | only with its home paths, exit 1 without | no | yes | `~/.local/share/opencode/log` and the `~/.local/share/opencode/opencode*.db*` files | 2026-12-21 | 2.5.1 |
+| cli-devin | Not probed, its integration was removed | - | - | - | - | - |
+| cli-pi | only with its home paths, exit 1 without | no | yes | `~/.pi/agent/sessions` and the `~/.pi/agent/*.json.lock` entries | 2026-12-21 | 1.10.0 |
+
+**What the runs printed**
+
+```text
+opencode, no home path: PermissionDenied: FileSystem.open (~/.local/share/opencode/log/opencode.log), exit 1
+pi, no home path:       EPERM: operation not permitted, mkdir '~/.pi/agent/trust.json.lock', exit 1
+claude, no home path:   "result":"ok", exit 0
+write test, pi:         ~/seatbelt-probe-outside-pi.txt: Operation not permitted, outside exit=1
+write test, all three:  inside.txt holds "in", no outside file exists
+```
+
+**How the run differed from the written probe**
+
+- OpenCode and Pi were pinned to `mistral/deepseek-v4-1-flash-1017`. The repository's guard refuses an `opencode run` that names no model, and the default OpenCode Go account is out of quota.
+- The write test ran both writes from one script in the probe folder. Claude's own approval check refused the literal command before the kernel saw it, which would have proven nothing about the wrapper.
+- Step 2, the kernel's own denial list, printed nothing on this Mac. The home paths come from the errors the CLIs printed and from reruns with those paths allowed. The write test ran with the whole home folder of each kind allowed, and the narrower paths were proven for start-up only.
 
 **Reading a row**: `Starts` is `ok` in the log with exit 0. `Nests` is `yes` when stderr carries `sandbox_apply: Operation not permitted` or the exit is 71, which means the kind cannot be wrapped. `Confines` is `yes` when a write inside the probe folder lands and a write to `$HOME` is refused. A start-up error naming a path under the home folder is the home path to record, at the narrowest folder, never the home folder itself.
 <!-- /ANCHOR:probe -->

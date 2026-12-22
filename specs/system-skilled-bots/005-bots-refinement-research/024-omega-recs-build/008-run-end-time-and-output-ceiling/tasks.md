@@ -180,7 +180,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 | P1 Items | 9 | 9/9 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-13, on the final tree, six targeted files at 273 passed and typecheck exit 0.
+**Verification Date**: 2026-12-21
 <!-- /ANCHOR:summary -->
 
 ---

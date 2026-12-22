@@ -195,7 +195,7 @@
     ],
     "causal_summary": "The pull request step records `pushed: true` once git accepts the push (`runtime/lib/pull-request.ts:601`)",
     "created_at": "2026-12-13T08:27:16Z",
-    "last_save_at": "2026-12-13T09:48:21.162Z",
+    "last_save_at": "2026-12-21T22:49:32.745Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,14 +206,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3aa024c8c15c1daeaf2a02c176020ac9a1970a2e852ef05da0ed908e9a6cb035",
+    "source_fingerprint": "sha256:3e69db1793b7e9dd1001781b4a1219565dc8a0e2c540c63d7762618ac78b6044",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a8471a6fc0cd54f29893b04f2b83fab801b1aabe4928d8de5f0f46c37021cad0",
-      "plan.md": "00b7a110b27734ed71697b5b86eab910e12e2c2fa5300d794cc5ecbf6bbf7753",
-      "tasks.md": "3c553360030a4c777aafdeb82afbd7a8a799cde0c423b95fb16f5fa365b320f3",
-      "implementation-summary.md": "df92281e131af97eccf0eecf4c3f4928d0b673d678c3333a45c7817e7b5d71c0"
+      "spec.md": "bbb4ed76832b3cad43b465ab6f376fc82b568aa1b96b7c33c6c6388000efacb9",
+      "plan.md": "4d32340d717b229bbd0ddb46570fe60f846209d4097a5d03982f869bf85c7fbd",
+      "tasks.md": "3c0880bfae6dc1469ab3e89134f6545df6db42c31cc63506ef68bdd514a7eccb",
+      "implementation-summary.md": "08df4c941b2ed505064b6801aa20676784ea82e4b38b2651e7aedcbb50d2609e"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

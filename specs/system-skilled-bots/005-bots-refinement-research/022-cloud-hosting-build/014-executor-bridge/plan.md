@@ -35,12 +35,12 @@ A shared-mode fire for a `runOn: any` bot enqueues a ready run. The bridge long-
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] 013 is merged
-- [ ] The baseline vitest count is recorded in `goal.md`
+- [x] 013 is merged. Evidence: 013 is on main.
+- [x] The baseline vitest count is recorded in `goal.md`. Evidence: goal log row `Baseline`.
 
 ### Definition of Done
-- [ ] Every row of `acceptance-criteria.md` is Met
-- [ ] `(cd $R && npx vitest run --no-coverage)` reports 0 failed and typecheck exits 0
+- [x] Every row of `acceptance-criteria.md` is Met. Evidence: every row in `acceptance-criteria.md` reads Met.
+- [x] `(cd $R && npx vitest run --no-coverage)` reports 0 failed and typecheck exits 0. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0.
 <!-- /ANCHOR:quality-gates -->
 
 ---

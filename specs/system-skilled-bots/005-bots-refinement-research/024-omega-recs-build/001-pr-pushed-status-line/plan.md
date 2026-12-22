@@ -34,14 +34,14 @@ One function body changes: `pullRequestLine` in `run-record.ts` inserts ` (branc
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] The build runs in its own numbered worktree off `worktrees/679-bots-claude-code-dark-match`
-- [ ] The baseline: `(cd $R && npx vitest run --no-coverage tests/pull-request.vitest.ts tests/run-history.vitest.ts tests/cli-logic.vitest.ts tests/cli-golden-output.vitest.ts)` passed count is written in `goal.md` section 4
+- [x] The build runs in its own numbered worktree off `worktrees/679-bots-claude-code-dark-match`. Evidence: goal log row `Build`.
+- [x] The baseline: `(cd $R && npx vitest run --no-coverage tests/pull-request.vitest.ts tests/run-history.vitest.ts tests/cli-logic.vitest.ts tests/cli-golden-output.vitest.ts)` passed count is written in `goal.md` section 4. Evidence: goal log row `Baseline`: 51 passed.
 
 ### Definition of Done
-- [ ] Every row of `acceptance-criteria.md` is Met
-- [ ] The four targeted test files print 0 failed and `npm --prefix $R run typecheck` exits 0
-- [ ] `tests/cli-golden-output.vitest.ts` passes with no golden update
-- [ ] The full bots suite is left to the coordinator's merge gate, as the parent's build rules say
+- [x] Every row of `acceptance-criteria.md` is Met. Evidence: every row in `acceptance-criteria.md` reads Met.
+- [x] The four targeted test files print 0 failed and `npm --prefix $R run typecheck` exits 0. Evidence: goal log row `Phase 3 verification`: 70 passed, typecheck exit 0.
+- [x] `tests/cli-golden-output.vitest.ts` passes with no golden update. Evidence: goal log: 1 passed, no golden move.
+- [x] The full bots suite is left to the coordinator's merge gate, as the parent's build rules say. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files.
 <!-- /ANCHOR:quality-gates -->
 
 ---

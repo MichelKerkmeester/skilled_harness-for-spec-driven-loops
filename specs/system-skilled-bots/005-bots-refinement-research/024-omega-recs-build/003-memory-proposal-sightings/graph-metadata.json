@@ -57,6 +57,7 @@
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
       "runtime/lib/README.md",
+      "review/review.md",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/observability-events.cjs",
       ".skilled/skills/system-skilled-bots/runtime/tests/payload-contract.vitest.ts"
     ],
@@ -158,6 +159,12 @@
         "source": "derived"
       },
       {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
+        "source": "derived"
+      },
+      {
         "name": "observability-events.cjs",
         "kind": "file",
         "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/observability-events.cjs",
@@ -198,17 +205,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Problem Statement When",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "When a run's reply proposes a fact that an open memory proposal of the same bot already holds, `memoryProposalBlock` returns `fact-proposed` (`runtime/lib/runner.ts:585-588`) and the runner only records a skip event on that run (`runtime/lib/runner.ts:2531-2536`)",
     "created_at": "2026-12-13T08:27:20Z",
-    "last_save_at": "2026-12-16T15:00:36.763Z",
+    "last_save_at": "2026-12-22T04:26:30.337Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,15 +221,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ebab0f49ce28422acd740f7669521c2775f5fb7535699e5eb2cbd66155f653e6",
+    "source_fingerprint": "sha256:ef0cb3ef07e4aa20568ae9a093da91b6df10f29a266547f4d5d646f911458797",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "33d5a809155a7b32d7c582c15de413f8f359241e7cbb505a25890425a9651ec2",
-      "plan.md": "63d27b8817959962cc202276b760b6151504b64124ecdc2014085a3c591f2d06",
-      "tasks.md": "40d1ae29d7f9dee2fb2cb2612b59b134112794a02928465d7c93a7132bfca407",
+      "spec.md": "2cd2241027e671e24bb6e7e5e0fbf9bfaea0be03a13624005472dc2f82c68079",
+      "plan.md": "fb503afcaafe1ad27632470eeed843cbc9885263f45f8b965da688ecd505bdd7",
+      "tasks.md": "5e44266eb256a0514d2e82f7d230a34a8978de9a2e883f384e323a1d9361aa98",
       "decision-record.md": "49111b2c0dcb5e68245f93ff97a4f585617f36d28e783534ef8ec44a2bbd7ca3",
-      "implementation-summary.md": "b3d821238d27d723eb5ba2382b0fc5b0c94a46cd240798229e716afba1ccf42d"
+      "implementation-summary.md": "70bcf0539c1626215bd51f1e180f83ee6ad91c0270688a9b1d95e5bcade46f0f"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

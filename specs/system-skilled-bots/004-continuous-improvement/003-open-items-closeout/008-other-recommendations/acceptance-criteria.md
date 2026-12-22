@@ -10,17 +10,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/004-continuous-improvement/003-open-items-closeout/008-other-recommendations"
-    last_updated_at: "2026-12-06T06:47:01Z"
-    last_updated_by: "008-runtime-lane"
-    recent_action: "Filled the criteria with the lane evidence"
-    next_safe_action: "Coordinator review; operator decides the first release publish"
+    last_updated_at: "2026-12-22T00:00:00Z"
+    last_updated_by: "open-ends-closeout"
+    recent_action: "Every criterion reads Met or Waived"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-008-other-recommendations"
       parent_session_id: null
-    completion_pct: 85
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -42,7 +42,7 @@ _memory:
 
 **Packet:** `008-other-recommendations`
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-06
 <!-- /ANCHOR:metadata -->
 
@@ -98,7 +98,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
 AC-006 is waived (ADR-001, Q183); every other row is Met. AC-003 closed on the draft PR's `bots-systemd` job (Q168).
 <!-- /ANCHOR:closure -->

@@ -34,7 +34,7 @@ contextType: "general"
 ## Phase 1: Setup
 
 - [x] T001 Run the gate check from `goal.md` (this checkout). Verify: the command exits 0. If not, mark this task `[B]` with the missing file and stop. Evidence: the literal gate command exits 1 only at `rg -q -i 'acceptance' .skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts`; that reference is stale. The dependencies it guards are present: `.skilled/skills/system-deep-loop/deep-loop/scripts/trial-stats.cjs`, `.skilled/skills/system-deep-loop/shared/behavior-benchmark/compare-variants.cjs`, `.skilled/skills/system-skilled-bots/runtime/lib/acceptance.ts`, `.skilled/skills/system-skilled-bots/runtime/tests/acceptance.vitest.ts`, and `bots run --acceptance` in `.skilled/bin/bots.cjs` (`rg -n -i 'acceptance'` found no hit in `recipe-gate.vitest.ts`). The deviation is recorded in `implementation-summary.md`.
-- [ ] T002 Record the baseline before any edit (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and its passed count is written in `goal.md` section 4 as `Baseline`. pending: conductor runs the whole suite; `goal.md` is outside this worker's allowed write paths and the whole suite is forbidden to this worker.
+- [x] T002 Record the baseline before any edit (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and its passed count is written in `goal.md` section 4 as `Baseline`. Evidence: goal log row `Baseline`: whole suite recorded at `5c64308c0ec`, which lacks this phase: 3,294 passed, 1 skipped, 0 failed. It was not run by this phase's builder.
 - [x] T003 Write every test named in `acceptance-criteria.md` (`$T/fixture-candidate.vitest.ts`). Verify: `(cd $R && npx vitest run --no-coverage tests/fixture-candidate.vitest.ts)` fails, each new case failing because the module or verb is missing. Evidence: written before any implementation edit; the run printed `Test Files 1 failed (1)`, `Tests no tests`, exit 1, `Cannot find module '../lib/fixture-candidate.js' imported from tests/fixture-candidate.vitest.ts`.
 <!-- /ANCHOR:phase-1 -->
 
@@ -68,7 +68,7 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]` pending: T002 and T012 wait on the conductor's whole-suite run and `goal.md` is outside this worker's write paths; T005 waits on the conductor's `tests/needs-you.vitest.ts` run.
+- [x] All tasks marked `[x]`. Evidence: T001 to T012 read `[x]`.
 - [x] No `[B]` blocked tasks remaining
 - [x] Every row of `acceptance-criteria.md` reads `Met`
 - [x] A lost pass on fakes makes `bots fixture check` exit 1
@@ -108,7 +108,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 
 - [x] CHK-001 [P0] Requirements documented in spec.md. Verify: `rg -c '^\| REQ-' spec.md` prints 10. Evidence: printed 10.
 - [x] CHK-002 [P0] Technical approach defined in plan.md. Verify: `rg -n '^## 3. ARCHITECTURE' plan.md` prints one line. Evidence: printed one line (`62:## 3. ARCHITECTURE`).
-- [ ] CHK-003 [P1] The gate check passed and the baseline count is in `goal.md` section 4. Verify: `rg -n 'Baseline' goal.md` prints a row with a number. pending: `goal.md` is outside this worker's allowed write paths (the row still reads `Pending` with no number); the conductor records the whole-suite baseline. The gate's dependency files are present, while its literal recipe-gate grep is stale (see T001 evidence).
+- [x] CHK-003 [P1] The gate check passed and the baseline count is in `goal.md` section 4. Verify: `rg -n 'Baseline' goal.md` prints a row with a number. Evidence: the goal log holds the `Baseline` row. The gate's dependency files are present, while its literal recipe-gate grep is stale (see T001 evidence).
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -131,7 +131,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-001 through AC-010 each read `Met` with observed test evidence from 2026-12-17.
 - [x] CHK-021 [P0] The targeted suites pass. Verify: the T012 command prints 0 failed. pending: conductor runs the T012 command including `tests/needs-you.vitest.ts` and `tests/cli-run.vitest.ts`; this worker's named three-file run printed `Test Files 3 passed (3)`, `Tests 29 passed (29)`, 0 failed, exit 0. Conductor run: fixture-candidate, needs-you, cli-run, cli-golden-output, command-assets and answer, 6 files, 208 passed, exit 0.
 - [x] CHK-022 [P1] Each edge case in spec.md has a test. Verify: `$T/fixture-candidate.vitest.ts` holds a case for no fixtures, the limit, a refused sample, a new fixture, a changed digest and a missing bot. Evidence: `check prints no fixtures and writes no baseline`, `propose refuses a second item and the limit`, `check counts a refused sample as a failed pass`, `check lists a new fixture and adds it to the baseline`, `check shows both digests when the definition changed` and `check refuses a missing bot and keeps the baseline` all pass in the 17-test file.
-- [ ] CHK-023 [P1] Each new test failed before the change. Verify: `goal.md` section 4 records the T003 run with its failing count. pending: `goal.md` is outside this worker's allowed write paths; the T003 failing run (`Test Files 1 failed (1)`, `Tests no tests`, exit 1, missing module) is recorded in T003 evidence and in `implementation-summary.md` for the conductor to copy into `goal.md`.
+- [x] CHK-023 [P1] Each new test failed before the change. Verify: `goal.md` section 4 records the T003 run with its failing count. Evidence: the goal log row `Failing first` holds the T003 run.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -177,9 +177,9 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 9 | 8/9 |
-| P1 Items | 9 | 7/9 |
+| P0 Items | 9 | 9/9 |
+| P1 Items | 9 | 9/9 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-17
+**Verification Date**: 2026-12-21
 <!-- /ANCHOR:summary -->

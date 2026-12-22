@@ -3,7 +3,6 @@
   "packet_id": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay",
   "spec_folder": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay",
   "parent_id": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build",
-  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -206,7 +205,7 @@
     ],
     "causal_summary": "When a provider refuses a run with a usage limit or rate limit and states when it will reset, the bots queue ignores that time",
     "created_at": "2026-12-17T06:14:05Z",
-    "last_save_at": "2026-12-18T05:52:30.954Z",
+    "last_save_at": "2026-12-22T04:26:31.348Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,14 +216,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9e08a7115371472ab96169093973bd421e2c5a003848f23e4e159fea88094e22",
+    "source_fingerprint": "sha256:8a034bd0994ef4e580b18d88968929bdab340202a4b640b2d5a13f4ab859fd0d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "121d47b2356df4bd0096e5139864287e3a6e1ab925587afe09348b65f0f6d6be",
       "plan.md": "fadb777e7ca5238f34637b09839084fc5234fb5315e0ec898e89403e1deaff39",
-      "tasks.md": "bb118b9ff5e915d3b61628aaa1f8c7c3cda824f60a1c71ce9c6a227240b19ada",
-      "implementation-summary.md": "4b79b1855fe63c5964f8d74c95bab0de59649a781ee135f36490040d6e4194c3"
+      "tasks.md": "9d668c8d1daae55e07e9cf2a7513eec66cd26dd74c6fd2a1b62802736990fa99",
+      "implementation-summary.md": "f055ad0bc17c025616a453b7abbafaabae077d225693b126a84f4dc76d650e7b"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

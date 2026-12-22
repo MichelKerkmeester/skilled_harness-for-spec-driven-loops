@@ -63,7 +63,7 @@ contextType: "general"
 
 - [x] T015 Prove the guard fails on drift: remove one channel name from one listed site in a scratch copy the test can be pointed at, or add a fake name to `CHANNEL_NAMES` in a fixture (`$T/channel-list-alignment.vitest.ts`). Verify: `npx vitest run --no-coverage tests/channel-list-alignment.vitest.ts -t "guard fails"` exits 0, and that case asserts the guard reports the missing name and its site.
 - [x] T016 Close the audit ledger: mark every C and N item of the audit closed with its group, or record why not, and leave the 6 refuted items untouched (`goal.md`). Verify: `rg -c '^\| [CN][0-9]+ ' goal.md` prints 53.
-- [ ] T017 Run the whole runtime suite and the type check (`$R`). Verify: the worker brief bars the whole suite, so the acceptance files, `command-assets.vitest.ts`, `cli-golden-output.vitest.ts` and `npm run typecheck` exited 0. pending: conductor runs the whole suite.
+- [x] T017 Run the whole runtime suite and the type check (`$R`). Verify: the worker brief bars the whole suite, so the acceptance files, `command-assets.vitest.ts`, `cli-golden-output.vitest.ts` and `npm run typecheck` exited 0. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files, `npm run typecheck` exit 0.
 - [x] T018 Check comment hygiene on the phase diff (`$L`, `$T`, `$B`). Verify: `git diff -U0 "$BASE" | rg -n '^\+.*(021-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0)'` prints nothing.
 <!-- /ANCHOR:phase-3 -->
 
@@ -72,7 +72,7 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]` (T017 pending: conductor runs the whole suite)
+- [x] All tasks marked `[x]`. Evidence: T001 to T017 read `[x]`.
 - [x] No `[B]` blocked tasks remaining
 - [x] Manual verification passed
 - [x] Every listener writes health and no listed site misses a channel, shown by AC-001 and AC-004
@@ -132,7 +132,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`.
-- [ ] CHK-021 [P0] The whole runtime suite passes. Verify: `npx vitest run --no-coverage` exits 0. pending: conductor runs the whole suite.
+- [x] CHK-021 [P0] The whole runtime suite passes. Verify: `npx vitest run --no-coverage` exits 0. Evidence: whole bots suite 2026-12-21, on `82630f56658` plus the open-ends closeout edits: 3,558 passed, 10 skipped, 0 failed, 148 files.
 - [x] CHK-022 [P1] The golden output changed only in channel-list lines. Verify: the T007 diff check prints nothing beyond the rewrapped lines named in `goal.md`.
 <!-- /ANCHOR:testing -->
 
@@ -180,11 +180,11 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 7/8 |
+| P0 Items | 8 | 8/8 |
 | P1 Items | 11 | 11/11 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-17
+**Verification Date**: 2026-12-21
 <!-- /ANCHOR:summary -->
 
 ---
