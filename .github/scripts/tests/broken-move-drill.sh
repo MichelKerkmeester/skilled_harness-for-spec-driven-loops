@@ -13,7 +13,7 @@
 # hook did not.
 #
 # Usage: bash .github/scripts/tests/broken-move-drill.sh
-# Runs locally rather than in CI, because it clones the whole repository.
+# Runs in its own workflow, because it clones the whole repository.
 # Exit:  0 every expectation held, 1 one did not, 2 setup failed
 
 set -uo pipefail
@@ -105,8 +105,13 @@ MOVE_LINE="refs/heads/main $MOVE_SHA refs/heads/main $PRE_MOVE_SHA"
 SKILL_FILE="$(git -C "$CLONE" ls-files '.skilled/skills/*/README.md' | head -1)"
 echo "drill" >> "$CLONE/$SKILL_FILE"
 git -C "$CLONE" add -- "$SKILL_FILE"
+# Hooks are off in the clone, so nothing stamps this commit. Without the trailer the
+# commit-id gate blocks the push before the gate under test is reached, and the
+# message contract refuses an ordinal that history already spent.
+DRILL_ID="$(cd "$CLONE" && bash .skilled/skills/sk-git/scripts/commit-id-naming.sh next)" || exit 2
 git -C "$CLONE" commit -qm "feat(drill): change a skill after the move" \
-  -m "The drill edits one skill README so each push range carries an ordinary post-move change." || exit 2
+  -m "The drill edits one skill README so each push range carries an ordinary post-move change." \
+  -m "Commit-Id: $DRILL_ID" || exit 2
 AFTER_SHA="$(git -C "$CLONE" rev-parse HEAD)"
 BASE_SHA="$(git -C "$CLONE" rev-parse HEAD~1)"
 MAIN_LINE="refs/heads/main $AFTER_SHA refs/heads/main $BASE_SHA"

@@ -1,0 +1,59 @@
+name: Broken Move Drill
+
+# The drill deletes each gate input in a clone and checks that the hook using it
+# blocks or warns. It ran in no workflow, so a new push gate broke three of its
+# cases and nobody saw it. It clones the whole history, which is slow, so a push
+# starts it only when a hook or the drill changes. The weekly run catches a change
+# to a script the hooks call from elsewhere.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 4 * * 1'
+  pull_request:
+    branches: [main, 'skilled/**']
+    paths:
+      - '.skilled/scripts/git-hooks/**'
+      - '.opencode/scripts/git-hooks/**'
+      - '.skilled/bin/check-git-hooks.sh'
+      - '.opencode/bin/check-git-hooks.sh'
+      - '.github/scripts/check-gate-inputs.sh'
+      - '.github/scripts/tests/broken-move-drill.sh'
+      - '.github/workflows/broken-move-drill.yml'
+  push:
+    branches: [main, 'skilled/**']
+    paths:
+      - '.skilled/scripts/git-hooks/**'
+      - '.opencode/scripts/git-hooks/**'
+      - '.skilled/bin/check-git-hooks.sh'
+      - '.opencode/bin/check-git-hooks.sh'
+      - '.github/scripts/check-gate-inputs.sh'
+      - '.github/scripts/tests/broken-move-drill.sh'
+      - '.github/workflows/broken-move-drill.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  broken-move-drill:
+    name: Every hook speaks up when a gate input is missing
+    if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The drill reads hook versions from old commits and clones this checkout, so it
+      # needs the full history with every blob.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Run the broken-move drill
+        run: bash .github/scripts/tests/broken-move-drill.sh

@@ -26,6 +26,7 @@ Section 2 lists what each workflow checks and which events it answers to. Sectio
 | `advisory-checks.yml` | Runs advisory test suites, the trigger index freshness check (`generate-trigger-index.mjs --check`) and the AGENTS.md manifest check (`agents-md-manifest.cjs --check`) as report-only steps, then blocks on 16 gate-critical node suites and on the blocking `lane-residue` job, which runs `sweep-lane-residue.mjs repo` so a retired embedding lane term in a tracked file outside `specs/` fails the check, except at the exact paths its allowlist names, with the four trigger-index outputs judged entry by entry instead of as whole files. |
 | `agent-mirror-sync.yml` | Keeps the `.skilled` and `.claude` agent mirrors aligned. |
 | `bots-runtime.yml` | Runs the bots runtime typecheck, its vitest suites and the post-commit enqueue harness on macOS, the platform bots run on. |
+| `broken-move-drill.yml` | Deletes each gate input in a clone of the repository and checks that the hook using it blocks or warns. Runs when a hook, the gate-input check or the drill changes, and every week for a change elsewhere. |
 | `changed-packet-validation.yml` | Validates the spec packets a commit or pull request changed. Compares the set of failing rules at head against the merge base, or the previous tip on a push, and blocks when head fails a rule the base did not. |
 | `chart-corpus.yml` | Checks the chart corpus contract and runs its mutation suite. |
 | `codeql.yml` | Scans the workflows and the JavaScript, TypeScript, Python and Rust code with CodeQL and uploads the alerts to code scanning. It replaces GitHub's default setup, which must stay off because GitHub refuses these results while it is on. |
@@ -73,7 +74,7 @@ The repository's documented flow pushes release lines directly, so a gate that r
 | `codeql.yml` | yes, except pushes that change only `specs/` | yes, no path filter | The ruleset on `main` waits for its results on a pull request, so a filter there would leave the pull request waiting. Also runs every Monday at 03:41 UTC and by hand |
 | `naming-standard-guard.yml` | `main` and release lines | yes | Runs on `main` and `skilled/v*` pushes and every pull request |
 | `gate-inputs.yml` | yes, except pushes that change only `specs/` | yes, no path filter | Guards a move of the source tree. A move also changes files outside `specs/`, so the filter cannot hide one |
-| `bots-runtime.yml`, `chart-corpus.yml`, `command-tree-parity.yml`, `deep-loop-runtime.yml`, `diagram-corpus.yml`, `markdown-link-integrity.yml`, `opencode-v2-battery.yml`, `opencode-plugin-tests.yml`, `pi-entry-checks.yml`, `pi-extension-tests.yml`, `repo-rules-corpus.yml`, `routing-registry-drift.yml`, `runtime-no-spec-import.yml`, `sk-code-script-tests.yml`, `sk-doc-rename-harness.yml`, `sk-doc-script-tests-filtered.yml`, `sk-git-script-tests.yml`, `skill-advisor-stress.yml`, `skill-doc-frontmatter.yml`, `spec-kit-check.yml` | yes, path-filtered | yes, path-filtered | Run only when their inputs change |
+| `bots-runtime.yml`, `broken-move-drill.yml`, `chart-corpus.yml`, `command-tree-parity.yml`, `deep-loop-runtime.yml`, `diagram-corpus.yml`, `markdown-link-integrity.yml`, `opencode-v2-battery.yml`, `opencode-plugin-tests.yml`, `pi-entry-checks.yml`, `pi-extension-tests.yml`, `repo-rules-corpus.yml`, `routing-registry-drift.yml`, `runtime-no-spec-import.yml`, `sk-code-script-tests.yml`, `sk-doc-rename-harness.yml`, `sk-doc-script-tests-filtered.yml`, `sk-git-script-tests.yml`, `skill-advisor-stress.yml`, `skill-doc-frontmatter.yml`, `spec-kit-check.yml` | yes, path-filtered | yes, path-filtered | Run only when their inputs change |
 | `changed-packet-validation.yml` | yes | yes | Validates the packets a commit changed and blocks only when head fails a rule the base did not. On push it diffs against the previous tip |
 | `agent-mirror-sync.yml`, `comment-hygiene.yml`, `prompt-card-sync.yml` | no | yes | Review-time checks. agent-mirror-sync.yml runs only when an agent file, the mirror checker or the shared package it loads changes; the pre-commit hook runs the same checkers on every commit |
 | `dependabot-auto-merge.yml` | no | yes, Dependabot only | Acts only on Dependabot's own pull requests |
@@ -81,7 +82,7 @@ The repository's documented flow pushes release lines directly, so a gate that r
 | `strict-pass-freshness-report.yml` | schedule | no | A weekly report, not a gate. It downloads the previous successful run's report as its baseline and records one when a first run finds none |
 | `trigger-index-rebuild.yml` | yes, `main` and `skilled/**` | no | Rebuilds the committed index after a push, and its commit carries `[skip ci]` so no other workflow runs on it. Also runs by hand |
 
-`playbook-operator-contract.yml` also runs on a daily schedule at 06:17 UTC, besides its push and pull request runs.
+`playbook-operator-contract.yml` also runs on a daily schedule at 06:17 UTC, besides its push and pull request runs. `broken-move-drill.yml` also runs every Monday at 04:47 UTC and by hand.
 
 ### On/off switches
 
@@ -91,7 +92,7 @@ Every job except the two in `dependabot-auto-merge.yml` carries a job-level cond
 |---|---|---|
 | `SKILLED_CI` | Every switched job | All workflows except `dependabot-auto-merge.yml` |
 | `SKILLED_CI_FRESHNESS` | The whole-tree guards, the CodeQL scan, the naming guard, the gate-input check and the changed-packet check | `advisory-checks.yml`, `changed-packet-validation.yml`, `codeql.yml`, `dispatch-enforcement-guard.yml`, `gate-inputs.yml`, `hook-vitest-suites.yml`, `naming-standard-guard.yml`, `playbook-operator-contract.yml`, `rule-canary-sync.yml`, `sk-doc-script-tests.yml` |
-| `SKILLED_CI_TESTS` | The path-filtered suites | `bots-runtime.yml`, `chart-corpus.yml`, `command-tree-parity.yml`, `deep-loop-runtime.yml`, `diagram-corpus.yml`, `markdown-link-integrity.yml`, `opencode-v2-battery.yml`, `opencode-plugin-tests.yml`, `pi-entry-checks.yml`, `pi-extension-tests.yml`, `repo-rules-corpus.yml`, `routing-registry-drift.yml`, `runtime-no-spec-import.yml`, `sk-code-script-tests.yml`, `sk-doc-rename-harness.yml`, `sk-doc-script-tests-filtered.yml`, `sk-git-script-tests.yml`, `skill-advisor-stress.yml`, `skill-doc-frontmatter.yml`, `spec-kit-check.yml` |
+| `SKILLED_CI_TESTS` | The path-filtered suites | `bots-runtime.yml`, `broken-move-drill.yml`, `chart-corpus.yml`, `command-tree-parity.yml`, `deep-loop-runtime.yml`, `diagram-corpus.yml`, `markdown-link-integrity.yml`, `opencode-v2-battery.yml`, `opencode-plugin-tests.yml`, `pi-entry-checks.yml`, `pi-extension-tests.yml`, `repo-rules-corpus.yml`, `routing-registry-drift.yml`, `runtime-no-spec-import.yml`, `sk-code-script-tests.yml`, `sk-doc-rename-harness.yml`, `sk-doc-script-tests-filtered.yml`, `sk-git-script-tests.yml`, `skill-advisor-stress.yml`, `skill-doc-frontmatter.yml`, `spec-kit-check.yml` |
 | `SKILLED_CI_REVIEW` | The review-time checks | `agent-mirror-sync.yml`, `comment-hygiene.yml`, `prompt-card-sync.yml` |
 | `SKILLED_CI_REPORTS` | The weekly report and the trigger index rebuild | `strict-pass-freshness-report.yml`, `trigger-index-rebuild.yml` |
 | `SKILLED_CI_MESSAGES` | The message contract | `message-contract.yml` |
@@ -128,7 +129,7 @@ Three larger jobs do the same with the few paths their suites read: the CLI and 
 
 The naming guard runs the naming checker and its focused tests. The runtime-import guard runs the real-tree check plus clean and failing fixtures.
 
-The gate-input workflow runs `.github/scripts/tests/check-gate-inputs.test.sh` against its fixtures, then `.github/scripts/check-gate-inputs.sh` over the real tree, then every `*.test.sh` hook suite and the hook checker's own test under the source root the hooks select. The worktree harness `install-git-hooks-worktree-harness.sh` runs locally only. The broken-move drill, `.github/scripts/tests/broken-move-drill.sh`, runs locally rather than in CI because it clones the whole repository. A workflow whose guard script is missing fails that step instead of skipping it.
+The gate-input workflow runs `.github/scripts/tests/check-gate-inputs.test.sh` against its fixtures, then `.github/scripts/check-gate-inputs.sh` over the real tree, then every `*.test.sh` hook suite and the hook checker's own test under the source root the hooks select. The worktree harness `install-git-hooks-worktree-harness.sh` runs locally only. The broken-move drill, `.github/scripts/tests/broken-move-drill.sh`, has its own workflow because it clones the whole repository. A workflow whose guard script is missing fails that step instead of skipping it.
 
 ---
 
