@@ -2,6 +2,9 @@ name: Gate Inputs
 on:
   push:
     branches: [main, 'skilled/**']
+    # The check reads nothing under specs/, so a push that changes only packets skips it.
+    paths-ignore:
+      - 'specs/**'
   pull_request:
   workflow_dispatch:
 

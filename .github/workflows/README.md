@@ -28,6 +28,7 @@ Section 2 lists what each workflow checks and which events it answers to. Sectio
 | `bots-runtime.yml` | Runs the bots runtime typecheck, its vitest suites and the post-commit enqueue harness on macOS, the platform bots run on. |
 | `changed-packet-validation.yml` | Validates the spec packets a commit or pull request changed. Compares the set of failing rules at head against the merge base, or the previous tip on a push, and blocks when head fails a rule the base did not. |
 | `chart-corpus.yml` | Checks the chart corpus contract and runs its mutation suite. |
+| `codeql.yml` | Scans the workflows and the JavaScript, TypeScript, Python and Rust code with CodeQL and uploads the alerts to code scanning. It replaces GitHub's default setup, which must stay off because GitHub refuses these results while it is on. |
 | `command-tree-parity.yml` | Keeps the OpenCode and Claude command trees identical, and the Vibe skill, agent and prompt copies equal to their sources. |
 | `comment-hygiene.yml` | Rejects forbidden ephemeral-artifact pointers in code comments, except for the rules the repository's quality config switches off through `commentHygiene.disableRules`. |
 | `deep-loop-runtime.yml` | Runs the deep-loop runtime suites, including the command-contract drift check. |
@@ -66,9 +67,12 @@ The repository's documented flow pushes release lines directly, so a gate that r
 
 | Workflow | Push | Pull request | Why |
 |---|---|---|---|
-| `advisory-checks.yml`, `dispatch-enforcement-guard.yml`, `hook-vitest-suites.yml`, `playbook-operator-contract.yml`, `rule-canary-sync.yml`, `sk-doc-script-tests.yml` | yes | yes | Guards over the whole tree |
+| `advisory-checks.yml`, `playbook-operator-contract.yml` | yes | yes | Guards over the whole tree |
+| `dispatch-enforcement-guard.yml`, `hook-vitest-suites.yml`, `rule-canary-sync.yml` | yes, except pushes that change only `specs/` | yes, no path filter | Guards over the whole tree that read nothing under `specs/` |
+| `sk-doc-script-tests.yml` | yes, except pushes that change only `specs/` files other than a `README.md` | yes, no path filter | Of the packets, its jobs read only the README files |
+| `codeql.yml` | yes, except pushes that change only `specs/` | yes, no path filter | The ruleset on `main` waits for its results on a pull request, so a filter there would leave the pull request waiting. Also runs every Monday at 03:41 UTC and by hand |
 | `naming-standard-guard.yml` | `main` and release lines | yes | Runs on `main` and `skilled/v*` pushes and every pull request |
-| `gate-inputs.yml` | yes, no path filter | yes, no path filter | Guards a move of the source tree, the one change a path filter could miss |
+| `gate-inputs.yml` | yes, except pushes that change only `specs/` | yes, no path filter | Guards a move of the source tree. A move also changes files outside `specs/`, so the filter cannot hide one |
 | `bots-runtime.yml`, `chart-corpus.yml`, `command-tree-parity.yml`, `deep-loop-runtime.yml`, `diagram-corpus.yml`, `markdown-link-integrity.yml`, `opencode-v2-battery.yml`, `opencode-plugin-tests.yml`, `pi-entry-checks.yml`, `pi-extension-tests.yml`, `repo-rules-corpus.yml`, `routing-registry-drift.yml`, `runtime-no-spec-import.yml`, `sk-code-script-tests.yml`, `sk-doc-rename-harness.yml`, `sk-doc-script-tests-filtered.yml`, `sk-git-script-tests.yml`, `skill-advisor-stress.yml`, `skill-doc-frontmatter.yml`, `spec-kit-check.yml` | yes, path-filtered | yes, path-filtered | Run only when their inputs change |
 | `changed-packet-validation.yml` | yes | yes | Validates the packets a commit changed and blocks only when head fails a rule the base did not. On push it diffs against the previous tip |
 | `agent-mirror-sync.yml`, `comment-hygiene.yml`, `prompt-card-sync.yml` | no | yes | Review-time checks. agent-mirror-sync.yml runs only when an agent file, the mirror checker or the shared package it loads changes; the pre-commit hook runs the same checkers on every commit |
@@ -86,7 +90,7 @@ Every job except the two in `dependabot-auto-merge.yml` carries a job-level cond
 | Variable | Turns off | Workflows |
 |---|---|---|
 | `SKILLED_CI` | Every switched job | All workflows except `dependabot-auto-merge.yml` |
-| `SKILLED_CI_FRESHNESS` | The whole-tree guards, the naming guard, the gate-input check and the changed-packet check | `advisory-checks.yml`, `changed-packet-validation.yml`, `dispatch-enforcement-guard.yml`, `gate-inputs.yml`, `hook-vitest-suites.yml`, `naming-standard-guard.yml`, `playbook-operator-contract.yml`, `rule-canary-sync.yml`, `sk-doc-script-tests.yml` |
+| `SKILLED_CI_FRESHNESS` | The whole-tree guards, the CodeQL scan, the naming guard, the gate-input check and the changed-packet check | `advisory-checks.yml`, `changed-packet-validation.yml`, `codeql.yml`, `dispatch-enforcement-guard.yml`, `gate-inputs.yml`, `hook-vitest-suites.yml`, `naming-standard-guard.yml`, `playbook-operator-contract.yml`, `rule-canary-sync.yml`, `sk-doc-script-tests.yml` |
 | `SKILLED_CI_TESTS` | The path-filtered suites | `bots-runtime.yml`, `chart-corpus.yml`, `command-tree-parity.yml`, `deep-loop-runtime.yml`, `diagram-corpus.yml`, `markdown-link-integrity.yml`, `opencode-v2-battery.yml`, `opencode-plugin-tests.yml`, `pi-entry-checks.yml`, `pi-extension-tests.yml`, `repo-rules-corpus.yml`, `routing-registry-drift.yml`, `runtime-no-spec-import.yml`, `sk-code-script-tests.yml`, `sk-doc-rename-harness.yml`, `sk-doc-script-tests-filtered.yml`, `sk-git-script-tests.yml`, `skill-advisor-stress.yml`, `skill-doc-frontmatter.yml`, `spec-kit-check.yml` |
 | `SKILLED_CI_REVIEW` | The review-time checks | `agent-mirror-sync.yml`, `comment-hygiene.yml`, `prompt-card-sync.yml` |
 | `SKILLED_CI_REPORTS` | The weekly report and the trigger index rebuild | `strict-pass-freshness-report.yml`, `trigger-index-rebuild.yml` |
@@ -98,7 +102,7 @@ To turn the weekly report off, set `SKILLED_CI_REPORTS` to `off`. The same varia
 
 `dependabot-auto-merge.yml` has no switch on either of its jobs, so no variable turns Dependabot's merge off.
 
-A job skipped by its condition reports Success, so a switched-off job that a ruleset requires stops blocking merges instead of failing. `message-contract.yml` holds the only context the ruleset requires. SKILLED_CI_MESSAGES must stay unset while the ruleset requires that context, and so must `SKILLED_CI`, which switches the same job off.
+A job skipped by its condition reports Success, so a switched-off job that a ruleset requires stops blocking merges instead of failing. `message-contract.yml` holds the only context the ruleset requires. SKILLED_CI_MESSAGES must stay unset while the ruleset requires that context, and so must `SKILLED_CI`, which switches the same job off. The ruleset also waits for CodeQL results on a pull request, so a pull request to `main` cannot merge while `SKILLED_CI_FRESHNESS` is off.
 
 Run `/doctor:ci report` to see each switch state. Run `/doctor:ci toggle` to change one after your yes.
 

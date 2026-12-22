@@ -1,0 +1,58 @@
+name: CodeQL
+
+# GitHub's default setup scans every push and takes no path filter. This workflow scans the same
+# languages with the same query suite, and a push that changes only packets skips it. A trigger
+# index rebuild carries [skip ci] in its message, so it starts no run here either.
+#
+# The ruleset on main waits for CodeQL results on a pull request, so pull_request has no path
+# filter: a filtered pull request would wait for a result that never comes. GitHub refuses the
+# results of this workflow while default setup is on.
+on:
+  pull_request:
+    branches: [main, 'skilled/**']
+  push:
+    branches: [main, 'skilled/**']
+    paths-ignore:
+      - 'specs/**'
+  schedule:
+    - cron: '41 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_FRESHNESS != 'off'
+    runs-on: ubuntu-latest
+    # The slowest language took 437 seconds at most over 39 runs, with a median of 361.
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      # One language that fails must not hide the results of the others.
+      fail-fast: false
+      matrix:
+        language: [actions, javascript-typescript, python, rust]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      # The category matches the one default setup used, so an open alert keeps its history.
+      - name: Analyze and upload the results
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}
