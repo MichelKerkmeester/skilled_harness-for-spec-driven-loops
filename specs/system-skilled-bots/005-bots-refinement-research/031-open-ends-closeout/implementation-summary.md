@@ -57,7 +57,7 @@ _memory:
 
 The checks that were red on main pass on this tree, every phase and parent of the bots skill reads Complete, and the terminal screen tells you why a run ended in plain words.
 
-**CI.** Eight workflows failed on main for causes that had nothing to do with each other. Another session repaired them on main while this packet was in review, and by your answer main's versions were kept. This packet adds what main lacked: valid test types in the deep-loop runtime, a sign-in stub for one more test, a narrower rewrite replay, a check that a new phase names its parent and a deadline a busy machine can keep.
+**CI.** Eight workflows failed on main for causes that had nothing to do with each other. Another session repaired them on main while this packet was in review, and by your answer main's versions were kept. This packet adds what main lacked: valid test types in the deep-loop runtime, a sign-in stub for one more test, a narrower rewrite replay, a check that a new phase names its parent and two deadlines a busy machine can keep.
 
 **Terminal screen.** A run that hit its limit reads `Ran out of time` in the attention list, the sidebar, the timeline, the activity rows and the run menu. A code the table does not know still prints as itself. A bot that never ran opens its page on its name instead of two lines halfway down.
 
@@ -73,7 +73,7 @@ The checks that were red on main pass on this tree, every phase and parent of th
 |------|--------|---------|
 | `.skilled/bin/bots.cjs`, `.skilled/commands/bots/schedule.md`, `.skilled/skills/system-skilled-bots/runtime/lib/` | Modified | Refusals and hints name `setup channel` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/` | Modified | Plain reason words, the empty page, their tests and goldens |
-| `.skilled/skills/system-skilled-bots/runtime/tests/` | Modified | The renamed hints, and a longer deadline in `delegate.vitest.ts` |
+| `.skilled/skills/system-skilled-bots/runtime/tests/` | Modified | The renamed hints, and two longer deadlines in `delegate.vitest.ts` |
 | `.skilled/skills/system-skilled-bots/` docs and metadata | Modified | One command name, corrected line pointers in `ARCHITECTURE.md` and version 1.0.3.0 |
 | `.skilled/skills/system-skilled-bots/changelog/v1.0.3.0.md` | Created | The release note for the above |
 | `.skilled/skills/system-deep-loop/runtime/tests/` | Modified | Test type fixes in ten files, one of them with a `security` stub |
@@ -145,7 +145,7 @@ Each row is a difference between the bots screen and the four approved mockups t
 | Check | Result |
 |-------|--------|
 | Acceptance criteria | 9 of 9 Met, none waived, in [`acceptance-criteria.md`](./acceptance-criteria.md) |
-| Whole suites | Both runs of 2026-12-22 were made in three shards on the tree merged with main. Bots, on `c113ae494f4`: 3,558 passed, 9 skipped, 0 failed. After it only documents and workflow files changed, and the four bots test files that read the documents were rerun: 110 passed. Deep-loop, on `1c6480cd67f`: 4,694 passed, 10 skipped, 0 failed |
+| Whole suites | Both runs of 2026-12-22 were made in three shards on the tree merged with main. Bots, on `c113ae494f4`: 3,558 passed, 9 skipped, 0 failed. After it only documents and workflow files changed, and the four bots test files that read the documents were rerun: 110 passed. Deep-loop, on `1c6480cd67f`: 4,694 passed, 10 skipped, 0 failed. Both suites ran once more on the closing commit `f221b61339c` while another session used the machine. Three tests failed there: a codex deadline case in `delegate.vitest.ts`, the live tree facts case and one account switch case in `quota-failover-run.vitest.ts`. The codex case had a tenth of a second to start, so its deadline was raised like its neighbour's. All three files were then rerun whole and print 0 failed |
 | Terminal crate in UTC | 1,258 passed, 0 failed, 1 ignored, on 2026-12-22 after the last edit |
 | `cargo fmt --check`, clippy with `-D warnings`, the bots typecheck, the deep-loop typecheck and `typecheck:tests` | Exit 0 |
 | Formerly red CI commands | Every group exits 0 on 2026-12-22, the design copy step and the five OpenCode battery unit test files (77 passed) among them. |

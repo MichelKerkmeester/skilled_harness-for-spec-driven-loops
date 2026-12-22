@@ -76,7 +76,7 @@ $ package_skill.py <skill> --check --strict   (over .skilled/skills/*/ and */*/)
 | `.skilled/skills/system-skilled-bots/ARCHITECTURE.md` | Modify | Every stale line pointer corrected |
 | `.skilled/skills/system-skilled-bots/changelog/v1.0.3.0.md` | Create | The release note, with the version in the hub's metadata files |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/` | Modify | Plain reason wording, the empty page and their tests |
-| `.skilled/skills/system-skilled-bots/runtime/tests/` | Modify | The renamed hints and one deadline a busy machine could not keep |
+| `.skilled/skills/system-skilled-bots/runtime/tests/` | Modify | The renamed hints and two deadlines a busy machine could not keep |
 | `.skilled/skills/system-deep-loop/runtime/tests/` | Modify | Test types and a sign-in stub in ten test files |
 | `.skilled/skills/sk-doc/scripts/tests/test_doc_rewrite_guard.py` | Modify | Replay only the file the case reads |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/test-phase-system.sh` | Modify | Check the parent id of an appended phase |

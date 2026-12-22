@@ -185,7 +185,9 @@ describe('delegated runs through the fake vendors', () => {
 
   it('timeout: a stuck codex fake ends timeout and the lease is free', async () => {
     const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CODEX_STUCK: '1' } });
-    const outcome = await runBot(world.input('delegate-codex', { minuteMs: 100 }));
+    // The fake has to start and print its task id before the deadline, which a busy machine cannot
+    // do in a tenth of a second.
+    const outcome = await runBot(world.input('delegate-codex', { minuteMs: 2_000 }));
     expect(outcome).toMatchObject({ kind: 'failed', reason: 'timeout' });
     expect(recordOf(world, outcome).evidence.vendorTaskId).toBe('task_e_fakecloudspike0001');
     expect(leases(world)).toEqual([]);

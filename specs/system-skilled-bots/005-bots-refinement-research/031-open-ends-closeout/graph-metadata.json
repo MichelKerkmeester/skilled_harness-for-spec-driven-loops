@@ -202,7 +202,7 @@
     ],
     "causal_summary": "Eight CI workflows fail on main, so a new regression in the menus, the routing corpus, the README manifest, the skill packages, the OpenCode model roster or the bots, deep-loop and spec-kit suites would hide behind the old one",
     "created_at": "2026-12-21T21:41:51Z",
-    "last_save_at": "2026-12-22T04:51:49.875Z",
+    "last_save_at": "2026-12-22T05:08:19.387Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -214,14 +214,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:cb0666a7533a174cfaeae25148ec99f2a2eea05deade5a68f648f10ea89b89c1",
+    "source_fingerprint": "sha256:f5ef22b74a3db72a90aeb23b37f4fcd802f13760a5555c8cc3d469c60acb2905",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6f7d3962740f294f95951935bd619e328d9c0eca9e98cf265c992a8204d40fea",
+      "spec.md": "331925ea078be68d6314068b3f804eedaa87112d0e32ac811021fa6f03ba397f",
       "plan.md": "f68c041d1745b3becdef20546f5ca0842fb9f5eda8a01964afe63cec6a311139",
-      "tasks.md": "4294cdb1e423c33d622c78bdd8f9045e89ace8b3b77f8b72573ab79c69412d1e",
+      "tasks.md": "d8b1bce8292e366a448f6048a392136394b96ec4ef615e9fb41caea35d5080bc",
       "decision-record.md": "29a8cf56d57f4c74fb89f4d2eee518041b96c2961156f98c359a58df2e702c49",
-      "implementation-summary.md": "712453ea46b92261f2c2f21b4a3d797d760c7ae918e24962ebaa906f12842abf"
+      "implementation-summary.md": "f2f0fd141b54c2b9821b3c06acf4c7174fcbe8e2cd91908f875e964a57f4a6c8"
     },
     "last_active_child_id": null,
     "last_active_at": null

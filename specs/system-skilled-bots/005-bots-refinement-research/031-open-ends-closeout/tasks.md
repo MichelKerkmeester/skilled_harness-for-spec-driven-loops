@@ -127,7 +127,7 @@ contextType: "general"
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met [EVIDENCE: `acceptance-criteria.md` section 2]
-- [x] CHK-021 [P0] Both whole suites ran from the final state [EVIDENCE: Both runs of 2026-12-22 were made in three shards on the tree merged with main. Bots, on `c113ae494f4`: 3,558 passed, 9 skipped, 0 failed. After it only documents and workflow files changed, and the four bots test files that read the documents were rerun: 110 passed. Deep-loop, on `1c6480cd67f`: 4,694 passed, 10 skipped, 0 failed]
+- [x] CHK-021 [P0] Both whole suites ran from the final state [EVIDENCE: Both runs of 2026-12-22 were made in three shards on the tree merged with main. Bots, on `c113ae494f4`: 3,558 passed, 9 skipped, 0 failed. After it only documents and workflow files changed, and the four bots test files that read the documents were rerun: 110 passed. Deep-loop, on `1c6480cd67f`: 4,694 passed, 10 skipped, 0 failed. Both suites ran once more on the closing commit `f221b61339c` while another session used the machine. Three tests failed there: a codex deadline case in `delegate.vitest.ts`, the live tree facts case and one account switch case in `quota-failover-run.vitest.ts`. The codex case had a tenth of a second to start, so its deadline was raised like its neighbour's. All three files were then rerun whole and print 0 failed]
 - [x] CHK-022 [P1] A bot with no conversation has a test [EVIDENCE: `dl_17_a_bot_with_no_run_opens_the_page` in `tests/panes/dl_17.rs`]
 - [x] CHK-023 [P1] A failed live check records its printed error [EVIDENCE: `--cloud requires an interactive terminal` in `022-cloud-hosting-build/decision-record.md`]
 <!-- /ANCHOR:testing -->
