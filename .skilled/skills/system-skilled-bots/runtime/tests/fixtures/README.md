@@ -134,7 +134,7 @@ fixtures/
 | `chat-standin.ts` | Feeds one typed line to a Telegram, Slack, Signal or WhatsApp transport through its own inbound path with the platform replaced in process, so a playbook scenario can hold a test conversation and run the real `bots drain`. `setup <channel>` links the chat; `send <channel> <text> [thread]` prints `conversation=`, `requests=` and one `chat-hears=` line per queued reply. |
 | `golden/cli-plain-output.txt` | The normalised stdout, stderr and exit of each call `cli-golden-output.vitest.ts` makes. |
 | `throw-in-timer.cjs`, `reject-in-timer.cjs` | Loaded with `--require` into a bots CLI by `cli-json-error.vitest.ts`, to fail from a timer outside main's promise. |
-| `drain-race-driver.cjs` | One drain process for `race.vitest.ts`. It loads the runtime, signals ready and waits on a start file so two drains begin together. |
+| `drain-race-driver.cjs` | One drain process for `race.vitest.ts`. It loads the runtime, signals ready and waits on a start file so two drains begin together, then waits after its listing until the other drain has listed too. |
 | `run-bot-child.ts` | Runs one bot through `runBot` in its own process so `isolation.vitest.ts` can hold two runs alive or kill one. |
 
 ---

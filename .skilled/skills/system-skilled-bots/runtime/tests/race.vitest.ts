@@ -50,15 +50,15 @@ vi.mock('node:fs', async (importOriginal) => {
 // hook limit on a busy machine, and a cleanup timeout says nothing about the race.
 afterEach(cleanupTemp, 120_000);
 
-// The barrier makes the loser report a lost claim in nearly every round, so a
-// few rounds already exercise the rename race. The stress run keeps fifty for
+// Both drains list the request before either claims it, so the loser reports a
+// lost claim in every round and a few rounds already exercise the rename race. The stress run keeps fifty for
 // the rare interleaving.
 const ROUNDS = repetitions(5, 50);
 const RUNTIME = resolve(import.meta.dirname, '..');
 const DRIVER = resolve(import.meta.dirname, 'fixtures', 'drain-race-driver.cjs');
 
-function startDriver(world: BotWorld, readyFile: string, startFile: string): Promise<{ code: number | null; stdout: string; stderr: string }> {
-  const child = spawn(process.execPath, [DRIVER, RUNTIME, world.checkoutRoot, world.skilledTree, readyFile, startFile], {
+function startDriver(world: BotWorld, readyFile: string, startFile: string, listedFile: string, peerListedFile: string): Promise<{ code: number | null; stdout: string; stderr: string }> {
+  const child = spawn(process.execPath, [DRIVER, RUNTIME, world.checkoutRoot, world.skilledTree, readyFile, startFile, listedFile, peerListedFile], {
     cwd: world.checkoutRoot,
     env: world.env,
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -118,7 +118,8 @@ describe('drain race', () => {
 
       const start = join(signals, `start-${round}`);
       const ready = [join(signals, `ready-${round}-a`), join(signals, `ready-${round}-b`)];
-      const runs = ready.map((file) => startDriver(world, file, start));
+      const listed = [join(signals, `listed-${round}-a`), join(signals, `listed-${round}-b`)];
+      const runs = ready.map((file, index) => startDriver(world, file, start, listed[index], listed[1 - index]));
       await waitFor(() => ready.every((file) => existsSync(file)), 60_000);
       writeFileSync(start, 'go');
       const results = await Promise.all(runs);
@@ -138,10 +139,9 @@ describe('drain race', () => {
     }
 
     expect(stubRunCount(world)).toBe(ROUNDS);
-    // The barrier makes both drains list the request before either claims it in most rounds;
-    // without it the loser usually finds an empty folder and the rename race is never exercised.
+    // A loser that found an empty folder instead would mean the round never exercised the claim race.
     console.log(`drain race: lost claim reported in ${lostClaims} of ${ROUNDS} rounds`);
-    expect(lostClaims).toBeGreaterThan(ROUNDS / 2);
+    expect(lostClaims).toBe(ROUNDS);
   }, 900_000);
 });
 
