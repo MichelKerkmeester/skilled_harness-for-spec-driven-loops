@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7400,
-    "ok": 22198,
+    "ok": 22206,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31223,
+  "documentsScanned": 31231,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "ce9e1eda0d9852ce0ce0c4198592b9459b3ca9e4ced8e9b1df345f85f5474ae7",
+  "manifestHash": "0759629dd35d078f4604cba2d85dfa991af86ef342ae88703adc4a90d496b227",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48381,
+      "ok": 48392,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -66058,6 +66058,10 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/031-open-ends-closeout/scratch",
       "reason": "excluded directory"
     },
     {

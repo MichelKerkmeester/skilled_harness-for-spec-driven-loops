@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ce9e1eda0d9852ce0ce0c4198592b9459b3ca9e4ced8e9b1df345f85f5474ae7",
+  "manifestHash": "0759629dd35d078f4604cba2d85dfa991af86ef342ae88703adc4a90d496b227",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -7351,6 +7351,9 @@
     ],
     "031 findings fixes": [
       "031 findings fixes"
+    ],
+    "031 open ends closeout operator decisions": [
+      "031-open-ends-closeout operator decisions"
     ],
     "031 search debt verdict operator decisions": [
       "031-search-debt-verdict operator decisions"
@@ -27614,6 +27617,9 @@
     ],
     "close db truncate wal": [
       "close_db truncate wal"
+    ],
+    "close every open end of system skilled bots": [
+      "close every open end of system skilled bots"
     ],
     "close inherited failures": [
       "close inherited failures"
@@ -81475,6 +81481,24 @@
     "open ends cleanup tasks": [
       "open ends cleanup tasks"
     ],
+    "open ends closeout": [
+      "open ends closeout"
+    ],
+    "open ends closeout acceptance criteria": [
+      "open ends closeout acceptance criteria"
+    ],
+    "open ends closeout goal": [
+      "open ends closeout goal"
+    ],
+    "open ends closeout implementation summary": [
+      "open ends closeout implementation summary"
+    ],
+    "open ends closeout plan": [
+      "open ends closeout plan"
+    ],
+    "open ends closeout tasks": [
+      "open ends closeout tasks"
+    ],
     "open ends implementation summary": [
       "open ends implementation summary"
     ],
@@ -92693,6 +92717,9 @@
     ],
     "plain offer reach tasks": [
       "plain offer reach tasks"
+    ],
+    "plain run reasons in the bots screen": [
+      "plain run reasons in the bots screen"
     ],
     "plan": [
       "plan"
@@ -133730,6 +133757,9 @@
     "system skilled bots 1 0 2 0": [
       "system-skilled-bots 1.0.2.0"
     ],
+    "system skilled bots 1 0 3 0": [
+      "system-skilled-bots 1.0.3.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -133771,6 +133801,9 @@
     ],
     "system skilled bots v1 0 2 0": [
       "system-skilled-bots v1.0.2.0"
+    ],
+    "system skilled bots v1 0 3 0": [
+      "system-skilled-bots v1.0.3.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"

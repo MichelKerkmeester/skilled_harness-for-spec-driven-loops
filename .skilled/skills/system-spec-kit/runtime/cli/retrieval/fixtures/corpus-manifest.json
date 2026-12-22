@@ -1,5 +1,5 @@
 {
-  "corpusHash": "1bb69377a4d6466727b51f6f039533cec699be9e989d574738484b7fb16b697d",
+  "corpusHash": "9f3f604169df0e7dd3a8faf7158087fa660f865b1d4177125ad9a8105c2782e1",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31223,
+  "includedPathCount": 31231,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8136,6 +8136,7 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.0.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.0.1.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.0.2.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.0.3.0.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/activity/activity-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/apps/per-bot-apps.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/conversations/bot-conversations.md",
@@ -22166,6 +22167,13 @@
     "specs/system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation/plan.md",
     "specs/system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/031-open-ends-closeout/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/031-open-ends-closeout/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/031-open-ends-closeout/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/031-open-ends-closeout/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/031-open-ends-closeout/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/031-open-ends-closeout/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/031-open-ends-closeout/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/plan.md",
@@ -31247,7 +31255,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "ce9e1eda0d9852ce0ce0c4198592b9459b3ca9e4ced8e9b1df345f85f5474ae7",
+  "manifestHash": "0759629dd35d078f4604cba2d85dfa991af86ef342ae88703adc4a90d496b227",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -41495,6 +41503,10 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/030-docs-alignment-remediation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/031-open-ends-closeout/scratch",
       "reason": "excluded directory"
     },
     {
