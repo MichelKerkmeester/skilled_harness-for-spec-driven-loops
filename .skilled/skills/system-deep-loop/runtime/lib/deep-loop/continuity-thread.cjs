@@ -16,6 +16,10 @@ const crypto = require('node:crypto');
 
 const DEFAULT_TERMINAL_NEXT_FOCUS = '[All tracked questions are resolved]';
 const MAX_DERIVED_FOCUS_LENGTH = 220;
+// The leaf's own recommendation is the next iteration's whole instruction, so a short
+// derived-focus cut would drop most of what it asked for. It keeps a much wider ceiling
+// so only an unbounded paste is trimmed.
+const MAX_LEAF_FOCUS_LENGTH = 2000;
 // A leaf recommendation that opens by closing a frontier node is a bookkeeping
 // step: the reducer, not the next iteration, settles node status. Only a node id
 // right after the verb matches, so "Close the coverage gap" stays a real focus.
@@ -61,12 +65,12 @@ function getRunNumber(item) {
       : 0;
 }
 
-function truncateFocus(value) {
+function truncateFocus(value, maxLength = MAX_DERIVED_FOCUS_LENGTH) {
   const normalized = normalizeText(value);
-  if (normalized.length <= MAX_DERIVED_FOCUS_LENGTH) {
+  if (normalized.length <= maxLength) {
     return normalized;
   }
-  return `${normalized.slice(0, MAX_DERIVED_FOCUS_LENGTH - 3).trimEnd()}...`;
+  return `${normalized.slice(0, maxLength - 3).trimEnd()}...`;
 }
 
 function getLatestByRun(items) {
@@ -182,7 +186,7 @@ function deriveNextFocusFromContinuity({
   if (leafFocus
     && !FRONTIER_CLOSE_FOCUS.test(leafFocus)
     && !resolvedQuestionKeys.has(normalizeKey(leafFocus))) {
-    return truncateFocus(leafFocus);
+    return truncateFocus(leafFocus, MAX_LEAF_FOCUS_LENGTH);
   }
 
   const latestThreadQuestion = getLatestByRun(carriedForwardOpenQuestions);

@@ -210,6 +210,26 @@ describe('continuity threading helpers', () => {
     expect(focus).toBe('Close the projection-surface gap so the report sees everything the advisor scores.');
   });
 
+  it('keeps a long leaf recommendation whole up to its own limit', () => {
+    const leafFocus = 'a'.repeat(1500);
+    const focus = deriveNextFocusFromContinuity({
+      machineOpenQuestions: [{ text: 'Open question?' }],
+      leafNextFocus: leafFocus,
+    });
+
+    expect(focus).toBe(leafFocus);
+  });
+
+  it('cuts a leaf recommendation past its limit to 2000 characters ending in an ellipsis', () => {
+    const focus = deriveNextFocusFromContinuity({
+      machineOpenQuestions: [{ text: 'Open question?' }],
+      leafNextFocus: 'b'.repeat(3000),
+    });
+
+    expect(focus).toHaveLength(2000);
+    expect(focus.endsWith('...')).toBe(true);
+  });
+
   it('returns the terminal sentinel with no open machine question even when the leaf recommends a focus', () => {
     const focus = deriveNextFocusFromContinuity({
       machineOpenQuestions: [],

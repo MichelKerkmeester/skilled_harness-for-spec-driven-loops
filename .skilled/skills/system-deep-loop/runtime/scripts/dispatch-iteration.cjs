@@ -436,10 +436,11 @@ function buildContext(values) {
   };
 }
 
-// The iteration child is a non-interactive worker like a fan-out lineage, and the
-// executor sets AI_SESSION_CHILD=1 for it, but a model only acts on what its prompt
-// says. Without these lines a cli-codex iteration stopped at the documentation-scope
-// question, wrote nothing and exited 0. The wording matches the fan-out lineage prompt.
+// The iteration child is a non-interactive worker like a fan-out lineage, and
+// runWithStdoutLog sets AI_SESSION_CHILD=1 for every kind's child, but a model only
+// acts on what its prompt says. Without these lines a cli-codex iteration stopped at
+// the documentation-scope question, wrote nothing and exited 0. The wording matches
+// the fan-out lineage prompt.
 function childDispatchPreamble(artifactDir) {
   return [
     'GATE 3 IS PRE-RESOLVED. DO NOT ASK THE DOCUMENTATION-SCOPE QUESTION.',
@@ -600,8 +601,14 @@ function runWithStdoutLog(dispatch, artifactDir, iteration) {
   const stdoutLogPath = iterationFilePath(artifactDir, iteration, '.out');
   fs.mkdirSync(path.dirname(stdoutLogPath), { recursive: true });
   rotateLineageLog(stdoutLogPath);
+  // Every iteration child is a non-interactive worker, so the marker rides the
+  // filtered parent env the audited runner hands every kind.
+  const guardContext = {
+    ...dispatch.guardContext,
+    env: { ...(dispatch.guardContext?.env ?? process.env), AI_SESSION_CHILD: '1' },
+  };
   try {
-    return runAuditedExecutorCommand({ ...dispatch, stdoutLogPath });
+    return runAuditedExecutorCommand({ ...dispatch, guardContext, stdoutLogPath });
   } finally {
     if (fs.existsSync(stdoutLogPath)) writeRedactedLineageLog(stdoutLogPath, stdoutLogPath);
     const narrativeRedactions = maskIterationNarrative(artifactDir, iteration);
@@ -895,7 +902,6 @@ function runMistralVibe(context) {
     VIBE_SPEC_FOLDER: path.resolve(repoRoot, context.specFolder),
     // The leaf has no user turn to answer the spec gate, so the gate is a no-op, as in fan-out.
     SYSTEM_SPEC_GATE_DISABLED: '1',
-    AI_SESSION_CHILD: '1',
     // The session-start hook's self-heal compiles into the checkout; the parent owns that.
     SPECKIT_DIST_AUTO_REBUILD: '0',
   };
