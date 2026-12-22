@@ -7,7 +7,7 @@ trigger_phrases:
   - "refero sitemap crawler"
 importance_tier: normal
 contextType: general
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Refero style-library extractor
@@ -71,7 +71,7 @@ scripts/
 ```text
 ../library/<slug>/
   DESIGN.md  design-tokens.json                                        # the two Extended tabs; DESIGN.md gains a Source link to its Refero page
-  <slug>-canonical.json                                               # raw provenance
+  <slug>-canonical.json                                               # provenance and the parsed design system, without the page's raw measurements
   source.md                                                           # link back to the Refero style + original site + preview
 ```
 
@@ -82,7 +82,7 @@ node extract-refero.mjs --enumerate-only     # refresh crawl-manifest.json from 
 node extract-refero.mjs --self-test          # re-capture cursor and byte-diff vs ../library/cursor/ (writes nothing real)
 node extract-refero.mjs --limit 50           # capture up to 50 not-yet-done styles
 node extract-refero.mjs --only <uuid|slug>   # (re)capture a single style
-node extract-refero.mjs --normalize          # migrate existing folders to the current shape
+node extract-refero.mjs --normalize          # migrate existing folders to the current shape, offline
 node extract-refero.mjs                      # capture ALL remaining pending/stale/error styles
 ```
 
