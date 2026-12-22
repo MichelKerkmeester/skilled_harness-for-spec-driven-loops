@@ -68,12 +68,14 @@ jobs:
           node-version: '22'
 
       # The runtime links @spec-kit/shared by path, so the spec-kit workspace is
-      # installed and the shared package built before the runtime's own install.
+      # installed and built before the runtime's own install. The whole workspace is built
+      # because the phased-folder suite runs create.sh, which needs the compiled
+      # description generator to make a phase parent.
       - name: Install the deep-loop runtime and the shared package it links
         run: |
           set -euo pipefail
           npm --prefix .opencode/skills/system-spec-kit ci
-          ( cd .opencode/skills/system-spec-kit/shared && ../node_modules/.bin/tsc --build )
+          npm --prefix .opencode/skills/system-spec-kit run build
           npm --prefix .opencode/skills/system-deep-loop ci
           npm --prefix .opencode/skills/system-deep-loop/runtime ci
 
