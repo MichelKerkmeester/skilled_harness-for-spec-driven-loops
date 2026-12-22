@@ -4,7 +4,7 @@ description: "Read-only BOT.md definition checker that audits a repository's bot
 trigger_phrases:
   - "bot-check.cjs"
   - "bots definition checker"
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # system-skilled-bots / scripts
@@ -28,6 +28,7 @@ scripts/
 ├── bots-ui-release.cjs      # Writes and verifies the prebuilt screen's release manifest, and downloads a verified binary
 ├── capability-report.cjs    # One row per catalog feature, joined to vitest and cargo results
 ├── setup-bootstrap.cjs      # The dependency check the CLI loads before the runtime
+├── contact_sheet.py         # Draws the one tracked picture of the terminal screen from a capture run
 ├── cloud-spike.cjs          # Starts one vendor cloud sandbox task and reports its id, URL and completion
 ├── cloud-spike-fakes/       # Fake claude and codex that print the vendors' documented cloud output
 └── fixtures/                # Four clean bots folders plus one folder per hard invariant
@@ -44,6 +45,7 @@ scripts/
 | `bots-ui-release.cjs` | The release manifest of the prebuilt terminal screen: each macOS target's file, size and SHA-256 beside the version and the payload contract. `manifest` writes it and `verify` checks one asset against it, exiting 4 on `ui-checksum-mismatch`, `ui-release-target-missing`, `ui-manifest-invalid` or `ui-contract-mismatch`. The `Bots UI Release` workflow runs both, and `bots ui --download` calls `downloadAndVerify`, which installs a binary only after the contract, the SHA-256 and the build attestation pass. The checksum catches corruption; the attestation, `ghAttestationVerifier` running `gh attestation verify` against the release workflow and `refs/heads/main` with a 60-second timeout, catches a replaced release. Exports `MANIFEST_NAME`, `releaseTarget`, `assetName`, `buildManifest`, `verifyAsset`, `downloadAndVerify` and `ghAttestationVerifier`. Needs Node, and `gh` for a download. |
 | `capability-report.cjs` | Joins each feature catalog entry's "Validation And Tests" rows to a vitest JSON report (`--vitest`) and a cargo test log (`--cargo`) and prints one row per feature: `pass` only when every listed automated test passed, `fail` when one failed, `not run` otherwise. It runs no test, `--json` prints the rows with each test's status, and it exits 1 when a feature failed and 2 when an input does not read. |
 | `setup-bootstrap.cjs` | The CLI's first step, in plain CommonJS because every other verb needs tsx: it reads the runtime's Node range, finds npm on PATH and checks that tsx resolves from both runtime roots. `.skilled/bin/bots.cjs` requires it for `bots setup` before any runtime module loads. |
+| `contact_sheet.py` | Draws `../assets/screenshots/contact-sheet.png` from the folders a capture run wrote. It finds twelve captures by name, needs Pillow and exits 1 naming any capture that is missing. The run that feeds it is in [`terminal-screen/index.md`](../assets/screenshots/terminal-screen/index.md). |
 | `cloud-spike.cjs` | A spike harness for handing a run to a vendor's cloud sandbox. `--vendor claude` starts a Claude Code cloud session, `--vendor codex` runs `codex cloud exec` and polls `codex cloud status`, and `--vendor routine` fires a Claude Code scheduled task's API trigger from `BOTS_SPIKE_ROUTINE_URL` and `BOTS_SPIKE_ROUTINE_TOKEN`. It prints one JSON line with `vendor`, `id`, `url`, `state` and `finished`. A Claude session finishes when its Stop-hook reply file appears in `BOTS_SPIKE_REPLY_DIR`, since the Claude CLI has no status call. The line also says whether the start was `sent`, names the `binary` that ran, whether it is a `fake`, and whether `--live` was set. `--call-seconds` (default 60) bounds each vendor call. Without `--live` it refuses any vendor binary outside `cloud-spike-fakes/` and any trigger URL whose host is not a loopback address, and it never follows a redirect, so a test never spends plan usage; with `--live` it refuses a fake first on PATH. The trigger token never reaches a vendor CLI and is scrubbed from output in its raw and encoded forms. Exits 0 done, 1 failed, 2 refused, 3 unavailable (nothing went out, or the answer proves no task was created: an HTTP 4xx, a Claude `ok: false` line or a Codex usage error), 4 unfinished and 5 started-unknown (the start went out and then something failed, so the vendor may hold the task and the line carries what came back for stopping it). Wired into nothing else. |
 | `cloud-spike-fakes/` | Fake `claude` and `codex` executables for the harness and its test, printing the output shapes the vendors document. |
 | `fixtures/` | Defect fixtures, one per hard invariant, described in [`fixtures/README.md`](fixtures/README.md). |
