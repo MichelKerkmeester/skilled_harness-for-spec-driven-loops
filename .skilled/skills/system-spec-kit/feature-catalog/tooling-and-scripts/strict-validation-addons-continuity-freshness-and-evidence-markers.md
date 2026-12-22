@@ -6,7 +6,7 @@ trigger_phrases:
   - "continuity-freshness"
   - "evidence-marker lint"
   - "bracket-depth audit"
-version: 1.6.1.0
+version: 1.6.2.0
 ---
 
 # Strict validation add-ons: continuity freshness and evidence markers
@@ -15,7 +15,7 @@ version: 1.6.1.0
 
 `validate.sh --strict` runs four rules that a default run leaves out. They check whether a completion claim, a verified row or a generated metadata file still matches the packet as it is now.
 
-A standalone audit script sits next to them. It finds malformed `[EVIDENCE:...]` markers and can repair one kind of them. It is not part of the strict run.
+A standalone audit script sits next to them. It finds malformed `[EVIDENCE:...]` markers and can repair those that close with `)`. It is not part of the strict run.
 
 ---
 
