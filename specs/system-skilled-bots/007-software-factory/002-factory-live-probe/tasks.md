@@ -60,7 +60,7 @@ A paid run is always these steps: `bots enqueue <bot> --source probe --key <item
 - [x] T010 Create the ticket track with `create.sh --level phase-parent --path specs/factory/001-tickets` and one Level 1 Draft packet at `specs/factory/001-tickets/001-probe`, run from the clone, then commit and push both (`$C/specs/factory/001-tickets`). Verify: `bash "$C/.skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh" "$C/specs/factory/001-tickets/001-probe" --strict --quiet` prints `RESULT: PASSED`.
 - [x] T011 Ask the operator ASK-2 and record it (`probe-results.md`). The exact ask: "May I create three test issues in `MichelKerkmeester/skilled-factory-probe`, and will you create a ClickUp list named `Factory probe` with the statuses `ready`, `working`, `waiting`, `review`, `failed` and `done` and the same three tickets? I need the space it goes in and the list id. No token is needed in this phase." Verify: `rg -c '^\| ASK-2 \|' "$E"` prints 1.
 - [x] T012 Create the three issues: a small function to add, a bug with a clear failing case and a ticket too vague to build, or record that the operator said no (`probe-results.md`). Verify: `gh issue list -R "$N" --json number -q length` prints 3.
-- [ ] T013 Record the ClickUp list id and its status names from the operator, or `none` with what that leaves open for phase 004 (`probe-results.md`). Verify: `rg -c '^CLICKUP-LIST: ' "$E"` prints 1.
+- [x] T013 Record the ClickUp list id and its status names from the operator, or `none` with what that leaves open for phase 004 (`probe-results.md`). Verify: `rg -c '^CLICKUP-LIST: ' "$E"` prints 1.
 <!-- /ANCHOR:phase-1 -->
 
 ---

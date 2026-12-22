@@ -64,6 +64,10 @@ Run on 2026-12-22 in the clone with `codex sandbox -c 'sandbox_mode="workspace-w
 
 Issues in the scratch repository: 1 "Add a truncateSlug function", 2 "slugify drops the German sharp s" (bug, `slugify("Straße")` gives `stra-e` on the host) and 3 "Make the text handling better" (too vague on purpose).
 
+CLICKUP-LIST: 1200600000023042, statuses `ready` (not started), `working`, `waiting`, `review`, `failed` (active) and `done` (closed)
+
+The list is named "Factory probe" and is private to the operator. The operator asked for it on 2026-12-22: "Use aside browser use and create a private list in product space yourself". It holds the same three tickets, all in `waiting`, so none is in the trigger state yet. The id was read from the list's web address. No API call has confirmed it, because this phase uses no ClickUp token.
+
 ---
 
 ## 5. Paid runs: preparation
