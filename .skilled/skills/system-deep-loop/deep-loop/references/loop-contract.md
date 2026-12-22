@@ -8,7 +8,7 @@ trigger_phrases:
   - "loop state JSONL"
 importance_tier: important
 contextType: reference
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # Loop Contract
@@ -17,7 +17,13 @@ The loop contract has three parts in the packet that owns the loop.
 
 ## 1. OVERVIEW
 
+### Purpose
+
 The contract is the `goal.md` Loop row, the `loop.md` table and the `loop-state.jsonl` log that declare and record a loop's work. `loop.cjs` enforces it, so a packet that breaks a rule is refused before any work runs. The runner also binds every row it writes to one packet and one checkout.
+
+### When to Use
+
+Read it before you write or change a packet's Loop row, `loop.md` or `loop-state.jsonl`.
 
 ---
 

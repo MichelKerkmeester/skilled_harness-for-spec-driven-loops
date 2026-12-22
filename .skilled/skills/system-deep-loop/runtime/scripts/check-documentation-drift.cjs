@@ -4,6 +4,7 @@
 // ───────────────────────────────────────────────────────────────────
 'use strict';
 
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -1227,6 +1228,25 @@ function factsOutcomeKeyPathErrors(root) {
 }
 
 /**
+ * Reports whether a relative path absent from disk is present in the repository's git state: either
+ * git tracks it (a file or a folder with tracked files under it) or git ignores it. A trailing
+ * slash is kept so a folder ignore rule can match a path that is not on disk. A git failure counts
+ * as absent.
+ */
+function factsNamedPathInGit(root, relativePath) {
+  const tracked = spawnSync('git', ['ls-files', '--', relativePath], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  if (tracked.status === 0 && tracked.stdout.trim() !== '') return true;
+  const ignored = spawnSync('git', ['check-ignore', '-q', '--', relativePath], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  return ignored.status === 0;
+}
+
+/**
  * Checks every path the facts docs, the benchmark README and the behavior-benchmark scenarios name,
  * so a doc that points at a moved or retired tree fails instead of sending an operator to a folder
  * that is gone.
@@ -1247,7 +1267,9 @@ function factsNamedPathErrors(root) {
       const named = factsNamedPathCut(token);
       if (named === '' || factsNamedPathExempt(named)) continue;
       const target = named.replace(FACTS_NAMED_PATH_LINE_RANGE, '');
-      if (fs.existsSync(path.resolve(hubToken ? hubRoot : repositoryRoot, target))) continue;
+      const baseRoot = hubToken ? hubRoot : repositoryRoot;
+      if (fs.existsSync(path.resolve(baseRoot, target))) continue;
+      if (factsNamedPathInGit(baseRoot, target)) continue;
       errors.push(`facts: ${relativeFile}:${line} names missing path ${token}`);
     }
   }
