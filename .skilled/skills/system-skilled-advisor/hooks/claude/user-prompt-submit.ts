@@ -568,7 +568,10 @@ export async function handleClaudeUserPromptSubmit(
   let hookDisabled = false;
 
   try {
-    hookDisabled = !skillAdvisorHookEnabled() || process.env.SPECKIT_SKILL_ADVISOR_HOOK_DISABLED === '1';
+    // A dispatched child carries AI_SESSION_CHILD=1; its fixed task prompt needs no route hint.
+    hookDisabled = !skillAdvisorHookEnabled()
+      || process.env.SPECKIT_SKILL_ADVISOR_HOOK_DISABLED === '1'
+      || String(process.env.AI_SESSION_CHILD ?? '').trim() === '1';
     if (hookDisabled) {
       emitDiagnostic({
         runtime,

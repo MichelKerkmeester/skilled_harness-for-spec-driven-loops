@@ -24,7 +24,7 @@ trigger_phrases:
   - "vibe advisor adapter"
 importance_tier: normal
 contextType: reference
-version: 3.6.29.0
+version: 3.6.30.0
 ---
 
 # Skill Advisor: Prompt Routing Context
@@ -49,7 +49,7 @@ The exported `handleClaudeUserPromptSubmit` accepts a prompt payload. It checks 
 
 `decideDirectiveLifecycleDelivery` reduces repeated context for a known session. It keeps the brief head and drops the repeated `Directives:` block. The handler returns `hookSpecificOutput.additionalContext`. It returns `{}` when its switch is off. It also returns `{}` when input is invalid. When its own code throws, it returns the outage fallback, or the skipped fallback for a skipped prompt. It returns `{}` only when the payload carries no prompt string or that fallback cannot be rendered.
 
-Pi calls the shared handler from its input extension. Vibe's turn-start composer calls `buildAdvisorPart`. The OpenCode plugin handles its own `experimental.chat.system.transform` event.
+Pi calls the shared handler from its input extension. Vibe's turn-start composer calls `buildAdvisorPart`. The OpenCode plugin handles its own `experimental.chat.system.transform` event. A dispatched child session (`AI_SESSION_CHILD=1`) is skipped like a disabled hook: the handler returns `{}` with a `skipped` diagnostic and the OpenCode plugin injects nothing, because a child's prompt is a fixed task rather than a user request to route.
 
 ---
 

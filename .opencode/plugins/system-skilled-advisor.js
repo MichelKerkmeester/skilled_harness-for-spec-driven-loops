@@ -1471,6 +1471,11 @@ async function MkSkillAdvisorPlugin(ctx, rawOptions) {
     try {
       output.system = Array.isArray(output?.system) ? output.system : [];
 
+      // A dispatched child carries AI_SESSION_CHILD=1; its fixed task prompt needs no route hint.
+      if (String(process.env.AI_SESSION_CHILD ?? '').trim() === '1') {
+        return;
+      }
+
       if (!options.enabled) {
         return;
       }
