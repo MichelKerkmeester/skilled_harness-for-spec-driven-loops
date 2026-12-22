@@ -121,7 +121,7 @@ About two thirds of the tracked files are loop state under `specs/`: the `resear
 allow-count Eight workflows | the sentence names all eight workflow files
 -->
 
-Three larger jobs do the same with the few paths their suites read: the CLI and runtime vitest jobs of `spec-kit-check.yml` and `deep-loop-runtime.yml`. The CLI job names two archived packets and one archived fixture folder again, and the deep-loop job names the folders of five recorded loop logs. A test added to one of these jobs that reads another loop-state path must add that path to the job's pattern list. A workflow that validates packets, checks links or walks every README keeps the full checkout, as do the other four jobs of `spec-kit-check.yml`.
+Three larger jobs do the same with the few paths their suites read: the CLI and runtime vitest jobs of `spec-kit-check.yml` and `deep-loop-runtime.yml`. The CLI job names two archived packets again, and the deep-loop job names the folders of five recorded loop logs. A test added to one of these jobs that reads another loop-state path must add that path to the job's pattern list. A workflow that validates packets, checks links or walks every README keeps the full checkout, as do the other four jobs of `spec-kit-check.yml`.
 
 ---
 

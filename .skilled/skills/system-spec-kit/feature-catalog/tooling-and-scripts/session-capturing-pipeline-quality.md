@@ -7,7 +7,7 @@ trigger_phrases:
   - memory save quality gate
   - sufficiency enforcement
   - template contract validation
-version: 1.6.1.0
+version: 1.6.2.0
 ---
 
 # Session Capturing Pipeline Quality
@@ -207,7 +207,7 @@ The closure feature consists of these distinct shipped behaviors:
 | `runtime/cli/tests/generate-context-cli-authority.vitest.ts` | Automated test | Explicit CLI root-spec authority coverage plus `--stdin`, `--json`, and positional JSON file-input structured-path behavior |
 | `runtime/cli/tests/semantic-signal-golden.vitest.ts` | Automated test | Trigger-phrase quality regression coverage for the canonical continuity output-quality fixes |
 | `runtime/cli/tests/test-extractors-loaders.js` | Automated test | Dist/export regression suite for extractors and loader |
-| `runtime/cli/tests/test-integration.vitest.ts` | Automated test | End-to-end script workflows; legacy `test-integration.js` test file removed |
+| `runtime/cli/tests/test-integration.vitest.ts` | Automated test | Script export surfaces, anchor cleanup and the compiled `generate-context.js` entrypoint; legacy `test-integration.js` test file removed |
 
 ---
 
