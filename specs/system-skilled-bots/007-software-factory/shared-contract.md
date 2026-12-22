@@ -347,9 +347,9 @@ The sk-code alignment bot adds the rows below. It needs phases 003 to 005 only. 
 |---------|-------|
 | 2, ending | `reports`, a list of issues the feeder files before the item leaves `working` |
 | 3 | `standards.json`: the last check of each rule file |
-| 4 | A bot's `rule` may be `standards`. Only one bot may have it, and it has no stops and no `chores` |
+| 4 | A bot's `rule` may be `standards`. Only one bot may have it, and it has no stops and no `chores`. Its own field `ruleChanges`, false by default, says that sk-code is developed in this repository |
 | 5, item | Id `rules-<yyyy-mm-dd>`. It follows the chore column of the ending words and gets the ending word `finding-invalid` with state `failed` |
-| 5, publish result | `refused:rule-file-edit`, for this rule only: a tree that changes `.skilled/skills/sk-code/`, or anything under `.skilled/` in a repository that vendors Skilled |
+| 5, publish result | `refused:rule-file-edit`, for this rule only: a tree that changes `.skilled/skills/sk-code/`, or anything under `.skilled/` while `ruleChanges` is off |
 | 7 | A rule question is an issue and never a parked question, so it holds nothing |
-| 8 | The `issues` token also creates issues. An issue the factory's App wrote may start a ticket only with a `factory-rule-change` marker and a trigger label set by an allowed person. Every other issue of the App is refused as before |
+| 8 | The `issues` token also creates issues. An issue the factory's App wrote may start a ticket only with a `factory-rule-change` marker as its last line, a matching key, `ruleChanges` on and a trigger label set by an allowed person. Every other issue of the App is refused as before |
 | 9 | `factory-standards`: rule `standards`, `cli-codex`, `workspace-write`, `shared`, no stops |

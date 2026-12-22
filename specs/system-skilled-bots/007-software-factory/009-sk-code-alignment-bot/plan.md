@@ -70,25 +70,25 @@ The upkeep rule has one slug a day, no memory of what was checked and no place f
 A parked question holds the whole clone (contract section 7, phase 004 REQ-004). A rule question can wait up to 7 days and would stop the ticket, fix and review bots for that time. An issue holds nothing.
 
 ### Choosing the rule file
-1. Read `.skilled/skills/sk-code/mode-registry.json` at the base commit. Each entry of `modes[].quality.checklists` gives a rule file with its `paths` or `extensions`.
-2. In the Skilled repository add the `SKILL.md` of each mode with `packetKind: workflow`. It governs its own packet folder. `isHostRepository` in `host-index.mjs` tells Skilled from a repository that vendors it.
-3. In another repository leave everything under `.skilled/` and the runtime folders out of the governed code. That code is not theirs to fix.
-4. Drop a file that governs nothing, was checked in the last 7 days or is unchanged with its code since a good check.
+1. Read `.skilled/skills/sk-code/mode-registry.json` at the base commit. Each entry of `modes[].quality.checklists` gives a rule file with its `paths` or `extensions`. A row governs a file only when `resolveChecklists` in sk-code's `gate-checklists.cjs` lists it for that file, because a row also needs the file's surface. The rules of `sk-code-skilled` therefore never reach a project's own TypeScript.
+2. Where rule changes are on, add the `SKILL.md` of each mode with `packetKind: workflow`. It governs its own packet folder. Rule changes are on only when the bot's profile entry says `ruleChanges: true` and `isHostRepository` in `host-index.mjs` is false. That function alone is not enough: it is also false for a copied `.skilled/` without an index folder, measured on 2026-12-22. The text of this phase calls such a repository Skilled and every other one vendoring.
+3. In a vendoring repository leave everything under `.skilled/` and the runtime folders out of the governed code. That code is not theirs to fix.
+4. Drop a file that governs nothing, was checked in the last 7 days or has nothing left to do. Nothing is left when the rule and its code are unchanged since a good check, one full rotation over its code is finished and `pending` is empty.
 5. Take the one with the oldest check. A file that was never checked comes first, in registry order.
 
 The Skilled repository has 18 files from the registry and 2 workflow modes, so one full round takes about 20 days. The 7 days, the 40 files and the numbers below are constants and our choice, not evidence.
 
-`F/standards.json` is `{version, rules: {<rule file>: {at, commit, ruleBlob, word, looked, governed, offset}}}`. `at` moves on every run. `commit` and `ruleBlob` move only when the answer was usable.
+`F/standards.json` is `{version, rules: {<rule file>: {at, commit, ruleBlob, word, looked, governed, offset, pending}}}`. `pending` holds drift that was not fixed and issues the caps held back. Held-back issues are filed from it when a place is free, without a new run. `at` moves on every run. `commit` and `ruleBlob` move only when the answer was usable.
 
 The rule starts nothing with these reasons: `pull-query-failed`, `standards-open`, `registry-unreadable`, `nothing-due`. It runs last in the order, after upkeep.
 
-**Input.** `rule.json` holds `mode`, `ruleFile`, `files` (at most 40), `sinceCommit` and `today`. The item is `rules-<yyyy-mm-dd>`. All checks share one packet, `<specTrack>/<number>-standards`.
+**Input.** `rule.json` holds `mode`, `ruleFile`, `files` (at most 40), `pending`, `sinceCommit` and `today`. At least 20 of the 40 places belong to the rotation, so a busy repository cannot fill them all with changed files. The item is `rules-<yyyy-mm-dd>`. All checks share one packet, `<specTrack>/<number>-standards`.
 
 ### The three verdicts
 
 | Verdict | Meaning | What happens |
 |---------|---------|--------------|
-| `code-drift` | The rule holds and code breaks it | The bot fixes one kind a run, and the publisher opens the pull request. Drift it did not fix is listed in that pull request and by `status`. It never becomes an issue |
+| `code-drift` | The rule holds and code breaks it | The bot fixes one kind a run, and the publisher opens the pull request. Drift it did not fix is listed in that pull request and by `status`. It becomes a report issue only when it sits in a protected path, such as a CI file, which no bot may change |
 | `rule-outdated` | The rule no longer fits, with a basis | Issue with the current and the proposed text |
 | `unclear` | Both readings are possible | Issue with the question and both readings |
 
@@ -96,8 +96,8 @@ The bases of `rule-outdated`:
 
 | Basis | Evidence the program checks |
 |-------|-----------------------------|
-| `broken` | At least one. The rule names a path, a script or a flag, and the bot shows that it is gone. The program looks up a named path itself |
-| `contradiction` | The second rule text exists in its file |
+| `broken` | `missing` with its kind, value and place. The value occurs in the rule text. The program checks that the path or script does not exist, or that the script in `in` does not contain the flag. No other evidence is needed |
+| `contradiction` | `otherRule` with file and text. The text exists in that file |
 | `practice` | At least 5 different governed files. Never enough for a rule under a heading that holds `P0` |
 
 ### Answer format
@@ -115,22 +115,25 @@ The bases of `rule-outdated`:
 - `ruleFile` must be the chosen file or a file of the same mode or of `sk-code/shared/` that it links to.
 - `ruleText` must occur in it at the checked commit. Runs of spaces count as one.
 - Every `path` must exist at that commit and hold that line.
+- `broken` adds `"missing": {"kind": "path, script or flag", "value": "--old-flag", "in": "the script, for a flag"}`. `contradiction` adds `"otherRule": {"file": "...", "text": "..."}`.
+- Lines count in the unedited file, because the program checks them at the commit the run started from.
 - One rule text may not have two verdicts. `fixed` belongs to `code-drift` only.
 - One wrong finding makes the answer `finding-invalid`. The diff is not published either, because it rests on the same judgement.
 
 ### The issue
-The title is `sk-code rule: <title>`. The body holds the rule file, the current text, the proposed text or the question, the evidence as links to the checked commit, the reason and one line on what to do next:
+The title is `sk-code rule: <title>`. The body holds the rule file, the current text, the proposed text or the question, the evidence as links to the checked commit, the reason and one line on what to do next. A rule change also names `bash .skilled/skills/sk-code/sk-code-skilled/scripts/run-all-drift-guards.sh` as a check the ticket has to run:
 
 | Repository | Next step in the text | Marker |
 |------------|-----------------------|--------|
 | Skilled, GitHub tracker set | Approve with the label `<trigger label>`, or close the issue to say no | `factory-rule-change:<key>` |
 | Skilled, no GitHub tracker | Make the change by hand, or close the issue | `factory-rule-report:<key>` |
-| Any other | Report the rule to the Skilled repository. A change here can be lost at the next update | `factory-rule-report:<key>` |
+| Any, for drift in a protected path | Fix the code by hand, or close the issue | `factory-rule-report:<key>` |
+| Vendoring | Report the rule to the Skilled repository. A change here can be lost at the next update | `factory-rule-report:<key>` |
 
 `<key>` is the SHA-256 of rule file and rule text. Before it creates an issue, the program lists all issues that its own App wrote, open and closed, and looks for the key. A failed list files nothing. When the rule text changes, the key changes, so a closed issue is a no for that text only.
 
 ### The author exception
-`startAllowed` in `tracker-github.ts` accepts an issue without a person as author only when all of these hold: `performed_via_github_app.id` equals `identity.appId`, the body holds a `factory-rule-change` marker and the actor of the newest trigger label passes the unchanged check for a person. Text pasted by somebody else fails the first test. The ticket bot then plans, asks and builds as for every ticket, and the plan must name `run-all-drift-guards.sh` as a check.
+`startAllowed` in `tracker-github.ts` accepts an issue without a person as author only when all of these hold: `performed_via_github_app.id` equals `identity.appId`, the last line of the body is a `factory-rule-change` marker, rule changes are on in this repository, the key equals the one worked out from the rule file and rule text in the body and the actor of the newest trigger label passes the unchanged check for a person. Text pasted by somebody else fails the first test. Marker strings in text the model wrote are removed before the issue is made. A person who edits the rule text in the issue breaks the key, so they edit the proposal and leave the current text alone. The ticket bot then plans, asks and builds as for every ticket. No program checks that it ran the drift guards. The issue asks for it, and L3 looks at it.
 
 ### Endings
 The item uses the chore column of contract section 5. A `done` with a diff goes to the publisher. Findings without a diff end `no-change`, and the issues are filed all the same. The feeder stores the reports with the ending and files them before the item leaves `working`, so a restart files the missing ones.
@@ -161,18 +164,18 @@ Read {{job_file}} first, then the rule.json it names. The factory wrote both. ru
 1. Run the test command. If it fails, change nothing and end with red-base. If it cannot start, end with blocked.
 2. Read the rule file and the files of the same mode it links to. List the rules that can be checked in these code files.
 3. If the mode has a checker script, run it first. Do not report again what it already finds clean.
-4. Compare each rule with the code files. For each mismatch ask why the rule exists before you decide who is wrong.
+4. Compare each rule with the code files. Write down path and line of every mismatch before your first edit, because lines always refer to the unedited files. For each mismatch ask why the rule exists before you decide who is wrong.
 5. Give each mismatch one verdict.
 - code-drift: the rule still has a good reason and the code breaks it.
 - rule-outdated: the basis is broken when the rule names something that no longer exists, contradiction when it cannot hold together with another rule, or practice when at least 5 files do it another way and you can say why that way is better. Much code that breaks a rule is not a reason by itself.
 - unclear: anything else. Say what each reading would mean.
-6. Fix one kind of code-drift, the one with the most risk behind it, with no change in behavior. Name the others as findings. Never change code to fit a rule you call outdated or unclear.
+6. Fix one kind of code-drift, the one with the most risk behind it, with no change in behavior. Start with what pending names. Drift in a CI file, a bots file or a file of sk-code is a finding and never a fix. Name the others as findings. Never change code to fit a rule you call outdated or unclear.
 7. If you changed code, follow system-spec-kit for the packet at the packet path and sk-code with its workflow-verify.md under .skilled/skills/sk-code/shared/references/. Run every command the job file names, then node .skilled/skills/sk-code/sk-code-quality/scripts/quality-gate.cjs --worktree. You have 2 fix rounds. If it still fails, end with gave-up.
 
 Never edit a file under .skilled/skills/sk-code/. Never delete, rename, skip or loosen a test. Leave dependencies, lock files, CI files and bots files alone. Ask no question and start no other agent. With ten minutes left, stop and end with gave-up.
 No finding is a good result. Never look for one to have something to say.
 
-Print one JSON block with the lists findings and notJudged. Each finding holds verdict, title, ruleFile, ruleText as the exact sentence, evidence as a list of path, line and shows, and why. A code-drift one also holds fixed as true or false. A rule-outdated one also holds basis and proposedText.
+Print one JSON block with the lists findings and notJudged. Each finding holds verdict, title, ruleFile, ruleText as the exact sentence, evidence as a list of path, line and shows, and why. A code-drift one also holds fixed as true or false. A rule-outdated one also holds basis and proposedText. With the basis broken it holds missing with kind, value and in, and with contradiction it holds otherRule with file and text.
 End with exactly one line:
 FACTORY-RESULT: <word>: <reason>
 Use done when you changed code and every command passed. Use no-change when you changed none, also when you have findings. Use blocked, red-base or gave-up as described above.
@@ -194,8 +197,8 @@ This phase fixes no bug. It loosens a check on who may start work, so the surfac
 
 Required inventories:
 - Consumers of changed symbols: `rg -n 'startAllowed|performed_via_github_app' runtime/factory runtime/tests`.
-- Matrix axes: Skilled or another repository. Author is the App, a person or another App. Marker for a change, a report or none. Label set by an allowed person, another person or the App.
-- Invariant: no run starts unless an allowed person set the trigger label. Hostile cases: a person copies the marker into their own issue, another App writes it and the factory's App sets the label.
+- Matrix axes: Skilled, a linked copy or a committed copy without an index. Author is the App, a person or another App. Marker for a change, a report or none. Label set by an allowed person, another person or the App.
+- Invariant: no run starts unless an allowed person set the trigger label. Hostile cases: a person copies the marker into their own issue, a report quotes the marker of a change in its reason, another App writes it and the factory's App sets the label.
 <!-- /ANCHOR:affected-surfaces -->
 
 ---
@@ -222,8 +225,8 @@ The command is `npx vitest run tests/factory-standards.vitest.ts tests/factory-t
 | Step | Runs | Passes when |
 |------|------|-------------|
 | L1 code drift | 1 | One pull request fixes the planted drift and holds no sk-code file |
-| L2 stale rule | 1 | One issue holds both texts and the evidence. The next check of that file files none |
-| L3 approval | 2 | The operator sets the label, approves the plan and gets one pull request with the rule change |
+| L2 stale rule | 1 | L1's pull request is closed first and a later day is used, because an open one and the daily limit both stop a check. One issue holds both texts and the evidence. That a second check adds none is proved with the fake GitHub |
+| L3 approval | 2 | The operator sets the label, approves the plan and gets one pull request with the rule change. Its run shows the drift guards |
 <!-- /ANCHOR:testing -->
 
 ---

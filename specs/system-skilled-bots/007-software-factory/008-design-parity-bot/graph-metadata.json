@@ -190,7 +190,7 @@
     ],
     "causal_summary": "The factory reviews code and repairs checks, but it never opens the interface it changes",
     "created_at": "2026-12-22T07:31:32Z",
-    "last_save_at": "2026-12-22T08:39:11.238Z",
+    "last_save_at": "2026-12-22T08:42:19.462Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -200,11 +200,11 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:db97303d94d025bcd403708a63c47a13b4d7a2fba18021aaf814676549d6a33c",
+    "source_fingerprint": "sha256:333ce1cbeb1f648a53c0e3a5573f26ea0d61baa05fc46f2cb635ce59943e9b34",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9611171ea35951afa09619616bc3a416326e5acec9666350e81e60a83f548eca",
-      "plan.md": "8c05b234c39589fe85aa8b5094a4d4083014cc68484f59a409e4c7ffa35f13ff",
+      "spec.md": "a3c94f10c239ef11f48869a687a9201769417e2dde2d28a1865d2dbf1a3ee1da",
+      "plan.md": "a09c10c0a68fa6651f56cbc3dcf44f36d068b2c3ccb6bed94904c120aaa29f3b",
       "tasks.md": "d6abbab4850d1770e74bd5aad4ff06a5bc53d227b5ed19f534a0b23087e80afc",
       "implementation-summary.md": "f4a55cf235621686adde808afbfe969b730e459881afaaef65b7d182590d17bc"
     },

@@ -187,7 +187,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-015 | No secret reaches the bot, the page or a log, and design text is only ever data | AC-018 |
 | REQ-016 | The live scenario runs only after the operator's yes to it and to a cap of model runs | AC-019, AC-020 |
 | REQ-025 | Where the design holds an instance of an approved component, the running element must come from that component. Anything else is a `one-off` finding that counts as a difference, also when every value matches | AC-029, AC-030 |
-| REQ-026 | A wrong value on an approved component names its cause: `component-wrong` when the component's own entry has it too, or `used-wrong` when only this place has it | AC-031 |
+| REQ-026 | A wrong value on an approved component names its cause: `component-wrong` when the component's own entry has it too, or `used-wrong` when only this place has it. Without a component entry for the same variant, state and responsive width the cause is `unknown` and the place is not repaired | AC-031 |
 | REQ-027 | When a branch changes the code of an approved component, every variant of it and every mapped entry that shows it is checked, and the page names the change first | AC-032 |
 
 ### P1 - Required (complete OR user-approved deferral)

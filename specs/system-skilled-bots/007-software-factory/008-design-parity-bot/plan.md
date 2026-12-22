@@ -164,10 +164,11 @@ The numbers are proposals until T021. They are constants in the program and not 
 |---------|------|---------------------|
 | `one-off` | The design has an instance of an approved component, and the paired element is neither the component's `root` nor inside one | yes |
 | `component-wrong` | A value on the component is wrong here and in the component's own entry | yes, once for the component and not once per page |
-| `used-wrong` | A value is wrong here and right in the component's own entry. The design's own overrides on that instance are expected values and give no finding | yes |
+| `used-wrong` | A value is wrong here and right in the component's own entry for the same variant, state and responsive width. The design's own overrides on that instance are expected values and give no finding | yes |
 | `component-changed` | The branch changes a file under `code` | no. It adds the component's variants and the entries that show it to the check |
 | `new-component` | The branch adds a component file. It is listed beside the approved components | no |
 
+- Without an own entry for the same variant, state and responsive width the cause is `unknown`. The wrong value still counts, but the bot leaves it with that reason, because a patch on the page could hide a fault in the component.
 - A copy can carry the `root` attribute of the real component. So the page also lists every file outside `code` that writes that attribute.
 - `accepted` with the property `component` ends a finding for a justified special case.
 - Outer size, position and margin of an instance belong to the page and never give `used-wrong`.

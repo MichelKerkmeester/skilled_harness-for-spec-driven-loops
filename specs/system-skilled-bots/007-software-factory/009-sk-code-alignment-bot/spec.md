@@ -115,6 +115,7 @@ Run on 2026-12-22 at `efc712affab`. The mechanical checks are clean, so this bot
 ```text
 .skilled/skills/sk-code/mode-registry.json
 .skilled/skills/sk-code/sk-code-skilled/scripts/run-all-drift-guards.sh
+.skilled/skills/sk-code/sk-code-quality/scripts/lib/gate-checklists.cjs
 .skilled/skills/system-spec-kit/runtime/cli/retrieval/lib/host-index.mjs
 ```
 <!-- /ANCHOR:watch-set -->
@@ -129,11 +130,11 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | The rule files come from `quality.checklists` in the mode registry, plus the `SKILL.md` of each workflow mode in the Skilled repository. A mode added there is checked with no change to factory code |
-| REQ-002 | At most one check starts a day. It takes the rule file that waited longest, never one checked in the last 7 days and never one whose text and governed code are both unchanged since a good check |
+| REQ-001 | The rule files come from `quality.checklists` in the mode registry, plus the `SKILL.md` of each workflow mode in the Skilled repository. A rule file is compared only with files for which sk-code's own checklist resolution lists it. A mode added there is checked with no change to factory code |
+| REQ-002 | At most one check starts a day. It takes the rule file that waited longest, never one checked in the last 7 days and never one with nothing left to do. At least half of the code files of a check come from a rotation over all governed files |
 | REQ-003 | A code fix is one pull request that changes no file under `.skilled/skills/sk-code/`. In a repository that vendors Skilled it changes nothing under `.skilled/`. The publisher refuses such a tree as `rule-file-edit` |
 | REQ-004 | A rule judged `rule-outdated` or `unclear` becomes a GitHub issue with the current text, the proposed text or the question, the evidence as links to fixed commits and the way to approve it. The bot never opens a pull request for it |
-| REQ-005 | In the Skilled repository a rule issue becomes a ticket when an allowed person sets the trigger label. The exception to the author check holds only for an issue the factory's App wrote with the marker of a rule change |
+| REQ-005 | Rule changes are on only with `ruleChanges: true` in the bot's profile entry, which is off by default. In such a repository, here called Skilled, a rule issue becomes a ticket when an allowed person sets the trigger label. The exception to the author check holds only for an issue the factory's App wrote with the marker of a rule change |
 | REQ-006 | In any other repository the issue is a report. Its marker differs, so the trigger label starts nothing |
 | REQ-007 | Findings are parsed strictly. A finding whose rule text is not in the named file, or whose evidence does not exist at the checked commit, makes the whole answer invalid and nothing is posted or published |
 | REQ-008 | `rule-outdated` needs a stated basis: `broken` when the rule names something that does not exist, `contradiction` when two rules cannot both hold, or `practice` with at least 5 files that do it another way. A rule under a P0 heading is never outdated by `practice`. The program turns it into `unclear` |
@@ -144,7 +145,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement |
 |----|-------------|
 | REQ-010 | One finding gives one issue, ever, while the rule text stays the same. A closed issue counts as a no |
-| REQ-011 | A run files at most 3 issues, and none while 5 rule issues are open. What was held back is listed by `status` |
+| REQ-011 | A run files at most 3 issues, and none while 5 rule issues are open. What was held back is kept, listed by `status` and filed when a place is free |
 | REQ-012 | A kill at any point leaves one pull request and one issue per finding |
 | REQ-013 | `factory.cjs status` lists each rule file with its last check, its result and the governed files the bot looked at against how many exist |
 | REQ-014 | The documents in the scope table state the bot, the approval by label and that it does not see practice outside the repository |
@@ -160,7 +161,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - **SC-001**: `npm test` in `runtime/` reports 0 failed and no fewer passed tests than the baseline of T001.
 - **SC-002**: On the scratch repository a planted code drift gives one pull request with no sk-code file in it.
-- **SC-003**: On the scratch repository a planted stale rule gives one issue. A second check adds none, and the rule changes only through a pull request that followed a person's label and a person's plan approval.
+- **SC-003**: On the scratch repository a planted stale rule gives one issue, and the rule changes only through a pull request that followed a person's label and a person's plan approval.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -203,6 +204,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - The registry does not parse: no check starts, and `status` shows `registry-unreadable`.
 - The rule file is deleted or renamed between check and approval: the ticket bot ends `blocked`, because the current text is gone.
 - An earlier standards pull request is still open: no new check starts, with the reason `standards-open`.
+- Drift in a protected path, such as a workflow file: a report issue, because no bot may change it.
 - A run fails: the rule file goes to the back of the line and stays due, so one bad file cannot stop the others.
 - The issue is edited by a person before the label: the ticket bot reads the edited text, because a person with write access is allowed to shape it.
 <!-- /ANCHOR:edge-cases -->
